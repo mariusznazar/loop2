@@ -70,7 +70,7 @@ const POCKETS_FULL = {
 };
 
 /** An item the data never hold, which fits the main hand: the piece a slot holds when a stick comes. */
-const CLUB = {
+const MACE = {
   name: "maczuga",
   plural: { few: "x", many: "y" },
   icon: "first-aid-kit",
@@ -79,7 +79,7 @@ const CLUB = {
   fits: "mainHand",
 };
 /** An item with no place of the gear, one the data give no `fits`. */
-const BOARD = { ...CLUB, name: "deska", fits: undefined };
+const BOARD = { ...MACE, name: "deska", fits: undefined };
 
 /** Runs `body` with the rows laid on the built data of `table`, and takes them off again after it. */
 function withRows(table, rows, body) {
@@ -216,23 +216,23 @@ test("an item goes only into the slot of its own place: a bandage leaves the mai
 
 test("the piece a slot held goes to the backpack when another piece comes, so the count of the backpack never rises, a full backpack included", () => {
   // decision: D-458 "The action „Załóż — {rzecz}”, one for all slots, takes one piece of its item from the backpack into the slot the item fits, into the first empty pocket for an item of a pocket, and puts the piece that slot held, if any, into the backpack, so that the count of the backpack's pieces never rises."
-  withRows(ITEMS, { club: CLUB }, () => {
-    const run = runWith({ stick: 1 }, { mainHand: "club" });
+  withRows(ITEMS, { mace: MACE }, () => {
+    const run = runWith({ stick: 1 }, { mainHand: "mace" });
     assert.equal(actionRefusal(run, EQUIP_STICK), null);
     const done = after(carrying(run, EQUIP_STICK), 1);
     assert.equal(done.character.gear.mainHand, "stick");
     assert.equal(done.character.backpack.stick, 0);
-    assert.equal(done.character.backpack.club, 1);
+    assert.equal(done.character.backpack.mace, 1);
 
     const cap = backpackCap(run.character);
-    const full = runWith({ stick: 1, berry: cap - 1 }, { mainHand: "club" });
+    const full = runWith({ stick: 1, berry: cap - 1 }, { mainHand: "mace" });
     assert.equal(backpackCount(full.character.backpack), cap, "precondition");
     const swapped = after(carrying(full, EQUIP_STICK), 1);
     assert.equal(swapped.character.gear.mainHand, "stick");
     assert.deepEqual(swapped.character.backpack, {
       ...full.character.backpack,
       stick: 0,
-      club: 1,
+      mace: 1,
     });
     assert.equal(backpackCount(swapped.character.backpack), cap);
   });
@@ -310,8 +310,8 @@ test("the reason of a refusal reads „brakuje 1 × {rzecz}”, „już założo
   for (const [name, gear, pieces, action, reason] of cases)
     assert.equal(actionRefusal(runWith(pieces, gear), action), reason, name);
   // A stick in a hand that holds another piece is no refusal: the stick takes its place.
-  withRows(ITEMS, { club: CLUB }, () => {
-    const run = runWith({ stick: 1 }, { mainHand: "club" });
+  withRows(ITEMS, { mace: MACE }, () => {
+    const run = runWith({ stick: 1 }, { mainHand: "mace" });
     assert.equal(actionRefusal(run, EQUIP_STICK), null);
   });
 });
@@ -406,12 +406,17 @@ test("„Załóż” uses nothing up and costs no nature energy, so it has no pr
   });
 });
 
-test("the targets of „Załóż” are the items whose row names a place of the gear, today the stick and the bandage, and follow the rows", () => {
+test("the targets of „Załóż” are the items whose row names a place of the gear, today the stick, the club and the bandage, and follow the rows", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   assert.equal(takesItem("equip"), true);
-  assert.deepEqual(itemTargets("equip"), ["stick", "bandage"]);
-  withRows(ITEMS, { club: CLUB, board: BOARD }, () => {
-    assert.deepEqual(itemTargets("equip"), ["stick", "bandage", "club"]);
+  assert.deepEqual(itemTargets("equip"), ["stick", "club", "bandage"]);
+  withRows(ITEMS, { mace: MACE, board: BOARD }, () => {
+    assert.deepEqual(itemTargets("equip"), [
+      "stick",
+      "club",
+      "bandage",
+      "mace",
+    ]);
   });
 });
 
@@ -420,16 +425,26 @@ test("the program check takes „Załóż” with an item that fits a place and 
   const game = newKnowingGame();
   const taking = (item) =>
     setProgram(game, programFromRules(rule(ALWAYS, { kind: "equip", item })));
-  for (const item of ["stick", "bandage"])
+  for (const item of ["stick", "club", "bandage"])
     assert.doesNotThrow(() => taking(item), item);
-  for (const item of ["moss", "berry", "fiber", "wolf", "toString", "", 7])
+  for (const item of [
+    "moss",
+    "berry",
+    "fiber",
+    "stone",
+    "rope",
+    "wolf",
+    "toString",
+    "",
+    7,
+  ])
     assert.throws(() => taking(item), ProgramCheckError, String(item));
   assert.throws(
     () => setProgram(game, programFromRules(rule(ALWAYS, { kind: "equip" }))),
     ProgramCheckError,
   );
-  withRows(ITEMS, { club: CLUB, board: BOARD }, () => {
-    assert.doesNotThrow(() => taking("club"));
+  withRows(ITEMS, { mace: MACE, board: BOARD }, () => {
+    assert.doesNotThrow(() => taking("mace"));
     assert.throws(() => taking("board"), ProgramCheckError);
   });
 });

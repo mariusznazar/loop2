@@ -23,6 +23,7 @@ import {
 } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import {
@@ -34,6 +35,12 @@ import {
 } from "../../dist/browser/sim/trip.js";
 
 const entry = (item, count) => ({ item, count });
+
+/** A backpack of the pieces given and none of any other item of the data. */
+const backpackOf = (pieces) => ({
+  ...Object.fromEntries(Object.keys(ITEMS).map((id) => [id, 0])),
+  ...pieces,
+});
 
 function freeze(value) {
   if (value && typeof value === "object") {
@@ -137,13 +144,10 @@ test("entry spends one budget in order, shortages leave room and partial rows fi
     [entry("moss", 2), entry("stick", 5)],
   );
   const state = sent();
-  assert.deepEqual(state.run.character.backpack, {
-    stick: 8,
-    berry: 7,
-    moss: 0,
-    fiber: 0,
-    bandage: 0,
-  });
+  assert.deepEqual(
+    state.run.character.backpack,
+    backpackOf({ stick: 8, berry: 7 }),
+  );
   assert.deepEqual(state.team.chest.pieces, { stick: 2, berry: 3, moss: 2 });
   assert.equal(state.run.minute, 0);
 });
@@ -220,7 +224,7 @@ test("entry caps, including zero, affect equipment independently of exit caps", 
     takeTrip(plan, chest, 15, { ...MAPS.forest, carryIn: 4, carryOut: 0 }),
     {
       chest: { pieces: { berry: 16 } },
-      backpack: { stick: 0, berry: 4, moss: 0, fiber: 0, bandage: 0 },
+      backpack: backpackOf({ berry: 4 }),
     },
   );
   assert.equal(
@@ -310,13 +314,7 @@ test("restart uses the unsaved copy and current stock; unfinished end and death 
     tripPlan: { take: [entry("berry", 8)], bring: [entry("stick", 4)] },
   }).state;
   const restarted = restart(state).state;
-  assert.deepEqual(restarted.run.character.backpack, {
-    stick: 0,
-    berry: 3,
-    moss: 0,
-    fiber: 0,
-    bandage: 0,
-  });
+  assert.deepEqual(restarted.run.character.backpack, backpackOf({ berry: 3 }));
   assert.deepEqual(restarted.team.chest.pieces, {
     stick: 2,
     berry: 0,
@@ -414,13 +412,10 @@ test("unlisted and clipped contents of a completed backpack cannot fund a subseq
     23,
   ).state;
   assert.equal(next.run.solvedMapRun, false);
-  assert.deepEqual(next.run.character.backpack, {
-    stick: 4,
-    berry: 3,
-    moss: 0,
-    fiber: 0,
-    bandage: 0,
-  });
+  assert.deepEqual(
+    next.run.character.backpack,
+    backpackOf({ stick: 4, berry: 3 }),
+  );
   assert.deepEqual(next.team.chest.pieces, { stick: 0, berry: 0, moss: 2 });
 });
 
@@ -590,13 +585,10 @@ test("a manual run of a solved map takes its take list from the chest, cut by it
   // The chest of `equipped` holds stick 10, berry 10, moss 2; the take list asks stick 8 and berry 9,
   // so the chest keeps stick 2 and berry 3, as in the unsolved case above.
   const started = sent(solvedForest());
-  assert.deepEqual(started.run.character.backpack, {
-    stick: 8,
-    berry: 7,
-    moss: 0,
-    fiber: 0,
-    bandage: 0,
-  });
+  assert.deepEqual(
+    started.run.character.backpack,
+    backpackOf({ stick: 8, berry: 7 }),
+  );
   assert.deepEqual(started.team.chest.pieces, {
     stick: 2,
     berry: 3,
