@@ -484,7 +484,7 @@ test("„Załóż” ends the group „Żywność i walka” of the pick", () =>
   assert.deepEqual(group, [
     "eat",
     "tend",
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "pressure",

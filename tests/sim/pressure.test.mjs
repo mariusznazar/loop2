@@ -43,7 +43,7 @@ const map = MAPS[mapId];
 const T0 = 1_760_000_000_000;
 const ALWAYS = { kind: "always" };
 const PRESSURE = { kind: "pressure", item: "bandage" };
-const STRIKE = { kind: "strikeWithStick" };
+const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 const below = (value) => ({ kind: "healthBelow", value });
 const rule = (condition, action) => ({ condition, action });
@@ -108,7 +108,7 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
-    ["eat", "tend", "strikeWithStick", "kick", "dodge", "pressure", "equip"],
+    ["eat", "tend", "strike", "kick", "dodge", "pressure", "equip"],
   );
   const pressure = ACTIONS.pressure;
   assert.equal(pressure.label, "Ucisk");
