@@ -26,6 +26,7 @@ import type {
   Practice,
   RunCharacter,
 } from "./types.js";
+import { isWeapon, struck } from "./wear.js";
 
 function chooseCreatureAction(
   run: RunView,
@@ -46,7 +47,7 @@ function chooseCreatureAction(
 /**
  * The character before `action`: where the action uses an item and none of its slots holds it, with
  * one piece of it taken from the backpack into the first empty one of them (D-457), and whether it
- * was; otherwise the very character. The piece of a strike stays in the hand after it.
+ * was; otherwise the very character.
  */
 function withPiece(
   character: RunCharacter,
@@ -64,6 +65,22 @@ function withPiece(
     },
     refill: true,
   };
+}
+
+/**
+ * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
+ * one blow, and broken out of its slot at its limit (D-145), and whether it broke; for an action that
+ * strikes with no weapon, as „Kopnij” does, the very character.
+ */
+function afterBlow(
+  character: RunCharacter,
+  action: CombatCharacterAction["action"],
+): { character: RunCharacter; broke: boolean } {
+  const item = combatItem(action);
+  const piece = combatPiece(character, action);
+  if (item === null || piece === null || !isWeapon(item))
+    return { character, broke: false };
+  return struck(character, item, piece.slot);
 }
 
 /**
@@ -95,8 +112,9 @@ function healed(
 
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
- * character's gear and backpack as the turns before left them, and the result gives both after the
- * fight, with the blows lost by each kind of weapon as the turns left them; a turn marks no break.
+ * character's gear, backpack and blows lost by each kind of weapon as the turns before left them, and
+ * the result gives them after the fight. In a turn of a strike the empty hand takes its piece before
+ * the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break.
  */
 export function resolveCombat(
   run: MapRun,
@@ -157,6 +175,7 @@ export function resolveCombat(
 
     let damage = 0;
     let refill = false;
+    let broke = false;
     if (action.kind === "equip") {
       // „Załóż” takes the turn and changes the gear and the backpack at once: no damage, no practice.
       const put = equipped(character, action.item);
@@ -196,6 +215,9 @@ export function resolveCombat(
             combatItem(action) ?? undefined,
           );
         creatureHealth = Math.max(0, creatureHealth - damage);
+        const blow = afterBlow(character, action);
+        character = blow.character;
+        broke = blow.broke;
       } else if ("reducesNextDamageBy" in effect) {
         pendingReduction =
           effect.reducesNextDamageBy +
@@ -211,7 +233,7 @@ export function resolveCombat(
       damage,
       creatureHealth,
       characterHealth,
-      broke: false,
+      broke,
     };
     exchanges.push({ creatureAction: creatureRecord, characterAction });
   }
