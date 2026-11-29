@@ -164,6 +164,17 @@ test("Wytwórz and Opatrz with an item as the target leave the mage where it sta
   assert.deepEqual(goalOf(doing({ kind: "tend", item: "bandage" })), STAYS);
 });
 
+test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", () => {
+  // decision: D-318 "Where its action leads nowhere"
+  assert.deepEqual(
+    goalOf(doing({ kind: "strike", item: "stick" })),
+    STAYS,
+    "strike",
+  );
+  assert.deepEqual(goalOf(doing({ kind: "kick" })), STAYS, "kick");
+  assert.deepEqual(goalOf(doing({ kind: "dodge" })), STAYS, "dodge");
+});
+
 test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right edge, always the same place", () => {
   // decision: D-318 "The mage walks to the place its current action leads it to"
   const actions = [
