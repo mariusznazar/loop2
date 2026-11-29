@@ -29,9 +29,9 @@ Reading of the sentence:
   unchanged (written out below as BASE); the program the state holds is the copy of the map run
   during a map run, and outside a map run the program of the list the team goes with;
 - a kind listed there is accepted with its fields valid: a program of rules of every listed kind,
-  with valid fields — the four kinds that take an item, `tend`, `pressure`, `equip` and `craft`,
-  with the bandage — including all ten condition kinds on groups, is taken in as offered (the control that
-  shows refusal is no blanket refusal);
+  with valid fields — the five kinds that take an item, `tend`, `pressure`, `equip` and `craft`,
+  with the bandage, and `strike`, with the stick — including all ten condition kinds on groups, is
+  taken in as offered (the control that shows refusal is no blanket refusal);
 - the load of a saved game state refuses a program as `setProgram` does: a saved document whose
   program, at the one place it stands, holds a kind the data do not list is not loaded (`loadSavedGame`
   gives no game state), where the document with the valid program there is loaded and holds the
@@ -126,7 +126,7 @@ ACTION_KINDS = (
     "feedCampfire",
     "eat",
     "tend",
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "pressure",
@@ -165,7 +165,7 @@ VALID = program_from_rules(
         rule(ALWAYS, {"kind": "feedCampfire"}),
         rule(ALWAYS, {"kind": "eat"}),
         rule(ALWAYS, {"kind": "tend", "item": "bandage"}),
-        rule({"kind": "healthBelow", "value": 50}, {"kind": "strikeWithStick"}),
+        rule({"kind": "healthBelow", "value": 50}, {"kind": "strike", "item": "stick"}),
         rule({"kind": "opponentHealthBelow", "value": 10}, {"kind": "kick"}),
         rule(ALWAYS, {"kind": "dodge"}),
         rule({"kind": "healthBelow", "value": 50}, {"kind": "pressure", "item": "bandage"}),
@@ -175,7 +175,8 @@ VALID = program_from_rules(
 )
 
 # Kinds no data file lists: made-up kinds, letter-case variants, names every JavaScript object
-# answers to, the other list's kinds, the empty string, and kinds that are no string.
+# answers to, the other list's kinds, the empty string, and kinds that are no string. The former
+# strike, `strikeWithStick`, is one: only the reader of a previous save's programs translates it.
 MISSING = "__missing__"
 UNLISTED_CONDITION_KINDS = (
     "never",
@@ -214,6 +215,7 @@ UNLISTED_ACTION_KINDS = (
     "Eat",
     "lightcampfire",
     "walkToFire",
+    "strikeWithStick",
     "",
     "toString",
     "constructor",

@@ -96,7 +96,7 @@ test("combat actions cannot be selected as ordinary map activities", () => {
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   const run = start().run;
   for (const action of [
-    { kind: "strikeWithStick" },
+    { kind: "strike", item: "stick" },
     { kind: "kick" },
     { kind: "dodge" },
   ]) {
