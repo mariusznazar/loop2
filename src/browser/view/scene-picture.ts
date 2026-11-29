@@ -197,14 +197,6 @@ function goalOf(run: GameMapRun): MageGoal {
     case "walkTo":
     case "walkToCampfire":
       return at(SCENE.rightEdgeX);
-    case "lightItem":
-    case "eat":
-    case "craft":
-    case "tend":
-    case "strikeWithStick":
-    case "kick":
-    case "dodge":
-      return STAYS;
     default:
       return STAYS;
   }
