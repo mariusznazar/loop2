@@ -1734,7 +1734,7 @@ test("the actions stand in the five groups Ruch, Zbieranie, Ogień, Żywność i
         [
           "Zjedz — jagoda (1 jagoda)",
           "Opatrz",
-          "Uderz — patyk",
+          "Uderz",
           "Kopnij",
           "Odskocz",
           "Ucisk",
@@ -1781,7 +1781,7 @@ test("the price stands in the name of each action cell, a greyed one too, and th
       "the craft cell",
     );
     assert.ok(cellNamed(panel, "Zbierz"), "gathering costs nothing");
-    assert.ok(cellNamed(panel, "Uderz — patyk"), "a strike leaves the stick");
+    assert.ok(cellNamed(panel, "Uderz"), "a strike leaves the stick");
     assert.equal(
       cellNamed(panel, "Obchód").getAttribute("aria-disabled"),
       "true",

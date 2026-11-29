@@ -171,7 +171,8 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       },
     );
     const cells = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
-    assert.deepEqual(cells.map(nameOf), ["Patyk", "Opatrunek"]);
+    // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row).
+    assert.deepEqual(cells.map(nameOf), ["Patyk", "Tłuk", "Opatrunek"]);
     assert.equal(cells[0].getAttribute("aria-pressed"), "true");
     assert.equal(cells[1].getAttribute("aria-pressed"), "false");
     for (const cell of cells) {
