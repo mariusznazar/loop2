@@ -1,4 +1,5 @@
 import type { ItemAction } from "./action-targets.js";
+import { FORMER_ACTION_ITEMS } from "./data/items.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
 import { SAVED_GAME_VERSION } from "./saved-game.js";
 import type { Program } from "./types.js";
@@ -93,7 +94,10 @@ interface FormerAction {
 const FORMER_ACTIONS: ReadonlyMap<string, FormerAction> = new Map([
   [
     "strikeWithStick",
-    { lastVersion: 12, becomes: { kind: "strike", item: "stick" } },
+    {
+      lastVersion: 12,
+      becomes: { kind: "strike", item: FORMER_ACTION_ITEMS.strikeWithStick },
+    },
   ],
 ]);
 

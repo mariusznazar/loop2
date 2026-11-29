@@ -167,3 +167,12 @@ export type WeaponId = {
 
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
+
+/**
+ * The item each former kind of action named in its own kind, by that kind: the target the action that
+ * took its place has, where the reader of a previous save's programs translates it (D-401). A change
+ * that rewrites a kind of action adds its entry here.
+ */
+export const FORMER_ACTION_ITEMS = {
+  strikeWithStick: "stick",
+} as const satisfies Record<string, ItemId>;
