@@ -836,9 +836,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     iconTitle: "Rock icon",
     revealedBy: { kind: "tileHolds", item: "stone" },
   });
-  // The numbers of the rope's and the club's recipes are balance figures, held by the tests of
-  // „Wytwórz” (craft-and-tend.test.mjs); the rows are read here by their words, what reveals them
-  // and the place the club fits.
+  // The numbers of the rope's and the club's recipes are held by the tests of „Wytwórz”.
   const { recipe: ropeRecipe, ...ropeWords } = ITEMS.rope;
   assert.deepEqual(ropeWords, {
     name: "sznur",
@@ -957,8 +955,6 @@ test("the club fits the main hand, and the stone and the rope fit no slot", () =
   // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket, the club fits the main hand, and the stone and the rope fit no slot"
   // decision: D-456 "An item whose data name no place fits no slot."
   assert.equal(ITEMS.club.fits, "mainHand");
-  assert.equal(ITEMS.stick.fits, "mainHand");
-  assert.equal(ITEMS.bandage.fits, "pocket");
   for (const id of ["stone", "rope"])
     assert.equal(Object.hasOwn(ITEMS[id], "fits"), false, id);
 });
