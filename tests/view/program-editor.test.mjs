@@ -824,7 +824,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "patrol",
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "pressure",
@@ -1095,7 +1095,7 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
         [
           "Zjedz — jagoda (1 jagoda)",
           "Opatrz",
-          "Uderz — patyk",
+          "Uderz",
           "Kopnij",
           "Odskocz",
           "Ucisk",
@@ -1107,7 +1107,7 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
   );
   const cells = cellsOf(sections);
   for (const kind of [
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "gather",
@@ -1116,6 +1116,12 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
     "craft",
   ])
     assert.equal(cells[kind].greyed, false, kind);
+  // The cell names the verb „Uderz”; its row names the verb with the stick as its target.
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club"
+  assert.equal(
+    actionSentence({ kind: "strike", item: "stick" }),
+    "Uderz — Patyk",
+  );
 });
 
 test("the conditions of the pick stand in four sections with no names, in the order of D-290", () => {
@@ -1292,6 +1298,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, null],
         ["Mech", false, null],
         ["Włókno", true, NOT_ON_MAP],
+        ["Kamień", true, NOT_ON_MAP],
       ],
     );
     const here = conditionTargetPick(during, {
@@ -1306,6 +1313,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, false, null],
         ["Mech", false, false, null],
         ["Włókno", true, true, NOT_ON_MAP],
+        ["Kamień", false, true, NOT_ON_MAP],
       ],
     );
     // „Zapas poniżej” stays bound to no map: the backpack can be filled elsewhere.
@@ -1321,6 +1329,9 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, null],
         ["Mech", false, null],
         ["Włókno", false, null],
+        ["Kamień", false, null],
+        ["Sznur", false, null],
+        ["Tłuk", false, null],
         ["Opatrunek", false, null],
       ],
     );
@@ -1335,6 +1346,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false],
         ["Mech", false],
         ["Włókno", false],
+        ["Kamień", false],
       ],
     );
   } finally {
@@ -1376,13 +1388,19 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const state = newKnowingGame();
+  // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too.
   const crafting = actionTargetPick(state, { kind: "craft", item: "bandage" });
   assert.deepEqual(
     crafting.map((cell) => [cell.value, cell.chosen, cell.greyed, cell.reason]),
-    [["bandage", true, false, null]],
+    [
+      ["rope", false, false, null],
+      ["club", false, false, null],
+      ["bandage", true, false, null],
+    ],
   );
-  const named = /^Opatrunek \((.*)\)$/.exec(crafting[0].label);
-  assert.ok(named, crafting[0].label);
+  const bandageCell = crafting.find((cell) => cell.value === "bandage");
+  const named = /^Opatrunek \((.*)\)$/.exec(bandageCell.label);
+  assert.ok(named, bandageCell.label);
   assert.match(named[1], BANDAGE_PRICE);
   assert.deepEqual(
     actionTargetPick(state, { kind: "tend", item: "bandage" }).map((cell) => [
@@ -1561,11 +1579,13 @@ test("a second item with a recipe and a healing property becomes a target of bot
     assert.deepEqual(
       craft.map((cell) => [cell.value, cell.chosen, cell.greyed]),
       [
+        ["rope", false, false],
+        ["club", false, false],
         ["bandage", false, false],
         ["splint", true, false],
       ],
     );
-    assert.equal(craft[1].label, "Szyna (3 patyki)");
+    assert.equal(craft[3].label, "Szyna (3 patyki)");
     const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),
@@ -1623,13 +1643,13 @@ test("a second item with a recipe and a healing property becomes a target of bot
         kind,
       );
   });
-  // Taken away, it stands in no pick: the targets follow the data.
+  // Taken away, it stands in no pick: the targets follow the data, the rope and the club among them.
   assert.equal("splint" in ITEMS, false);
   assert.deepEqual(
     actionTargetPick(newKnowingGame(), { kind: "craft", item: "bandage" }).map(
       (cell) => cell.value,
     ),
-    ["bandage"],
+    ["rope", "club", "bandage"],
   );
 });
 
@@ -1759,7 +1779,7 @@ test("the time of one execution: minutes from the data, „tura” in combat, a 
   assert.equal(actionTime(outside, "patrol"), "40 min");
   assert.equal(actionTime(outside, "craftCampfire"), "20 min");
   assert.equal(actionTime(outside, "lightCampfire"), "5 min");
-  for (const kind of ["kick", "dodge", "strikeWithStick"])
+  for (const kind of ["kick", "dodge", "strike"])
     assert.equal(actionTime(outside, kind), "tura", kind);
   for (const kind of ["wander", "walkTo", "walkToCampfire"])
     assert.equal(actionTime(outside, kind), null, kind);
@@ -1804,11 +1824,11 @@ test("an action that uses up nothing has no price: a strike leaves its stick in 
     "walkToCampfire",
     "gather",
     "patrol",
-    "strikeWithStick",
     "kick",
     "dodge",
   ])
     assert.equal(actionPriceText(outside, kind), null, kind);
+  assert.equal(actionPriceText(outside, "strike", "stick"), null);
 });
 
 test("the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's", () => {
@@ -1840,6 +1860,7 @@ test("every resource of the data has the forms of its name that its count takes 
     berry: ["jagoda", "jagody", "jagód"],
     moss: ["mech", "mchy", "mchów"],
     fiber: ["włókno", "włókna", "włókien"],
+    stone: ["kamień", "kamienie", "kamieni"],
   };
   assert.deepEqual(Object.keys(RESOURCES), Object.keys(forms));
   for (const [id, [one, few, many]] of Object.entries(forms)) {

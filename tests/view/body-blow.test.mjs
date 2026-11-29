@@ -81,7 +81,7 @@ test("only the creature's strikes are summed: its dodges and the character's own
   // decision: D-450 "At a creature's blow the health cell shakes and shows the fading „−{n} · {stworzenie}”, read from the events the simulation returned (D-04) and never at a first draw of the screen, after a reload or after a load: one marker for a combat, {n} being the sum of the creature's blows in it"
   const characterAction = {
     ruleId: 1,
-    action: { kind: "strikeWithStick" },
+    action: { kind: "strike", item: "stick" },
     damage: 6,
     creatureHealth: 18,
     characterHealth: 93,

@@ -129,13 +129,14 @@ test("the action „Załóż” takes the items whose row names a place, and no 
     kind: "equip",
     item: "bandage",
   });
+  // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row).
   assert.deepEqual(
     picks.map((cell) => cell.label),
-    ["Patyk", "Opatrunek"],
+    ["Patyk", "Tłuk", "Opatrunek"],
   );
   assert.deepEqual(
     picks.map((cell) => cell.chosen),
-    [false, true],
+    [false, false, true],
   );
   assert.equal(ITEMS.stick.fits, "mainHand");
   assert.equal(ITEMS.bandage.fits, "pocket");
@@ -150,7 +151,7 @@ test("„Załóż” sits at the end of „Żywność i walka”, after „Odsko
     [
       "Zjedz — jagoda (1 jagoda)",
       "Opatrz",
-      "Uderz — patyk",
+      "Uderz",
       "Kopnij",
       "Odskocz",
       "Ucisk",
