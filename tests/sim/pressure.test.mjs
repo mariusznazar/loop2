@@ -380,6 +380,7 @@ test("„Ucisk” uses up the bandage of the first pocket holding one, and with 
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   assert.deepEqual(result.exchanges[3].characterAction, {
     ruleId: 1,
@@ -388,6 +389,7 @@ test("„Ucisk” uses up the bandage of the first pocket holding one, and with 
     damage: 0,
     creatureHealth: 12,
     characterHealth: 62,
+    broke: false,
   });
   assert.equal(result.characterHealth, 55);
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
@@ -448,6 +450,7 @@ test("at full health in a turn „Ucisk” is passed over for the next rule and 
     damage: 0,
     creatureHealth: 6,
     characterHealth: 100,
+    broke: false,
   });
   assert.deepEqual(result.exchanges[4].characterAction, {
     ruleId: 2,
@@ -456,6 +459,7 @@ test("at full health in a turn „Ucisk” is passed over for the next rule and 
     damage: 6,
     creatureHealth: 0,
     characterHealth: 100,
+    broke: false,
   });
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
   assert.deepEqual(result.backpack, { ...NO_PIECES, bandage: 1 });
@@ -538,6 +542,7 @@ test("without the bought branch a rule with „Ucisk” is passed over in the fi
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   // „Ucisk” at 33 and at 44; at 48 no bandage is left, and the kick comes in its place.
   assert.equal(acted.practice.tending, 2);
@@ -565,6 +570,7 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   assert.deepEqual(turns[2], {
     ruleId: 1,
@@ -573,6 +579,7 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
     damage: 0,
     creatureHealth: 21,
     characterHealth: 69,
+    broke: false,
   });
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);

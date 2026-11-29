@@ -96,7 +96,7 @@ function healed(
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
  * character's gear and backpack as the turns before left them, and the result gives both after the
- * fight.
+ * fight, with the blows lost by each kind of weapon as the turns left them; a turn marks no break.
  */
 export function resolveCombat(
   run: MapRun,
@@ -211,6 +211,7 @@ export function resolveCombat(
       damage,
       creatureHealth,
       characterHealth,
+      broke: false,
     };
     exchanges.push({ creatureAction: creatureRecord, characterAction });
   }
@@ -230,5 +231,6 @@ export function resolveCombat(
     practice,
     gear: { ...character.gear },
     backpack: { ...character.backpack },
+    wear: { ...character.wear },
   };
 }

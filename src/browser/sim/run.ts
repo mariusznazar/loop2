@@ -43,6 +43,7 @@ import {
   walkTarget,
 } from "./program.js";
 import { nextRandom, streamState } from "./random.js";
+import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import type {
   Action,
@@ -65,6 +66,7 @@ import type {
   ResourceId,
   Traits,
   Understanding,
+  Wear,
 } from "./types.js";
 
 /**
@@ -406,7 +408,8 @@ function finishUse(state: Landing, action: Action): Landing {
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen. The
  * character carries the given traits, or those of a new character, and the entry equipment, and
- * holds a copy of the given gear, the empty gear where none is given.
+ * holds a copy of the given gear, the empty gear where none is given, and a copy of the given counts
+ * of blows its weapons have lost, a new character's where none are given (D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -417,6 +420,7 @@ export function newMapRun(
   skills: CharacterSkills = {},
   backpack: Backpack = newBackpack(),
   gear: Gear = newGear(),
+  wear: Wear = newWear(),
 ): { run: MapRun; events: GameEvent[] } {
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
@@ -432,6 +436,7 @@ export function newMapRun(
       skills: copySkills(skills),
       backpack: { ...backpack },
       gear: { ...gear },
+      wear: { ...wear },
     },
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
@@ -774,11 +779,12 @@ export function finishMinute(
     const result = resolveCombat(run, combat.creatureId, program);
     run = {
       ...run,
-      // The gear and the backpack as the turns left them (D-457).
+      // The gear, the backpack and the blows lost as the turns left them (D-457, D-145).
       character: {
         ...run.character,
         gear: { ...result.gear },
         backpack: { ...result.backpack },
+        wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },
       practice: sumPractice(run.practice, result.practice),

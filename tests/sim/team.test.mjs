@@ -94,6 +94,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
     {
       id: 2,
@@ -105,6 +106,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
     {
       id: 3,
@@ -116,6 +118,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
   ]);
   assert.equal(state.nextCharacterId, 4);

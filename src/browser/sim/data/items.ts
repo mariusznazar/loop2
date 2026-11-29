@@ -48,9 +48,13 @@ export type ItemDef = {
   };
   /** Present for an item a slot of the gear can hold: the one place of the gear it fits (D-456). */
   fits?: GearPlace;
-  /** Present for an item that is a weapon: the damage one strike with it deals, before bought ranks (D-144). */
+  /**
+   * Present for an item that is a weapon: the damage one strike with it deals, before bought ranks
+   * (D-144), and the blows of wear it withstands before it breaks, before bought ranks (D-145).
+   */
   weapon?: {
     damage: number;
+    blows: number;
   };
   /**
    * Present for an item held together by binding: the blows it withstands rise with the bought
@@ -96,7 +100,7 @@ const ITEM_ROWS = {
     fuel: { burnMinutes: 20 },
     lightable: { burnMinutes: 3, warmth: 0.15 },
     fits: "mainHand",
-    weapon: { damage: 6 },
+    weapon: { damage: 6, blows: 8 },
   },
   berry: {
     ...wordsOf("berry"),
@@ -138,7 +142,7 @@ const ITEM_ROWS = {
       minutes: 15,
     },
     fits: "mainHand",
-    weapon: { damage: 12 },
+    weapon: { damage: 12, blows: 20 },
     binding: true,
   },
   bandage: {
@@ -155,6 +159,11 @@ const ITEM_ROWS = {
 
 /** The identifier of an item: a key of `ITEMS`. */
 export type ItemId = keyof typeof ITEM_ROWS;
+
+/** The identifier of an item whose row carries a weapon (D-144): a kind of weapon. */
+export type WeaponId = {
+  [K in ItemId]: (typeof ITEM_ROWS)[K] extends { weapon: object } ? K : never;
+}[ItemId];
 
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;

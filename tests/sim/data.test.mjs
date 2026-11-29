@@ -798,17 +798,26 @@ test("the items are the five resources, the rope, the club and the bandage, with
     "club",
     "bandage",
   ]);
-  assert.deepEqual(ITEMS.stick, {
-    name: "patyk",
-    plural: { few: "patyki", many: "patyków" },
-    icon: "wood-stick",
-    iconTitle: "Wood stick icon",
-    revealedBy: { kind: "tileHolds", item: "stick" },
-    fuel: { burnMinutes: 20 },
-    lightable: { burnMinutes: 3, warmth: 0.15 },
-    fits: "mainHand",
-    weapon: { damage: 6 },
-  });
+  // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
+  // the row holds them, and a change of the data alone changes them.
+  const { blows: stickBlows, ...stickWeapon } = ITEMS.stick.weapon;
+  const { blows: clubBlows, ...clubWeapon } = ITEMS.club.weapon;
+  for (const blows of [stickBlows, clubBlows])
+    assert.ok(Number.isInteger(blows) && blows >= 1, `blows ${blows}`);
+  assert.deepEqual(
+    { ...ITEMS.stick, weapon: stickWeapon },
+    {
+      name: "patyk",
+      plural: { few: "patyki", many: "patyków" },
+      icon: "wood-stick",
+      iconTitle: "Wood stick icon",
+      revealedBy: { kind: "tileHolds", item: "stick" },
+      fuel: { burnMinutes: 20 },
+      lightable: { burnMinutes: 3, warmth: 0.15 },
+      fits: "mainHand",
+      weapon: { damage: 6 },
+    },
+  );
   assert.deepEqual(ITEMS.berry, {
     name: "jagoda",
     plural: { few: "jagody", many: "jagód" },
@@ -849,16 +858,19 @@ test("the items are the five resources, the rope, the club and the bandage, with
   });
   assert.ok(ropeRecipe !== undefined, "the rope has a recipe");
   const { recipe: clubRecipe, ...clubWords } = ITEMS.club;
-  assert.deepEqual(clubWords, {
-    name: "tłuk",
-    plural: { few: "tłuki", many: "tłuków" },
-    icon: "wood-club",
-    iconTitle: "Wood club icon",
-    revealedBy: { kind: "gathered", item: "stone" },
-    fits: "mainHand",
-    weapon: { damage: 12 },
-    binding: true,
-  });
+  assert.deepEqual(
+    { ...clubWords, weapon: clubWeapon },
+    {
+      name: "tłuk",
+      plural: { few: "tłuki", many: "tłuków" },
+      icon: "wood-club",
+      iconTitle: "Wood club icon",
+      revealedBy: { kind: "gathered", item: "stone" },
+      fits: "mainHand",
+      weapon: { damage: 12 },
+      binding: true,
+    },
+  );
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
   // shape here; the row holds them, and a change of the data alone changes them.

@@ -164,6 +164,7 @@ test("a stick strike without a stick is skipped in favor of the next combat rule
     damage: 3,
     creatureHealth: 21,
     characterHealth: 93,
+    broke: false,
   });
   assert.deepEqual(result.ruleStarts, { 2: 8 });
 });
@@ -415,6 +416,7 @@ test("a strike with another weapon in the main hand is not carried out, and its 
       damage: 3,
       creatureHealth: 21,
       characterHealth: 93,
+      broke: false,
     });
     assert.deepEqual(result.ruleStarts, { 2: 8 });
     // The strike swaps no weapon: the hand and the backpack stay as they were.
@@ -467,6 +469,7 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
       damage,
       creatureHealth: wolf,
       characterHealth: 93,
+      broke: false,
     });
     assert.equal(result.exchanges[1].characterAction.refill, false);
     assert.equal(result.gear.mainHand, taken);

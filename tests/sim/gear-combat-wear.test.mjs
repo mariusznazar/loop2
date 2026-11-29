@@ -93,6 +93,7 @@ test("„Załóż — patyk” in a combat turn puts the stick into the hand in 
       damage: 0,
       creatureHealth: 24,
       characterHealth: 93,
+      broke: false,
     },
   });
   // The next turns find the stick on: the rule is passed over, the wolf strikes all the same.

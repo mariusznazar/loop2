@@ -95,6 +95,7 @@ test("a strike at an empty main hand takes one stick from the backpack into the 
     damage: 6,
     creatureHealth: 18,
     characterHealth: 93,
+    broke: false,
   });
   assert.equal(refills(result), 1);
   assert.deepEqual(result.gear, STICK_IN_HAND);

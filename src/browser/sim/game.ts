@@ -2,6 +2,7 @@ import { newGear, newTraits } from "./character.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
 import { takeTrip, tripLoot } from "./trip.js";
+import { newWear } from "./wear.js";
 import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
 import {
   discover,
@@ -323,7 +324,8 @@ function nowLine(run: GameMapRun): NowLine {
  * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), and the
  * state of the map at the start marks a run of a solved map, which pays no practice (D-214); its
  * character holds the gear of the team's character whole, whatever the map's entry cap, outside the
- * trip plan and the chest (D-452, D-187); events mapRunStarted, activityStarted.
+ * trip plan and the chest (D-452, D-187), and the blows its weapons have lost (D-145); events
+ * mapRunStarted, activityStarted.
  */
 function startRun(
   state: GameState,
@@ -354,6 +356,7 @@ function startRun(
     skills,
     equipment.backpack,
     listed.gear,
+    listed.wear,
   );
   return {
     state: {
@@ -474,8 +477,8 @@ export function characterName(text: string): string | null {
 /**
  * Creates a character named `name`, trimmed as `characterName` gives it, in the archetype of created
  * characters and with the traits of a new character, at the end of the team's list, bringing no
- * resurrection of its own (the team's is shared), with an empty gear, no changed slot and no gear
- * change counted; throws on a name that is empty once trimmed.
+ * resurrection of its own (the team's is shared), with an empty gear, no changed slot, no gear
+ * change counted and no blow lost by any kind of weapon; throws on a name that is empty once trimmed.
  */
 export function createCharacter(state: GameState, name: string): GameResult {
   const trimmed = typeof name === "string" ? characterName(name) : null;
@@ -490,6 +493,7 @@ export function createCharacter(state: GameState, name: string): GameResult {
     gear: newGear(),
     changedSlots: [],
     gearChanges: 0,
+    wear: newWear(),
   };
   return {
     state: {
