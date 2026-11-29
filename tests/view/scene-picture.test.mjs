@@ -64,7 +64,7 @@ const MAGE_AT_MOSS = 32;
 const MAGE_AT_FIRE = 80;
 const CLEARING = 144;
 const RIGHT_EDGE = 275;
-const COMBAT_KINDS = ["strikeWithStick", "kick", "dodge"];
+const COMBAT_KINDS = ["strike", "kick", "dodge"];
 const NO_UNDERSTANDING_ITEMS = {
   trees: [],
   actions: [],
