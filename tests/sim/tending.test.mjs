@@ -102,11 +102,10 @@ function afterOne(run) {
   return stepMinute(run, forest, IDLE).run;
 }
 
-test("the tree is the last character skill, grows the pairs of „Wytwórz” and „Opatrz” with the bandage and of „Ucisk” with every target, and holds its thresholds and name", () => {
+test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the bandage and of „Ucisk” with every target, and holds its thresholds and name", () => {
   // decision: D-379 "The ten character skills give a level and a point at each of these amounts of practice: „Zbieranie małych przedmiotów” at 30, 80, 160, 280 and 450; „Wytwarzanie ogniska” at 20, 55, 110 and 190; „Rzucanie czaru Płomyk” at 2, 6 and 14; „Eksploracja” at 15, 45, 100 and 200; „Walka bronią jednoręczną” at 15, 40, 100 and 300; „Kopanie” at 10 and 30; „Unik przed ciosem” at 4 and 15; „Jedzenie” at 15, 40 and 80; „Opatrywanie małych ran” at 10, 28, 60 and 110"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
-  assert.equal(Object.keys(SKILLS).at(-1), "tending");
   assert.equal(SKILLS.tending.name, "Opatrywanie małych ran");
   assert.deepEqual(SKILLS.tending.grownBy, [
     { action: "craft", item: "bandage" },
@@ -117,10 +116,9 @@ test("the tree is the last character skill, grows the pairs of „Wytwórz” an
   assert.equal("revealedBy" in SKILLS.tending, false);
 });
 
-test("the elemental mage holds the tree as its last predisposition", () => {
+test("the elemental mage holds the tree as a predisposition", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
   // decision: D-379 "The ten character skills give a level and a point at each of these amounts of practice"
-  assert.equal(ARCHETYPES.elementalMage.predispositions.at(-1), "tending");
   assert.ok(ARCHETYPES.elementalMage.predispositions.includes("tending"));
 });
 

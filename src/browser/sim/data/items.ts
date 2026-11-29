@@ -52,6 +52,11 @@ export type ItemDef = {
   weapon?: {
     damage: number;
   };
+  /**
+   * Present for an item held together by binding: the blows it withstands rise with the bought
+   * ranks of „Mocne wiązanie” (D-379), and with no other item's.
+   */
+  binding?: true;
 };
 
 /**
@@ -134,6 +139,7 @@ const ITEM_ROWS = {
     },
     fits: "mainHand",
     weapon: { damage: 12 },
+    binding: true,
   },
   bandage: {
     name: "opatrunek",

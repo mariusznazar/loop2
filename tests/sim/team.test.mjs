@@ -39,6 +39,7 @@ const ZERO_SKILLS = {
   kicking: { practice: 0, ranks: {} },
   dodging: { practice: 0, ranks: {} },
   tending: { practice: 0, ranks: {} },
+  toolmaking: { practice: 0, ranks: {} },
 };
 /** The gear of a new character: each slot of the data holding none (D-456). */
 const EMPTY_GEAR = {

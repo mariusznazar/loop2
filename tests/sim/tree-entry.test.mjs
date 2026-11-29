@@ -131,3 +131,47 @@ test("a tree whose pair holds both its verb and its item, neither new in the min
     assert.deepEqual(result?.revealed.trees ?? [], []);
   });
 });
+
+/** The minute of a gathering that brings one fibre into an empty backpack, which reveals the rope. */
+const FIBER_MINUTE = {
+  before: run(36, { fiber: 0 }),
+  after: run(36, { fiber: 1 }),
+  events: [
+    {
+      kind: "activityFinished",
+      minute: 1,
+      activity: {
+        kind: "rule",
+        action: { kind: "gather", resource: "fiber" },
+      },
+    },
+  ],
+};
+
+test("the tree „Wytwarzanie prostych narzędzi” enters with the rope, its first pair, where „Wytwórz” is held, and by neither alone", () => {
+  // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  const { before, after, events } = FIBER_MINUTE;
+  const knowingVerb = discover(
+    { ...NOTHING, actions: ["craft"], items: [] },
+    before,
+    after,
+    events,
+  );
+  assert.deepEqual(knowingVerb.revealed.items, ["rope"]);
+  assert.deepEqual(knowingVerb.revealed.trees, ["toolmaking"]);
+  const withoutVerb = discover(
+    { ...NOTHING, actions: [], items: [] },
+    before,
+    after,
+    events,
+  );
+  assert.deepEqual(withoutVerb.revealed.items, ["rope"]);
+  assert.deepEqual(withoutVerb.revealed.trees, []);
+  const knowingBoth = discover(
+    { ...NOTHING, actions: ["craft"], items: ["rope"] },
+    before,
+    after,
+    events,
+  );
+  assert.deepEqual(knowingBoth?.revealed.trees ?? [], []);
+});

@@ -857,6 +857,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     revealedBy: { kind: "gathered", item: "stone" },
     fits: "mainHand",
     weapon: { damage: 12 },
+    binding: true,
   });
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
@@ -1027,12 +1028,23 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "pressure" },
         ],
       ],
+      [
+        "Wytwarzanie prostych narzędzi",
+        [
+          { action: "craft", item: "rope" },
+          { action: "craft", item: "club" },
+        ],
+      ],
     ],
   );
+  // A verb with several targets may be grown by several skills, each by its own pair (D-120).
+  const pairs = Object.values(SKILLS).flatMap((skill) =>
+    skill.grownBy.map((pair) => `${pair.action} ${pair.item ?? "*"}`),
+  );
+  assert.equal(new Set(pairs).size, pairs.length, "a pair in two skills");
   const grown = Object.values(SKILLS).flatMap((skill) =>
     skill.grownBy.map((pair) => pair.action),
   );
-  assert.equal(new Set(grown).size, grown.length, "an action in two skills");
   const free = Object.keys(ACTIONS).filter((id) => !grown.includes(id));
   assert.deepEqual(free, ["wander", "walkTo", "walkToCampfire", "equip"]);
 });
@@ -1044,7 +1056,7 @@ test("the elemental mage has all listed skills as predispositions", () => {
     [...ARCHETYPES.elementalMage.predispositions].sort(),
     Object.keys(SKILLS).sort(),
   );
-  assert.equal(Object.keys(SKILLS).length, 9);
+  assert.equal(Object.keys(SKILLS).length, 10);
 });
 
 test("the tree of Eksploracja, whose first action is held from the start, is revealed by the first finished exploration, and no other tree has an event of its own", () => {

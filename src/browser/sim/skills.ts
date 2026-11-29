@@ -72,18 +72,40 @@ export function branchRank(skills: CharacterSkills, id: BranchId): number {
   return skills[BRANCHES[id].skill]?.ranks[id] ?? 0;
 }
 
-/** Sum the purchased effects that apply to this action, without storing derived values. */
+/**
+ * Whether an effect that names actions reaches an action and its target: the action is among them
+ * and, for an effect that shortens the pairs its branch's skill grows, the pair of the action and
+ * its target is one of them. An effect that names no actions reaches every action.
+ */
+function reaches(
+  branch: BranchDef,
+  effect: BranchEffect,
+  action?: Action["kind"],
+  item?: ItemId,
+): boolean {
+  if (!("actions" in effect)) return true;
+  if (!action || !effect.actions.includes(action)) return false;
+  return (
+    effect.kind !== "grownDuration" ||
+    (SKILLS[branch.skill] as SkillDef).grownBy.some((pair) =>
+      pairCovers(pair, action, item),
+    )
+  );
+}
+
+/**
+ * Sum the purchased effects that apply to this action and its target, without storing derived
+ * values.
+ */
 export function skillBonus(
   skills: CharacterSkills,
   kind: BranchEffect["kind"],
   action?: Action["kind"],
+  item?: ItemId,
 ): number {
   return Object.entries(BRANCHES).reduce((sum, [id, branch]) => {
     const effect: BranchEffect = branch.effect;
-    if (
-      effect.kind !== kind ||
-      ("actions" in effect && (!action || !effect.actions.includes(action)))
-    )
+    if (effect.kind !== kind || !reaches(branch, effect, action, item))
       return sum;
     return (
       sum +
@@ -103,15 +125,31 @@ export function healingOf(skills: CharacterSkills, item: ItemId): number {
   return healing ? healing.health + skillBonus(skills, "healing") : 0;
 }
 
-/** Applies the run's duration bonuses and the one-game-minute floor. */
+/**
+ * The blows more that a character's bought ranks of „Mocne wiązanie” give an item (D-379): 5 for
+ * each rank, for an item whose row carries the mark of binding and for none other. The limit of a
+ * weapon adds it to the blows its data give.
+ */
+export function bindingBlowsOf(skills: CharacterSkills, item: ItemId): number {
+  return ITEMS[item].binding ? skillBonus(skills, "bindingBlows") : 0;
+}
+
+/**
+ * Applies the run's duration bonuses and the one-game-minute floor (D-374). `item` is the target of
+ * an action that takes one: a branch that shortens the pairs its skill grows reaches the action only
+ * for a target among them.
+ */
 export function actionMinutes(
   base: number,
   action: Action["kind"],
   skills: CharacterSkills,
+  item?: ItemId,
 ): number {
   return Math.max(
     MINIMUM_ACTION_MINUTES,
-    base - skillBonus(skills, "duration", action),
+    base -
+      skillBonus(skills, "duration", action) -
+      skillBonus(skills, "grownDuration", action, item),
   );
 }
 

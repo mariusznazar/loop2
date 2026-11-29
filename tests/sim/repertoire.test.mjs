@@ -315,7 +315,11 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     creatures: [],
   };
   const predispositions = ARCHETYPES.elementalMage.predispositions;
-  const without = predispositions.filter((skill) => skill !== "tending");
+  // „Wytwórz” is grown by the tree of tending with the bandage and by „Wytwarzanie prostych
+  // narzędzi” with the rope and the club, so it leaves with both trees.
+  const without = predispositions.filter(
+    (skill) => skill !== "tending" && skill !== "toolmaking",
+  );
   assert.deepEqual(repertoireOf(understanding, without), {
     actions: ["explore"],
     conditions: ["always"],
@@ -328,6 +332,24 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     ...understanding,
     predispositions,
   });
+});
+
+test("without the tree of tending alone, Opatrz leaves the repertoire and Wytwórz stays through the tree that grows it with the rope and the club", () => {
+  // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
+  const understanding = {
+    actions: ["explore", "craft", "tend"],
+    conditions: ["always"],
+    items: ["bandage", "rope"],
+    trees: ["tending", "toolmaking"],
+    creatures: [],
+  };
+  const without = ARCHETYPES.elementalMage.predispositions.filter(
+    (skill) => skill !== "tending",
+  );
+  assert.deepEqual(repertoireOf(understanding, without).actions, [
+    "explore",
+    "craft",
+  ]);
 });
 
 test("the reduced program keeps identities and order and drops exactly the rules and groups outside the repertoire", () => {

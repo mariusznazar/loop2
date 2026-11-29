@@ -164,7 +164,12 @@ function startActivity(
         minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
         break;
     }
-    minutes = actionMinutes(minutes, action.kind, run.character.skills);
+    minutes = actionMinutes(
+      minutes,
+      action.kind,
+      run.character.skills,
+      targetItem(action),
+    );
   }
 
   const current: CurrentActivity = {
