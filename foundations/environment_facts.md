@@ -250,6 +250,36 @@ The page of Delapouite's icon `gloves` on game-icons.net names the icon "Gloves 
 
 - **Source:** https://game-icons.net/1x1/delapouite/gloves.html (archived: https://web.archive.org/web/20250914084727/https://game-icons.net/1x1/delapouite/gloves.html, 2025-09-14) § heading — "Gloves icon"; read 2026-11-26
 
+## game-icons-rock-title
+
+The page of Lorc's icon `rock` on game-icons.net names the icon "Rock icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/rock.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/rock.html, 2026-10-25) § heading — "Rock icon"; read 2026-11-29
+
+## game-icons-rope-coil-title
+
+The page of Delapouite's icon `rope-coil` on game-icons.net names the icon "Rope coil icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/rope-coil.html (archived: https://web.archive.org/web/20260801161155/https://game-icons.net/1x1/delapouite/rope-coil.html, 2026-08-01) § heading — "Rope coil icon"; read 2026-11-29
+
+## game-icons-wood-club-title
+
+The page of Delapouite's icon `wood-club` on game-icons.net names the icon "Wood club icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/wood-club.html (archived: https://web.archive.org/web/20260105135233/https://game-icons.net/1x1/delapouite/wood-club.html, 2026-01-05) § heading — "Wood club icon"; read 2026-11-29
+
+## game-icons-fox-head-title
+
+The page of Lorc's icon `fox-head` on game-icons.net names the icon "Fox head icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/fox-head.html (archived: https://web.archive.org/web/20251113142648/https://game-icons.net/1x1/lorc/fox-head.html, 2025-11-13) § heading — "Fox head icon"; read 2026-11-29
+
+## game-icons-auto-repair-title
+
+The page of Lorc's icon `auto-repair` on game-icons.net names the icon "Auto repair icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/auto-repair.html (archived: https://web.archive.org/web/20261014044634/https://game-icons.net/1x1/lorc/auto-repair.html, 2026-10-14) § heading — "Auto repair icon"; read 2026-11-29
+
 ## eslint-recommended-rules
 
 The `recommended` set in @eslint/js 10.0.1 contains the following rules, each at `error` with no configured options: `constructor-super`, `for-direction`, `getter-return`, `no-async-promise-executor`, `no-case-declarations`, `no-class-assign`, `no-compare-neg-zero`, `no-cond-assign`, `no-const-assign`, `no-constant-binary-expression`, `no-constant-condition`, `no-control-regex`, `no-debugger`, `no-delete-var`, `no-dupe-args`, `no-dupe-class-members`, `no-dupe-else-if`, `no-dupe-keys`, `no-duplicate-case`, `no-empty`, `no-empty-character-class`, `no-empty-pattern`, `no-empty-static-block`, `no-ex-assign`, `no-extra-boolean-cast`, `no-fallthrough`, `no-func-assign`, `no-global-assign`, `no-import-assign`, `no-invalid-regexp`, `no-irregular-whitespace`, `no-loss-of-precision`, `no-misleading-character-class`, `no-new-native-nonconstructor`, `no-nonoctal-decimal-escape`, `no-obj-calls`, `no-octal`, `no-prototype-builtins`, `no-redeclare`, `no-regex-spaces`, `no-self-assign`, `no-setter-return`, `no-shadow-restricted-names`, `no-sparse-arrays`, `no-this-before-super`, `no-unassigned-vars`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-finally`, `no-unsafe-negation`, `no-unsafe-optional-chaining`, `no-unused-labels`, `no-unused-private-class-members`, `no-unused-vars`, `no-useless-assignment`, `no-useless-backreference`, `no-useless-catch`, `no-useless-escape`, `no-with`, `preserve-caught-error`, `require-yield`, `use-isnan`, `valid-typeof`.
@@ -876,9 +906,9 @@ The page of the pack [LPC] Wolf Animation on OpenGameArt gives William.Thompsonj
 
 ## lpc-bears-deer-lions-licence
 
-The page of the pack [LPC] bears, deer, lions and more on OpenGameArt gives tapatilorenzo as its author, offers the pack under the licence CC-BY 4.0, the name of the licence linking to the Creative Commons Attribution 4.0 licence at https://creativecommons.org/licenses/by/4.0/, lists among its sprites bears of 64 × 64 pixels, grizzly, black and polar, and says in its notice that the pack is adapted from work by Sevarihk — the shiba dog, shark, giant rat, walking mushroom and underwater tile sprites — under CC-BY 4.0, while saying that any work not derived from his may be used explicitly under CC0, no attribution required.
+The page of the pack [LPC] bears, deer, lions and more on OpenGameArt gives tapatilorenzo as its author, offers the pack under the licence CC-BY 4.0, the name of the licence linking to the Creative Commons Attribution 4.0 licence at https://creativecommons.org/licenses/by/4.0/, lists among its sprites bears of 64 × 64 pixels, grizzly, black and polar, and foxes of 64 × 64 pixels, red and arctic, in rows of walk animation, and says in its notice that the pack is adapted from work by Sevarihk — the shiba dog, shark, giant rat, walking mushroom and underwater tile sprites — under CC-BY 4.0, while saying that any work not derived from his may be used explicitly under CC0, no attribution required.
 
-- **Source:** https://opengameart.org/content/lpc-bears-deer-lions-and-more (archived: https://web.archive.org/web/20260412212533/https://opengameart.org/content/lpc-bears-deer-lions-and-more, 2026-04-12) § Author — "tapatilorenzo" · § License(s) — "CC-BY 4.0", a link to https://creativecommons.org/licenses/by/4.0/ · § Sprite Info — "Bear sprites (64x64). Grizzly, black bear, polar bear. Each has the same animations." · § License — "Note that any work which isn't derivative of Sevarihk's work may be used explicitly under CC0, no attribution required. I also don't require attribution for my adaptations of Sevarihk's work (though attribution to him is still required when using derivative work)." · § Copyright/Attribution Notice — "Adapted from work by Sevarihk under CC-BY 4.0 license, including the shiba dog, shark, giant rat, walking mushroom, and underwater tile sprites."; read 2026-11-25
+- **Source:** https://opengameart.org/content/lpc-bears-deer-lions-and-more (archived: https://web.archive.org/web/20260412212533/https://opengameart.org/content/lpc-bears-deer-lions-and-more, 2026-04-12) § Author — "tapatilorenzo" · § License(s) — "CC-BY 4.0", a link to https://creativecommons.org/licenses/by/4.0/ · § Sprite Info — "Bear sprites (64x64). Grizzly, black bear, polar bear. Each has the same animations." · § Sprite Info — "Fox sprites (64x64). Red fox, arctic fox. Each row is a walk animation. Foxes are designed for 48x48 but were slightly too long." · § License — "Note that any work which isn't derivative of Sevarihk's work may be used explicitly under CC0, no attribution required. I also don't require attribution for my adaptations of Sevarihk's work (though attribution to him is still required when using derivative work)." · § Copyright/Attribution Notice — "Adapted from work by Sevarihk under CC-BY 4.0 license, including the shiba dog, shark, giant rat, walking mushroom, and underwater tile sprites."; read 2026-11-29
 
 ## docker-desktop-start-detach
 
