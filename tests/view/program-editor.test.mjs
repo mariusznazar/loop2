@@ -1463,6 +1463,35 @@ test("the time of one making comes from the recipe of its target, the minutes of
   assert.equal(actionPriceText(outside, "eat", "bandage"), "1 jagoda");
 });
 
+// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
+// the recipe, while the simulation makes the rope and the club sooner.
+test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
+  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  const during = runningGame();
+  const nimble = {
+    ...during,
+    run: {
+      ...during.run,
+      character: {
+        ...during.run.character,
+        skills: { toolmaking: { practice: 35, ranks: { nimbleHands: 2 } } },
+      },
+    },
+  };
+  assert.deepEqual(
+    ["rope", "club", "bandage"].map((item) => [
+      itemTargetTime(nimble, "craft", item),
+      actionTime(nimble, "craft", item),
+    ]),
+    [
+      ["6 min", "6 min"],
+      ["11 min", "11 min"],
+      ["10 min", "10 min"],
+    ],
+  );
+});
+
 test("the sentence of a rule's row names the verb and its target, with no price and no time", () => {
   // decision: D-288 "A rule's row reads as a sentence"
   assert.equal(
