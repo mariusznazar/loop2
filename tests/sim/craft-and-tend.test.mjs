@@ -411,6 +411,117 @@ test("„Wytwórz” and „Opatrz” of an item the data give a recipe or a hea
   });
 });
 
+const MAKE_ROPE = { kind: "craft", item: "rope" };
+const MAKE_CLUB = { kind: "craft", item: "club" };
+
+test("„Wytwórz — Sznur” lasts 10 game minutes and uses 3 fibre, and nothing leaves the backpack before its end", () => {
+  // decision: D-142 "„Wytwórz” and „Opatrz” take what they use out of the backpack when they end, together with their effect, so an attack that interrupts either takes nothing."
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
+  const start = runWith({ fiber: 4 }, body(100));
+  const begun = stepMinute(
+    start,
+    forest,
+    programFromRules(rule(ALWAYS, MAKE_ROPE)),
+  ).run;
+  assert.deepEqual(begun.current.activity.action, MAKE_ROPE);
+  assert.equal(begun.current.endMinute - begun.current.startMinute, 10);
+  assert.deepEqual(begun.character.backpack, start.character.backpack);
+  const going = after(carrying(start, MAKE_ROPE, 2), 1);
+  assert.deepEqual(going.character.backpack, start.character.backpack);
+  const done = after(carrying(start, MAKE_ROPE), 1);
+  assert.deepEqual(done.character.backpack, {
+    ...start.character.backpack,
+    fiber: 1,
+    rope: 1,
+  });
+});
+
+test("„Wytwórz — Sznur” with fewer than 3 fibre changes nothing at its end and is refused with the fibre it lacks", () => {
+  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”"
+  const short = runWith({ fiber: 2 }, body(100));
+  assert.equal(actionRefusal(short, MAKE_ROPE), "brakuje 1 × włókno");
+  assert.equal(
+    actionRefusal(runWith({}, body(100)), MAKE_ROPE),
+    "brakuje 3 × włókno",
+  );
+  assert.equal(
+    actionRefusal(runWith({ fiber: 3 }, body(100)), MAKE_ROPE),
+    null,
+  );
+  const done = after(carrying(short, MAKE_ROPE), 1);
+  assert.deepEqual(done.character.backpack, short.character.backpack);
+});
+
+test("„Wytwórz — Tłuk” lasts 15 game minutes and uses 1 stone, 1 stick and 1 rope, and gives one club at its end", () => {
+  // decision: D-142 "„Wytwórz” and „Opatrz” take what they use out of the backpack when they end, together with their effect, so an attack that interrupts either takes nothing."
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
+  const start = runWith({ stone: 2, stick: 3, rope: 1 }, body(100));
+  const begun = stepMinute(
+    start,
+    forest,
+    programFromRules(rule(ALWAYS, MAKE_CLUB)),
+  ).run;
+  assert.deepEqual(begun.current.activity.action, MAKE_CLUB);
+  assert.equal(begun.current.endMinute - begun.current.startMinute, 15);
+  assert.deepEqual(begun.character.backpack, start.character.backpack);
+  const going = after(carrying(start, MAKE_CLUB, 2), 1);
+  assert.deepEqual(going.character.backpack, start.character.backpack);
+  const done = after(carrying(start, MAKE_CLUB), 1);
+  assert.deepEqual(done.character.backpack, {
+    ...start.character.backpack,
+    stone: 1,
+    stick: 2,
+    rope: 0,
+    club: 1,
+  });
+});
+
+test("„Wytwórz — Tłuk” is refused with the first piece the backpack lacks, in the order stone, stick, rope", () => {
+  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”"
+  const refusal = (pieces) =>
+    actionRefusal(runWith(pieces, body(100)), MAKE_CLUB);
+  assert.equal(refusal({}), "brakuje 1 × kamień");
+  assert.equal(refusal({ stone: 1 }), "brakuje 1 × patyk");
+  assert.equal(refusal({ stone: 1, stick: 1 }), "brakuje 1 × sznur");
+  assert.equal(refusal({ stone: 1, stick: 1, rope: 1 }), null);
+  const short = runWith({ stone: 1, stick: 1 }, body(100));
+  const done = after(carrying(short, MAKE_CLUB), 1);
+  assert.deepEqual(done.character.backpack, short.character.backpack);
+});
+
+test("neither the first rope crafted nor the first club crafted reveals the club or anything else of the items", () => {
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
+  const knowing = {
+    ...START,
+    actions: ["explore", "craft"],
+    items: ["rope", "club"],
+  };
+  const unknownClub = { ...knowing, items: ["rope"] };
+  const rope = prepared(unknownClub, (run) => ({
+    character: withPieces(run, { fiber: 3 }),
+    current: endingNext(run, MAKE_ROPE),
+  }));
+  const madeRope = advanceMinutes(rope, 1);
+  assert.equal(madeRope.state.run.character.backpack.rope, 1);
+  assert.deepEqual(
+    discoveries(madeRope.events).flatMap((event) => event.items),
+    [],
+    "the first rope crafted brings no item",
+  );
+  assert.ok(!madeRope.state.understanding.items.includes("club"));
+  const club = prepared(knowing, (run) => ({
+    character: withPieces(run, { stone: 1, stick: 1, rope: 1 }),
+    current: endingNext(run, MAKE_CLUB),
+  }));
+  const madeClub = advanceMinutes(club, 1);
+  assert.equal(madeClub.state.run.character.backpack.club, 1);
+  assert.deepEqual(
+    discoveries(madeClub.events).flatMap((event) => event.items),
+    [],
+    "the first club crafted brings no item",
+  );
+});
+
 // A wolf attack on Las — głębiej, the map that holds one.
 const wolf = deep.attackers[0];
 

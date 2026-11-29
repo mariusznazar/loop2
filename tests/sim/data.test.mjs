@@ -466,7 +466,14 @@ test("a map that names a creature for the record of damage has that creature amo
 });
 
 test("every resource of the map is defined in the resource data, with name and icon", () => {
-  assert.deepEqual(Object.keys(RESOURCES), ["stick", "berry", "moss", "fiber"]);
+  // decision: D-121 "each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  assert.deepEqual(Object.keys(RESOURCES), [
+    "stick",
+    "berry",
+    "moss",
+    "fiber",
+    "stone",
+  ]);
   assert.deepEqual(
     Object.values(RESOURCES).map((r) => [r.name, r.icon]),
     [
@@ -474,8 +481,13 @@ test("every resource of the map is defined in the resource data, with name and i
       ["jagoda", "berry-bush"],
       ["mech", "fern"],
       ["włókno", "flax"],
+      ["kamień", "rock"],
     ],
   );
+  assert.deepEqual(RESOURCES.stone.plural, {
+    few: "kamienie",
+    many: "kamieni",
+  });
   for (const entry of MAPS.forest.resources) assert.ok(entry.id in RESOURCES);
 });
 
@@ -488,6 +500,7 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
       ["berry-bush", "Berry bush icon"],
       ["fern", "Fern icon"],
       ["flax", "Flax icon"],
+      ["rock", "Rock icon"],
     ],
   );
 });
@@ -770,15 +783,18 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the four resources of Las and the bandage, with their words and their uses", () => {
+test("the items are the five resources, the rope, the club and the bandage, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket, the club fits the main hand, and the stone and the rope fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
   assert.deepEqual(Object.keys(ITEMS), [
     "stick",
     "berry",
     "moss",
     "fiber",
+    "stone",
+    "rope",
+    "club",
     "bandage",
   ]);
   assert.deepEqual(ITEMS.stick, {
@@ -813,6 +829,35 @@ test("the items are the four resources of Las and the bandage, with their words 
     iconTitle: "Flax icon",
     revealedBy: { kind: "tileHolds", item: "fiber" },
   });
+  assert.deepEqual(ITEMS.stone, {
+    name: "kamień",
+    plural: { few: "kamienie", many: "kamieni" },
+    icon: "rock",
+    iconTitle: "Rock icon",
+    revealedBy: { kind: "tileHolds", item: "stone" },
+  });
+  // The numbers of the rope's and the club's recipes are balance figures, held by the tests of
+  // „Wytwórz” (craft-and-tend.test.mjs); the rows are read here by their words, what reveals them
+  // and the place the club fits.
+  const { recipe: ropeRecipe, ...ropeWords } = ITEMS.rope;
+  assert.deepEqual(ropeWords, {
+    name: "sznur",
+    plural: { few: "sznury", many: "sznurów" },
+    icon: "rope-coil",
+    iconTitle: "Rope coil icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+  });
+  assert.ok(ropeRecipe !== undefined, "the rope has a recipe");
+  const { recipe: clubRecipe, ...clubWords } = ITEMS.club;
+  assert.deepEqual(clubWords, {
+    name: "tłuk",
+    plural: { few: "tłuki", many: "tłuków" },
+    icon: "wood-club",
+    iconTitle: "Wood club icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    fits: "mainHand",
+  });
+  assert.ok(clubRecipe !== undefined, "the club has a recipe");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
   // shape here; the row holds them, and a change of the data alone changes them.
   const { recipe, healing, ...words } = ITEMS.bandage;
@@ -896,9 +941,9 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 });
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
-  // The bandage is the one item that no resource gives its words to (D-443, D-121).
+  // The bandage, the rope and the club are the items that no resource gives its words to (D-443, D-121).
   for (const [id, item] of Object.entries(ITEMS)) {
-    if (id === "bandage") continue;
+    if (["bandage", "rope", "club"].includes(id)) continue;
     assert.ok(id in RESOURCES, `item ${id} is a resource of the data`);
     for (const word of ["name", "plural", "icon", "iconTitle"])
       assert.deepEqual(item[word], RESOURCES[id][word], `${id} ${word}`);
@@ -906,6 +951,16 @@ test("every item of a resource takes its words from the resource, and every item
   for (const resource of MAPS.forest.resources) assert.ok(resource.id in ITEMS);
   assert.ok(CAMPFIRE.craft.item in ITEMS);
   assert.ok(CAMPFIRE.light.item in ITEMS);
+});
+
+test("the club fits the main hand, and the stone and the rope fit no slot", () => {
+  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket, the club fits the main hand, and the stone and the rope fit no slot"
+  // decision: D-456 "An item whose data name no place fits no slot."
+  assert.equal(ITEMS.club.fits, "mainHand");
+  assert.equal(ITEMS.stick.fits, "mainHand");
+  assert.equal(ITEMS.bandage.fits, "pocket");
+  for (const id of ["stone", "rope"])
+    assert.equal(Object.hasOwn(ITEMS[id], "fits"), false, id);
 });
 
 // D-190: the resurrection has three uses, and one used use returns after four hours, 240 real
@@ -1051,6 +1106,20 @@ const ROWS = [
     items: ["bandage"],
   },
   {
+    // D-121: the first gathered fibre brings the rope.
+    event: { kind: "gathered", item: "fiber" },
+    actions: [],
+    conditions: [],
+    items: ["rope"],
+  },
+  {
+    // D-121: the first gathered stone brings the club.
+    event: { kind: "gathered", item: "stone" },
+    actions: [],
+    conditions: [],
+    items: ["club"],
+  },
+  {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
     event: { kind: "crafted", item: "bandage" },
     actions: ["tend"],
@@ -1079,7 +1148,7 @@ const ROWS = [
     conditions: [],
     items: [],
   },
-  ...["stick", "berry", "moss", "fiber"].map((item) => ({
+  ...["stick", "berry", "moss", "fiber", "stone"].map((item) => ({
     // Each item with the revealed tile that holds it.
     event: { kind: "tileHolds", item },
     actions: [],
@@ -1091,6 +1160,8 @@ const ROWS = [
 test("each revealing event reveals exactly the actions, conditions and items of its row", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”"
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
+  // decision: D-121 "each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
@@ -1163,6 +1234,9 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "berry",
     "moss",
     "fiber",
+    "stone",
+    "rope",
+    "club",
     "bandage",
   ]);
 });

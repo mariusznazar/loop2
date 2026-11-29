@@ -76,8 +76,8 @@ type ItemRow = Omit<ItemDef, "revealedBy" | "recipe"> & {
 };
 
 /**
- * The rows of the items; the type checker holds that every resource has one. The bandage is an item
- * no map holds, so it has no resource row and carries its own words. Fiber has no use yet.
+ * The rows of the items; the type checker holds that every resource has one. The rope, the club and
+ * the bandage are items no map holds, so they have no resource row and carry their own words.
  */
 const ITEM_ROWS = {
   stick: {
@@ -99,6 +99,34 @@ const ITEM_ROWS = {
   fiber: {
     ...wordsOf("fiber"),
     revealedBy: { kind: "tileHolds", item: "fiber" },
+  },
+  stone: {
+    ...wordsOf("stone"),
+    revealedBy: { kind: "tileHolds", item: "stone" },
+  },
+  rope: {
+    name: "sznur",
+    plural: { few: "sznury", many: "sznurów" },
+    icon: "rope-coil",
+    iconTitle: "Rope coil icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
+  },
+  club: {
+    name: "tłuk",
+    plural: { few: "tłuki", many: "tłuków" },
+    icon: "wood-club",
+    iconTitle: "Wood club icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "mainHand",
   },
   bandage: {
     name: "opatrunek",
