@@ -178,7 +178,7 @@ test("„Ucisk” grows „Opatrywanie małych ran” with the bandage and with 
 });
 
 test("„Ucisk” costs one piece of its target, and the bare verb, with no target, nothing", () => {
-  // decision: D-363 "„Ucisk” with an item as the target is such an action too, its cell showing no price and its target and the action chosen showing it, such as „Ucisk — Opatrunek (1 opatrunek)”."
+  // decision: D-363 "„Ucisk” with an item as the target is such an action too, its cell showing no price and its target and the action chosen showing it, such as „Ucisk — Opatrunek (1 opatrunek)”"
   assert.deepEqual(actionPrice("pressure", {}, "bandage"), {
     pieces: [{ item: "bandage", count: 1 }],
     natureEnergy: 0,
@@ -277,7 +277,7 @@ test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie peł
 
 test("the piece of „Ucisk” comes from the first pocket holding its item, else through the first empty pocket from the backpack, and that of a strike from the main hand alone", () => {
   // decision: D-144 "„Ucisk — {rzecz}” uses up one piece of its item from a pocket of the belt, an empty pocket taking a piece from the backpack (D-457), while „Opatrz” outside combat takes its piece from the backpack."
-  // decision: D-456 "„Uderz — patyk” takes its stick from the main hand and from no other slot."
+  // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const at = (gear, backpack = {}) => ({
     gear: { ...EMPTY_GEAR, ...gear },
     backpack: { ...NO_PIECES, ...backpack },

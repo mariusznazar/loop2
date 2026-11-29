@@ -313,7 +313,7 @@ function requirementsOf(mapId, counts) {
 
 // D-133. Catches words in the wrong form, a requirement left out and the two out of their order.
 test("the words of Las read „Passa {streak}/{required}” and those of Las — głębiej read the passa before the beaten attacks", () => {
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   assert.deepEqual(
     requirementsOf("forest", { streak: 120 }).map(requirementText),
     ["Passa 120/480"],
@@ -328,7 +328,7 @@ test("the words of Las read „Passa {streak}/{required}” and those of Las —
 
 // D-133: one met requirement does not make the other met. The words carry the numbers, not the role.
 test("on Las — głębiej a requirement that is met reads its own numbers while the other stays unmet", () => {
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`"
   const requirements = requirementsOf("forestDeep", {
     streak: 120,

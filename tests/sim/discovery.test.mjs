@@ -401,7 +401,7 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
 });
 
 test("a later revealed tile adds its new items only, and a tile of known items reveals nothing", () => {
-  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss and fibre included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   const understanding = {
     actions: ["explore", "wander", "walkTo", "gather", "patrol"],
     conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],

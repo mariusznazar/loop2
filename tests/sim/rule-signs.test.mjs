@@ -96,7 +96,7 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
   // decision: D-380 "A program rule whose condition holds and whose action the game's check refuses names the reason of its row"
   // decision: D-380 "„Wytwórz — ognisko” and „Zapal — patyk” on a tile not revealed, „kafelek nieodkryty”"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — patyk” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
   // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name"
   // decision: D-309 "Outside those minutes a combat rule whose condition holds is amber with the reason „tylko w walce”"
   const here = revealedHere(freshRun(), { stick: 3 });
@@ -243,7 +243,7 @@ test("an action that can start gives no reason", () => {
 });
 
 test("a spell short of nature energy gives the energy the character has, rounded down, of what it costs", () => {
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — patyk” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
   // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name"
   const ready = carrying(revealedHere(freshRun()), { stick: 1 });
   const tired = { ...ready, natureEnergy: 9.5 };
@@ -259,7 +259,7 @@ test("a spell short of nature energy gives the energy the character has, rounded
 
 test("the reason of the world comes before the nature energy, which is the reason where the world and the backpack allow", () => {
   // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — patyk” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
   const drained = { ...revealedHere(freshRun()), natureEnergy: 0 };
   assert.equal(
     refusalOf(drained, act("lightCampfire")),
@@ -387,10 +387,10 @@ test("a combat rule outside combat is amber with „tylko w walce” when its co
 
 test("in combat the rule the first turn would choose wins, an ordinary rule is amber with „trwa walka”, and a combat action short of its stick says what it lacks", () => {
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), and deals a base 6 damage increased by its bought branch ranks, „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
   // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now"
   // decision: D-308 "A rule whose condition holds and whose action cannot be carried out names the reason, such as „tu nie leży mech”, and a bar at each program rule and rule group of the copy, below the winning rule too"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — patyk” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
   const judged = judgeProgram(
     freshRun(),
     program(

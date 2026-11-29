@@ -69,7 +69,7 @@ test("the line of gear names the main hand „w ręku” and the pockets „pod 
 
 test("the stick fits the main hand and the bandage each pocket, and nothing fits the other slots", () => {
   // decision: D-456 "An item whose data name no place fits no slot."
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket."
+  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
   const fitting = Object.entries(GEAR_SLOTS).flatMap(([slot, place]) =>
     Object.entries(ITEMS)
       .filter(([, row]) => row.fits === place)

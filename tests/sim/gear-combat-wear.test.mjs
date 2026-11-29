@@ -76,7 +76,7 @@ const FIGHT = { combat: { health: 100, opponentHealth: 24 } };
 
 test("„Załóż — patyk” in a combat turn puts the stick into the hand in that turn, and the wolf strikes in it as in any turn", () => {
   // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
-  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns."
+  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns"
   // decision: D-458 "The action „Załóż — {rzecz}”, one for all slots, takes one piece of its item from the backpack into the slot the item fits, into the first empty pocket for an item of a pocket, and puts the piece that slot held, if any, into the backpack, so that the count of the backpack's pieces never rises."
   const program = programFromRules({ condition: ALWAYS, action: EQUIP_STICK });
   const run = carrying(program, { stick: 2 });
@@ -150,7 +150,7 @@ test("each turn starts one rule: „Puste” sees the gear and the backpack as t
 });
 
 test("a stick put on in a turn is the stick the strike of the next turn takes, and the strike takes none from the backpack", () => {
-  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns."
+  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns"
   // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
   const program = programFromRules(
     { condition: EMPTY_HAND, action: EQUIP_STICK },
@@ -282,7 +282,7 @@ test("a rule the combat pick passes over for its refusal gives way to the next r
 });
 
 test("the map run takes the gear and the backpack the turns of „Załóż” left, when the turns resolve", () => {
-  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns."
+  // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns"
   const program = programFromRules(
     { condition: EMPTY_POCKET, action: EQUIP_BANDAGE },
     { condition: ALWAYS, action: KICK },
