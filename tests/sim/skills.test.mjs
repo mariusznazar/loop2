@@ -587,7 +587,7 @@ test("combat practice counts damaging effects and effective dodges, not last or 
   const hit = resolveCombat(
     stick,
     "wolf",
-    program({ kind: "strikeWithStick" }),
+    program({ kind: "strike", item: "stick" }),
   );
   assert.equal(hit.exchanges[0].characterAction.damage, 14);
   assert.deepEqual(hit.practice, { oneHandedCombat: 2 });
@@ -640,7 +640,7 @@ test("the combat resolution minute adds its successful strikes to the run's earl
   const result = stepMinute(
     fixture,
     MAPS.forestDeep,
-    program({ kind: "strikeWithStick" }),
+    program({ kind: "strike", item: "stick" }),
   );
   assert.equal(result.run.minute, 5);
   assert.equal(result.run.activeCombat, null);

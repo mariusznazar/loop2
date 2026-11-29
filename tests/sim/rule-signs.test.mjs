@@ -216,7 +216,7 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
     [
       "a combat action with a stick outside combat",
       carrying(bare, { stick: 1 }),
-      act("strikeWithStick"),
+      { kind: "strike", item: "stick" },
       "tylko w walce",
     ],
   ];
@@ -396,7 +396,7 @@ test("in combat the rule the first turn would choose wins, an ordinary rule is a
     program(
       group(1, ALWAYS, [
         rule(11, ALWAYS, act("explore")),
-        rule(12, ALWAYS, act("strikeWithStick")),
+        rule(12, ALWAYS, { kind: "strike", item: "stick" }),
         rule(13, ALWAYS, act("kick")),
         rule(14, ALWAYS, act("dodge")),
         rule(15, NEVER, act("kick")),

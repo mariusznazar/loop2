@@ -370,7 +370,7 @@ test("editing during the wait preserves encounter state and resolves with the ne
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero, wounds taken in combat do not"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-141 "Editing the program during the encounter leaves its resolution minute, attack generator and cooldown intact, and resets solving progress as D-131 gives"
-  // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal and break at the limit of blows the data of the item give, the broken piece leaving the main hand."
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const state = fighting();
@@ -382,7 +382,7 @@ test("editing during the wait preserves encounter state and resolves with the ne
     waiting,
     programFromRules({
       condition: ALWAYS,
-      action: { kind: "strikeWithStick" },
+      action: { kind: "strike", item: "stick" },
     }),
   ).state;
   for (const key of [
@@ -410,7 +410,7 @@ test("combat filters unavailable actions and group conditions through the curren
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   for (const blocked of ["action", "group"]) {
     const program = programFromRules(
-      { condition: ALWAYS, action: { kind: "strikeWithStick" } },
+      { condition: ALWAYS, action: { kind: "strike", item: "stick" } },
       { condition: ALWAYS, action: { kind: "kick" } },
     );
     if (blocked === "group") {
@@ -433,7 +433,7 @@ test("combat filters unavailable actions and group conditions through the curren
     state.run.character.backpack.stick = 1;
     if (blocked === "action")
       state.understanding.actions = state.understanding.actions.filter(
-        (kind) => kind !== "strikeWithStick",
+        (kind) => kind !== "strike",
       );
     else
       state.understanding.conditions = state.understanding.conditions.filter(
@@ -543,15 +543,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
     ["activityFinished", "tileRevealed", "attacked", "discovered"],
   );
   assert.deepEqual(result.state.discovery, {
-    actions: [
-      "walkTo",
-      "gather",
-      "patrol",
-      "strikeWithStick",
-      "kick",
-      "dodge",
-      "equip",
-    ],
+    actions: ["walkTo", "gather", "patrol", "strike", "kick", "dodge", "equip"],
     conditions: [
       "hereBelow",
       "itemBelow",
@@ -596,7 +588,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   assert.deepEqual(result.state.ruleCounts, { 1: 0 });
   assert.equal(result.state.run.current, null);
   assert.deepEqual(result.state.discovery, {
-    actions: ["wander", "strikeWithStick", "kick", "dodge", "equip"],
+    actions: ["wander", "strike", "kick", "dodge", "equip"],
     conditions: [
       "temperatureBelow",
       "healthBelow",

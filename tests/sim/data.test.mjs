@@ -466,7 +466,7 @@ test("a map that names a creature for the record of damage has that creature amo
 });
 
 test("every resource of the map is defined in the resource data, with name and icon", () => {
-  // decision: D-121 "each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   assert.deepEqual(Object.keys(RESOURCES), [
     "stick",
     "berry",
@@ -535,17 +535,18 @@ test("actions carry their labels, status texts and the fixed explore duration", 
   });
 });
 
-test("combat actions carry the accepted damage, item requirement and attack revelation", () => {
+test("combat actions carry their item requirement, combat effect and attack revelation", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
-  assert.deepEqual(ACTIONS.strikeWithStick, {
-    label: "Uderz — patyk",
+  assert.deepEqual(ACTIONS.strike, {
+    label: "Uderz",
     group: "foodAndCombat",
-    status: "Uderza patykiem",
+    status: "Uderza",
     minutes: null,
+    itemTargets: { property: "weapon" },
     revealedBy: { kind: "attacked", creature: "wolf" },
-    combat: { damage: 6, item: "stick" },
+    combat: { strikes: "target" },
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
   });
@@ -631,7 +632,7 @@ test("each action names its group and each condition its section and place in th
       ["feedCampfire", "fire"],
       ["eat", "foodAndCombat"],
       ["tend", "foodAndCombat"],
-      ["strikeWithStick", "foodAndCombat"],
+      ["strike", "foodAndCombat"],
       ["kick", "foodAndCombat"],
       ["dodge", "foodAndCombat"],
       ["pressure", "foodAndCombat"],
@@ -806,6 +807,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     fuel: { burnMinutes: 20 },
     lightable: { burnMinutes: 3, warmth: 0.15 },
     fits: "mainHand",
+    weapon: { damage: 6 },
   });
   assert.deepEqual(ITEMS.berry, {
     name: "jagoda",
@@ -854,6 +856,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     iconTitle: "Wood club icon",
     revealedBy: { kind: "gathered", item: "stone" },
     fits: "mainHand",
+    weapon: { damage: 12 },
   });
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
@@ -1013,7 +1016,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
       ],
-      ["Walka bronią jednoręczną", [{ action: "strikeWithStick" }]],
+      ["Walka bronią jednoręczną", [{ action: "strike" }]],
       ["Kopanie", [{ action: "kick" }]],
       ["Unik przed ciosem", [{ action: "dodge" }]],
       [
@@ -1126,7 +1129,7 @@ const ROWS = [
     // The first creature attack reveals the combat health conditions, the condition on an empty place
     // and the action that puts a piece on the gear (D-143, D-458, D-459).
     event: { kind: "attacked", creature: "wolf" },
-    actions: ["strikeWithStick", "kick", "dodge", "equip"],
+    actions: ["strike", "kick", "dodge", "equip"],
     conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
     items: [],
   },
@@ -1157,7 +1160,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
-  // decision: D-121 "each tile revealed later adding the items lying on it, moss, fibre and stone included"
+  // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
@@ -1283,7 +1286,7 @@ test("setProgram accepts the empty program, both actions without a resource and 
     programFromRules(),
     programFromRules(rule(ALWAYS, EXPLORE), rule(ALWAYS, { kind: "wander" })),
     programFromRules(
-      rule(ALWAYS, { kind: "strikeWithStick" }),
+      rule(ALWAYS, { kind: "strike", item: "stick" }),
       rule(ALWAYS, { kind: "kick" }),
       rule(ALWAYS, { kind: "dodge" }),
     ),
