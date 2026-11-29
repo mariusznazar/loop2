@@ -207,6 +207,31 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/delapouite/gloves.html",
     changes: CHANGES,
   },
+  rock: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/rock.html",
+    changes: CHANGES,
+  },
+  "rope-coil": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/rope-coil.html",
+    changes: CHANGES,
+  },
+  "wood-club": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/wood-club.html",
+    changes: CHANGES,
+  },
+  "fox-head": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/fox-head.html",
+    changes: CHANGES,
+  },
+  "auto-repair": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/auto-repair.html",
+    changes: CHANGES,
+  },
 };
 
 /**

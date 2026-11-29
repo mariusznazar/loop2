@@ -181,6 +181,11 @@ const TITLES = {
   cultist: "Cultist icon",
   "magnifying-glass": "Magnifying glass icon",
   gloves: "Gloves icon",
+  rock: "Rock icon",
+  "rope-coil": "Rope coil icon",
+  "wood-club": "Wood club icon",
+  "fox-head": "Fox head icon",
+  "auto-repair": "Auto repair icon",
 };
 
 /**
