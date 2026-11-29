@@ -59,7 +59,8 @@ const skills = {
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
-    grownBy: [{ action: "strikeWithStick" }],
+    // „Uderz” with every target.
+    grownBy: [{ action: "strike" }],
     thresholds: [15, 40, 100, 300],
   },
   kicking: {
@@ -204,7 +205,7 @@ export const BRANCHES = {
     name: "Mocniejszy cios",
     description: "Większe obrażenia patykiem",
     costs: [1, 1, 1, 1],
-    effect: { kind: "damage", actions: ["strikeWithStick"], amount: 2 },
+    effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 6, step: 2, unit: "obrażeń" },
   },
   heavierKick: {

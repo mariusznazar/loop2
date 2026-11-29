@@ -48,14 +48,19 @@ export type ItemDef = {
   };
   /** Present for an item a slot of the gear can hold: the one place of the gear it fits (D-456). */
   fits?: GearPlace;
+  /** Present for an item that is a weapon: the damage one strike with it deals, before bought ranks (D-144). */
+  weapon?: {
+    damage: number;
+  };
 };
 
 /**
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
- * place of the gear an item fits, gives „Załóż” its targets (D-458).
+ * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
+ * targets (D-144).
  */
-export type TargetProperty = "recipe" | "healing" | "fits";
+export type TargetProperty = "recipe" | "healing" | "fits" | "weapon";
 
 /** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
 function wordsOf(resource: ResourceId) {
@@ -86,6 +91,7 @@ const ITEM_ROWS = {
     fuel: { burnMinutes: 20 },
     lightable: { burnMinutes: 3, warmth: 0.15 },
     fits: "mainHand",
+    weapon: { damage: 6 },
   },
   berry: {
     ...wordsOf("berry"),
@@ -127,6 +133,7 @@ const ITEM_ROWS = {
       minutes: 15,
     },
     fits: "mainHand",
+    weapon: { damage: 12 },
   },
   bandage: {
     name: "opatrunek",

@@ -67,7 +67,8 @@ export type Action =
   | { kind: "feedCampfire" }
   | { kind: "eat" }
   | { kind: "tend"; item: ItemId }
-  | { kind: "strikeWithStick" }
+  /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
+  | { kind: "strike"; item: ItemId }
   | { kind: "kick" }
   | { kind: "dodge" }
   /** „Ucisk — {rzecz}”: in a combat turn uses up a piece of the item from a pocket and heals (D-144). */
@@ -145,7 +146,7 @@ export type CombatCreatureAction =
   | { kind: "dodge" };
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
-export type CombatVerbKind = "strikeWithStick" | "kick" | "dodge" | "pressure";
+export type CombatVerbKind = "strike" | "kick" | "dodge" | "pressure";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
@@ -156,8 +157,8 @@ export type CombatCharacterAction = {
   action: Extract<Action, { kind: CombatVerbKind | "equip" }>;
   /**
    * Whether the action first took a piece from the backpack into the empty slot it uses, in the same
-   * turn (D-457): the strike taking a stick into an empty main hand, „Ucisk” a bandage into an empty
-   * pocket, which it then uses up.
+   * turn (D-457): the strike taking the weapon it names into an empty main hand, „Ucisk” a bandage into
+   * an empty pocket, which it then uses up.
    */
   refill: boolean;
   /** The damage the action dealt: 0 for one that deals none, „Odskocz”, „Ucisk” and „Załóż”. */

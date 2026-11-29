@@ -1,6 +1,6 @@
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
-import type { ItemId, TargetProperty } from "./items.js";
+import type { TargetProperty } from "./items.js";
 
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
@@ -10,12 +10,14 @@ import type { ItemId, TargetProperty } from "./items.js";
 export type ActionMinutes = number | null | { fromTarget: "recipe" };
 
 /**
- * What an action of combat does in its turn: damage, with the item it strikes with, whose piece the
- * main hand holds (D-456); a reduction of the next damaging strike; or the healing of its item target,
- * whose piece it takes from a slot of the place named and uses up (D-144, D-457).
+ * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
+ * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
+ * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
+ * a slot of the place named and uses up (D-144, D-457).
  */
 export type CombatEffect =
-  | { damage: number; item?: ItemId }
+  | { damage: number }
+  | { strikes: "target" }
   | { reducesNextDamageBy: number }
   | { heals: "target"; place: GearPlace };
 
@@ -204,13 +206,16 @@ export const ACTIONS = {
     icon: "bandage-roll",
     iconTitle: "Bandage roll icon",
   },
-  strikeWithStick: {
-    label: "Uderz — patyk",
+  // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
+  // with the piece of its target that the main hand holds, for the damage that property gives.
+  strike: {
+    label: "Uderz",
     group: "foodAndCombat",
-    status: "Uderza patykiem",
+    status: "Uderza",
     minutes: null,
+    itemTargets: { property: "weapon" },
     revealedBy: { kind: "attacked", creature: "wolf" },
-    combat: { damage: 6, item: "stick" },
+    combat: { strikes: "target" },
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
   },

@@ -40,7 +40,7 @@ export const lightFire = { kind: "lightCampfire" };
 export const lightItem = { kind: "lightItem" };
 export const feedFire = { kind: "feedCampfire" };
 export const eat = { kind: "eat" };
-export const strike = { kind: "strikeWithStick" };
+export const strike = { kind: "strike", item: "stick" };
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const tend = (item) => ({ kind: "tend", item });
