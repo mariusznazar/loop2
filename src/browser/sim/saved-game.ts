@@ -93,9 +93,12 @@ import type {
  * removed one changes those keys. It rises too where the keys stay and an old document still describes
  * a game the rules no longer make: a skill's tree enters the Understanding only with a pair discovered
  * in a minute (D-195), so a game of version 11 in which „Wytwórz” is already discovered would never
- * get the tree of „Opatrywanie małych ran”, and a record of combat may now hold a turn of „Ucisk”.
+ * get the tree of „Opatrywanie małych ran”. Version 13 holds the stone, the rope and the club, the
+ * strike as „Uderz — {rzecz}” with a weapon as its target, the blows lost by each kind of weapon, the
+ * mark of a broken weapon in a turn of combat and „Napraw” among the kinds of `minutesByAction` (D-144,
+ * D-145, D-443).
  */
-export const SAVED_GAME_VERSION = 12;
+export const SAVED_GAME_VERSION = 13;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
