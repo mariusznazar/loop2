@@ -213,7 +213,7 @@ test("a bought duration branch shortens both verbs as it does every action, down
 
 test("„Wytwórz” takes the recipe's pieces and gives one piece of its target at its end, together, and nothing before it", () => {
   // decision: D-142 "„Wytwórz” and „Opatrz” take what they use out of the backpack when they end, together with their effect, so an attack that interrupts either takes nothing."
-  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
+  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
   const run = runWith(
     { ...RECIPE_PIECES, moss: RECIPE_PIECES.moss + 1 },
     body(100),

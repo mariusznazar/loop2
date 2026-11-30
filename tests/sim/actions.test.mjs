@@ -591,7 +591,7 @@ const MALLET = {
 // Catches an action put in another group, before „Wytwórz” or with another time or icon than the
 // data of the task give.
 test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts 10 game minutes, shows the icon auto-repair and takes the targets of the mark of repair", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in five named groups"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
   // decision: D-145 "Outside combat it repairs the item in the main hand, uses up one rope from the backpack, lasts 10 game minutes and gives back 10 blows of wear"
   assert.ok(Object.hasOwn(ACTIONS, "repair"), "the data hold „Napraw”");
   assert.deepEqual(
@@ -639,7 +639,7 @@ test("the program check takes „Napraw” with a target of repair and refuses i
 // Catches a branch priced other than 3, one that opens the action to a character that did not buy it,
 // and a branch of the same tree that opens it.
 test("the branch „Naprawa” of „Wytwarzanie prostych narzędzi” costs 3 points and opens the action to the character that bought it alone", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.ok(Object.hasOwn(BRANCHES, "repair"), "the data hold „Naprawa”");
   assert.equal(BRANCHES.repair.skill, "toolmaking");
@@ -674,7 +674,7 @@ test("a character that did not buy „Naprawa” reads „gałąź niewykupiona�
 
 // Catches a pair that grows no tree or another one, and a pair that covers the stick.
 test("„Napraw — Tłuk” grows „Wytwarzanie prostych narzędzi”, and no tree grows „Napraw — Patyk”", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
   assert.deepEqual(skillsGrowing("repair", "club"), ["toolmaking"]);
   assert.deepEqual(skillsGrowing("repair", "stick"), []);
 });

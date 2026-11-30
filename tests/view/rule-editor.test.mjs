@@ -1698,7 +1698,7 @@ test("a value the rule holds outside the pick stands chosen and greyed, with no 
 });
 
 test("the actions stand in the five groups Ruch, Zbieranie, Ogień, Żywność i walka and Wytwarzanie, each with its icon and, where it has one, the time of one execution beside it", async () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in five named groups"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"

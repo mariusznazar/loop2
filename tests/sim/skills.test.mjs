@@ -114,7 +114,7 @@ test("new characters own independent zero practice and empty ranks, with level o
 test("all cumulative thresholds of D-379 grant exactly one point and level each, then stop", () => {
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-379 "The ten character skills give a level and a point at each of these amounts of practice"
+  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450],
     campfireCrafting: [20, 55, 110, 190],
@@ -512,7 +512,7 @@ test("clean flame needs no stick but still costs ten energy; item lighting still
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-63 "With the bought branch „Czysty płomień”, „Zapal — ognisko” requires and consumes no sticks and costs the nature energy of ordinary lighting"
-  // decision: D-177 "A mage carries out Płomyk while its nature energy reaches the spell's price"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price"
   // decision: D-175 "Each spell costs the mage nature energy"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   const action = { kind: "lightCampfire" };
@@ -788,7 +788,7 @@ test("the tree „Wytwarzanie prostych narzędzi” stands last in the skills an
 });
 
 test("„Mocne wiązanie” costs 1, 1 and 2 and „Sprawne ręce” 1 and 2 of the three points of the tree, and a rank that costs more than the points left is refused", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
   const points = (state) =>
     skillProgress(state.team.characters[0].skills, "toolmaking").points;
   const start = headquarters();
@@ -838,7 +838,7 @@ function makingMinutes(item, skills) {
 // Catches „Sprawne ręce” shortening every „Wytwórz”, the bandage's too, or none, or by the wrong
 // number of minutes for a rank.
 test("„Sprawne ręce” makes the rope and the club 2 minutes sooner for each rank and leaves the bandage as it was", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
   const nimble = (rank) => ranks("toolmaking", { nimbleHands: rank }, 35);
   assert.deepEqual(
     [0, 1, 2].map((rank) => [
@@ -857,7 +857,7 @@ test("„Sprawne ręce” makes the rope and the club 2 minutes sooner for each 
 // Catches a bonus of blows given to a weapon by its name or to every weapon, a bonus that grows with
 // the other branch of the tree, and one for an item whose row carries no mark.
 test("„Mocne wiązanie” gives the club 5 blows more for each rank and the stick, the rope and the bandage none", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   const bound = (rank) => ranks("toolmaking", { strongBinding: rank }, 35);
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) => bindingBlowsOf(bound(rank), "club")),
