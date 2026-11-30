@@ -82,7 +82,8 @@ export const PACK_CREDITS: readonly PackCredit[] = [
     sourceUrl: "https://opengameart.org/content/lpc-bears-deer-lions-and-more",
     licenceName: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changes: "zmienione (wycięte klatki)",
+    changes:
+      "zmienione (wycięte klatki; klatki ugryzienia i śmierci lisa złożone z przestawionych albo odwróconych klatek chodu)",
   },
 ];
 
