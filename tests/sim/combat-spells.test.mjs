@@ -252,6 +252,29 @@ test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brou
   assert.deepEqual(run.wrap, { kind: "lasting", blowsLeft: 3 });
 });
 
+// Catches „Druga skóra” breaking at the fourth bite in place of the third: an encounter that ends right
+// after the third bite leaves an Otulina of no blow in place of none.
+test("with „Druga skóra” an encounter that ends right after the third bite leaves no Otulina", () => {
+  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
+  // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."
+  // „Iskra” of one rank of „Mocniejsza iskra” deals 8, so the wolf's 24 health falls in the third turn,
+  // after its third bite.
+  const { run, program } = fight({
+    kinds: ["spark"],
+    skills: {
+      wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
+      ...STRONGER_ONCE,
+    },
+    wrap: { kind: "lasting", blowsLeft: 3 },
+  });
+
+  const result = resolveCombat(run, "wolf", program);
+
+  assert.deepEqual(kinds(result, "creature"), ["strike", "strike", "strike"]);
+  assert.equal(result.outcome, "creatureDefeated");
+  assert.equal(result.wrap, null);
+});
+
 test("with „Druga skóra” two bites leave Otulina one blow, and Otulina of minutes keeps its minutes", () => {
   // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
   // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."

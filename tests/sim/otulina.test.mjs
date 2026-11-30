@@ -161,6 +161,23 @@ test("with „Druga skóra” the Otulina holds 3 blows and warms through any nu
   assert.equal(runs[199].body.temperature, 37, "still warmed at minute 200");
 });
 
+// Catches the blows of „Druga skóra” read from the effect of any bought branch, so that a mage holding
+// a branch of another tree beside it casts an Otulina of minutes, and an Otulina of blows written in a
+// form other than the one that holds blows, by the landing „Otul” or by a minute that passes under it.
+test("with „Druga skóra” and a branch of another tree bought, „Otul” gives an Otulina of 3 blows in the form of blows, and the minutes keep it so", () => {
+  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows."
+  const start = mage({
+    skills: {
+      ...SECOND_SKIN,
+      sparkSpell: { practice: 10, ranks: { strongerSpark: 1 } },
+    },
+  });
+  const runs = minutes(start, cold, CASTING, 50);
+  assert.equal(runs[3].wrap, null, "precondition: nothing lasts before „Otul” lands");
+  assert.deepEqual(runs[4].wrap, { kind: "lasting", blowsLeft: 3 });
+  assert.deepEqual(runs[49].wrap, { kind: "lasting", blowsLeft: 3 });
+});
+
 // Catches the warmth of Otulina added after the cap, or taking the place of the campfire's.
 test("by a burning campfire the body warms by the campfire and by Otulina together, never above 37.0 °C", () => {
   // decision: D-59 "Warming raises a character's body temperature up to its starting body temperature, and eating raises its satiety up to its starting satiety."
