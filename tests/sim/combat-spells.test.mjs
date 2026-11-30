@@ -70,7 +70,7 @@ test("„Iskra” deals 6 with no target, and 8 with a rank of „Mocniejsza isk
 
 test("a mage with 15 energy carries out one „Iskra” at 10 and passes its next rule of „Iskra” for the next", () => {
   // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it"
-  // decision: D-71 "then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
   const { run, program } = fight({
     kinds: ["spark", "kick"],
@@ -91,8 +91,8 @@ test("a mage with 15 energy carries out one „Iskra” at 10 and passes its nex
 
 test("„Podmuch” ends the encounter in flight at the mage's action, unbeaten, paying 20 and practising once", () => {
   // decision: D-146 "„Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns."
-  // decision: D-144 "„Podmuch” ends the encounter in flight (D-146)"
-  // decision: D-150 "„Podmuch” grows „Rzucanie czaru Podmuch”"
+  // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146)"
+  // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”"
   const { run, program } = fight({ kinds: ["gust"] });
 
   const result = resolveCombat(run, "wolf", program);
@@ -162,8 +162,8 @@ test("after a flight in minute E the next attack may come in E+91 and not in E+9
 
 test("„Zawierucha” takes the wolf's next two actions, each a turn of the record, and the encounter goes on", () => {
   // decision: D-140 "After „Zawierucha” the creature loses its next two turns and the encounter goes on."
-  // decision: D-144 "„Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140)"
-  // decision: D-150 "and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well"
+  // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140)"
+  // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”, and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well"
   const { run, program } = fight({
     kinds: ["gale", "kick"],
     skills: GALE,
@@ -229,9 +229,9 @@ test("a second „Zawierucha” sets the lost turns back to two, and each lost t
 });
 
 test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brought to 0 counted, and Otulina takes no damage off", () => {
-  // decision: D-58 "with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
-  // decision: D-141 "and the creature's blows count against Otulina with „Druga skóra” there"
-  // decision: D-71 "the creature's blows counting against Otulina with „Druga skóra”"
+  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
+  // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”"
   const { run, program } = fight({
     kinds: ["dodge"],
     skills: SECOND_SKIN_DODGING,
@@ -253,8 +253,8 @@ test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brou
 });
 
 test("with „Druga skóra” two bites leave Otulina one blow, and Otulina of minutes keeps its minutes", () => {
-  // decision: D-58 "with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
-  // decision: D-141 "and the creature's blows count against Otulina with „Druga skóra” there"
+  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
+  // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."
   const lasting = fight({
     kinds: ["spark"],
     skills: STRONGER_FULL,
