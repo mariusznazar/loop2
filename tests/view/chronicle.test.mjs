@@ -299,101 +299,203 @@ test("an attack places the paragraph at its minute among the entries, and the ne
   assert.equal(chronicle.snapshot().paragraph.minute, 20);
 });
 
-// Catches the refill of the empty main hand left out of the chronicle, given in more than one line for
-// one encounter, or put before the paragraph of its own encounter, which it follows in time.
-test("an encounter whose strike refilled the main hand gives one line of it after its paragraph, among the actions, and a strike that did not refill gives none", () => {
-  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own"
-  const { chronicle, state } = sentChronicle();
-  const turn = (refill) => ({
+/** A turn of an encounter at game minute 10 whose strike names `item`, with the given refill and break. */
+function strikeTurn(item, refill, broke) {
+  return {
     kind: "combatExchange",
     minute: 10,
     exchange: {
       creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
       characterAction: {
         ruleId: 1,
-        action: { kind: "strikeWithStick" },
+        action: { kind: "strike", item },
         refill,
         damage: 6,
         creatureHealth: 12,
         characterHealth: 93,
+        broke,
       },
     },
-  });
-  const ended = {
-    kind: "combatEnded",
-    minute: 10,
-    outcome: "creatureDefeated",
   };
+}
+
+const ENCOUNTER_ENDED = {
+  kind: "combatEnded",
+  minute: 10,
+  outcome: "creatureDefeated",
+};
+
+// Catches the refill of the empty main hand left out of the chronicle, given in more than one line for
+// one encounter, or put before the paragraph of its own encounter, which it follows in time.
+test("an encounter whose strike refilled the main hand gives one line of it after its paragraph, among the actions, and a strike that did not refill gives none", () => {
+  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own"
+  const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [attacked(5)]);
-  recordEvents(chronicle, state, [turn(true), turn(false), ended]);
+  recordEvents(chronicle, state, [
+    strikeTurn("stick", true, false),
+    strikeTurn("stick", false, false),
+    ENCOUNTER_ENDED,
+  ]);
   const line = entry(10, "action", "Bierze patyk z plecaka do ręki");
   assert.deepEqual(rowsOf(chronicle), [line, { paragraph: 5 }, waitAt(0)]);
   assert.deepEqual(rowsOf(chronicle, "action"), [line, waitAt(0)]);
   assert.deepEqual(rowsOf(chronicle, "combat"), [{ paragraph: 5 }]);
 
   recordEvents(chronicle, state, [attacked(30)]);
-  recordEvents(chronicle, state, [turn(false), ended]);
+  recordEvents(chronicle, state, [
+    strikeTurn("stick", false, false),
+    ENCOUNTER_ENDED,
+  ]);
   assert.deepEqual(rowsOf(chronicle), [{ paragraph: 30 }, line, waitAt(0)]);
 });
 
-// Catches a refill the simulation makes that the chronicle never hears of: the events of a map run
-// the simulation plays, with a character who holds no stick and carries three, fighting a wolf.
-test("a real encounter in which the strike takes a stick into the empty hand gives the line of it among the entries, once, after its paragraph", () => {
-  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own"
-  const map = MAPS.forestDeep;
-  const program = programFromRules({
-    condition: { kind: "always" },
-    action: { kind: "strikeWithStick" },
-  });
-  const noGear = {
-    mainHand: null,
-    secondHand: null,
-    head: null,
-    torso: null,
-    legs: null,
-    pocket1: null,
-    pocket2: null,
-    pocket3: null,
-  };
-  const threeSticks = { stick: 3, berry: 0, moss: 0, fiber: 0, bandage: 0 };
-  let events = [];
-  let run = null;
-  for (let seed = 1; seed < 50 && events.length === 0; seed += 1) {
-    run = newMapRun(
-      map,
-      seed,
-      program,
-      { mapId: "forestDeep", characterId: 1 },
-      undefined,
-      {},
-      threeSticks,
-      noGear,
-    ).run;
-    const played = [];
-    while (!run.death && !run.completion && run.minute < 2000) {
-      const step = stepMinute(run, map, program);
-      run = step.run;
-      played.push(...step.events);
-      if (played.some((event) => event.kind === "combatEnded")) break;
-    }
-    if (played.some((event) => event.kind === "combatEnded")) events = played;
-  }
-  assert.ok(events.length > 0, "a seed gives an encounter");
-  const chronicle = createChronicle({ run: null });
-  chronicle.record({ state: { run }, events }, { run: null });
-  const resolved = events.find((event) => event.kind === "combatEnded");
-  const rows = rowsOf(chronicle);
-  const lines = rows.filter(
-    (row) => row.text === "Bierze patyk z plecaka do ręki",
-  );
-  assert.deepEqual(lines, [
-    entry(resolved.minute, "action", "Bierze patyk z plecaka do ręki"),
+// Catches a break that leaves no entry, one worded with the stick whatever weapon broke, one with the
+// actor the paragraph of the encounter gives it, one standing before the paragraph, which it follows
+// in time, or one for a turn whose strike broke nothing.
+test("a turn whose strike broke its weapon gives „{Przedmiot} pękł” after its paragraph, among the actions, naming the weapon, and a strike that broke nothing gives none", () => {
+  // decision: D-340 "The break of a weapon (D-145) gives one entry of its own"
+  const { chronicle, state } = sentChronicle();
+  recordEvents(chronicle, state, [attacked(5)]);
+  recordEvents(chronicle, state, [
+    strikeTurn("stick", false, false),
+    strikeTurn("club", false, true),
+    ENCOUNTER_ENDED,
   ]);
-  assert.ok(
-    rows.indexOf(lines[0]) < rows.findIndex((row) => "paragraph" in row),
-    "the line stands above the paragraph, which it follows in time",
-  );
+  const club = entry(10, "action", "Tłuk pękł");
+  assert.deepEqual(rowsOf(chronicle), [club, { paragraph: 5 }, waitAt(0)]);
+  assert.deepEqual(rowsOf(chronicle, "action"), [club, waitAt(0)]);
+  assert.deepEqual(rowsOf(chronicle, "combat"), [{ paragraph: 5 }]);
+
+  recordEvents(chronicle, state, [attacked(30)]);
+  recordEvents(chronicle, state, [
+    strikeTurn("stick", false, true),
+    ENCOUNTER_ENDED,
+  ]);
+  assert.deepEqual(rowsOf(chronicle), [
+    entry(10, "action", "Patyk pękł"),
+    { paragraph: 30 },
+    club,
+    waitAt(0),
+  ]);
 });
+
+// Catches the entries of one encounter ordered by kind instead of by turn: all the refills before all
+// the breaks, the break of a turn before its refill, or a break after the refill of the next turn.
+test("the entries of an encounter follow the order of its turns: the refill before the break in one turn, and a break before the refill of the next", () => {
+  // decision: D-340 "The entries of one encounter follow the order of its turns"
+  const { chronicle, state } = sentChronicle();
+  recordEvents(chronicle, state, [attacked(5)]);
+  recordEvents(chronicle, state, [
+    strikeTurn("club", true, true),
+    strikeTurn("club", true, false),
+    strikeTurn("club", false, true),
+    ENCOUNTER_ENDED,
+  ]);
+  // Newest first: the break of the third turn, the refill of the second, the break and the refill of the first.
+  assert.deepEqual(rowsOf(chronicle, "action"), [
+    entry(10, "action", "Tłuk pękł"),
+    entry(10, "action", "Bierze tłuk z plecaka do ręki"),
+    entry(10, "action", "Tłuk pękł"),
+    entry(10, "action", "Bierze tłuk z plecaka do ręki"),
+    waitAt(0),
+  ]);
+});
+
+// Catches a refill or a break the simulation makes that the chronicle never hears of, or hears of in
+// the wrong order: the events of a map run the simulation plays, with a character who holds no weapon,
+// carries three of it and has lost all its blows but the last, fighting a wolf. The first strike
+// takes a piece into the hand and breaks it, the second takes the next piece, which then lasts.
+for (const { item, limit, refill, broke } of [
+  {
+    item: "stick",
+    limit: 8,
+    refill: "Bierze patyk z plecaka do ręki",
+    broke: "Patyk pękł",
+  },
+  {
+    item: "club",
+    limit: 20,
+    refill: "Bierze tłuk z plecaka do ręki",
+    broke: "Tłuk pękł",
+  },
+]) {
+  test(`a real encounter whose first strike takes a ${item} into the empty hand and breaks it gives the lines of the refill, the break and the next refill after its paragraph, once and in that order`, () => {
+    // decision: D-340 "The break of a weapon (D-145) gives one entry of its own"
+    // decision: D-340 "The entries of one encounter follow the order of its turns"
+    const map = MAPS.forestDeep;
+    const program = programFromRules({
+      condition: { kind: "always" },
+      action: { kind: "strike", item },
+    });
+    const noGear = {
+      mainHand: null,
+      secondHand: null,
+      head: null,
+      torso: null,
+      legs: null,
+      pocket1: null,
+      pocket2: null,
+      pocket3: null,
+    };
+    const backpack = {
+      stick: 0,
+      berry: 0,
+      moss: 0,
+      fiber: 0,
+      stone: 0,
+      rope: 0,
+      club: 0,
+      bandage: 0,
+      [item]: 3,
+    };
+    const wear = { stick: 0, club: 0, [item]: limit - 1 };
+    let events = [];
+    let run = null;
+    for (let seed = 1; seed < 400 && events.length === 0; seed += 1) {
+      run = newMapRun(
+        map,
+        seed,
+        program,
+        { mapId: "forestDeep", characterId: 1 },
+        undefined,
+        {},
+        backpack,
+        noGear,
+        wear,
+      ).run;
+      const played = [];
+      while (!run.death && !run.completion && run.minute < 2000) {
+        const step = stepMinute(run, map, program);
+        run = step.run;
+        played.push(...step.events);
+        if (played.some((event) => event.kind === "combatEnded")) break;
+      }
+      const turns = played.filter(
+        (event) =>
+          event.kind === "combatExchange" && event.exchange.characterAction,
+      );
+      if (turns.length >= 2) events = played;
+    }
+    assert.ok(events.length > 0, "a seed gives an encounter of two strikes");
+    const chronicle = createChronicle({ run: null });
+    chronicle.record({ state: { run }, events }, { run: null });
+    const resolved = events.find((event) => event.kind === "combatEnded");
+    const rows = rowsOf(chronicle);
+    const lines = rows.filter(
+      (row) => row.text === refill || row.text === broke,
+    );
+    // Newest first, so the order of the turns reads from the bottom: refill, break, refill.
+    assert.deepEqual(lines, [
+      entry(resolved.minute, "action", refill),
+      entry(resolved.minute, "action", broke),
+      entry(resolved.minute, "action", refill),
+    ]);
+    assert.ok(
+      rows.indexOf(lines[0]) < rows.findIndex((row) => "paragraph" in row),
+      "the lines stand above the paragraph, which they follow in time",
+    );
+  });
+}
 
 // Catches a wait after an attack given no entry: the encounter ended the wait before it.
 test("an attack ends the wait before it, so the next wait gives its entry", () => {

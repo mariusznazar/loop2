@@ -18,7 +18,7 @@ import type {
   RuleId,
   Understanding,
 } from "../sim/types.js";
-import { refillWords } from "./combat-line.js";
+import { breakWords, refillWords } from "./combat-line.js";
 import { discoveryBandText } from "./discovery-band-text.js";
 import { deathText, startWords, WAIT_TEXT } from "./now-lines.js";
 import { ruleNumber, ruleSentence } from "./program-editor.js";
@@ -349,12 +349,13 @@ function revealed(
  * The entry one event of the simulation gives (D-340, D-341, D-344, D-345): the start of a program
  * rule's action in the words of its row, the start of a wait in the words of „Teraz”, a discovery as
  * the band's text for the state returned with it, a loss of the streak, a campfire going out, a
- * death in the words of „Teraz”, a completion in the map's text and the refill of an empty main hand
- * in a turn of an encounter, in the words the paragraph writes it in, with no actor (D-340, D-457).
- * Null for every other event, a turn of an encounter with no refill among them; an attack gives no
- * entry here, since the chronicle places the paragraph of the encounter itself (D-147), and whether a
- * wait's start gives an entry is the chronicle's to decide. `after` is the
- * game state of the result the event came with. Pure.
+ * death in the words of „Teraz”, a completion in the map's text and the refill of an empty slot in a
+ * turn of an encounter, in the words the paragraph writes it in, with no actor (D-340, D-457).
+ * Null for every other event, a turn of an encounter with no refill among them; the break of a
+ * weapon in a turn is no entry of this function, since a turn can give both, and `eventEntries`
+ * gives it (D-340). An attack gives no entry here, since the chronicle places the paragraph of the
+ * encounter itself (D-147), and whether a wait's start gives an entry is the chronicle's to decide.
+ * `after` is the game state of the result the event came with. Pure.
  */
 export function eventEntry(
   event: GameEvent,
@@ -409,18 +410,70 @@ export function eventEntry(
           }
         : null;
     case "combatExchange":
-      // Only the refill of the empty slot is an entry; the blows stay in the paragraph (D-147, D-340).
-      return event.exchange.characterAction?.refill
-        ? {
-            kind: "action",
-            minute: event.minute,
-            text: capitalized(
-              refillWords(event.exchange.characterAction.action),
-            ),
-            role: "text",
-          }
-        : null;
+      return refillEntry(event);
     default:
       return null;
   }
+}
+
+/** A turn of an encounter, as the simulation tells it. */
+type CombatTurn = Extract<GameEvent, { kind: "combatExchange" }>;
+
+/**
+ * The entry of the refill of an empty slot in a turn: the words the paragraph writes it in, with no
+ * actor, at the game minute the turns of the encounter resolve (D-340, D-457). The blows stay in the
+ * paragraph alone (D-147, D-340). Null for a turn with no refill and one in which the character did
+ * nothing.
+ */
+function refillEntry(turn: CombatTurn): ChronicleEntry | null {
+  const action = turn.exchange.characterAction;
+  return action?.refill
+    ? {
+        kind: "action",
+        minute: turn.minute,
+        text: capitalized(refillWords(action.action)),
+        role: "text",
+      }
+    : null;
+}
+
+/**
+ * The entry of the break of the weapon a turn's strike broke, „{Przedmiot} pękł” with no actor, at
+ * the game minute the turns of the encounter resolve (D-340, D-145). Read from the turn itself, never
+ * from a comparison of readings. Null for a turn whose strike broke nothing.
+ */
+function breakEntry(turn: CombatTurn): ChronicleEntry | null {
+  const action = turn.exchange.characterAction;
+  return action?.broke
+    ? {
+        kind: "action",
+        minute: turn.minute,
+        text: breakWords(action.action),
+        role: "text",
+      }
+    : null;
+}
+
+/**
+ * The entries one event of the simulation gives, in the order they stand in the chronicle (D-340):
+ * the entry `eventEntry` gives it, and for a turn of an encounter the refill of the hand before the
+ * break of the weapon its strike broke, so that the entries of one encounter, whose events come in
+ * the order of its turns, follow that order: the refill before the break in one turn, a break before
+ * the refill of the next. Empty for an event that gives none. Pure.
+ */
+export function eventEntries(
+  event: GameEvent,
+  after: GameState,
+): ChronicleEntry[] {
+  const entries: ChronicleEntry[] = [];
+  if (event.kind === "combatExchange") {
+    const refill = refillEntry(event);
+    if (refill) entries.push(refill);
+    const broken = breakEntry(event);
+    if (broken) entries.push(broken);
+    return entries;
+  }
+  const entry = eventEntry(event, after);
+  if (entry) entries.push(entry);
+  return entries;
 }
