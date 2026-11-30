@@ -20,15 +20,35 @@ test("importing the team lines touches no DOM: Node has no document and the impo
 });
 
 test("an empty chest shows no line, so the headquarters marks it empty", () => {
-  assert.deepEqual(chestLines({ pieces: {} }), []);
-  assert.deepEqual(chestLines({ pieces: { stick: 0 } }), []);
+  assert.deepEqual(chestLines({ pieces: {} }, []), []);
+  assert.deepEqual(chestLines({ pieces: { stick: 0 } }, []), []);
 });
 
 test("a chest holding pieces shows a line per resource held, in the order of the resources' data", () => {
-  assert.deepEqual(chestLines({ pieces: { moss: 2, stick: 5, berry: 0 } }), [
-    "patyk: 5",
-    "mech: 2",
-  ]);
+  assert.deepEqual(
+    chestLines({ pieces: { moss: 2, stick: 5, berry: 0 } }, []),
+    ["patyk: 5", "mech: 2"],
+  );
+});
+
+// decision: D-475 "The chest list of Siedziba under the heading of D-184 names each piece of a kind kept piece by piece on a line of its own, with its numbers, in the order the pieces came into the chest, and a counted item as one kind with its count."
+test("a kind kept piece by piece shows a line of words per piece, in the order the pieces came, beside the counted kinds", () => {
+  const club = (damage, blows, wear) => ({
+    kind: "club",
+    numbers: { damage, blows },
+    wear,
+  });
+  assert.deepEqual(
+    chestLines({ pieces: { stick: 1, club: 2 } }, [
+      club(9, 18, 0),
+      club(14, 22, 6),
+    ]),
+    [
+      "patyk: 1",
+      "Tłuk — 18 z 18 ciosów, 9 obrażeń",
+      "Tłuk — 16 z 22 ciosów, 14 obrażeń",
+    ],
+  );
 });
 
 test("the row of a character that has not gone shows the first program of the list", () => {
