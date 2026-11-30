@@ -1,0 +1,37 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/combat-line.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ before the turns, the line reads the creature health and ordered program from creature data (0.9481ms)
+✖ a resolved encounter lists both actions and ends with its result (0.3691ms)
+✔ a turn of „Ucisk” reads „Mag uciska ranę” with the mage's health after the turn cut down to a whole number as the body row writes it, and no creature's health (0.1799ms)
+✔ the health after a turn of „Ucisk” that is whole, or just short of the next whole number, is cut down, never rounded up (1.2499ms)
+✔ a turn of „Ucisk” that refilled an empty pocket reads the refill of the pocket before its turn (0.2325ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 114.3173
+
+✖ failing tests:
+
+test at tests\view\combat-line.test.mjs:22:1
+✖ a resolved encounter lists both actions and ends with its result (0.3691ms)
+  TypeError: Cannot read properties of undefined (reading 'status')
+      at file:///dist/browser/view/combat-line.js:79:63
+      at Array.flatMap (<anonymous>)
+      at actionText (file:///dist/browser/view/combat-line.js:54:36)
+      at combatText (file:///dist/browser/view/combat-line.js:96:21)
+      at TestContext.<anonymous> (file:///tests/view/combat-line.test.mjs:26:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)

@@ -1,0 +1,4 @@
+FOLDS Eksploracja | Zbieranie małych przedmiotów | Wytwarzanie ogniska | Jedzenie | Rzucanie czaru Płomyk | Walka bronią jednoręczną | Kopanie | Unik przed ciosem | Opatrywanie małych ran | Wytwarzanie prostych narzędzi
+TEXT nią jednoręcznąpoziom 235 / 401 pkt▸Kopaniepoziom 3najwyższy2 pkt▸Unik przed ciosempoziom 3najwyższy2 pkt▸Opatrywanie małych ranpoziom 335 / 602 pkt▾Wytwarzanie prostych narzędzipoziom 4najwyższy3 pktMocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów · teraz 0 ciosów więcej → po kupnie 5 ciosów więcej · cena 1KupSprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min szybciej → po kupnie 2 min szybciej · cena 1Kup
+BUTTONS Kup: Mocne wiązanie disabled=false || Kup: Sprawne ręce disabled=false
+BUY strongBinding

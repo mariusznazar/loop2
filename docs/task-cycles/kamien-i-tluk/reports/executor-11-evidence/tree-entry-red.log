@@ -1,0 +1,48 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/tree-entry.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a tree enters with its pair when the verb is held and the item is new in the minute (1.4474ms)
+✔ a tree does not enter by an item new in the minute while the verb of its pair is not held (0.8216ms)
+✔ a tree does not enter by a verb new in the minute while the item of its pair is neither held nor new (0.1818ms)
+✔ a tree whose pair holds both its verb and its item, neither new in the minute, does not enter (0.125ms)
+✖ the tree „Wytwarzanie prostych narzędzi” enters with the rope, its first pair, where „Wytwórz” is held, and by neither alone (0.8881ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.2198
+
+✖ failing tests:
+
+test at tests\sim\tree-entry.test.mjs:151:1
+✖ the tree „Wytwarzanie prostych narzędzi” enters with the rope, its first pair, where „Wytwórz” is held, and by neither alone (0.8881ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'toolmaking'
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/tree-entry.test.mjs:161:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'toolmaking' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

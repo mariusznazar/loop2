@@ -1,0 +1,30 @@
+✖ S2: no file of the simulation outside sim/data, of the view or main.ts writes a content id or name
+✖ Wytwórz and Opatrz with the bandage leave the repertoire without the tree's predisposition, and return with it
+✖ a character whose number is the next character number is refused as shape, the rest of the document sound
+✖ a chest holding exactly its capacity loads, and one piece beyond it is refused as shape
+✖ a completion depositing exactly the planned counts loads
+✖ a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape
+✖ a death that spent a use keeps the uses spent after it, from one up to the data's count, and each loads
+✖ a document at the edges of what the earning loops, the report and the save time admit loads
+✖ a document at the edges of what the gear admits loads
+✖ a document of the current version loads into the state it describes
+✖ a map run moving the character to a neighbouring tile loads with the move
+✖ a map run of a solved map comes back marked, and its completion with the empty deposit
+✖ a map run that ended comes back as it ended
+✖ a map run that goes on comes back paused, at its game minute, pace and carried real time
+✖ a record at the edges of what it admits loads
+✖ a stick put on in a turn is the stick the strike of the next turn takes, and the strike takes none from the backpack
+✖ an error of the code in the load is no refusal: it leaves the load as the error it is
+✖ both verb pairs with the bandage are grown by the tree of tending: open only where it is a predisposition, and each adds one practice to it
+✖ each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads
+✖ failing tests:
+✖ the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its three points, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges
+✖ the document of the current version holds the tree of „Opatrywanie małych ran”, its bought ranks and two turns of „Ucisk”, and the load gives them back
+✖ the load changes nothing passed to it, and the state it gives shares nothing with it
+✖ the load shares none of the earning loops, the stopped earning loops or the report with the document
+✖ the record loads back whole from a map run that goes on, one that died and one that completed
+✖ the server's save of the current version loads into the game it holds, its revision left out
+✖ the team's moment of the next return below zero loads, as it is a safe integer of any sign
+✖ the team's uses spent load at their edges: none with no moment, and all of the data's three with one
+✖ two characters of one number are refused as shape, the rest of the document sound
+✖ „Ucisk” with the bandage stands in a rule of a program, a copy, a base and an earning loop's program, and loads

@@ -1,0 +1,551 @@
+[32m22:01:35 (29736) INFO ProjectReader[39m Found 3 of 694 file(s) to be mutated.
+[32m22:01:35 (29736) INFO Instrumenter[39m Instrumented 3 source file(s) with 154 mutant(s)
+[32m22:01:35 (29736) INFO ConcurrencyTokenProvider[39m Creating 4 test runner process(es).
+[32m22:01:36 (29736) INFO Sandbox[39m Running build command "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json" in ".runs\review-4\head\.stryker-tmp\sandbox-NyYDPT".
+[32m22:01:37 (29736) INFO DryRunExecutor[39m Starting initial test run (tap test runner with "perTest" coverage analysis). This may take a while.
+[32m22:01:52 (29736) INFO DryRunExecutor[39m Initial test run succeeded. Ran 41 tests in 14 seconds (net 10602.0147 ms, overhead 3955.9853000000003 ms).
+
+All tests
+  acceptance.test.mjs
+    ~ tests/sim/acceptance.test.mjs (covered 5)
+  actions.test.mjs
+    ✘ tests/sim/actions.test.mjs (covered 0)
+  body.test.mjs
+    ~ tests/sim/body.test.mjs (covered 5)
+  catch-up.test.mjs
+    ✓ tests/sim/catch-up.test.mjs (killed 25)
+  combat.test.mjs
+    ✓ tests/sim/combat.test.mjs (killed 78)
+  completion.test.mjs
+    ✘ tests/sim/completion.test.mjs (covered 0)
+  conditions.test.mjs
+    ✘ tests/sim/conditions.test.mjs (covered 0)
+  content-revision.test.mjs
+    ~ tests/sim/content-revision.test.mjs (covered 5)
+  copy-actions.test.mjs
+    ✘ tests/sim/copy-actions.test.mjs (covered 0)
+  copy.test.mjs
+    ✘ tests/sim/copy.test.mjs (covered 0)
+  craft-and-tend.test.mjs
+    ✓ tests/sim/craft-and-tend.test.mjs (killed 1)
+  death.test.mjs
+    ✘ tests/sim/death.test.mjs (covered 0)
+  discovery.test.mjs
+    ✘ tests/sim/discovery.test.mjs (covered 0)
+  first-map-balance.test.mjs
+    ~ tests/sim/first-map-balance.test.mjs (covered 5)
+  flow.test.mjs
+    ✘ tests/sim/flow.test.mjs (covered 0)
+  gather.test.mjs
+    ✘ tests/sim/gather.test.mjs (covered 0)
+  gear-acts.test.mjs
+    ✘ tests/sim/gear-acts.test.mjs (covered 0)
+  gear-state.test.mjs
+    ✘ tests/sim/gear-state.test.mjs (covered 0)
+  gear-transfer.test.mjs
+    ✘ tests/sim/gear-transfer.test.mjs (covered 0)
+  hex.test.mjs
+    ✘ tests/sim/hex.test.mjs (covered 0)
+  judging-record.test.mjs
+    ~ tests/sim/judging-record.test.mjs (covered 5)
+  judging.test.mjs
+    ~ tests/sim/judging.test.mjs (covered 131)
+  layout.test.mjs
+    ✘ tests/sim/layout.test.mjs (covered 0)
+  loop-record.test.mjs
+    ✘ tests/sim/loop-record.test.mjs (covered 0)
+  loop.test.mjs
+    ~ tests/sim/loop.test.mjs (covered 5)
+  map-card.test.mjs
+    ✘ tests/sim/map-card.test.mjs (covered 0)
+  new-account-first-pass.test.mjs
+    ~ tests/sim/new-account-first-pass.test.mjs (covered 5)
+  program-counts.test.mjs
+    ✘ tests/sim/program-counts.test.mjs (covered 0)
+  program-list.test.mjs
+    ✘ tests/sim/program-list.test.mjs (covered 0)
+  program.test.mjs
+    ✘ tests/sim/program.test.mjs (covered 0)
+  purity.test.mjs
+    ✘ tests/sim/purity.test.mjs (covered 0)
+  random.test.mjs
+    ✘ tests/sim/random.test.mjs (covered 0)
+  run-record.test.mjs
+    ~ tests/sim/run-record.test.mjs (covered 5)
+  streak.test.mjs
+    ✘ tests/sim/streak.test.mjs (covered 0)
+  team.test.mjs
+    ✘ tests/sim/team.test.mjs (covered 0)
+  tending.test.mjs
+    ✘ tests/sim/tending.test.mjs (covered 0)
+  time.test.mjs
+    ✘ tests/sim/time.test.mjs (covered 0)
+  traits.test.mjs
+    ✘ tests/sim/traits.test.mjs (covered 0)
+  tree-entry.test.mjs
+    ✘ tests/sim/tree-entry.test.mjs (covered 0)
+  trip.test.mjs
+    ~ tests/sim/trip.test.mjs (covered 5)
+  world.test.mjs
+    ✘ tests/sim/world.test.mjs (covered 0)
+
+[NoCoverage] StringLiteral
+src/browser/sim/combat.ts:185:25
+-           throw new Error("combat: selected action has no combat effect");
++           throw new Error("");
+
+[NoCoverage] BlockStatement
+src/browser/sim/combat.ts:203:14
+-         } else {
+-           throw new Error("combat: selected strike has no weapon to strike with");
+-         }
++         } else {}
+
+[NoCoverage] StringLiteral
+src/browser/sim/combat.ts:204:25
+-           throw new Error("combat: selected strike has no weapon to strike with");
++           throw new Error("");
+
+[Survived] ConditionalExpression
+src/browser/sim/combat.ts:184:11
+-         if (!effect || "heals" in effect)
++         if (false)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] LogicalOperator
+src/browser/sim/combat.ts:184:11
+-         if (!effect || "heals" in effect)
++         if (!effect && "heals" in effect)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/browser/sim/combat.ts:184:22
+-         if (!effect || "heals" in effect)
++         if (!effect || "" in effect)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/combat.ts:192:13
+-           if (damage > 0)
++           if (true)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/combat.ts:199:18
+-         } else if ("reducesNextDamageBy" in effect) {
++         } else if (true) {
+Tests ran:
+    tests/sim/combat.test.mjs
+
+
+[Survived] EqualityOperator
+src/browser/sim/combat.ts:192:13
+-           if (damage > 0)
++           if (damage >= 0)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ArithmeticOperator
+src/browser/sim/combat.ts:201:11
+-             effect.reducesNextDamageBy +
+-             skillBonus(run.character.skills, "reduction");
++             effect.reducesNextDamageBy - skillBonus(run.character.skills, "reduction");
+Tests ran:
+    tests/sim/combat.test.mjs
+
+
+[Survived] StringLiteral
+src/browser/sim/combat.ts:202:44
+-             skillBonus(run.character.skills, "reduction");
++             skillBonus(run.character.skills, "");
+Tests ran:
+    tests/sim/combat.test.mjs
+
+
+[Survived] LogicalOperator
+src/browser/sim/combat.ts:196:13
+-               combatItem(action) ?? undefined,
++               combatItem(action) && undefined,
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[NoCoverage] MethodExpression
+src/browser/sim/program.ts:543:12
+-       return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
++       return gearSlots();
+
+[NoCoverage] ArrowFunction
+src/browser/sim/program.ts:543:31
+-       return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
++       return gearSlots().filter(() => undefined);
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/program.ts:543:41
+-       return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
++       return gearSlots().filter((slot) => true);
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/program.ts:543:41
+-       return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
++       return gearSlots().filter((slot) => false);
+
+[NoCoverage] EqualityOperator
+src/browser/sim/program.ts:543:41
+-       return gearSlots().filter((slot) => GEAR_SLOTS[slot] === effect.place);
++       return gearSlots().filter((slot) => GEAR_SLOTS[slot] !== effect.place);
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/program.ts:594:37
+-     if (healsInCombat(action.kind) && health >= BALANCE.body.startHealth)
++     if (healsInCombat(action.kind) && true)
+
+[NoCoverage] EqualityOperator
+src/browser/sim/program.ts:594:37
+-     if (healsInCombat(action.kind) && health >= BALANCE.body.startHealth)
++     if (healsInCombat(action.kind) && health > BALANCE.body.startHealth)
+
+[NoCoverage] EqualityOperator
+src/browser/sim/program.ts:594:37
+-     if (healsInCombat(action.kind) && health >= BALANCE.body.startHealth)
++     if (healsInCombat(action.kind) && health < BALANCE.body.startHealth)
+
+[NoCoverage] StringLiteral
+src/browser/sim/program.ts:595:12
+-       return "zdrowie pełne";
++       return "";
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:513:7
+-     if (!effect) return null;
++     if (false) return null;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:514:7
+-     if ("heals" in effect || "strikes" in effect)
++     if (true)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/browser/sim/program.ts:514:7
+-     if ("heals" in effect || "strikes" in effect)
++     if ("" in effect || "strikes" in effect)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:526:7
+-     if (!effect) return null;
++     if (false) return null;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:528:7
+-     if ("strikes" in effect) {
++     if (true) {
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:530:12
+-       return item === undefined ? null : (ITEMS[item].weapon?.damage ?? null);
++       return false ? null : (ITEMS[item].weapon?.damage ?? null);
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] OptionalChaining
+src/browser/sim/program.ts:530:41
+-       return item === undefined ? null : (ITEMS[item].weapon?.damage ?? null);
++       return item === undefined ? null : (ITEMS[item].weapon.damage ?? null);
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:542:7
+-     if (effect && "place" in effect)
++     if (false)
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] StringLiteral
+src/browser/sim/program.ts:542:17
+-     if (effect && "place" in effect)
++     if (effect && "" in effect)
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ObjectLiteral
+src/browser/sim/program.ts:563:34
+-     if (held !== undefined) return { slot: held, refill: false };
++     if (held !== undefined) return {};
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:560:7
+-     if (item === null) return null;
++     if (false) return null;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] BlockStatement
+src/browser/sim/program.ts:573:62
+-   export function healsInCombat(kind: Action["kind"]): boolean {
+-     const effect = (ACTIONS[kind] as ActionDef).combat;
+-     return effect !== undefined && "heals" in effect;
+-   }
++   export function healsInCombat(kind: Action["kind"]): boolean {}
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:575:10
+-     return effect !== undefined && "heals" in effect;
++     return false;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:575:10
+-     return effect !== undefined && "heals" in effect;
++     return true && "heals" in effect;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] EqualityOperator
+src/browser/sim/program.ts:575:10
+-     return effect !== undefined && "heals" in effect;
++     return effect === undefined && "heals" in effect;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] StringLiteral
+src/browser/sim/program.ts:575:34
+-     return effect !== undefined && "heals" in effect;
++     return effect !== undefined && "" in effect;
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:592:7
+-     if (def.alsoInCombat) return actionRefusal(run, action);
++     if (false) return actionRefusal(run, action);
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:594:7
+-     if (healsInCombat(action.kind) && health >= BALANCE.body.startHealth)
++     if (false)
+Tests ran:
+    tests/sim/catch-up.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/craft-and-tend.test.mjs
+  and 1 more test!
+
+
+[Survived] LogicalOperator
+src/browser/sim/program.ts:615:7
+-     if (!effect || !("strikes" in effect)) return null;
++     if (!effect && !("strikes" in effect)) return null;
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:615:7
+-     if (!effect || !("strikes" in effect)) return null;
++     if (false) return null;
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:619:40
+-       .find((piece) => piece !== null && piece !== item);
++       .find((piece) => piece !== null && true);
+Tests ran:
+    tests/sim/combat.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:619:22
+-       .find((piece) => piece !== null && piece !== item);
++       .find((piece) => true);
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] LogicalOperator
+src/browser/sim/program.ts:619:22
+-       .find((piece) => piece !== null && piece !== item);
++       .find((piece) => piece !== null || piece !== item);
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:620:32
+-     return held === undefined || held === null
++     return held === undefined || false
+Tests ran:
+    tests/sim/combat.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/program.ts:619:22
+-       .find((piece) => piece !== null && piece !== item);
++       .find((piece) => true && piece !== item);
+Tests ran:
+    tests/sim/combat.test.mjs
+    tests/sim/judging.test.mjs
+
+
+[Survived] StringLiteral
+src/browser/sim/programs.ts:203:10
+-       case "tend":
++       case "":
+Tests ran:
+    tests/sim/acceptance.test.mjs
+    tests/sim/body.test.mjs
+    tests/sim/combat.test.mjs
+  and 8 more tests!
+
+
+[Survived] StringLiteral
+src/browser/sim/programs.ts:204:10
+-       case "pressure":
++       case "":
+Tests ran:
+    tests/sim/acceptance.test.mjs
+    tests/sim/body.test.mjs
+    tests/sim/combat.test.mjs
+  and 8 more tests!
+
+
+[Survived] StringLiteral
+src/browser/sim/programs.ts:202:10
+-       case "craft":
++       case "":
+Tests ran:
+    tests/sim/acceptance.test.mjs
+    tests/sim/body.test.mjs
+    tests/sim/combat.test.mjs
+  and 8 more tests!
+
+
+[Survived] StringLiteral
+src/browser/sim/programs.ts:205:10
+-       case "equip":
++       case "":
+Tests ran:
+    tests/sim/acceptance.test.mjs
+    tests/sim/body.test.mjs
+    tests/sim/combat.test.mjs
+  and 8 more tests!
+
+
+Ran 1.73 tests per mutant on average.
+-------------|------------------|----------|-----------|------------|----------|----------|
+             | % Mutation score |          |           |            |          |          |
+File         |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-------------|--------|---------|----------|-----------|------------|----------|----------|
+All files    |  67.53 |   73.24 |      104 |         0 |         38 |       12 |        0 |
+ combat.ts   |  55.56 |   62.50 |       15 |         0 |          9 |        3 |        0 |
+ program.ts  |  71.67 |   77.48 |       86 |         0 |         25 |        9 |        0 |
+ programs.ts |  42.86 |   42.86 |        3 |         0 |          4 |        0 |        0 |
+-------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m22:02:40 (29736) INFO JsonReporter[39m Your report can be found at: file:///.runs/review-4/head/.runs/stryker/review-mutation.json
+[32m22:02:40 (29736) INFO MutationTestExecutor[39m Done in 1 minute and 6 seconds.
+stryker exit 0

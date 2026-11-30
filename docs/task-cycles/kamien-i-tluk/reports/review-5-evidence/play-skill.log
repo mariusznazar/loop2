@@ -1,0 +1,26 @@
+﻿
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/agent_workflow/test_loop2_play_skill.py
+
+node.exe : ..F.....
+At line:1 char:1
++ & "a program of the system" "the system program directory of Node/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (..F.....:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+======================================================================
+FAIL: test_both_copies_are_byte_identical (test_loop2_play_skill.Loop2PlaySkill.test_both_copies_are_byte_identical)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\agent_workflow\test_loop2_play_skill.py", line 53, in test_both_c
+opies_are_byte_identical
+    self.assertEqual(read_bytes(CLAUDE_COPY, name), read_bytes(AGENTS_COPY, name), name)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'---[19437 chars]Uderz\xe2\x80\x9d, \xe2\x80\x9eKopnij\xe2\x80\[8935 chars]e.\n' != b'---[19437 chars]
+Uderz \xe2\x80\x94 patyk\xe2\x80\x9d, \xe2\x80[8758 chars]e.\n' : SKILL.md
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.341s
+
+FAILED (failures=1)

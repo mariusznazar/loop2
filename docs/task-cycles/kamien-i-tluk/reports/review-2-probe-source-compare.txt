@@ -1,0 +1,7 @@
+rock: equal=True src_len=573 blob_len=549 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+rope-coil: equal=True src_len=4921 blob_len=4896 src_nl=True blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+wood-club: equal=True src_len=2662 blob_len=2638 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+fox-head: equal=True src_len=1101 blob_len=1077 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+auto-repair: equal=True src_len=2195 blob_len=2171 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+gloves: equal=True src_len=4448 blob_len=4424 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False
+wolf-head: equal=True src_len=1138 blob_len=1114 src_nl=False blob_nl=False paths_src=2 paths_blob=1 cr=False nonascii=False

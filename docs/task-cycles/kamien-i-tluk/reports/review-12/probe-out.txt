@@ -1,0 +1,19 @@
+unchanged: "ok"
+team wear with __proto__ extra: {"ok":false,"reason":"shape"}
+team wear with __proto__ in place of club: {"ok":false,"reason":"shape"}
+team wear with constructor in place of club: {"ok":false,"reason":"shape"}
+all wear places with __proto__ object: {"ok":false,"reason":"shape"}
+wear count 1e400: {"ok":false,"reason":"shape"}
+wear count -0: "ok"
+wear count 3.0 (integer): "ok"
+wear is null: {"ok":false,"reason":"shape"}
+wear is boolean: {"ok":false,"reason":"shape"}
+result wear missing: {"ok":false,"reason":"shape"}
+result wear club above limit: {"ok":false,"reason":"shape"}
+result wear club limit-1: "ok"
+broke true on equip turn: {"ok":false,"reason":"shape"}
+broke false on equip turn: "ok"
+broke as 1: {"ok":false,"reason":"shape"}
+broke as object: {"ok":false,"reason":"shape"}
+extra key beside broke: {"ok":false,"reason":"shape"}
+character action keys: "ok"

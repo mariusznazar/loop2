@@ -1,0 +1,18 @@
+{"kind":"strike","item":"__proto__"} -> refused
+{"kind":"strike","item":"constructor"} -> refused
+{"kind":"strike","item":"toString"} -> refused
+{"kind":"strike","item":["stick"]} -> refused
+{"kind":"strike","item":{}} -> refused
+{"kind":"strike","item":null} -> refused
+{"kind":"strike","item":"Stick"} -> refused
+{"kind":"strike","item":"stick "} -> refused
+{"kind":"Strike","item":"stick"} -> refused
+{"kind":"strike","item":"club","damage":999} -> accepted {"kind":"strike","item":"club"}
+hand bandage, stick nowhere -> {"bar":"blocked","reason":"w ręku: opatrunek"}
+hand rope, stick nowhere -> {"bar":"blocked","reason":"w ręku: sznur"}
+hand stone, stick nowhere -> {"bar":"blocked","reason":"w ręku: kamień"}
+0: {"ruleId":1,"action":{"kind":"equip","item":"club"},"refill":false,"damage":0,"creatureHealth":24,"characterHealth":93}
+1: {"ruleId":2,"action":{"kind":"strike","item":"club"},"refill":false,"damage":12,"creatureHealth":12,"characterHealth":86}
+2: {"ruleId":2,"action":{"kind":"strike","item":"club"},"refill":false,"damage":12,"creatureHealth":0,"characterHealth":79}
+outcome creatureDefeated health 79
+gear.mainHand club backpack stick 1 club 0

@@ -1,0 +1,31 @@
+﻿v12 former with own __proto__ holding item: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v12 former whose kind stands only in __proto__: skipped [document unchanged: true]
+v12 rule whose action stands only in __proto__: skipped [document unchanged: true]
+v12 rule with own action and __proto__ action: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v12 program with own __proto__ key: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v12 program whose groups stand only in __proto__: skipped [document unchanged: true]
+v12 action that is a number: skipped [document unchanged: true]
+v12 action that is a list holding the former: skipped [document unchanged: true]
+v12 rule that is a string: skipped [document unchanged: true]
+v12 rules that is an object: skipped [document unchanged: true]
+v12 former with kind duplicated (last wins in JSON): read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v12 former strike in a group condition: skipped [document unchanged: true]
+v12 new strike with stick in an old document: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v8 former with own __proto__ holding item: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v8 former whose kind stands only in __proto__: skipped [document unchanged: true]
+v8 rule whose action stands only in __proto__: skipped [document unchanged: true]
+v8 rule with own action and __proto__ action: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v8 program with own __proto__ key: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v8 program whose groups stand only in __proto__: skipped [document unchanged: true]
+v8 action that is a number: skipped [document unchanged: true]
+v8 action that is a list holding the former: skipped [document unchanged: true]
+v8 rule that is a string: skipped [document unchanged: true]
+v8 rules that is an object: skipped [document unchanged: true]
+v8 former with kind duplicated (last wins in JSON): read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v8 former strike in a group condition: skipped [document unchanged: true]
+v8 new strike with stick in an old document: read [ [{"kind":"strike","item":"stick"}]] [document unchanged: true]
+v13 document with the former strike: unreadable
+cyclic rule as its own action: skipped
+200000 rules of the former strike: read {"kind":"strike","item":"stick"} in 203 ms; document action still strikeWithStick
+getter that throws on an extra key of the program (non-JSON): THREW TypeError
+two reads share no translated action: same within read: false, same across reads: false

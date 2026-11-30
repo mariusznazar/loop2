@@ -1,0 +1,76 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/chronicle.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a chronicle built from a game with no map run holds nothing, with Kronika and Wszystko picked (2.207ms)
+✔ a send starts the chronicle anew from the start of the first activity at minute 0, with Kronika and Wszystko picked (2.639ms)
+✔ a wait gives one entry when it starts and none for the minutes it lasts (0.4708ms)
+✔ the start of an action gives its entry in the words of the rule's row, with no number of a rule (0.4366ms)
+✔ a loss of the streak gives „Passa {passa} przerwana: {przyczyna}” in danger, for each cause (0.401ms)
+✔ a campfire going out, a death and a completion give entries of the kind Świat in the words of „Teraz” (0.4191ms)
+✔ the end of an action, a step, a revealed tile, an exchange and the end of an encounter give no entry and change nothing (0.3467ms)
+✔ an attack places the paragraph at its minute among the entries, and the next attack moves it (0.4954ms)
+✖ an encounter whose strike refilled the main hand gives one line of it after its paragraph, among the actions, and a strike that did not refill gives none (1.3004ms)
+✖ a real encounter in which the strike takes a stick into the empty hand gives the line of it among the entries, once, after its paragraph (5.072ms)
+✔ an attack ends the wait before it, so the next wait gives its entry (0.4256ms)
+✔ „Restart” clears the entries and the paragraph and keeps the tab and the filter (0.4083ms)
+✔ „Zakończ” clears the entries and the paragraph (0.3454ms)
+✔ a chronicle built from a loaded state holds the paragraph of the last encounter alone, at the attack's minute (0.2458ms)
+✔ a chronicle built from a loaded state with no attack holds nothing (0.174ms)
+✔ a load in the middle of a wait gives that wait no entry, and a load in an action gives the next wait its entry (0.2146ms)
+✔ the first chill gives one entry of the discovery holding the band's text, the loss of the streak, and no entry of a change (4.0008ms)
+✔ the first chill of a copy that holds a rule „Eksploruj” of the player's own gives an entry of the discovery with no sentence about a rule (2.7731ms)
+✔ the entry of a discovery keeps the group the band named at the discovery after the group is renamed (2.6478ms)
+✔ an edit of the copy gives its entry and then the loss of the streak it caused, in the same minute (1.5051ms)
+✔ an edit of a saved program gives no entry (0.9844ms)
+✔ a save, a save as a new program, a switch and a discard each give their entry with the program's name (1.9532ms)
+✔ an edit of the copy after a death stands at the game minute of the death (1.0606ms)
+✔ a filter's window holds its newest entries up to its size, newest first, and says whether more stand beyond it (0.3781ms)
+✔ the paragraph stands in the window of Wszystko only where the window reaches its place (0.2224ms)
+✔ the number changes at every change of the chronicle, the tab or the filter, and at nothing else (0.2415ms)
+✔ the number of the map run changes at a send and at „Restart”, and at nothing else (0.4226ms)
+✔ a listener is called once for a result that changed the chronicle and once for a pick that changed it, and never after it stopped (0.2679ms)
+✔ the entries up to the death end with its entry, oldest first, leave out the paragraph of the last encounter and stay as they were after an edit (0.2924ms)
+✔ the entries up to the death are empty while no death is recorded and after a load (0.1917ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 28
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.1643
+
+✖ failing tests:
+
+test at tests\view\chronicle.test.mjs:304:1
+✖ an encounter whose strike refilled the main hand gives one line of it after its paragraph, among the actions, and a strike that did not refill gives none (1.3004ms)
+  TypeError: Cannot read properties of undefined (reading 'combat')
+      at refillWords (file:///dist/browser/view/combat-line.js:20:24)
+      at eventEntry (file:///dist/browser/view/chronicle-entries.js:301:39)
+      at Object.record (file:///dist/browser/view/chronicle.js:119:35)
+      at recordEvents (file:///tests/view/chronicle.test.mjs:59:13)
+      at TestContext.<anonymous> (file:///tests/view/chronicle.test.mjs:328:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\chronicle.test.mjs:341:1
+✖ a real encounter in which the strike takes a stick into the empty hand gives the line of it among the entries, once, after its paragraph (5.072ms)
+  TypeError: Cannot read properties of undefined (reading 'alsoInCombat')
+      at combatRefusal (file:///dist/browser/sim/program.js:444:13)
+      at judgeRule (file:///dist/browser/sim/program.js:484:11)
+      at judgeProgram (file:///dist/browser/sim/program.js:516:28)
+      at chooseCombatRule (file:///dist/browser/sim/program.js:536:24)
+      at resolveCombat (file:///dist/browser/sim/combat.js:102:22)
+      at finishMinute (file:///dist/browser/sim/run.js:563:24)
+      at stepMinute (file:///dist/browser/sim/run.js:544:22)
+      at TestContext.<anonymous> (file:///tests/view/chronicle.test.mjs:374:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)

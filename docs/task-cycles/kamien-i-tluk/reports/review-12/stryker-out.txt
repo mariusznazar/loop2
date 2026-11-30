@@ -1,0 +1,220 @@
+﻿[32m23:25:20 (30640) INFO ProjectReader[39m Found 5 of 695 file(s) to be mutated.
+[32m23:25:20 (30640) INFO Instrumenter[39m Instrumented 5 source file(s) with 92 mutant(s)
+[32m23:25:20 (30640) INFO ConcurrencyTokenProvider[39m Creating 4 test runner process(es).
+[32m23:25:21 (30640) INFO Sandbox[39m Running build command "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json" in ".runs\review-12\head\.stryker-tmp\sandbox-E57Xij".
+[32m23:25:23 (30640) INFO DryRunExecutor[39m Starting initial test run (tap test runner with "perTest" coverage analysis). This may take a while.
+[32m23:25:26 (30640) INFO DryRunExecutor[39m Initial test run succeeded. Ran 14 tests in 2 seconds (net 1436.6527 ms, overhead 1554.3473 ms).
+
+All tests
+  combat.test.mjs
+    ✓ tests/sim/combat.test.mjs (killed 15)
+  data.test.mjs
+    ~ tests/sim/data.test.mjs (covered 6)
+  death.test.mjs
+    ~ tests/sim/death.test.mjs (covered 31)
+  encounters.test.mjs
+    ✓ tests/sim/encounters.test.mjs (killed 2)
+  gear-combat.test.mjs
+    ✓ tests/sim/gear-combat.test.mjs (killed 2)
+  gear-state.test.mjs
+    ~ tests/sim/gear-state.test.mjs (covered 6)
+  gear-transfer.test.mjs
+    ~ tests/sim/gear-transfer.test.mjs (covered 6)
+  gear-wear.test.mjs
+    ✓ tests/sim/gear-wear.test.mjs (killed 1)
+  loop.test.mjs
+    ✓ tests/sim/loop.test.mjs (killed 16)
+  pressure.test.mjs
+    ✓ tests/sim/pressure.test.mjs (killed 26)
+  purity.test.mjs
+    ~ tests/sim/purity.test.mjs (covered 6)
+  skills.test.mjs
+    ~ tests/sim/skills.test.mjs (covered 24)
+  team.test.mjs
+    ~ tests/sim/team.test.mjs (covered 31)
+  weapon-wear.test.mjs
+    ✓ tests/sim/weapon-wear.test.mjs (killed 10)
+
+[NoCoverage] CallExpression
+src/browser/sim/saved-game.ts:580:47
+-       if (id >= nextCharacterId || ids.has(id)) refuse();
++       if (id >= nextCharacterId || ids.has(id)) ;
+
+[NoCoverage] CallExpression
+src/browser/sim/saved-game.ts:798:5
+-       refuse();
++       ;
+
+[NoCoverage] CallExpression
+src/browser/sim/saved-game.ts:800:45
+-     if (refill && combatItem(acted) === null) refuse();
++     if (refill && combatItem(acted) === null) ;
+
+[NoCoverage] CallExpression
+src/browser/sim/saved-game.ts:855:39
+-     if (backpackCount(left) > capacity) refuse();
++     if (backpackCount(left) > capacity) ;
+
+[NoCoverage] CallExpression
+src/browser/sim/saved-game.ts:1095:28
+-     if (owner === undefined) refuse();
++     if (owner === undefined) ;
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:580:9
+-       if (id >= nextCharacterId || ids.has(id)) refuse();
++       if (false) refuse();
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:580:9
+-       if (id >= nextCharacterId || ids.has(id)) refuse();
++       if (false || ids.has(id)) refuse();
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[Survived] LogicalOperator
+src/browser/sim/saved-game.ts:580:9
+-       if (id >= nextCharacterId || ids.has(id)) refuse();
++       if (id >= nextCharacterId && ids.has(id)) refuse();
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[Survived] EqualityOperator
+src/browser/sim/saved-game.ts:580:9
+-       if (id >= nextCharacterId || ids.has(id)) refuse();
++       if (id > nextCharacterId || ids.has(id)) refuse();
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[Survived] CallExpression
+src/browser/sim/saved-game.ts:581:5
+-       ids.add(id);
++       ;
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:797:7
+-     if (!isTurnAction(acted) || !branchActionAvailable(skills, acted.kind))
++     if (false)
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] LogicalOperator
+src/browser/sim/saved-game.ts:797:7
+-     if (!isTurnAction(acted) || !branchActionAvailable(skills, acted.kind))
++     if (!isTurnAction(acted) && !branchActionAvailable(skills, acted.kind))
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:800:7
+-     if (refill && combatItem(acted) === null) refuse();
++     if (false) refuse();
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:802:8
+-     if ((acted.kind === "equip" || healsInCombat(acted.kind)) && damage !== 0)
++     if ((false || healsInCombat(acted.kind)) && damage !== 0)
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] StringLiteral
+src/browser/sim/saved-game.ts:802:23
+-     if ((acted.kind === "equip" || healsInCombat(acted.kind)) && damage !== 0)
++     if ((acted.kind === "" || healsInCombat(acted.kind)) && damage !== 0)
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:855:7
+-     if (backpackCount(left) > capacity) refuse();
++     if (false) refuse();
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] EqualityOperator
+src/browser/sim/saved-game.ts:855:7
+-     if (backpackCount(left) > capacity) refuse();
++     if (backpackCount(left) >= capacity) refuse();
+Tests ran:
+    tests/sim/pressure.test.mjs
+    tests/sim/weapon-wear.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/saved-game.ts:1095:7
+-     if (owner === undefined) refuse();
++     if (false) refuse();
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+[NoCoverage] StringLiteral
+src/browser/sim/wear.ts:28:42
+-     if (row === undefined) throw new Error(`wear: ${weapon} is no weapon`);
++     if (row === undefined) throw new Error(``);
+
+[Survived] ConditionalExpression
+src/browser/sim/wear.ts:28:7
+-     if (row === undefined) throw new Error(`wear: ${weapon} is no weapon`);
++     if (false) throw new Error(`wear: ${weapon} is no weapon`);
+Tests ran:
+    tests/sim/loop.test.mjs
+    tests/sim/pressure.test.mjs
+    tests/sim/death.test.mjs
+  and 2 more tests!
+
+
+Ran 1.82 tests per mutant on average.
+---------------|------------------|----------|-----------|------------|----------|----------|
+               | % Mutation score |          |           |            |          |          |
+File           |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+All files      |  78.26 |   83.72 |       72 |         0 |         14 |        6 |        0 |
+ combat.ts     | 100.00 |  100.00 |       14 |         0 |          0 |        0 |        0 |
+ run.ts        | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        0 |
+ saved-game.ts |  70.97 |   77.19 |       44 |         0 |         13 |        5 |        0 |
+ wear.ts       |  75.00 |   85.71 |        6 |         0 |          1 |        1 |        0 |
+---------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m23:25:40 (30640) INFO JsonReporter[39m Your report can be found at: file:///.runs/review-12/head/.runs/stryker/mutation.json
+[32m23:25:40 (30640) INFO MutationTestExecutor[39m Done in 20 seconds.

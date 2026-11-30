@@ -1,0 +1,7 @@
+unchanged: ok
+team rank taken, team club lowered below the base limit: ok
+team rank taken alone: {"ok":false,"reason":"shape"}
+run rank taken, run and result clubs lowered: ok
+run rank taken, only run club lowered: {"ok":false,"reason":"shape"}
+run rank taken alone: {"ok":false,"reason":"shape"}
+team wear above run limit but below team limit (run rank taken, run/result lowered): ok
