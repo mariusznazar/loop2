@@ -1257,9 +1257,9 @@ wtedy nad „Umiejętnościami” prawego.
 - Zużycie broni w ręce głównej (D-467, D-471): gdy ręka główna trzyma broń, tuż pod kafelkami, nad
   wyborem, stoi jeden wiersz w `text`, bo to wartość do przeczytania, nie wyjaśnienie; wiersz łamie
   się między słowami, gdy obszar jest wąski. Dla broni liczonej w sztukach, patyka, to „{Przedmiot} —
-  {n} z {limit} ciosów”, „Patyk — 8 z 8 ciosów”: {limit} to ciosy broni z danych i ciosy za każdą
-  kupioną rangę gałęzi „Mocne wiązanie”, a {n} to {limit} bez ciosów, które postać straciła tym
-  rodzajem broni (`wearWords`). Dla broni trzymanej egzemplarzami, tłuka, to słowa egzemplarza z
+  {n} z {limit} ciosów”, „Patyk — 8 z 8 ciosów”: {limit} to ciosy broni z danych, a {n} to {limit}
+  bez ciosów, które postać straciła tym rodzajem broni (`wearWords`); rangi „Mocne wiązanie”
+  niczego do tego nie dokładają. Dla broni trzymanej egzemplarzami, tłuka, to słowa egzemplarza z
   ręki, „{Przedmiot} — {n} z {limit} ciosów, {d} obrażeń”, „Tłuk — 16 z 22 ciosów, 14 obrażeń”:
   {limit} to ciosy tego egzemplarza, {n} to {limit} bez jego zużycia, a {d} to jego obrażenia, jedną
   liczbą, z rzeczownikiem odmienionym przez tę liczbę (`pieceWords`); egzemplarz niesie swoje ciosy
@@ -1721,7 +1721,7 @@ egzemplarze po rodzaju, jak inne przedmioty, więc dwa tłuki to „tłuk 2”, 
 zapisy z liczbami (D-311). Zaraz po sztuce ręki głównej,
 gdy jest bronią, stoją w nawiasie jej słowa, te same co na ekranie Postać (D-467): dla broni
 liczonej w sztukach „{Przedmiot} — {n} z {limit} ciosów”, czytane z liczb przejścia, czyli z ciosów,
-które postać w tym przejściu straciła tym rodzajem broni, i z jej kupionych rang „Mocne wiązanie”;
+które postać w tym przejściu straciła tym rodzajem broni, i z ciosów broni z danych;
 dla egzemplarza „{Przedmiot} — {n} z {limit} ciosów, {d} obrażeń”, czytane z egzemplarza, który
 stoi w ręce postaci w tym przejściu — z jego własnych ciosów, jego zużycia i jego obrażeń, jedną
 liczbą — nie z danych rodzaju ani z liczników postaci (D-471). Wiersz wyposażenia łamie się między

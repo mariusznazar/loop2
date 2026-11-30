@@ -94,19 +94,14 @@ function slotName(slot: GearSlot): string {
 
 /**
  * The words of the weapon in the main hand of a character with the blows it has left, „Tłuk — 14 z 20
- * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the skills are the
+ * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the pieces are the
  * character's, which the tiles' gear is kept with outside a map run (D-452).
  */
 function handWear(character: Character): string | null {
   const item = character.gear.mainHand;
   return item === null
     ? null
-    : mainHandWords(
-        item,
-        character.gearPieces.mainHand,
-        character.wear,
-        character.skills,
-      );
+    : mainHandWords(item, character.gearPieces.mainHand, character.wear);
 }
 
 /**

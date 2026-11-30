@@ -282,7 +282,7 @@ export type GearPieces = Record<GearSlot, Piece | null>;
 /**
  * The blows of wear lost by each kind of weapon counted in pieces (D-145, D-471): one count for every
  * item whose row carries a weapon and does not mark it as kept piece by piece, every such item present
- * and no other, each from 0 and below the weapon's limit of blows for the character's bought ranks,
+ * and no other, each from 0 and below the blows the weapon's data give (`blowLimit`),
  * since the blow that reaches the limit breaks the weapon and sets its count to 0. A weapon kept piece
  * by piece has no count: the wear it has borne stands at its piece.
  */

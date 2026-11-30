@@ -6,7 +6,11 @@
 // strikes for 12, and the stick withstands 8 (D-145, D-379).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { gearLine, wearWords } from "../../dist/browser/view/gear-lines.js";
+import {
+  gearLine,
+  mainHandWords,
+  wearWords,
+} from "../../dist/browser/view/gear-lines.js";
 
 const EMPTY = {
   mainHand: null,
@@ -183,9 +187,10 @@ test("the function changes neither the gear, the pieces nor the counts it is giv
 
 // Catches the words of the count built for an item that is no weapon, and a count that is not the limit
 // less the blows lost of the item's own kind.
-test("the words of the wear of a weapon counted in pieces are „{Przedmiot} — {n} z {limit} ciosów” with the item's name capitalised, and an item that is no weapon has none", () => {
+test("the words of the wear of a weapon counted in pieces are „{Przedmiot} — {n} z {limit} ciosów” with the item's name capitalised, and an item that is no weapon in the main hand has none", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give, in the form „{Przedmiot} — {n} z {limit} ciosów”, such as „Tłuk — 14 z 20 ciosów”"
-  assert.equal(wearWords("stick", { stick: 7, club: 6 }, {}), "Patyk — 1 z 8 ciosów");
-  assert.equal(wearWords("bandage", { stick: 7, club: 6 }, {}), null);
-  assert.equal(wearWords("rope", { stick: 7, club: 6 }, {}), null);
+  assert.equal(wearWords("stick", { stick: 7 }), "Patyk — 1 z 8 ciosów");
+  assert.equal(mainHandWords("stick", null, { stick: 7 }), "Patyk — 1 z 8 ciosów");
+  assert.equal(mainHandWords("bandage", null, { stick: 7 }), null);
+  assert.equal(mainHandWords("rope", null, { stick: 7 }), null);
 });

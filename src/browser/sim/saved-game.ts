@@ -561,7 +561,7 @@ function resurrectionUses(
  * Each character holds its gear and the pieces of it, which agree with the gear's slots, the slots of
  * the data the player changed, each once, which the game reads against the earning loops once it has
  * read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows lost by each
- * kind of weapon counted in pieces, below the limits its own ranks give (D-145).
+ * kind of weapon counted in pieces, below the limit of blows its data give (D-145).
  */
 function team(
   value: unknown,
@@ -609,7 +609,7 @@ function team(
       gearPieces: heldPieces,
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
       gearChanges: count(character.gearChanges),
-      wear: wear(character.wear, skills),
+      wear: wear(character.wear),
     };
   });
   const kept = chest(read.chest);
@@ -782,17 +782,17 @@ function agreeGearWithPieces(items: Gear, held: GearPieces): void {
 /**
  * The blows lost by each kind of weapon counted in pieces (D-145, D-471): every such weapon of the data
  * present and no other item, a weapon kept piece by piece included in the no other, each a safe integer
- * from 0 up to one less than the weapon's limit for a character holding `skills`, since the blow that
- * reaches the limit breaks the weapon and sets its count to 0. A kind kept piece by piece wears at its
- * pieces, so a count of it is a key the document may not hold.
+ * from 0 up to one less than the blows the weapon's data give (`blowLimit`), since the blow that reaches
+ * the limit breaks the weapon and sets its count to 0. A kind kept piece by piece wears at its pieces,
+ * so a count of it is a key the document may not hold.
  */
-function wear(value: unknown, skills: CharacterSkills): Wear {
+function wear(value: unknown): Wear {
   const weapons = countedWeaponItems();
   const read = fields(value, weapons);
   const lost = {} as Wear;
   for (const weapon of weapons) {
     const blows = count(read[weapon]);
-    if (blows >= blowLimit(skills, weapon)) refuse();
+    if (blows >= blowLimit(weapon)) refuse();
     lost[weapon] = blows;
   }
   return lost;
@@ -949,8 +949,7 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
  * The result of an encounter, with the gear, the backpack, their pieces and the blows lost its turns
  * left: a gear and its pieces as any gear is read, a backpack and its pieces each within the carrying
  * capacity of the map run's character, `capacity`, and agreeing with its counts, blows below the
- * limits that character's `skills` give, and turns of actions that character may carry out, by its
- * `skills`.
+ * limits of the data, and turns of actions that character may carry out, by its `skills`.
  */
 function combatResult(
   value: unknown,
@@ -988,7 +987,7 @@ function combatResult(
     backpack: left,
     backpackPieces: leftPieces,
     gearPieces: heldPieces,
-    wear: wear(read.wear, skills),
+    wear: wear(read.wear),
   };
 }
 
@@ -1246,7 +1245,7 @@ function plainMapRun(
     backpackPieces: carriedPieces,
     gear: held,
     gearPieces: heldPieces,
-    wear: wear(carried.wear, skills),
+    wear: wear(carried.wear),
   };
 
   const campfires = list(read.campfires).map((item): Campfire => {

@@ -1,8 +1,6 @@
 import { ITEMS } from "./data/items.js";
 import { keptPieceByPiece, type Piece } from "./pieces.js";
-import { bindingBlowsOf } from "./skills.js";
 import type {
-  CharacterSkills,
   CountedWeaponId,
   GearSlot,
   ItemId,
@@ -104,16 +102,14 @@ export function sameWear(left: Wear, right: Wear): boolean {
 }
 
 /**
- * The limit of blows of the character's count for a weapon counted in pieces (D-145, D-379): the blows
- * its data give, with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row
- * carries the mark of binding. A weapon kept piece by piece has no count to limit: its piece breaks at
- * the blows of its own, which its maker gave it at the making (D-473), so what this gives for such a
- * kind is the blows its row and the ranks give, not the blows of any piece.
+ * The limit of blows of a weapon counted in pieces (D-145): the blows its data give, which the count of
+ * its kind reaches at the blow that breaks it. The bought ranks of „Mocne wiązanie” add nothing to it:
+ * they act at the making of a piece and change no count (D-473). `struck`, the load of a saved game and
+ * the words of the wear all read this one limit. A weapon kept piece by piece has no count and so no
+ * limit here: its piece breaks at the blows of its own, which its maker gave it at the making.
  */
-export function blowLimit(skills: CharacterSkills, weapon: WeaponId): number {
-  const row = ITEMS[weapon].weapon;
-  if (row === undefined) throw new Error(`wear: ${weapon} is no weapon`);
-  return row.blows + bindingBlowsOf(skills, weapon);
+export function blowLimit(weapon: CountedWeaponId): number {
+  return ITEMS[weapon].weapon!.blows;
 }
 
 /**
@@ -134,7 +130,7 @@ export function struck(
     throw new Error(`wear: ${slot} holds no ${weapon} to strike with`);
   if (keptPieceByPiece(weapon)) return struckPiece(character, slot);
   const lost = character.wear[weapon] + 1;
-  if (lost < ITEMS[weapon].weapon!.blows)
+  if (lost < blowLimit(weapon))
     return {
       character: { ...character, wear: { ...character.wear, [weapon]: lost } },
       broke: false,

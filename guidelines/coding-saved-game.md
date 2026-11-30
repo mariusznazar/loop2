@@ -122,8 +122,8 @@ wskrzeszenia drużyny (zużytych użyć nie może być więcej, także w rozlicz
 archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę), progi
 wprawy, od których zależą punkty do wydania na rangi, oraz granicę ciosów
 każdej broni liczonej w sztukach (dziś patyka): licznik ciosów postaci, postaci przebiegu i wyniku walki jest mniejszy od
-granicy, jaką dają ciosy z danych broni i kupione rangi „Mocne wiązanie”
-(D-145, D-379), więc obniżenie ciosów broni w danych odrzuca zapis, którego
+granicy, jaką dają ciosy z danych broni, bez rang „Mocne wiązanie”, które
+działają przy wytworzeniu egzemplarza (D-145, D-473), więc obniżenie ciosów broni w danych odrzuca zapis, którego
 licznik stoi na nowej granicy albo nad nią. Broń trzymana egzemplarzami nie ma licznika: jej zużycie stoi przy egzemplarzu i wczytanie sprawdza, że jest liczbą całkowitą od 0 i mniejszą od ciosów tego egzemplarza, bo zużycie równe ciosom albo wyższe oznacza egzemplarz już pęknięty. Liczba egzemplarzy każdego rodzaju trzymanego egzemplarzami musi być równa liczbie jego egzemplarzy w każdym miejscu, w którym stoją (skrzynce, plecaku przebiegu, plecaku wyniku walki i wyposażeniu), a broń w ręce ma egzemplarz wtedy i tylko wtedy, gdy jest to rodzaj trzymany egzemplarzami; inaczej dokument jest odrzucany jako `shape`. Zmiana którejś
 z tych rzeczy nie podnosi wersji sama (poza dodaniem albo usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje grę, jakiej reguły już nie robią; te ją podnoszą), ale dokumenty bieżącej wersji, które
 jej już nie spełniają, są odrzucane jako uszkodzone (powód `shape`, zdanie

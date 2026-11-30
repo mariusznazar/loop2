@@ -1,11 +1,11 @@
 // The blows of wear that each kind of weapon counted in pieces has lost, in the game state: the counts a
-// character holds, the counts a map run starts with, the limit of blows of a weapon for a character, the
+// character holds, the counts a map run starts with, the limit of blows of a weapon counted in pieces, the
 // wear and the break of a weapon in an encounter, and the counts the saved game state holds. A weapon
 // kept piece by piece, the club, has no count: it wears at its piece (D-471). The expectations come
 // from D-145 (the character holds the count of blows, one for each kind of weapon counted in pieces,
 // each strike loses one blow, and a piece breaks at the limit of blows its data give), D-457 (an empty hand takes its piece
 // from the backpack at the strike), D-144 (the wolf's 24 health and strike of 7, the damage of the stick
-// and the club in their rows), D-379 („Mocne wiązanie” +5 blows for a weapon the data mark for binding)
+// and the club in their rows), D-473 („Mocne wiązanie” acts at the making of a piece, not on a count)
 // and D-213 and D-206 (the strict load) in foundations/decisions.md. The limits of blows are read from
 // the items' data, never written here.
 import assert from "node:assert/strict";
@@ -181,20 +181,23 @@ test("a sent map run's character holds the counts of blows of the team's charact
   assert.deepEqual(given.character.wear, { stick: 0 });
 });
 
-// Catches a bonus of „Mocne wiązanie” left out of the limit, given to the stick, which carries no mark
-// of binding, or counted other than by 5 blows a rank.
-test("the limit of blows of the club grows with „Mocne wiązanie” and that of the stick does not", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
-  const bound = (rank) => toolmaking(rank === 0 ? {} : { strongBinding: rank });
-  assert.deepEqual(
-    [0, 1, 2, 3].map((rank) => blowLimit(bound(rank), "club")),
-    [CLUB_BLOWS, CLUB_BLOWS + 5, CLUB_BLOWS + 10, CLUB_BLOWS + 15],
+// Catches a bonus of „Mocne wiązanie” added to the limit of a weapon counted in pieces: the stick carries
+// no mark of binding, and the ranks act at the making of a piece (D-473), so the limit is the data's blows
+// whatever the character bought.
+test("the limit of blows of a weapon counted in pieces is the blows its data give, whatever ranks of „Mocne wiązanie” a character bought", () => {
+  // decision: D-145 "the count of blows that the next sentence gives is that of a weapon counted in pieces alone, which breaks at the limit of blows the data of the item give, leaving the main hand"
+  assert.equal(blowLimit("stick"), STICK_BLOWS);
+  const result = fight([always(STRIKE_STICK)], {
+    gear: { mainHand: "stick" },
+    wear: { stick: STICK_BLOWS - 1 },
+    skills: toolmaking({ strongBinding: 3 }),
+  });
+  assert.equal(
+    result.gear.mainHand,
+    null,
+    "a stick one blow from its data's limit breaks at the next strike",
   );
-  assert.deepEqual(
-    [0, 1, 2, 3].map((rank) => blowLimit(bound(rank), "stick")),
-    [STICK_BLOWS, STICK_BLOWS, STICK_BLOWS, STICK_BLOWS],
-  );
-  assert.equal(blowLimit({}, "club"), CLUB_BLOWS, "a character with no skill");
+  assert.deepEqual(result.wear, { stick: 0 });
 });
 
 // Catches a strike that wears no weapon, wears it by more than one blow, wears the other kind, or wears
