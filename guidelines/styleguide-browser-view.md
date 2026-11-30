@@ -487,10 +487,11 @@ przez tyle linii, ile da jej Prettier. Zaraz po tym `;`, w tej samej linii,
 stoi komentarz zaczynający się od `Source:` z niepustą treścią. Reguła
 `@font-face` ma tylko deskryptory `font-family`, `src` i `font-weight`.
 
-Źródło wartości ustalone z Mariuszem dla loop2, z czterema rodzajami dołożonymi
+Źródło wartości ustalone z Mariuszem dla loop2, z pięcioma rodzajami dołożonymi
 później: grubością belki i linii zakładki (2026-11-02), wyglądem sceny
-(2026-11-11), kolorami trzech chwil sceny (2026-11-12) oraz wartościami, których
-wybór przyjęty tekst zadania zostawił agentowi (2026-11-26):
+(2026-11-11), kolorami trzech chwil sceny (2026-11-12), wartościami, których
+wybór przyjęty tekst zadania zostawił agentowi (2026-11-26), oraz wartościami
+wybranymi przez obejrzenie zbudowanej gry (2026-11-30):
 
 - dla wartości wziętej z gry loop — działająca gra loop pod
   https://kantarion.bieda.it/, odczytana 2026-10-20 z wyrenderowanej strony,
@@ -527,6 +528,17 @@ wybór przyjęty tekst zadania zostawił agentowi (2026-11-26):
   z kodu wersji wdrożonej, z commitem, plikiem i klasą, pochodzi też wartość
   wiersza ciała, którą zadanie podaje samo — bursztyn ramki komórki
   temperatury i krycie przygaszonej fazy pulsowania alarmu;
+- dla wartości wyglądu efektu sceny, której żadne miejsce do odczytania nie ustala,
+  a którą agent wybrał, oglądając zbudowaną grę w prawdziwej przeglądarce, i którą człowiek
+  przyjął uwagą do prośby o scalenie, 2026-11-30 — dziś krycie rdzenia i krycie obrzeża
+  poświaty Otulina, `--scene-otulina-glow-core-opacity` i `--scene-otulina-glow-rim-opacity`
+  — komentarz `Source:` niesie wybór agenta („the agent's choice”) z zadaniem, które go
+  zostawia, z datą wyboru i z zapisem, że wartość nie jest odczytana z żadnego miejsca
+  (ani z gry loop, ani z jej kodu, ani z palety, ani z podglądu Mariusza), oraz nazwane
+  zrzuty, na których wartość oglądano: repozytorium `github.com/mariusznazar/screenshots`,
+  jego gałąź, commit i ścieżka każdego pliku. Samo „obejrzano w grze” bez zrzutów nie jest
+  źródłem tego rodzaju; czy efekt z tą wartością wygląda dobrze, ocenia człowiek na tych
+  zrzutach przy prośbie o scalenie, a próg kontrastu nie rozstrzyga (D-415);
 - dla skali odstępów, grubości ramek i belek, stosów czcionek, wag czcionek
   i grubości linii siatki — wybór Mariusza z 2026-10-20;
 - dla deskryptorów `@font-face` — wydanie github.com/vercel/geist-font,
