@@ -354,6 +354,13 @@ test("the fire's data hold the place of the fire and the place the mage stands a
 
 test("the badge shows the icon of the action, the file of the rule's row, for each action", () => {
   // decision: D-320 "Over the mage's head stands a badge"
+  // A kind of combat the data no longer hold, as the former strikeWithStick, would leave its action
+  // among the ordinary ones the loop below reads.
+  for (const kind of COMBAT_KINDS)
+    assert.ok(
+      Object.hasOwn(ACTIONS, kind),
+      `precondition: ${kind} is an action of the data`,
+    );
   const ordinary = Object.keys(ACTIONS).filter(
     (kind) => !COMBAT_KINDS.includes(kind),
   );
