@@ -35,16 +35,18 @@ test("a resolved encounter lists both actions and ends with its result", () => {
             creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
             characterAction: {
               ruleId: 1,
-              action: { kind: "strikeWithStick" },
+              action: { kind: "strike", item: "stick" },
+              refill: false,
               damage: 6,
               creatureHealth: 18,
               characterHealth: 93,
+              broke: false,
             },
           },
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 18/24 · Wilk pokonany.",
   );
 });
 
@@ -124,7 +126,7 @@ test("a turn of „Ucisk” that refilled an empty pocket reads the refill of th
             creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
             characterAction: {
               ruleId: 1,
-              action: { kind: "pressure" },
+              action: { kind: "pressure", item: "bandage" },
               refill: true,
               damage: 0,
               creatureHealth: 24,
@@ -135,5 +137,116 @@ test("a turn of „Ucisk” that refilled an empty pocket reads the refill of th
       },
     }),
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze opatrunek z plecaka do kieszeni · Mag uciska ranę: zdrowie 93/100 · Wilk odszedł.",
+  );
+});
+
+// Catches the words of the refill that stay with the place, with the stick written in, so that the
+// club taken into the empty hand reads as the stick.
+// decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, such as „Bierze tłuk z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
+test("a strike that refilled the empty main hand reads „Mag bierze {przedmiot} z plecaka do ręki” with the item the strike names, before the strike", () => {
+  const text = (item) =>
+    combatText({
+      ...creature,
+      result: {
+        characterHealth: 93,
+        creatureHealth: 12,
+        outcome: "creatureDeparted",
+        ruleStarts: { 1: 1 },
+        exchanges: [
+          {
+            creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+            characterAction: {
+              ruleId: 1,
+              action: { kind: "strike", item },
+              refill: true,
+              damage: 12,
+              creatureHealth: 12,
+              characterHealth: 93,
+              broke: false,
+            },
+          },
+        ],
+      },
+    });
+  assert.equal(
+    text("club"),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza: wilk 12/24 · Wilk odszedł.",
+  );
+  assert.equal(
+    text("stick"),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza: wilk 12/24 · Wilk odszedł.",
+  );
+});
+
+// Catches a break left out of the paragraph, one worded with another item than the weapon that broke,
+// one put after the result, and one given for a strike that did not break its weapon (the case of the
+// resolved encounter above has none).
+// decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+test("a strike that broke its weapon reads „{Przedmiot} pękł” right after the strike, before the result", () => {
+  const text = (item, outcome, creatureHealth) =>
+    combatText({
+      ...creature,
+      result: {
+        characterHealth: 93,
+        creatureHealth,
+        outcome,
+        ruleStarts: { 1: 1 },
+        exchanges: [
+          {
+            creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+            characterAction: {
+              ruleId: 1,
+              action: { kind: "strike", item },
+              refill: false,
+              damage: 6,
+              creatureHealth,
+              characterHealth: 93,
+              broke: true,
+            },
+          },
+        ],
+      },
+    });
+  assert.equal(
+    text("stick", "creatureDefeated", 0),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 0/24 · Patyk pękł · Wilk pokonany.",
+  );
+  assert.equal(
+    text("club", "creatureDeparted", 12),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 12/24 · Tłuk pękł · Wilk odszedł.",
+  );
+});
+
+// Catches a break that stands after the refill of the next turn, and a refill that stands after its
+// own strike: the words follow the turns, and within a turn the refill comes before the strike.
+// decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+test("a break in one turn is read before the refill of the next turn, each turn in the order of its actions", () => {
+  const turn = (item, refill, broke, creatureHealth) => ({
+    creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+    characterAction: {
+      ruleId: 1,
+      action: { kind: "strike", item },
+      refill,
+      damage: 12,
+      creatureHealth,
+      characterHealth: 93,
+      broke,
+    },
+  });
+  assert.equal(
+    combatText({
+      ...creature,
+      result: {
+        characterHealth: 93,
+        creatureHealth: 0,
+        outcome: "creatureDefeated",
+        ruleStarts: { 1: 2 },
+        exchanges: [
+          turn("stick", false, true, 12),
+          turn("club", true, false, 0),
+        ],
+      },
+    }),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza: wilk 0/24 · Wilk pokonany.",
   );
 });

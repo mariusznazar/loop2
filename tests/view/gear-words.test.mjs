@@ -125,24 +125,25 @@ test("a strike that refilled the empty main hand reads its refill as an element 
             creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
             characterAction: {
               ruleId: 1,
-              action: { kind: "strikeWithStick" },
+              action: { kind: "strike", item: "stick" },
               refill: true,
               damage: 6,
               creatureHealth: 18,
               characterHealth: 93,
+              broke: false,
             },
           },
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza: wilk 18/24 · Wilk pokonany.",
   );
 });
 
 // Catches a refill that leaves no line of its own in the chronicle, a line that keeps the actor the
-// paragraph of the encounter gives it, a line for a turn that did not refill and one for a turn in
-// which the character did nothing.
-test("the chronicle writes the refill of an empty main hand as a line of its own with no actor, at the minute the turns resolve", () => {
+// paragraph of the encounter gives it, a line for a turn that did not refill, one for a turn in
+// which the character did nothing and a line that names the stick whatever piece the strike takes.
+test("the chronicle writes the refill of an empty main hand as a line of its own with no actor, naming the piece taken, at the minute the turns resolve", () => {
   // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own"
   const turn = (characterAction) => ({
     kind: "combatExchange",
@@ -152,18 +153,25 @@ test("the chronicle writes the refill of an empty main hand as a line of its own
       characterAction,
     },
   });
-  const strike = (refill) => ({
+  const strike = (refill, item = "stick") => ({
     ruleId: 1,
-    action: { kind: "strikeWithStick" },
+    action: { kind: "strike", item },
     refill,
     damage: 6,
     creatureHealth: 18,
     characterHealth: 93,
+    broke: false,
   });
   assert.deepEqual(eventEntry(turn(strike(true)), null), {
     kind: "action",
     minute: 15,
     text: "Bierze patyk z plecaka do ręki",
+    role: "text",
+  });
+  assert.deepEqual(eventEntry(turn(strike(true, "club")), null), {
+    kind: "action",
+    minute: 15,
+    text: "Bierze tłuk z plecaka do ręki",
     role: "text",
   });
   assert.equal(eventEntry(turn(strike(false)), null), null);
@@ -181,11 +189,12 @@ test("the chronicle writes the refill of an empty pocket by „Ucisk” as a lin
       creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
       characterAction: {
         ruleId: 1,
-        action: { kind: "pressure" },
+        action: { kind: "pressure", item: "bandage" },
         refill,
         damage: 0,
         creatureHealth: 24,
         characterHealth: 93,
+        broke: false,
       },
     },
   });
