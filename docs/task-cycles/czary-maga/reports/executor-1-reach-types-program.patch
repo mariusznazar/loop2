@@ -1,0 +1,37 @@
+diff --git a/src/browser/sim/program.ts b/src/browser/sim/program.ts
+index 6a792829..bc44c680 100644
+--- a/src/browser/sim/program.ts
++++ b/src/browser/sim/program.ts
+@@ -474,6 +474,13 @@ export function actionRefusal(run: RunView, action: Action): string | null {
+ function worldRefusal(run: RunView, action: Action): string | null {
+   const backpack = run.character.backpack;
+   switch (action.kind) {
++    case "wrap":
++    case "spark":
++    case "gust":
++    case "gale":
++    case "sense":
++    case "renew":
++      return null;
+     case "explore": {
+       const here = tileAt(run.tiles, run.character.at);
+       return here !== undefined && !here.revealed
+diff --git a/src/browser/sim/types.ts b/src/browser/sim/types.ts
+index 07ee8f72..0e37d598 100644
+--- a/src/browser/sim/types.ts
++++ b/src/browser/sim/types.ts
+@@ -81,7 +81,13 @@ export type Action =
+   | { kind: "equip"; item: ItemId }
+   | { kind: "craft"; item: ItemId }
+   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
+-  | { kind: "repair"; item: ItemId };
++  | { kind: "repair"; item: ItemId }
++  | { kind: "wrap" }
++  | { kind: "spark" }
++  | { kind: "gust" }
++  | { kind: "gale" }
++  | { kind: "sense"; resource: ResourceId }
++  | { kind: "renew"; item: ItemId };
+ 
+ /** Stable within a program, including after a rule moves to another group. */
+ export type RuleId = number;

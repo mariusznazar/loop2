@@ -1,0 +1,30 @@
+diff --git a/tests/invariants/test_program_closed_lists.py b/tests/invariants/test_program_closed_lists.py
+index 911d2f45..db1ea57c 100644
+--- a/tests/invariants/test_program_closed_lists.py
++++ b/tests/invariants/test_program_closed_lists.py
+@@ -133,6 +133,12 @@ ACTION_KINDS = (
+     "equip",
+     "craft",
+     "repair",
++    "wrap",
++    "spark",
++    "gust",
++    "gale",
++    "sense",
++    "renew",
+ )
+ 
+ ALWAYS = {"kind": "always"}
+@@ -173,6 +179,12 @@ VALID = program_from_rules(
+         rule(ALWAYS, {"kind": "equip", "item": "bandage"}),
+         rule(ALWAYS, {"kind": "craft", "item": "bandage"}),
+         rule(ALWAYS, {"kind": "repair", "item": "club"}),
++        rule(ALWAYS, {"kind": "wrap"}),
++        rule(ALWAYS, {"kind": "spark"}),
++        rule(ALWAYS, {"kind": "gust"}),
++        rule(ALWAYS, {"kind": "gale"}),
++        rule(ALWAYS, {"kind": "sense", "resource": "moss"}),
++        rule(ALWAYS, {"kind": "renew", "item": "club"}),
+     ]
+ )
+ 

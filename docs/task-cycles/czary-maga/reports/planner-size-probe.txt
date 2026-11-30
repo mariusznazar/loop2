@@ -1,0 +1,53 @@
+Probe: node tests/quality/size-probe.mjs, run in a detached worktree of 6ee55e7e at .runs/planner/wt with node_modules linked from the main checkout; size-probe.mjs is tests/quality/eslint-size-rules.mjs with FUNCTION_LIMIT 100 and FILE_LIMIT 450 (D-425 thresholds are 200 and 800), so each line gives the size of a function or file over those lowered limits.
+
+src/browser/account-api.ts:556: Function 'createAccountClient' has too many lines (103). Maximum allowed is 100.
+src/browser/account-api.ts:561: File has too many lines (548). Maximum allowed is 450.
+src/browser/sim/combat.ts:119: Function 'resolveCombat' has too many lines (138). Maximum allowed is 100.
+src/browser/sim/game.ts:609: File has too many lines (776). Maximum allowed is 450.
+src/browser/sim/game.ts:884: Function 'advanceMinutes' has too many lines (160). Maximum allowed is 100.
+src/browser/sim/loop.ts:328: Function 'takeEnd' has too many lines (103). Maximum allowed is 100.
+src/browser/sim/loop.ts:568: File has too many lines (542). Maximum allowed is 450.
+src/browser/sim/program.ts:604: File has too many lines (590). Maximum allowed is 450.
+src/browser/sim/programs.ts:571: File has too many lines (685). Maximum allowed is 450.
+src/browser/sim/run.ts:292: Function 'landUse' has too many lines (129). Maximum allowed is 100.
+src/browser/sim/run.ts:543: File has too many lines (768). Maximum allowed is 450.
+src/browser/sim/run.ts:641: Function 'minuteBeforePick' has too many lines (135). Maximum allowed is 100.
+src/browser/sim/saved-game.ts:1197: Function 'plainMapRun' has too many lines (121). Maximum allowed is 100.
+src/browser/view/account-card.tsx:565: File has too many lines (600). Maximum allowed is 450.
+src/browser/view/accounts-entry.ts:60: Function 'createAccountsEntry' has too many lines (137). Maximum allowed is 100.
+src/browser/view/accounts-entry.ts:68: Method 'build' has too many lines (127). Maximum allowed is 100.
+src/browser/view/character-screen.tsx:79: Function 'CharacterView' has too many lines (116). Maximum allowed is 100.
+src/browser/view/chronicle.ts:115: Function 'createChronicle' has too many lines (134). Maximum allowed is 100.
+src/browser/view/end-window.tsx:60: Function 'EndWindowView' has too many lines (193). Maximum allowed is 100.
+src/browser/view/game-saver.ts:108: Function 'createGameSaver' has too many lines (165). Maximum allowed is 100.
+src/browser/view/game-view.ts:183: Function 'createGameView' has too many lines (123). Maximum allowed is 100.
+src/browser/view/map-card.tsx:119: Function 'MapCard' has too many lines (137). Maximum allowed is 100.
+src/browser/view/maps-entry.ts:38: Function 'createMapsEntry' has too many lines (118). Maximum allowed is 100.
+src/browser/view/maps-entry.ts:44: Method 'build' has too many lines (110). Maximum allowed is 100.
+src/browser/view/maps-screen.tsx:198: Function 'CharacterRow' has too many lines (165). Maximum allowed is 100.
+src/browser/view/maps-screen.tsx:419: Function 'MapsView' has too many lines (167). Maximum allowed is 100.
+src/browser/view/maps-screen.tsx:579: File has too many lines (505). Maximum allowed is 450.
+src/browser/view/menu-bar.tsx:115: Function 'AccountMenu' has too many lines (165). Maximum allowed is 100.
+src/browser/view/program-editor.ts:558: File has too many lines (775). Maximum allowed is 450.
+src/browser/view/program-list.tsx:110: Function 'ProgramListView' has too many lines (184). Maximum allowed is 100.
+src/browser/view/program-panel.tsx:427: Function 'RunHead' has too many lines (137). Maximum allowed is 100.
+src/browser/view/program-panel.tsx:599: Function 'ProgramPanelView' has too many lines (159). Maximum allowed is 100.
+src/browser/view/program-panel.tsx:638: File has too many lines (692). Maximum allowed is 450.
+src/browser/view/program-panel.tsx:787: Function 'createProgramPanel' has too many lines (118). Maximum allowed is 100.
+src/browser/view/programs-entry.ts:51: Function 'createProgramsEntry' has too many lines (149). Maximum allowed is 100.
+src/browser/view/programs-entry.ts:61: Method 'build' has too many lines (138). Maximum allowed is 100.
+src/browser/view/rule-list.tsx:273: Function 'RuleRow' has too many lines (123). Maximum allowed is 100.
+src/browser/view/rule-list.tsx:574: Function 'RuleListView' has too many lines (198). Maximum allowed is 100.
+src/browser/view/rule-list.tsx:576: File has too many lines (646). Maximum allowed is 450.
+src/browser/view/rule-panel.tsx:561: File has too many lines (695). Maximum allowed is 450.
+src/browser/view/rule-panel.tsx:626: Function 'RulePanelView' has too many lines (184). Maximum allowed is 100.
+src/browser/view/run-entry.ts:53: Function 'createRunEntry' has too many lines (179). Maximum allowed is 100.
+src/browser/view/run-entry.ts:58: Method 'build' has too many lines (172). Maximum allowed is 100.
+src/browser/view/run-screen-state.ts:108: Function 'createRunScreenState' has too many lines (128). Maximum allowed is 100.
+src/browser/view/scene-picture.ts:649: File has too many lines (548). Maximum allowed is 450.
+src/browser/view/scene.tsx:634: Function 'Scene' has too many lines (184). Maximum allowed is 100.
+src/browser/view/scene.tsx:637: File has too many lines (631). Maximum allowed is 450.
+src/browser/view/screen-registry.ts:130: Function 'createScreenRegistry' has too many lines (137). Maximum allowed is 100.
+src/browser/view/trip-plan.tsx:79: Function 'TripPlanView' has too many lines (199). Maximum allowed is 100.
+src/server/account-routes.ts:546: File has too many lines (775). Maximum allowed is 450.
+src/server/database.ts:580: File has too many lines (793). Maximum allowed is 450.

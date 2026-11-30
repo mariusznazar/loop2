@@ -1,0 +1,345 @@
+✖ an „Otul” landing in minute 5 warms the body by 0.1 °C a minute from minute 6, for 60 minutes, and then no more (5.6212ms)
+✖ a rank of „Dłuższa otulina” gives an Otulina of 80 minutes, 80 warm minutes (1.707ms)
+✖ with „Druga skóra” the Otulina holds 3 blows and warms through any number of minutes, none of which passes (2.4179ms)
+✖ by a burning campfire the body warms by the campfire and by Otulina together, never above 37.0 °C (0.7443ms)
+✖ in the five minutes of an encounter the Otulina keeps its minutes and the body its temperature (1.1566ms)
+✖ „Otul” is refused with „otulina trwa” while Otulina lasts, before the lack of energy, and for the lack of energy once it has ended (0.3314ms)
+✖ a program whose first rule is „Otul” passes over it while its Otulina lasts and casts it again once it has ended (1.8171ms)
+✖ „Otul” takes 25 nature energy at its landing, 20 at a rank of „Tańsza otulina”, and none where an attack cuts it short (0.6069ms)
+✖ an „Otul” that lands adds one practice to the tree of Otulina (0.2882ms)
+✖ in a minute that ends in death the landing „Otul” takes no hold, and an Otulina that lasts spends its minute with its warmth (0.4656ms)
+✖ a map run started anew after an „Otul” has landed holds no Otulina (2.6365ms)
+✖ the note under the temperature reads Otulina after „nie stygnie” and in place of the minutes without fire, with its minutes or its blows (0.4948ms)
+✖ the note of Otulina reads 60 minutes right after „Otul” has landed, 1 in its last minute but one, and gives way to the minutes without fire (1.1038ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.9374
+
+✖ failing tests:
+
+test at tests\sim\otulina.test.mjs:104:1
+✖ an „Otul” landing in minute 5 warms the body by 0.1 °C a minute from minute 6, for 60 minutes, and then no more (5.6212ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   kind: 'minutes',
+  -   minutes: 60
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'minutes', minutes: 60 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:126:1
+✖ a rank of „Dłuższa otulina” gives an Otulina of 80 minutes, 80 warm minutes (1.707ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   kind: 'minutes',
+  -   minutes: 80
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:133:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'minutes', minutes: 80 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:140:1
+✖ with „Druga skóra” the Otulina holds 3 blows and warms through any number of minutes, none of which passes (2.4179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   blows: 3,
+  -   kind: 'blows'
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:147:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'blows', blows: 3 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:158:1
+✖ by a burning campfire the body warms by the campfire and by Otulina together, never above 37.0 °C (0.7443ms)
+  AssertionError [ERR_ASSERTION]: 36 + 0.5 + 0.1 − 0.06
+  
+  36.44 !== 36.54
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:181:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 36.44,
+    expected: 36.54,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:188:1
+✖ in the five minutes of an encounter the Otulina keeps its minutes and the body its temperature (1.1566ms)
+  AssertionError [ERR_ASSERTION]: 101
+  + actual - expected
+  
+  + null
+  - {
+  -   kind: 'minutes',
+  -   minutes: 40
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:212:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'minutes', minutes: 40 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:225:1
+✖ „Otul” is refused with „otulina trwa” while Otulina lasts, before the lack of energy, and for the lack of energy once it has ended (0.3314ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'otulina trwa'
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:231:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'otulina trwa',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:239:1
+✖ a program whose first rule is „Otul” passes over it while its Otulina lasts and casts it again once it has ended (1.8171ms)
+  AssertionError [ERR_ASSERTION]: minutes 6 to 64
+  + actual - expected
+  
+    Set(1) {
+  +   'rule'
+  -   'wait'
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:246:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Set(1) { 'rule' },
+    expected: Set(1) { 'wait' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:253:1
+✖ „Otul” takes 25 nature energy at its landing, 20 at a rank of „Tańsza otulina”, and none where an attack cuts it short (0.6069ms)
+  AssertionError [ERR_ASSERTION]: 52.5 − 25
+  + actual - expected
+  
+    [
+      50.5,
+      51,
+      51.5,
+      52,
+  +   52.5
+  -   27.5
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:262:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 50.5, 51, 51.5, 52, 52.5 ],
+    expected: [ 50.5, 51, 51.5, 52, 27.5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:283:1
+✖ an „Otul” that lands adds one practice to the tree of Otulina (0.2882ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 1
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:287:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:292:1
+✖ in a minute that ends in death the landing „Otul” takes no hold, and an Otulina that lasts spends its minute with its warmth (0.4656ms)
+  AssertionError [ERR_ASSERTION]: 30 + 0.1 − 0.06
+  
+  29.94 !== 30.04
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:319:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 29.94,
+    expected: 30.04,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:324:1
+✖ a map run started anew after an „Otul” has landed holds no Otulina (2.6365ms)
+  AssertionError [ERR_ASSERTION]: precondition: Otulina landed in minute 5 and lasts
+  + actual - expected
+  
+  + null
+  - {
+  -   kind: 'minutes',
+  -   minutes: 59
+  - }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:332:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { kind: 'minutes', minutes: 59 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:341:1
+✖ the note under the temperature reads Otulina after „nie stygnie” and in place of the minutes without fire, with its minutes or its blows (0.4948ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   kind: 'minutes',
+  +   minutes: 25
+  -   kind: 'wrap-minutes',
+  -   minutes: 42
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:350:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'minutes', minutes: 25 },
+    expected: { kind: 'wrap-minutes', minutes: 42 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\otulina.test.mjs:376:1
+✖ the note of Otulina reads 60 minutes right after „Otul” has landed, 1 in its last minute but one, and gives way to the minutes without fire (1.1038ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   kind: 'minutes',
+  +   minutes: 11
+  -   kind: 'wrap-minutes',
+  -   minutes: 60
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/otulina.test.mjs:380:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'minutes', minutes: 11 },
+    expected: { kind: 'wrap-minutes', minutes: 60 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

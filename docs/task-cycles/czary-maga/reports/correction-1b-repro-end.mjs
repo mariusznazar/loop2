@@ -1,0 +1,15 @@
+import { createCharacter, newGame, send, end } from "../../../../dist/browser/sim/game.js";
+import { emptyProgram, editProgram } from "../../../../dist/browser/sim/programs.js";
+import { withEdgeSolved } from "../../../../tests/sim/understanding-fixture.mjs";
+const entry = (item, count) => ({ item, count });
+let state = createCharacter(withEdgeSolved(newGame()), "Tester").state;
+state = { ...state, team: { ...state.team, chest: { pieces: { stick: 10, club: 1, rope: 1, berry: 4, moss: 2 } } } };
+state = editProgram(state, 1, { ...emptyProgram(), tripPlan: { take: [entry("club", 1), entry("rope", 1)], bring: [] } }).state;
+const before = structuredClone(state.team.chest);
+state = send(state, { mapId: "forest", characterId: 1 }, 23).state;
+console.log("backpack in run:", JSON.stringify(state.run.character.backpack));
+console.log("chest after send:", JSON.stringify(state.team.chest));
+const ended = end(state).state;
+console.log("run after end:", ended.run);
+console.log("chest after end:", JSON.stringify(ended.team.chest));
+console.log("chest before send:", JSON.stringify(before));

@@ -1,0 +1,226 @@
+✖ „Wyczuj — Mech” reveals the nearest unrevealed tile with moss within 2 steps, the earlier in the list of two equally near, and no other (3.5633ms)
+✖ „Wyczuj — Mech” reveals the character's own unrevealed tile with moss before a neighbour with moss (0.5008ms)
+✖ „Wyczuj — Mech” reaches no tile 3 steps away, and does with a rank of „Dalsze wyczucie” (0.5913ms)
+✖ „Szersze wyczucie” reveals as many of the nearest tiles with moss as its ranks give, and fewer where fewer lie within the radius (0.53ms)
+✖ „Wyczuj” takes 10 nature energy at its landing whatever it finds, and gives one practice only where it reveals (0.3675ms)
+✖ the moss and the other items lying on the tile „Wyczuj” revealed enter the Understanding in the minute of its landing (2.4133ms)
+✖ „Odnów — Tłuk” takes 4 blows off the wear of the club in the hand, 6 with a rank of „Głębsza odnowa”, never below 0, and the club of the backpack stays as it was (0.5701ms)
+✖ „Odnów — Tłuk” takes 15 nature energy at its landing and gives one practice (0.2573ms)
+✔ „Odnów — Patyk” landing with a worn stick in the hand renews nothing and takes nothing (0.2876ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.1031
+
+✖ failing tests:
+
+test at tests\sim\sense-renew.test.mjs:109:1
+✖ „Wyczuj — Mech” reveals the nearest unrevealed tile with moss within 2 steps, the earlier in the list of two equally near, and no other (3.5633ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  -   2,
+      3,
+      4
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 3, 4 ],
+    expected: [ 1, 2, 3, 4 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:125:1
+✖ „Wyczuj — Mech” reveals the character's own unrevealed tile with moss before a neighbour with moss (0.5008ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     q: 0,
+  -     r: 0
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:132:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { q: 0, r: 0 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:138:1
+✖ „Wyczuj — Mech” reaches no tile 3 steps away, and does with a rank of „Dalsze wyczucie” (0.5913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     q: 3,
+  -     r: 0
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:149:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { q: 3, r: 0 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:154:1
+✖ „Szersze wyczucie” reveals as many of the nearest tiles with moss as its ranks give, and fewer where fewer lie within the radius (0.53ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  -   2,
+      3,
+      4,
+  -   5
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:163:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 3, 4 ],
+    expected: [ 1, 2, 3, 4, 5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:177:1
+✖ „Wyczuj” takes 10 nature energy at its landing whatever it finds, and gives one practice only where it reveals (0.3675ms)
+  AssertionError [ERR_ASSERTION]: 50 + 0.5 − 10
+  
+  50.5 !== 40.5
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:181:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 50.5,
+    expected: 40.5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:200:1
+✖ the moss and the other items lying on the tile „Wyczuj” revealed enter the Understanding in the minute of its landing (2.4133ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'stick',
+  -   'moss',
+  -   'stone'
+    ]
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:226:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stick' ],
+    expected: [ 'stick', 'moss', 'stone' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:308:1
+✖ „Odnów — Tłuk” takes 4 blows off the wear of the club in the hand, 6 with a rank of „Głębsza odnowa”, never below 0, and the club of the backpack stays as it was (0.5701ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      kind: 'club',
+      numbers: {
+        blows: 22,
+        damage: 13
+      },
+  +   wear: 7
+  -   wear: 3
+    }
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:316:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'club', numbers: { damage: 13, blows: 22 }, wear: 7 },
+    expected: { kind: 'club', numbers: { damage: 13, blows: 22 }, wear: 3 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\sense-renew.test.mjs:328:1
+✖ „Odnów — Tłuk” takes 15 nature energy at its landing and gives one practice (0.2573ms)
+  AssertionError [ERR_ASSERTION]: 50 + 0.5 − 15
+  
+  50.5 !== 35.5
+  
+      at TestContext.<anonymous> (file:///tests/sim/sense-renew.test.mjs:332:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 50.5,
+    expected: 35.5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
