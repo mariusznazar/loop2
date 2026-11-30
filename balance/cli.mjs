@@ -78,7 +78,7 @@ const COMMAND_FLAGS = {
     "gear",
     "out",
   ],
-  progression: ["seeds", "maps", "programs", "gear", "out"],
+  progression: ["seeds", "maps", "programs", "gear", "thing-program", "out"],
 };
 
 /** The flags that stand alone, with no value after them. */
@@ -109,7 +109,10 @@ ${Object.entries(COMMAND_FLAGS)
 --maps        the maps of the overlays to check, as wasteland,deadZone; default all of them; for
               progression the maps of the game, as forest,forestDeep; default all of them
 --programs    identifiers of the reference programs to check; default all of them
---out         a file for the result (a directory for programs); with it nothing is printed
+--thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:
+              each wall is also measured with its best other program and with this one, both with the
+              stock of the maps before it and of the maps they open
+--out        a file for the result (a directory for programs); with it nothing is printed
 `;
 
 /** A positive whole or fractional number, or a refusal naming the flag. */
@@ -215,6 +218,7 @@ function readOptions(raw) {
     player: raw.player,
     maps: raw.maps?.split(","),
     programs: raw.programs?.split(","),
+    thingProgram: raw["thing-program"],
     out: raw.out,
   };
 }
@@ -487,9 +491,37 @@ function runCheckMap(options, overlays) {
 }
 
 /**
+ * Refuses a `--thing-program` that the comparison of walls cannot take: one given with no walls in
+ * `--maps`, one that is no reference program, one that `--programs` leaves out, and one with no other
+ * program among those measured to compare it with.
+ */
+function checkThingProgram(options) {
+  const thing = options.thingProgram;
+  if (thing === undefined) return;
+  if (options.maps === undefined)
+    throw new UsageError(
+      "--thing-program needs --maps: the walls whose thing it holds",
+    );
+  if (!Object.hasOwn(REFERENCE_PROGRAMS, thing))
+    throw new UsageError(
+      `--thing-program: ${thing} is no reference program (the programs command lists them)`,
+    );
+  const programIds = options.programs ?? Object.keys(REFERENCE_PROGRAMS);
+  if (!programIds.includes(thing))
+    throw new UsageError(
+      `--thing-program: ${thing} is not among the programs --programs names`,
+    );
+  if (programIds.every((id) => id === thing))
+    throw new UsageError(
+      `--programs: no program besides ${thing}, which --thing-program names, to compare it with`,
+    );
+}
+
+/**
  * The progression measurement: a row for each map of the game (or those `--maps` names) and each
  * reference program (or those `--programs` names), each map measured from what the maps before it gave,
- * the table and its sentence printed or written. The maps and programs are checked before any measurement.
+ * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
+ * of `--maps` as a wall (D-468). The maps and programs are checked before any measurement.
  */
 function runProgression(options) {
   for (const mapId of options.maps ?? [])
@@ -500,6 +532,7 @@ function runProgression(options) {
       throw new UsageError(
         `--programs: ${programId} is no reference program (the programs command lists them)`,
       );
+  checkThingProgram(options);
   return delivered(
     options,
     renderProgression(
@@ -508,6 +541,7 @@ function runProgression(options) {
         seeds: options.seeds,
         programIds: options.programs,
         gear: options.gear,
+        thingProgramId: options.thingProgram,
       }),
     ),
   );

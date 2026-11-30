@@ -7,6 +7,7 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { buildSkills, seedRange, sweep } from "../../balance/engine.mjs";
+import { applyOverlay } from "../../balance/overlay.mjs";
 import {
   MAX_STOCK_RUNS,
   PROGRESSION_SEEDS,
@@ -474,4 +475,249 @@ test("the second table has a row per map with its best share, whether it can be 
   ]);
   for (const id of FEW)
     assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
+});
+
+// The comparison of a wall (D-468) on made-up maps laid by an overlay, apart from the game's maps.
+// The chain of the wall is Start and Mid, warm maps of sticks and berries which bring nothing out (a
+// carry-out of 0), so a take list gets no stock from the chain. Side, opened by Start, is the same warm
+// map, which brings its sticks and berries out; Dead, opened by Mid, is too cold for any program, with
+// nothing to gather; Beyond is opened by Side, a map outside the chain. The wall, opened by Mid, is a
+// cold map with wolves. The thing program is the patrol program that takes sticks and berries, which
+// patrols only with the rank of the branch „Obchód”; the character starts with a made-up practice of
+// gathering, 160, whose three levels give the three points of that rank. forestLoopWithStock takes
+// sticks, and the empty program solves nothing.
+const TRIAL_MAP = {
+  region: "Las",
+  width: 4,
+  height: 4,
+  entrance: { col: 1, row: 1 },
+  ambientTemperature: 25,
+  stepMinutes: 5,
+  resources: [
+    { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
+    { id: "berry", density: 1, stock: 8, renewMinutes: 40 },
+  ],
+  solving: { streak: 480 },
+  solvingText: "480 minut bez utraty zdrowia",
+  goalText: "Osiem godzin.",
+  completionText: "Rozwiązana",
+};
+const TRIAL_MAPS = {
+  trialStart: { ...TRIAL_MAP, name: "Start", carryOut: 0 },
+  trialMid: {
+    ...TRIAL_MAP,
+    name: "Mid",
+    carryOut: 0,
+    opensAfter: "trialStart",
+  },
+  trialWall: {
+    ...TRIAL_MAP,
+    name: "Wall",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    resources: [
+      { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
+      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 }],
+    solving: { streak: 540, defeatedAttacks: 2 },
+    opensAfter: "trialMid",
+  },
+  trialSide: { ...TRIAL_MAP, name: "Side", opensAfter: "trialStart" },
+  trialDead: {
+    ...TRIAL_MAP,
+    name: "Dead",
+    ambientTemperature: -40,
+    resources: [],
+    opensAfter: "trialMid",
+  },
+  trialBeyond: { ...TRIAL_MAP, name: "Beyond", opensAfter: "trialSide" },
+};
+const TRIAL_PROGRAMS = [
+  "forestLoopWithStock",
+  "emptyProgram",
+  "forestDeepSettledPatrol",
+];
+const THING_PROGRAM = "forestDeepSettledPatrol";
+const TRIAL_PRACTICE = { smallItemGathering: 160 };
+
+/** Runs `work` with the made-up maps laid on the game's data, and restores the data after it. */
+function withTrialMaps(work) {
+  const restore = applyOverlay({ MAPS: TRIAL_MAPS });
+  try {
+    return work();
+  } finally {
+    restore();
+  }
+}
+
+/** The measurement of the made-up wall with the thing program named, made once and read by the cases. */
+let trialWallResult;
+function trialWall() {
+  trialWallResult ??= withTrialMaps(() =>
+    measureProgression({
+      mapIds: ["trialWall"],
+      seeds: SEEDS,
+      programIds: TRIAL_PROGRAMS,
+      practice: TRIAL_PRACTICE,
+      thingProgramId: THING_PROGRAM,
+    }),
+  );
+  return trialWallResult;
+}
+
+// decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves."
+test("the comparison of a wall takes its chain's maps and the maps a map of its chain opens, without the wall, a map no program solves and a map opened outside the chain", () => {
+  const { maps } = withTrialMaps(() =>
+    measureProgression({
+      mapIds: ["trialSide", "trialDead"],
+      seeds: SEEDS,
+      programIds: TRIAL_PROGRAMS,
+      practice: TRIAL_PRACTICE,
+    }),
+  );
+  assert.equal(maps[0].solvable, true, "precondition: Side can be solved");
+  assert.equal(maps[1].solvable, false, "precondition: Dead cannot be solved");
+  const { comparisons } = trialWall();
+  assert.equal(comparisons.length, 1);
+  assert.equal(comparisons[0].mapId, "trialWall");
+  assert.equal(comparisons[0].mapName, "Wall");
+  assert.deepEqual(comparisons[0].candidates, [
+    "trialStart",
+    "trialMid",
+    "trialSide",
+  ]);
+  assert.deepEqual(comparisons[0].candidateNames, ["Start", "Mid", "Side"]);
+});
+
+// Catches the row without the thing measured with the stock of the chain alone, the row with it given
+// a chest from above, the wall's own rows taking the widened stock, and a row measured with another
+// character or on other seeds than the wall's check.
+// decision: D-468 "both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program"
+// decision: D-468 "while the check itself stays with the chain"
+test("both rows of a wall's comparison take their stock from the widened candidates with the wall's character and seeds, while the wall's own rows take it from its chain alone", () => {
+  const { rows, maps, comparisons } = trialWall();
+  const [wall] = maps;
+  for (const programId of ["forestLoopWithStock", THING_PROGRAM]) {
+    const own = rows.find((row) => row.programId === programId);
+    assert.notEqual(own.stock.mapId, "trialSide", programId);
+    assert.deepEqual(own.stock.chest, {}, programId);
+  }
+  assert.equal(comparisons.length, 1);
+  const [without, withThing] = comparisons[0].rows;
+  // The thing program is the wall's best, so the best program other than it is one of the other two:
+  // forestLoopWithStock, which stands before the empty program in the list measured.
+  assert.equal(wall.bestProgramId, THING_PROGRAM, "precondition");
+  assert.equal(without.programId, "forestLoopWithStock");
+  assert.equal(without.programLabel, "P6");
+  assert.equal(withThing.programId, THING_PROGRAM);
+  assert.equal(withThing.programLabel, "P13");
+  withTrialMaps(() => {
+    const shareOf = (row, program, practice) =>
+      sweep({
+        mapId: "trialWall",
+        program,
+        seeds: SEEDS,
+        skills: skillsFor(program, practice),
+        chest: row.stock.chest,
+      }).summary;
+    assert.notEqual(
+      shareOf(withThing, forestDeepSettledPatrol, {}).solvedShare,
+      shareOf(withThing, forestDeepSettledPatrol, wall.practiceIn).solvedShare,
+      "precondition: the practice of the wall's character changes the share of the thing program",
+    );
+    for (const [row, program] of [
+      [without, forestLoopWithStock],
+      [withThing, forestDeepSettledPatrol],
+    ]) {
+      assert.equal(row.mapId, "trialWall");
+      assert.equal(row.stock.mapId, "trialSide", row.programId);
+      assert.ok(
+        program.tripPlan.take.some(({ item }) => row.stock.chest[item] > 0),
+        `${row.programId} brought some of its take list out of Side`,
+      );
+      assert.equal(row.runs, SEEDS.length);
+      const summary = shareOf(row, program, wall.practiceIn);
+      assert.equal(row.solvedShare, summary.solvedShare, row.programId);
+      assert.equal(row.solveMedian, summary.solveMinute?.median ?? null);
+      assert.deepEqual(row.deaths, summary.deaths);
+    }
+  });
+});
+
+test("a measurement without a thing program gives no comparison", () => {
+  const { comparisons } = measureProgression({
+    mapIds: ["forestEdge"],
+    seeds: SEEDS,
+    programIds: ["forestBest"],
+  });
+  assert.deepEqual(comparisons, []);
+});
+
+// decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
+test("with a thing program the text adds under its two tables a table of two rows per wall, the best other program and then the thing program, by their labels alone, and one sentence under it", () => {
+  const result = trialWall();
+  const text = renderProgression(result);
+  const parts = text.trimEnd().split("\n\n");
+  assert.equal(parts.length, 5, "three tables and two sentences");
+  const [header, ...lines] = cellsOf(parts[3]);
+  assert.deepEqual(header, [
+    "Map",
+    "Program",
+    "Solved (seeds 1-8)",
+    "Median game minutes of solved runs",
+    "Deaths by cause",
+    "Runs at the cap",
+  ]);
+  const [without, withThing] = result.comparisons[0].rows;
+  for (const cells of lines) assert.equal(cells.length, 6);
+  assert.deepEqual(
+    lines.map((cells) => cells.slice(0, 3)),
+    [
+      ["Wall", "P6", `${without.solvedShare} %`],
+      ["Wall", "P13", `${withThing.solvedShare} %`],
+    ],
+  );
+  const sentence = parts[4];
+  assert.equal(sentence.split("\n").length, 1, "one line");
+  assert.equal(sentence.match(/\./g).length, 1, "one sentence");
+  assert.ok(sentence.includes("P13"), sentence);
+  assert.ok(sentence.includes("Side"), sentence);
+  for (const id of [...TRIAL_PROGRAMS, ...Object.keys(TRIAL_MAPS)])
+    assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
+});
+
+test("a thing program that is no reference program, is not among the programs measured, or is the only one of them is refused before any measurement", () => {
+  const given = { mapIds: ["forest"], seeds: SEEDS };
+  assert.throws(
+    () =>
+      measureProgression({
+        ...given,
+        programIds: ["forestBest"],
+        thingProgramId: "noSuchProgram",
+      }),
+    /noSuchProgram/,
+  );
+  assert.throws(
+    () =>
+      measureProgression({
+        ...given,
+        programIds: ["forestBest", "emptyProgram"],
+        thingProgramId: "forestDeepBest",
+      }),
+    /forestDeepBest/,
+  );
+  assert.throws(
+    () =>
+      measureProgression({
+        ...given,
+        programIds: ["forestBest"],
+        thingProgramId: "forestBest",
+      }),
+    /forestBest/,
+  );
 });

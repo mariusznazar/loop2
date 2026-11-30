@@ -16,7 +16,11 @@
 // label (D-428); the file is written by `balance/cli.mjs` alone. A map that another map opens is also
 // measured with the character built for that opener, the practice and the stock of the maps before
 // the opener, so that the map and its opener are compared with one character on both (D-448); the
-// measurement of the map from its own chain of openers stays as it is.
+// measurement of the map from its own chain of openers stays as it is. Where the caller names the
+// program that holds the thing a wall asks for, each requested map is also compared with and without
+// it (D-468): two rows with the map's own character, the best other program and the named one, both
+// with the stock brought out from the candidates of its chain widened by the solvable maps that some
+// map of the chain opens, while the map's own measurement keeps the candidates of its chain.
 
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -361,6 +365,82 @@ function withOpenerOf({ mapId, measured, programIds, seeds, labels, gear }) {
 }
 
 /**
+ * The maps that widen the candidates of `mapId` in the comparison of a wall (D-468), in the order of the
+ * game's data: the maps that some map of its chain of openers opens, other than the map itself and the
+ * maps of the chain.
+ */
+function widenedMapsOf(mapId) {
+  const chain = prerequisitesOf(mapId);
+  return Object.keys(MAPS).filter(
+    (id) =>
+      id !== mapId &&
+      !chain.includes(id) &&
+      chain.includes(MAPS[id].opensAfter),
+  );
+}
+
+/**
+ * The comparison of a wall with and without the thing it asks for (D-468): two rows measured with the
+ * character the check built for the wall, its practice and the ranks each program buys from it, on the
+ * check's seeds, both with the stock `stockFor` brings out from the wall's candidates widened by the
+ * maps of `widenedMapsOf`, each measured first with its own chain by `measure` and taken with its best
+ * program, a map that is not solvable left out, since the stock is played on solved maps alone. The
+ * first row is the best of the programs other than `thingProgramId`, the second that program.
+ * `measured` holds the wall and the maps of its chain.
+ */
+function comparisonOf({
+  mapId,
+  measured,
+  measure,
+  thingProgramId,
+  programIds,
+  seeds,
+  labels,
+  gear,
+}) {
+  const chain = prerequisitesOf(mapId).map((id) => measured.get(id).summary);
+  const widened = widenedMapsOf(mapId)
+    .map((id) => measure(id).summary)
+    .filter((summary) => summary.solvable);
+  const before = [...chain, ...widened];
+  const shared = {
+    mapId,
+    practiceIn: measured.get(mapId).summary.practiceIn,
+    candidates: candidatesOf(before),
+    seeds,
+    labels,
+    gear,
+  };
+  const { best } = measureFrom({
+    ...shared,
+    programIds: programIds.filter((id) => id !== thingProgramId),
+  });
+  const { row } = measureProgram({ ...shared, programId: thingProgramId });
+  return {
+    mapId,
+    mapName: MAPS[mapId].name,
+    candidates: before.map((summary) => summary.mapId),
+    candidateNames: before.map((summary) => summary.mapName),
+    rows: [best, row],
+  };
+}
+
+/** Refuses a thing program that is no reference program, is not among `programIds`, or is the only one of them. */
+function checkThingProgram(thingProgramId, programIds) {
+  if (thingProgramId === undefined) return;
+  if (!Object.hasOwn(REFERENCE_PROGRAMS, thingProgramId))
+    throw new Error(`progression: no reference program ${thingProgramId}`);
+  if (!programIds.includes(thingProgramId))
+    throw new Error(
+      `progression: the thing program ${thingProgramId} is not among the programs measured`,
+    );
+  if (programIds.every((id) => id === thingProgramId))
+    throw new Error(
+      `progression: no program besides the thing program ${thingProgramId} to compare it with`,
+    );
+}
+
+/**
  * The progression measurement: for each map of `mapIds` (the game's maps, each with the maps that open
  * it measured first) every reference program of `programIds`, on `seeds`, from the state the maps
  * before it give, the character of each run, stock runs included, starting with the `gear` given and
@@ -371,8 +451,13 @@ function withOpenerOf({ mapId, measured, programIds, seeds, labels, gear }) {
  * pays, and its comparison with the map that opens it (D-448): that map's identifier as `opener` and
  * its name as `openerName`, its best share as `openerBestShare`, the best share of the map measured
  * with the opener's character as `withOpenerShare`, and `harder`, whether that share is the smaller,
- * each null where no map opens the map. A map the game's data lacks, and a program that is no
- * reference program, are refused before any measurement.
+ * each null where no map opens the map. Where `thingProgramId` names the program that holds the thing
+ * the maps of `mapIds` ask for, as walls, it gives too the `comparisons`, one per map of `mapIds`, of
+ * `comparisonOf` (D-468): the map's identifier and name, the `candidates` its stock came from, their
+ * names as `candidateNames`, and its two `rows`; with none named, no comparison. The main measurement of each map stays with the
+ * candidates of its chain. A map the game's data lacks, and a program that is no reference program,
+ * are refused before any measurement, and so is a thing program that is not among `programIds` or is
+ * the only one of them.
  */
 export function measureProgression({
   mapIds = Object.keys(MAPS),
@@ -380,6 +465,7 @@ export function measureProgression({
   programIds = Object.keys(REFERENCE_PROGRAMS),
   gear = {},
   practice = {},
+  thingProgramId,
 } = {}) {
   for (const mapId of mapIds)
     if (!Object.hasOwn(MAPS, mapId))
@@ -387,6 +473,7 @@ export function measureProgression({
   for (const programId of programIds)
     if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
       throw new Error(`progression: no reference program ${programId}`);
+  checkThingProgram(thingProgramId, programIds);
   const labels = programLabels(REFERENCE_PROGRAMS);
   const measured = new Map();
   const measure = (mapId) => {
@@ -417,10 +504,26 @@ export function measureProgression({
     return measured.get(mapId);
   };
   const wanted = mapIds.map(measure);
+  const comparisons =
+    thingProgramId === undefined
+      ? []
+      : mapIds.map((mapId) =>
+          comparisonOf({
+            mapId,
+            measured,
+            measure,
+            thingProgramId,
+            programIds,
+            seeds,
+            labels,
+            gear,
+          }),
+        );
   return {
     seeds: [...seeds],
     rows: wanted.flatMap(({ rows }) => rows),
     maps: wanted.map(({ summary }) => summary),
+    comparisons,
   };
 }
 
@@ -493,15 +596,9 @@ function openerTable(maps, basis) {
   return `${lines.map(lineOf).join("\n")}\n`;
 }
 
-/**
- * The result as text: the table of the map check without its earning loop columns, a row per map and
- * program, and under it one sentence that says what each map was measured with and the number of
- * manual runs its stock took; then a table with a row per map, its opener and whether it is harder
- * (D-448). It names no condition, action, rule, skill, branch or item.
- */
-export function renderProgression({ seeds, rows, maps }) {
-  const basis = { sweep: `seeds ${seedsText(seeds)}`, loop: "" };
-  const table = withoutLoopColumns(
+/** The rows as the map check's table without its earning loop columns. */
+function rowsTable(rows, basis) {
+  return withoutLoopColumns(
     renderTable(
       rows.map((row) => ({
         ...row,
@@ -512,7 +609,47 @@ export function renderProgression({ seeds, rows, maps }) {
       basis,
     ),
   );
+}
+
+/**
+ * The table of the comparisons of walls (D-468), two rows per wall, the best program other than the
+ * thing program and then the thing program, each by its label alone, and one sentence under it that
+ * says what both were measured with, the maps their stock came from and the manual runs it took.
+ */
+function comparisonText(comparisons, basis) {
+  const table = rowsTable(
+    comparisons.flatMap(({ rows }) => rows),
+    basis,
+  );
+  const thingLabel = comparisons[0].rows[1].programLabel;
+  const parts = comparisons.map(({ mapName, candidateNames, rows }) => {
+    const from = candidateNames.join(", ") || "no map";
+    const runs = rows
+      .map(
+        (row) =>
+          `${row.programLabel} ${stockText({ manualRuns: row.stock.runs, stockComplete: row.stock.complete })}`,
+      )
+      .join(", ");
+    return `${mapName}, the stock from ${from}: ${runs}`;
+  });
+  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${thingLabel} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it and of the maps they open, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
+  return `${table}\n${sentence}`;
+}
+
+/**
+ * The result as text: the table of the map check without its earning loop columns, a row per map and
+ * program, and under it one sentence that says what each map was measured with and the number of
+ * manual runs its stock took; then a table with a row per map, its opener and whether it is harder
+ * (D-448); and, where the result holds comparisons of walls, their table and its sentence (D-468). It
+ * names no condition, action, rule, skill, branch or item.
+ */
+export function renderProgression({ seeds, rows, maps, comparisons = [] }) {
+  const basis = { sweep: `seeds ${seedsText(seeds)}`, loop: "" };
+  const table = rowsTable(rows, basis);
   const parts = maps.map((map) => `${map.mapName}: ${stockText(map)}`);
   const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it, each by that map's best program, and with the stock its program takes, brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
-  return `${table}\n${sentence}\n${openerTable(maps, basis)}`;
+  const text = `${table}\n${sentence}\n${openerTable(maps, basis)}`;
+  return comparisons.length === 0
+    ? text
+    : `${text}\n${comparisonText(comparisons, basis)}`;
 }
