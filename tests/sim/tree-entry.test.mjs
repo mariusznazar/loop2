@@ -96,7 +96,9 @@ test("a tree does not enter by an item new in the minute while the verb of its p
       events,
     );
     assert.deepEqual(result.revealed.items, ["splint"]);
-    assert.deepEqual(result?.revealed.trees ?? [], []);
+    // The first chill brings „Otul” and with it its tree, „Rzucanie czaru Otulina” (D-121); the
+    // probe's tree does not enter, its pair being neither held nor new.
+    assert.deepEqual(result.revealed.trees, ["wrapSpell"]);
   });
 });
 
@@ -128,7 +130,9 @@ test("a tree whose pair holds both its verb and its item, neither new in the min
       after,
       events,
     );
-    assert.deepEqual(result?.revealed.trees ?? [], []);
+    // The first chill brings „Otul” and with it its tree, „Rzucanie czaru Otulina” (D-121); the
+    // probe's tree does not enter, its pair being neither held nor new.
+    assert.deepEqual(result.revealed.trees, ["wrapSpell"]);
   });
 });
 

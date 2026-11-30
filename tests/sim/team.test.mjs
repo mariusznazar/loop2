@@ -40,6 +40,12 @@ const ZERO_SKILLS = {
   dodging: { practice: 0, ranks: {} },
   tending: { practice: 0, ranks: {} },
   toolmaking: { practice: 0, ranks: {} },
+  // The five spell trees of the mage, none practised by a new character (D-379).
+  wrapSpell: { practice: 0, ranks: {} },
+  sparkSpell: { practice: 0, ranks: {} },
+  gustSpell: { practice: 0, ranks: {} },
+  senseSpell: { practice: 0, ranks: {} },
+  renewSpell: { practice: 0, ranks: {} },
 };
 /** The gear of a new character: each slot of the data holding none (D-456). */
 const EMPTY_GEAR = {
