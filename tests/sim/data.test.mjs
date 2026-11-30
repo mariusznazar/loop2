@@ -12,7 +12,7 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { BALANCE, INITIAL_SEED } from "../../dist/browser/sim/data/balance.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
-import { SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { TRAITS } from "../../dist/browser/sim/data/traits.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
@@ -1073,6 +1073,13 @@ test("the character skills grow the listed pairs of verb and target, and the wal
   );
   const free = Object.keys(ACTIONS).filter((id) => !grown.includes(id));
   assert.deepEqual(free, ["wander", "walkTo", "walkToCampfire", "equip"]);
+});
+
+// Catches a change of the blows the repair of the club gives back that leaves the sentence of the
+// branch „Naprawa”, written by hand, stating the old number.
+test("the sentence of the branch „Naprawa” states the blows of wear the repair of the club gives back", () => {
+  const stated = BRANCHES.repair.description.match(/\d+/g)?.map(Number);
+  assert.deepEqual(stated, [ITEMS.club.repair.blows]);
 });
 
 test("the elemental mage has all listed skills as predispositions", () => {
