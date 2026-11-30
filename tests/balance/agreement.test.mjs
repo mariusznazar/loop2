@@ -15,6 +15,7 @@ import {
   runOnce,
   startOf,
 } from "../../balance/engine.mjs";
+import { checkProgram } from "../../dist/browser/sim/programs.js";
 import {
   always,
   explore,
@@ -531,6 +532,8 @@ function sparkTurns(seed) {
 // The two reference programs of the spells, both on Las — głębiej, a map of 7 °C: one keeps a camp and
 // casts „Otul” when cold, the other fights with „Iskra” while its energy lasts.
 test("precondition: on Las — głębiej the program that keeps a camp casts Otulina on some seed, and the program that fights casts Iskra on some seed", () => {
+  for (const one of [forestSettledWrap, forestDeepSparkBest])
+    assert.doesNotThrow(() => checkProgram(one, null));
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   const wrapped = seeds.filter(
     (seed) =>
