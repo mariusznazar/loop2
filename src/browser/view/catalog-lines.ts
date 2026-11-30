@@ -18,6 +18,7 @@ import {
   usualStep,
 } from "../sim/map-card.js";
 import type { MapId } from "../sim/types.js";
+import { capitalized } from "./capitalized.js";
 import { countedName } from "./counted-name.js";
 import {
   recordCreatureOf,
@@ -184,11 +185,6 @@ const ALL_RESOURCES = Object.keys(RESOURCES) as ResourceId[];
 /** A count with its noun in the form Polish gives it, as „1 mapa”, „2 mapy”, „5 map”. */
 function countText(count: number, forms: Forms): string {
   return `${count} ${countedName(count, forms)}`;
-}
-
-/** A word with its first letter capital, as the old game's row writes the name of an item. */
-function capitalized(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 /**

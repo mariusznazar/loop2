@@ -7,6 +7,7 @@ import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { SolvingRequirement } from "../sim/run.js";
+import { capitalized } from "./capitalized.js";
 
 const PAUSED_SUFFIX = " (pauza)";
 
@@ -28,15 +29,10 @@ const REQUIREMENT_NAMES = {
   defeatedAttacks: "Pokonane napaści",
 } as const;
 
-/** The item's name from its data with a capital first letter. */
-function capitalizedName(name: string): string {
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
 /** The name of a requirement in the header: the words of its kind, for the pieces the item's name and „ w plecaku”. */
 function requirementName(requirement: SolvingRequirement): string {
   if (requirement.kind === "backpackItem")
-    return `${capitalizedName(ITEMS[requirement.item].name)} w plecaku`;
+    return `${capitalized(ITEMS[requirement.item].name)} w plecaku`;
   return REQUIREMENT_NAMES[requirement.kind];
 }
 
@@ -73,7 +69,7 @@ export function pauseLabel(state: GameState): string | null {
 /** The name of an item or of the campfire, with a capital first letter. */
 function discoveredItemName(id: Understanding["items"][number]): string {
   const name = id === CAMPFIRE.id ? CAMPFIRE.name : ITEMS[id].name;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
 }
 
 /** A creature's name with a capital first letter. */
@@ -81,7 +77,7 @@ function discoveredCreatureName(
   id: Understanding["creatures"][number],
 ): string {
   const name = CREATURES[id].name;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
 }
 
 /** A condition's label, followed for a condition that takes a number by „ … ” and its unit. */

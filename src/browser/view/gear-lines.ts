@@ -5,11 +5,7 @@ import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { CharacterSkills, Gear, Wear } from "../sim/types.js";
 import { blowLimit, isWeapon, lostBlows } from "../sim/wear.js";
-
-/** The words of a name with a capital first letter, as a row of the old game writes an item. */
-function capitalized(name: string): string {
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
+import { capitalized } from "./capitalized.js";
 
 /**
  * The words of the wear of a weapon (D-467): „{Przedmiot} — {n} z {limit} ciosów”, as in „Tłuk — 14 z

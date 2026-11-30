@@ -18,6 +18,7 @@ import type {
   RuleId,
   Understanding,
 } from "../sim/types.js";
+import { capitalized } from "./capitalized.js";
 import { breakWords, refillWords } from "./combat-line.js";
 import { discoveryBandText } from "./discovery-band-text.js";
 import { deathText, startWords, WAIT_TEXT } from "./now-lines.js";
@@ -69,10 +70,6 @@ const STREAK_CAUSES: Record<StreakLossCause, string> = {
   programChanged: "zmiana programu",
   programSwitched: "przełączenie na inny program",
 };
-
-function capitalized(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 /** A rule's row as one sentence: „{condition} → {action}”. */
 function sentence(rule: ProgramRule): string {

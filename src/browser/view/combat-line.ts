@@ -12,15 +12,12 @@ import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { combatItem } from "../sim/program.js";
 import { whole } from "./body-row.js";
+import { capitalized } from "./capitalized.js";
 import type {
   CombatCharacterAction,
   Condition,
   LastCombat,
 } from "../sim/types.js";
-
-function capitalized(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 /** The name, from its data, of the item a turn's action names: the piece it takes from the backpack or breaks. */
 function namedItem(action: CombatCharacterAction["action"]): string {
