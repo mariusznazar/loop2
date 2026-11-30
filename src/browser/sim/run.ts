@@ -9,6 +9,7 @@ import {
   tendedBody,
 } from "./body.js";
 import { resolveCombat } from "./combat.js";
+import { attackCooldownPassed } from "./combat-spells.js";
 import {
   backpackCap,
   backpackCount,
@@ -927,10 +928,8 @@ export function finishMinute(
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
     const attacker = map.attackers?.[0];
-    if (
-      attacker &&
-      run.minute - run.attackCooldownStart > attacker.cooldownMinutes
-    ) {
+    // The cooldown is half the map's after a flight by „Podmuch” (D-142).
+    if (attacker && attackCooldownPassed(run, attacker.cooldownMinutes)) {
       const draw = nextRandom(run.attackRandom);
       run = { ...run, attackRandom: draw.state };
       if (draw.value < attacker.chancePerMinute) {

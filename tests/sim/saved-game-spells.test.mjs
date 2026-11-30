@@ -473,7 +473,8 @@ test("a new map run, a sent one and a restarted one start with no Otulina, whate
 // the map run, and a map run that loses them when the turns resolve.
 test("the result of the turns holds the nature energy and the Otulina as the map run held them, and the map run holds them after the turns", () => {
   const sent = sentToKick();
-  const wrap = { kind: "lasting", blowsLeft: 2 };
+  // Of minutes, which the turns leave as it was; one of „Druga skóra” loses a blow at each bite (D-141).
+  const wrap = { kind: "timed", minutesLeft: 40 };
   const fighting = {
     ...sent.run,
     natureEnergy: 37.5,
@@ -489,14 +490,14 @@ test("the result of the turns holds the nature energy and the Otulina as the map
   };
   const result = resolveCombat(fighting, "wolf", KICKING);
   assert.equal(result.natureEnergy, 37.5);
-  assert.deepEqual(result.wrap, { kind: "lasting", blowsLeft: 2 });
+  assert.deepEqual(result.wrap, { kind: "timed", minutesLeft: 40 });
   assert.notEqual(result.wrap, wrap, "the result shares no Otulina");
   const after = stepMinute(fighting, MAPS.forest, KICKING).run;
   assert.equal(after.activeCombat, null, "precondition: the fight resolved");
   assert.equal(after.natureEnergy, 37.5);
-  assert.deepEqual(after.wrap, { kind: "lasting", blowsLeft: 2 });
+  assert.deepEqual(after.wrap, { kind: "timed", minutesLeft: 40 });
   assert.deepEqual(after.lastCombat.result.wrap, after.wrap);
-  assert.deepEqual(wrap, { kind: "lasting", blowsLeft: 2 }, "input unchanged");
+  assert.deepEqual(wrap, { kind: "timed", minutesLeft: 40 }, "input unchanged");
   const none = resolveCombat({ ...fighting, wrap: null }, "wolf", KICKING);
   assert.equal(none.wrap, null);
 });

@@ -518,14 +518,19 @@ export function equipped(character: Carried, item: ItemId): Carried | null {
  * is left as it is.
  */
 export function actionRefusal(run: RunView, action: Action): string | null {
-  const refusal = worldRefusal(run, action);
+  const refusal = worldRefusal(run, action) ?? energyRefusal(run, action);
   if (refusal !== null) return refusal;
-  const cost = natureEnergyCost(action, run.character.skills);
-  if (run.natureEnergy < cost)
-    return `brak energii natury: ${Math.floor(run.natureEnergy)} z ${cost}`;
   if (!branchActionAvailable(run.character.skills, action.kind))
     return BRANCH_NOT_BOUGHT;
   return null;
+}
+
+/** The refusal of a spell whose price the nature energy does not reach (D-177); null where it does. */
+function energyRefusal(run: RunView, action: Action): string | null {
+  const cost = natureEnergyCost(action, run.character.skills);
+  return run.natureEnergy < cost
+    ? `brak energii natury: ${Math.floor(run.natureEnergy)} z ${cost}`
+    : null;
 }
 
 /** The refusal of an action by combat, the world or the backpack; null where none of them refuses. */
@@ -723,7 +728,8 @@ export function healsInCombat(kind: Action["kind"]): boolean {
  * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-380, D-458); one that
  * heals is refused at full health first (D-144, D-380); an action of combat that uses an item needs a
  * piece of it in one of its slots or, where one of them is empty, in the backpack (D-380, D-457), and a
- * strike with another weapon in the hand names that weapon before it names its own lack.
+ * strike with another weapon in the hand names that weapon before it names its own lack; a spell of
+ * combat needs the nature energy of its price as the turns before left it (D-141, D-177).
  */
 function combatRefusal(
   run: RunView,
@@ -740,7 +746,7 @@ function combatRefusal(
     return (
       otherInHand(run.character, action) ?? `brakuje 1 × ${itemName(item)}`
     );
-  return null;
+  return energyRefusal(run, action);
 }
 
 /**
