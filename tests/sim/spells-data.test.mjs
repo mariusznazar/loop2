@@ -287,6 +287,7 @@ test("the numeric branches carry their unit and preview, the others none", () =>
 // Catches a unit given in its three forms for a preview whose values are not whole numbers, for which
 // the Polish forms of the count do not hold (0,05 stands with the genitive), and a form left empty.
 test("a preview whose unit has the forms of a count holds whole numbers and three non-empty forms", () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
   let withForms = 0;
   for (const [id, { preview }] of Object.entries(BRANCHES)) {
     if (preview === undefined || typeof preview.unit === "string") continue;

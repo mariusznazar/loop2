@@ -204,6 +204,7 @@ test("a branch with a number gives its value with no step bought and each step i
     ],
   });
   // Cięższy kop: 3 and +1 a step, so the unit takes the few form at 3 and 4 and the many form at 5.
+  // decision: D-416 "The unit of each value of the line of steps declines by that value as on the screen Postać (D-199)."
   assert.deepEqual(stepsOf("kicking", "heavierKick"), {
     without: "3 obrażenia",
     steps: [

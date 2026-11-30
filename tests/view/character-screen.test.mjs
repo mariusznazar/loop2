@@ -347,6 +347,7 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
 // „Cięższy kop” from 3 to 5 damage reads „3 obrażenia → 4 obrażenia”, then „4 obrażenia → 5 obrażeń”, and
 // „Głębsza odnowa” at 4 blows reads „4 ciosy → 6 ciosów”.
 test("a branch writes its unit in the form of its value on the screen: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy and 6 ciosów", async () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
   await withPage(async (page) => {
     const state = withTrees(
       stateWith({

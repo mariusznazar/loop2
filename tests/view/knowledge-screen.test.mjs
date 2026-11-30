@@ -281,6 +281,7 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
 // it: „Cięższy kop” reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”,
 // „6 ciosów”.
 test("the line of steps writes the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", async () => {
+  // decision: D-416 "The unit of each value of the line of steps declines by that value as on the screen Postać (D-199)."
   await withPage(async (page) => {
     await mount(page, stateKnowing({ trees: ["kicking", "renewSpell"] }));
     await press(rowNamed(page.root, "Kopanie"));

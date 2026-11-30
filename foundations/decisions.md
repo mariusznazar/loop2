@@ -4852,7 +4852,7 @@ The screen Wiedza shows the actions, items and creatures in the Understanding an
 
 Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through a small fold „▸” at the start of the row, as the row of a tree on the screen Postać; each entering of the screen starts with the trees folded, and before the first known tree the area stands nowhere. An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in the computer layout and in the phone layout alike, the line of its steps: the value with no step of the branch bought and then each step in turn with the value it gives and its price, taken from the same data of the game from which the screen Postać writes „teraz → po kupnie”. A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk” and „Zawierucha”, shows its description and its prices with no line of steps.
 
-The counter „{n} poznanych rzeczy” counts the actions, items and creatures together, with no condition and no tree. The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”, „13 poznanych rzeczy”, „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”.
+The counter „{n} poznanych rzeczy” counts the actions, items and creatures together, with no condition and no tree. The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”, „13 poznanych rzeczy”, „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”. The unit of each value of the line of steps declines by that value as on the screen Postać (D-199).
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -4870,7 +4870,9 @@ The counter „{n} poznanych rzeczy” counts the actions, items and creatures t
   data give none, and the trees folded at each entering of the screen; the right area standing
   nowhere before the first known tree; no level, no practice, no points, no „Kup” and no change of
   the game state on the screen; the first counter counting the actions, items and creatures
-  together and the counters declining by their number. For the keyboard in a real browser, which
+  together and the counters declining by their number; the unit of each value of the line of steps
+  in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and
+  „Głębsza odnowa” „4 ciosy”, „6 ciosów”. For the keyboard in a real browser, which
   the tests on a document imitation do not show, and for the layout, an agent compares a change
   with the part no test holds:
   - complies: Enter and Space on the fold of the row of a tree opening it in the browser, as the
@@ -7235,10 +7237,12 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   „Mocniejszy zwój”, and no more than full health with the ranks bought; „Odnów — Tłuk” taking 4
   blows off the wear of the club in the main hand and 6 with a rank of „Głębsza odnowa”, never below
   0, the club of the backpack and the counts as they were, the targets of „Odnów” those of the mark
-  of repair, „Odnów — Patyk” with a worn stick in the hand renewing nothing and taking nothing, and
-  „Odnów — Tłuk” read „nic do naprawy” and carried out with no energy taken and no practice given
-  with an empty hand, another item in it or a club that has lost no blow, and carried out with a club
-  worn by 1 blow or by 12, waiting for no number of lost blows.
+  of repair, „Odnów — Patyk” with a worn stick in the hand renewing nothing and taking nothing,
+  „Odnów — Tłuk” read „nic do naprawy” with an empty hand, another item in it or a club that has lost
+  no blow; landing with an empty hand, with another item in it or with a club that has lost no blow
+  it takes no energy and gives no practice, and with another item in the hand changes no count and
+  no piece; with a club worn by 1 blow or by 12 it is carried out, paying 15 nature energy and giving
+  one practice, waiting for no number of lost blows.
 - **Origin:** none
 
 *Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The wear of a weapon kept piece by piece counts at the piece, since a piece differs from another in its numbers and its wear is one of them (D-471), so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; the stick, counted in pieces, keeps the count of the character for its kind, as the predecessor game counted wear for a kind of item, and a death that takes the gear leaves no piece that was wearing, so it sets the count of the stick to zero and takes the pieces the character carried, while the pieces of the chest keep their wear. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear takes the pieces the character carried, worn or not, and sets the count of the stick to zero, though taking a worn piece off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). „Odnów — {rzecz}” renews the piece in the main hand as the repair with rope does, and it needs no threshold of lost blows, since the spell uses up no rope that a renewal of a few blows would waste. A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first wolf attack (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero.
@@ -7333,8 +7337,8 @@ An attacking creature appears in the encounter's text and in the scene, and the 
   every target of healing growing „Opatrywanie małych ran”, the skill that „Wytwórz — Opatrunek” and
   „Opatrz — Opatrunek” grow too, and that skill among the elemental mage's predispositions; „Iskra”
   growing „Rzucanie czaru Iskra” and „Podmuch” and „Zawierucha” both „Rzucanie czaru Podmuch”, one
-  practice for each spell carried out, and the trees of the five spells among the elemental mage's
-  predispositions.
+  practice for each spell carried out, and the trees „Rzucanie czaru Iskra” and „Rzucanie czaru
+  Podmuch” among the elemental mage's predispositions.
 - **Origin:** none
 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it. „Iskra”, „Podmuch” and „Zawierucha” are spells, so each grows the tree of its spell, and „Zawierucha”, the action that the branch of the tree of „Podmuch” opens, grows that tree as „Ucisk — {rzecz}” grows the tree of the branch that opens it, so that the spells are open to the mage through its predispositions too (D-120). Accepted with it: „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch”, which costs 20.
@@ -7654,7 +7658,7 @@ With the bought branch „Zwiad”, exploration reveals the current tile and its
 
 The screen Postać shows the section „Umiejętności” after a tree is known, and before the first known tree the section is absent. Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli” where the practice waiting in the character's earning loop, the practice „Odbierz” would pay at that moment, gives the tree {n} new points to spend. The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded.
 
-Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”. A fully bought branch keeps its present value if numerical and omits the next value and price.
+Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”. A fully bought branch keeps its present value if numerical and omits the next value and price. A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch, and a unit that does not inflect, such as „min” or „energii natury”, stays one form.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -7671,9 +7675,14 @@ Below an open tree each branch gives its name, rank and maximum rank, descriptio
   points and for a full branch; a full branch keeping its present value alone; each of the five
   spell trees standing as a row at level 1 with its first threshold, a level and a point for each
   threshold reached and „najwyższy” after the last, and „+{n} pkt czeka w pętli” on a spell tree
-  where the practice waiting reaches a threshold and nowhere else. For the heading of the section,
-  the keyboard on the fold of a row in a real browser and the price alone of „Obchód” and „Czysty
-  płomień”, an agent compares a change with the part no test holds:
+  where the practice waiting reaches a threshold and nowhere else; the unit of a numerical branch
+  after its value in the form that value takes, the one form at 1, the few form at 2 to 4 but not at
+  12 to 14, the many form otherwise, the value taken after the floor of the data and not from the
+  rank, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4
+  ciosy”, „6 ciosów”, and a unit that does not inflect, „min” or „energii natury”, staying as it is;
+  the forms standing in the data, three non-empty forms and only whole numbers beside them. For the
+  heading of the section, the keyboard on the fold of a row in a real browser and the price alone
+  of „Obchód” and „Czysty płomień”, an agent compares a change with the part no test holds:
   - complies: the section headed „Umiejętności”; Enter and Space on the fold of the row of a tree
     opening the tree in the browser, as the browser's own click of a native button; „Obchód” at
     rank 0 reading its description and „cena 3” with no before-and-after values
@@ -7681,7 +7690,7 @@ Below an open tree each branch gives its name, rank and maximum rank, descriptio
     stops Enter or Space; „false → true” beside „Czysty płomień”
 - **Origin:** none
 
-*Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and thirty branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; for a branch without a number the player reads what it gives from its description alone; and the row of a fully bought branch is shorter than the others.
+*Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and thirty branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; a unit that inflects needs its forms written in the data of the branch beside the one string of a unit that does not, and a branch whose value is a fraction keeps one form, since the Polish forms of a count hold for whole numbers; for a branch without a number the player reads what it gives from its description alone; and the row of a fully bought branch is shorter than the others.
 *Rejected:* the same row with the bar, the trees always open — about 45 rows at fifteen trees and thirty branches, on which the bars cannot be seen at once; the sentence „{umiejętność} — poziom {p} · wprawa {w}/{próg} · punkty {k}” kept with a bar beside it and the trees open — the least change, but the row stays a long sentence; no mark of the practice waiting in an earning loop — looking at a tree the player does not see that practice in the earning loop already gives points; the mark in green, as in loop — green would take a new meaning; no numerical preview; „false → true” for non-numerical branches; „wykupiona” in place of the full-rank row; an empty-section note, a heading „Umiejętności” with the sentence „Postać nie zna jeszcze żadnego drzewa umiejętności.”.
 
 ### D-200 — Where does the player buy a branch rank, and when does it act?
@@ -13119,7 +13128,7 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469
-- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was. For a club of the chest, which no
+- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was, and with an empty hand or another item in it renewing no club of the backpack. For a club of the chest, which no
   test holds, an agent compares a change with the part no test holds:
   - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club
   - violates: „Odnów — Tłuk” renewing a club of the chest

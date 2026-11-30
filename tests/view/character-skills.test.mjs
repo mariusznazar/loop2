@@ -148,6 +148,7 @@ test("the combat branches show their ranks from the data: Mocniejszy cios has fo
 // changed by the number. The expected texts are written out from the Polish rule of the forms, not
 // computed.
 test("a unit that inflects takes the form of the value shown: 1 the one form, 2 to 4 and 22 to 24 the few form, the rest the many form; a unit that does not inflect stays as it is", () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
   const forms = { one: "cios", few: "ciosy", many: "ciosów" };
   const expected = [
     [0, "0 ciosów"],
@@ -200,6 +201,7 @@ test("a unit that inflects takes the form of the value shown: 1 the one form, 2 
 // Catches a branch of the data whose unit stays in one form on the screen Postać: „Cięższy kop” from 3 to
 // 5 damage reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń”, and „Głębsza odnowa” at 4 blows „4 ciosy”.
 test("the screen Postać writes the unit of a branch in the form of its value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
   const skilled = (id, practice, ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
     skills: { [id]: { practice, ranks } },
