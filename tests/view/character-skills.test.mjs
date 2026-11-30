@@ -276,10 +276,10 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
       branchText(made({ strongBinding: rank }), "strongBinding"),
     ),
     [
-      "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów · teraz 0 ciosów więcej → po kupnie 5 ciosów więcej · cena 1",
-      "Mocne wiązanie 1/3 — Wiązana broń znosi więcej ciosów · teraz 5 ciosów więcej → po kupnie 10 ciosów więcej · cena 1",
-      "Mocne wiązanie 2/3 — Wiązana broń znosi więcej ciosów · teraz 10 ciosów więcej → po kupnie 15 ciosów więcej · cena 2",
-      "Mocne wiązanie 3/3 — Wiązana broń znosi więcej ciosów · teraz 15 ciosów więcej",
+      "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 1/3 — Wiązana broń znosi więcej ciosów · teraz 5 dodatkowych ciosów → po kupnie 10 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 2/3 — Wiązana broń znosi więcej ciosów · teraz 10 dodatkowych ciosów → po kupnie 15 dodatkowych ciosów · cena 2",
+      "Mocne wiązanie 3/3 — Wiązana broń znosi więcej ciosów · teraz 15 dodatkowych ciosów",
     ],
   );
   assert.deepEqual(
@@ -287,9 +287,9 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
       branchText(made({ nimbleHands: rank }), "nimbleHands"),
     ),
     [
-      "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min szybciej → po kupnie 2 min szybciej · cena 1",
-      "Sprawne ręce 1/2 — Krótsze wytwarzanie prostych narzędzi · teraz 2 min szybciej → po kupnie 4 min szybciej · cena 2",
-      "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min szybciej",
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie prostych narzędzi · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min skrócenia",
     ],
   );
 });

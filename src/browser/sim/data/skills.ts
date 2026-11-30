@@ -287,7 +287,7 @@ export const BRANCHES = {
     costs: [1, 1, 2],
     // The blows more go to each item whose row carries the mark of binding (items.ts).
     effect: { kind: "bindingBlows", amount: 5 },
-    preview: { base: 0, step: 5, unit: "ciosów więcej" },
+    preview: { base: 0, step: 5, unit: "dodatkowych ciosów" },
   },
   nimbleHands: {
     skill: "toolmaking",
@@ -295,7 +295,7 @@ export const BRANCHES = {
     description: "Krótsze wytwarzanie prostych narzędzi",
     costs: [1, 2],
     effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
-    preview: { base: 0, step: 2, unit: "min szybciej" },
+    preview: { base: 0, step: 2, unit: "min skrócenia" },
   },
   repair: {
     skill: "toolmaking",
