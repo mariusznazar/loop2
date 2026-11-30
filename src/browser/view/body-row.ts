@@ -9,6 +9,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
+import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 
@@ -168,11 +169,13 @@ function zoneOf(temperature: number): TemperatureZone {
 
 /**
  * What acts on the character, for the frame of the temperature cell (D-337): warming while
- * something burns on the character's tile, whatever the temperature, otherwise cooling where the
- * map cools the body, as the body's own step reads it, and plain where it does not. Pure.
+ * something burns on the character's tile or Otulina lasts, whatever the temperature, otherwise
+ * cooling where the map cools the body, as the body's own step reads it, and plain where it does
+ * not. Pure.
  */
 function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
-  if (warmthAt(run, run.character.at) > 0) return "warming";
+  if (warmthAt(run, run.character.at) > 0 || wrapLeft(run) !== null)
+    return "warming";
   const cooled = bodyMinute(run.body, 0, map).body.temperature;
   return cooled < run.body.temperature ? "cooling" : "plain";
 }
