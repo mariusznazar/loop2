@@ -98,7 +98,7 @@ export function WorldArea({
         pace={state.pace}
         standing={standingOf(state, run)}
       />
-      <p className="backpack-text">{gearLine(run.character.gear)}</p>
+      <p className="backpack-text">{gearLine(run.character)}</p>
       {solved === null ? null : <p className="trip-result">{solved}</p>}
       {practice === "" ? null : (
         <p
