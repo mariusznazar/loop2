@@ -136,9 +136,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // `HEADQUARTERS` holds a map run with no Otulina; the game minutes by action hold the kinds of „Otul”,
 // „Wyczuj” and „Odnów”, and the Understanding the action „Otul” and its tree. `HEADQUARTERS` holds a
 // character with a club and its piece in the main hand. The result of each encounter holds whether the
-// character acted first in every turn, which neither character of the document did, having no
-// „Rozbłysk” (D-140); a turn with no action of the creature, which that order gives, stands in the
-// documents of `tests/sim/saved-game-spells.test.mjs`. Version 15 was changed so, while the spells were
+// character acted first in every turn (D-140): Ala, with no „Rozbłysk”, did not in the manual map run's
+// encounter; Ola's earning loop's map run character bought „Rozbłysk”, whose tree the Understanding
+// holds, and acted first, and her „Podmuch” ended the last turn of her flight with no action of the
+// creature (D-146). Version 15 was changed so, while the spells were
 // being made, without another rise of the version: no saved game state of version 15 existed anywhere
 // before that change was merged, so none is discarded by it (D-206).
 // The document fills every optional branch of the game state: the chest, the Understanding, the
@@ -154,7 +155,9 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // character of each map run and in the combat's result; pieces of the club in the chest, in a backpack
 // of a map run and of the combat's result and in the gear of a map run, each with its own numbers and a
 // wear of its own, 0 at one of them; an Otulina of minutes and one of blows at a map run and in the
-// result of an encounter, and a map run with none; a flight and a lost turn in a combat record; an
+// result of an encounter, and a map run with none; a flight and a lost turn in a combat record; a combat
+// record of the wolf first and one of the character first, whose last turn holds no action of the
+// creature; an
 // earning loop with an activity going on; a stopped earning loop that gathered practice; and report
 // lines open, stopped away and stopped in the open game.
 // `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
@@ -1590,11 +1593,18 @@ const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
  * its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
  * result holds the gear, the backpack and their pieces of the map run, and the counts of blows; they
  * left 70 nature energy and an Otulina of „Druga skóra” with 2 of its 3 blows, the wolf's strike having
- * taken one (D-58, D-141). Ola bought no „Rozbłysk”, so the wolf acted first in every turn (D-140). The
- * load reads the result against neither its turns nor the skills that open a spell, so the state is one
- * no turn above leads to, and the load takes it all the same.
+ * taken one (D-58, D-141). Ola's map run character bought „Rozbłysk” (`OLA_FLARE_SKILLS`), so she acted
+ * first in every turn, and her „Podmuch” in the third turn ended the encounter before the wolf's response:
+ * that last turn holds no action of the creature (D-140, D-146). The load reads the result against
+ * neither its turns nor the skills that open a spell, so the state is one no turn above leads to, and the
+ * load takes it all the same.
  */
 const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
+/** Ola's skills in her earning loop's map run, with „Rozbłysk”: 70 practice of „Rzucanie czaru Iskra” give its 3 points. */
+const OLA_FLARE_SKILLS = {
+  ...OLA_LOOP_RUN_V14.character.skills,
+  sparkSpell: { practice: 70, ranks: { firstBlow: 1 } },
+};
 const OLA_FLIGHT = {
   creatureId: "wolf",
   attackMinute: 20,
@@ -1604,15 +1614,27 @@ const OLA_FLIGHT = {
     characterHealth: 93,
     creatureHealth: 24,
     outcome: "characterFled",
-    characterFirst: false,
+    characterFirst: true,
     exchanges: [
       {
         creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
         characterAction: null,
       },
       LOST_TURN,
+      {
+        creatureAction: null,
+        characterAction: {
+          ruleId: 1,
+          action: { kind: "gust" },
+          refill: false,
+          damage: 0,
+          creatureHealth: 24,
+          characterHealth: 93,
+          broke: false,
+        },
+      },
     ],
-    ruleStarts: {},
+    ruleStarts: { 1: 1 },
     gear: { ...OLA_LOOP_RUN_V14.character.gear },
     backpack: { ...OLA_LOOP_RUN_V14.character.backpack },
     backpackPieces: structuredClone(OLA_LOOP_RUN_V14.character.backpackPieces),
@@ -1628,8 +1650,10 @@ const OLA_FLIGHT = {
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
- * brings together (D-121, D-195); Ola's earning loop's map run holds 2 blows of an Otulina of „Druga
- * skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of it.
+ * brings together (D-121, D-195), and the tree of „Rzucanie czaru Iskra” after it, in which Ola's map run
+ * character bought „Rozbłysk”, a rank the load admits only in a tree the Understanding holds; Ola's
+ * earning loop's map run holds 2 blows of an Otulina of „Druga skóra” and the flight of `OLA_FLIGHT` as
+ * its last combat, its cooldown counted from the end of it.
  */
 const DOCUMENT = {
   version: 15,
@@ -1637,7 +1661,11 @@ const DOCUMENT = {
     ...DOCUMENT_V14.game,
     understanding: {
       ...DOCUMENT_V14.game.understanding,
-      trees: [...DOCUMENT_V14.game.understanding.trees, "wrapSpell"],
+      trees: [
+        ...DOCUMENT_V14.game.understanding.trees,
+        "wrapSpell",
+        "sparkSpell",
+      ],
       actions: [...DOCUMENT_V14.game.understanding.actions, "wrap"],
     },
     run: {
@@ -1651,6 +1679,10 @@ const DOCUMENT = {
         ...DOCUMENT_V14.game.loops[2],
         run: {
           ...OLA_LOOP_RUN_V14,
+          character: {
+            ...OLA_LOOP_RUN_V14.character,
+            skills: OLA_FLARE_SKILLS,
+          },
           wrap: { kind: "lasting", blowsLeft: 2 },
           lastCombat: OLA_FLIGHT,
           attackCooldownStart: 25,
@@ -2324,10 +2356,23 @@ test("the document of the current version holds an Otulina of minutes and one of
   const ola = state.loops[2].run;
   assert.deepEqual(ola.wrap, { kind: "lasting", blowsLeft: 2 });
   assert.equal(ola.lastCombat.result.outcome, "characterFled");
+  assert.equal(ola.lastCombat.result.characterFirst, true);
   assert.deepEqual(
-    ola.lastCombat.result.exchanges.map((turn) => turn.creatureAction.kind),
-    ["strike", "lost"],
+    ola.lastCombat.result.exchanges.map(
+      (turn) => turn.creatureAction?.kind ?? null,
+    ),
+    ["strike", "lost", null],
   );
+  assert.deepEqual(
+    ola.lastCombat.result.exchanges.at(-1).characterAction.action,
+    {
+      kind: "gust",
+    },
+  );
+  assert.deepEqual(ola.character.skills.sparkSpell, {
+    practice: 70,
+    ranks: { firstBlow: 1 },
+  });
   assert.equal(state.loops[2].run.attackCooldownStart, 25);
   assert.equal(
     loadSavedGame(structuredClone(HEADQUARTERS)).state.loops[1].run.wrap,
@@ -4630,12 +4675,13 @@ test("the document of the current version holds the tree of „Opatrywanie mały
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
   const { state } = loaded;
-  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the tree
-  // of „Otul” after both.
-  assert.deepEqual(state.understanding.trees.slice(-3), [
+  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the trees
+  // of „Otul” and of „Iskra” after both, in version 15.
+  assert.deepEqual(state.understanding.trees.slice(-4), [
     "tending",
     "toolmaking",
     "wrapSpell",
+    "sparkSpell",
   ]);
   assert.deepEqual(state.team.characters[0].skills.tending, {
     practice: 110,
@@ -4701,8 +4747,8 @@ test("the document of the current version holds counts of blows, a strike that b
     "rope",
     "club",
   ]);
-  // „Otul” and its tree came into the Understanding after these, in version 15.
-  assert.equal(state.understanding.trees.at(-2), "toolmaking");
+  // „Otul” and its tree, and the tree of „Iskra”, came into the Understanding after these, in version 15.
+  assert.equal(state.understanding.trees.at(-3), "toolmaking");
   assert.equal(state.understanding.actions.at(-2), "repair");
   assert.deepEqual(state.team.characters[0].skills.toolmaking, {
     practice: 5,
