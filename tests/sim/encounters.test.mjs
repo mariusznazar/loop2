@@ -542,7 +542,19 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
     ["activityFinished", "tileRevealed", "attacked", "discovered"],
   );
   assert.deepEqual(result.state.discovery, {
-    actions: ["walkTo", "gather", "patrol", "strike", "kick", "dodge", "equip"],
+    actions: [
+      "walkTo",
+      "gather",
+      "patrol",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "equip",
+      "sense",
+    ],
     conditions: [
       "hereBelow",
       "itemBelow",
@@ -551,7 +563,15 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
       "emptyPlace",
     ],
     items: ["stick"],
-    trees: ["smallItemGathering", "oneHandedCombat", "kicking", "dodging"],
+    trees: [
+      "smallItemGathering",
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "sparkSpell",
+      "gustSpell",
+      "senseSpell",
+    ],
     creatures: ["wolf"],
   });
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
@@ -587,7 +607,17 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   assert.deepEqual(result.state.ruleCounts, { 1: 0 });
   assert.equal(result.state.run.current, null);
   assert.deepEqual(result.state.discovery, {
-    actions: ["wander", "strike", "kick", "dodge", "equip"],
+    actions: [
+      "wander",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "equip",
+      "wrap",
+    ],
     conditions: [
       "temperatureBelow",
       "healthBelow",
@@ -595,7 +625,14 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "emptyPlace",
     ],
     items: [],
-    trees: ["oneHandedCombat", "kicking", "dodging"],
+    trees: [
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "wrapSpell",
+      "sparkSpell",
+      "gustSpell",
+    ],
     creatures: ["wolf"],
   });
   assert.equal(

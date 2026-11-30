@@ -522,6 +522,37 @@ test("neither the first rope crafted nor the first club crafted reveals the club
   );
 });
 
+test("the first club crafted brings Odnów with its tree, and the first rope crafted brings no spell", () => {
+  // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
+  // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  // Breaks: Odnów not brought by the first club, or its tree left out, or a spell brought by a rope.
+  const knowing = {
+    ...START,
+    actions: ["explore", "craft"],
+    items: ["rope", "club"],
+  };
+  const rope = prepared(knowing, (run) => ({
+    character: withPieces(run, { fiber: 3 }),
+    current: endingNext(run, MAKE_ROPE),
+  }));
+  assert.deepEqual(discoveries(advanceMinutes(rope, 1).events), []);
+
+  const club = prepared(knowing, (run) => ({
+    character: withPieces(run, { stone: 1, stick: 1, rope: 1 }),
+    current: endingNext(run, MAKE_CLUB),
+  }));
+  const made = advanceMinutes(club, 1);
+  assert.equal(made.state.run.character.backpack.club, 1, "precondition");
+  const found = discoveries(made.events);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].minute, 1);
+  assert.deepEqual(found[0].actions, ["renew"]);
+  assert.deepEqual(found[0].trees, ["renewSpell"]);
+  assert.deepEqual(found[0].conditions, []);
+  assert.deepEqual(found[0].items, []);
+  assert.ok(made.state.understanding.actions.includes("renew"));
+});
+
 // A wolf attack on Las — głębiej, the map that holds one.
 const wolf = deep.attackers[0];
 
