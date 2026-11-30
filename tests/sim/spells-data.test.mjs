@@ -171,6 +171,7 @@ test("the five spell trees stand last in the skills, with their thresholds and p
 });
 
 test("the five trees are among the elemental mage's predispositions, after the others", () => {
+  // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”, and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well, both trees standing among the elemental mage’s predispositions"
   assert.deepEqual(ARCHETYPES.elementalMage.predispositions.slice(-5), [
     "wrapSpell",
     "sparkSpell",
