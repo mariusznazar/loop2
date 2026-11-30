@@ -2,10 +2,11 @@
 // taking a piece off into it, and what the screen Postać shows for a slot's pick (D-456, D-460);
 // and the gear a map run gives back to its character at its end (D-183, D-190, D-460).
 // Each function returns a new state and changes nothing passed to it.
-import { fitsSlot, gearSlots } from "./character.js";
+import { copyPiece, fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { BALANCE } from "./data/balance.js";
+import { keptPieceByPiece, samePiece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { pieceCount } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
@@ -230,47 +231,66 @@ export function gearPick(
 }
 
 /**
- * The team after the end of a map run of the character `characterId`, whose gear and counts of blows
- * stood at `runCharacter`'s at that end (D-183, D-190, D-460), the gear merged slot by slot. A slot the
- * player changed since that map run started keeps the player's choice, and the piece the map run left
- * in it goes to the chest, in the order of the slots of the data, or is lost where the chest has no
- * room, as loot beyond the free room of the chest is; any other slot takes what the map run left. The
+ * The team after the end of a map run of the character `characterId`, whose gear, the pieces the gear
+ * holds and counts of blows stood at `runCharacter`'s at that end (D-183, D-190, D-460), the gear merged
+ * slot by slot. A slot the player changed since that map run started keeps the player's choice, and
+ * the piece the map run left in it goes to the chest, in the order of the slots of the data, as the
+ * last of its pieces where it is of a kind kept piece by piece (D-474), or is lost where the chest has
+ * no room, as loot beyond the free room of the chest is; any other slot takes what the map run left,
+ * the piece it holds as it stands, wear included. A kind kept piece by piece in a slot with no piece
+ * is a fault of the caller. The
  * character takes the counts of blows the map run left, whichever piece then stands in a slot, since
  * the count is the character's for a kind of weapon (D-145). Where the death that ended the map run
  * takes the gear (`taken`), the gear of the map run is lost: a changed slot keeps the player's choice,
- * any other is emptied, nothing goes to the chest, and every count of blows is 0 (D-145, D-190). The
+ * any other is emptied with its piece, nothing goes to the chest, and every count of blows is 0, the
+ * pieces of the chest keeping their wear (D-145, D-190). The
  * changed slots are cleared. The very team where nothing changes, and for a character the team does
  * not list.
  */
 export function teamAtRunEnd(
   team: Team,
   characterId: CharacterId,
-  runCharacter: Pick<RunCharacter, "gear" | "wear">,
+  runCharacter: Pick<RunCharacter, "gear" | "gearPieces" | "wear">,
   taken: boolean,
 ): Team {
   const before = team.characters.find((listed) => listed.id === characterId);
   if (!before) return team;
   const gear = { ...before.gear };
+  const gearPieces = { ...before.gearPieces };
   const wear = taken ? newWear() : { ...runCharacter.wear };
   const pieces = { ...team.chest.pieces };
+  const chestPieces = [...team.chestPieces];
   let room = BALANCE.chestCapacity - pieceCount(pieces);
   let changed = before.changedSlots.length > 0 || !sameWear(before.wear, wear);
   for (const slot of gearSlots()) {
     const left = taken ? null : runCharacter.gear[slot];
+    const leftPiece = taken ? null : runCharacter.gearPieces[slot];
+    if (left !== null && keptPieceByPiece(left) && leftPiece === null)
+      throw new Error(`pieces: ${slot} holds no piece of ${left}`);
     if (!before.changedSlots.includes(slot)) {
-      changed ||= gear[slot] !== left;
+      changed ||=
+        gear[slot] !== left || !samePiece(gearPieces[slot], leftPiece);
       gear[slot] = left;
+      gearPieces[slot] = leftPiece && copyPiece(leftPiece);
     } else if (left !== null && room > 0) {
       pieces[left] = (pieces[left] ?? 0) + 1;
+      if (leftPiece !== null) chestPieces.push(copyPiece(leftPiece));
       room -= 1;
       changed = true;
     }
   }
   if (!changed) return team;
-  const after: Character = { ...before, gear, wear, changedSlots: [] };
+  const after: Character = {
+    ...before,
+    gear,
+    gearPieces,
+    wear,
+    changedSlots: [],
+  };
   return {
     ...team,
     chest: { pieces },
+    chestPieces,
     characters: team.characters.map((listed) =>
       listed === before ? after : listed,
     ),

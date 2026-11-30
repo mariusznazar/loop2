@@ -5,6 +5,7 @@ import {
   type PieceKind,
   type PieceNumberName,
 } from "./data/items.js";
+import { copyPiece } from "./character.js";
 import { nextRandom } from "./random.js";
 import { bindingBlowsOf, skillProgress, skillsGrowing } from "./skills.js";
 import type {
@@ -12,6 +13,7 @@ import type {
   CharacterSkills,
   GearSlot,
   RunCharacter,
+  TripEntry,
 } from "./types.js";
 
 /** The numbers of a piece, each one a number its kind's row gives the kind (D-471). */
@@ -141,6 +143,84 @@ export function madeInBackpack(
     backpackPieces: [...backpackPieces, drawn.piece],
     state: drawn.state,
   };
+}
+
+/**
+ * Whether two pieces, or two empty places, are the same: both none, or the same kind, numbers and wear.
+ * A piece and none are never the same.
+ */
+export function samePiece(left: Piece | null, right: Piece | null): boolean {
+  if (left === null || right === null) return left === right;
+  return (
+    left.kind === right.kind &&
+    left.wear === right.wear &&
+    NUMBER_ORDER.every((name) => left.numbers[name] === right.numbers[name])
+  );
+}
+
+/**
+ * The first `count` pieces of `kind` in `pieces`, in their order, and all the others in theirs: the
+ * one rule that picks pieces for a list of the trip plan (D-474). Fewer come where `pieces` holds
+ * fewer. The pieces given are not changed.
+ */
+function firstOfKind(
+  pieces: readonly Piece[],
+  kind: PieceKind,
+  count: number,
+): { taken: Piece[]; left: Piece[] } {
+  const taken: Piece[] = [];
+  const left: Piece[] = [];
+  for (const piece of pieces) {
+    if (piece.kind === kind && taken.length < count)
+      taken.push(copyPiece(piece));
+    else left.push(piece);
+  }
+  return { taken, left };
+}
+
+/**
+ * The pieces of the chest after a start takes `taken` of them, and the pieces that go into the
+ * backpack (D-179, D-474): for each entry of a kind kept piece by piece, in the order of the entries,
+ * the pieces of that kind that came first to the chest, in their order. The entries are those the
+ * counts clipped (`sendTake`); an entry of a counted kind moves no piece. The chest's pieces are not
+ * changed.
+ */
+export function movedToBackpack(
+  chestPieces: readonly Piece[],
+  taken: readonly TripEntry[],
+): { chestPieces: Piece[]; backpackPieces: Piece[] } {
+  let left = [...chestPieces];
+  const backpackPieces: Piece[] = [];
+  for (const { item, count } of taken) {
+    if (!keptPieceByPiece(item)) continue;
+    const split = firstOfKind(left, item, count);
+    backpackPieces.push(...split.taken);
+    left = split.left;
+  }
+  return { chestPieces: left, backpackPieces };
+}
+
+/**
+ * The pieces of the chest after a completion deposits `loot`: the pieces the chest held, then, for
+ * each entry of a kind kept piece by piece, in the order of the entries, the pieces of that kind that
+ * came first to the backpack, as the last pieces of the chest, in their order; the newer pieces of
+ * the backpack are not brought and so are lost with it (D-179, D-183, D-474). The pieces given are
+ * not changed.
+ */
+export function movedToChest(
+  chestPieces: readonly Piece[],
+  backpackPieces: readonly Piece[],
+  loot: readonly TripEntry[],
+): Piece[] {
+  const chest = [...chestPieces];
+  let left = [...backpackPieces];
+  for (const { item, count } of loot) {
+    if (!keptPieceByPiece(item)) continue;
+    const split = firstOfKind(left, item, count);
+    chest.push(...split.taken);
+    left = split.left;
+  }
+  return chest;
 }
 
 /**

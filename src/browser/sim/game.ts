@@ -1,7 +1,7 @@
 import { newGear, newGearPieces, newTraits } from "./character.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
-import { takeTrip, tripLoot } from "./trip.js";
+import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { newWear } from "./wear.js";
 import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
 import {
@@ -321,7 +321,8 @@ function nowLine(run: GameMapRun): NowLine {
 
 /**
  * A new map run at minute 0 carrying out `copy`, every count of the copy's rules starting from
- * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), and the
+ * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), the pieces
+ * of the kinds kept piece by piece that came first to the chest going into its backpack (D-474), and the
  * state of the map at the start marks a run of a solved map, which pays no practice (D-214); its
  * character holds the gear of the team's character whole, the pieces it holds included, whatever the
  * map's entry cap, outside the trip plan and the chest (D-452, D-187), and the blows its weapons have
@@ -342,6 +343,7 @@ function startRun(
     state.team.chest,
     traits.carryingCapacity,
     mapOf(mapId),
+    state.team.chestPieces,
   );
   const listed = state.team.characters.find(
     (character) => character.id === characterId,
@@ -357,7 +359,7 @@ function startRun(
     equipment.backpack,
     listed.gear,
     listed.wear,
-    [],
+    equipment.backpackPieces,
     listed.gearPieces,
   );
   return {
@@ -365,7 +367,11 @@ function startRun(
       ...state,
       ruleCounts: countStarts(zeroCounts(copy.program), started.events),
       countsProgram: null,
-      team: { ...state.team, chest: equipment.chest },
+      team: {
+        ...state.team,
+        chest: equipment.chest,
+        chestPieces: equipment.chestPieces,
+      },
       run: {
         ...started.run,
         copy,
@@ -678,7 +684,7 @@ export function teamAfterDeath(
   died: Character,
   gathered: Practice,
   nowMs: number,
-  runCharacter: Pick<RunCharacter, "gear" | "wear">,
+  runCharacter: Pick<RunCharacter, "gear" | "gearPieces" | "wear">,
 ): { team: Team; settlement: DeathSettlement } {
   const { spent, nextReturnMs } = usesAt(team, nowMs);
   const noneLeft = spent >= BALANCE.resurrectionUses;
@@ -987,10 +993,20 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     ? tripLoot(endedRun, current.team.chest, map)
     : null;
   if (deposited) {
-    const pieces = { ...current.team.chest.pieces };
-    for (const { item, count } of deposited)
-      pieces[item] = (pieces[item] ?? 0) + count;
-    current = { ...current, team: { ...current.team, chest: { pieces } } };
+    const brought = depositTrip(
+      current.team.chest,
+      current.team.chestPieces,
+      run.character.backpackPieces,
+      deposited,
+    );
+    current = {
+      ...current,
+      team: {
+        ...current.team,
+        chest: brought.chest,
+        chestPieces: brought.chestPieces,
+      },
+    };
     // The gear and the counts of blows the map run left become the character's in the game minute of
     // the completion (D-183, D-145).
     const team = teamAtRunEnd(

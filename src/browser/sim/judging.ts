@@ -4,6 +4,7 @@ import { CREATURES } from "./data/creatures.js";
 import { MAPS } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
+import { movedToBackpack } from "./pieces.js";
 import { programById } from "./programs.js";
 import { mapRunEnded, newMapRun, stepMinute } from "./run.js";
 import { sendTake } from "./trip.js";
@@ -43,7 +44,8 @@ function fightDamage(run: MapRun): number {
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
  * reduced to the character's repertoire as the Understanding stands (D-249), the character's skills and
  * traits as they stand, and the take list cut by the chest, the carrying capacity and the map's entry
- * cap, the same for all twelve, and the gear the game keeps at the character, the gear its manual map
+ * cap, the same for all twelve, the pieces of the kinds kept piece by piece that came first to the chest
+ * among them (D-179, D-474), and the gear the game keeps at the character, the gear its manual map
  * run entered with or its earning loop's next map run takes (D-439), the same for all twelve, none of it
  * taken, and the character's counts of blows as they stand, from which its weapons wear on in each run
  * and which no run changes (D-145). It is no map run of the character: nothing leaves the chest, nothing is
@@ -83,6 +85,8 @@ export function judgeOnSeeds(
   );
   const backpack = newBackpack();
   for (const { item, count } of equipment) backpack[item] = count;
+  // The pieces that came first to the chest, the same in each of the twelve runs; the chest keeps them.
+  const { backpackPieces } = movedToBackpack(state.team.chestPieces, equipment);
   const program = programOf(
     state,
     chosen.program,
@@ -100,7 +104,7 @@ export function judgeOnSeeds(
       backpack,
       character.gear,
       character.wear,
-      [],
+      backpackPieces,
       character.gearPieces,
     ).run;
     let creatureDamage = 0;

@@ -11,7 +11,7 @@ import { mixSeed, nextSeed } from "./random.js";
 import { mapRunEnded, newMapRun, stepMinute } from "./run.js";
 import { paidPractice, sumPractice } from "./skills.js";
 import { teamAtRunEnd } from "./gear.js";
-import { takeTrip, tripLoot } from "./trip.js";
+import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import type {
   AwayReportLine,
   Character,
@@ -22,6 +22,7 @@ import type {
   ItemId,
   MapId,
   MapRun,
+  Piece,
   Practice,
   Program,
   ProgramId,
@@ -58,7 +59,8 @@ function withLoop(
 /**
  * A map run of an earning loop at minute 0 (D-241, D-249): the program of the earning loop reduced to the
  * repertoire of the run's skills, the skills and traits those of the team's `character` now, the
- * equipment the take list takes from the chest as it stands, whether the map is solved or not, the
+ * equipment the take list takes from the chest as it stands, whether the map is solved or not, with the
+ * pieces that came first to the chest for the kinds kept piece by piece (D-474), the
  * gear the game keeps at the character, whole and apart from the chest (D-452), and the character's
  * counts of blows (D-145). The map run is not marked, and nothing is discovered, counted or reported
  * by it.
@@ -70,7 +72,8 @@ function beginRun(
   character: Character,
   seed: number,
   chest: Chest,
-): { run: MapRun; chest: Chest } {
+  chestPieces: readonly Piece[],
+): { run: MapRun; chest: Chest; chestPieces: Piece[] } {
   const map = MAPS[mapId];
   const traits = { ...character.traits };
   const equipment = takeTrip(
@@ -78,6 +81,7 @@ function beginRun(
     chest,
     traits.carryingCapacity,
     map,
+    chestPieces,
   );
   const started = newMapRun(
     map,
@@ -89,10 +93,14 @@ function beginRun(
     equipment.backpack,
     character.gear,
     character.wear,
-    [],
+    equipment.backpackPieces,
     character.gearPieces,
   );
-  return { run: started.run, chest: equipment.chest };
+  return {
+    run: started.run,
+    chest: equipment.chest,
+    chestPieces: equipment.chestPieces,
+  };
 }
 
 /**
@@ -141,6 +149,7 @@ export function startLoop(
     character,
     seed,
     state.team.chest,
+    state.team.chestPieces,
   );
   const pickedPrograms = { ...state.pickedPrograms };
   delete pickedPrograms[characterId];
@@ -162,7 +171,11 @@ export function startLoop(
         },
         lastEnteredProgram: chosen.id,
         stoppedLoops,
-        team: { ...cleared.team, chest: started.chest },
+        team: {
+          ...cleared.team,
+          chest: started.chest,
+          chestPieces: started.chestPieces,
+        },
       },
       characterId,
       {
@@ -358,19 +371,22 @@ function takeEnd(
     // A death that leaves the earning loop going starts the run of map runs with no death anew.
     inARow = 0;
   } else {
-    const pieces = { ...chest.pieces };
-    for (const { item, count } of tripLoot(
-      {
-        bringPlan: loop.program.tripPlan.bring,
-        character: run.character,
-      },
+    const brought = depositTrip(
       chest,
-      MAPS[run.mapId],
-    ))
-      pieces[item] = (pieces[item] ?? 0) + count;
+      team.chestPieces,
+      run.character.backpackPieces,
+      tripLoot(
+        {
+          bringPlan: loop.program.tripPlan.bring,
+          character: run.character,
+        },
+        chest,
+        MAPS[run.mapId],
+      ),
+    );
     // The loot first, then the gear's merge into the room the loot left (D-460).
     team = teamAtRunEnd(
-      { ...team, chest: { pieces } },
+      { ...team, chest: brought.chest, chestPieces: brought.chestPieces },
       characterId,
       run.character,
       false,
@@ -390,10 +406,18 @@ function takeEnd(
     settledState.team.characters.find((listed) => listed.id === characterId)!,
     nextSeed(run.seed),
     chest,
+    settledState.team.chestPieces,
   );
   return {
     state: withLoop(
-      { ...settledState, team: { ...settledState.team, chest: next.chest } },
+      {
+        ...settledState,
+        team: {
+          ...settledState.team,
+          chest: next.chest,
+          chestPieces: next.chestPieces,
+        },
+      },
       characterId,
       {
         program: loop.program,

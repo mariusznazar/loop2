@@ -1,11 +1,13 @@
 import { newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
+import { movedToBackpack, movedToChest } from "./pieces.js";
 import type {
   Backpack,
   Chest,
   GameMapRun,
   ItemId,
+  Piece,
   TripEntry,
   TripPlan,
 } from "./types.js";
@@ -51,15 +53,23 @@ export function sendTake(
   );
 }
 
-/** Equipment leaves the chest before the first action is chosen. */
+/**
+ * Equipment leaves the chest before the first action is chosen: the counts, and for each kind kept
+ * piece by piece the pieces that came first to the chest, which go into the backpack in their order
+ * (D-179, D-474). `chestPieces` are the pieces the chest holds beside its counts, none where none
+ * are given.
+ */
 export function takeTrip(
   plan: TripPlan,
   chest: Chest,
   capacity: number,
   map: MapDef,
+  chestPieces: readonly Piece[] = [],
 ): {
   chest: Chest;
   backpack: Backpack;
+  chestPieces: Piece[];
+  backpackPieces: Piece[];
 } {
   const taken = sendTake(plan, chest, capacity, map);
   const pieces = { ...chest.pieces };
@@ -68,7 +78,31 @@ export function takeTrip(
     pieces[item] = (pieces[item] ?? 0) - count;
     backpack[item] = count;
   }
-  return { chest: { pieces }, backpack };
+  return {
+    chest: { pieces },
+    backpack,
+    ...movedToBackpack(chestPieces, taken),
+  };
+}
+
+/**
+ * The chest after a completion deposits `loot`, the entries `tripLoot` clipped: the counts rise, and the
+ * pieces of the kinds kept piece by piece that came first to the backpack go to the end of the chest
+ * (D-179, D-183, D-474). The chest and the pieces given are not changed.
+ */
+export function depositTrip(
+  chest: Chest,
+  chestPieces: readonly Piece[],
+  backpackPieces: readonly Piece[],
+  loot: readonly TripEntry[],
+): { chest: Chest; chestPieces: Piece[] } {
+  const pieces = { ...chest.pieces };
+  for (const { item, count } of loot)
+    pieces[item] = (pieces[item] ?? 0) + count;
+  return {
+    chest: { pieces },
+    chestPieces: movedToChest(chestPieces, backpackPieces, loot),
+  };
 }
 
 /**

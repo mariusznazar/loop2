@@ -989,6 +989,8 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
       team: {
         ...state.team,
         chest: { pieces: { club: 1, rope: 1 } },
+        // The club of the chest is a piece of its kind, worn by 12 blows, which the trip takes.
+        chestPieces: [{ ...pieceOfKind("club"), wear: 12 }],
         characters: state.team.characters.map((character) => ({
           ...character,
           wear: { stick: 0, club: 0 },
@@ -997,18 +999,6 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
       },
     };
     state = send(state, { mapId: "forestEdge", characterId }, 0).state;
-    // The club the trip took from the chest is a piece of its kind in the backpack of the map run, worn
-    // by 12 blows.
-    state = {
-      ...state,
-      run: {
-        ...state.run,
-        character: {
-          ...state.run.character,
-          backpackPieces: [{ ...pieceOfKind("club"), wear: 12 }],
-        },
-      },
-    };
     return advanceMinutes(state, 12).state.run.character;
   };
   const buyer = advanced(REPAIRING);
