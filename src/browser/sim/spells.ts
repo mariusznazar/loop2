@@ -46,18 +46,30 @@ function lastingBlows(skills: CharacterSkills): number {
 }
 
 /**
+ * The most an Otulina of a character of `skills` holds, as a landing „Otul” gives it (D-58, D-379): the
+ * game minutes of the spell's data and those of each rank of „Dłuższa otulina”, and the blows of „Druga
+ * skóra”, 0 where it is not bought. Inputs stay unchanged.
+ */
+export function wrapMost(skills: CharacterSkills): {
+  minutes: number;
+  blows: number;
+} {
+  return {
+    minutes:
+      ACTIONS.wrap.spell.lastingMinutes + skillBonus(skills, "wrapMinutes"),
+    blows: lastingBlows(skills),
+  };
+}
+
+/**
  * The Otulina a landing „Otul” gives a character of `skills` (D-58, D-379): with „Druga skóra” bought,
  * the blows of its data, which no time takes; otherwise the game minutes of the spell's data and those
  * of each rank of „Dłuższa otulina”. Always a whole new count, never one added to an Otulina left.
  */
 export function castWrap(skills: CharacterSkills): Wrap {
-  const blows = lastingBlows(skills);
-  if (blows > 0) return { kind: "lasting", blowsLeft: blows };
-  return {
-    kind: "timed",
-    minutesLeft:
-      ACTIONS.wrap.spell.lastingMinutes + skillBonus(skills, "wrapMinutes"),
-  };
+  const most = wrapMost(skills);
+  if (most.blows > 0) return { kind: "lasting", blowsLeft: most.blows };
+  return { kind: "timed", minutesLeft: most.minutes };
 }
 
 /**
