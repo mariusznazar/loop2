@@ -31,6 +31,7 @@ import {
   startLoop,
   stopLoop,
 } from "../../dist/browser/sim/loop.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
@@ -404,11 +405,20 @@ const CLUB_FIGHTER = {
   ),
 };
 
-/** Ala with a club in her main hand worn by `clubWear` blows, judged with `CLUB_FIGHTER` on Las — głębiej. */
+/**
+ * Ala with a club in her main hand, the piece of it worn by `clubWear` blows, judged with `CLUB_FIGHTER`
+ * on Las — głębiej. The wear of a club is its piece's (D-471): the count she holds for the kind stays 0.
+ */
 function clubJudged(clubWear) {
   const state = changing(setProgram(game(), CLUB_FIGHTER).state, {
     gear: { ...EMPTY_GEAR, mainHand: "club" },
-    wear: { stick: 2, club: clubWear },
+    gearPieces: {
+      ...Object.fromEntries(
+        Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),
+      ),
+      mainHand: { ...pieceOfKind("club"), wear: clubWear },
+    },
+    wear: { stick: 2, club: 0 },
   });
   const before = structuredClone(state);
   const judged = judgeAndRecord(state, {
@@ -425,15 +435,15 @@ function clubJudged(clubWear) {
 // the character.
 test("a judging starts each of its twelve runs from the character's counts and changes none of them", () => {
   // decision: D-439 "Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them."
-  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   const blow = ITEMS.club.weapon.damage;
   const health = CREATURES.wolf.health;
   assert.ok(
     clubJudged(0).includes(health),
     "precondition: a fresh club wins a fight with the wolf in some seed",
   );
-  // A club one blow from its limit breaks at its first strike, so no fight takes more than that blow.
-  const damage = clubJudged(ITEMS.club.weapon.blows - 1);
+  // A club piece one blow from its limit breaks at its first strike, so no fight takes more than that blow.
+  const damage = clubJudged(pieceOfKind("club").numbers.blows - 1);
   assert.ok(damage.includes(blow), "a fight in some seed");
   assert.ok(
     damage.every((taken) => taken === 0 || taken === blow),

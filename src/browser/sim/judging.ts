@@ -100,6 +100,8 @@ export function judgeOnSeeds(
       backpack,
       character.gear,
       character.wear,
+      [],
+      character.gearPieces,
     ).run;
     let creatureDamage = 0;
     while (!mapRunEnded(run) && run.minute < BALANCE.judgingCapMinutes) {

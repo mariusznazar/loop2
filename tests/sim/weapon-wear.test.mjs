@@ -74,11 +74,21 @@ const clubPieces = (count) => Array.from({ length: count }, clubPiece);
 /**
  * The result of a fight with the wolf of a map run of Las at its start whose character follows the
  * rules `rules`, holds `gear` in its slots and `pieces` in its backpack, has lost `wear` blows of each
- * kind of weapon and holds `skills`, at `health`.
+ * kind of weapon in its counts and holds `skills`, at `health`. A club in the main hand is the piece
+ * `held`, a whole one of the kind where none is given; the clubs of the backpack are `packed`, as many
+ * whole ones as its count says where none are given.
  */
 function fight(
   rules,
-  { gear = {}, pieces = {}, wear, skills = {}, health = 100 },
+  {
+    gear = {},
+    pieces = {},
+    wear,
+    skills = {},
+    health = 100,
+    held = clubPiece(),
+    packed = clubPieces(pieces.club ?? 0),
+  },
 ) {
   const program = programFromRules(...rules);
   const { run } = newMapRun(
@@ -91,10 +101,10 @@ function fight(
     { ...NO_PIECES, ...pieces },
     { ...EMPTY_GEAR, ...gear },
     wear,
-    clubPieces(pieces.club ?? 0),
+    packed,
     {
       ...NO_GEAR_PIECES,
-      mainHand: gear.mainHand === "club" ? clubPiece() : null,
+      mainHand: gear.mainHand === "club" ? held : null,
     },
   );
   return resolveCombat(
@@ -188,6 +198,7 @@ test("the limit of blows of the club grows with „Mocne wiązanie” and that o
 // the kind of the weapon in the hand rather than the kind it struck with.
 test("each strike loses one blow of the kind of weapon it strikes with, and the other kind loses none", () => {
   // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // The wolf's 24 health takes four strikes of the stick, the last at its dodge below 8, and two of the club.
   const stick = fight([always(STRIKE_STICK)], {
     gear: { mainHand: "stick" },
@@ -197,12 +208,16 @@ test("each strike loses one blow of the kind of weapon it strikes with, and the 
   assert.deepEqual(stick.wear, { stick: 6, club: 5 });
   assert.deepEqual(stick.gear, { ...EMPTY_GEAR, mainHand: "stick" });
 
+  // A club wears at its piece: the piece in the hand has lost the two blows, and the character's counts,
+  // the one for the club included, stay as they were (D-471).
   const club = fight([always(STRIKE_CLUB)], {
     gear: { mainHand: "club" },
+    held: { ...clubPiece(), wear: 5 },
     wear: { stick: 2, club: 5 },
   });
   assert.deepEqual(acts(club), ["strike club", "strike club"]);
-  assert.deepEqual(club.wear, { stick: 2, club: 7 });
+  assert.deepEqual(club.gearPieces.mainHand, { ...clubPiece(), wear: 7 });
+  assert.deepEqual(club.wear, { stick: 2, club: 5 });
   assert.deepEqual(club.gear, { ...EMPTY_GEAR, mainHand: "club" });
 });
 
@@ -241,10 +256,11 @@ test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", (
 });
 
 // Catches a weapon that never breaks, breaks a blow early or late, breaks at a limit written in the
-// code rather than read from its row and the character's ranks, stays in the hand when it breaks,
-// keeps its count after the break, or leaves the turn of its break unmarked or marks another turn.
-test("the strike that reaches the weapon's limit breaks the piece: the main hand is empty, the count of its kind is 0 and that turn alone is marked", () => {
+// code rather than read from its row or the blows of its piece, stays in the hand when it breaks, keeps
+// its count (or its piece) after the break, or leaves the turn of its break unmarked or marks another turn.
+test("the strike that reaches the weapon's limit breaks the piece: the main hand is empty, the stick's count is 0 and that turn alone is marked", () => {
   // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands, a break sets the count of its kind to zero"
   const stick = fight([always(STRIKE_STICK), always(KICK)], {
     gear: { mainHand: "stick" },
@@ -262,25 +278,33 @@ test("the strike that reaches the weapon's limit breaks the piece: the main hand
   assert.deepEqual(stick.wear, { stick: 0, club: 4 });
   assert.equal(stick.backpack.stick, 0);
 
+  // A club breaks at the blows of its own piece, the piece leaving the hand and the game, the counts of
+  // the character as they were.
+  const worn = { ...clubPiece(), wear: CLUB_BLOWS - 1 };
   const club = fight([always(STRIKE_CLUB), always(KICK)], {
     gear: { mainHand: "club" },
-    wear: { stick: 3, club: CLUB_BLOWS - 1 },
+    held: worn,
+    wear: { stick: 3, club: 4 },
   });
   assert.deepEqual(acts(club).slice(0, 2), ["strike club", "kick"]);
   assert.deepEqual(marks(club, "broke").slice(0, 2), [true, false]);
   assert.deepEqual(club.gear, EMPTY_GEAR);
-  assert.deepEqual(club.wear, { stick: 3, club: 0 });
+  assert.deepEqual(club.gearPieces, NO_GEAR_PIECES);
+  assert.deepEqual(club.backpackPieces, []);
+  assert.deepEqual(club.wear, { stick: 3, club: 4 });
 
-  // With a rank of „Mocne wiązanie” the same club withstands the blow, and two strikes beat the wolf.
+  // A rank of „Mocne wiązanie” held at the strike adds no blow to a piece already made: the same piece
+  // breaks at the same blow (D-473).
   const bound = fight([always(STRIKE_CLUB), always(KICK)], {
     gear: { mainHand: "club" },
-    wear: { stick: 3, club: CLUB_BLOWS - 1 },
+    held: worn,
+    wear: { stick: 3, club: 4 },
     skills: toolmaking({ strongBinding: 1 }),
   });
-  assert.deepEqual(acts(bound), ["strike club", "strike club"]);
-  assert.deepEqual(marks(bound, "broke"), [false, false]);
-  assert.deepEqual(bound.gear, { ...EMPTY_GEAR, mainHand: "club" });
-  assert.deepEqual(bound.wear, { stick: 3, club: CLUB_BLOWS + 1 });
+  assert.deepEqual(acts(bound).slice(0, 2), ["strike club", "kick"]);
+  assert.deepEqual(marks(bound, "broke").slice(0, 2), [true, false]);
+  assert.deepEqual(bound.gear, EMPTY_GEAR);
+  assert.deepEqual(bound.gearPieces, NO_GEAR_PIECES);
 });
 
 // Catches a refill that starts its piece fresh, a refill after the strike rather than before it, a
@@ -315,8 +339,9 @@ test("the next strike with an empty hand takes a piece of its weapon from the ba
 });
 
 // Catches „Załóż” that sets a count to 0, sets the count of the kind it puts on to that of the kind it
-// takes off, or lets the club wear on from anything but its own count.
-test("„Załóż — Tłuk” in a turn over a worn stick leaves both counts, and the club's strikes wear on from its own", () => {
+// takes off, or wears the club in a count of the character rather than in its piece.
+test("„Załóż — Tłuk” in a turn over a worn stick leaves both counts, and the club's strikes wear its piece and no count", () => {
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands"
   const worn = {
     gear: { mainHand: "stick" },
@@ -331,7 +356,8 @@ test("„Załóż — Tłuk” in a turn over a worn stick leaves both counts, a
 
   const struck = fight([always(EQUIP_CLUB), always(STRIKE_CLUB)], worn);
   assert.deepEqual(acts(struck), ["equip club", "strike club", "strike club"]);
-  assert.deepEqual(struck.wear, { stick: 5, club: 11 });
+  assert.deepEqual(struck.wear, { stick: 5, club: 9 });
+  assert.deepEqual(struck.gearPieces.mainHand, { ...clubPiece(), wear: 2 });
 });
 
 // Catches taking a weapon off on the screen Postać setting the count of its kind to 0.

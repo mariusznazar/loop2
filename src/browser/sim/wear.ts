@@ -1,4 +1,5 @@
 import { ITEMS } from "./data/items.js";
+import { keptPieceByPiece, type Piece } from "./pieces.js";
 import { bindingBlowsOf } from "./skills.js";
 import type {
   CharacterSkills,
@@ -29,21 +30,51 @@ export function newWear(): Wear {
 
 /**
  * The blows of wear the character has lost with `item` (D-145): the count of its kind of weapon, and 0
- * for an item that is no weapon, which wears none.
+ * for an item that is no weapon, which wears none. For a kind kept piece by piece the count is not
+ * the wear of any piece (`blowsLostIn` reads the piece's).
  */
 export function lostBlows(wear: Wear, item: ItemId): number {
   return isWeapon(item) ? wear[item] : 0;
 }
 
 /**
+ * The blows `item` has lost in `slot` of a character (D-145, D-471): the wear of the piece the slot
+ * holds for a kind kept piece by piece, a slot that holds no piece of it being a fault of the caller;
+ * the character's count of its kind for a kind counted in pieces.
+ */
+export function blowsLostIn(
+  character: Pick<RunCharacter, "gearPieces" | "wear">,
+  slot: GearSlot,
+  item: ItemId,
+): number {
+  if (!keptPieceByPiece(item)) return lostBlows(character.wear, item);
+  const piece = character.gearPieces[slot];
+  if (piece === null || piece.kind !== item)
+    throw new Error(`wear: ${slot} holds no piece of ${item}`);
+  return piece.wear;
+}
+
+/**
  * The counts of blows after „Napraw — {rzecz}” repaired `item` (D-145): the count of its kind of weapon
  * lowered by the blows the mark of repair of its row gives back, to 0 at the lowest; the counts as they
- * were for an item that is no weapon or carries no mark. The counts passed are not changed.
+ * were for an item that is no weapon or carries no mark. The counts passed are not changed. A kind kept
+ * piece by piece is repaired in its piece (`repairedPiece`), not in its count.
  */
 export function repairedWear(wear: Wear, item: ItemId): Wear {
   const repair = ITEMS[item].repair;
   if (repair === undefined || !isWeapon(item)) return wear;
   return { ...wear, [item]: Math.max(0, wear[item] - repair.blows) };
+}
+
+/**
+ * The piece after „Napraw — {rzecz}” repaired it (D-145, D-471): its wear lowered by the blows the mark
+ * of repair of its kind's row gives back, to 0 at the lowest, its numbers as they were; the very piece
+ * for a kind that carries no mark. The piece passed is not changed.
+ */
+export function repairedPiece(piece: Piece): Piece {
+  const repair = ITEMS[piece.kind].repair;
+  if (repair === undefined) return piece;
+  return { ...piece, wear: Math.max(0, piece.wear - repair.blows) };
 }
 
 /** Whether two counts of blows hold the same number for every kind of weapon of the data. */
@@ -52,9 +83,11 @@ export function sameWear(left: Wear, right: Wear): boolean {
 }
 
 /**
- * The limit of blows of a weapon for a character holding `skills` (D-145, D-379): the blows its data
- * give, with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row carries the
- * mark of binding. The blow that reaches the limit breaks the piece.
+ * The limit of blows of the character's count for a weapon (D-145, D-379): the blows its data give,
+ * with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row carries the mark of
+ * binding. The strike reads no such limit for a weapon kept piece by piece: its piece breaks at the
+ * blows of its own, which its maker gave it at the making (D-473). The limit stays for the count the
+ * character still holds for such a kind, which no strike wears.
  */
 export function blowLimit(skills: CharacterSkills, weapon: WeaponId): number {
   const row = ITEMS[weapon].weapon;
@@ -63,11 +96,13 @@ export function blowLimit(skills: CharacterSkills, weapon: WeaponId): number {
 }
 
 /**
- * The character after it struck with the piece of `weapon` that `slot` holds (D-145): its kind of
- * weapon has lost one blow more, and where that blow reaches the weapon's limit for the character's
- * skills, the piece breaks, `slot` is left empty and the count of its kind is 0. Only the strike wears
- * a weapon, after the piece that it took into an empty hand is there (D-457). A slot that holds no
- * piece of `weapon` is a fault of the caller. The character passed is not changed.
+ * The character after it struck with the `weapon` that `slot` holds (D-145, D-471). A weapon kept piece
+ * by piece wears the piece the slot holds by one blow, and where that blow reaches the blows of the
+ * piece, the piece breaks, leaving the slot and the game. A weapon counted in pieces has lost one blow
+ * more in the count of its kind, and where that blow reaches the blows its data give, it breaks, the slot
+ * is left empty and the count of its kind is 0. Only the strike wears a weapon, after the piece that it
+ * took into an empty hand is there (D-457). A slot that holds no `weapon`, or no piece of it where it is
+ * kept piece by piece, is a fault of the caller. The character passed is not changed.
  */
 export function struck(
   character: RunCharacter,
@@ -76,8 +111,9 @@ export function struck(
 ): { character: RunCharacter; broke: boolean } {
   if (character.gear[slot] !== weapon)
     throw new Error(`wear: ${slot} holds no ${weapon} to strike with`);
+  if (keptPieceByPiece(weapon)) return struckPiece(character, slot);
   const lost = character.wear[weapon] + 1;
-  if (lost < blowLimit(character.skills, weapon))
+  if (lost < ITEMS[weapon].weapon!.blows)
     return {
       character: { ...character, wear: { ...character.wear, [weapon]: lost } },
       broke: false,
@@ -87,6 +123,36 @@ export function struck(
       ...character,
       gear: { ...character.gear, [slot]: null },
       wear: { ...character.wear, [weapon]: 0 },
+    },
+    broke: true,
+  };
+}
+
+/** `struck` for the piece `slot` holds: the piece one blow more worn, or broken out of the slot. */
+function struckPiece(
+  character: RunCharacter,
+  slot: GearSlot,
+): { character: RunCharacter; broke: boolean } {
+  const piece = character.gearPieces[slot];
+  if (piece === null)
+    throw new Error(`wear: ${slot} holds no piece to strike with`);
+  const worn = piece.wear + 1;
+  if (worn < piece.numbers.blows)
+    return {
+      character: {
+        ...character,
+        gearPieces: {
+          ...character.gearPieces,
+          [slot]: { ...piece, wear: worn },
+        },
+      },
+      broke: false,
+    };
+  return {
+    character: {
+      ...character,
+      gear: { ...character.gear, [slot]: null },
+      gearPieces: { ...character.gearPieces, [slot]: null },
     },
     broke: true,
   };

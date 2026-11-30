@@ -67,7 +67,8 @@ function withPiece(
 
 /**
  * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
- * one blow, and broken out of its slot at its limit, its piece with it (D-145), and whether it broke;
+ * one blow, in its piece where it is kept piece by piece, and broken out of its slot at its limit, the
+ * piece with it (D-145, D-471), and whether it broke;
  * for an action that strikes with no weapon, as „Kopnij” does, the very character.
  */
 function afterBlow(
@@ -78,16 +79,7 @@ function afterBlow(
   const piece = combatPiece(character, action);
   if (item === null || piece === null || !isWeapon(item))
     return { character, broke: false };
-  const blow = struck(character, item, piece.slot);
-  if (!blow.broke) return blow;
-  // The piece that broke leaves with the slot it stood in.
-  return {
-    character: {
-      ...blow.character,
-      gearPieces: { ...blow.character.gearPieces, [piece.slot]: null },
-    },
-    broke: true,
-  };
+  return struck(character, item, piece.slot);
 }
 
 /**
@@ -213,7 +205,11 @@ export function resolveCombat(
       const armed = withPiece(character, action);
       character = armed.character;
       refill = armed.refill;
-      const base = combatDamage(action);
+      const struckFrom = combatPiece(character, action)?.slot;
+      const base = combatDamage(
+        action,
+        struckFrom === undefined ? null : character.gearPieces[struckFrom],
+      );
       if (base !== null) {
         damage = base + skillBonus(run.character.skills, "damage", action.kind);
         if (damage > 0)

@@ -16,7 +16,7 @@ import {
   type GearSlot,
 } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
-import { type Carried, putOn } from "./pieces.js";
+import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
 import { nearestTile, neighbours, sameHex, tileAt } from "./hex.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -31,7 +31,7 @@ import {
   outsideReason,
   type Repertoire,
 } from "./understanding.js";
-import { lostBlows, repairedWear } from "./wear.js";
+import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import type {
   Action,
   Activity,
@@ -370,19 +370,20 @@ export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
  * Why „Napraw — {rzecz}” cannot repair `item` now (D-380, D-145): null where it can. The hand comes
  * first: another item in the main hand, „w ręku: {rzecz}”, or none, „w ręku: nic”, since the repair
  * takes nothing into an empty hand; then the wear, „za małe zużycie: {n} z {m} ciosów”, {n} being the
- * blows `item` has lost and {m} the blows the mark of repair of its row gives back, which it must have
- * lost at least; then the lack of the piece the repair uses up. A reason about the state of things stands
+ * blows the item in the hand has lost — those of the piece the hand holds, for a kind kept piece by
+ * piece (D-471) — and {m} the blows the mark of repair of its row gives back, which it must have lost at
+ * least; then the lack of the piece the repair uses up. A reason about the state of things stands
  * before the lack in the backpack. `item` is a target of the action, so its row carries the mark.
  */
 function repairRefusal(
-  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
   item: ItemId,
 ): string | null {
   const repair = ITEMS[item].repair!;
   const held = character.gear[WIELDING_SLOT];
   if (held === null) return "w ręku: nic";
   if (held !== item) return `w ręku: ${itemName(held)}`;
-  const lost = lostBlows(character.wear, item);
+  const lost = blowsLostIn(character, WIELDING_SLOT, item);
   if (lost < repair.blows)
     return `za małe zużycie: ${lost} z ${repair.blows} ciosów`;
   return holds(character.backpack, repair.uses)
@@ -391,23 +392,35 @@ function repairRefusal(
 }
 
 /**
- * The backpack and the counts of blows after „Napraw — {rzecz}” repaired the piece of `item` in the main
- * hand (D-145): the piece the repair uses up taken out of the backpack, and the count of the item's kind
- * lowered by the blows its mark gives back; null where it cannot be carried out, in the cases
- * `repairRefusal` names. Inputs are not changed.
+ * The backpack, the pieces of the gear and the counts of blows after „Napraw — {rzecz}” repaired the
+ * `item` in the main hand (D-145): the piece the repair uses up taken out of the backpack and the blows
+ * its mark gives back taken off the wear of the item in the hand — of its piece, where the item is kept
+ * piece by piece (D-471), and of the count of its kind otherwise; null where it cannot be carried out,
+ * in the cases `repairRefusal` names. Inputs are not changed.
  */
 export function repaired(
-  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "backpack" | "wear">,
   item: ItemId,
-): Pick<RunCharacter, "backpack" | "wear"> | null {
+): Pick<RunCharacter, "backpack" | "gearPieces" | "wear"> | null {
   if (repairRefusal(character, item) !== null) return null;
   const { uses } = ITEMS[item].repair!;
+  const backpack = {
+    ...character.backpack,
+    [uses.item]: character.backpack[uses.item] - uses.count,
+  };
+  if (!keptPieceByPiece(item))
+    return {
+      backpack,
+      gearPieces: character.gearPieces,
+      wear: repairedWear(character.wear, item),
+    };
   return {
-    backpack: {
-      ...character.backpack,
-      [uses.item]: character.backpack[uses.item] - uses.count,
+    backpack,
+    gearPieces: {
+      ...character.gearPieces,
+      [WIELDING_SLOT]: repairedPiece(character.gearPieces[WIELDING_SLOT]!),
     },
-    wear: repairedWear(character.wear, item),
+    wear: character.wear,
   };
 }
 
@@ -568,16 +581,26 @@ export function combatItem(action: Action): ItemId | null {
 
 /**
  * The damage an action of combat deals before the character's bought ranks: the damage the data give
- * the action, or, for a strike, the damage the data give the weapon it names (D-144); null for an
- * action that deals none, which a strike with a target that is no weapon would be.
+ * the action, or, for a strike, the damage of the piece it strikes with where its weapon is kept piece
+ * by piece, `piece` being the piece of the slot it strikes from, and the damage the data give the weapon
+ * where it is counted in pieces (D-144, D-471); null for an action that deals none, which a strike with
+ * a target that is no weapon would be. A strike with a weapon kept piece by piece and no piece of it in
+ * `piece` is a fault of the caller.
  */
-export function combatDamage(action: Action): number | null {
+export function combatDamage(
+  action: Action,
+  piece: Piece | null,
+): number | null {
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
   if (!effect) return null;
   if ("damage" in effect) return effect.damage;
   if ("strikes" in effect) {
     const item = targetItem(action);
-    return item === undefined ? null : (ITEMS[item].weapon?.damage ?? null);
+    if (item === undefined) return null;
+    if (!keptPieceByPiece(item)) return ITEMS[item].weapon?.damage ?? null;
+    if (piece === null || piece.kind !== item)
+      throw new Error(`combat: no piece of ${item} to strike with`);
+    return piece.numbers.damage;
   }
   return null;
 }

@@ -89,6 +89,8 @@ function beginRun(
     equipment.backpack,
     character.gear,
     character.wear,
+    [],
+    character.gearPieces,
   );
   return { run: started.run, chest: equipment.chest };
 }

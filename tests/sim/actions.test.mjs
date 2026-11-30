@@ -517,9 +517,17 @@ const EMPTY_GEAR = {
 /** The skills of a mage that bought „Naprawa”: 35 practice of the tree give the 3 points it costs. */
 const REPAIRING = { toolmaking: { practice: 35, ranks: { repair: 1 } } };
 
+/** The pieces of a gear that holds none. */
+const NO_GEAR_PIECES = Object.fromEntries(
+  Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),
+);
+
 /**
  * A map run of Skraj lasu at its start, whose character follows `program`, holds `hand` in its main
  * hand and `pieces` in its backpack, has lost `wear` blows of each kind of weapon and holds `skills`.
+ * The blows lost by the club are those of its pieces (D-471): the piece in the hand, where it holds the
+ * club, and each club of the backpack are worn by `wear.club` blows, and the character's count for the
+ * club stays 0; the other kinds are worn in the character's counts.
  */
 function repairer({
   hand = "club",
@@ -528,6 +536,8 @@ function repairer({
   skills = REPAIRING,
   program = programFromRules(rule(ALWAYS, REPAIR)),
 } = {}) {
+  const { club = 0, ...counts } = wear;
+  const worn = () => ({ ...pieceOfKind("club"), wear: club });
   return newMapRun(
     EDGE,
     1,
@@ -537,7 +547,9 @@ function repairer({
     skills,
     { ...NO_PIECES, ...pieces },
     { ...EMPTY_GEAR, mainHand: hand },
-    { stick: 0, club: 0, ...wear },
+    { stick: 0, club: 0, ...counts },
+    Array.from({ length: pieces.club ?? 0 }, worn),
+    { ...NO_GEAR_PIECES, mainHand: hand === "club" ? worn() : null },
   ).run;
 }
 
@@ -844,12 +856,21 @@ test("„Napraw — Tłuk” takes 10 minutes, then uses up one rope and gives b
   assert.deepEqual(run.current.activity.action, REPAIR);
   assert.equal(run.current.endMinute - run.current.startMinute, 10);
   const waiting = advance(run, 9, program);
-  assert.equal(waiting.character.wear.club, 12, "nothing before the end");
+  assert.equal(
+    waiting.character.gearPieces.mainHand.wear,
+    12,
+    "nothing before the end",
+  );
   assert.equal(waiting.character.backpack.rope, 2);
   assert.deepEqual(waiting.practice, {});
   const done = advance(waiting, 1, program);
   assert.equal(done.minute, 10);
-  assert.deepEqual(done.character.wear, { stick: 3, club: 2 });
+  // The piece in the hand is repaired, its numbers as they were; the counts of the character stay.
+  assert.deepEqual(done.character.gearPieces.mainHand, {
+    ...pieceOfKind("club"),
+    wear: 2,
+  });
+  assert.deepEqual(done.character.wear, { stick: 3, club: 0 });
   assert.deepEqual(done.character.backpack, { ...NO_PIECES, rope: 1 });
   assert.deepEqual(done.character.gear, { ...EMPTY_GEAR, mainHand: "club" });
   assert.deepEqual(done.practice, { toolmaking: 1 });
@@ -868,8 +889,8 @@ test("a repair gives back 10 blows from a club worn by exactly 10 to none, and f
     [19, 9],
   ])
     assert.equal(
-      advance(repairer({ wear: { club: before } }), 10, program).character.wear
-        .club,
+      advance(repairer({ wear: { club: before } }), 10, program).character
+        .gearPieces.mainHand.wear,
       after,
       `a club worn by ${before}`,
     );
@@ -892,7 +913,12 @@ test("with an empty main hand „Napraw — Tłuk” takes nothing from the back
     club: 1,
     rope: 1,
   });
-  assert.deepEqual(later.character.wear, { stick: 0, club: 12 });
+  assert.deepEqual(later.character.wear, { stick: 0, club: 0 });
+  assert.deepEqual(
+    later.character.backpackPieces,
+    [{ ...pieceOfKind("club"), wear: 12 }],
+    "the club of the backpack is as worn as it was",
+  );
   assert.deepEqual(later.practice, {});
 });
 
@@ -965,20 +991,21 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
         chest: { pieces: { club: 1, rope: 1 } },
         characters: state.team.characters.map((character) => ({
           ...character,
-          wear: { stick: 0, club: 12 },
+          wear: { stick: 0, club: 0 },
           skills: { ...character.skills, ...skills },
         })),
       },
     };
     state = send(state, { mapId: "forestEdge", characterId }, 0).state;
-    // The club the trip took from the chest is a piece of its kind in the backpack of the map run.
+    // The club the trip took from the chest is a piece of its kind in the backpack of the map run, worn
+    // by 12 blows.
     state = {
       ...state,
       run: {
         ...state.run,
         character: {
           ...state.run.character,
-          backpackPieces: [pieceOfKind("club")],
+          backpackPieces: [{ ...pieceOfKind("club"), wear: 12 }],
         },
       },
     };
@@ -986,11 +1013,12 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
   };
   const buyer = advanced(REPAIRING);
   assert.equal(buyer.gear.mainHand, "club");
-  assert.deepEqual(buyer.wear, { stick: 0, club: 2 });
+  assert.equal(buyer.gearPieces.mainHand.wear, 2);
+  assert.deepEqual(buyer.wear, { stick: 0, club: 0 });
   assert.equal(buyer.backpack.rope, 0);
   const other = advanced({});
   assert.equal(other.gear.mainHand, "club");
-  assert.deepEqual(other.wear, { stick: 0, club: 12 });
+  assert.equal(other.gearPieces.mainHand.wear, 12);
   assert.equal(other.backpack.rope, 1);
 });
 
@@ -1008,7 +1036,8 @@ test("a repair whose rope is gone when it ends changes nothing and grows no tree
     },
   };
   const done = advance(robbed, 10, program);
-  assert.deepEqual(done.character.wear, { stick: 0, club: 12 });
+  assert.equal(done.character.gearPieces.mainHand.wear, 12);
+  assert.deepEqual(done.character.wear, { stick: 0, club: 0 });
   assert.deepEqual(done.character.backpack, NO_PIECES);
   assert.deepEqual(done.practice, {});
 });

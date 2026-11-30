@@ -421,7 +421,8 @@ test("a strike at an empty hand takes the first club of the backpack, and the re
 
   assert.equal(result.exchanges[0].characterAction.refill, true);
   assert.equal(result.gear.mainHand, "club");
-  assert.deepEqual(result.gearPieces.mainHand, first);
+  // The wolf's 24 health takes three strikes of 10: the piece taken into the hand is worn by three blows.
+  assert.deepEqual(result.gearPieces.mainHand, { ...first, wear: 3 });
   assert.deepEqual(result.backpackPieces, [second]);
   assert.equal(result.backpack.club, 1);
   assert.deepEqual(run.character.backpackPieces, [first, second]);
@@ -431,10 +432,10 @@ test("a strike at an empty hand takes the first club of the backpack, and the re
 // Catches a club that breaks out of the hand and leaves its piece standing there.
 test("a club that breaks in a strike leaves no piece in the hand, and the other clubs of the backpack stay in their order", () => {
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
-  const held = clubPiece(12, 20);
+  // The piece in the hand is one blow from its own blows, 20, whatever the data give the kind.
+  const held = { ...clubPiece(12, 20), wear: 19 };
   const waiting = clubPiece(13, 22);
   const program = programFromRules(rule(ALWAYS, STRIKE_CLUB));
-  const limit = ITEMS.club.weapon.blows;
   const run = runWith({
     pieces: { club: 1 },
     backpackPieces: [waiting],
@@ -442,14 +443,7 @@ test("a club that breaks in a strike leaves no piece in the hand, and the other 
     gearPieces: { mainHand: held },
     program,
   });
-  const worn = {
-    ...run,
-    character: {
-      ...run.character,
-      wear: { ...run.character.wear, club: limit - 1 },
-    },
-  };
-  const result = resolveCombat(worn, "wolf", program);
+  const result = resolveCombat(run, "wolf", program);
 
   assert.equal(result.exchanges[0].characterAction.broke, true);
   assert.equal(
@@ -457,7 +451,7 @@ test("a club that breaks in a strike leaves no piece in the hand, and the other 
     "club",
     "the second strike refilled the hand",
   );
-  assert.deepEqual(result.gearPieces.mainHand, waiting);
+  assert.deepEqual(result.gearPieces.mainHand, { ...waiting, wear: 1 });
   assert.deepEqual(result.backpackPieces, []);
   assert.equal(result.backpack.club, 0);
 });

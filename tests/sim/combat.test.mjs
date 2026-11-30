@@ -352,11 +352,13 @@ test("a club strike deals 12, so two strikes defeat the wolf after two bites, le
     [12, 0],
   );
   assert.equal(result.gear.mainHand, "club");
-  // The piece in the hand stays in the hand, the numbers it was drawn with unchanged.
-  assert.deepEqual(
-    result.gearPieces.mainHand,
-    run.character.gearPieces.mainHand,
-  );
+  // The piece in the hand stays in the hand, the numbers it was drawn with unchanged and worn by the
+  // two blows it dealt (D-145); the count of the character for the kind of club is not worn.
+  assert.deepEqual(result.gearPieces.mainHand, {
+    ...run.character.gearPieces.mainHand,
+    wear: 2,
+  });
+  assert.deepEqual(result.wear, run.character.wear);
   assert.deepEqual(result.backpackPieces, []);
 });
 
@@ -491,10 +493,11 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
     assert.equal(result.gear.mainHand, taken);
     assert.equal(result.backpack[taken], 0);
     assert.equal(result.backpack[left], 1);
-    // A club taken into the hand takes its piece with it; a stick has none to take.
+    // A club taken into the hand takes its piece with it, worn by the two blows the wolf's 24 health
+    // took (D-145); a stick has none to take.
     assert.deepEqual(
       result.gearPieces.mainHand,
-      taken === "club" ? pieceOfKind("club") : null,
+      taken === "club" ? { ...pieceOfKind("club"), wear: 2 } : null,
     );
     assert.deepEqual(
       result.backpackPieces,
