@@ -208,8 +208,10 @@ test("with the character first, a strike's refill and break come before the crea
 test("an encounter loaded from a saved game reads the same words, the character's order and the lost turn kept", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
-  // Ala bought „Rozbłysk”, so that the saved result may say the character acted first (D-140).
+  // Ala bought „Rozbłysk”, so that the saved result may say the character acted first, and „Zawierucha”,
+  // so that it may hold the turns the wolf lost to it (D-140).
   const bought = { practice: 70, ranks: { firstBlow: 1 } };
+  const gale = { practice: 30, ranks: { galeOpening: 1 } };
   const state = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
   const sent = send(
     {
@@ -221,7 +223,11 @@ test("an encounter loaded from a saved game reads the same words, the character'
   ).state;
   const character = {
     ...sent.run.character,
-    skills: { ...sent.run.character.skills, sparkSpell: bought },
+    skills: {
+      ...sent.run.character.skills,
+      sparkSpell: bought,
+      gustSpell: gale,
+    },
   };
   // A whole result as the simulation gives it, its turns written by hand in place of the played ones.
   const written = {
@@ -229,7 +235,7 @@ test("an encounter loaded from a saved game reads the same words, the character'
     characterFirst: true,
     outcome: "creatureDefeated",
     exchanges: [
-      turn(LOST, cast("spark", 24, 6)),
+      turn(LOST, cast("gale", 24)),
       turn(LOST, cast("spark", 18, 6)),
       turn(null, cast("spark", 0, 6)),
     ],
@@ -264,6 +270,6 @@ test("an encounter loaded from a saved game reads the same words, the character'
   assert.equal(result.characterFirst, true, "precondition");
   assert.equal(
     combatText(loaded.run.lastCombat),
-    `${INTRO} Mag rzuca iskrę: wilk 24/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 18/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 0/24 · Wilk pokonany.`,
+    `${INTRO} Mag rzuca zawieruchę: wilk 24/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 18/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 0/24 · Wilk pokonany.`,
   );
 });

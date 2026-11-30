@@ -53,14 +53,18 @@ function sentToKick() {
 /** The turn of an encounter in which the creature lost its turn to „Zawierucha” and the character did nothing. */
 const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
 
+/** The skills of a mage that bought „Druga skóra”: 35 practice of „Rzucanie czaru Otulina” give its 3 points. */
+const SECOND_SKIN_BOUGHT = { practice: 35, ranks: { secondSkin: 1 } };
+
 /**
  * The saved document of the current version of a game state the game made — Ala sent to Las to kick,
  * a fight with the wolf resolved in its game minute 0 as her map run's last combat — with what the
- * spells leave written into it by hand: the map run holds an Otulina of 40 minutes, and the result of
- * its last encounter an Otulina of 2 blows, 62.5 nature energy, the flight as its result and a turn
- * the wolf lost after its turns. The load reads none of these against the turns, so the state is one
- * no turn above leads to, and the load takes it all the same. The map run goes on, so the document
- * holds it paused, as the load gives it back.
+ * spells leave written into it by hand: Ala's map run character holds „Druga skóra” and „Zawierucha”
+ * bought, the map run an Otulina of 40 minutes, and the result of its last encounter an Otulina of 2
+ * blows, 62.5 nature energy, the flight as its result and, after its turns, a turn of „Zawierucha” and a
+ * turn the wolf lost. The load reads these against the skills of the map run's character and not
+ * against the turns, so the state is one no turn above leads to, and the load takes it all the same. The
+ * map run goes on, so the document holds it paused, as the load gives it back.
  */
 function documentWithSpells() {
   const sent = sentToKick();
@@ -88,10 +92,12 @@ function documentWithSpells() {
     ),
   );
   const { run } = document.game;
+  run.character.skills.wrapSpell = SECOND_SKIN_BOUGHT;
+  run.character.skills.gustSpell = GALE_BOUGHT;
   run.wrap = { kind: "timed", minutesLeft: 40 };
   const fought = run.lastCombat.result;
   fought.outcome = "characterFled";
-  fought.exchanges.push(structuredClone(LOST_TURN));
+  fought.exchanges.push(spellTurn("gale", 0), structuredClone(LOST_TURN));
   fought.natureEnergy = 62.5;
   fought.wrap = { kind: "lasting", blowsLeft: 2 };
   return document;
@@ -99,6 +105,15 @@ function documentWithSpells() {
 
 /** The result of the last encounter of the document's map run. */
 const fought = (game) => game.run.lastCombat.result;
+
+/**
+ * The game of `documentWithSpells` with no „Zawierucha”: the branch not bought, and the turn of the spell
+ * and the turn the wolf lost to it taken off the end of the turns.
+ */
+function withoutGale(game) {
+  delete game.run.character.skills.gustSpell;
+  fought(game).exchanges.splice(-2, 2);
+}
 
 /** The document of `documentWithSpells` with `change` made to its game in place. */
 function changed(change) {
@@ -166,14 +181,12 @@ test("a document of the current version holding an Otulina of minutes, one of bl
 // invariant: save-version
 test("Otulina and the nature energy of a result load at the edges of their ranges", () => {
   // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows."
+  // The most minutes are those of a mage with the two ranks of „Dłuższa otulina”, which leave no point
+  // of its tree for „Druga skóra”, so its map run and the result hold no Otulina of blows.
+  const LONGER_TWICE = { practice: 15, ranks: { longerWrap: 2 } };
   for (const [place, { set }] of Object.entries(WRAP_AT)) {
     const edges = {
       "one minute left": { kind: "timed", minutesLeft: 1 },
-      // 60 minutes of „Otul” and 20 more for each of the two ranks of „Dłuższa otulina”.
-      "100 minutes left, the most the data give": {
-        kind: "timed",
-        minutesLeft: 100,
-      },
       "one blow left": { kind: "lasting", blowsLeft: 1 },
       "3 blows left, those of „Druga skóra”": {
         kind: "lasting",
@@ -186,6 +199,15 @@ test("Otulina and the nature energy of a result load at the edges of their range
         `${name}, in ${place}`,
         changed((game) => set(game, wrap)),
       );
+    // 60 minutes of „Otul” and 20 more for each of the two ranks of „Dłuższa otulina”.
+    assertLoads(
+      `100 minutes left, the most the data give, in ${place}`,
+      changed((game) => {
+        game.run.character.skills.wrapSpell = LONGER_TWICE;
+        for (const other of Object.values(WRAP_AT)) other.set(game, null);
+        set(game, { kind: "timed", minutesLeft: 100 });
+      }),
+    );
   }
   for (const energy of [0, 100, 0.000001])
     assertLoads(
@@ -212,7 +234,7 @@ test("a document of version 14 is refused as version, whatever its game holds", 
     delete fought(game).natureEnergy;
     delete fought(game).characterFirst;
     fought(game).outcome = "creatureDeparted";
-    fought(game).exchanges.pop();
+    fought(game).exchanges.splice(-2, 2);
     for (const kind of ["wrap", "sense", "renew"]) {
       game.run.minutesByAction.explore += game.run.minutesByAction[kind];
       delete game.run.minutesByAction[kind];
@@ -244,7 +266,7 @@ test("a crafted Otulina, result, lost turn or nature energy of a result is refus
     "precondition: the document unchanged loads",
   );
   const wraps = {
-    // Whole minutes from 1 up to the 100 the data give at most.
+    // Whole minutes from 1 up to those the map run's character casts, never above the 100 the data give.
     "no minute left": { kind: "timed", minutesLeft: 0 },
     "minutes left below 0": { kind: "timed", minutesLeft: -1 },
     "fractional minutes left": { kind: "timed", minutesLeft: 39.5 },
@@ -537,7 +559,7 @@ const COMBAT_SPELLS = [
 
 /**
  * The document of `documentWithSpells` with a turn of each of the three spells of combat after its
- * turns, the map run's character holding `skills` of the tree of „Podmuch” beside what it holds.
+ * turns, the map run's character holding `gustSpell` as its skill of the tree of „Podmuch”, or none.
  */
 function documentWithSpellTurns(gustSpell) {
   return changed((game) => {
@@ -545,6 +567,7 @@ function documentWithSpellTurns(gustSpell) {
       ...COMBAT_SPELLS.map(([kind, damage]) => spellTurn(kind, damage)),
     );
     if (gustSpell) game.run.character.skills.gustSpell = gustSpell;
+    else delete game.run.character.skills.gustSpell;
   });
 }
 
@@ -567,8 +590,8 @@ test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” lo
     assertLoads(
       `a turn of ${kind}`,
       changed((game) => {
+        if (kind !== "gale") withoutGale(game);
         fought(game).exchanges.push(spellTurn(kind, damage));
-        if (kind === "gale") game.run.character.skills.gustSpell = GALE_BOUGHT;
       }),
     );
   }
@@ -597,7 +620,10 @@ test("a turn of „Zawierucha” of a character that did not buy its branch is r
   for (const [kind, damage] of COMBAT_SPELLS.slice(0, 2))
     assertLoads(
       `a turn of ${kind} with no branch bought`,
-      changed((game) => fought(game).exchanges.push(spellTurn(kind, damage))),
+      changed((game) => {
+        withoutGale(game);
+        fought(game).exchanges.push(spellTurn(kind, damage));
+      }),
     );
 });
 

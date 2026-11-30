@@ -1584,26 +1584,46 @@ const LAST_COMBAT_15 = {
   },
 };
 
-/** The turn of an encounter in which the wolf lost its turn to „Zawierucha” and Ola did nothing (D-140). */
-const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
+/**
+ * The turn of an encounter in which Ola, acting first, cast „Zawierucha”, which took the wolf's action of
+ * the same turn (D-140).
+ */
+const LOST_TURN = {
+  creatureAction: { kind: "lost" },
+  characterAction: {
+    ruleId: 1,
+    action: { kind: "gale" },
+    refill: false,
+    damage: 0,
+    creatureHealth: 24,
+    characterHealth: 93,
+    broke: false,
+  },
+};
 
 /**
  * The last combat of Ola's earning loop's map run of the current version, attacked in its game minute
- * 20 and resolved in 25: a strike of the wolf, then a turn the wolf lost, and the flight by „Podmuch” as
- * its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
+ * 20 and resolved in 25: a strike of the wolf, then a turn the wolf lost to the „Zawierucha” Ola cast in
+ * it, and the flight by „Podmuch” as its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
  * result holds the gear, the backpack and their pieces of the map run, and the counts of blows; they
  * left 70 nature energy and an Otulina of „Druga skóra” with 2 of its 3 blows, the wolf's strike having
- * taken one (D-58, D-141). Ola's map run character bought „Rozbłysk” (`OLA_FLARE_SKILLS`), so she acted
- * first in every turn, and her „Podmuch” in the third turn ended the encounter before the wolf's response:
- * that last turn holds no action of the creature (D-140, D-146). The load reads the result against
- * neither its turns nor the skills that open a spell, so the state is one no turn above leads to, and the
- * load takes it all the same.
+ * taken one (D-58, D-141). Ola's map run character bought „Rozbłysk”, „Zawierucha” and „Druga skóra”
+ * (`OLA_FLARE_SKILLS`), so she acted first in every turn, and her „Podmuch” in the third turn ended the
+ * encounter before the wolf's response: that last turn holds no action of the creature (D-140, D-146).
+ * The load reads the result against the skills that open a spell and give the Otulina its blows, and not
+ * against its turns, so the state is one no turn above leads to, and the load takes it all the same.
  */
 const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
-/** Ola's skills in her earning loop's map run, with „Rozbłysk”: 70 practice of „Rzucanie czaru Iskra” give its 3 points. */
+/**
+ * Ola's skills in her earning loop's map run, with „Rozbłysk”, „Zawierucha” and „Druga skóra”: 70
+ * practice of „Rzucanie czaru Iskra”, 30 of „Rzucanie czaru Podmuch” and 35 of „Rzucanie czaru Otulina”
+ * give the 3 points each of them costs.
+ */
 const OLA_FLARE_SKILLS = {
   ...OLA_LOOP_RUN_V14.character.skills,
   sparkSpell: { practice: 70, ranks: { firstBlow: 1 } },
+  gustSpell: { practice: 30, ranks: { galeOpening: 1 } },
+  wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
 };
 const OLA_FLIGHT = {
   creatureId: "wolf",
@@ -1650,10 +1670,12 @@ const OLA_FLIGHT = {
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
- * brings together (D-121, D-195), and the tree of „Rzucanie czaru Iskra” after it, in which Ola's map run
- * character bought „Rozbłysk”, a rank the load admits only in a tree the Understanding holds; Ola's
- * earning loop's map run holds 2 blows of an Otulina of „Druga skóra” and the flight of `OLA_FLIGHT` as
- * its last combat, its cooldown counted from the end of it.
+ * brings together (D-121, D-195), and the trees of „Rzucanie czaru Iskra” and „Rzucanie czaru Podmuch”
+ * after it, in which Ola's map run character bought „Rozbłysk” and „Zawierucha”, ranks the load admits
+ * only in a tree the Understanding holds; Ola's earning loop's map run holds 2 blows of an Otulina of
+ * „Druga skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of
+ * it. No saved game state of version 15 is on any server yet, so this document may change without a
+ * raise of the version.
  */
 const DOCUMENT = {
   version: 15,
@@ -1665,6 +1687,7 @@ const DOCUMENT = {
         ...DOCUMENT_V14.game.understanding.trees,
         "wrapSpell",
         "sparkSpell",
+        "gustSpell",
       ],
       actions: [...DOCUMENT_V14.game.understanding.actions, "wrap"],
     },
@@ -4676,12 +4699,13 @@ test("the document of the current version holds the tree of „Opatrywanie mały
   assert.equal(loaded.ok, true);
   const { state } = loaded;
   // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the trees
-  // of „Otul” and of „Iskra” after both, in version 15.
-  assert.deepEqual(state.understanding.trees.slice(-4), [
+  // of „Otul”, of „Iskra” and of „Podmuch” after both, in version 15.
+  assert.deepEqual(state.understanding.trees.slice(-5), [
     "tending",
     "toolmaking",
     "wrapSpell",
     "sparkSpell",
+    "gustSpell",
   ]);
   assert.deepEqual(state.team.characters[0].skills.tending, {
     practice: 110,
@@ -4747,8 +4771,9 @@ test("the document of the current version holds counts of blows, a strike that b
     "rope",
     "club",
   ]);
-  // „Otul” and its tree, and the tree of „Iskra”, came into the Understanding after these, in version 15.
-  assert.equal(state.understanding.trees.at(-3), "toolmaking");
+  // „Otul” and its tree, and the trees of „Iskra” and of „Podmuch”, came into the Understanding after
+  // these, in version 15.
+  assert.equal(state.understanding.trees.at(-4), "toolmaking");
   assert.equal(state.understanding.actions.at(-2), "repair");
   assert.deepEqual(state.team.characters[0].skills.toolmaking, {
     practice: 5,
