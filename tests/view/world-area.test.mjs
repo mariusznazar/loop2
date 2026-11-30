@@ -358,7 +358,11 @@ test("the line of gear stands right under the backpack line, in its class and te
           gear: { ...base.run.character.gear, mainHand: "club" },
           gearPieces: {
             ...base.run.character.gearPieces,
-            mainHand: { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 6 },
+            mainHand: {
+              kind: "club",
+              numbers: { damage: 12, blows: 20 },
+              wear: 6,
+            },
           },
           wear: { ...base.run.character.wear, stick: 3 },
         },

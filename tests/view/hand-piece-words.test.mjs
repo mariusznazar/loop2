@@ -80,11 +80,26 @@ test("the blows of a club in the hand are its piece's, whatever counts the chara
 // Catches a damage written with a noun of the wrong form for its count: 1 takes „obrażenie”, 2 to 4 and 22
 // take „obrażenia”, 12 to 14 and 5 take „obrażeń”.
 test("the damage takes the noun its count asks for", () => {
-  assert.equal(pieceWords(piece("club", 1, 20, 0)), "Tłuk — 20 z 20 ciosów, 1 obrażenie");
-  assert.equal(pieceWords(piece("club", 3, 20, 0)), "Tłuk — 20 z 20 ciosów, 3 obrażenia");
-  assert.equal(pieceWords(piece("club", 22, 20, 0)), "Tłuk — 20 z 20 ciosów, 22 obrażenia");
-  assert.equal(pieceWords(piece("club", 13, 20, 0)), "Tłuk — 20 z 20 ciosów, 13 obrażeń");
-  assert.equal(pieceWords(piece("club", 5, 20, 0)), "Tłuk — 20 z 20 ciosów, 5 obrażeń");
+  assert.equal(
+    pieceWords(piece("club", 1, 20, 0)),
+    "Tłuk — 20 z 20 ciosów, 1 obrażenie",
+  );
+  assert.equal(
+    pieceWords(piece("club", 3, 20, 0)),
+    "Tłuk — 20 z 20 ciosów, 3 obrażenia",
+  );
+  assert.equal(
+    pieceWords(piece("club", 22, 20, 0)),
+    "Tłuk — 20 z 20 ciosów, 22 obrażenia",
+  );
+  assert.equal(
+    pieceWords(piece("club", 13, 20, 0)),
+    "Tłuk — 20 z 20 ciosów, 13 obrażeń",
+  );
+  assert.equal(
+    pieceWords(piece("club", 5, 20, 0)),
+    "Tłuk — 20 z 20 ciosów, 5 obrażeń",
+  );
 });
 
 // Catches a stick whose words change with this slice: the stick is counted in pieces, so its words stay the
@@ -92,9 +107,7 @@ test("the damage takes the noun its count asks for", () => {
 test("a stick in the hand gives its words as today, with no damage", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   assert.equal(
-    gearLine(
-      holding({ ...EMPTY, mainHand: "stick" }, NO_PIECES, { stick: 3 }),
-    ),
+    gearLine(holding({ ...EMPTY, mainHand: "stick" }, NO_PIECES, { stick: 3 })),
     "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
   );
 });
@@ -103,7 +116,13 @@ test("a stick in the hand gives its words as today, with no damage", () => {
 // that holds a kind kept piece by piece with no piece is a fault, not a count of blows.
 test("a club in the hand with no piece of it is a fault, not read from the count", () => {
   assert.throws(
-    () => gearLine(holding({ ...EMPTY, mainHand: "club" }, NO_PIECES, { stick: 0, club: 6 })),
+    () =>
+      gearLine(
+        holding({ ...EMPTY, mainHand: "club" }, NO_PIECES, {
+          stick: 0,
+          club: 6,
+        }),
+      ),
     /no piece of club/,
   );
 });
@@ -112,10 +131,7 @@ test("a club in the hand with no piece of it is a fault, not read from the count
 // damage instead of by the kind. The backpack counts by kind, as today (D-185, D-455).
 test("two clubs in the backpack read „tłuk 2” in the backpack line", () => {
   // decision: D-311 "The line gives the damage of a piece kept piece by piece beside its wear; the backpack counts by kind"
-  assert.equal(
-    backpackText(character({ club: 2 })),
-    "Plecak 2/15: tłuk 2",
-  );
+  assert.equal(backpackText(character({ club: 2 })), "Plecak 2/15: tłuk 2");
 });
 
 /** The character of a map run with the given backpack counts and carrying capacity. */

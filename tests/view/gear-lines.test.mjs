@@ -90,12 +90,10 @@ test("a club's limit is its piece's own blows, whatever ranks of binding the cha
   const skills = toolmaking({ strongBinding: 1 });
   assert.equal(
     gearLine(
-      holding(
-        { ...EMPTY, mainHand: "club" },
-        NEW,
-        skills,
-        { ...NO_PIECES, mainHand: clubPiece(6) },
-      ),
+      holding({ ...EMPTY, mainHand: "club" }, NEW, skills, {
+        ...NO_PIECES,
+        mainHand: clubPiece(6),
+      }),
     ),
     "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
   );
@@ -190,7 +188,10 @@ test("the function changes neither the gear, the pieces nor the counts it is giv
 test("the words of the wear of a weapon counted in pieces are „{Przedmiot} — {n} z {limit} ciosów” with the item's name capitalised, and an item that is no weapon in the main hand has none", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give, in the form „{Przedmiot} — {n} z {limit} ciosów”, such as „Tłuk — 14 z 20 ciosów”"
   assert.equal(wearWords("stick", { stick: 7 }), "Patyk — 1 z 8 ciosów");
-  assert.equal(mainHandWords("stick", null, { stick: 7 }), "Patyk — 1 z 8 ciosów");
+  assert.equal(
+    mainHandWords("stick", null, { stick: 7 }),
+    "Patyk — 1 z 8 ciosów",
+  );
   assert.equal(mainHandWords("bandage", null, { stick: 7 }), null);
   assert.equal(mainHandWords("rope", null, { stick: 7 }), null);
 });
