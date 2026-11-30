@@ -124,3 +124,39 @@ test("the next seed is deterministic, a uint32, differs with the seed and from t
     assert.notEqual(next, seed);
   }
 });
+
+// The sixth stream, for the numbers of a piece of an item kept piece by piece (D-22), changes no
+// stream that existed: these are the states the five streams gave before it was added (an
+// independent computation of the same two published hash steps), so a stream of the same seed still
+// starts where it did.
+test("adding the sixth stream changes no state of the five streams before it", () => {
+  // decision: D-22 "Every random draw of the simulation comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw — attacks, gathering, the map's layout and wandering among them"
+  const before = [
+    [1, "next", 943841071],
+    [12345, "next", 3705660803],
+    [4294967295, "next", 4094975850],
+  ];
+  for (const [seed, stream, state] of before)
+    assert.equal(streamState(seed, stream), state, `${stream} of ${seed}`);
+});
+
+test("the sixth stream starts from the seed at a state of its own, none of the other five's", () => {
+  // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run"
+  const expected = [
+    [1, 2889763956],
+    [12345, 1107601039],
+    [4294967295, 607949323],
+  ];
+  for (const [seed, state] of expected) {
+    assert.equal(streamState(seed, "piece"), state, `piece of ${seed}`);
+    const others = ["layout", "wander", "gather", "attack", "next"].map(
+      (stream) => streamState(seed, stream),
+    );
+    assert.ok(!others.includes(streamState(seed, "piece")));
+  }
+});
+
+test("the piece stream is deterministic and changes with the seed", () => {
+  assert.equal(streamState(9, "piece"), streamState(9, "piece"));
+  assert.notEqual(streamState(9, "piece"), streamState(10, "piece"));
+});

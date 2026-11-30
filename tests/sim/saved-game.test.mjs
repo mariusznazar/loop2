@@ -103,16 +103,29 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // piece from a pocket and one that refilled an empty pocket from the backpack (D-457). Its strikes are
 // the former kind `strikeWithStick`; the game refuses it as another version since version 13.
 //
-// The document of the current version, version 13, is that of version 12 with the stone, the rope and
-// the club, the strike as „Uderz — {rzecz}”, the blows lost by each kind of weapon, the mark of a broken
-// weapon, the action „Napraw” and the tenth character skill, „Wytwarzanie prostych narzędzi” (D-144,
-// D-145, D-379, D-443, D-195, D-206): the backpacks hold the three items beside the five, the chest and
-// the Understanding hold them too, the strikes of the copy, its base and the combat record are the
-// strike with the stick as its target, each character of the team and of a map run and the result of
-// the combat hold the blows lost by the stick and the club, each action of the combat record the mark
-// of a broken weapon, true at the first strike, which broke its stick, the keys of `minutesByAction`
-// hold `repair`, and each character holds the skill, Ala with a rank of „Mocne wiązanie”, whose tree the
-// Understanding holds beside the action „Napraw”.
+// The document of version 13 is that of version 12 with the stone, the rope and the club, the strike as
+// „Uderz — {rzecz}”, the blows lost by each kind of weapon, the mark of a broken weapon, the action
+// „Napraw” and the tenth character skill, „Wytwarzanie prostych narzędzi” (D-144, D-145, D-379, D-443,
+// D-195, D-206): the backpacks hold the three items beside the five, the chest and the Understanding
+// hold them too, the strikes of the copy, its base and the combat record are the strike with the stick
+// as its target, each character of the team and of a map run and the result of the combat hold the
+// blows lost by the stick and the club, each action of the combat record the mark of a broken weapon,
+// true at the first strike, which broke its stick, the keys of `minutesByAction` hold `repair`, and each
+// character holds the skill, Ala with a rank of „Mocne wiązanie”, whose tree the Understanding holds
+// beside the action „Napraw”. Its holders keep counts alone; the game refuses it as another version
+// since version 14.
+//
+// The document of the current version, version 14, is that of version 13 with the pieces of the kinds
+// kept piece by piece, the club alone among them (D-469, D-471, D-22, D-206): the chest keeps the piece
+// of its one club beside its counts, the backpack of the map run and the backpack of its combat's result
+// the piece of their one club, the earning loop's map run a club with its piece in the main hand and a
+// piece in its backpack, each other gear and backpack no piece, and each map run the generator state of
+// the stream of pieces. `HEADQUARTERS` holds a character with a club and its piece in the main hand.
+// The counts of blows of the document hold the stick alone: the club, kept piece by piece, wears at
+// its pieces (D-471), so the count of it that version 13 held is no key of the shape. Version 14 was
+// changed so, while its pieces were being made, without another rise of the version: no saved game
+// state of version 14 existed anywhere before that change was merged, so none is discarded by it
+// (D-206).
 // The document fills every optional branch of the game state: the chest, the Understanding, the
 // report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
 // earning loop whose two counts stand above 0 with the run below the longest, a map run with a
@@ -123,9 +136,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // character with an empty gear, map runs whose gear differs from their character's, and a combat record
 // whose first strike took a stick into the hand and broke it, whose second took another into the hand,
 // and one of whose turns put a bandage on; counts of blows above 0 at a character of the team, at the
-// character of each map run and in the combat's result; an earning loop with an activity going on; a
-// stopped earning loop that gathered practice; and report lines open, stopped away and stopped in the
-// open game.
+// character of each map run and in the combat's result; pieces of the club in the chest, in a backpack
+// of a map run and of the combat's result and in the gear of a map run, each with its own numbers and a
+// wear of its own, 0 at one of them; an earning loop with an activity going on; a stopped earning loop
+// that gathered practice; and report lines open, stopped away and stopped in the open game.
 // `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
 // outside a map run, and an earning loop in a combat going on, with no manual map run. Its map run is
 // written paused, so the load's pause changes nothing in it. A change of the game state's shape makes
@@ -1331,17 +1345,18 @@ const RUN_RECORD_13 = {
 };
 
 /**
- * The document of the current version, version 13: version 12 with the three new items, the strike
- * with its target, the counts of blows, the mark of a broken weapon, „Napraw” and the tenth character
- * skill. The Understanding holds the stone, the rope and the club, the tree „Wytwarzanie prostych
- * narzędzi” and the action „Napraw”, and the strike in place of the former kind; the chest holds the
- * three items, and the backpack of the map run one of each. Ala of the team has lost 7 blows of the
- * stick, one below its 8, and 12 of the club, as her map run started; her map run's character, after
+ * The document of version 13: version 12 with the three new items, the strike with its target, the
+ * counts of blows, the mark of a broken weapon, „Napraw” and the tenth character skill. The
+ * Understanding holds the stone, the rope and the club, the tree „Wytwarzanie prostych narzędzi” and
+ * the action „Napraw”, and the strike in place of the former kind; the chest holds the three items,
+ * and the backpack of the map run one of each. Ala of the team has lost 7 blows of the stick, one
+ * below its 8, and 12 of the club, as her map run started; her map run's character, after
  * `LAST_COMBAT_13`, 1 of the stick and 12 of the club. Ola has lost 2 blows of the stick and her
- * earning loop's map run 3, and Ewa none. The copy and its base strike with the stick.
+ * earning loop's map run 3, and Ewa none. The copy and its base strike with the stick. Its holders
+ * keep counts alone, with no pieces; the game refuses it as another version since version 14.
  */
 const [ALA_V12, OLA_V12, EWA_V12] = DOCUMENT_V12.game.team.characters;
-const DOCUMENT = {
+const DOCUMENT_V13 = {
   version: 13,
   game: {
     ...DOCUMENT_V12.game,
@@ -1411,21 +1426,132 @@ const DOCUMENT = {
   },
 };
 
+/** The pieces of a gear holding none: each of the eight slots of the data, in its order (D-469). */
+const NO_GEAR_PIECES = { ...EMPTY_GEAR };
+
+/** A piece of the club with its damage, the blows it withstands and the blows it has borne (D-471). */
+const clubPiece = (damage, blows, wear) => ({
+  kind: "club",
+  numbers: { damage, blows },
+  wear,
+});
+
+/** The counts of blows of version 13 without the club's: the weapons counted in pieces alone hold one (D-145, D-471). */
+const stickCount = ({ stick }) => ({ stick });
+
+/**
+ * `run` of version 13 with the fields of version 14: the generator state of the stream of pieces,
+ * `pieceRandom`, and its character holding `backpackPieces` beside its backpack and `gearPieces`
+ * beside its gear, none of either where none are given, and the count of blows of the stick alone.
+ */
+function runWithPieces(
+  run,
+  pieceRandom,
+  backpackPieces = [],
+  gearPieces = NO_GEAR_PIECES,
+) {
+  return {
+    ...run,
+    pieceRandom,
+    character: {
+      ...run.character,
+      wear: stickCount(run.character.wear),
+      backpackPieces,
+      gearPieces,
+    },
+  };
+}
+
+/** `character` of the team of version 13 with the pieces of its gear, none where none are given, and the count of blows of the stick alone. */
+const withGearPieces = (character, gearPieces = NO_GEAR_PIECES) => ({
+  ...character,
+  wear: stickCount(character.wear),
+  gearPieces,
+});
+
+/**
+ * The last combat of the current version: that of version 13, whose result holds the piece of the one
+ * club its backpack holds, 13 damage, 24 blows and none borne, and holds a club in its main hand in
+ * place of the stick, with its piece, 12 damage, 20 blows and 3 borne, so that no optional branch of the
+ * result stays empty. Its turns strike with the stick, and the load reads the gear a result ends with
+ * against the pieces it holds, not against its turns, so the state is one no turn above leads to and the
+ * load takes it all the same.
+ */
+const LAST_COMBAT_14 = {
+  ...LAST_COMBAT_13,
+  result: {
+    ...LAST_COMBAT_13.result,
+    gear: { ...LAST_COMBAT_13.result.gear, mainHand: "club" },
+    backpackPieces: [clubPiece(13, 24, 0)],
+    gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 3) },
+    wear: stickCount(LAST_COMBAT_13.result.wear),
+  },
+};
+
+/**
+ * The document of the current version, version 14: version 13 with the pieces of the club (D-469,
+ * D-471, D-22). The chest keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the
+ * backpack of the map run the piece of its one club, as the backpack of its combat's result does, whose
+ * gear holds a club piece too (`LAST_COMBAT_14`); Ola's earning loop's map run holds a club in its main
+ * hand, which her team's character, holding a stick for her next map run, does not, with its piece, 14
+ * damage, 23 blows and 9 borne. No other gear and no other backpack holds a piece, and each map run
+ * holds the generator state of the stream of pieces.
+ */
+const [ALA_V13, OLA_V13, EWA_V13] = DOCUMENT_V13.game.team.characters;
+const OLA_LOOP_RUN_V13 = DOCUMENT_V13.game.loops[2].run;
+const DOCUMENT = {
+  version: 14,
+  game: {
+    ...DOCUMENT_V13.game,
+    team: {
+      ...DOCUMENT_V13.game.team,
+      characters: [ALA_V13, OLA_V13, EWA_V13].map((character) =>
+        withGearPieces(character),
+      ),
+      chestPieces: [clubPiece(11, 19, 4)],
+    },
+    run: {
+      ...runWithPieces(DOCUMENT_V13.game.run, 2718281828, [
+        clubPiece(13, 24, 0),
+      ]),
+      lastCombat: LAST_COMBAT_14,
+    },
+    loops: {
+      2: {
+        ...DOCUMENT_V13.game.loops[2],
+        run: runWithPieces(
+          runGeared(OLA_LOOP_RUN_V13, {
+            ...OLA_LOOP_RUN_V13.character.gear,
+            mainHand: "club",
+          }),
+          44,
+          [],
+          { ...NO_GEAR_PIECES, mainHand: clubPiece(14, 23, 9) },
+        ),
+      },
+    },
+  },
+};
+
 /**
  * A document of the current version with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
  * Its one program is of content revision 1, and its game was made at the moment 0 the new game takes where
- * the page gives none. Ala took the stick off her main hand and put a bandage into her first pocket for
- * her next map run, two changes, while the map run going on keeps the stick it started with. Ala has
- * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands.
+ * the page gives none. Ala exchanged the stick in her main hand for a club, whose piece her gear holds,
+ * 12 damage, 20 blows and 5 borne, and put a bandage into her first pocket for her next map run, two
+ * changes, while the map run going on keeps the stick it started with and holds no piece. Ala has
+ * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands. The
+ * chest is empty and keeps no piece.
  */
-const HEADQUARTERS_LOOP_RUN = runWorn(
-  runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }),
-  { stick: 7, club: 0 },
+const HEADQUARTERS_LOOP_RUN = runWithPieces(
+  runWorn(runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }), {
+    stick: 7,
+  }),
+  3000000000,
 );
 const HEADQUARTERS = {
-  version: 13,
+  version: 14,
   game: {
     programs: [
       { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
@@ -1452,13 +1578,15 @@ const HEADQUARTERS = {
           traits: { carryingCapacity: 15 },
           skills: NEW_SKILLS_13,
           generation: 1,
-          gear: { ...EMPTY_GEAR, pocket1: "bandage" },
+          gear: { ...EMPTY_GEAR, mainHand: "club", pocket1: "bandage" },
+          gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 5) },
           changedSlots: ["pocket1", "mainHand"],
           gearChanges: 2,
-          wear: { stick: 5, club: 0 },
+          wear: { stick: 5 },
         },
       ],
       chest: { pieces: {} },
+      chestPieces: [],
       resurrectionUsesSpent: 0,
       resurrectionNextReturnAtMs: null,
     },
@@ -1513,13 +1641,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 13,
+    version: 14,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 13 is the current version since the raise, so 12 is another one.
-  assert.deepEqual(loadSavedGame({ ...save, version: 12 }), {
+  // D-206: 14 is the current version since the raise, so 13 is another one.
+  assert.deepEqual(loadSavedGame({ ...save, version: 13 }), {
     ok: false,
     reason: "version",
   });
@@ -1726,10 +1854,14 @@ test("the load changes nothing passed to it, and the state it gives shares nothi
   passed.game.run.character.gear.pocket1 = null;
   passed.game.loops[2].run.character.gear.mainHand = "stick";
   passed.game.team.characters[0].wear.stick = 0;
-  passed.game.run.character.wear.club = 0;
+  passed.game.run.character.wear.stick = 0;
   passed.game.loops[2].run.character.wear.stick = 0;
-  passed.game.run.lastCombat.result.wear.club = 0;
+  passed.game.run.lastCombat.result.wear.stick = 0;
   passed.game.run.lastCombat.result.exchanges[0].characterAction.broke = false;
+  passed.game.team.chestPieces[0].wear = 0;
+  passed.game.run.character.backpackPieces[0].numbers.blows = 30;
+  passed.game.loops[2].run.character.gearPieces.mainHand.numbers.damage = 1;
+  passed.game.run.lastCombat.result.backpackPieces.pop();
   assert.deepEqual(state, DOCUMENT.game);
 });
 
@@ -1747,8 +1879,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 13 is the current version since the raise, so 12 and 14 stand in for another one.
-  for (const version of [0, 10, 11, 12, 14, -1]) {
+  // D-206: 14 is the current version since the raise, so 13 and 15 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 15, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -1756,14 +1888,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 14 of another shape",
-    { version: 14, game: "Las" },
+    "version 15 of another shape",
+    { version: 15, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 14 with an archetype absent from the data",
+    "version 15 with an archetype absent from the data",
     changed((document) => {
-      document.version = 14;
+      document.version = 15;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -1973,12 +2105,11 @@ test("the document of version 11 is refused as version, whatever its game holds"
 // D-206: the document of version 12 is discarded whole, whatever it holds. Its game holds the former
 // strike `strikeWithStick`, its backpacks lack the stone, the rope and the club, its characters and the
 // result of its combat lack the counts of blows, the turns of that combat the mark of a broken weapon,
-// and its game minutes by action the kind of „Napraw” (D-144, D-145, D-443); the current version is the
-// one after it. The same game under the current version is no document of it, and is refused as shape.
+// and its game minutes by action the kind of „Napraw” (D-144, D-145, D-443); version 13 is the one after
+// it. The same game under the current version is no document of it, and is refused as shape.
 test("the document of version 12 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(DOCUMENT_V12.version, 12);
-  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V12.version + 1);
   assertRefused(
     "the document of version 12",
     structuredClone(DOCUMENT_V12),
@@ -1992,6 +2123,32 @@ test("the document of version 12 is refused as version, whatever its game holds"
   assertRefused(
     "the game of version 12 held under the current version",
     { ...structuredClone(DOCUMENT_V12), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// invariant: save-version
+// D-206: the document of version 13 is discarded whole, whatever it holds. Its chest, its backpacks and
+// its gears hold counts and items alone, with no pieces of the kinds kept piece by piece, and its map
+// runs no generator state of the stream of pieces (D-469, D-471, D-22); the current version is the one
+// after it. The same game under the current version is no document of it, and is refused as shape.
+test("the document of version 13 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V13.version, 13);
+  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V13.version + 1);
+  assertRefused(
+    "the document of version 13",
+    structuredClone(DOCUMENT_V13),
+    "version",
+  );
+  assertRefused(
+    "the document of version 13 with the pieces of the current version",
+    { ...structuredClone(DOCUMENT), version: 13 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 13 held under the current version",
+    { ...structuredClone(DOCUMENT_V13), version: SAVED_GAME_VERSION },
     "shape",
   );
 });
@@ -3735,66 +3892,67 @@ Object.assign(CRAFTED, {
 });
 
 /**
- * The places the blows lost by each kind of weapon stand in a document (D-145), each with the limit of
- * the club there: 25 where the skills read with it hold the rank of „Mocne wiązanie”, Ala's and those
- * of her map run, which its combat's result is read with, and the club's 20 where they hold none.
- * The stick withstands 8 everywhere, as its row carries no mark of binding.
+ * The places the blows lost by each kind of weapon counted in pieces stand in a document (D-145,
+ * D-471), each a way to read the counts there. The stick, the one such weapon, withstands 8 everywhere,
+ * as its row carries no mark of binding.
  */
 const WEAR_PLACES_OF = {
-  "Ala's counts": [(document) => ala(document).wear, 25],
-  "Ola's counts": [(document) => ola(document).wear, 20],
-  "the map run's counts": [(document) => document.game.run.character.wear, 25],
-  "an earning loop's counts": [
-    (document) => olaLoop(document).run.character.wear,
-    20,
-  ],
-  "a combat result's counts": [(document) => fought(document).wear, 25],
+  "Ala's counts": (document) => ala(document).wear,
+  "Ola's counts": (document) => ola(document).wear,
+  "the map run's counts": (document) => document.game.run.character.wear,
+  "an earning loop's counts": (document) =>
+    olaLoop(document).run.character.wear,
+  "a combat result's counts": (document) => fought(document).wear,
 };
 
 /**
- * What no counts of blows are: a key that is no weapon or a weapon missing, a count below 0, fractional,
- * not a safe integer or reaching its weapon's limit, which the blow that breaks the piece sets back to 0.
+ * What no counts of blows are: a key that is no weapon counted in pieces, the club, kept piece by piece,
+ * among them, or the stick missing, a count below 0, fractional, not a safe integer or reaching its
+ * weapon's limit, which the blow that breaks the weapon sets back to 0.
  */
 const NOT_COUNTS = {
-  "the rope, which is no weapon, beside the weapons": (wear) => (wear.rope = 0),
-  "the bandage, which is no weapon, beside the weapons": (wear) =>
+  "the rope, which is no weapon, beside the stick": (wear) => (wear.rope = 0),
+  "the bandage, which is no weapon, beside the stick": (wear) =>
     (wear.bandage = 0),
-  "an item the data lack beside the weapons": (wear) => (wear.sword = 0),
+  "an item the data lack beside the stick": (wear) => (wear.sword = 0),
+  "the club, kept piece by piece, beside the stick with no blow lost": (wear) =>
+    (wear.club = 0),
+  "the club, kept piece by piece, beside the stick with a count the piece could hold":
+    (wear) => (wear.club = 12),
+  "the club in place of the stick": (wear) => {
+    delete wear.stick;
+    wear.club = 0;
+  },
   "the stick missing": (wear) => delete wear.stick,
-  "the club missing": (wear) => delete wear.club,
-  "the rope in place of the club": (wear) => {
-    delete wear.club;
+  "the rope in place of the stick": (wear) => {
+    delete wear.stick;
     wear.rope = 0;
   },
-  "an own __proto__ beside the weapons": (wear) => defineProto(wear, 0),
-  "an own __proto__ in place of the club": (wear) => {
-    delete wear.club;
+  "an own __proto__ beside the stick": (wear) => defineProto(wear, 0),
+  "an own __proto__ in place of the stick": (wear) => {
+    delete wear.stick;
     defineProto(wear, 0);
   },
-  "the key constructor beside the weapons": (wear) => (wear.constructor = 0),
-  "the key constructor in place of the club": (wear) => {
-    delete wear.club;
+  "the key constructor beside the stick": (wear) => (wear.constructor = 0),
+  "the key constructor in place of the stick": (wear) => {
+    delete wear.stick;
     wear.constructor = 0;
   },
   "a count of the stick below 0": (wear) => (wear.stick = -1),
-  "a fractional count of the club": (wear) => (wear.club = 1.5),
+  "a fractional count of the stick": (wear) => (wear.stick = 1.5),
   "a count of the stick beyond the safe integers": (wear) =>
     (wear.stick = 2 ** 53),
-  "a count of the club not a number": (wear) => (wear.club = NaN),
+  "a count of the stick not a number": (wear) => (wear.stick = NaN),
   "an infinite count of the stick": (wear) => (wear.stick = Infinity),
   "a count of the stick as text": (wear) => (wear.stick = "1"),
-  "a count of the club of none": (wear) => (wear.club = null),
+  "a count of the stick of none": (wear) => (wear.stick = null),
   "the stick at its limit of 8 blows": (wear) => (wear.stick = 8),
   "the stick beyond its limit": (wear) => (wear.stick = 9),
 };
 
-for (const [where, [wearOf, clubLimit]] of Object.entries(WEAR_PLACES_OF)) {
+for (const [where, wearOf] of Object.entries(WEAR_PLACES_OF))
   for (const [what, change] of Object.entries(NOT_COUNTS))
     CRAFTED[`${where} with ${what}`] = (document) => change(wearOf(document));
-  CRAFTED[`${where} with the club at its limit of ${clubLimit} blows`] = (
-    document,
-  ) => (wearOf(document).club = clubLimit);
-}
 
 Object.assign(CRAFTED, {
   // The counts of blows, exactly the weapons of the data, at each character and in the combat's result.
@@ -3809,22 +3967,9 @@ Object.assign(CRAFTED, {
   "a character's counts of blows of none": (document) =>
     (ala(document).wear = null),
   "a character's counts of blows as a list": (document) =>
-    (ala(document).wear = [7, 12]),
+    (ala(document).wear = [7]),
   "a character's counts of blows as one number": (document) =>
     (ala(document).wear = 19),
-  // The club withstands 25 blows for Ala by her rank of „Mocne wiązanie”: without the rank, the 24 she
-  // may hold with it reach the club's own 20.
-  "Ala's count of the club above 20 without her rank of „Mocne wiązanie”": (
-    document,
-  ) => {
-    ala(document).wear.club = 24;
-    ala(document).skills.toolmaking.ranks = {};
-  },
-  "a combat result's count of the club above 20 for a map run's character without the rank":
-    (document) => {
-      fought(document).wear.club = 24;
-      document.game.run.character.skills.toolmaking.ranks = {};
-    },
   // The mark of a broken weapon (D-145): a truth value at each action of the character, true only at a
   // strike, whose blow alone wears a weapon.
   "an action of a combat record without its mark of a broken weapon": (
@@ -4174,7 +4319,7 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-456 "The gear has eight slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” and three pockets of the belt, each slot being of one place, the three pockets of the place „Kieszeń”."
   // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal and break at the limit of blows the data of the item give, the broken piece leaving the main hand."
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
@@ -4221,12 +4366,24 @@ test("a document at the edges of what the gear admits loads", () => {
         1,
         1,
       )),
-    "a club in the main hand of a character and of a map run": (document) => {
+    "a club and its piece in the main hand of a character and of a map run": (
+      document,
+    ) => {
+      // The pieces of a gear the document gives are one object shared by its characters: a new one is put.
       ala(document).gear.mainHand = "club";
+      ala(document).gearPieces = {
+        ...NO_GEAR_PIECES,
+        mainHand: clubPiece(14, 23, 6),
+      };
       document.game.run.character.gear.mainHand = "club";
+      document.game.run.character.gearPieces = {
+        ...NO_GEAR_PIECES,
+        mainHand: clubPiece(14, 23, 7),
+      };
     },
     "a combat result with an empty gear and no refill": (document) => {
       fought(document).gear = { ...EMPTY_GEAR };
+      fought(document).gearPieces = { ...NO_GEAR_PIECES };
       fought(document).exchanges[0].characterAction.refill = false;
     },
     "a combat turn with no action of the character": (document) =>
@@ -4243,33 +4400,20 @@ test("a document at the edges of what the gear admits loads", () => {
 });
 
 // invariant: save-version
-// Catches a limit set one blow too low, or read without the ranks it rises with: each edge is a count
-// the game holds, one blow below the limit the blow that breaks the piece reaches (D-145).
-test("the counts of blows load at their edges: one below each weapon's limit, the club's raised by „Mocne wiązanie”, and none lost", () => {
+// Catches a limit set one blow too low: each edge is a count the game holds, one blow below the limit
+// the blow that breaks the weapon reaches (D-145).
+test("the counts of blows load at their edges: the stick one below its limit, and none lost", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal and break at the limit of blows the data of the item give, the broken piece leaving the main hand."
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
   const edges = {
     "the stick one blow below its 8 at each place": (document) => {
-      for (const [wearOf] of Object.values(WEAR_PLACES_OF))
+      for (const wearOf of Object.values(WEAR_PLACES_OF))
         wearOf(document).stick = 7;
     },
-    "the club one blow below the 25 of Ala's rank of „Mocne wiązanie”": (
-      document,
-    ) => {
-      ala(document).wear.club = 24;
-      document.game.run.character.wear.club = 24;
-      fought(document).wear.club = 24;
-    },
-    "the club one blow below its own 20 at Ola, who holds no rank": (
-      document,
-    ) => {
-      ola(document).wear.club = 19;
-      olaLoop(document).run.character.wear.club = 19;
-    },
     "no blow lost at any place": (document) => {
-      for (const [wearOf] of Object.values(WEAR_PLACES_OF))
-        Object.assign(wearOf(document), { stick: 0, club: 0 });
+      for (const wearOf of Object.values(WEAR_PLACES_OF))
+        wearOf(document).stick = 0;
     },
   };
   for (const [name, change] of Object.entries(edges)) {
@@ -4335,16 +4479,12 @@ test("the document of the current version holds counts of blows, a strike that b
   const { state } = loaded;
   assert.deepEqual(
     state.team.characters.map((character) => character.wear),
-    [
-      { stick: 7, club: 12 },
-      { stick: 2, club: 0 },
-      { stick: 0, club: 0 },
-    ],
+    [{ stick: 7 }, { stick: 2 }, { stick: 0 }],
   );
-  assert.deepEqual(state.run.character.wear, { stick: 1, club: 12 });
-  assert.deepEqual(state.loops[2].run.character.wear, { stick: 3, club: 0 });
+  assert.deepEqual(state.run.character.wear, { stick: 1 });
+  assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });
   const { result } = state.run.lastCombat;
-  assert.deepEqual(result.wear, { stick: 1, club: 12 });
+  assert.deepEqual(result.wear, { stick: 1 });
   // The first strike broke its stick; the second took another stick into the empty hand.
   assert.deepEqual(
     result.exchanges.map(({ characterAction }) => [
@@ -4501,12 +4641,14 @@ test("a chest holding exactly its capacity loads, and one piece beyond it is ref
   // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack"
   const full = changed((document) => {
     document.game.team.chest.pieces = { stick: 60 };
+    document.game.team.chestPieces = [];
   });
   assert.deepEqual(loadSavedGame(full), { ok: true, state: full.game });
   assertRefused(
     "a chest one piece beyond its capacity",
     changed((document) => {
       document.game.team.chest.pieces = { stick: 60, berry: 1 };
+      document.game.team.chestPieces = [];
     }),
     "shape",
   );

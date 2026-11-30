@@ -12,8 +12,11 @@ import { resolveCombat } from "./combat.js";
 import {
   backpackCap,
   backpackCount,
+  copyGearPieces,
+  copyPiece,
   newBackpack,
   newGear,
+  newGearPieces,
   newTraits,
 } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
@@ -43,6 +46,7 @@ import {
   repaired,
   walkTarget,
 } from "./program.js";
+import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
@@ -59,10 +63,12 @@ import type {
   CurrentActivity,
   DeathCause,
   Gear,
+  GearPieces,
   Hex,
   ItemId,
   MapId,
   MapRun,
+  Piece,
   Program,
   ResourceId,
   Traits,
@@ -257,7 +263,12 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
 /** What the end of an action of the character on the campfire or the backpack changes. */
 type Landing = Pick<
   MapRun,
-  "character" | "body" | "natureEnergy" | "campfires" | "burningItems"
+  | "character"
+  | "body"
+  | "natureEnergy"
+  | "campfires"
+  | "burningItems"
+  | "pieceRandom"
 >;
 
 /**
@@ -267,11 +278,13 @@ type Landing = Pick<
  * campfire there its minutes of burning; lighting an item puts one piece of it burning on the
  * tile; feeding adds the fuel's minutes to the campfire there, whatever its minutes left, 0
  * included (D-69, D-71); eating adds the food's satiety, not above the starting satiety (D-59);
- * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in, needing no
- * room, as the recipe uses at least one piece; „Opatrz” takes one piece of its target and raises
+ * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
+ * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
+ * piece by piece draws its numbers from the generator of pieces with the skills the map run started
+ * with (D-470, D-473); „Opatrz” takes one piece of its target and raises
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
- * target from the backpack into the slot it fits and the piece the slot held into the backpack
- * (D-458); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
+ * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
+ * into the backpack as the last (D-458, D-474); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
  * of blows of the target's kind by the blows the mark gives back (D-145). Where what the action needs is
  * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
@@ -360,12 +373,21 @@ function landUse(state: Landing, action: Action): Landing {
         (kept, use) => without(kept, use.item, use.count),
         backpack,
       );
+      const made = madeInBackpack(
+        crafted,
+        character.backpackPieces,
+        action.item,
+        character.skills,
+        state.pieceRandom,
+      );
       return {
         ...state,
         character: {
           ...character,
-          backpack: { ...crafted, [action.item]: crafted[action.item] + 1 },
+          backpack: made.backpack,
+          backpackPieces: made.backpackPieces,
         },
+        pieceRandom: made.state,
       };
     }
     case "equip": {
@@ -414,10 +436,12 @@ function finishUse(state: Landing, action: Action): Landing {
 }
 
 /**
- * A new map run at minute 0: the layout drawn from the seed, the first activity chosen. The
- * character carries the given traits, or those of a new character, and the entry equipment, and
- * holds a copy of the given gear, the empty gear where none is given, and a copy of the given counts
- * of blows its weapons have lost, a new character's where none are given (D-145).
+ * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, and the
+ * generator of pieces started from the seed (D-22). The character carries the given traits, or those
+ * of a new character, the entry equipment and a copy of the given pieces of its backpack, none where
+ * none are given, and holds a copy of the given gear, the empty gear where none is given, a copy of the
+ * pieces the gear holds, none where none are given (D-469), and a copy of the given counts of blows
+ * its weapons have lost, a new character's where none are given (D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -429,6 +453,8 @@ export function newMapRun(
   backpack: Backpack = newBackpack(),
   gear: Gear = newGear(),
   wear: Wear = newWear(),
+  backpackPieces: readonly Piece[] = [],
+  gearPieces: GearPieces = newGearPieces(),
 ): { run: MapRun; events: GameEvent[] } {
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
@@ -443,7 +469,9 @@ export function newMapRun(
       traits: { ...traits },
       skills: copySkills(skills),
       backpack: { ...backpack },
+      backpackPieces: backpackPieces.map(copyPiece),
       gear: { ...gear },
+      gearPieces: copyGearPieces(gearPieces),
       wear: { ...wear },
     },
     body: startingBody(),
@@ -452,6 +480,7 @@ export function newMapRun(
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
+    pieceRandom: streamState(seed, "piece"),
     attackRandom: streamState(seed, "attack"),
     attackCooldownStart: 0,
     activeCombat: null,
@@ -684,6 +713,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     natureEnergy,
     campfires: world.campfires,
     burningItems: world.burningItems,
+    pieceRandom: run.pieceRandom,
   };
 
   if (finished.activity.kind === "rule") {
@@ -741,6 +771,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       campfires: landed.campfires,
       burningItems: landed.burningItems,
       gatherRandom,
+      pieceRandom: landed.pieceRandom,
       practice,
       streak,
     },
@@ -807,11 +838,13 @@ export function finishMinute(
     const result = resolveCombat(run, combat.creatureId, program);
     run = {
       ...run,
-      // The gear, the backpack and the blows lost as the turns left them (D-457, D-145).
+      // The gear, the backpack, their pieces and the blows lost as the turns left them (D-457, D-145).
       character: {
         ...run.character,
         gear: { ...result.gear },
         backpack: { ...result.backpack },
+        backpackPieces: result.backpackPieces.map(copyPiece),
+        gearPieces: copyGearPieces(result.gearPieces),
         wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },

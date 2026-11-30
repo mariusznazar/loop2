@@ -33,12 +33,18 @@ import {
 } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
-import { GEAR_REFUSAL_WORDS, gearPick, type GearPick } from "../sim/gear.js";
+import {
+  GEAR_REFUSAL_WORDS,
+  gearPick,
+  type GearOption,
+  type GearPick,
+  type PieceChoice,
+} from "../sim/gear.js";
 import type { Character, GameState } from "../sim/types.js";
 import { CharacterFigure } from "./character-figure.js";
 import { ReactButton, type TileFace } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
-import { wearWords } from "./gear-lines.js";
+import { mainHandWords, pieceWords } from "./gear-lines.js";
 
 export type CharacterGearProps = {
   character: Character;
@@ -49,8 +55,11 @@ export type CharacterGearProps = {
   state: GameState;
   /** Whether the character is in an earning loop, which its tiles then say (D-462). */
   inLoop: boolean;
-  /** Called when the player picks an item of the chest for a slot; the screen sends the act out. */
-  onPutOn: (slot: GearSlot, item: ItemId) => void;
+  /**
+   * Called when the player picks an item of the chest for a slot; for a piece of a kind kept piece by
+   * piece the piece the cell showed is given with its place in the chest's pieces (D-461, D-474).
+   */
+  onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   /** Called when the player takes the piece of a slot off. */
   onTakeOff: (slot: GearSlot) => void;
 };
@@ -86,14 +95,14 @@ function slotName(slot: GearSlot): string {
 
 /**
  * The words of the weapon in the main hand of a character with the blows it has left, „Tłuk — 14 z 20
- * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the skills are the
+ * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the pieces are the
  * character's, which the tiles' gear is kept with outside a map run (D-452).
  */
 function handWear(character: Character): string | null {
-  const piece = character.gear.mainHand;
-  return piece === null
+  const item = character.gear.mainHand;
+  return item === null
     ? null
-    : wearWords(piece, character.wear, character.skills);
+    : mainHandWords(item, character.gearPieces.mainHand, character.wear);
 }
 
 /**
@@ -121,7 +130,7 @@ function faceOf(character: Character, slot: GearSlot): TileFace {
 
 /** The two acts of the section, which the screen sends out as it sends its others (D-461). */
 type GearActs = {
-  onPutOn: (slot: GearSlot, item: ItemId) => void;
+  onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   onTakeOff: (slot: GearSlot) => void;
 };
 
@@ -142,7 +151,7 @@ function GearPickCells({
   character: Character;
   slot: GearSlot;
   pick: GearPick;
-  onPick: (item: ItemId) => void;
+  onPick: (option: GearOption) => void;
   onTake: () => void;
 }) {
   const held = character.gear[slot];
@@ -157,14 +166,23 @@ function GearPickCells({
       ) : null}
       {pick.options.length === 0 && held === null ? null : (
         <div className="character-gear-pick-cells">
-          {pick.options.map(({ item, count }) => (
-            <ReactPickCell
-              key={item}
-              text={`${count} × ${ITEMS[item].name}`}
-              icon={ITEMS[item].icon}
-              onPick={() => onPick(item)}
-            />
-          ))}
+          {pick.options.map((option) =>
+            "piece" in option ? (
+              <ReactPickCell
+                key={`piece-${option.place}`}
+                text={pieceWords(option.piece)}
+                icon={ITEMS[option.item].icon}
+                onPick={() => onPick(option)}
+              />
+            ) : (
+              <ReactPickCell
+                key={option.item}
+                text={`${option.count} × ${ITEMS[option.item].name}`}
+                icon={ITEMS[option.item].icon}
+                onPick={() => onPick(option)}
+              />
+            ),
+          )}
           {held === null ? null : (
             <ReactPickCell
               text="Zdejmij"
@@ -248,7 +266,16 @@ function GearBody({
           character={character}
           slot={chosen}
           pick={pick}
-          onPick={(item) => act(chosen, () => onPutOn(chosen, item))}
+          onPick={(option) =>
+            act(chosen, () =>
+              "piece" in option
+                ? onPutOn(chosen, option.item, {
+                    piece: option.piece,
+                    place: option.place,
+                  })
+                : onPutOn(chosen, option.item),
+            )
+          }
           onTake={() => act(chosen, () => onTakeOff(chosen))}
         />
       )}

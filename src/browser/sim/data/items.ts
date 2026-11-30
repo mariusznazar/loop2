@@ -2,6 +2,21 @@ import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type ResourceId } from "./resources.js";
 
+/**
+ * How a number of a piece is drawn (D-472): the number the row gives its kind is the centre of an
+ * interval `width` wide, so the interval runs from half the width below the centre to half of it
+ * above, and the number of the piece is a whole number of it. `width` is an even whole number.
+ * `bonus` is how far each level above the first of the skill that the making grows moves the
+ * interval up.
+ */
+export type NumberDraw = {
+  width: number;
+  bonus: number;
+};
+
+/** The numbers the row of a weapon gives its kind, and a piece of the kind carries each of (D-471). */
+export type PieceNumberName = "damage" | "blows";
+
 export type ItemDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
   name: string;
@@ -13,6 +28,18 @@ export type ItemDef = {
   iconTitle: string;
   /** The event that reveals the item to the player. */
   revealedBy: Revelation;
+  /**
+   * How the game keeps the kind, the mark every row carries (D-469): "counted" is a count of pieces
+   * alike, "piece-by-piece" is each piece with numbers of its own. Nothing else of a row, and no name,
+   * tells the two apart.
+   */
+  keeping: "counted" | "piece-by-piece";
+  /**
+   * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
+   * piece (D-472, D-18). The number the row gives, here the damage and the blows of `weapon`, is
+   * the centre of the draw.
+   */
+  drawn?: Record<PieceNumberName, NumberDraw>;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
@@ -110,6 +137,7 @@ const ITEM_ROWS = {
   stick: {
     ...wordsOf("stick"),
     revealedBy: { kind: "tileHolds", item: "stick" },
+    keeping: "counted",
     fuel: { burnMinutes: 20 },
     lightable: { burnMinutes: 3, warmth: 0.15 },
     fits: "mainHand",
@@ -118,19 +146,23 @@ const ITEM_ROWS = {
   berry: {
     ...wordsOf("berry"),
     revealedBy: { kind: "tileHolds", item: "berry" },
+    keeping: "counted",
     food: { satiety: 25 },
   },
   moss: {
     ...wordsOf("moss"),
     revealedBy: { kind: "tileHolds", item: "moss" },
+    keeping: "counted",
   },
   fiber: {
     ...wordsOf("fiber"),
     revealedBy: { kind: "tileHolds", item: "fiber" },
+    keeping: "counted",
   },
   stone: {
     ...wordsOf("stone"),
     revealedBy: { kind: "tileHolds", item: "stone" },
+    keeping: "counted",
   },
   rope: {
     name: "sznur",
@@ -138,6 +170,7 @@ const ITEM_ROWS = {
     icon: "rope-coil",
     iconTitle: "Rope coil icon",
     revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "counted",
     recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
   },
   club: {
@@ -146,6 +179,7 @@ const ITEM_ROWS = {
     icon: "wood-club",
     iconTitle: "Wood club icon",
     revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
     recipe: {
       uses: [
         { item: "stone", count: 1 },
@@ -156,6 +190,11 @@ const ITEM_ROWS = {
     },
     fits: "mainHand",
     weapon: { damage: 12, blows: 20 },
+    // The widths and the bonuses of the draw, which a change of data tunes (D-472, D-18).
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
     binding: true,
     repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
@@ -165,6 +204,7 @@ const ITEM_ROWS = {
     icon: "first-aid-kit",
     iconTitle: "First aid kit icon",
     revealedBy: { kind: "gathered", item: "moss" },
+    keeping: "counted",
     recipe: { uses: [{ item: "moss", count: 2 }], minutes: 10 },
     healing: { health: 25 },
     fits: "pocket",
@@ -178,6 +218,20 @@ export type ItemId = keyof typeof ITEM_ROWS;
 export type WeaponId = {
   [K in ItemId]: (typeof ITEM_ROWS)[K] extends { weapon: object } ? K : never;
 }[ItemId];
+
+/** The identifier of an item whose row marks it as kept piece by piece (D-469): a kind of piece. */
+export type PieceKind = {
+  [K in ItemId]: (typeof ITEM_ROWS)[K] extends { keeping: "piece-by-piece" }
+    ? K
+    : never;
+}[ItemId];
+
+/**
+ * The identifier of an item whose row carries a weapon and counts it in pieces (D-144, D-469): a kind of
+ * weapon whose blows lost a character counts in one number for the kind (D-145). A weapon kept piece
+ * by piece has none: its wear counts at each of its pieces (D-471).
+ */
+export type CountedWeaponId = Exclude<WeaponId, PieceKind>;
 
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;

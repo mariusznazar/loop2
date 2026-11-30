@@ -6,13 +6,19 @@ import {
   DEFAULT_CAP_MINUTES,
   buildSkills,
   makeState,
+  piecesOfKinds,
   prerequisitesOf,
   runOnce,
   seedRange,
   summarize,
   sweep,
 } from "../../balance/engine.mjs";
-import { forestBest } from "../sim/reference-programs.mjs";
+import {
+  always,
+  equip,
+  forestBest,
+  program,
+} from "../sim/reference-programs.mjs";
 import { fullUnderstanding } from "../sim/understanding-fixture.mjs";
 
 // What the engine does beside running one map run, which the agreement test checks against the
@@ -31,6 +37,34 @@ test("the state of a measurement holds one character, a full Understanding, the 
     const sent = send(state, { mapId, characterId: 1 }, 1).state;
     assert.equal(sent.run.mapId, mapId);
   }
+});
+
+test("a chest that names the club by its kind lets the game send the map with that piece taken into the backpack", () => {
+  const state = makeState({
+    program: program({
+      take: [["club", 1]],
+      groups: [{ name: "Tłuk", rules: [[always, equip("club")]] }],
+    }),
+    chest: { club: 1 },
+    solvedMaps: prerequisitesOf("forest"),
+  });
+  const sent = send(state, { mapId: "forest", characterId: 1 }, 1).state;
+  const piece = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 0 };
+  assert.deepEqual(sent.team.chestPieces, []);
+  assert.deepEqual(sent.run.character.backpackPieces, [piece]);
+});
+
+test("a chest of counts stands for the pieces of each kind kept piece by piece in the order of the counts, and for none of a counted item or an item the data lack", () => {
+  const piece = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 0 };
+  assert.deepEqual(piecesOfKinds({ stick: 4, club: 3, noSuchItem: 2 }), [
+    piece,
+    piece,
+    piece,
+  ]);
+  assert.deepEqual(piecesOfKinds({ club: 0, berry: 1 }), []);
+  assert.deepEqual(piecesOfKinds(), []);
+  const [first, second] = piecesOfKinds({ club: 2 });
+  assert.notEqual(first, second, "each piece stands of its own");
 });
 
 test("skills built from practice and ranks name a skill and a branch of the data, and refuse any other", () => {

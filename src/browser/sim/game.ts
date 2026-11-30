@@ -1,7 +1,7 @@
-import { newGear, newTraits } from "./character.js";
+import { newGear, newGearPieces, newTraits } from "./character.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
-import { takeTrip, tripLoot } from "./trip.js";
+import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { newWear } from "./wear.js";
 import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
 import {
@@ -321,11 +321,12 @@ function nowLine(run: GameMapRun): NowLine {
 
 /**
  * A new map run at minute 0 carrying out `copy`, every count of the copy's rules starting from
- * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), and the
+ * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), the pieces
+ * of the kinds kept piece by piece that came first to the chest going into its backpack (D-474), and the
  * state of the map at the start marks a run of a solved map, which pays no practice (D-214); its
- * character holds the gear of the team's character whole, whatever the map's entry cap, outside the
- * trip plan and the chest (D-452, D-187), and the blows its weapons have lost (D-145); events
- * mapRunStarted, activityStarted.
+ * character holds the gear of the team's character whole, the pieces it holds included, whatever the
+ * map's entry cap, outside the trip plan and the chest (D-452, D-187), and the blows its weapons have
+ * lost (D-145); events mapRunStarted, activityStarted.
  */
 function startRun(
   state: GameState,
@@ -342,6 +343,7 @@ function startRun(
     state.team.chest,
     traits.carryingCapacity,
     mapOf(mapId),
+    state.team.chestPieces,
   );
   const listed = state.team.characters.find(
     (character) => character.id === characterId,
@@ -357,13 +359,19 @@ function startRun(
     equipment.backpack,
     listed.gear,
     listed.wear,
+    equipment.backpackPieces,
+    listed.gearPieces,
   );
   return {
     state: {
       ...state,
       ruleCounts: countStarts(zeroCounts(copy.program), started.events),
       countsProgram: null,
-      team: { ...state.team, chest: equipment.chest },
+      team: {
+        ...state.team,
+        chest: equipment.chest,
+        chestPieces: equipment.chestPieces,
+      },
       run: {
         ...started.run,
         copy,
@@ -385,7 +393,7 @@ function startRun(
 /**
  * The game as it stands before anything is done: program 1, „Program”, with the empty rule group
  * „Program” under „Zawsze” and the next program number 2, a team with no character, an empty chest
- * and its resurrection with every use left, no map run. `madeAtMs` is the real moment the page made
+ * holding no piece and its resurrection with every use left, no map run. `madeAtMs` is the real moment the page made
  * the game, kept as it is and read by nothing in the simulation (D-04, D-441); 0 where none is given.
  * A `madeAtMs` that is no safe integer is a RangeError, since the load would refuse such a game (D-386).
  */
@@ -414,6 +422,7 @@ export function newGame(madeAtMs = 0): GameState {
     team: {
       characters: [],
       chest: { pieces: {} },
+      chestPieces: [],
       resurrectionUsesSpent: 0,
       resurrectionNextReturnAtMs: null,
     },
@@ -477,8 +486,9 @@ export function characterName(text: string): string | null {
 /**
  * Creates a character named `name`, trimmed as `characterName` gives it, in the archetype of created
  * characters and with the traits of a new character, at the end of the team's list, bringing no
- * resurrection of its own (the team's is shared), with an empty gear, no changed slot, no gear
- * change counted and no blow lost by any kind of weapon; throws on a name that is empty once trimmed.
+ * resurrection of its own (the team's is shared), with an empty gear holding no piece, no changed
+ * slot, no gear change counted and no blow lost by any kind of weapon; throws on a name that is empty
+ * once trimmed.
  */
 export function createCharacter(state: GameState, name: string): GameResult {
   const trimmed = typeof name === "string" ? characterName(name) : null;
@@ -491,6 +501,7 @@ export function createCharacter(state: GameState, name: string): GameResult {
     skills: newSkills(ARCHETYPES[CREATED_ARCHETYPE].predispositions),
     generation: 1,
     gear: newGear(),
+    gearPieces: newGearPieces(),
     changedSlots: [],
     gearChanges: 0,
     wear: newWear(),
@@ -673,7 +684,7 @@ export function teamAfterDeath(
   died: Character,
   gathered: Practice,
   nowMs: number,
-  runCharacter: Pick<RunCharacter, "gear" | "wear">,
+  runCharacter: Pick<RunCharacter, "gear" | "gearPieces" | "wear">,
 ): { team: Team; settlement: DeathSettlement } {
   const { spent, nextReturnMs } = usesAt(team, nowMs);
   const noneLeft = spent >= BALANCE.resurrectionUses;
@@ -982,10 +993,20 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     ? tripLoot(endedRun, current.team.chest, map)
     : null;
   if (deposited) {
-    const pieces = { ...current.team.chest.pieces };
-    for (const { item, count } of deposited)
-      pieces[item] = (pieces[item] ?? 0) + count;
-    current = { ...current, team: { ...current.team, chest: { pieces } } };
+    const brought = depositTrip(
+      current.team.chest,
+      current.team.chestPieces,
+      run.character.backpackPieces,
+      deposited,
+    );
+    current = {
+      ...current,
+      team: {
+        ...current.team,
+        chest: brought.chest,
+        chestPieces: brought.chestPieces,
+      },
+    };
     // The gear and the counts of blows the map run left become the character's in the game minute of
     // the completion (D-183, D-145).
     const team = teamAtRunEnd(

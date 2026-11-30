@@ -36,6 +36,11 @@ const NOTHING = {
 };
 const STICK_AT_HAND = { ...NOTHING, mainHand: "stick" };
 const CLUB_AT_HAND = { ...NOTHING, mainHand: "club" };
+/** The gear pieces of a character whose main hand holds a club of 12 damage and 20 blows, `wear` of them lost. */
+const clubInHand = (wear) => ({
+  ...NOTHING,
+  mainHand: { kind: "club", numbers: { damage: 12, blows: 20 }, wear },
+});
 /** The skills of a character with `ranks` of „Wytwarzanie prostych narzędzi” bought. */
 const toolmaking = (ranks) => ({ toolmaking: { practice: 35, ranks } });
 const SENTENCE_LOOP =
@@ -253,17 +258,18 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
 // header of the pick or from the name the tile has for a reader, standing in another place than right under
 // the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the limit less
 // the blows the character has lost with that kind of weapon.
-test("the club in the main hand gives „Tłuk — 14 z 20 ciosów” in a line right under the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone", async () => {
+test("the club in the main hand gives „Tłuk — 14 z 20 ciosów, 12 obrażeń” in a line right under the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone", async () => {
   // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line right under the tiles of the gear and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
   await withPage(async (page) => {
     const state = stateWith({
       gear: CLUB_AT_HAND,
-      wear: { stick: 3, club: 6 },
+      gearPieces: clubInHand(6),
+      wear: { stick: 3 },
     });
     await mount(page, propsOf(state));
     const section = page.root.querySelector(".character-screen-gear");
     const line = section.querySelector(".character-gear-wear");
-    assert.equal(line.textContent, "Tłuk — 14 z 20 ciosów");
+    assert.equal(line.textContent, "Tłuk — 14 z 20 ciosów, 12 obrażeń");
     assert.equal(
       line.previousElementSibling.className,
       "character-gear-body",
@@ -276,7 +282,7 @@ test("the club in the main hand gives „Tłuk — 14 z 20 ciosów” in a line 
     const hand = tilesOf(page.root).right[0];
     assert.equal(
       hand.getAttribute("aria-label"),
-      "Ręka główna: Tłuk — 14 z 20 ciosów",
+      "Ręka główna: Tłuk — 14 z 20 ciosów, 12 obrażeń",
     );
     assert.equal(hand.textContent, "", "no name and no count on the tile");
     assert.equal(
@@ -287,11 +293,11 @@ test("the club in the main hand gives „Tłuk — 14 z 20 ciosów” in a line 
     await press(hand);
     assert.equal(
       page.root.querySelector(".character-gear-pick-heading").textContent,
-      "Ręka główna: Tłuk — 14 z 20 ciosów",
+      "Ręka główna: Tłuk — 14 z 20 ciosów, 12 obrażeń",
     );
     assert.equal(
       section.querySelector(".character-gear-wear").textContent,
-      "Tłuk — 14 z 20 ciosów",
+      "Tłuk — 14 z 20 ciosów, 12 obrażeń",
       "the line stands while the pick is open",
     );
     assert.deepEqual(
@@ -302,14 +308,16 @@ test("the club in the main hand gives „Tłuk — 14 z 20 ciosów” in a line 
   });
 });
 
-// Catches a limit written into the view, which would keep the data's 20 blows when the character's bought
-// rank of „Mocne wiązanie” raises it, and a count that a new reading of the state does not move.
-test("the blows left follow the limit of the character's skills and the blows lost it holds, at each reading of the state", async () => {
+// Catches a limit of a club read from the character's skills instead of from its own piece, which the bought
+// rank of „Mocne wiązanie” must not move (D-471, D-473), and a count that a new reading of the state does
+// not move. The stick, counted by the character, still follows the character's ranks.
+test("the blows left of a club are its piece's own limit and wear at each reading of the state, while the stick's limit follows the character's skills", async () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   await withPage(async (page) => {
     const state = stateWith({
       gear: CLUB_AT_HAND,
-      wear: { stick: 0, club: 6 },
+      gearPieces: clubInHand(6),
+      wear: { stick: 0 },
       skills: toolmaking({ strongBinding: 1 }),
     });
     const screen = await mount(page, propsOf(state));
@@ -317,26 +325,27 @@ test("the blows left follow the limit of the character's skills and the blows lo
       page.root.querySelector(".character-gear-wear").textContent;
     assert.equal(
       line(),
-      "Tłuk — 19 z 25 ciosów",
-      "one rank gives 5 blows more",
+      "Tłuk — 14 z 20 ciosów, 12 obrażeń",
+      "the bought rank does not raise the club's own limit",
     );
     const worn = stateWith({
       gear: CLUB_AT_HAND,
-      wear: { stick: 0, club: 7 },
+      gearPieces: clubInHand(7),
+      wear: { stick: 0 },
       skills: toolmaking({ strongBinding: 1 }),
     });
     await inAct(() => screen.update(propsOf(worn)));
-    assert.equal(line(), "Tłuk — 18 z 25 ciosów");
+    assert.equal(line(), "Tłuk — 13 z 20 ciosów, 12 obrażeń");
     const stick = stateWith({
       gear: STICK_AT_HAND,
-      wear: { stick: 3, club: 7 },
+      wear: { stick: 3 },
       skills: toolmaking({ strongBinding: 1 }),
     });
     await inAct(() => screen.update(propsOf(stick)));
     assert.equal(
       line(),
       "Patyk — 5 z 8 ciosów",
-      "the stick carries no mark of binding, and the club's blows lost are not its own",
+      "the stick carries no mark of binding, and its limit is the data's",
     );
   });
 });
@@ -348,7 +357,7 @@ test("a character whose main hand holds no weapon has no line of blows, whatever
   await withPage(async (page) => {
     const state = stateWith({
       gear: { ...NOTHING, pocket1: "bandage" },
-      wear: { stick: 7, club: 19 },
+      wear: { stick: 7 },
     });
     const screen = await mount(page, propsOf(state));
     const section = page.root.querySelector(".character-screen-gear");
@@ -364,12 +373,13 @@ test("a character whose main hand holds no weapon has no line of blows, whatever
     // The weapon taken into the hand brings the line, and taken off it takes it away.
     const armed = stateWith({
       gear: { ...NOTHING, mainHand: "club" },
-      wear: { stick: 7, club: 19 },
+      gearPieces: clubInHand(19),
+      wear: { stick: 7 },
     });
     await inAct(() => screen.update(propsOf(armed)));
     assert.equal(
       section.querySelector(".character-gear-wear").textContent,
-      "Tłuk — 1 z 20 ciosów",
+      "Tłuk — 1 z 20 ciosów, 12 obrażeń",
     );
     await inAct(() => screen.update(propsOf(state)));
     assert.equal(section.querySelector(".character-gear-wear"), null);
@@ -382,7 +392,13 @@ test("the line of the blows left stands in text", async () => {
   await withPage(async (page) => {
     await mount(
       page,
-      propsOf(stateWith({ gear: CLUB_AT_HAND, wear: { stick: 0, club: 6 } })),
+      propsOf(
+        stateWith({
+          gear: CLUB_AT_HAND,
+          gearPieces: clubInHand(6),
+          wear: { stick: 0 },
+        }),
+      ),
     );
     const line = page.root.querySelector(".character-gear-wear");
     assert.equal(computed(line, "color"), "var(--text)");
@@ -396,7 +412,8 @@ test("at a character in an earning loop the blows left are those of the gear set
   await withPage(async (page) => {
     const camp = stateWith({
       gear: CLUB_AT_HAND,
-      wear: { stick: 0, club: 6 },
+      gearPieces: clubInHand(6),
+      wear: { stick: 0 },
     });
     const looping = startLoop(
       camp,
@@ -413,21 +430,22 @@ test("at a character in an earning loop the blows left are those of the gear set
             ...looping.loops[ID].run,
             character: {
               ...looping.loops[ID].run.character,
-              wear: { stick: 0, club: 11 },
+              gearPieces: clubInHand(11),
+              wear: { stick: 0 },
             },
           },
         },
       },
     };
     assert.equal(
-      wornInRun.loops[ID].run.character.wear.club,
+      wornInRun.loops[ID].run.character.gearPieces.mainHand.wear,
       11,
       "precondition: the map run going on has worn the club further",
     );
     await mount(page, propsOf(wornInRun));
     assert.equal(
       page.root.querySelector(".character-gear-wear").textContent,
-      "Tłuk — 14 z 20 ciosów",
+      "Tłuk — 14 z 20 ciosów, 12 obrażeń",
     );
   });
 });

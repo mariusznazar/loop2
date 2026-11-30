@@ -3,6 +3,7 @@ import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import { resurrectionAt } from "../sim/game.js";
+import { keptPieceByPiece, type Piece } from "../sim/pieces.js";
 import type {
   Chest,
   EarningLoop,
@@ -12,6 +13,7 @@ import type {
   SavedProgram,
   Team,
 } from "../sim/types.js";
+import { pieceWords } from "./gear-lines.js";
 
 /** The words of the sentence under a character's sending that lead back to the map run (D-287). */
 const RUN_LINK_TEXT = "Wróć do niego i je zakończ, żeby wysłać postać.";
@@ -30,11 +32,17 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
 }
 
 /**
- * What the chest shows: one line „{name}: {count}” for each item it holds some of, in the
- * order of the items' data; no line for an empty chest. Pure.
+ * What the chest shows (D-475): one line „{name}: {count}” for each counted item it holds some of, in
+ * the order of the items' data; for each kind kept piece by piece, one line of its words per piece the
+ * chest holds, in the order the pieces came into it (`pieces`). No line for an empty chest. Pure.
  */
-export function chestLines(chest: Chest): string[] {
+export function chestLines(chest: Chest, pieces: readonly Piece[]): string[] {
   return (Object.keys(ITEMS) as ItemId[]).flatMap((id) => {
+    if (keptPieceByPiece(id)) {
+      return pieces
+        .filter((piece) => piece.kind === id)
+        .map((piece) => pieceWords(piece));
+    }
     const count = chest.pieces[id] ?? 0;
     return count > 0 ? [`${ITEMS[id].name}: ${count}`] : [];
   });

@@ -225,6 +225,9 @@ test("entry caps, including zero, affect equipment independently of exit caps", 
     {
       chest: { pieces: { berry: 16 } },
       backpack: backpackOf({ berry: 4 }),
+      // The trip moves the pieces of the kinds kept piece by piece beside the counts (D-179); none here.
+      chestPieces: [],
+      backpackPieces: [],
     },
   );
   assert.equal(

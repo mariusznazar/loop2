@@ -1,4 +1,5 @@
 import { tendedBody } from "./body.js";
+import { copyGearPieces, copyPiece } from "./character.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES, type CreatureAction } from "./data/creatures.js";
@@ -12,6 +13,7 @@ import {
   healsInCombat,
   type RunView,
 } from "./program.js";
+import { putOn } from "./pieces.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
 import type {
   Body,
@@ -58,19 +60,16 @@ function withPiece(
   if (item === null || piece === null || !piece.refill)
     return { character, refill: false };
   return {
-    character: {
-      ...character,
-      backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
-      gear: { ...character.gear, [piece.slot]: item },
-    },
+    character: { ...character, ...putOn(character, piece.slot, item) },
     refill: true,
   };
 }
 
 /**
  * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
- * one blow, and broken out of its slot at its limit (D-145), and whether it broke; for an action that
- * strikes with no weapon, as „Kopnij” does, the very character.
+ * one blow, in its piece where it is kept piece by piece, and broken out of its slot at its limit, the
+ * piece with it (D-145, D-471), and whether it broke;
+ * for an action that strikes with no weapon, as „Kopnij” does, the very character.
  */
 function afterBlow(
   character: RunCharacter,
@@ -113,7 +112,8 @@ function healed(
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
  * character's gear, backpack and blows lost by each kind of weapon as the turns before left them, and
- * the result gives them after the fight. In a turn of a strike the empty hand takes its piece before
+ * the result gives them after the fight, with the pieces of the kinds kept piece by piece the backpack
+ * and the gear hold. In a turn of a strike the empty hand takes its piece before
  * the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break.
  */
 export function resolveCombat(
@@ -205,7 +205,11 @@ export function resolveCombat(
       const armed = withPiece(character, action);
       character = armed.character;
       refill = armed.refill;
-      const base = combatDamage(action);
+      const struckFrom = combatPiece(character, action)?.slot;
+      const base = combatDamage(
+        action,
+        struckFrom === undefined ? null : character.gearPieces[struckFrom],
+      );
       if (base !== null) {
         damage = base + skillBonus(run.character.skills, "damage", action.kind);
         if (damage > 0)
@@ -253,6 +257,8 @@ export function resolveCombat(
     practice,
     gear: { ...character.gear },
     backpack: { ...character.backpack },
+    backpackPieces: character.backpackPieces.map(copyPiece),
+    gearPieces: copyGearPieces(character.gearPieces),
     wear: { ...character.wear },
   };
 }

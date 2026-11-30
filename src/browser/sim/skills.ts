@@ -127,8 +127,8 @@ export function healingOf(skills: CharacterSkills, item: ItemId): number {
 
 /**
  * The blows more that a character's bought ranks of „Mocne wiązanie” give an item (D-379): 5 for
- * each rank, for an item whose row carries the mark of binding and for none other. The limit of a
- * weapon adds it to the blows its data give.
+ * each rank, for an item whose row carries the mark of binding and for none other. The piece of a
+ * weapon kept piece by piece gets it added to the blows its data give at its making (D-473).
  */
 export function bindingBlowsOf(skills: CharacterSkills, item: ItemId): number {
   return ITEMS[item].binding ? skillBonus(skills, "bindingBlows") : 0;

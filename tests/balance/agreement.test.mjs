@@ -28,6 +28,7 @@ import {
   healthBelow,
   itemBelow,
   program,
+  ravineClub,
   walkTo,
 } from "../sim/reference-programs.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
@@ -35,24 +36,29 @@ import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 // The instrument runs a map run through the functions the game steps one with, so a seed sent
 // through the game and run through the instrument must give the same map run: the same end minute,
 // outcome, cause and practice, and the same backpack and loot, which come from the equipment the
-// take list draws from the chest. Each case sends 40 real moments, 104729 ms apart from
+// take list draws from the chest, and the pieces of the kinds kept piece by piece, which the character
+// takes, makes and strikes with, with their numbers and wear. Each case sends 40 real moments, 104729 ms apart from
 // FIRST_REAL_MS, through the game's `send` and `advanceMinutes` with an Understanding that holds
 // everything, and runs the seed each send took through the instrument.
 
 const FIRST_REAL_MS = 1760000000000;
 const MOMENT_STEP_MS = 104729;
 const SEEDS_PER_CASE = 40;
+/** The map runs of a case in which a club has to be made by the character, which a seed in fifteen does. */
+const SEEDS_PER_CLUB_CASE = 150;
 /** A map run still open after this many game minutes counts as stopped at the cap. */
 const CAP_MINUTES = 4000;
 
 /**
  * The game as a player holds it before a send: the character "Ala" with the program, the chest
  * and the solved maps given, the entries of `skills` laid over the skills of a new character, the
- * entries of `gear` laid over its empty gear and the entries of `wear` over its counts of blows.
+ * entries of `gear` laid over its empty gear and the entries of `wear` over its counts of blows. The
+ * chest holds the pieces `chestPieces` gives of the kinds kept piece by piece it counts.
  */
 function readyGame({
   program,
   chest,
+  chestPieces = [],
   solvedMaps,
   skills = {},
   gear = {},
@@ -75,6 +81,7 @@ function readyGame({
         },
       ],
       chest: { pieces: { ...chest } },
+      chestPieces,
     },
   };
 }
@@ -92,6 +99,9 @@ function throughTheGame(ready, mapId, momentMs) {
       cause: run.death?.cause ?? null,
       practice: run.practice,
       backpack: run.character.backpack,
+      backpackPieces: run.character.backpackPieces,
+      gear: run.character.gear,
+      gearPieces: run.character.gearPieces,
       loot: Object.fromEntries(
         (run.deposited ?? []).map(({ item, count }) => [item, count]),
       ),
@@ -101,27 +111,57 @@ function throughTheGame(ready, mapId, momentMs) {
 
 /** The same fields from the instrument's result. */
 function endOf(result) {
-  const { outcome, minute, cause, practice, backpack, loot } = result;
-  return { outcome, minute, cause, practice, backpack, loot };
+  const {
+    outcome,
+    minute,
+    cause,
+    practice,
+    backpack,
+    backpackPieces,
+    gear,
+    gearPieces,
+    loot,
+  } = result;
+  return {
+    outcome,
+    minute,
+    cause,
+    practice,
+    backpack,
+    backpackPieces,
+    gear,
+    gearPieces,
+    loot,
+  };
 }
 
 /**
  * Sends the case's seeds through both ways and checks each pair of map runs for equality; gives
- * the set of the minutes the map runs ended in. `skills` is the skills as the game holds them,
- * `skillSpec` the same as the instrument is told them.
+ * the set of the minutes the map runs ended in, and, under `ended`, what each game map run ended with.
+ * `skills` is the skills as the game holds them, `skillSpec` the same as the instrument is told them.
  */
 function agrees({
   mapId,
   program,
   chest,
+  chestPieces,
   solvedMaps,
   skills,
   skillSpec,
   gear,
+  seedsPerCase = SEEDS_PER_CASE,
 }) {
-  const ready = readyGame({ program, chest, solvedMaps, skills, gear });
+  const ready = readyGame({
+    program,
+    chest,
+    chestPieces,
+    solvedMaps,
+    skills,
+    gear,
+  });
   const minutes = new Set();
-  for (let index = 0; index < SEEDS_PER_CASE; index += 1) {
+  const ended = [];
+  for (let index = 0; index < seedsPerCase; index += 1) {
     const game = throughTheGame(
       ready,
       mapId,
@@ -132,14 +172,16 @@ function agrees({
       program,
       seed: game.seed,
       chest,
+      chestPieces,
       capMinutes: CAP_MINUTES,
       ...(skillSpec && { skills: buildSkills(skillSpec) }),
       ...(gear && { gear }),
     });
     assert.deepEqual(endOf(instrument), game.ended, `seed ${game.seed}`);
     minutes.add(game.ended.minute);
+    ended.push(game.ended);
   }
-  return minutes;
+  return Object.assign(minutes, { ended });
 }
 
 test("precondition: a program that takes eight sticks starts the map run with them, an empty chest leaves the backpack empty", () => {
@@ -356,11 +398,10 @@ test("on Las — wataha with the program of bandages, its chest, the branch „U
 });
 
 // A character whose counts of blows stand above 0 (D-145): the stick in the main hand two blows short
-// of the limit its data give, so it breaks at the second strike of a map run, and a count of the club,
-// which the program never strikes with. The engine's `runOnce` takes no counts, so the instrument's run
+// of the limit its data give, so it breaks at the second strike of a map run. The engine's `runOnce` takes no counts, so the instrument's run
 // starts here through `startOf` from a state whose character holds them, and is stepped with the game's
 // `stepMinute`, as `runOnce` steps it.
-const WORN = { stick: ITEMS.stick.weapon.blows - 2, club: 4 };
+const WORN = { stick: ITEMS.stick.weapon.blows - 2 };
 const WORN_CASE = {
   mapId: "forestDeep",
   program: forestDeepBest,
@@ -412,4 +453,73 @@ test("on Las — głębiej from a character whose counts of blows stand above 0 
   }
   assert.ok(broke > 0, "precondition: some map run broke the worn stick");
   assert.ok(minutes.size > 1);
+});
+
+// The pieces of a kind kept piece by piece (D-469, D-471). The program of Las — jar that makes the rope
+// of the map's fibre and a club of the stone it carries in, and strikes with it: where its character
+// makes a club, which a seed in fifteen sees, the piece is drawn from the generator of the run's seed
+// at the making, worn by each blow, and ends the map run in the hand or broken, alike in the game and
+// in the instrument.
+// invariant: instrument-game-agreement
+test("on Las — jar with the program that makes a club and strikes with it the instrument ends each seed as the game does, the pieces of the backpack and the hand with it", () => {
+  const minutes = agrees({
+    mapId: "forestRavine",
+    program: ravineClub,
+    chest: { stone: 2, stick: 8, berry: 5 },
+    solvedMaps: prerequisitesOf("forestRavine"),
+    seedsPerCase: SEEDS_PER_CLUB_CASE,
+  });
+  assert.ok(minutes.size > 1);
+  const struck = minutes.ended.filter(
+    ({ gearPieces }) => gearPieces.mainHand?.wear > 0,
+  );
+  assert.ok(
+    struck.length > 0,
+    "precondition: some map run made a club and struck with it, so that its piece stands worn in the hand",
+  );
+  for (const { gearPieces } of struck)
+    assert.equal(gearPieces.mainHand.kind, "club");
+});
+
+// A club that is not made: two pieces in the chest, one worn and one not, that a take list brings into
+// the backpack, from which the character puts the first into the hand, where the second piece stays.
+const WORN_PIECE = {
+  kind: "club",
+  numbers: { damage: 14, blows: 23 },
+  wear: 5,
+};
+const NEW_PIECE = { kind: "club", numbers: { damage: 10, blows: 17 }, wear: 0 };
+const TAKING_CLUBS = program({
+  take: [
+    ["club", 2],
+    ["stick", 8],
+    ["berry", 5],
+  ],
+  bring: ravineClub.tripPlan.bring.map(({ item, count }) => [item, count]),
+  groups: ravineClub.groups.map((group) => ({
+    name: group.name,
+    when: group.condition,
+    rules: group.rules.map((rule) => [rule.condition, rule.action]),
+  })),
+});
+
+// invariant: instrument-game-agreement
+test("on Las — jar with two pieces of the chest, one of them worn, taken by the program the instrument ends each seed as the game does, the pieces with it", () => {
+  const minutes = agrees({
+    mapId: "forestRavine",
+    program: TAKING_CLUBS,
+    chest: { club: 2, stick: 8, berry: 5 },
+    chestPieces: [WORN_PIECE, NEW_PIECE],
+    solvedMaps: prerequisitesOf("forestRavine"),
+  });
+  assert.ok(minutes.size > 1);
+  const worn = minutes.ended.filter(
+    ({ gearPieces }) => gearPieces.mainHand?.wear > WORN_PIECE.wear,
+  );
+  assert.ok(
+    worn.length > 0,
+    "precondition: some map run struck with the worn piece, so that it ends with more wear than it started with",
+  );
+  for (const { gearPieces } of worn)
+    assert.deepEqual(gearPieces.mainHand.numbers, WORN_PIECE.numbers);
 });

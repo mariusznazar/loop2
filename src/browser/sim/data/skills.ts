@@ -283,9 +283,11 @@ export const BRANCHES = {
   strongBinding: {
     skill: "toolmaking",
     name: "Mocne wiązanie",
-    description: "Wiązana broń znosi więcej ciosów",
+    description:
+      "Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
     costs: [1, 1, 2],
-    // The blows more go to each item whose row carries the mark of binding (items.ts).
+    // The blows more go to each item whose row carries the mark of binding (items.ts), added to a
+    // piece of it at its making, from the ranks its maker holds then (D-473).
     effect: { kind: "bindingBlows", amount: 5 },
     preview: { base: 0, step: 5, unit: "dodatkowych ciosów" },
   },

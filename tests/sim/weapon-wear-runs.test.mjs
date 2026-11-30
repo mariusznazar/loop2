@@ -1,9 +1,11 @@
-// The counts of blows a character holds from one map run to the next: a manual map run's completion,
-// „Zakończ” and „Restart”, a death settled with a use of the resurrection or with none left, the map
-// runs of an earning loop with a slot the player changed, „Zatrzymaj”, the catch-up against the open
-// game, and a judging that starts from the counts and changes none. The expectations come from D-145
-// (the character holds the count of blows, one for each kind of weapon, between map runs, and a death
-// that takes the gear sets every count to zero), D-190 (which death takes the gear), D-460 (the merge of
+// The counts of blows of the weapons counted in pieces, the stick's alone, a character holds from one map
+// run to the next, and the wear of the piece of a weapon kept piece by piece, which the gear carries as it
+// stands: a manual map run's completion, „Zakończ” and „Restart”, a death settled with a use of the
+// resurrection or with none left, the map runs of an earning loop with a slot the player changed,
+// „Zatrzymaj”, the catch-up against the open game, and a judging that starts from the counts and changes
+// none. The expectations come from D-145 (the character holds the count of blows, one for each kind of
+// weapon counted in pieces, between map runs, and a death that takes the gear sets every count to zero),
+// D-471 (the wear of a piece counts at the piece), D-190 (which death takes the gear), D-460 (the merge of
 // an earning loop's map run) and D-144 (the wolf's health and the club's damage, read from the data) in
 // foundations/decisions.md; every count expected is written out here.
 import assert from "node:assert/strict";
@@ -31,6 +33,7 @@ import {
   startLoop,
   stopLoop,
 } from "../../dist/browser/sim/loop.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
@@ -47,12 +50,24 @@ const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 /** One game minute from a death of cold: chilled, with health the next minute takes away. */
 const DYING = { temperature: 30, satiety: 100, health: 0.1 };
 
-/** The counts of a new character, and of one whose gear a death took: no blow lost by either kind. */
-const FRESH = { stick: 0, club: 0 };
+/** The counts of a new character, and of one whose gear a death took: no blow of the stick lost. */
+const FRESH = { stick: 0 };
 /** The counts Ala holds before a map run. */
-const HELD = { stick: 5, club: 9 };
-/** The counts a map run leaves, each below its weapon's limit of 8 and 20 blows. */
-const RUN_WORN = { stick: 3, club: 6 };
+const HELD = { stick: 5 };
+/** The counts a map run leaves, below the stick's limit of 8 blows. */
+const RUN_WORN = { stick: 3 };
+
+/** The pieces of a gear holding none: the eight slots of the data, each holding none. */
+const NO_GEAR_PIECES = {
+  mainHand: null,
+  secondHand: null,
+  head: null,
+  torso: null,
+  legs: null,
+  pocket1: null,
+  pocket2: null,
+  pocket3: null,
+};
 
 /** The gear of a new character: the eight slots of the data, each holding none. */
 const EMPTY_GEAR = {
@@ -199,21 +214,39 @@ test("a completion of a manual map run gives the character the counts the map ru
   assert.deepEqual(restarted.run.character.wear, RUN_WORN, "Restart's run");
 });
 
-// Catches a completion that leaves the character's counts as they were where its gear did not change and
-// one kind of weapon wore while the other kept its count, as a program that strikes with the stick alone
-// leaves them.
-test("a completion of a manual map run in which one kind of weapon alone wore gives the character that kind's new count and the other's as it stood", () => {
+// Catches a completion that leaves the character's counts as they were where its gear did not change, and
+// one that writes the wear of the club's piece into a count, or takes the piece's wear out of the piece, as
+// a program that strikes with the club leaves it.
+test("a completion of a manual map run in which the stick alone wore gives the character its new count, and one in which the club alone wore leaves the count and carries the piece's wear", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
-  for (const [label, left] of [
-    ["the stick alone wore", { stick: 6, club: 9 }],
-    ["the club alone wore", { stick: 5, club: 12 }],
-  ]) {
-    const going = sentAla(game(), (run) => completingNext(worn(run, left)));
-    const after = advanceMinutes(going, 1).state;
-    assert.ok(after.run.completion, `${label}: precondition: completed`);
-    assert.deepEqual(ala(after).gear, EMPTY_GEAR, `${label}: precondition`);
-    assert.deepEqual(ala(after).wear, left, label);
-  }
+  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  const going = sentAla(game(), (run) =>
+    completingNext(worn(run, { stick: 6 })),
+  );
+  const after = advanceMinutes(going, 1).state;
+  assert.ok(after.run.completion, "the stick alone: precondition: completed");
+  assert.deepEqual(ala(after).gear, EMPTY_GEAR, "precondition: no gear");
+  assert.deepEqual(ala(after).wear, { stick: 6 }, "the stick alone wore");
+
+  const holding = sentAla(game(), (run) => {
+    const left = worn(run, HELD);
+    return completingNext({
+      ...left,
+      character: {
+        ...left.character,
+        gear: { ...EMPTY_GEAR, mainHand: "club" },
+        gearPieces: {
+          ...NO_GEAR_PIECES,
+          mainHand: { ...pieceOfKind("club"), wear: 12 },
+        },
+      },
+    });
+  });
+  const clubbed = advanceMinutes(holding, 1).state;
+  assert.ok(clubbed.run.completion, "the club alone: precondition: completed");
+  assert.equal(ala(clubbed).gear.mainHand, "club");
+  assert.equal(ala(clubbed).gearPieces.mainHand.wear, 12);
+  assert.deepEqual(ala(clubbed).wear, HELD, "the club alone wore");
 });
 
 // Catches „Zakończ” or „Restart” before a completion setting a count to 0 or leaving the counts the
@@ -276,7 +309,11 @@ test("a death of a manual map run that takes the gear sets every count to 0, a c
 // a slot the player changed keeping the counts the character held, and a next map run starting fresh.
 test("an earning loop's map run starts from the character's counts, and its completion gives the character the counts it left, whichever piece stands in a slot, for the next map run", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
-  const started = loopingAla(game({ club: 1 }));
+  const stocked = game({ club: 1 });
+  const started = loopingAla({
+    ...stocked,
+    team: { ...stocked.team, chestPieces: [pieceOfKind("club")] },
+  });
   assert.deepEqual(started.loops[ALA].run.character.wear, HELD, "the start");
   const put = putOnPiece(started, ALA, "mainHand", "club");
   assert.equal(put.refusal, null, "precondition: the club was put on");
@@ -404,11 +441,20 @@ const CLUB_FIGHTER = {
   ),
 };
 
-/** Ala with a club in her main hand worn by `clubWear` blows, judged with `CLUB_FIGHTER` on Las — głębiej. */
+/**
+ * Ala with a club in her main hand, the piece of it worn by `clubWear` blows, judged with `CLUB_FIGHTER`
+ * on Las — głębiej. The wear of a club is its piece's (D-471): she holds no count for the kind.
+ */
 function clubJudged(clubWear) {
   const state = changing(setProgram(game(), CLUB_FIGHTER).state, {
     gear: { ...EMPTY_GEAR, mainHand: "club" },
-    wear: { stick: 2, club: clubWear },
+    gearPieces: {
+      ...Object.fromEntries(
+        Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),
+      ),
+      mainHand: { ...pieceOfKind("club"), wear: clubWear },
+    },
+    wear: { stick: 2 },
   });
   const before = structuredClone(state);
   const judged = judgeAndRecord(state, {
@@ -425,15 +471,15 @@ function clubJudged(clubWear) {
 // the character.
 test("a judging starts each of its twelve runs from the character's counts and changes none of them", () => {
   // decision: D-439 "Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them."
-  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   const blow = ITEMS.club.weapon.damage;
   const health = CREATURES.wolf.health;
   assert.ok(
     clubJudged(0).includes(health),
     "precondition: a fresh club wins a fight with the wolf in some seed",
   );
-  // A club one blow from its limit breaks at its first strike, so no fight takes more than that blow.
-  const damage = clubJudged(ITEMS.club.weapon.blows - 1);
+  // A club piece one blow from its limit breaks at its first strike, so no fight takes more than that blow.
+  const damage = clubJudged(pieceOfKind("club").numbers.blows - 1);
   assert.ok(damage.includes(blow), "a fight in some seed");
   assert.ok(
     damage.every((taken) => taken === 0 || taken === blow),

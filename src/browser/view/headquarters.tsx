@@ -144,7 +144,7 @@ function HeadquartersView({
   }
 
   const chest = state.team.chest;
-  const lines = chestLines(chest);
+  const lines = chestLines(chest, state.team.chestPieces);
   const characters = state.team.characters;
   const resurrection = resurrectionLine(state.team, nowMs);
   return (
@@ -199,8 +199,9 @@ function HeadquartersView({
             <p className="headquarters-empty">Skrzynka jest pusta.</p>
           ) : (
             <ul className="chest-list">
-              {lines.map((line) => (
-                <li key={line}>{line}</li>
+              {lines.map((line, index) => (
+                // Two pieces of one kind with the same numbers give the same line, so the place keys it.
+                <li key={index}>{line}</li>
               ))}
             </ul>
           )}

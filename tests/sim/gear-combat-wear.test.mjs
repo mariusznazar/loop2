@@ -180,7 +180,7 @@ test("a stick put on in a turn is the stick the strike of the next turn takes an
   assert.deepEqual(result.backpack, { ...NO_PIECES, stick: 1 });
   // The wolf's 24 health takes four strikes of the stick put on, each a blow of its wear.
   assert.deepEqual(acts(result).slice(1), Array(4).fill("strike stick"));
-  assert.deepEqual(result.wear, { stick: 4, club: 0 });
+  assert.deepEqual(result.wear, { stick: 4 });
 });
 
 test("a character the wolf kills before its action puts nothing on", () => {

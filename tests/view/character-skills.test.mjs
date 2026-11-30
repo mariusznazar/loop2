@@ -276,10 +276,10 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
       branchText(made({ strongBinding: rank }), "strongBinding"),
     ),
     [
-      "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
-      "Mocne wiązanie 1/3 — Wiązana broń znosi więcej ciosów · teraz 5 dodatkowych ciosów → po kupnie 10 dodatkowych ciosów · cena 1",
-      "Mocne wiązanie 2/3 — Wiązana broń znosi więcej ciosów · teraz 10 dodatkowych ciosów → po kupnie 15 dodatkowych ciosów · cena 2",
-      "Mocne wiązanie 3/3 — Wiązana broń znosi więcej ciosów · teraz 15 dodatkowych ciosów",
+      "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 1/3 — Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 5 dodatkowych ciosów → po kupnie 10 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 2/3 — Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 10 dodatkowych ciosów → po kupnie 15 dodatkowych ciosów · cena 2",
+      "Mocne wiązanie 3/3 — Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 15 dodatkowych ciosów",
     ],
   );
   assert.deepEqual(

@@ -549,7 +549,7 @@ test("actions carry their labels, status texts and the fixed explore duration", 
 test("combat actions carry their item requirement, combat effect and attack revelation", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   assert.deepEqual(ACTIONS.strike, {
     label: "Uderz",
     group: "foodAndCombat",
@@ -824,6 +824,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
       icon: "wood-stick",
       iconTitle: "Wood stick icon",
       revealedBy: { kind: "tileHolds", item: "stick" },
+      keeping: "counted",
       fuel: { burnMinutes: 20 },
       lightable: { burnMinutes: 3, warmth: 0.15 },
       fits: "mainHand",
@@ -836,6 +837,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "berry-bush",
     iconTitle: "Berry bush icon",
     revealedBy: { kind: "tileHolds", item: "berry" },
+    keeping: "counted",
     food: { satiety: 25 },
   });
   assert.deepEqual(ITEMS.moss, {
@@ -844,6 +846,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "fern",
     iconTitle: "Fern icon",
     revealedBy: { kind: "tileHolds", item: "moss" },
+    keeping: "counted",
   });
   assert.deepEqual(ITEMS.fiber, {
     name: "włókno",
@@ -851,6 +854,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "flax",
     iconTitle: "Flax icon",
     revealedBy: { kind: "tileHolds", item: "fiber" },
+    keeping: "counted",
   });
   assert.deepEqual(ITEMS.stone, {
     name: "kamień",
@@ -858,6 +862,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "rock",
     iconTitle: "Rock icon",
     revealedBy: { kind: "tileHolds", item: "stone" },
+    keeping: "counted",
   });
   // The numbers of the rope's and the club's recipes are held by the tests of „Wytwórz”.
   const { recipe: ropeRecipe, ...ropeWords } = ITEMS.rope;
@@ -867,9 +872,10 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "rope-coil",
     iconTitle: "Rope coil icon",
     revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "counted",
   });
   assert.ok(ropeRecipe !== undefined, "the rope has a recipe");
-  const { recipe: clubRecipe, ...clubWords } = ITEMS.club;
+  const { recipe: clubRecipe, drawn: clubDrawn, ...clubWords } = ITEMS.club;
   assert.deepEqual(
     { ...clubWords, weapon: clubWeapon },
     {
@@ -878,6 +884,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
       icon: "wood-club",
       iconTitle: "Wood club icon",
       revealedBy: { kind: "gathered", item: "stone" },
+      keeping: "piece-by-piece",
       fits: "mainHand",
       weapon: { damage: 12 },
       binding: true,
@@ -885,6 +892,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     },
   );
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
+  assert.ok(clubDrawn !== undefined, "the club has the draws of its numbers");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
   // shape here; the row holds them, and a change of the data alone changes them.
   const { recipe, healing, ...words } = ITEMS.bandage;
@@ -894,6 +902,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     icon: "first-aid-kit",
     iconTitle: "First aid kit icon",
     revealedBy: { kind: "gathered", item: "moss" },
+    keeping: "counted",
     fits: "pocket",
   });
   assert.ok(recipe.uses.some((use) => use.item === "moss"));
@@ -910,6 +919,35 @@ test("the items are the five resources, the rope, the club and the bandage, with
     typeof healing.health === "number" && healing.health > 0,
     `health ${healing.health}`,
   );
+});
+
+// The widths and the bonuses of the draw are balance figures, tuned by a change of data (D-472); the
+// test holds that the data give a draw its whole meaning: an interval of whole numbers around the
+// number of the kind that never reaches below 1, which a bonus moves up.
+test("every kind kept piece by piece draws each number of its row from an interval of whole numbers around it, moved up by a whole bonus, and no counted item has a draw", () => {
+  // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
+  for (const [id, item] of Object.entries(ITEMS)) {
+    if (item.keeping === "counted") {
+      assert.equal(Object.hasOwn(item, "drawn"), false, `${id} is counted`);
+      continue;
+    }
+    assert.deepEqual(Object.keys(item.drawn), ["damage", "blows"], id);
+    for (const name of ["damage", "blows"]) {
+      const { width, bonus } = item.drawn[name];
+      assert.ok(
+        Number.isInteger(width) && width >= 0 && width % 2 === 0,
+        `${id} ${name} width ${width}`,
+      );
+      assert.ok(
+        Number.isInteger(bonus) && bonus >= 0,
+        `${id} ${name} bonus ${bonus}`,
+      );
+      assert.ok(
+        item.weapon[name] - width / 2 >= 1,
+        `${id} ${name}: the interval stays at 1 or above`,
+      );
+    }
+  }
 });
 
 test("the bandage is no resource and lies on no map", () => {
