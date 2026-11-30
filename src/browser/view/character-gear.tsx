@@ -38,6 +38,7 @@ import {
   gearPick,
   type GearOption,
   type GearPick,
+  type PieceChoice,
 } from "../sim/gear.js";
 import type { Character, GameState } from "../sim/types.js";
 import { CharacterFigure } from "./character-figure.js";
@@ -55,10 +56,10 @@ export type CharacterGearProps = {
   /** Whether the character is in an earning loop, which its tiles then say (D-462). */
   inLoop: boolean;
   /**
-   * Called when the player picks an item of the chest for a slot; the place is given for a piece of a
-   * kind kept piece by piece, the index of the chosen piece in the chest's pieces (D-474).
+   * Called when the player picks an item of the chest for a slot; for a piece of a kind kept piece by
+   * piece the piece the cell showed is given with its place in the chest's pieces (D-461, D-474).
    */
-  onPutOn: (slot: GearSlot, item: ItemId, place?: number) => void;
+  onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   /** Called when the player takes the piece of a slot off. */
   onTakeOff: (slot: GearSlot) => void;
 };
@@ -129,7 +130,7 @@ function faceOf(character: Character, slot: GearSlot): TileFace {
 
 /** The two acts of the section, which the screen sends out as it sends its others (D-461). */
 type GearActs = {
-  onPutOn: (slot: GearSlot, item: ItemId, place?: number) => void;
+  onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   onTakeOff: (slot: GearSlot) => void;
 };
 
@@ -268,7 +269,10 @@ function GearBody({
           onPick={(option) =>
             act(chosen, () =>
               "piece" in option
-                ? onPutOn(chosen, option.item, option.place)
+                ? onPutOn(chosen, option.item, {
+                    piece: option.piece,
+                    place: option.place,
+                  })
                 : onPutOn(chosen, option.item),
             )
           }

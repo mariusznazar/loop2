@@ -518,3 +518,43 @@ test("the entry reads the state inside the body of the store's act, after its re
     );
   });
 });
+
+// Catches an entry that sends the simulation the place of the cell alone, or drops the piece the cell showed:
+// the reading of the clock inside the store's act takes the first club out of the chest, as the start of a
+// map run of another character's earning loop does, after the pick was drawn, and the touched club is still
+// the one that goes on.
+test("a club taken from the front of the chest by the reading of the clock before the act leaves the touched club the one the hand gets", async () => {
+  // decision: D-461 "Of an item kept piece by piece the pick holds a cell for each piece of the chest that fits the slot, in place of one cell for the item, each with the icon, the name and the numbers of that piece, in the order the pieces came into the chest (D-474), and choosing a cell moves that piece."
+  const first = { kind: "club", numbers: { damage: 9, blows: 22 }, wear: 0 };
+  const second = { kind: "club", numbers: { damage: 15, blows: 18 }, wear: 3 };
+  const third = { kind: "club", numbers: { damage: 11, blows: 20 }, wear: 0 };
+  await withPage(async (page) => {
+    const base = stateWith({ pieces: { club: 3 } });
+    const store = standInStore({
+      ...base,
+      team: { ...base.team, chestPieces: [first, second, third] },
+    });
+    store.reading = (held) => ({
+      ...held,
+      team: {
+        ...held.team,
+        chest: { pieces: { club: 2 } },
+        chestPieces: [second, third],
+      },
+    });
+    await enter(page, store);
+    await press(tile(page.root, "mainHand"));
+    assert.deepEqual(
+      facesOf(page.root).map((face) => face.name),
+      [
+        "Tłuk — 22 z 22 ciosów, 9 obrażeń",
+        "Tłuk — 15 z 18 ciosów, 15 obrażeń",
+        "Tłuk — 20 z 20 ciosów, 11 obrażeń",
+      ],
+    );
+    await press(cellsOf(page.root)[1]);
+    const team = store.get().team;
+    assert.deepEqual(team.characters[0].gearPieces.mainHand, second);
+    assert.deepEqual(team.chestPieces, [third]);
+  });
+});

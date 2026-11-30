@@ -1,7 +1,7 @@
 // The pieces of a kind kept piece by piece in the pick and in the header of the section „Wyposażenie” of
 // the screen Postać (D-461, D-474, D-467, D-471): the pick holds a cell for each piece of the chest that
 // fits the slot, in the order the pieces came to the chest, each with its icon and the numbers of its own
-// piece; a touch on a cell sends the act with the place of that piece; the numbers of the piece a slot
+// piece; a touch on a cell sends the act with that piece and its place; the numbers of the piece a slot
 // holds stand over its pick; a kind counted (the stick) keeps one cell with its count. Where the cells
 // stand on the page and how they look is the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -154,9 +154,10 @@ test("two clubs of different numbers in the chest give two cells in the order th
   });
 });
 
-// Catches a touch on the second cell that puts the first club on, or that sends a count instead of the
-// place of the piece, so that the act of the screen cannot say which club the player chose.
-test("a touch on the second club's cell sends the act with the place of that piece, so that the second club goes on", async () => {
+// Catches a touch on the second cell that puts the first club on, or that sends a count or a place alone
+// instead of the piece the cell showed, so that the act cannot tell the club the player chose from the
+// club that stands at its place after the chest has changed.
+test("a touch on the second club's cell sends the act with that club and its place, so that the second club goes on", async () => {
   // decision: D-461 "Of an item kept piece by piece the pick holds a cell for each piece of the chest that fits the slot, in place of one cell for the item, each with the icon, the name and the numbers of that piece, in the order the pieces came into the chest (D-474), and choosing a cell moves that piece."
   await withPage(async (page) => {
     const { sent } = await mount(
@@ -170,7 +171,9 @@ test("a touch on the second club's cell sends the act with the place of that pie
     );
     await press(tile(page.root, "mainHand"));
     await press(cellsOf(page.root)[1]);
-    assert.deepEqual(sent, [["putOn", "mainHand", "club", 1]]);
+    assert.deepEqual(sent, [
+      ["putOn", "mainHand", "club", { piece: SECOND_CLUB, place: 1 }],
+    ]);
     assert.equal(pickOf(page.root), null, "the pick closes after the act");
   });
 });

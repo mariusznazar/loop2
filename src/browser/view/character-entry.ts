@@ -48,9 +48,9 @@ export function createCharacterEntry(
         },
         // A change of the gear depends on the time passed, since a death in it may settle the gear, so the
         // store counts the time first and the body reads the state after that (D-409).
-        onPutOn(slot, item, place) {
+        onPutOn(slot, item, chosen) {
           store.act((take) =>
-            take(putOnPiece(store.get(), characterId, slot, item, place)),
+            take(putOnPiece(store.get(), characterId, slot, item, chosen)),
           );
         },
         onTakeOff(slot) {

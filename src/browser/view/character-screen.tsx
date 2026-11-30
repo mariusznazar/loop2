@@ -23,6 +23,7 @@ import type { GearSlot } from "../sim/data/gear.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
+import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear } from "./character-gear.js";
@@ -53,7 +54,7 @@ export type CharacterScreenOptions = {
   /** Called when the player stops the character's earning loop. */
   onStop: () => void;
   /** Called when the player picks an item of the chest for a slot of the character's gear (D-461). */
-  onPutOn: (slot: GearSlot, item: ItemId, place?: number) => void;
+  onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   /** Called when the player takes the piece of a slot of the character's gear off (D-461). */
   onTakeOff: (slot: GearSlot) => void;
   props: CharacterScreenProps;

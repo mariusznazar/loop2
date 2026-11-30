@@ -52,6 +52,12 @@ export type GearOption =
   | { item: ItemId; count: number }
   | { item: PieceKind; count: 1; piece: Piece; place: number };
 
+/**
+ * The piece a player chose in the pick of a slot, as the cell showed it: the piece itself and its place in
+ * `team.chestPieces` at the render of the pick (D-461, D-474).
+ */
+export type PieceChoice = { piece: Piece; place: number };
+
 /** What the pick of a slot on the screen Postać shows: the options of the chest that fit, and whether „Zdejmij” acts. */
 export type GearPick = {
   options: GearOption[];
@@ -139,31 +145,41 @@ function acted(
 }
 
 /**
- * The index in `team.chestPieces` of the piece of a kind kept piece by piece that an act takes: the
- * index `place` names, which must hold a piece of the kind, or where `place` is not given the first
- * piece of the kind (D-474); null where there is none.
+ * The index in `team.chestPieces` of the piece of a kind kept piece by piece that an act takes. Where the
+ * player chose a piece, the piece of the chest that equals it (`samePiece`): the one at the place the cell
+ * showed where that one equals it, since the chest may have changed since the pick was drawn, otherwise the
+ * first equal piece of the chest; where no piece equals it, null. Where no piece is chosen, the first piece
+ * of the kind (D-474); null where there is none.
  */
-function placeOfKind(
+function placeOfPiece(
   state: GameState,
   item: PieceKind,
-  place: number | undefined,
+  chosen: PieceChoice | undefined,
 ): number | null {
   const pieces = state.team.chestPieces;
-  if (place !== undefined)
-    return Number.isInteger(place) &&
-      place >= 0 &&
-      place < pieces.length &&
-      pieces[place].kind === item
-      ? place
-      : null;
-  const first = pieces.findIndex((piece) => piece.kind === item);
-  return first < 0 ? null : first;
+  const at =
+    chosen === undefined
+      ? pieces.findIndex((piece) => piece.kind === item)
+      : placeOfEqual(pieces, item, chosen);
+  return at < 0 ? null : at;
+}
+
+/** The index of the piece of `pieces` that equals the chosen piece, as `placeOfPiece` finds it; -1 where none does. */
+function placeOfEqual(
+  pieces: readonly Piece[],
+  item: PieceKind,
+  { piece, place }: PieceChoice,
+): number {
+  const equals = (listed: Piece | undefined): boolean =>
+    listed !== undefined && listed.kind === item && samePiece(listed, piece);
+  return equals(pieces[place]) ? place : pieces.findIndex(equals);
 }
 
 /**
  * Puts `item` from the chest on `slot` of the character's gear. For a kind kept piece by piece the piece
- * is the one at `place` in the chest's pieces, or where `place` is not given the piece that came first
- * (D-474); a place holding no piece of the kind is refused (`notInChest`). The piece the slot held goes
+ * is the piece the player `chosen` in the pick, found in the chest as `placeOfPiece` gives (D-461), or where
+ * none is given the piece that came first (D-474); a chosen piece that no piece of the chest equals is
+ * refused (`notInChest`), and nothing is put on. The piece the slot held goes
  * back to the chest as its last piece, but for a piece the map run going on of the character's earning
  * loop holds, which reaches the chest at the end of that map run (`heldByLoopRun`). Refused where the
  * chest lacks the item, where the item does not fit the slot, and for the character of a manual map run
@@ -174,7 +190,7 @@ export function putOnPiece(
   characterId: CharacterId,
   slot: GearSlot,
   item: ItemId,
-  place?: number,
+  chosen?: PieceChoice,
 ): GearResult {
   const refusal = sharedRefusal(state, characterId, slot);
   if (refusal) return refused(state, refusal);
@@ -185,9 +201,9 @@ export function putOnPiece(
   const chestPieces = [...state.team.chestPieces];
   let picked: Piece | null = null;
   if (keptPieceByPiece(item)) {
-    const at = placeOfKind(state, item, place);
+    const at = placeOfPiece(state, item, chosen);
     if (at === null) {
-      if (place === undefined)
+      if (chosen === undefined)
         throw new Error(`pieces: the chest holds no piece of ${item}`);
       return refused(state, "notInChest");
     }
