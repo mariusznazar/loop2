@@ -159,11 +159,14 @@ test("a club made takes its numbers from the draw at the level and the ranks of 
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
   // decision: D-474 "The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place"
   const before = clubPiece(1, 1);
-  for (const [level, ranks] of [
-    [1, {}],
-    [3, {}],
-    [1, { strongBinding: 1 }],
-    [3, { strongBinding: 2 }],
+  // The clubs the draw gives at the seed 3 of the map run of Las, measured once, and the state of the
+  // generator of pieces after it: the numbers of that seed, which no other seed gives.
+  const AFTER_DRAW = 135982809;
+  for (const [level, ranks, damage, blows] of [
+    [1, {}, 13, 22],
+    [3, {}, 15, 26],
+    [1, { strongBinding: 1 }, 13, 27],
+    [3, { strongBinding: 2 }, 15, 36],
   ]) {
     const skills = maker(level, ranks);
     const start = runWith({
@@ -172,27 +175,27 @@ test("a club made takes its numbers from the draw at the level and the ranks of 
       backpackPieces: [before],
     });
     const done = stepped(carrying(start, MAKE_CLUB));
-    const expected = drawPiece("club", skills, streamState(SEED, "piece"));
     const label = `level ${level}, ranks ${JSON.stringify(ranks)}`;
 
     assert.deepEqual(
       done.character.backpackPieces,
-      [before, expected.piece],
+      [before, clubPiece(damage, blows)],
       label,
     );
     assert.equal(done.character.backpack.club, 2, label);
-    assert.equal(done.pieceRandom, expected.state, label);
+    assert.equal(done.pieceRandom, AFTER_DRAW, label);
     const rank = ranks.strongBinding ?? 0;
-    const damage = interval("damage", level);
-    const blows = interval("blows", level);
+    const damageInterval = interval("damage", level);
+    const blowsInterval = interval("blows", level);
     const made = done.character.backpackPieces[1];
     assert.ok(
-      made.numbers.damage >= damage.low && made.numbers.damage <= damage.high,
+      made.numbers.damage >= damageInterval.low &&
+        made.numbers.damage <= damageInterval.high,
       `${label}: damage ${made.numbers.damage}`,
     );
     assert.ok(
-      made.numbers.blows >= blows.low + 5 * rank &&
-        made.numbers.blows <= blows.high + 5 * rank,
+      made.numbers.blows >= blowsInterval.low + 5 * rank &&
+        made.numbers.blows <= blowsInterval.high + 5 * rank,
       `${label}: blows ${made.numbers.blows}`,
     );
     assert.equal(made.wear, 0, label);
@@ -280,11 +283,8 @@ test("a rank bought during the map run, in a pause, changes no number of the clu
   );
   const control = advanceMinutes(setPaused(paused, false).state, 1).state;
   const after = advanceMinutes(setPaused(bought, false).state, 1).state;
-  const expected = drawPiece(
-    "club",
-    sent.run.character.skills,
-    streamState(sent.run.seed, "piece"),
-  ).piece;
+  // The club the draw gives at the level 3 of this map run's seed, measured once: the numbers of that seed.
+  const expected = clubPiece(12, 21);
 
   assert.deepEqual(after.run.character.backpackPieces, [expected]);
   assert.deepEqual(control.run.character.backpackPieces, [expected]);
