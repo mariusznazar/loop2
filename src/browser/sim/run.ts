@@ -46,6 +46,7 @@ import {
   repaired,
   walkTarget,
 } from "./program.js";
+import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
@@ -262,7 +263,12 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
 /** What the end of an action of the character on the campfire or the backpack changes. */
 type Landing = Pick<
   MapRun,
-  "character" | "body" | "natureEnergy" | "campfires" | "burningItems"
+  | "character"
+  | "body"
+  | "natureEnergy"
+  | "campfires"
+  | "burningItems"
+  | "pieceRandom"
 >;
 
 /**
@@ -272,11 +278,13 @@ type Landing = Pick<
  * campfire there its minutes of burning; lighting an item puts one piece of it burning on the
  * tile; feeding adds the fuel's minutes to the campfire there, whatever its minutes left, 0
  * included (D-69, D-71); eating adds the food's satiety, not above the starting satiety (D-59);
- * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in, needing no
- * room, as the recipe uses at least one piece; „Opatrz” takes one piece of its target and raises
+ * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
+ * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
+ * piece by piece draws its numbers from the generator of pieces with the skills the map run started
+ * with (D-470, D-473); „Opatrz” takes one piece of its target and raises
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
- * target from the backpack into the slot it fits and the piece the slot held into the backpack
- * (D-458); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
+ * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
+ * into the backpack as the last (D-458, D-474); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
  * of blows of the target's kind by the blows the mark gives back (D-145). Where what the action needs is
  * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
@@ -365,12 +373,21 @@ function landUse(state: Landing, action: Action): Landing {
         (kept, use) => without(kept, use.item, use.count),
         backpack,
       );
+      const made = madeInBackpack(
+        crafted,
+        character.backpackPieces,
+        action.item,
+        character.skills,
+        state.pieceRandom,
+      );
       return {
         ...state,
         character: {
           ...character,
-          backpack: { ...crafted, [action.item]: crafted[action.item] + 1 },
+          backpack: made.backpack,
+          backpackPieces: made.backpackPieces,
         },
+        pieceRandom: made.state,
       };
     }
     case "equip": {
@@ -696,6 +713,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     natureEnergy,
     campfires: world.campfires,
     burningItems: world.burningItems,
+    pieceRandom: run.pieceRandom,
   };
 
   if (finished.activity.kind === "rule") {
@@ -753,6 +771,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       campfires: landed.campfires,
       burningItems: landed.burningItems,
       gatherRandom,
+      pieceRandom: landed.pieceRandom,
       practice,
       streak,
     },

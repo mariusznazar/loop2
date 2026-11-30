@@ -7,7 +7,12 @@ import {
 } from "./data/items.js";
 import { nextRandom } from "./random.js";
 import { bindingBlowsOf, skillProgress, skillsGrowing } from "./skills.js";
-import type { CharacterSkills } from "./types.js";
+import type {
+  Backpack,
+  CharacterSkills,
+  GearSlot,
+  RunCharacter,
+} from "./types.js";
 
 /** The numbers of a piece, each one a number its kind's row gives the kind (D-471). */
 export type PieceNumbers = Record<PieceNumberName, number>;
@@ -99,5 +104,78 @@ export function drawPiece(
   return {
     piece: { kind, numbers, wear: 0 },
     state: current,
+  };
+}
+
+/**
+ * What a character carries of the kinds kept piece by piece, beside the counts of the same kinds:
+ * the pieces of its backpack in the order they came into it, and the piece each slot of its gear
+ * holds. For a kind kept piece by piece the count of `backpack` and the slot of `gear` say how many
+ * and which, the pieces say which ones, and the two never part: the moves below take both together.
+ */
+export type Carried = Pick<
+  RunCharacter,
+  "backpack" | "backpackPieces" | "gear" | "gearPieces"
+>;
+
+/**
+ * The backpack with one piece of `item` made by `maker` put in as the last of its pieces (D-474), and
+ * the generator state after the draw; the count of the item rises by one, as a counted item's does,
+ * and the state is the one given for an item that is counted, which draws nothing. `maker` holds the
+ * skills the map run started with, so a rank bought during the map run changes no number (D-200,
+ * D-473). The backpack and the pieces passed are not changed.
+ */
+export function madeInBackpack(
+  backpack: Backpack,
+  backpackPieces: readonly Piece[],
+  item: ItemId,
+  maker: CharacterSkills,
+  state: number,
+): { backpack: Backpack; backpackPieces: Piece[]; state: number } {
+  const counted = { ...backpack, [item]: backpack[item] + 1 };
+  if (!keptPieceByPiece(item))
+    return { backpack: counted, backpackPieces: [...backpackPieces], state };
+  const drawn = drawPiece(item, maker, state);
+  return {
+    backpack: counted,
+    backpackPieces: [...backpackPieces, drawn.piece],
+    state: drawn.state,
+  };
+}
+
+/**
+ * The carried things after one piece of `item` went from the backpack into `slot`, and the piece the
+ * slot held, if any, into the backpack (D-458, D-457): the counts of both move, and so do the
+ * pieces of the kinds kept piece by piece — the piece taken is the first of its kind in the backpack
+ * and the piece put back is the last one (D-474). A kind kept piece by piece that the counts say is
+ * there and the pieces do not hold is a fault of the caller. Inputs are not changed.
+ */
+export function putOn(carried: Carried, slot: GearSlot, item: ItemId): Carried {
+  const held = carried.gear[slot];
+  const backpack = { ...carried.backpack };
+  backpack[item] -= 1;
+  let backpackPieces = [...carried.backpackPieces];
+  let put: Piece | null = null;
+  if (keptPieceByPiece(item)) {
+    const at = backpackPieces.findIndex((piece) => piece.kind === item);
+    if (at < 0)
+      throw new Error(`pieces: the backpack holds no piece of ${item}`);
+    put = backpackPieces[at];
+    backpackPieces = backpackPieces.filter((_, index) => index !== at);
+  }
+  if (held !== null) {
+    backpack[held] += 1;
+    if (keptPieceByPiece(held)) {
+      const taken = carried.gearPieces[slot];
+      if (taken === null)
+        throw new Error(`pieces: ${slot} holds no piece of ${held}`);
+      backpackPieces.push(taken);
+    }
+  }
+  return {
+    gear: { ...carried.gear, [slot]: item },
+    gearPieces: { ...carried.gearPieces, [slot]: put },
+    backpack,
+    backpackPieces,
   };
 }

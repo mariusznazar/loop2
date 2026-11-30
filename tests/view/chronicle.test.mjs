@@ -24,6 +24,7 @@ import {
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
@@ -462,6 +463,10 @@ for (const { item, limit, refill, broke } of [
         backpack,
         noGear,
         wear,
+        // A club of the count is a piece of the club beside it.
+        Array.from({ length: item === "club" ? 3 : 0 }, () =>
+          pieceOfKind("club"),
+        ),
       ).run;
       const played = [];
       while (!run.death && !run.completion && run.minute < 2000) {

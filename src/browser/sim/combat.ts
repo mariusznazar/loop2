@@ -13,6 +13,7 @@ import {
   healsInCombat,
   type RunView,
 } from "./program.js";
+import { putOn } from "./pieces.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
 import type {
   Body,
@@ -59,19 +60,15 @@ function withPiece(
   if (item === null || piece === null || !piece.refill)
     return { character, refill: false };
   return {
-    character: {
-      ...character,
-      backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
-      gear: { ...character.gear, [piece.slot]: item },
-    },
+    character: { ...character, ...putOn(character, piece.slot, item) },
     refill: true,
   };
 }
 
 /**
  * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
- * one blow, and broken out of its slot at its limit (D-145), and whether it broke; for an action that
- * strikes with no weapon, as „Kopnij” does, the very character.
+ * one blow, and broken out of its slot at its limit, its piece with it (D-145), and whether it broke;
+ * for an action that strikes with no weapon, as „Kopnij” does, the very character.
  */
 function afterBlow(
   character: RunCharacter,
@@ -81,7 +78,16 @@ function afterBlow(
   const piece = combatPiece(character, action);
   if (item === null || piece === null || !isWeapon(item))
     return { character, broke: false };
-  return struck(character, item, piece.slot);
+  const blow = struck(character, item, piece.slot);
+  if (!blow.broke) return blow;
+  // The piece that broke leaves with the slot it stood in.
+  return {
+    character: {
+      ...blow.character,
+      gearPieces: { ...blow.character.gearPieces, [piece.slot]: null },
+    },
+    broke: true,
+  };
 }
 
 /**

@@ -16,6 +16,7 @@ import {
   type GearSlot,
 } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
+import { type Carried, putOn } from "./pieces.js";
 import { nearestTile, neighbours, sameHex, tileAt } from "./hex.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -427,21 +428,16 @@ function equipRefusal(
 }
 
 /**
- * The gear and the backpack after „Załóż — {rzecz}” puts one piece of `item` from the backpack into
- * its slot and the piece that slot held, if any, into the backpack (D-458), so the count of the
- * backpack never rises; null where it cannot, in the cases `equipRefusal` names. Inputs are not changed.
+ * The gear, the backpack and their pieces after „Załóż — {rzecz}” puts one piece of `item` from the
+ * backpack into its slot and the piece that slot held, if any, into the backpack (D-458), so the count
+ * of the backpack never rises; of a kind kept piece by piece it takes the first piece of the backpack
+ * and puts the piece of the slot back as the last (D-474). Null where it cannot, in the cases
+ * `equipRefusal` names. Inputs are not changed.
  */
-export function equipped(
-  character: Pick<RunCharacter, "gear" | "backpack">,
-  item: ItemId,
-): Pick<RunCharacter, "gear" | "backpack"> | null {
+export function equipped(character: Carried, item: ItemId): Carried | null {
   const slot = equipSlot(character.gear, item);
   if (slot === null || equipRefusal(character, item) !== null) return null;
-  const held = character.gear[slot];
-  const backpack = { ...character.backpack };
-  backpack[item] -= 1;
-  if (held !== null) backpack[held] += 1;
-  return { gear: { ...character.gear, [slot]: item }, backpack };
+  return putOn(character, slot, item);
 }
 
 /**

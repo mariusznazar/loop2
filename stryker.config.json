@@ -51,6 +51,7 @@
       "tests/sim/map-card.test.mjs",
       "tests/sim/new-account-first-pass.test.mjs",
       "tests/sim/pieces.test.mjs",
+      "tests/sim/pieces-run.test.mjs",
       "tests/sim/pressure.test.mjs",
       "tests/sim/previous-programs.test.mjs",
       "tests/sim/program-counts.test.mjs",

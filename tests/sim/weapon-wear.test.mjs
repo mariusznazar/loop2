@@ -18,6 +18,7 @@ import {
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
 import { takeOffPiece } from "../../dist/browser/sim/gear.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { blowLimit } from "../../dist/browser/sim/wear.js";
@@ -63,6 +64,13 @@ const NO_PIECES = {
   bandage: 0,
 };
 
+const NO_GEAR_PIECES = Object.fromEntries(
+  Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),
+);
+const clubPiece = () => pieceOfKind("club");
+/** The pieces of `count` clubs of the backpack, each a piece of the kind with its numbers. */
+const clubPieces = (count) => Array.from({ length: count }, clubPiece);
+
 /**
  * The result of a fight with the wolf of a map run of Las at its start whose character follows the
  * rules `rules`, holds `gear` in its slots and `pieces` in its backpack, has lost `wear` blows of each
@@ -83,6 +91,11 @@ function fight(
     { ...NO_PIECES, ...pieces },
     { ...EMPTY_GEAR, ...gear },
     wear,
+    clubPieces(pieces.club ?? 0),
+    {
+      ...NO_GEAR_PIECES,
+      mainHand: gear.mainHand === "club" ? clubPiece() : null,
+    },
   );
   return resolveCombat(
     { ...run, body: { ...run.body, health } },

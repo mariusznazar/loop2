@@ -5,6 +5,7 @@ import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { actionPrice, judgeProgram } from "../../dist/browser/sim/program.js";
 import {
   checkProgram,
@@ -20,6 +21,20 @@ const STICK_STRIKE = { kind: "strike", item: "stick" };
 const CLUB_STRIKE = { kind: "strike", item: "club" };
 const ALWAYS = { kind: "always" };
 
+/**
+ * The character of a map run holding `backpack` in counts, with a piece of the club for each club of
+ * the count: the pieces a holder of clubs has beside its counts.
+ */
+function holding(character, backpack) {
+  return {
+    ...character,
+    backpack: { ...character.backpack, ...backpack },
+    backpackPieces: Array.from({ length: backpack.club ?? 0 }, () =>
+      pieceOfKind("club"),
+    ),
+  };
+}
+
 /** An encounter of a character with a program of one rule: the action given by its kind, or whole. */
 function encounter(action, backpack = {}) {
   const program = programFromRules({
@@ -28,26 +43,14 @@ function encounter(action, backpack = {}) {
   });
   const run = newMapRun(map, 1, program, { mapId, characterId: 1 }).run;
   return {
-    run: {
-      ...run,
-      character: {
-        ...run.character,
-        backpack: { ...run.character.backpack, ...backpack },
-      },
-    },
+    run: { ...run, character: holding(run.character, backpack) },
     program,
   };
 }
 
 function runWithProgram(program, backpack = {}) {
   const run = newMapRun(map, 1, program, { mapId, characterId: 1 }).run;
-  return {
-    ...run,
-    character: {
-      ...run.character,
-      backpack: { ...run.character.backpack, ...backpack },
-    },
-  };
+  return { ...run, character: holding(run.character, backpack) };
 }
 
 test("four stick strikes defeat the wolf after three bites, leaving 79 health", () => {
@@ -310,6 +313,10 @@ function armed(program, { gear = {}, backpack = {}, skills = {} } = {}) {
     character: {
       ...run.character,
       gear: { ...run.character.gear, ...gear },
+      gearPieces: {
+        ...run.character.gearPieces,
+        ...(gear.mainHand === "club" && { mainHand: pieceOfKind("club") }),
+      },
       skills: { ...run.character.skills, ...skills },
     },
   };
@@ -345,6 +352,12 @@ test("a club strike deals 12, so two strikes defeat the wolf after two bites, le
     [12, 0],
   );
   assert.equal(result.gear.mainHand, "club");
+  // The piece in the hand stays in the hand, the numbers it was drawn with unchanged.
+  assert.deepEqual(
+    result.gearPieces.mainHand,
+    run.character.gearPieces.mainHand,
+  );
+  assert.deepEqual(result.backpackPieces, []);
 });
 
 test("each bought rank of „Mocniejszy cios” adds 2 damage to a strike with any weapon", () => {
@@ -423,6 +436,9 @@ test("a strike with another weapon in the main hand is not carried out, and its 
     assert.equal(result.gear.mainHand, inHand);
     assert.equal(result.backpack.stick, 1);
     assert.equal(result.backpack.club, 1);
+    // Nor does it move the piece of the club: the club of the backpack stays the one piece it was.
+    assert.deepEqual(result.backpackPieces, run.character.backpackPieces);
+    assert.deepEqual(result.gearPieces, run.character.gearPieces);
   }
 });
 
@@ -475,6 +491,15 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
     assert.equal(result.gear.mainHand, taken);
     assert.equal(result.backpack[taken], 0);
     assert.equal(result.backpack[left], 1);
+    // A club taken into the hand takes its piece with it; a stick has none to take.
+    assert.deepEqual(
+      result.gearPieces.mainHand,
+      taken === "club" ? pieceOfKind("club") : null,
+    );
+    assert.deepEqual(
+      result.backpackPieces,
+      taken === "club" ? [] : [pieceOfKind("club")],
+    );
   }
 });
 
