@@ -231,7 +231,7 @@ test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", (
 // code rather than read from its row and the character's ranks, stays in the hand when it breaks,
 // keeps its count after the break, or leaves the turn of its break unmarked or marks another turn.
 test("the strike that reaches the weapon's limit breaks the piece: the main hand is empty, the count of its kind is 0 and that turn alone is marked", () => {
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal and break at the limit of blows the data of the item give, the broken piece leaving the main hand"
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands, a break sets the count of its kind to zero"
   const stick = fight([always(STRIKE_STICK), always(KICK)], {
     gear: { mainHand: "stick" },
