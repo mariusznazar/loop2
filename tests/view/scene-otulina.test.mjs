@@ -2,8 +2,9 @@
 // tests/view/page-document.mjs (D-264): while Otulina lasts on the map run the scene holds one element
 // of it, in the layer order between the mage and the tint; it stands as a state of the scene in the
 // player's pause and at the three moments in which time stands still, and goes when Otulina ends or
-// breaks. The mage stays where it stands at „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”. Its look
-// is the next slice's; the cases read only whether the element stands, where and as long as it does.
+// breaks. The mage stays where it stands at „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”. The glow
+// the stylesheet draws on the mage's box while the element stands is no part of jsdom's reading; the
+// cases read only whether the element stands, where and as long as it does.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
