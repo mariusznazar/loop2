@@ -108,6 +108,7 @@ const landed = (run) => stepMinute(run, forest, IDLE);
 // first chosen whatever its steps, a revealed tile counted, or a tile with no moss revealed.
 test("„Wyczuj — Mech” reveals the nearest unrevealed tile with moss within 2 steps, the earlier in the list of two equally near, and no other", () => {
   // decision: D-25 "„Wyczuj — {rzecz}” reveals the nearest unrevealed tile within 2 steps of the character, the tile it stands on included, on which the thing lies, with the discoveries of an exploration."
+  // decision: D-25 "Of tiles equally near it reveals the one earlier in the list of the map's tiles."
   const tiles = tilesAround({
     0: { revealed: false, stock: MOSS },
     1: { stock: MOSS },

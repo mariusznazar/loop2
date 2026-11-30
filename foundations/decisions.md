@@ -5068,9 +5068,9 @@ The frame of the button of the temperature cell takes the role `warming-frame`, 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the fill, the name and the numbers of a met requirement of the solving condition in the header in `positive`, on a track in `highlight`, through the real stylesheet, and a met requirement marked `positive` after a completion; „Odbierz” drawn as the button of the kind `positive`; the fill of the bar of health in the body row in `positive` and that of satiety in `satiety-fill`, each on a track in `highlight`; the number of a value of the body row below its threshold, health below 35 included, and the zone of overheating of the scale of temperature in `danger`; the frame of the temperature cell in `warming-frame` by a fire and in `chill-zone` away from it, whatever the colour of the text inside it; the frame of the card of a character on Siedziba in `positive` and the dot „●” beside its name while its earning loop goes on, and neither outside one, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the message under a number field holding a wrong value, written in `warning`; the text of the button „Zakończ” in `danger` at rest and under the pointer; the bar at a program rule that can start in `positive`, beside an action in `text-strong`; the fill of the progress bar over the mage's head in `positive` on a track in `highlight`, in a badge on `panel`; the text of „Odbierz” in `positive` under the pointer too; the bar of the picked row of the catalog of maps in `positive`; the plaque of a discovery in the scene on `panel` with its frame in `discovery`; the frame of the temperature cell in `warming-frame` while Otulina lasts, at 37.0 °C and on a map that cools the body alike.
-  - violates: the message of a wrong value in a field written in `danger`; `discovery` used for a message that the player changed the program; the bar at a program rule drawn in the colour of the text beside it; the progress bar over the mage's head filled in `warning`; the frame of a discovery's plaque in `text-strong` or `warning`, so that a discovery in the scene looks like an ordinary badge; the frame of the temperature cell in `chill-zone` while Otulina lasts.
+- **Verification:** invariants: design-token-contrast. tests: the fill, the name and the numbers of a met requirement of the solving condition in the header in `positive`, on a track in `highlight`, through the real stylesheet, and a met requirement marked `positive` after a completion; „Odbierz” drawn as the button of the kind `positive`; the fill of the bar of health in the body row in `positive` and that of satiety in `satiety-fill`, each on a track in `highlight`; the number of a value of the body row below its threshold, health below 35 included, and the zone of overheating of the scale of temperature in `danger`; the frame of the temperature cell in `warming-frame` by a fire and while Otulina lasts, at 37.0 °C and on a map that does not cool the body too, and in `chill-zone` away from it and once Otulina has ended, whatever the colour of the text inside it; the frame of the card of a character on Siedziba in `positive` and the dot „●” beside its name while its earning loop goes on, and neither outside one, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
+  - complies: the message under a number field holding a wrong value, written in `warning`; the text of the button „Zakończ” in `danger` at rest and under the pointer; the bar at a program rule that can start in `positive`, beside an action in `text-strong`; the fill of the progress bar over the mage's head in `positive` on a track in `highlight`, in a badge on `panel`; the text of „Odbierz” in `positive` under the pointer too; the bar of the picked row of the catalog of maps in `positive`; the plaque of a discovery in the scene on `panel` with its frame in `discovery`.
+  - violates: the message of a wrong value in a field written in `danger`; `discovery` used for a message that the player changed the program; the bar at a program rule drawn in the colour of the text beside it; the progress bar over the mage's head filled in `warning`; the frame of a discovery's plaque in `text-strong` or `warning`, so that a discovery in the scene looks like an ordinary badge.
 - **Origin:** none
 
 *Rationale:* The meanings are those the signal colours — green, orange, red, yellow and violet — carry in loop, the game whose look loop2 starts from, so they read as they do there; the character's outline takes a role of its own, though at the start it may share the value of the yellow of `discovery`. The meanings stay fixed while the values may change: a new or changed meaning takes a change of this decision, and as it is not yet known what will change in the interface, the meanings stay as they are for now. The bar of a program rule takes the two colours that already say that something works and that something is not carried out, so it reads as it does in loop, and it must keep the threshold the text roles keep on every background of a row; the 4.5:1 those two roles already keep on every background is more than the 3:1 the bar needs, so the bar adds no pair to check. D-279 has a frame or a bar at a text take the colour of that text; the bar of a rule speaks of the state of the rule and not of the text beside it, and whichever colour it takes differs from the colour of that text, so it is no such bar. The fill of the progress bar over the mage's head says that the action is going on, which `positive` says in text, and it keeps the threshold of a part that is no text, against what it stands on. The bar of a requirement of the solving condition turns `positive` once the requirement is met, as in loop, since the requirement is then in order. The picked row of the catalog of maps takes the green bar of the predecessor game's picked row, since its card is the one open on the right, which is active now, and on a side-by-side of the two screens the predecessor's row stood out more; a chosen button or tab stays on `selected` (D-40). The plaque of a discovery takes the colour that says in text that something new was discovered, as a frame, so that what comes out of the forest at a discovery tells from the badge of an action by its colour and keeps the threshold of a part that is no text, against the `panel` it stands on. The bars of the body row take the colours of their values, health green, satiety orange, nature energy white and temperature from blue to red through a neutral grey, so that four bars side by side tell which value each is: health takes `positive`, which already fills the bars of the game; satiety takes an orange of its own, since `warning` says that something is not carried out and stays out of every bar; the zone of overheating and the number of a value below its threshold take `danger`, since the character may be lost there, and low health after a fight threatens that too. The frame of the temperature cell at a fire and under Otulina takes the amber of loop's warm bar, which loop shows under its wrap as at a fire, in a role of its own, though it may share the value of `discovery`, so that `discovery` keeps saying only that something new was discovered and a change of it does not move the frame; the bluish frame takes the blue of the chill zone, which says the same thing of the body. That frame speaks of what acts on the character, as the state bar of a rule speaks of the rule, so it is no frame at a text and keeps its colour whatever the text inside it. The card of a character whose earning loop goes on takes the green frame and the green dot of loop's tile, since its earning loop is active now, so that a running earning loop shows on the screen by its colour at a glance; that frame speaks of the earning loop, not of the text in the card, so it is no frame at a text either. Accepted with it: the colour repeats what the line of the earning loop says under it, and the green frame stands beside the red „Zatrzymaj”.
@@ -5805,9 +5805,7 @@ Discoveries of a manual map run enter the Understanding where their cause occurs
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175
-- **Verification:** invariants: minute-span-split · nature-energy-range. tests: outside combat, the loss of health and the streak counted from the body after the game minute's cooling and the fall of satiety, nature energy coming back by satiety after its fall and before a lighting ending in the minute pays, a campfire and a stick lit in a minute warming from the next, a death in the minute leaving the ending action, its discovery, the burning and the renewal of the tiles undone, an exploring ending in a minute of renewal keeping the renewal, a completion after the rest of the minute with no pick, the next pick in the minute the action ends, and an attack taking the place of the pick after an action ending in its minute has landed, interrupting any action still running; in combat, the body and the return of nature energy standing while the streak, the burning and the renewal go on, the turns resolving in the last combat minute with their result, cooldown and beaten attack recorded, a death in it before the completion is checked, a completion in an earlier combat minute ending the encounter with no turns, and the next ordinary pick in the minute the encounter ends; discoveries entering where the body, the ending action or the attack brings them, collected once for the minute, a rule written at the first chill picked in that minute but not during combat, and the map run pausing after the whole minute of a discovery. For Otulina in the order of a minute and for the nature energy and the blows that the turns of combat take, an agent compares a change with the part no test holds yet:
-  - complies: an „Otul” landing in minute t warming the body from minute t+1, one minute of its Otulina passing in each of the minutes that follow outside combat and none in the minutes of combat; the turns of an encounter in which a mage with 15 nature energy carries out one „Iskra”, taking 10 of it, and passes over its next rule with „Iskra” for a later one; a creature's blow that a dodge brought to zero counting against the Otulina of „Druga skóra”
-  - violates: Otulina warming in the minute its „Otul” lands; Otulina passing or warming in a minute of combat; the turns of an encounter reading the energy as it stood at the attack
+- **Verification:** invariants: minute-span-split · nature-energy-range. tests: outside combat, the loss of health and the streak counted from the body after the game minute's cooling and the fall of satiety, nature energy coming back by satiety after its fall and before a lighting ending in the minute pays, a campfire and a stick lit in a minute warming from the next, a death in the minute leaving the ending action, its discovery, the burning and the renewal of the tiles undone, an exploring ending in a minute of renewal keeping the renewal, a completion after the rest of the minute with no pick, the next pick in the minute the action ends, and an attack taking the place of the pick after an action ending in its minute has landed, interrupting any action still running; in combat, the body and the return of nature energy standing while the streak, the burning and the renewal go on, the turns resolving in the last combat minute with their result, cooldown and beaten attack recorded, a death in it before the completion is checked, a completion in an earlier combat minute ending the encounter with no turns, and the next ordinary pick in the minute the encounter ends; discoveries entering where the body, the ending action or the attack brings them, collected once for the minute, a rule written at the first chill picked in that minute but not during combat, and the map run pausing after the whole minute of a discovery; an „Otul” landing in minute 5 warming the body from minute 6, one minute of its Otulina passing in each of the minutes that follow outside combat and none in the five minutes of an encounter, the Otulina and the body's temperature as they were through them; a death in the minute in which an „Otul” lands leaving it no hold, and an Otulina that lasts spending that minute with its warmth; in combat the turns taking the nature energy of the combat spells they carry out, a mage with 15 nature energy carrying out one „Iskra” and passing over its next rule with „Iskra” for a later one, each turn reading what the turns before it left, and the creature's blows counting against the Otulina of „Druga skóra”, a blow a dodge brought to zero included.
 - **Origin:** none
 
 *Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved.
@@ -6452,13 +6450,13 @@ While Otulina lasts, the body gains 0.1 °C in each game minute, wherever the ch
 - **Verification:** tests: the body cooling in each game minute outside combat, faster on Las —
   głębiej than on Las and not at all on a map whose ambient temperature is the body's starting
   temperature or above it, as the minutes the body lasts, the notes of the body row and the card
-  of a map read it; the ambient temperature standing in each game map's data. For Otulina, an agent
-  compares a change with the part no test holds yet:
-  - complies: a character under Otulina gaining 0.1 °C in each game minute on any tile of the map
-    for 60 minutes, and no map run beginning with an Otulina left from the one before; with
-    „Druga skóra” the Otulina lasting through any number of minutes and breaking at its third blow
-  - violates: an Otulina warming only on the tile of a campfire; an Otulina that goes on into the
-    next map run; an Otulina with „Druga skóra” that ends with time
+  of a map read it; the ambient temperature standing in each game map's data; an „Otul” landing in
+  minute 5 warming the body by 0.1 °C in each of the 60 minutes after it and then no more, with a
+  rank of „Dłuższa otulina” for 80, the campfire and Otulina warming together up to 37.0 °C; with
+  „Druga skóra” the Otulina holding 3 blows and warming through any number of minutes, none of
+  which passes, and breaking at the third blow of the creature; no map run begun anew holding an
+  Otulina, and the saved game loading back the Otulina „Otul” casts and refusing one of more
+  minutes or blows than the character's skills give.
 - **Origin:** none
 
 *Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps.
@@ -7032,15 +7030,20 @@ An exception to the first strike of the side that attacked is the character with
   program rules, and the wolf acting by them; an attack interrupting the action under way, which is
   lost; „Załóż — patyk” carried out in a combat turn that is the character's turn, the wolf acting
   in it as in any turn and the program not passing in the same turn to the next rule, and out of
-  combat lasting 1 minute. For where a creature's behaviour comes from and for „Rozbłysk” and
-  „Zawierucha”, which no test holds yet, an agent compares a change with the part no test and no
-  invariant holds:
+  combat lasting 1 minute; the character with „Rozbłysk” bought acting before the wolf's bite in
+  every turn, and the kick that beats the wolf and the flight by „Podmuch” ending their turn with no
+  action of the wolf, while without the branch, or with „Mocniejsza iskra” alone, the wolf bites
+  first, the record of the encounter saying whether the mage was first; „Zawierucha” taking the
+  wolf's next two actions, each a turn of the record, the encounter going on, and a second one
+  setting the lost turns back to two; the record reading the turns in the order the encounter gave
+  them, the mage's action before the creature's where it acted first, and a turn the creature loses
+  reading its getting up; the saved game loading back a result in which the mage acted first and a
+  turn lost to „Zawierucha”, and refusing the mage first without „Rozbłysk” and a lost turn where
+  the character has no „Zawierucha”. For where a creature's behaviour comes from, an agent compares
+  a change with the part no test and no invariant holds:
   - complies: a new creature added to data together with its pairs of condition and action, which
-    the engine reads as it reads the wolf's; a character with „Rozbłysk” acting before the creature
-    in the first turn and in the turns after it, when the creature attacked; a creature after
-    „Zawierucha” giving up its next two turns, the encounter going on
-  - violates: „Rozbłysk” giving the first action of the first turn alone; a creature after
-    „Zawierucha” losing the encounter; a wolf's behaviour written as a branch of the engine, though it gives the same turns as
+    the engine reads as it reads the wolf's
+  - violates: a wolf's behaviour written as a branch of the engine, though it gives the same turns as
     its data pairs
 - **Origin:** none
 
@@ -7075,13 +7078,13 @@ The turns take in M+5 the nature energy of the spells they carry out, each turn 
   health recovery and the return of nature energy standing still in those minutes while burning and
   resource renewal go on and the streak grows, and health changing in the minute of the turns; an
   edit of the program in those minutes leaving the resolution minute, the attack generator and the
-  cooldown as they were and setting the streak and the beaten attacks to zero. For Otulina and for
-  the energy the turns take, an agent compares a change with the part no test holds yet:
-  - complies: an encounter in which a mage with 15 nature energy carries out „Iskra” in its first
-    turn, the energy then 5 at the turn after it and the next rule with „Iskra” passed over; an
-    Otulina with 40 minutes left still having 40 after the five minutes of an encounter
-  - violates: the energy of a spell of combat taken at the attack or after the encounter; an Otulina
-    that loses its minutes in the minutes of combat
+  cooldown as they were and setting the streak and the beaten attacks to zero; Otulina standing
+  still through the five minutes of an encounter, its minutes and the body's temperature as they
+  were, and passing again in the minute after it; a mage with 15 nature energy carrying out one
+  „Iskra” in its turns, taking 10 of it, and passing over its next rule of „Iskra” for the next
+  rule, each turn reading the energy the turns before it left; the creature's blows counting against the Otulina of
+  „Druga skóra”, a blow a dodge brought to 0 included, an encounter that ends right after the third
+  blow leaving no Otulina, and an Otulina of minutes keeping its minutes.
 - **Origin:** none
 
 *Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is reading the actions afterwards instead of watching them unfold. The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
@@ -7107,12 +7110,9 @@ After an encounter that „Podmuch” ended in flight the next attack may come o
   completion, so that two programs on one seed meet their first attack in the same minute;
   „Wytwórz” and „Opatrz” taking what they use out of the backpack when they end, together with
   their effect: an attack before the end of either leaving the pieces in the backpack and giving
-  nothing, and an attack in the minute in which either ends coming after its effect. For the
-  cooldown after a flight, which no test holds yet, an agent compares a change with the part no test
-  holds:
-  - complies: a map with a cooldown of 180 minutes and an encounter ended by „Podmuch” in minute E,
-    the first eligible minute being E+91
-  - violates: the first eligible minute after such a flight being E+181, or E+90
+  nothing, and an attack in the minute in which either ends coming after its effect; on a map with a
+  cooldown of 180 minutes an encounter ended by „Podmuch” in minute E leaving the first eligible
+  minute E+91 and not E+90, the flight beating no attack.
 - **Origin:** none
 
 *Rationale:* Independent trials make a difference of programs a difference of behaviour rather than luck; the full cooldown makes its boundary explicit, at the cost of delaying the next chance until the following minute. An action that takes its pieces when it ends, as every action of the game does, costs only the time when an attack interrupts it. Accepted with it: making a thing on a map with a wolf risks time and not the pieces, though the player cannot choose the moment of an attack, which is random. After a flight the cooldown is half the map's, as in the predecessor game's design of the spell, and the comparison is the strict one that the full cooldown uses.
@@ -7131,14 +7131,13 @@ The first wolf attack brings the spells „Iskra” and „Podmuch” into the U
   „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding and pausing the
   game after the attack minute and before the first turn; the game adding no rule at that attack; a
   later attack of the known wolf leaving time running; the first attack bringing „Załóż” and
-  „Puste” into the Understanding with them, neither known before it. For a later attack in a minute
-  that discovers something else and for „Iskra” and „Podmuch”, which no test holds yet, an agent
-  compares a change with the part no test holds:
+  „Puste” into the Understanding with them, neither known before it; the first wolf attack bringing
+  „Iskra” and „Podmuch” with their trees in its minute, neither known before it. For a later attack
+  in a minute that discovers something else, an agent compares a change with the part no test holds:
   - complies: an attack of the known wolf in the game minute a finished exploration reveals a new
-    item, the game stopping for that discovery; the first wolf attack bringing „Iskra” and „Podmuch”
-    with the wolf
+    item, the game stopping for that discovery
   - violates: such a minute running on without the stop because the attacking creature is already
-    known; „Iskra” known before the first wolf attack
+    known
 - **Origin:** none
 
 *Rationale:* The encounter teaches the player what its counter can use; keeping the program theirs accepts that resuming with no combat rule can kill the character. „Załóż” and „Puste” come with the encounter, together with the strike, the kick and the dodge, and so do the spells of combat „Iskra” and „Podmuch”. Accepted with it: before the first attack the player puts pieces on the gear on the screen Postać alone, and a program does not put bandages into the pockets by itself.
@@ -7177,14 +7176,18 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   same turn, an item that fits no pocket taken into none and refused, giving back what „Opatrz —
   Opatrunek” gives with the same bandage, the bought ranks of „Mocniejszy zwój” included, never above
   full health, and passed over at full health, opened to the character that bought its branch alone,
-  while „Opatrz” stays out of combat. For a creature's dodge, the end of an encounter and the
-  spells of combat, which no test holds yet, an agent compares a change with the part no test holds:
+  while „Opatrz” stays out of combat; „Iskra” in a turn with no target dealing 6, and 8 with a rank
+  of „Mocniejsza iskra”, the data giving it its 6 and the rank its 2; „Podmuch” ending the encounter
+  in flight at the mage's action, the wolf unbeaten and its health as it was; „Zawierucha” taking
+  the wolf's next two turns; the three spells of combat among the actions of the data with their
+  status words for the record. For a creature's dodge, the end of an encounter and „Iskra” with the
+  three ranks of „Mocniejsza iskra”, which no test holds yet, an agent compares a change with the
+  part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first bite
-    of the next; „Iskra” in a rule of combat with no target dealing 6, and 12 with the three ranks of
-    „Mocniejsza iskra” bought
+    of the next; „Iskra” dealing 12 with the three ranks of „Mocniejsza iskra” bought
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter
-    lowering the first bite of the next; „Iskra” dealing 10, or asking for a target
+    lowering the first bite of the next; „Iskra” asking for a target
 - **Origin:** none
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a single pending reduction describes the next strike rather than a store of protection. The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; with two ranks of the dodge branch the dodge takes the whole strike of the wolf; later tuning is a change of data and tests. „Iskra” deals 6 damage as the stick does, and 12 with its branch bought in full, as much as the club of the data deals, so a mage with energy and no weapon strikes as the club does while its energy lasts; the 10 damage and the 3 a rank of the predecessor game would let a mage with no weapon strike harder than the stick and hardly weaker than the club, though a map asks for a weapon stronger than the stick. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are.
@@ -7229,13 +7232,13 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   health was lost to cold, to hunger or to a blow of combat, and never above full health; „Opatrz”
   not carried out in combat or at full health, and the piece staying in the backpack where health
   is full when it ends; „Opatrz — Opatrunek” giving back 5 health more for each bought rank of
-  „Mocniejszy zwój”, and no more than full health with the ranks bought. For „Odnów — {rzecz}”,
-  which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Odnów — Tłuk” with a club that has lost 3 blows in the main hand giving back 3, with
-    one that has lost 7 giving back 4, and the club of the backpack and the counts untouched;
-    refused with an empty main hand, with the stick in it or with a club that has lost none
-  - violates: „Odnów — Tłuk” waiting for 10 lost blows as „Napraw — Tłuk” does; „Odnów — Patyk”
-    carried out; a club of the backpack renewed
+  „Mocniejszy zwój”, and no more than full health with the ranks bought; „Odnów — Tłuk” taking 4
+  blows off the wear of the club in the main hand and 6 with a rank of „Głębsza odnowa”, never below
+  0, the club of the backpack and the counts as they were, the targets of „Odnów” those of the mark
+  of repair, „Odnów — Patyk” with a worn stick in the hand renewing nothing and taking nothing, and
+  „Odnów — Tłuk” read „nic do naprawy” and carried out with no energy taken and no practice given
+  with an empty hand, another item in it or a club that has lost no blow, and carried out with a club
+  worn by 1 blow or by 12, waiting for no number of lost blows.
 - **Origin:** none
 
 *Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The wear of a weapon kept piece by piece counts at the piece, since a piece differs from another in its numbers and its wear is one of them (D-471), so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; the stick, counted in pieces, keeps the count of the character for its kind, as the predecessor game counted wear for a kind of item, and a death that takes the gear leaves no piece that was wearing, so it sets the count of the stick to zero and takes the pieces the character carried, while the pieces of the chest keep their wear. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear takes the pieces the character carried, worn or not, and sets the count of the stick to zero, though taking a worn piece off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). „Odnów — {rzecz}” renews the piece in the main hand as the repair with rope does, and it needs no threshold of lost blows, since the spell uses up no rope that a renewal of a few blows would waste. A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first wolf attack (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero.
@@ -7255,12 +7258,12 @@ The encounter ends immediately when either side reaches zero health: a creature 
   without answering the lethal strike; 40 turns of at most one action of each side, after which the
   creature leaves and the attack stays unbeaten; a character with no feasible rule whose action it
   can carry out in combat giving up its action of the turn; every resolved encounter starting the cooldown again; combat wounds
-  leaving the streak as it stands. For „Podmuch”, which no test holds yet, an agent compares a change
-  with the part no test holds:
-  - complies: an encounter in which the character carries out „Podmuch” ending at that action, the
-    attack unbeaten and the record giving a result that is no leaving at the limit of turns
-  - violates: „Podmuch” adding a beaten attack; the record of such an encounter reading as the
-    creature's leaving at the limit of turns
+  leaving the streak as it stands; „Podmuch” ending the encounter at the mage's action with a result
+  of its own, a flight, no attack beaten, and the record reading that end in words of its own, „Wilk
+  odleciał — starcie przerwane.”, and not as the creature's leaving at the limit of turns; each turn
+  the creature loses to „Zawierucha” counting in the 40; a turn in which the mage, acting first,
+  beats the creature or flees holding no action of the creature, and the wolf's lethal bite after
+  the mage's action ending the encounter in that turn.
 - **Origin:** none
 
 *Rationale:* Immediate death makes the recorded result reflect the actions actually survived, and a limit ends a duel in which neither side can finish the other; the limit does not save a helpless character from lethal strikes. A creature that the mage flees from is not beaten, so the attack stays unbeaten as at the limit of turns, and the record gives the flight a result of its own, since after it the cooldown is half the map's (D-142) and the player reads in the record that the creature neither fell nor left of itself (D-147).
@@ -7328,11 +7331,10 @@ An attacking creature appears in the encounter's text and in the scene, and the 
   one practice for each strike dealt, „Kopnij” growing „Kopanie” and „Odskocz” growing „Unik przed
   ciosem”, each of these skills among the elemental mage's predispositions; „Ucisk — {rzecz}” with
   every target of healing growing „Opatrywanie małych ran”, the skill that „Wytwórz — Opatrunek” and
-  „Opatrz — Opatrunek” grow too, and that skill among the elemental mage's predispositions. For the
-  spells „Iskra”, „Podmuch” and „Zawierucha”, an agent compares a change with the part no test holds:
-  - complies: „Iskra” growing „Rzucanie czaru Iskra”, and „Podmuch” and „Zawierucha” both growing
-    „Rzucanie czaru Podmuch”, each tree among the elemental mage's predispositions
-  - violates: „Zawierucha” growing no skill, or „Iskra” growing „Walka bronią jednoręczną”
+  „Opatrz — Opatrunek” grow too, and that skill among the elemental mage's predispositions; „Iskra”
+  growing „Rzucanie czaru Iskra” and „Podmuch” and „Zawierucha” both „Rzucanie czaru Podmuch”, one
+  practice for each spell carried out, and the trees of the five spells among the elemental mage's
+  predispositions.
 - **Origin:** none
 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it. „Iskra”, „Podmuch” and „Zawierucha” are spells, so each grows the tree of its spell, and „Zawierucha”, the action that the branch of the tree of „Podmuch” opens, grows that tree as „Ucisk — {rzecz}” grows the tree of the branch that opens it, so that the spells are open to the mage through its predispositions too (D-120). Accepted with it: „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch”, which costs 20.
@@ -7427,16 +7429,19 @@ the rule stays in the program, naming „brak energii natury: {ma} z {trzeba}”
 - **Verification:** invariants: nature-energy-range. tests: „Zapal — ognisko”, „Zapal — patyk” and
   „Zapal — ognisko” with „Czysty płomień” feasible with nature energy equal to the price of 10 and
   not with less; a program passing over its rule „Zapal — patyk” with 5 nature energy to pick the
-  next rule, and picking it with 10. For a program rule of „Zapal — ognisko” passed over and for
-  the rule staying in the program, an agent compares a change with the part no invariant and no
-  test holds, and for the spells other than Płomyk, which no test holds yet:
+  next rule, and picking it with 10; „Otul” refused with 24 nature energy, naming „brak energii
+  natury: 24 z 25”, and carried out with 25, „Wyczuj — {rzecz}” with 9 and 10 and „Odnów — {rzecz}”
+  with 14 and 15 the same, 24.9 not reaching 25; a program rule of a spell passed over, staying in
+  the program with its reason and winning again once the energy reaches the price; the energy of
+  „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving when the spell has taken place, none of
+  „Otul” leaving where an attack cuts it short, and the energy of a spell of combat taken in its
+  turn. For a program rule of „Zapal — ognisko” passed over and for the rule staying in the
+  program, an agent compares a change with the part no invariant and no test holds:
   - complies: a program rule „Zapal — ognisko” passed over with 5 nature energy and the next
     program rule carried out, the rule still standing in the program and carried out once the
-    energy has come back to 10; a program rule „Otul” passed over with 15 nature energy, naming
-    „brak energii natury: 15 z 25”, the 25 leaving only when the spell has taken place
+    energy has come back to 10
   - violates: a program rule of Płomyk taken out of the program, or switched off, for want of
-    nature energy; a spell that takes its energy when it starts, an attack that interrupts it
-    having taken the energy
+    nature energy
 - **Origin:** none
 
 *Rationale:* a spell the mage cannot pay for is no action of the character to carry out then, so the
@@ -7661,17 +7666,19 @@ Below an open tree each branch gives its name, rank and maximum rank, descriptio
   practice of the map run going on included, and nowhere where it gives none or the character is in
   no earning loop; the trees folded at each building of the screen and opened and folded again by a
   click on the row of a tree; each branch's name, rank and maximum rank and description, „teraz → po
-  kupnie · cena” for a numerical branch, the price alone for „Zwiad” and for „Ucisk” with no
-  before-and-after value, and „Kup” disabled for too few
-  points and for a full branch; a full branch keeping its present value alone. For the heading of the
-  section, the keyboard on the fold of a row in a real browser and the price alone of „Obchód”,
-  „Czysty płomień”, „Druga skóra”, „Rozbłysk” and „Zawierucha”, an agent compares a change with the part no test holds:
+  kupnie · cena” for a numerical branch, the price alone for „Zwiad”, „Ucisk”, „Druga skóra”,
+  „Rozbłysk” and „Zawierucha” with no before-and-after value, and „Kup” disabled for too few
+  points and for a full branch; a full branch keeping its present value alone; each of the five
+  spell trees standing as a row at level 1 with its first threshold, a level and a point for each
+  threshold reached and „najwyższy” after the last, and „+{n} pkt czeka w pętli” on a spell tree
+  where the practice waiting reaches a threshold and nowhere else. For the heading of the section,
+  the keyboard on the fold of a row in a real browser and the price alone of „Obchód” and „Czysty
+  płomień”, an agent compares a change with the part no test holds:
   - complies: the section headed „Umiejętności”; Enter and Space on the fold of the row of a tree
     opening the tree in the browser, as the browser's own click of a native button; „Obchód” at
-    rank 0 reading its description and „cena 3” with no before-and-after values; „Druga skóra”,
-    „Rozbłysk” and „Zawierucha” reading so too
+    rank 0 reading its description and „cena 3” with no before-and-after values
   - violates: the section standing with no heading „Umiejętności”; a key handler on the fold that
-    stops Enter or Space; „false → true” beside „Czysty płomień”; „teraz → po kupnie” beside „Rozbłysk”
+    stops Enter or Space; „false → true” beside „Czysty płomień”
 - **Origin:** none
 
 *Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and thirty branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; for a branch without a number the player reads what it gives from its description alone; and the row of a fully bought branch is shorter than the others.
@@ -7796,17 +7803,22 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   made, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank
   and the bandage not, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and an item laid
   in the data getting „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree with no
-  change of the branches. For the size of the gain of „Wprawne oko”, the other prices, the
-  thresholds, effects and prices of the five spell trees and these numbers standing in the data of
-  the character skills, an agent compares a change with the part no test holds:
+  change of the branches; the five spell trees standing last among the fifteen character skills
+  with their names, thresholds and the actions that grow them, and the elemental mage's
+  predispositions holding them; the nine branches of the spell trees with their names, prices,
+  descriptions, units and previews and the effect each carries in the data, and the numbers later
+  code reads — the minutes of Otulina, the radius and the tiles of „Wyczuj”, the blows of „Odnów”
+  and of „Druga skóra” — standing in the data with the previews agreeing with them; „Dłuższa
+  otulina” giving 20 minutes more, „Tańsza otulina” 5 nature energy less, „Druga skóra” an Otulina
+  of 3 blows, „Mocniejsza iskra” 2 damage more, „Dalsze wyczucie” a step more, „Szersze wyczucie” a
+  tile more and „Głębsza odnowa” 2 blows more for each rank. For the size of the gain of „Wprawne
+  oko”, the other prices and these numbers standing in the data of the character skills, an agent
+  compares a change with the part no test holds:
   - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought to its second rank for 1 and then
-    1 point; the thresholds read by the simulation from the data of the character skills;
-    „Rzucanie czaru Iskra” giving its first level at 10 practice, „Mocniejsza iskra” bought to its
-    third rank for 1, 1 and 1 points, and „Rozbłysk” bought for 3 points
+    1 point; the thresholds read by the simulation from the data of the character skills
   - violates: a rank of „Wprawne oko”, „Pełna garść”, „Szybka ręka” or „Zwinny odskok” bought for a
     price other than the one listed; „Wprawne oko” adding 4 percentage points; a threshold written
-    into the code of the simulation rather than into the data; „Rzucanie czaru Podmuch” giving its
-    first level at 10 practice; „Zawierucha” bought for 1 point
+    into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* the curves, the effects and the prices of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The curve and the three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 3 as the other branches that open an action or carry no number do, „Obchód”, „Czysty płomień” and „Zwiad”. The numbers of the three combat trees and their two branches are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game, and with two ranks of „Zwinny odskok” a dodge takes away the whole blow of the wolf; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. The curve and the branches of „Wytwarzanie prostych narzędzi” are those of the old loop game's data, preliminary numbers that nobody tunes now, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone; „Naprawa”, a branch with no number, costs 3 as „Ucisk” does, and it gives the tree a branch after which a program can be written otherwise and not only better. The two numerical branches take their targets from the data, so an item of the tree that a later change brings gets them by a row of data with no change of the branches in the code. „Mocne wiązanie” acts at the making of the piece, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever strikes with it, and the player sees a rank bought only in the next piece made (D-473). „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). Accepted with it: no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone. The thresholds and the prices of the five spell trees are those of the old loop game's data, preliminary numbers like the others, and so are the effects of their branches, except that „Mocniejsza iskra” adds 2 damage for each rank where that game added 3, so that a mage with every rank bought deals as much with „Iskra” as the club of the data does (D-144). „Druga skóra”, „Rozbłysk” and „Zawierucha”, branches with no number to raise, cost 3 as „Obchód” and „Ucisk” do. Accepted with it: the design of the old game calls all these numbers preliminary, so the spells may come out stronger or weaker here than there, and „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch” does for 20 (D-150).
@@ -7958,13 +7970,12 @@ The first game minute in which a character is chilled brings „Otul” too, the
   nothing; the first gathered fibre bringing the rope and the first gathered stone the club, and
   neither the first rope nor the first club crafted bringing the club or any other item; the first
   attack of the fox bringing the fox alone, and an attack of the wolf not; „Napraw” entering with
-  its tree, in the game minute the first fibre is gathered, and not in a minute that brings no tree.
-  For the spells, which no test holds yet, an agent compares a change with the part no invariant and
-  no test holds:
-  - complies: the first chill bringing „Otul”, the first finished exploration „Wyczuj” and the first
-    club crafted „Odnów”, each in the game minute it happens; the first wolf attack bringing
-    „Zawierucha” with its tree „Rzucanie czaru Podmuch”
-  - violates: „Odnów” brought by the first wolf attack; „Zawierucha” known before its tree
+  its tree, in the game minute the first fibre is gathered, and not in a minute that brings no tree;
+  the first chill bringing „Otul” with its tree, „Rzucanie czaru Otulina”, in the minute of the
+  chill and not a minute before, the first finished exploration „Wyczuj” with its tree, and not
+  again the chill's „Otul”, the first club crafted „Odnów” with its tree in the minute the craft
+  ends, and the first wolf attack bringing „Zawierucha” with the tree of „Podmuch” in its minute and
+  not „Odnów”; each spell standing in the data with the event that reveals it.
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -8379,7 +8390,7 @@ picks a program rule anew, as after any action of the character. Exploring revea
 character stands on, cannot be repeated on a revealed tile and brings no item, and gathering takes
 only from a revealed tile, as much as lies on it.
 
-„Wyczuj — {rzecz}” reveals the nearest unrevealed tile within 2 steps of the character, the tile it stands on included, on which the thing lies, with the discoveries of an exploration. It is carried out where any unrevealed tile lies within those 2 steps, and one that found nothing takes the energy and gives no practice.
+„Wyczuj — {rzecz}” reveals the nearest unrevealed tile within 2 steps of the character, the tile it stands on included, on which the thing lies, with the discoveries of an exploration. It is carried out where any unrevealed tile lies within those 2 steps, and one that found nothing takes the energy and gives no practice. Of tiles equally near it reveals the one earlier in the list of the map's tiles.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8387,15 +8398,15 @@ only from a revealed tile, as much as lies on it.
 - **Verification:** invariants: exploring-reveal · move-reach. tests: a step ending with the
   program picking anew, a walk to a far tile or campfire made one step at a time; exploring that
   leaves the backpack and the stock as they were; gathering that can be carried out only on a
-  revealed tile holding some of its resource, and that takes nothing from a tile holding none. For
-  „Wyczuj — {rzecz}”, which no test holds yet, an agent compares a change with the part no invariant
-  and no test holds:
-  - complies: „Wyczuj — mech” on an unrevealed tile holding moss revealing that tile, in 5 minutes
-    for 10 nature energy; with only a revealed tile within 2 steps the rule passed over and
-    naming „wokół wszystko odkryte”; a spell that found no moss taking the energy and adding no
-    practice
-  - violates: „Wyczuj — mech” revealing a tile that holds no moss; the tile under the character left
-    out of the 2 steps
+  revealed tile holding some of its resource, and that takes nothing from a tile holding none;
+  „Wyczuj — mech” revealing the nearest unrevealed tile that holds moss within 2 steps and no other,
+  of two equally near the earlier in the list of the map's tiles, the character's own tile before a
+  neighbour with moss, 3 steps away with a rank of „Dalsze wyczucie” and not without it, and the
+  items lying on a tile it revealed entering the Understanding in the minute of its landing; it
+  carried out where an unrevealed tile lies within the 2 steps, the character's own tile included, a
+  tile at 3 steps alone not counting and the rule then reading „wokół wszystko odkryte”, in 5
+  minutes for 10 nature energy; a spell that found no moss taking the energy and giving no practice,
+  and one that revealed a tile giving one.
 - **Origin:** none
 
 *Rationale:* the character reacts to the world between moves, an attack interrupts a move like any
@@ -8646,9 +8657,9 @@ A program rule whose condition holds and whose action the game's check refuses n
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-309 · derives from D-310 · derives from D-457 · derives from D-458 · derives from D-145
-- **Verification:** tests: the reason of each refusal of „Eksploruj”, „Wędruj”, „Idź — {rzecz}”, „Idź — ognisko”, „Zbierz — {rzecz}” and „Obchód — {rzecz}” where the thing does not lie, „Zbierz — {rzecz}” with a full backpack, „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” in the words of its row, {rzecz} in lower case; „brakuje {ile} × {rzecz}” for „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and, in combat, „Uderz — Patyk”; „brak energii natury: {ma} z {trzeba}” for „Zapal — patyk”; the reason named at its rule; „Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack reading „brakuje {ile} × {rzecz}”, with the first piece the backpack lacks in the recipe's order, and „Opatrz — {rzecz}” at full health reading „zdrowie pełne” before „brakuje …”, a rule refused at full health passed over for the next; the strike short of its stick with none in the main hand or the backpack, and not with a stick in the hand alone; „Ucisk — {rzecz}” in a combat turn reading „zdrowie pełne” at the health of the turn before „brakuje 1 × {rzecz}”, a bandage in a pocket or in the backpack enough, a rule refused at full health passed over for the next; „Załóż — {rzecz}” reading „brakuje 1 × {rzecz}”, „już założone: {rzecz}” or „kieszenie pełne”, the state of the slot before the lack in the backpack; the strike with another weapon in the main hand reading „w ręku: {rzecz}”, „Uderz — Tłuk” with the stick „w ręku: patyk” and „Uderz — Patyk” with the club „w ręku: tłuk”, before the lack of the weapon named; „Napraw — Tłuk” reading „w ręku: patyk” with the stick in the hand, „w ręku: nic” with an empty hand, „za małe zużycie: {n} z 10 ciosów” at a club that has lost fewer than 10 blows, {n} being the wear of the club in the main hand and no other club's of the backpack or count of the character, and „brakuje 1 × sznur” at one worn by 10 or more with no rope, in the order of the hand, the wear and the lack of the rope, and the reason named at its rule. For „Obchód” with a full backpack, „Zapal — ognisko” short of nature energy and the reasons of the spells „Otul”, „Wyczuj” and „Odnów”, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Obchód — jagoda” on a tile that holds berries, with a full backpack, reading „plecak pełny”; „Zapal — ognisko” at an extinguished campfire with the sticks it needs and 7 nature energy reading „brak energii natury: 7 z 10”; „Otul” with 15 nature energy reading „otulina trwa” while Otulina lasts and „brak energii natury: 15 z 25” once it has ended; „Wyczuj — mech” with every tile around revealed reading „wokół wszystko odkryte”; „Odnów — Tłuk” with an empty main hand or an unworn club reading „nic do naprawy”
-  - violates: „Obchód — jagoda” with a full backpack reading „tu nie leży jagoda”; „Zapal — ognisko” short of nature energy reading another reason or none; „Otul” while Otulina lasts and short of energy reading „brak energii natury …”
+- **Verification:** tests: the reason of each refusal of „Eksploruj”, „Wędruj”, „Idź — {rzecz}”, „Idź — ognisko”, „Zbierz — {rzecz}” and „Obchód — {rzecz}” where the thing does not lie, „Zbierz — {rzecz}” with a full backpack, „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” in the words of its row, {rzecz} in lower case; „brakuje {ile} × {rzecz}” for „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and, in combat, „Uderz — Patyk”; „brak energii natury: {ma} z {trzeba}” for „Zapal — patyk”; the reason named at its rule; „Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack reading „brakuje {ile} × {rzecz}”, with the first piece the backpack lacks in the recipe's order, and „Opatrz — {rzecz}” at full health reading „zdrowie pełne” before „brakuje …”, a rule refused at full health passed over for the next; the strike short of its stick with none in the main hand or the backpack, and not with a stick in the hand alone; „Ucisk — {rzecz}” in a combat turn reading „zdrowie pełne” at the health of the turn before „brakuje 1 × {rzecz}”, a bandage in a pocket or in the backpack enough, a rule refused at full health passed over for the next; „Załóż — {rzecz}” reading „brakuje 1 × {rzecz}”, „już założone: {rzecz}” or „kieszenie pełne”, the state of the slot before the lack in the backpack; the strike with another weapon in the main hand reading „w ręku: {rzecz}”, „Uderz — Tłuk” with the stick „w ręku: patyk” and „Uderz — Patyk” with the club „w ręku: tłuk”, before the lack of the weapon named; „Napraw — Tłuk” reading „w ręku: patyk” with the stick in the hand, „w ręku: nic” with an empty hand, „za małe zużycie: {n} z 10 ciosów” at a club that has lost fewer than 10 blows, {n} being the wear of the club in the main hand and no other club's of the backpack or count of the character, and „brakuje 1 × sznur” at one worn by 10 or more with no rope, in the order of the hand, the wear and the lack of the rope, and the reason named at its rule; „Otul” reading „otulina trwa” while Otulina lasts, before the lack of energy, and „brak energii natury: {ma} z {trzeba}” once it has ended; „Wyczuj — {rzecz}” reading „wokół wszystko odkryte” with every tile within its radius revealed, a tile beyond the radius not counting; „Odnów — {rzecz}” reading „nic do naprawy” with an empty main hand, another item in it or a club that has lost no blow; each of the three spells short of energy reading what the character has and what it needs, and the reason of the world standing before the lack of energy. For „Obchód” with a full backpack and „Zapal — ognisko” short of nature energy, an agent compares a change with the part no test holds:
+  - complies: „Obchód — jagoda” on a tile that holds berries, with a full backpack, reading „plecak pełny”; „Zapal — ognisko” at an extinguished campfire with the sticks it needs and 7 nature energy reading „brak energii natury: 7 z 10”
+  - violates: „Obchód — jagoda” with a full backpack reading „tu nie leży jagoda”; „Zapal — ognisko” short of nature energy reading another reason or none
 - **Origin:** none
 
 *Rationale:* the words of each refusal are fixed once, for every refusal of the game's check, in the form D-310 gives — the name of the thing in lower case, one reason at a time — here, and those of combat, „tylko w walce” and „trwa walka”, in D-309, so a later change names a refusal in the words it already has and no writer of an action's code finds its own. A reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: every new action needs a reason of its own later, and a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike is short of a thing where the weapon it names lies neither in the hand nor in the backpack, since the backpack fills the hand at the strike (D-457) and the rule is passed over for a lack of the weapon where it is lacking altogether, and with another weapon in the hand it names that weapon, a state of the hand, since the strike swaps no weapon (D-144); „Napraw — {rzecz}” names the hand first, „nic” being the word by which the line of the gear names an empty hand, then the wear, in the form of „brak energii natury: 7 z 10”, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before „brakuje …”; „Załóż” names a state of a slot, „już założone” and „kieszenie pełne”, before the lack in the backpack, as „zdrowie pełne” stands before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310), as „zdrowie pełne” stands before „brakuje …”; the spell of renewal has no threshold of lost blows, so one reason, „nic do naprawy”, serves an empty hand, another item in it and a piece with no wear.
@@ -10265,11 +10276,11 @@ greyed with „nie znasz jeszcze celu”, as „Idź” and the others above do.
   standing among the items of „Zapas poniżej” and in no pick of a target of „Idź”, „Zbierz”,
   „Obchód” or „Tu leży mniej niż”, and the check of a program refusing it as their target, in a map
   run or outside one; „Wytwórz” and „Opatrz” standing greyed with „nie znasz jeszcze celu” until
-  the Understanding holds an item each takes as its target, moss being a target of neither. For
-  „Wyczuj”, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: the bandage standing in no pick of a target of „Wyczuj”, and the check of a program
-    refusing „Wyczuj — Opatrunek”, in a map run or outside one
-  - violates: „Wyczuj” offered with a thing that lies on no map as its target
+  the Understanding holds an item each takes as its target, moss being a target of neither; „Wyczuj”
+  taking a resource as its target in the pick, the moss held and the bandage no target of it, the
+  check of a program refusing „Wyczuj — Opatrunek”, in a map run and outside one, and „Wyczuj” with
+  a resource of another map than that of the map run, and choosing „Wyczuj” with no resource to
+  name giving no action.
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -10307,12 +10318,10 @@ niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej.
   the data and in the rule panel, „Uderz” in „Żywność i walka” right after „Opatrz” and „Napraw” in
   „Wytwarzanie” right after „Wytwórz”, each one cell and not one for each target, and „Napraw” not
   beside the strike; the targets of „Uderz”, „Patyk” and „Tłuk”, in the pick of its target; the
-  conditions in two columns, in the four sections and their order, with no names, parted by a line.
-  For the spells, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before
-    „Ucisk”, „Załóż” still ending that group; „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth
-    group, after „Wytwarzanie”; „Zapal — ognisko” and „Zapal — patyk” still in „Ogień”
-  - violates: „Czary” standing before „Wytwarzanie”; „Iskra” in „Czary”; „Zapal — ognisko” in „Czary”
+  conditions in two columns, in the four sections and their order, with no names, parted by a line;
+  „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”,
+  „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
+  after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets.
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288).
@@ -11521,10 +11530,11 @@ pointer show the name of their value in `text-strong`, their background unchange
   note under the bar, the backpack a line with no bar; a note under temperature and under satiety,
   none under health and nature energy and none in the line of its value; under temperature the first
   that holds of „marznie” in `danger` below 35 °C, „przy ogniu” while a stick or a campfire burns on
-  the character's tile, „nie stygnie” on a map that does not cool the body and „bez ognia {n} min”;
-  under satiety „głoduje” in `danger` below 30 and „bez jedzenia {n} min” otherwise; {n} the whole
-  game minutes, rounded down, left until the body is chilled or starves, 0 at the threshold; the
-  notes standing from game minute zero and after a death and a completion, on the state of the
+  the character's tile, „nie stygnie” on a map that does not cool the body, „otulina {n} min” under
+  Otulina, „otulina, {n} ciosów” with „Druga skóra” and „bez ognia {n} min”; under satiety „głoduje” in `danger` below 30 and „bez jedzenia {n} min” otherwise; {n} the whole
+  game minutes, rounded down, left until the body is chilled or starves, 0 at the threshold, for
+  Otulina the minutes left after the game minute just ended, 60 right after „Otul” has landed and 1 in
+  the last but one; the notes standing from game minute zero and after a death and a completion, on the state of the
   stopped game minute; the bars of satiety, health and nature energy empty at 0 and full at 100, at
   the starting health and at the cap of the energy, from the game's data, each in the colour of its
   value, also below its threshold; temperature on a scale of three zones from 30 to 41 °C, as wide as
@@ -11533,19 +11543,18 @@ pointer show the name of their value in `text-strong`, their background unchange
   threshold, temperature below 35 °C, satiety below 30 and health below 35, and that of nature energy
   never; the fill below its threshold pulsing, on the scale the marker with its zone, standing still
   under the system's setting for reduced motion, the pulse going on while game time stands and none
-  at the frame of the temperature cell; that frame amber by a fire, at 37,0 °C too, bluish away from
-  fire on a map that cools the body and plain on a map that does not cool it; the cells of
+  at the frame of the temperature cell; that frame amber by a fire and while Otulina lasts, at 37,0 °C
+  too, chilled, by a fire and on a map that does not cool the body, bluish away from fire on a map
+  that cools the body and plain on a map that does not cool it, and bluish again once Otulina has
+  ended; the cells of
   temperature, satiety and nature energy buttons, the health cell none and holding the place of their
   frame; the name of the open cell and of the cell under the pointer in `text-strong`, their
-  background unchanged. For the look of the notes, the height of the marker and the note and the
-  frame under Otulina, an agent compares a change with the part no test holds:
+  background unchanged. For the look of the notes and the height of the marker, an agent compares a
+  change with the part no test holds:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
-    above them; the marker of the scale as high as the bar; „otulina 60 min” under the temperature
-    right after „Otul” has landed in place of „bez ognia {n} min”, and the frame amber while
-    Otulina lasts, at 37.0 °C too
+    above them; the marker of the scale as high as the bar
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
-    standing out over or under the bar; „bez ognia {n} min” under the temperature while Otulina
-    lasts; the frame bluish while Otulina lasts
+    standing out over or under the bar
 - **Origin:** none
 
 *Rationale:* the minutes stand under the value they concern and read at a fast pace; the words and
@@ -12383,9 +12392,11 @@ While Otulina lasts the scene draws its lasting effect around the mage from the 
   its own, which in the player's pause and at a discovery begins only where the scene goes on, a
   return cut by leaving the screen of the run over, and not played again from its start on the
   return, and the tint standing at once at a death, a completion, a map run started and a first
-  draw. For what
-  the scene holds, the source of its pictures, its motion, the colours of its tint and the effect of
-  Otulina, an agent compares a change with the part no invariant and no test holds:
+  draw; while Otulina lasts the scene holding one layer of it, over the mage and under the tint,
+  also while blows of „Druga skóra” are left, and the layer gone when Otulina ends or its blows are
+  gone. For what the scene holds, the source of its pictures, its motion, the colours
+  of its tint and where the effect of Otulina is drawn, an agent compares a change with the part no
+  invariant and no test holds:
   - complies: the place where the mage stands kept by the scene and not in the game state; the file
     and the place of the sticks, the bush, the moss and the wolf read from the files of the game's
     data; a burning campfire moving and an extinguished one standing still; the frames of the mage's
@@ -12393,8 +12404,7 @@ While Otulina lasts the scene draws its lasting effect around the mage from the 
     its idle sheet while it scuffles; the tint never blue, never greying the scene, leaving its
     brightness as it is and changing nothing in the game; a loss of the streak taking the tint back
     over 2 s;
-    the effect of Otulina standing around the mage for as long as Otulina lasts and gone when it
-    ends, a spell of combat leaving no flash in the scuffle
+    the effect of Otulina drawn around the mage, a spell of combat leaving no flash in the scuffle
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
     of the wolf named in the code of the browser view; a blow shown by a flash or a mark of its own; a
     canvas or a timer redrawing the scene on every tick; the beat of the frames following the pace; an
@@ -12504,7 +12514,7 @@ The scene shows no flash of its whole area.
   action does; the effect of a discovery, a death and a completion playing once, the scene then
   standing on its last image until the moment ends, and a scene drawn again on the same moment
   showing that image at once; the cold layer blending by colour, so that it leaves the brightness of
-  the whole scene as it is. For the effect of Otulina, which no test holds yet, the length of the other effects, the state of the whole scene, the
+  the whole scene as it is; the layer of Otulina standing while Otulina lasts whatever the reading, in the player's pause and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect of an ordinary event does. For the length of the other effects, the state of the whole scene, the
   system's setting for reduced motion and a flash of the whole area, an agent compares a change with
   the part no invariant and no test holds:
   - complies: the cloud of dust of a miss gone in 300 ms; the wolf running in from the right edge,
@@ -12513,9 +12523,8 @@ The scene shows no flash of its whole area.
     lasting longer than 300 ms; the scene under the system's setting for reduced motion keeping its
     frames still, standing the mage and the wolf at their places at once, showing the flight or the
     dust still at its place for 300 ms and the last image of a moment at once; an effect of the scene
-    that changes a part of its area; the effect of Otulina still standing around the mage after 300
-    ms, while Otulina lasts
-  - violates: the effect of Otulina dropped at 300 ms while Otulina lasts; a cloud of dust, a run in or a run off of a wolf that lasts 500 ms; a wolf that runs in
+    that changes a part of its area
+  - violates: a cloud of dust, a run in or a run off of a wolf that lasts 500 ms; a wolf that runs in
     for 640 ms; the effect of a moment cut off at 300 ms; a scene that moves under the system's
     setting for reduced motion as it does without it; an effect that lights or darkens the whole area
     of the scene for a moment
@@ -12585,12 +12594,8 @@ target, „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”, and a
   fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought
   it and not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target
   leaving the mage where it stands, bending it no more than „Zjedz” does, and the end of either
-  starting no effect of a gathering. For „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”, which no
-  test holds yet, an agent compares a change with the part no test holds:
-  - complies: the mage standing where it stands through „Wyczuj — mech”, with the icon of the spell
-    and the bar over its head
-  - violates: the mage walking to the right edge of the scene for „Wyczuj — mech” as it does for
-    „Eksploruj”
+  starting no effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the
+  mage where it stands, with no walk.
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
@@ -13113,9 +13118,7 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469
-- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have. For „Odnów — {rzecz}”, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was
-  - violates: „Odnów — Tłuk” renewing a club of the backpack or of the chest
+- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was.
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece.
