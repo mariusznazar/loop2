@@ -343,6 +343,44 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
   });
 });
 
+// Catches a unit of a branch drawn in one form whatever its number on the screen as the player sees it:
+// „Cięższy kop” from 3 to 5 damage reads „3 obrażenia → 4 obrażenia”, then „4 obrażenia → 5 obrażeń”, and
+// „Głębsza odnowa” at 4 blows reads „4 ciosy → 6 ciosów”.
+test("a branch writes its unit in the form of its value on the screen: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy and 6 ciosów", async () => {
+  await withPage(async (page) => {
+    const state = withTrees(
+      stateWith({
+        skills: {
+          kicking: { practice: 30, ranks: {} },
+          renewSpell: { practice: 35, ranks: {} },
+        },
+      }),
+      ["kicking", "renewSpell"],
+    );
+    const { screen } = await mount(page, propsOf(state));
+    await openTree(page.root, "Kopanie");
+    await openTree(page.root, "Rzucanie czaru Odnowa");
+    const wordsOf = (name) =>
+      buttonLabelled(page.root, `Kup: ${name}`).parentElement.querySelector(
+        "span",
+      ).textContent;
+    assert.equal(
+      wordsOf("Cięższy kop"),
+      "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+    );
+    assert.equal(
+      wordsOf("Głębsza odnowa"),
+      "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
+    );
+    const bought = buyBranch(state, ID, "heavierKick").state;
+    await inAct(() => screen.update(propsOf(bought)));
+    assert.equal(
+      wordsOf("Cięższy kop"),
+      "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
+    );
+  });
+});
+
 /**
  * Ala, who knows exploration with 3 points, sent to the forest, and Ola with the same points beside
  * her; the map run goes on, unpaused.

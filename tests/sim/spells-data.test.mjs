@@ -260,15 +260,43 @@ test("the numeric branches carry their unit and preview, the others none", () =>
   const previews = {
     longerWrap: { base: 60, step: 20, unit: "min" },
     cheaperWrap: { base: 25, step: -5, unit: "energii natury" },
-    strongerSpark: { base: 6, step: 2, unit: "obrażeń" },
-    furtherSense: { base: 2, step: 1, unit: "kroki" },
+    strongerSpark: {
+      base: 6,
+      step: 2,
+      unit: { one: "obrażenie", few: "obrażenia", many: "obrażeń" },
+    },
+    furtherSense: {
+      base: 2,
+      step: 1,
+      unit: { one: "krok", few: "kroki", many: "kroków" },
+    },
     widerSense: { base: 1, step: 1, unit: "szt." },
-    deeperRenew: { base: 4, step: 2, unit: "ciosów" },
+    deeperRenew: {
+      base: 4,
+      step: 2,
+      unit: { one: "cios", few: "ciosy", many: "ciosów" },
+    },
   };
   for (const id of Object.keys(previews))
     assert.deepEqual(BRANCHES[id].preview, previews[id], id);
   for (const id of ["secondSkin", "firstBlow", "galeOpening"])
     assert.equal(BRANCHES[id].preview, undefined, id);
+});
+
+// Catches a unit given in its three forms for a preview whose values are not whole numbers, for which
+// the Polish forms of the count do not hold (0,05 stands with the genitive), and a form left empty.
+test("a preview whose unit has the forms of a count holds whole numbers and three non-empty forms", () => {
+  let withForms = 0;
+  for (const [id, { preview }] of Object.entries(BRANCHES)) {
+    if (preview === undefined || typeof preview.unit === "string") continue;
+    withForms += 1;
+    assert.deepEqual(Object.keys(preview.unit), ["one", "few", "many"], id);
+    for (const form of Object.values(preview.unit))
+      assert.notEqual(form.trim(), "", `${id} has an empty form`);
+    assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
+    assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
+  }
+  assert.equal(withForms, 7, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

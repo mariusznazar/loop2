@@ -187,7 +187,7 @@ test("the numeric branches of the spell trees read their name, rank, description
   );
   assert.equal(
     branchText(skilled("renewSpell"), "deeperRenew"),
-    "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosów → po kupnie 6 ciosów · cena 1",
+    "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
   );
   assert.equal(
     branchText(skilled("renewSpell", 0, { deeperRenew: 1 }), "deeperRenew"),
@@ -338,7 +338,7 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
           "3 stopnie",
           "1 · 1 · 1 pkt",
           {
-            without: "4 ciosów",
+            without: "4 ciosy",
             steps: [
               { numeral: "I", value: "6 ciosów", price: "1 pkt" },
               { numeral: "II", value: "8 ciosów", price: "1 pkt" },

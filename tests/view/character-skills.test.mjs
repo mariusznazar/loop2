@@ -6,6 +6,7 @@ import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
   branchText,
   practiceText,
+  rankValue,
   treeRow,
 } from "../../dist/browser/view/character-skills.js";
 
@@ -133,11 +134,83 @@ test("the combat branches show their ranks from the data: Mocniejszy cios has fo
   );
   assert.equal(
     branchText(skilled("kicking", 30, { heavierKick: 1 }), "heavierKick"),
-    "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażeń → po kupnie 5 obrażeń · cena 1",
+    "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
   );
   assert.equal(
     branchText(skilled("kicking", 30, { heavierKick: 2 }), "heavierKick"),
     "Cięższy kop 2/2 — Większe obrażenia kopnięciem · teraz 5 obrażeń",
+  );
+});
+
+// Catches a unit that stays in one form whatever the number („4 ciosów”), the few form taken for 12 to
+// 14 or for 0, 5 or 11, a form picked from the rank instead of the value shown, one picked from the value
+// before the floor of the data is applied, and a unit that does not inflect („min”, „energii natury”)
+// changed by the number. The expected texts are written out from the Polish rule of the forms, not
+// computed.
+test("a unit that inflects takes the form of the value shown: 1 the one form, 2 to 4 and 22 to 24 the few form, the rest the many form; a unit that does not inflect stays as it is", () => {
+  const forms = { one: "cios", few: "ciosy", many: "ciosów" };
+  const expected = [
+    [0, "0 ciosów"],
+    [1, "1 cios"],
+    [2, "2 ciosy"],
+    [4, "4 ciosy"],
+    [5, "5 ciosów"],
+    [11, "11 ciosów"],
+    [12, "12 ciosów"],
+    [14, "14 ciosów"],
+    [21, "21 ciosów"],
+    [22, "22 ciosy"],
+    [25, "25 ciosów"],
+  ];
+  for (const [value, text] of expected)
+    assert.equal(
+      rankValue({ base: value, step: 0, unit: forms }, 0),
+      text,
+      String(value),
+    );
+  // The value counts the rank: base 0 and +1 a rank at rank 22 is 22.
+  assert.equal(rankValue({ base: 0, step: 1, unit: forms }, 22), "22 ciosy");
+  // The form follows the value after the floor: 3 − 1 × 2 is 1, and the floor of 2 holds it at 2.
+  assert.equal(
+    rankValue({ base: 3, step: -1, unit: forms, minimum: 2 }, 2),
+    "2 ciosy",
+  );
+  // 5 − 2 × 2 is 1, above the floor of 1: the one form.
+  assert.equal(
+    rankValue({ base: 5, step: -2, unit: forms, minimum: 1 }, 2),
+    "1 cios",
+  );
+  // A unit of one string takes no form from the number.
+  for (const [value, text] of [
+    [1, "1 min"],
+    [2, "2 min"],
+    [5, "5 min"],
+  ])
+    assert.equal(
+      rankValue({ base: value, step: 0, unit: "min" }, 0),
+      text,
+      `min ${value}`,
+    );
+  assert.equal(
+    rankValue({ base: 1, step: 0, unit: "energii natury" }, 0),
+    "1 energii natury",
+  );
+});
+
+// Catches a branch of the data whose unit stays in one form on the screen Postać: „Cięższy kop” from 3 to
+// 5 damage reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń”, and „Głębsza odnowa” at 4 blows „4 ciosy”.
+test("the screen Postać writes the unit of a branch in the form of its value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", () => {
+  const skilled = (id, practice, ranks) => ({
+    ...createCharacter(newGame(), "Ala").state.team.characters[0],
+    skills: { [id]: { practice, ranks } },
+  });
+  assert.equal(
+    branchText(skilled("kicking", 30, {}), "heavierKick"),
+    "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("renewSpell", 35, {}), "deeperRenew"),
+    "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
   );
 });
 
