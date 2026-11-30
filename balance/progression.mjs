@@ -20,7 +20,8 @@
 // program that holds the thing a wall asks for, each requested map is also compared with and without
 // it (D-468): two rows with the map's own character, the best other program and the named one, both
 // with the stock brought out from the candidates of its chain widened by the solvable maps that some
-// map of the chain opens, while the map's own measurement keeps the candidates of its chain.
+// map of the chain opens, the manual runs on each of those starting from the stock of its own
+// measurement, while the map's own measurement keeps the candidates of its chain.
 
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -104,18 +105,24 @@ function manualRun(state, mapId, characterId) {
   return end(advanceMinutes(sent, DEFAULT_CAP_MINUTES).state).state;
 }
 
+/** Where a candidate's manual runs start where it names no stock: an empty chest that took no run. */
+const EMPTY_START = { chest: {}, runs: 0 };
+
 /**
- * Manual runs of one solved map by one program, one after another from an empty chest, until the chest
- * holds the take list or `maxRuns` runs are made. The run of the n-th seed comes from the n-th seed of
- * the measurement; a run pays no practice, since its map is solved, and its death is left unsettled,
- * for it only costs the run.
+ * Manual runs of one solved map by one program, one after another from the chest the candidate's
+ * `start` holds, an empty one where it names none, until the chest holds the take list or `maxRuns`
+ * runs are made on the map. The run of the n-th seed comes from the n-th seed of the measurement; a run
+ * pays no practice, since its map is solved, and its death is left unsettled, for it only costs the
+ * run. The runs counted are those of the start's stock and those made on the map.
  */
 function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
+  const start = candidate.start ?? EMPTY_START;
   const skills = skillsFor(candidate.program, practice);
   let state = makeState({
     program: candidate.program,
     skills,
     gear,
+    chest: start.chest,
     solvedMaps: [...prerequisitesOf(candidate.mapId), candidate.mapId],
   });
   const characterId = state.team.characters[0].id;
@@ -131,7 +138,7 @@ function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
   }
   const chest = { ...state.team.chest.pieces };
   return {
-    runs,
+    runs: start.runs + runs,
     complete: coveredPieces(chest, take) === total(take),
     chest,
     mapId: candidate.mapId,
@@ -152,7 +159,8 @@ function betterStock(a, b, take) {
 
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program }`, each map solved and each program its best), with the character's `practice`:
+ * (`{ mapId, program, start }`, each map solved and each program its best, and `start`, where given,
+ * the `{ chest, runs }` its runs start from), with the character's `practice`:
  * the attempt on one map that holds the whole list in the fewest runs, the earliest of equals, or,
  * where none does, the one that comes nearest. Gives `{ runs, complete, chest, mapId }`. A list that is
  * empty needs no run; one that is more than the chest holds, or that no map gives, is not complete.
@@ -320,6 +328,7 @@ function measureMap({
     solvable: best.solved >= SOLVABLE_SEEDS,
     manualRuns: best.stock.runs,
     stockComplete: best.stock.complete,
+    stockChest: best.stock.chest,
     practiceIn,
     practicePaid: medianPractice(
       bestResults.filter((result) => result.outcome === "solved"),
@@ -380,13 +389,27 @@ function widenedMapsOf(mapId) {
 }
 
 /**
+ * The candidates a wall's comparison is widened by (D-468): each widened map with its best program and
+ * the stock that program took in the map's own measurement, with the runs it took, as the start of its
+ * manual runs. `widened` holds their summaries.
+ */
+function widenedCandidatesOf(widened) {
+  return widened.map((map) => ({
+    mapId: map.mapId,
+    program: REFERENCE_PROGRAMS[map.bestProgramId],
+    start: { chest: map.stockChest, runs: map.manualRuns },
+  }));
+}
+
+/**
  * The comparison of a wall with and without the thing it asks for (D-468): two rows measured with the
  * character the check built for the wall, its practice and the ranks each program buys from it, on the
  * check's seeds, both with the stock `stockFor` brings out from the wall's candidates widened by the
  * maps of `widenedMapsOf`, each measured first with its own chain by `measure` and taken with its best
  * program, a map that is not solvable left out, since the stock is played on solved maps alone. The
- * first row is the best of the programs other than `thingProgramId`, the second that program.
- * `measured` holds the wall and the maps of its chain.
+ * manual runs on a widened map start from the stock of its own measurement, those on a map of the
+ * chain from an empty chest. The first row is the best of the programs other than `thingProgramId`,
+ * the second that program. `measured` holds the wall and the maps of its chain.
  */
 function comparisonOf({
   mapId,
@@ -406,7 +429,7 @@ function comparisonOf({
   const shared = {
     mapId,
     practiceIn: measured.get(mapId).summary.practiceIn,
-    candidates: candidatesOf(before),
+    candidates: [...candidatesOf(chain), ...widenedCandidatesOf(widened)],
     seeds,
     labels,
     gear,

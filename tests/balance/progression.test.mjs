@@ -24,6 +24,8 @@ import {
   forestDeepSettledPatrol,
   forestLoopWithStock,
   forestSettledPatrol,
+  ravineClub,
+  slopeStoneKeeper,
 } from "../sim/reference-programs.mjs";
 
 // The progression measurement of the balance instrument: the state each map is measured from, built
@@ -133,6 +135,43 @@ test("an empty take list needs no run, and one the chest cannot hold or the maps
   });
   assert.equal(none.complete, false);
   assert.equal(none.runs, 0);
+});
+
+test("a candidate that starts from a stock makes its manual runs from that chest, and the runs that stock took count among the runs", () => {
+  const practice = {};
+  const covered = stockFor({
+    take: [{ item: "stick", count: 8 }],
+    candidates: [
+      {
+        mapId: "forestEdge",
+        program: forestBest,
+        start: { chest: { stick: 9, berry: 2 }, runs: 3 },
+      },
+    ],
+    practice,
+  });
+  assert.deepEqual(covered, {
+    runs: 3,
+    complete: true,
+    chest: { stick: 9, berry: 2 },
+    mapId: "forestEdge",
+  });
+  // Skraj lasu has no moss, so the runs on it add none to the chest's three pieces.
+  const short = stockFor({
+    take: [{ item: "moss", count: 5 }],
+    candidates: [
+      {
+        mapId: "forestEdge",
+        program: forestBest,
+        start: { chest: { moss: 3 }, runs: 2 },
+      },
+    ],
+    practice,
+    maxRuns: 4,
+  });
+  assert.equal(short.complete, false);
+  assert.equal(short.runs, 6, "two runs of the stock and four on the map");
+  assert.equal(short.chest.moss, 3);
 });
 
 test("a map is measured with the median practice of the first solvings of the maps before it, each by that map's best program", () => {
@@ -545,14 +584,19 @@ const TRIAL_PROGRAMS = [
 const THING_PROGRAM = "forestDeepSettledPatrol";
 const TRIAL_PRACTICE = { smallItemGathering: 160 };
 
-/** Runs `work` with the made-up maps laid on the game's data, and restores the data after it. */
-function withTrialMaps(work) {
-  const restore = applyOverlay({ MAPS: TRIAL_MAPS });
+/** Runs `work` with the made-up `maps` laid on the game's data, and restores the data after it. */
+function withOverlayMaps(maps, work) {
+  const restore = applyOverlay({ MAPS: maps });
   try {
     return work();
   } finally {
     restore();
   }
+}
+
+/** Runs `work` with the made-up maps of the wall laid on the game's data. */
+function withTrialMaps(work) {
+  return withOverlayMaps(TRIAL_MAPS, work);
 }
 
 /** The measurement of the made-up wall with the thing program named, made once and read by the cases. */
@@ -570,7 +614,7 @@ function trialWall() {
   return trialWallResult;
 }
 
-// decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves."
+// decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves"
 test("the comparison of a wall takes its chain's maps and the maps a map of its chain opens, without the wall, a map no program solves and a map opened outside the chain", () => {
   const { maps } = withTrialMaps(() =>
     measureProgression({
@@ -688,6 +732,75 @@ test("with a thing program the text adds under its two tables a table of two row
   assert.ok(sentence.includes("Side"), sentence);
   for (const id of [...TRIAL_PROGRAMS, ...Object.keys(TRIAL_MAPS)])
     assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
+});
+
+// A widened candidate that is hard from nothing (D-468), on made-up maps apart from the game's maps.
+// Start, the wall's chain, is a warm map of sticks and berries whose best program, forestBest, takes
+// nothing and brings them out. Quarry, opened by Start beside the wall, holds stone, and is solved by
+// two stones in the backpack at the end of a streak of 300 minutes; its best program, the stone
+// program, which takes eight sticks and seven berries, dies of cold on it without them and brings
+// stone out with them. The thing program takes two stones, which no map but Quarry gives.
+const QUARRY_MAP = {
+  ...TRIAL_MAP,
+  name: "Quarry",
+  resources: [
+    { id: "stone", density: 1, stock: 15 },
+    { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
+    { id: "berry", density: 1, stock: 8, renewMinutes: 40 },
+  ],
+  solving: { streak: 300, backpackItem: { item: "stone", count: 2 } },
+  opensAfter: "quarryStart",
+};
+const QUARRY_MAPS = {
+  quarryStart: { ...TRIAL_MAP, name: "Start" },
+  quarryQuarry: QUARRY_MAP,
+  quarryWall: { ...TRIAL_MAP, name: "Wall", opensAfter: "quarryStart" },
+};
+const QUARRY_PROGRAMS = [
+  "forestBest",
+  "forestLoopWithStock",
+  "slopeStoneKeeper",
+  "ravineClub",
+];
+
+// Catches the manual runs on a widened candidate made from an empty chest, as those on a map of the
+// chain are, which leave the thing program with no stone.
+// decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves, and the manual runs on each of them start from the stock that its best program took in its own measurement with its chain, while those on a map of the chain start from an empty chest."
+test("a widened candidate whose best program brings nothing out of an empty chest gives the compared programs what it brings out with the stock of its own measurement", () => {
+  const measured = (mapIds, thingProgramId) =>
+    withOverlayMaps(QUARRY_MAPS, () =>
+      measureProgression({
+        mapIds,
+        seeds: SEEDS,
+        programIds: QUARRY_PROGRAMS,
+        thingProgramId,
+      }),
+    );
+  const { maps } = measured(["quarryQuarry"]);
+  const [quarry] = maps;
+  assert.equal(quarry.bestProgramId, "slopeStoneKeeper", "precondition");
+  assert.equal(quarry.solvable, true, "precondition");
+  assert.ok(quarry.manualRuns > 0, "precondition: its stock took runs");
+  const fromNothing = withOverlayMaps(QUARRY_MAPS, () =>
+    stockFor({
+      take: ravineClub.tripPlan.take,
+      candidates: [{ mapId: "quarryQuarry", program: slopeStoneKeeper }],
+      practice: {},
+      maxRuns: 20,
+    }),
+  );
+  assert.equal(
+    fromNothing.chest.stone ?? 0,
+    0,
+    "precondition: from an empty chest the stone program brings no stone out of Quarry",
+  );
+  const { comparisons } = measured(["quarryWall"], "ravineClub");
+  assert.deepEqual(comparisons[0].candidates, ["quarryStart", "quarryQuarry"]);
+  const [, withThing] = comparisons[0].rows;
+  assert.equal(withThing.programId, "ravineClub");
+  assert.equal(withThing.stock.mapId, "quarryQuarry");
+  assert.equal(withThing.stock.complete, true);
+  assert.ok(withThing.stock.chest.stone >= 2, JSON.stringify(withThing.stock));
 });
 
 test("a thing program that is no reference program, is not among the programs measured, or is the only one of them is refused before any measurement", () => {

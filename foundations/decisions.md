@@ -12805,12 +12805,12 @@ The results of the measurements of the balance instrument do not enter the repos
 
 ### D-468 — How does the balance instrument compare a wall with and without the thing it asks for?
 
-In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain. The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves.
+In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain. The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves, and the manual runs on each of them start from the stock that its best program took in its own measurement with its chain, while those on a map of the chain start from an empty chest.
 
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-448 · derives from D-449 · derives from D-428
-- **Verification:** an agent compares a change with the decision:
+- **Verification:** tests: the manual runs on a widened candidate starting from the stock its best program took in its own measurement, so that a widened candidate whose best program brings nothing out of an empty chest gives the compared programs what it brings out with that stock. An agent compares a change with the part no test holds:
   - complies: the comparison of Las — jar measuring both rows with the character built from the chain of Las — wataha and the stock taken from the maps of that chain, Zbocze and Las — głębiej II, the stone coming from Zbocze alone, while the check of Las — jar takes its stock from the chain alone; Las — matecznik, which no reference program solves, and Las — jar itself left out of the widened candidates
   - violates: the row with the club taking the widened stock while the row without it takes the stock of the chain alone; a chest given to the row with the club from above; the check of Las — jar taking the stock of Zbocze; Las — jar measured as its own candidate
 - **Origin:** none
