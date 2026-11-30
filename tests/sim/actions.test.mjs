@@ -817,6 +817,7 @@ test("a rule of „Napraw — Tłuk” that the check refuses is passed over by 
 
 // Catches a repair that is carried out in the minutes of an attack, or that gives another reason.
 test("in the minutes of an attack „Napraw — Tłuk” is refused with „trwa walka”, though the club is worn and a rope is in the backpack", () => {
+  // decision: D-145 "Outside combat it repairs the item in the main hand, uses up one rope from the backpack, lasts 10 game minutes and gives back 10 blows of wear"
   // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now, at the health of the mage and of the creature as they stand: the combat rule the turn would choose stands on the background `rule-winning`, no rule stands on `rule-running`, and an ordinary rule whose condition holds is amber with the reason „trwa walka”."
   const program = programFromRules(rule(ALWAYS, REPAIR));
   const run = repairer({ program });

@@ -4328,9 +4328,9 @@ Before that check, the reader translates in a program each kind of action that a
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-399 · derives from D-400
-- **Verification:** invariants: save-version · previous-save-programs-reader. tests: the button on Programy for an account with the privilege only once the server has answered that a previous save exists, asked at each entering of the screen, standing on that screen alone and also while a manual map run goes on or has ended, and none for an account without the privilege or with no previous save; a press fetching the previous save again and appending its programs to the end of the list, a second press appending them again; a document of each version from 1 to the game's current one read and one of any other version unreadable; an item of a document of version 9 or above whose keys are not exactly `id`, `name`, `program` and the content revision, and one of an earlier version whose keys are not exactly the first three, skipped and named while the reading goes on; an item whose name is empty after trimming skipped, and an item whose program the check refuses skipped while the reading goes on; each program appended with the next number, the content revision 0 and its trimmed name, or with the name, a space and „(n)” where that name is taken, nothing else of the game state changed and the game saving at once; one sentence telling how many programs were appended and naming every program skipped, or that the previous save holds no program this version of the game can read, that there is none, or that it could not be fetched. An agent compares a change with the part no invariant and no test holds:
-  - complies: the reader kept in `src/browser/sim/previous-programs.ts`, the load of D-206 and D-213 calling nothing of it; a program of a previous save with a rule „Uderz — patyk” appended with that rule as „Uderz — Patyk” and every other rule as it stood
-  - violates: the previous save loaded as a game by the load of D-206; the reading of the programs written into `src/browser/sim/saved-game.ts`; a program with „Uderz — patyk” skipped as one the check refuses; a translated program appended without passing the check of the editor
+- **Verification:** invariants: save-version · previous-save-programs-reader. tests: the button on Programy for an account with the privilege only once the server has answered that a previous save exists, asked at each entering of the screen, standing on that screen alone and also while a manual map run goes on or has ended, and none for an account without the privilege or with no previous save; a press fetching the previous save again and appending its programs to the end of the list, a second press appending them again; a document of each version from 1 to the game's current one read and one of any other version unreadable; an item of a document of version 9 or above whose keys are not exactly `id`, `name`, `program` and the content revision, and one of an earlier version whose keys are not exactly the first three, skipped and named while the reading goes on; an item whose name is empty after trimming skipped, and an item whose program the check refuses skipped while the reading goes on; each program appended with the next number, the content revision 0 and its trimmed name, or with the name, a space and „(n)” where that name is taken, nothing else of the game state changed and the game saving at once; one sentence telling how many programs were appended and naming every program skipped, or that the previous save holds no program this version of the game can read, that there is none, or that it could not be fetched; a program of a document up to version 12 with the former „Uderz — patyk” appended with the strike with the stick as its target and exactly its content otherwise, a field of the former strike beyond its kind dropped, a program that holds beside it an action the translation does not name still skipped and named, and a program of version 13 holding the former kind skipped and named. An agent compares a change with the part no invariant and no test holds:
+  - complies: the reader kept in `src/browser/sim/previous-programs.ts`, the load of D-206 and D-213 calling nothing of it
+  - violates: the previous save loaded as a game by the load of D-206; the reading of the programs written into `src/browser/sim/saved-game.ts`
 - **Origin:** none
 
 *Rationale:* a program is the player's work, and a raising of the version should cost the player the shape of the game, not the programs; the pull brings them back when the player asks, after playing from zero and judging whether the game reads clearly, which only a button available at any time allows. The reader stands apart from the load so that the load stays whole or nothing (D-206, D-213) and the pull is a second act that reads less: it takes programs, one by one, because a program of an older version may lack what the game has since required, such as a trip plan, or may name an action or an item that the game's data no longer holds, and one refused program must not refuse the rest. A version above the game's current one is unreadable, since its shape is unknown to this code; one from 1 up to the current is read, the current one included, because the reset puts a document of the current version in the previous save. An item is read strictly, as every version wrote it, so a document that does not look like one the game wrote gives a skip and no guess; the `id` and the content revision of an item are neither used nor checked, since the program takes a number of the present game and starts at the content revision 0, as every program made does (D-442). Each program passes the check of the editor, so none appended is one the editor would refuse or the load would discard. The names of the skipped programs come from the document and are shown as text only. A kind of action that a change rewrote into a verb with a target is translated before the check, so the program the player wrote comes back with the action that took its place; the translation reads programs alone, never the game state, and it stands in front of the check of the editor, which it does not bypass. Accepted with it: the strict reading gains its first exception, a step towards translating old content, and each later change that rewrites a former action adds a row to the translation. The button fetches the previous save again when pressed, so the pull works on what the server holds then. Accepted with it: a second press appends the programs again, as copies; a program the check refuses stays in the previous save and is not appended; two raisings of the version or a reset before the pull replace the previous save and its programs.
@@ -5962,17 +5962,14 @@ During a map run the header shows a bar with numbers for the requirements presen
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: the bar right after the clock in the header of the screen of a map run,
-  with „Passa {streak}/{required}” and „Pokonane napaści {count}/{required}” for the requirements
-  the map's data holds alone, in that order, each with its bar; a met requirement's fill, name and
-  numbers in `positive` while an unmet one beside it stays as it was; the bar standing after a death
-  and after a completion, at the stopped game minute with the streak as it stands, „Passa 0/480”
-  after a death of cold; the sentence of each map's solving condition standing in its data and on
-  its card in „Żąda”. For the requirement of pieces of an item in the backpack, an agent compares a
-  change with the part no test holds:
-  - complies: on Zbocze, whose data ask for a streak and 10 stones, the bar holding „Passa 120/480”
-    and after it „Kamień w plecaku 7/10”, each with its bar
-  - violates: the requirement of stone standing before the streak; the bar naming it „Kamienie
-    7/10” or leaving it out
+  with „Passa {streak}/{required}”, „Pokonane napaści {count}/{required}” and „{Przedmiot} w plecaku
+  {count}/{required}” for the requirements the map's data holds alone, in that order, each with its
+  bar, „Passa 120/480” and after it „Kamień w plecaku 7/10” on a map asking a streak and 10 stones,
+  and the item's name from its data with a capital first letter; a met requirement's fill, name and numbers in `positive` while an unmet one beside it
+  stays as it was; the bar standing after a death and after a completion, at the stopped game minute
+  with the streak as it stands, „Passa 0/480” after a death of cold, and the pieces as the backpack
+  held them then; the sentence of each map's solving condition standing in its data and on its card
+  in „Żąda”.
 - **Origin:** none
 
 *Rationale:* the player sees during a map run how far the program has come towards the map's
@@ -6052,20 +6049,15 @@ of the trip plan alone leaves it.
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: streak-program-change · trip-plan-progress. tests: the solving
-  condition of each map, a streak, beaten attacks or both, standing in its data, and a map run
-  meeting it only where it meets every requirement present; the map each map opens after named in
-  its data, and a map sendable only once that map is solved; the streak growing by one in each game
-  minute with no health lost to cold or hunger, whatever the health, in a minute of combat and
-  through the wounds of combat, and set to zero by a game minute of loss to cold or to hunger. For
-  the pieces of an item in the backpack at the completion, an agent compares a change with the part
-  no invariant and no test holds:
-  - complies: a map whose data ask for a streak of 480 minutes together with 10 pieces of stone in
-    the backpack, a map run whose streak reaches 480 with 10 stones in the backpack completing it in
-    that game minute, and one whose streak reaches 480 with 9 stones in the backpack not completing
-    it then
-  - violates: a map run completed with 10 stones gathered over the map run but only 9 in the
-    backpack in the game minute the streak reaches its requirement; a piece in the gear counted
-    towards the pieces of the item in the backpack
+  condition of each map, a streak, beaten attacks, pieces of an item in the backpack or more than
+  one of them, standing in its data, and a map run meeting it only where it meets every requirement
+  present; a map asking for 10 stones, alone or with a streak of 480, completed in the game minute
+  that finds 10 stones in the backpack and not with 9, a stone that left the backpack in the minute
+  the streak is reached leaving the map run uncompleted, pieces in the gear not counted, and a change
+  of the program leaving the pieces in the backpack; the map each map opens after named in its data,
+  and a map sendable only once that map is solved; the streak growing by one in each game minute
+  with no health lost to cold or hunger, whatever the health, in a minute of combat and through the
+  wounds of combat, and set to zero by a game minute of loss to cold or to hunger.
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps fixing
@@ -6313,9 +6305,9 @@ A new map stands in the order of the game maps' data right after the last map th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
-- **Verification:** tests: the maps of the game's data in the order Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — matecznik, the map that opens each standing before it, and a rung whose opener stands after it in the data, or nowhere in it, refused; the view „Postęp” of the catalog showing the three rungs in the region Las after Las — wataha and before Las — matecznik, and the list of the maps open to a send in the data's order; the end-of-run window after a completion of Las — głębiej giving „Otwarte: Las — wataha →” and under it „Otwarte: Las — głębiej II →”. An agent compares a change with the part no test holds:
-  - complies: a new map that Las — głębiej opens standing after Las — głębiej IV and before Las — matecznik, as Zbocze does; Las — jar, which Las — wataha opens, standing right after Las — matecznik; a rung that Las — głębiej IV opens standing right after it
-  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region; Zbocze put after Las — jar, or Las — jar before Las — matecznik
+- **Verification:** tests: the maps of the game's data in the order Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Zbocze, Las — matecznik, Las — jar, the map that opens each standing before it, and a rung whose opener stands after it in the data, or nowhere in it, refused; the view „Postęp” of the catalog showing the three rungs in the region Las after Las — wataha and before Las — matecznik, then Las — jar, and Zbocze in its own region, and the list of the maps open to a send in the data's order; the end-of-run window after a completion of Las — głębiej giving „Otwarte: Las — wataha →” and under it „Otwarte: Las — głębiej II →”. For a map or a rung a later change adds, an agent compares a change with the part no test holds:
+  - complies: a new map that Las — głębiej opens standing after Zbocze and before Las — matecznik; a rung that Las — głębiej IV opens standing right after it
+  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
 
 *Rationale:* after a completion of Las — głębiej the view „Dokąd” of the catalog and the end-of-run window show Las — wataha first and Las — głębiej II under it, and after a completion of the wolf pack „Dokąd” shows the rung in progress above the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order.
@@ -7115,32 +7107,30 @@ The character uses „Ucisk — {rzecz}” as well, an action of combat that the
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458
-- **Verification:** tests: „Uderz — Patyk” dealing 6, „Kopnij” dealing 3 with
-  no item and „Odskocz” setting a reduction of 5 for the next strike, each raised by the bought ranks
-  of its branch; repeated dodges keeping one refreshed reduction, and a strike taking it with its
-  damage floored at zero; the wolf's 24 health, its strike of 7, its rules „Zdrowie poniżej 8 →
-  Odskocz; Zawsze → Uderz” and its dodge giving up its action with no protection; a strike with a
-  stick in the main hand taking that stick, one with an empty main hand and a stick in the backpack
-  taking the stick into the hand and striking in the same turn, and none taking a stick from the
-  backpack while the hand holds one or from a pocket; „Załóż — patyk” in a combat turn taking that
-  turn of the character; „Ucisk — Opatrunek” in a combat turn using up the bandage of the first
-  pocket that holds one, and with none in a pocket taking one from the backpack through the first
-  empty pocket in the same turn, an item that fits no pocket taken into none and refused, giving
-  back what „Opatrz — Opatrunek” gives with the same bandage, the bought ranks of „Mocniejszy zwój”
-  included, never above full health, and passed over at full health, opened to the character that
-  bought its branch alone, while „Opatrz” stays out of combat. For a creature's dodge, the end
-  of an encounter and the strike with a weapon other than the stick, an agent compares a change with
-  the part no test holds:
+- **Verification:** tests: „Uderz — Patyk” dealing 6, „Uderz — Tłuk” dealing 12, „Kopnij” dealing
+  3 with no item and „Odskocz” setting a reduction of 5 for the next strike, each raised by the
+  bought ranks of its branch, „Mocniejszy cios” with the stick and with the club; repeated dodges
+  keeping one refreshed reduction, and a strike taking it with its damage floored at zero; the
+  wolf's 24 health, its strike of 7, its rules „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz” and its
+  dodge giving up its action with no protection; a strike with its weapon in the main hand taking
+  that weapon, one with an empty main hand and the weapon it names in the backpack taking that
+  weapon into the hand and striking in the same turn, leaving the other weapon, and none taking a
+  weapon from the backpack while the hand holds one or from a pocket; a strike with another weapon
+  in the main hand not carried out, the hand and the backpack staying as they were; a weapon laid on
+  the items' data becoming a target of „Uderz” and dealing the damage its own row gives;
+  „Załóż — patyk” in a combat turn taking that turn of the character and putting the stick into the
+  hand; „Ucisk — Opatrunek” in a combat turn using up the bandage of the first pocket that holds
+  one, and with none in a pocket taking one from the backpack through the first empty pocket in the
+  same turn, an item that fits no pocket taken into none and refused, giving back what „Opatrz —
+  Opatrunek” gives with the same bandage, the bought ranks of „Mocniejszy zwój” included, never above
+  full health, and passed over at full health, opened to the character that bought its branch alone,
+  while „Opatrz” stays out of combat. For a creature's dodge and the end of an encounter, an agent
+  compares a change with the part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first bite
-    of the next; „Uderz — Tłuk” with the club in the main hand dealing 12; „Uderz — Tłuk” with the
-    stick in the hand not carried out, the stick staying in the hand, and „Załóż — Tłuk” above it
-    putting the club into the hand; a weapon added by a row of the items' data becoming a target of
-    „Uderz”
+    of the next
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter
-    lowering the first bite of the next; „Uderz — Tłuk” putting the stick from the hand into the
-    backpack and taking the club in the same turn; the damage of a weapon written into the code of
-    combat rather than read from the weapon's data
+    lowering the first bite of the next
 - **Origin:** none
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a single pending reduction describes the next strike rather than a store of protection. The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The 12 damage of the club is the predecessor game's preliminary number, no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; with two ranks of the dodge branch the dodge takes the whole strike of the wolf; later tuning is a change of data and tests.
@@ -7157,23 +7147,25 @@ The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-144 · derives from D-140 · derives from D-443 · derives from D-190 · derives from D-379
-- **Verification:** tests: „Opatrz” using up one
+- **Verification:** tests: each strike losing one blow of the kind of weapon it strikes with and
+  none of the other kind, and a kick, a dodge and „Ucisk” losing none; the strike that reaches the
+  weapon's limit breaking the piece, the main hand empty and the count of its kind at 0, and the
+  next strike with an empty hand taking a piece from the backpack and wearing on from that kind's
+  count; „Załóż — Tłuk” over a worn stick and taking the club off on the screen Postać leaving both
+  counts; a new character with no blow lost; the counts the character holds carried into a map run
+  and back from its completion, from „Zakończ”, „Restart” and „Zatrzymaj”, one kind alone worn
+  included, in manual map runs, in the earning loop and in its catch-up, and a death that takes the
+  gear setting every count to 0, a character with no practice included, while one that leaves the
+  gear gives the map run's counts; a judging changing no count; the targets of „Napraw” the items
+  whose row carries the mark of repair, the club and not the stick, and the check of a program
+  refusing „Napraw — Patyk”; „Napraw — Tłuk” using up one rope after 10 minutes and giving back 10
+  blows, leaving the club in the hand, refused in the minutes of an attack, below 10 lost blows and
+  with an empty main hand, from which it takes nothing from the backpack; „Opatrz” using up one
   piece of its target and giving back the target's healing when it ends, together, whether the
   health was lost to cold, to hunger or to a blow of combat, and never above full health; „Opatrz”
   not carried out in combat or at full health, and the piece staying in the backpack where health
   is full when it ends; „Opatrz — Opatrunek” giving back 5 health more for each bought rank of
-  „Mocniejszy zwój”, and no more than full health with the ranks bought. For the wear of the weapons,
-  their count of blows and the repair, an agent compares a change with the part no test holds:
-  - complies: a stick at its limit breaking at the strike that reaches it, leaving the main hand,
-    and the next strike taking a stick from the backpack with the count of the stick at zero; a club
-    worn by 6 blows in one map run going on from 6 in the next, also after it was taken off on the
-    screen Postać and put on again; a death that takes the gear leaving the counts of the stick and
-    the club at zero; „Napraw — Tłuk” outside combat at a club worn by 12 blows, with a rope in the
-    backpack, using up the rope over 10 game minutes and leaving the club worn by 2
-  - violates: a weapon that strikes with no change of its count; the count set to zero by „Załóż”,
-    by taking the weapon off or by „Restart”; a new map run starting the weapons fresh; „Napraw —
-    Tłuk” carried out at a club worn by 9 blows, in combat, or with an empty hand by taking the club
-    from the backpack; „Napraw — Patyk” accepted by the check of a program
+  „Mocniejszy zwój”, and no more than full health with the ranks bought.
 - **Origin:** none
 
 *Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The character holds the count for a kind of weapon, as the predecessor game counted wear for a kind of item, so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; a death that takes the gear leaves no piece that was wearing, so it sets every count to zero. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear sets the counts to zero though taking a worn club off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first wolf attack (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero.
@@ -7255,14 +7247,11 @@ An attacking creature appears in the encounter's text and in the scene, and the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-144
-- **Verification:** tests: „Uderz — Patyk” growing „Walka bronią jednoręczną”, „Kopnij” growing
-  „Kopanie” and „Odskocz” growing „Unik przed ciosem”, each of these skills among the elemental
-  mage's predispositions; „Ucisk — {rzecz}” with every target of healing growing „Opatrywanie
-  małych ran”, the skill that „Wytwórz — Opatrunek” and „Opatrz — Opatrunek” grow too, and that skill
-  among the elemental mage's predispositions. For the strike with another target, an agent compares a
-  change with the part no test holds:
-  - complies: „Uderz — Tłuk” growing „Walka bronią jednoręczną” as „Uderz — Patyk” does
-  - violates: „Uderz — Tłuk” growing „Wytwarzanie prostych narzędzi”, or no tree
+- **Verification:** tests: „Uderz — Patyk” and „Uderz — Tłuk” growing „Walka bronią jednoręczną”,
+  one practice for each strike dealt, „Kopnij” growing „Kopanie” and „Odskocz” growing „Unik przed
+  ciosem”, each of these skills among the elemental mage's predispositions; „Ucisk — {rzecz}” with
+  every target of healing growing „Opatrywanie małych ran”, the skill that „Wytwórz — Opatrunek” and
+  „Opatrz — Opatrunek” grow too, and that skill among the elemental mage's predispositions.
 - **Origin:** none
 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it.
@@ -7697,30 +7686,30 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191
-- **Verification:** tests: the thresholds of the nine character skills before „Wytwarzanie prostych narzędzi”, each giving a level
+- **Verification:** tests: the thresholds of the ten character skills, each giving a level
   and a point; the effects of „Pełna garść”, „Obchód”, „Oszczędne dorzucanie”, „Zgrabna konstrukcja”,
   „Szybka ręka”, „Wprawny krok”, „Długi krok”, „Mocniejszy cios”, „Cięższy kop”, „Zwinny odskok”
   and „Szybki posiłek”, and „Wprawne oko” turning a draw just above the chance of a gathering into
-  a hit; the prices of „Mocniejszy cios”, „Cięższy kop” and „Zwiad”, the first two of „Zgrabna
+  a hit; „Mocniejszy cios” adding 2 to a strike with the club as with the stick; the prices of
+  „Mocniejszy cios”, „Cięższy kop” and „Zwiad”, the first two of „Zgrabna
   konstrukcja” together and the third above 1, the first two of „Wprawny krok” within 3 points, the
   first of „Oszczędne dorzucanie” and „Szybki posiłek”, the third of „Długi krok”, and the one rank
   of „Czysty płomień”; the four branches of „Opatrywanie małych ran” with their prices, „Mocniejszy
   zwój” adding 5 health to a bandage and „Szybkie gojenie” 0.05 health regained by itself for each
   rank, „Wprawna dłoń” taking 2 minutes off „Opatrz” for each rank, and „Ucisk” costing 3 and
-  opening its action to its buyer alone. For the size of the gain of „Wprawne oko”, the other
-  prices, and these numbers standing in the data of the character skills, an agent compares a
-  change with the part no test holds:
+  opening its action to its buyer alone; the three branches of „Wytwarzanie prostych narzędzi” with
+  their prices, „Mocne wiązanie” giving the club 5 blows more for each rank and the stick, the rope
+  and the bandage none, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank
+  and the bandage not, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and an item laid
+  in the data getting „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree with no
+  change of the branches. For the size of the gain of „Wprawne oko”, the other prices, and these
+  numbers standing in the data of the character skills, an agent compares a change with the part no
+  test holds:
   - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought to its second rank for 1 and then
-    1 point; the thresholds read by the simulation from the data of the character skills;
-    „Mocniejszy cios” adding 2 to a blow with the club as with the stick; „Wytwarzanie prostych
-    narzędzi” giving a level and a point at 5, 15 and 35 practice; „Mocne wiązanie” at its first rank
-    letting the club withstand 5 blows more, the stick none; „Sprawne ręce” at its first rank making
-    the rope and the club 2 minutes sooner; „Naprawa” bought for 3 points opening „Napraw — Tłuk”
+    1 point; the thresholds read by the simulation from the data of the character skills
   - violates: a rank of „Wprawne oko”, „Pełna garść”, „Szybka ręka” or „Zwinny odskok” bought for a
     price other than the one listed; „Wprawne oko” adding 4 percentage points; a threshold written
-    into the code of the simulation rather than into the data; „Mocniejszy cios” left to the stick
-    alone; „Mocne wiązanie” or „Sprawne ręce” naming the rope or the club in the code of the
-    simulation
+    into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* the curves, the effects and the prices of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The curve and the three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 3 as the other branches that open an action or carry no number do, „Obchód”, „Czysty płomień” and „Zwiad”. The numbers of the three combat trees and their two branches are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game, and with two ranks of „Zwinny odskok” a dodge takes away the whole blow of the wolf; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. The curve and the branches of „Wytwarzanie prostych narzędzi” are those of the old loop game's data, preliminary numbers that nobody tunes now, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone; „Naprawa”, a branch with no number, costs 3 as „Ucisk” does, and it gives the tree a branch after which a program can be written otherwise and not only better. The two numerical branches take their targets from the data, so an item of the tree that a later change brings gets them by a row of data with no change of the branches in the code. „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). Accepted with it: no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone.
@@ -7862,19 +7851,15 @@ attack of the fox brings the fox; „Napraw” enters the Understanding together
   gathered stick, the first crafted campfire, the first finished „Zapal” of a campfire and of a
   stick, and the first gathered berry — bringing exactly what this decision gives it, in the game
   minute in which it happens and in the data, and nothing where it does not happen or where what it
-  brings is already known; each tile revealed later adding the items lying on it, moss and fibre
-  included; the first gathered moss bringing the bandage and „Wytwórz” in the game minute of the
+  brings is already known; each tile revealed later adding the items lying on it, moss, fibre and
+  stone included; the first gathered moss bringing the bandage and „Wytwórz” in the game minute of the
   gathering, and neither „Opatrz” nor the condition „Zdrowie poniżej”; the first „Wytwórz” that
   ends with its effect on the bandage bringing „Opatrz” in that game minute, nothing before it and
   no condition, and a „Wytwórz” that ends with no effect, or a bandage crafted again, bringing
-  nothing. For the rope, the stone, the club, the fox and „Napraw”, an agent compares a change with
-  the part no invariant and no test holds:
-  - complies: the first gathered fibre bringing the rope in the game minute of the gathering, and the
-    first gathered stone the club; a revealed tile with stone bringing the stone; the first attack
-    of the fox bringing the fox; „Napraw” entering in the game minute the tree „Wytwarzanie
-    prostych narzędzi” enters
-  - violates: the club brought by the first rope crafted; „Napraw” brought by the first club
-    crafted, before its tree
+  nothing; the first gathered fibre bringing the rope and the first gathered stone the club, and
+  neither the first rope nor the first club crafted bringing the club or any other item; the first
+  attack of the fox bringing the fox alone, and an attack of the wolf not; „Napraw” entering with
+  its tree, in the game minute the first fibre is gathered, and not in a minute that brings no tree.
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -8536,9 +8521,9 @@ A program rule whose condition holds and whose action the game's check refuses n
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-309 · derives from D-310 · derives from D-457 · derives from D-458 · derives from D-145
-- **Verification:** tests: the reason of each refusal of „Eksploruj”, „Wędruj”, „Idź — {rzecz}”, „Idź — ognisko”, „Zbierz — {rzecz}” and „Obchód — {rzecz}” where the thing does not lie, „Zbierz — {rzecz}” with a full backpack, „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” in the words of its row, {rzecz} in lower case; „brakuje {ile} × {rzecz}” for „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and, in combat, „Uderz — Patyk”; „brak energii natury: {ma} z {trzeba}” for „Zapal — patyk”; the reason named at its rule; „Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack reading „brakuje {ile} × {rzecz}”, with the first piece the backpack lacks in the recipe's order, and „Opatrz — {rzecz}” at full health reading „zdrowie pełne” before „brakuje …”, a rule refused at full health passed over for the next; the strike short of its stick with none in the main hand or the backpack, and not with a stick in the hand alone; „Ucisk — {rzecz}” in a combat turn reading „zdrowie pełne” at the health of the turn before „brakuje 1 × {rzecz}”, a bandage in a pocket or in the backpack enough, a rule refused at full health passed over for the next; „Załóż — {rzecz}” reading „brakuje 1 × {rzecz}”, „już założone: {rzecz}” or „kieszenie pełne”, the state of the slot before the lack in the backpack. For „Obchód” with a full backpack, „Zapal — ognisko” short of nature energy, the strike with another weapon in the hand and „Napraw — {rzecz}”, an agent compares a change with the part no test holds:
-  - complies: „Obchód — jagoda” on a tile that holds berries, with a full backpack, reading „plecak pełny”; „Zapal — ognisko” at an extinguished campfire with the sticks it needs and 7 nature energy reading „brak energii natury: 7 z 10”; „Uderz — Tłuk” with the stick in the hand reading „w ręku: patyk”; „Napraw — Tłuk” with the stick in the hand reading „w ręku: patyk”, with an empty hand „w ręku: nic”, at a club worn by 3 blows „za małe zużycie: 3 z 10 ciosów”, and at a club worn by 12 blows with no rope „brakuje 1 × sznur”
-  - violates: „Obchód — jagoda” with a full backpack reading „tu nie leży jagoda”; „Zapal — ognisko” short of nature energy reading another reason or none; „Uderz — Tłuk” with the stick in the hand reading „brakuje 1 × tłuk”; „Napraw — Tłuk” at a club worn by 3 blows with no rope reading „brakuje 1 × sznur”; „Napraw — Tłuk” with an empty hand reading „nic do naprawy”
+- **Verification:** tests: the reason of each refusal of „Eksploruj”, „Wędruj”, „Idź — {rzecz}”, „Idź — ognisko”, „Zbierz — {rzecz}” and „Obchód — {rzecz}” where the thing does not lie, „Zbierz — {rzecz}” with a full backpack, „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” in the words of its row, {rzecz} in lower case; „brakuje {ile} × {rzecz}” for „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and, in combat, „Uderz — Patyk”; „brak energii natury: {ma} z {trzeba}” for „Zapal — patyk”; the reason named at its rule; „Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack reading „brakuje {ile} × {rzecz}”, with the first piece the backpack lacks in the recipe's order, and „Opatrz — {rzecz}” at full health reading „zdrowie pełne” before „brakuje …”, a rule refused at full health passed over for the next; the strike short of its stick with none in the main hand or the backpack, and not with a stick in the hand alone; „Ucisk — {rzecz}” in a combat turn reading „zdrowie pełne” at the health of the turn before „brakuje 1 × {rzecz}”, a bandage in a pocket or in the backpack enough, a rule refused at full health passed over for the next; „Załóż — {rzecz}” reading „brakuje 1 × {rzecz}”, „już założone: {rzecz}” or „kieszenie pełne”, the state of the slot before the lack in the backpack; the strike with another weapon in the main hand reading „w ręku: {rzecz}”, „Uderz — Tłuk” with the stick „w ręku: patyk” and „Uderz — Patyk” with the club „w ręku: tłuk”, before the lack of the weapon named; „Napraw — Tłuk” reading „w ręku: patyk” with the stick in the hand, „w ręku: nic” with an empty hand, „za małe zużycie: {n} z 10 ciosów” at a club that has lost fewer than 10 blows and „brakuje 1 × sznur” at one worn by 10 or more with no rope, in the order of the hand, the wear and the lack of the rope, and the reason named at its rule. For „Obchód” with a full backpack and „Zapal — ognisko” short of nature energy, an agent compares a change with the part no test holds:
+  - complies: „Obchód — jagoda” on a tile that holds berries, with a full backpack, reading „plecak pełny”; „Zapal — ognisko” at an extinguished campfire with the sticks it needs and 7 nature energy reading „brak energii natury: 7 z 10”
+  - violates: „Obchód — jagoda” with a full backpack reading „tu nie leży jagoda”; „Zapal — ognisko” short of nature energy reading another reason or none
 - **Origin:** none
 
 *Rationale:* the words of each refusal are fixed once, for every refusal of the game's check, in the form D-310 gives — the name of the thing in lower case, one reason at a time — here, and those of combat, „tylko w walce” and „trwa walka”, in D-309, so a later change names a refusal in the words it already has and no writer of an action's code finds its own. A reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: every new action needs a reason of its own later, and a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike is short of a thing where the weapon it names lies neither in the hand nor in the backpack, since the backpack fills the hand at the strike (D-457) and the rule is passed over for a lack of the weapon where it is lacking altogether, and with another weapon in the hand it names that weapon, a state of the hand, since the strike swaps no weapon (D-144); „Napraw — {rzecz}” names the hand first, „nic” being the word by which the line of the gear names an empty hand, then the wear, in the form of „brak energii natury: 7 z 10”, so the player reads how many blows are lacking, and the lack of the rope last, as the reasons of the state of things stand before „brakuje …”; „Załóż” names a state of a slot, „już założone” and „kieszenie pełne”, before the lack in the backpack, as „zdrowie pełne” stands before it.
@@ -10184,13 +10169,10 @@ niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej.
 - **Based on:** none
 - **Relations:** derives from D-288
 - **Verification:** tests: the actions of the pick in the five named groups and their order, in
-  the data and in the rule panel; the conditions in two columns, in the four sections and their
-  order, with no names, parted by a line. For „Uderz” and „Napraw”, an agent compares a change with
-  the part no test holds:
-  - complies: „Uderz” in „Żywność i walka” after „Opatrz”, its targets „Patyk” and „Tłuk” in the
-    pick of its target; „Napraw” in „Wytwarzanie” right after „Wytwórz”
-  - violates: „Uderz — Patyk” and „Uderz — Tłuk” as two cells of the pick; „Napraw” beside the
-    strike in „Żywność i walka”
+  the data and in the rule panel, „Uderz” in „Żywność i walka” right after „Opatrz” and „Napraw” in
+  „Wytwarzanie” right after „Wytwórz”, each one cell and not one for each target, and „Napraw” not
+  beside the strike; the targets of „Uderz”, „Patyk” and „Tłuk”, in the pick of its target; the
+  conditions in two columns, in the four sections and their order, with no names, parted by a line.
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288).
@@ -10526,9 +10508,9 @@ An action whose price its target gives, „Wytwórz” and „Opatrz” with an 
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443
-- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; „1 jagoda” for eating, the first food of the data; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”. For the row of a rule with „Ucisk”, which no test holds yet, and the price of „Napraw”, an agent compares a change with the part no test holds:
-  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price; the cell „Napraw” of the pick of actions with no price, its target „Tłuk (1 sznur)” in the pick of its target and the action chosen „Napraw — Tłuk (1 sznur)”
-  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the cell „Napraw” showing „(1 sznur)”
+- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; „1 jagoda” for eating, the first food of the data; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets. For the row of a rule with „Ucisk”, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price
+  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price
 - **Origin:** none
 
 *Rationale:* the four verbs of a campfire stand side by side, and a player who sees no price learns it only after the fact, so a rule that waits for a missing stick looks like a fault. In a trial of 2026-10-31 an agent playing in the role of a new player had the four verbs „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” side by side with no price anywhere: it counted that a campfire takes 6 sticks only when they left the backpack, counted the price of lighting from the screen, did not know how many sticks were needed or how the two lightings differ, and did not know that nature energy is a fuel; with 3 sticks in the backpack both rules of the campfire stayed at „0×” and the game did not say what was missing. The price stands where the action is picked, as the time does; the row of a rule does not grow, and a rule that waits for a stick is explained there by its reason (D-310). A price read as a sentence, as the row of a rule is (D-288), with the names of things in the form their count takes and the energy by its full name, as the reason does (D-310), is the form of the example „Wytwórz — ognisko (6 patyków)” that the binding sentence gives, and every new thing will need those forms; the price stands in the same text as the name, so it needs no new role of the style guide. The price follows the character of the map run, so it tells the truth about what leaves the backpack and agrees with the reason at the rule. Accepted with it: reading a program, the player sees no prices without opening the panel, which is poorer in that row than the old loop, while the game departs from the old loop's solutions only where the result is better, never worse; the same rule shows another price on two screens; and an action that takes any piece of a use shows the first item of that use even when the backpack holds another, which is exact while the data marks one item for each use. „Ucisk” uses up the piece of its target as „Opatrz” does, so its price is read where that of „Opatrz” is, and „Napraw” uses up a rope with its target, so its price is read at the target in the same way, its cell in the pick of actions showing none, as at „Wytwórz”, „Opatrz” and „Ucisk”. An action whose price its target gives shows the price at each target, so the player compares the targets before choosing one; while a verb has a single target, that gives the player nothing more than the chosen action does.
@@ -10636,7 +10618,10 @@ Beside the name and the tag of its state the heading holds the small icon of eac
   solving condition from the data closing „Żąda”; „Żąda” and „Teren” in
   the left column and „Czyha”, „Leży tu” and „Odbiera” in the right one; the table „Żąda” with the
   streak in hours, or in minutes where it is not a whole number of hours, and the attacks to beat
-  with the creature's icon; the table „Teren” with the
+  with the creature's icon; on the card of Zbocze the row „10 × kamień w plecaku” with the stone's
+  icon after that table and before the sentence of the solving condition, and under it the sentence
+  of the same minute, the row following the item and the count of the condition, and a map that asks
+  for no pieces giving neither; the table „Teren” with the
   grid, the entrance, the step with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other
   than the usual one, and the minutes without fire with the temperature of the surroundings; „Leży
   tu” with each resource's icon, its name, its approximate number of tiles, its stock and its renewal,
@@ -10645,20 +10630,15 @@ Beside the name and the tag of its state the heading holds the small icon of eac
   name for the record the number of D-440, on the card of that map alone; „Odbiera” with the entry
   and the exit cap, each marked as a warning, and nothing else; a part the map lacks drawn nowhere.
   For the colours the marks and the words of the card are drawn in, the size of its title, the
-  two columns standing one under the other in the phone layout, the place of the tag and of the
-  button in the phone layout, and the row of the pieces to hold in the backpack, an agent compares
-  a change with the part no test holds:
+  two columns standing one under the other in the phone layout, and the place of the tag and of the
+  button in the phone layout, an agent compares a change with the part no test holds:
   - complies: the name of the map at 22 px and the body weight, as the title of the predecessor's
     card; „rozwiązana” in the heading in `positive` and „otwarta” in `text-secondary`, „odsłania
     ją Las” and „— drożej niż zwykle” in `text-secondary`, and „nie odnawia się” and „wnosisz
     najwyżej 5” in `warning`; at a page area 360 px wide „Czyha” and „Leży tu” standing under
     „Teren”, and the tag „otwarta” in the heading, beside the name or on the line under it, and
-    „Wejdź — wybierz postać” at the top of the card; on the card of Zbocze „Żąda” holding the streak,
-    then the row „10 × kamień w plecaku” with the icon of the stone and under it „w tej samej
-    minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”, then the sentence of
-    the solving condition
-  - violates: the card of Zbocze giving its stone in „Żąda” as a number alone, with no icon, or
-    without the sentence of the same minute; the name of the map at the 15 px of the title of a map run's header; „nie odnawia się”
+    „Wejdź — wybierz postać” at the top of the card
+  - violates: the name of the map at the 15 px of the title of a map run's header; „nie odnawia się”
     or a cap drawn in `text` or `danger`; „rozwiązana” in the heading drawn in `text-secondary`, or
     „otwarta” in `positive`; „odsłania ją {mapa}” drawn in `text-strong`; the two columns side by
     side at a page area 360 px wide; „Wejdź — wybierz postać” moved into a bar pinned at the bottom
@@ -11851,16 +11831,14 @@ break in one turn comes before the refill in the next.
   no number of a rule, and no entry at the end of an action; one entry „Czeka — żadna reguła nie
   pasuje” when a wait starts and none for the game minutes it lasts, a wait after an attack and a
   wait after a load in an action each giving its entry; one entry „Bierze patyk z plecaka do ręki”
-  for the refill of an empty main hand with a stick in a turn of an encounter, with no actor, at the game minute
-  the turns resolve and after the paragraph of its encounter, and none for a turn with no refill;
-  one entry „Bierze opatrunek z plecaka do kieszeni” for the refill of an empty pocket by a turn of
-  „Ucisk”, and none for a turn of „Ucisk” with no refill. For the break and the refill with the club,
-  an agent compares a change with the part no test holds:
-  - complies: a club breaking at the strike of a turn giving „Tłuk pękł” after the paragraph of its
-    encounter, and a club taken into the empty hand in the next turn giving „Bierze tłuk z plecaka
-    do ręki” after it
-  - violates: a break with no entry; „Bierze patyk z plecaka do ręki” at a refill with the club; the
-    entry of a break in one turn standing after the refill of the next
+  or „Bierze tłuk z plecaka do ręki”, naming the piece taken, for the refill of an empty main hand in
+  a turn of an encounter, with no actor, at the game minute the turns resolve and after the paragraph
+  of its encounter, and none for a turn with no refill; one entry „Patyk pękł” or „Tłuk pękł” for a
+  turn whose strike broke its weapon, after the paragraph of its encounter, and none for a strike
+  that broke nothing; the refill before the break in one turn, and a break before the refill of the
+  next, in a real encounter with the stick and with the club too; one entry „Bierze opatrunek z
+  plecaka do kieszeni” for the refill of an empty pocket by a turn of „Ucisk”, and none for a turn of
+  „Ucisk” with no refill.
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so an
@@ -12810,12 +12788,10 @@ In the comparison of a wall by the balance instrument, both rows — the best re
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-448 · derives from D-449 · derives from D-428
-- **Verification:** an agent compares a change with the decision:
-  - complies: the comparison of Las — jar measuring both rows with the character built from the chain of Las — wataha and the stock taken from the maps of that chain, Zbocze and Las — głębiej II, the stone coming from Zbocze alone, while the check of Las — jar takes its stock from the chain alone; Las — matecznik, which no reference program solves, and Las — jar itself left out of the widened candidates
-  - violates: the row with the club taking the widened stock while the row without it takes the stock of the chain alone; a chest given to the row with the club from above; the check of Las — jar taking the stock of Zbocze; Las — jar measured as its own candidate
+- **Verification:** tests: on maps laid by an overlay apart from the game's maps, the comparison of a wall taking as candidates the maps of its chain and the maps a map of its chain opens, without the wall itself, a map no program solves and a map opened outside the chain; both rows of the comparison, the best other program and the program with the thing, taking their stock from a widened candidate, with the wall's character and on the wall's seeds, their shares those of the runs of that character with that stock, while the wall's own rows take their stock from its chain alone.
 - **Origin:** none
 
-*Rationale:* the comparison is to show what the thing the wall asks for gives, so both rows take the same stock and differ by the program alone; with the widened stock in one row the comparison would show the thing together with a stock the other row did not get. The check stays with the chain of openers, since it protects the player who comes by the shortest way (D-438, D-448), and the comparison is no requirement of the game (D-449). The candidates are widened by one rule of the instrument rather than by a chest given from above, so later walls use the same rule. The measured map has a best program only after its own measurement, and the stock is played on solved maps alone, so the widened candidates leave both out.
+*Rationale:* the comparison is to show what the thing the wall asks for gives, so both rows take the same stock and differ by the program alone; with the widened stock in one row the comparison would show the thing together with a stock the other row did not get. The check stays with the chain of openers, since it protects the player who comes by the shortest way (D-438, D-448), and the comparison is no requirement of the game (D-449). The candidates are widened by one rule of the instrument rather than by a chest given from above, so later walls use the same rule. The measured map has a best program only after its own measurement, and the stock is played on solved maps alone, so the widened candidates leave both out. Accepted with it: on Las — jar the row of the program with the club holds no club. The manual runs of each widened candidate start from an empty chest, and the best program of Zbocze, which takes 8 sticks and 7 berries, solves none of the seeds 1 to 500 from an empty chest, against 4.2 % of them in its own check with that stock, so no stone reaches the program with the club. Manual runs that start from the stock the candidate's own measurement took out bring no stone either: that stock is one trip of 8 sticks and 7 berries, the first run takes it whole and dies, and the stock of a program comes whole from the one map that brought out the most pieces of its list „Zabierz”. Both are the product's own measurements, and their record is not open to a reader of the repository.
 *Rejected:* the row with the club given from above the chest that its list „Zabierz” asks for, the stone included — a chest given, not gathered; the mode `progression` counting as the maps before a map also maps opened earlier outside its chain and taking the stock from several maps at once, so the club enters the check of Las — jar itself — a change of the instrument and its tests, a new measurement of every map, which may move through it, and a change of the sentences of D-438 or D-448 on what the maps before it are, of middling cost to undo; Zbocze opening Las — jar in place of Las — wataha — the bandages and „Ucisk” of the wolf pack drop out of the jar's chain, the jar is compared with Zbocze, and the jar and the lair no longer grow from the same map; the widened stock taken by the row with the thing alone, the row without it taking the stock of the chain — the comparison would measure the thing together with additional stock from maps outside the chain, so with the thing it would come out better more easily, also where the advantage comes from the stock and not from the thing.
 
 ## Judging a program
@@ -12828,11 +12804,11 @@ The game runs a program on twelve fixed seeds of a map, the same seeds each time
 
 A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either. The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the character's carrying capacity and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest. A judging discovers nothing: it runs with what the player has discovered, writes nothing into the Understanding and adds no rule to the program.
 
-Each of the twelve runs starts too with the gear the character has at the time of the judging, the gear the game keeps at the character outside a map run, the same for all twelve, and the judging takes nothing of it.
+Each of the twelve runs starts too with the gear the character has at the time of the judging, the gear the game keeps at the character outside a map run, the same for all twelve, and the judging takes nothing of it. Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-179 · derives from D-409 · derives from D-452
+- **Relations:** derives from D-18 · derives from D-179 · derives from D-409 · derives from D-452 · derives from D-145
 - **Verification:** tests: the twelve seeds and the cap of 4000 game minutes in the game's data,
   the same judging giving the same twelve lines; each seed's line the run of that seed, in the
   order of the seeds, solved, a death with its cause and game minute or undecided, a run that
@@ -12847,7 +12823,9 @@ Each of the twelve runs starts too with the gear the character has at the time o
   manual map run as for one outside both, the button „Oceń na 12 ziarnach” standing and active
   there; a map, a character or a program the game lacks, and a map not open, refused; a judging
   taking nothing of the gear or the chest of a character at the camp, in an earning loop and beside
-  a manual map run. For the gear the twelve runs start with, an agent compares a change with the
+  a manual map run; each of the twelve runs starting from the counts of blows of the character, a
+  club one blow from its limit breaking at its first strike, and the judging changing none of the
+  counts. For the gear the twelve runs start with, an agent compares a change with the
   part no test holds yet:
   - complies: a character with a stick in its main hand judged with the stick in the hand in each of
     the twelve runs; a character in a manual map run judged with the gear it entered with, and one
@@ -12855,7 +12833,7 @@ Each of the twelve runs starts too with the gear the character has at the time o
   - violates: a judging that starts the runs with an empty hand though the character holds a stick
 - **Origin:** none
 
-*Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid.
+*Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid.
 *Rejected:* the bare count, such as "9 of 12" — it stays the same through most changes; fresh seeds — the result rewards another try rather than another program; the game minute of the first fire, what lay on the entrance tile and one sentence summing up what the failures share — they are details of the game's present maps, which stop telling anything once the game has many kinds of food and of fire, and what the failures share cannot be foreseen and does not last: the game has berries alone to eat, and it is to have many ways to answer hunger and many kinds of food; a cap counted from the map's solving condition, such as a multiple of its streak — a new rule with a multiplier still to be settled; a run stopped at the cap counted as a failure with a cause of its own — it looks like a death and is none; a judging only on solved maps, where „Puść w pętlę” stands — before a try at a wall there is no free check of a program; equipment from nowhere on every map, with a warning beside the result where the chest lacks it — „12 z 12” does not promise that the earning loop passes, since the earning loop takes only what lies in the chest, the warning can be missed, and once items are pieces of their own the rule has to be made anew; equipment from nowhere on a solved map and from the chest on one not yet solved, as in the predecessor game — two rules in place of one, at a wall the judging does not check a program with stock the player lacks, and the rule it copies, a manual map run of a solved map taking its equipment from nowhere, no longer stands (D-189); a switch between full stock and what lies in the chest — one more control and two results of one program, so the badge would have to say which result it is for; a judging that discovers as a manual map run does — discoveries with no risk and no stop of the game, twelve runs at a time.
 
 ### D-440 — What does the game remember of a judging, and what stands beside the list „Program:”?
@@ -13044,9 +13022,7 @@ An item whose data name no place fits no slot.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick fitting the main hand and the bandage a pocket, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its stick from the main hand and from no pocket or other slot. For the club, the stone and the rope, an agent compares a change with the part no test holds:
-  - complies: the club put into the main hand; the stone and the rope refused in every slot
-  - violates: the rope put into a pocket of the belt; „Uderz — Tłuk” taking the club from a pocket
+- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club.
 - **Origin:** none
 
 *Rationale:* the gear has from the start the places of a character in a game of roles, so items of later kinds find their place with no change of its shape. The head, the torso and the legs are what the character has on, the hands what it wields and the pockets what it has at hand. A slot holds one piece, so that a piece with numbers of its own needs no stack to split. Accepted with it: slots stand with nothing that fits them; three pockets is a number set before the numbers of the maps that need them are; and the split into the main hand and the second settles the weapon held in two hands before there are items. The club is wielded as the stick is, so it fits the main hand, and the rope stays out of the pockets, which keep the bandages at hand, since the repair is not carried out in combat.
@@ -13158,9 +13134,7 @@ The player reads how many blows the weapon in the main hand of a character has l
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-145 · derives from D-461
-- **Verification:** an agent compares a change with the decision:
-  - complies: a club worn by 6 blows of a limit of 20 in the main hand giving „Tłuk — 14 z 20 ciosów” in the line of the gear of a map run, in the line under the tiles on the screen Postać and in the header of the pick of the main hand, and the tile of the main hand naming it to a screen reader while it shows the icon of the club alone; the count following the limit the data give when the limit changes
-  - violates: the count of blows written on the tile of the main hand; the count shown for a weapon in the backpack but not in the hand; the count left out of the line of the gear of a map run; a limit written into the code of the view
+- **Verification:** tests: the words „{Przedmiot} — {n} z {limit} ciosów” with the item's name capitalised, and none for an item that is no weapon; a club worn by 6 blows reading „Tłuk — 14 z 20 ciosów” right after its piece in the line of the gear of a map run, the blows the stick lost not counted, and that line standing under the line of the backpack on the screen of a map run; the club in the main hand giving „Tłuk — 14 z 20 ciosów” on the screen Postać in a line right under the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone; the count following the limit the character's bought ranks give and the blows lost it holds; a main hand with no weapon in it having no count, whatever blows the character has lost.
 - **Origin:** none
 
 *Rationale:* the player who sees how many blows the weapon in the hand has left knows when to repair it, so the choice between a repair and a new club is made by sight. The count stands where the gear is read on each screen; on the screen Postać it stands beside the tiles and in the pick and not on the tile, since the style guide keeps a number off a tile with an icon, and the tile is a shared control whose look and states would change for it. Accepted with it: more work in the view, and on the screen Postać the count stands under the tiles rather than on the tile of the hand.
