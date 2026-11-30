@@ -703,7 +703,8 @@ test("the resource lists offer the resources of every map before sending and the
   // D-289: with no map run every discovered target may be picked, whichever maps are open.
   const game = newKnowingGame();
   assert.deepEqual(game.solvedMaps, []);
-  assert.deepEqual(offeredResources(game), LAS);
+  // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data.
+  assert.deepEqual(offeredResources(game), [...LAS, "stone"]);
   const onLas = send(
     createCharacter(withEdgeSolved(game), "Ala").state,
     SENT,
@@ -716,6 +717,24 @@ test("the resource lists offer the resources of every map before sending and the
     1760000000000,
   ).state;
   assert.deepEqual(offeredResources(onEdge), ["stick", "berry"]);
+  // Zbocze, opened by Las — głębiej, lists its stone first, as its resources stand in the data.
+  const onSlope = send(
+    createCharacter(
+      {
+        ...newKnowingGame(),
+        solvedMaps: ["forestEdge", "forest", "forestDeep"],
+      },
+      "Ala",
+    ).state,
+    { mapId: "slope", characterId: 1 },
+    1760000000000,
+  ).state;
+  assert.equal(
+    onSlope.run.mapId,
+    "slope",
+    "precondition: the run is on Zbocze",
+  );
+  assert.deepEqual(offeredResources(onSlope), ["stone", "stick", "berry"]);
 });
 
 // D-124, D-121. Hand-written
@@ -799,7 +818,6 @@ test("„Zapas poniżej” starts with Patyk wherever Patyk stands among the off
 });
 
 test("every program the editor builds passes setProgram, before sending and during a run", () => {
-  const resources = offeredResources(newKnowingGame());
   const conditionKinds = Object.keys(CONDITIONS);
   const actionKinds = Object.keys(ACTIONS);
   assert.deepEqual(conditionKinds, [
@@ -830,79 +848,96 @@ test("every program the editor builds passes setProgram, before sending and duri
     "pressure",
     "equip",
     "craft",
+    "repair",
   ]);
 
-  // Every pair of kinds, every resource and item in every slot, and the number at its ends, off its
-  // step and outside them.
-  let program = newGame().programs[0].program;
-  const built = [];
-  const keep = (next) => {
-    if (next) {
-      program = next;
-      built.push(next);
-    }
-  };
-  for (const conditionKind of conditionKinds) {
-    for (const actionKind of actionKinds) {
-      keep(addRule(program, 1));
-      const last = program.groups[0].rules.length - 1;
-      keep(
-        withConditionKind(
-          program,
-          1,
-          last,
-          conditionKind,
-          resources,
-          ITEMS_LISTED,
-        ),
-      );
-      keep(
-        withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
-      );
-      if (actionKind === "craft" || actionKind === "tend")
-        for (const item of ITEMS_LISTED)
-          keep(withActionItem(program, 1, last, item));
-      for (const resource of resources) {
-        if (conditionKind === "hereBelow")
-          keep(withConditionResource(program, 1, last, resource));
-        if (
-          actionKind === "walkTo" ||
-          actionKind === "gather" ||
-          actionKind === "patrol"
-        )
-          keep(withActionResource(program, 1, last, resource));
+  // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
+  // ends, off its step and outside them.
+  const programsBuiltWith = (resources) => {
+    let program = newGame().programs[0].program;
+    const built = [];
+    const keep = (next) => {
+      if (next) {
+        program = next;
+        built.push(next);
       }
-      if (conditionKind === "itemBelow") {
-        for (const item of ITEMS_LISTED)
-          keep(withConditionItem(program, 1, last, item));
-      }
-      const def = CONDITIONS[conditionKind];
-      if (def.step !== undefined) {
-        for (const text of [
-          String(def.min),
-          String(def.max),
-          String(def.min - 5),
-          String(def.max + 27),
-          String(def.min + def.step * 3.7),
-          String(def.min + def.step * 6),
-          "x",
-        ]) {
-          const field = readNumberField(
-            text,
-            program.groups[0].rules[last].condition.value,
-            def,
-          );
-          if (field.commit)
-            keep(withConditionValue(program, 1, last, field.value));
+    };
+    for (const conditionKind of conditionKinds) {
+      for (const actionKind of actionKinds) {
+        keep(addRule(program, 1));
+        const last = program.groups[0].rules.length - 1;
+        keep(
+          withConditionKind(
+            program,
+            1,
+            last,
+            conditionKind,
+            resources,
+            ITEMS_LISTED,
+          ),
+        );
+        keep(
+          withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
+        );
+        if (actionKind === "craft" || actionKind === "tend")
+          for (const item of ITEMS_LISTED)
+            keep(withActionItem(program, 1, last, item));
+        for (const resource of resources) {
+          if (conditionKind === "hereBelow")
+            keep(withConditionResource(program, 1, last, resource));
+          if (
+            actionKind === "walkTo" ||
+            actionKind === "gather" ||
+            actionKind === "patrol"
+          )
+            keep(withActionResource(program, 1, last, resource));
+        }
+        if (conditionKind === "itemBelow") {
+          for (const item of ITEMS_LISTED)
+            keep(withConditionItem(program, 1, last, item));
+        }
+        const def = CONDITIONS[conditionKind];
+        if (def.step !== undefined) {
+          for (const text of [
+            String(def.min),
+            String(def.max),
+            String(def.min - 5),
+            String(def.max + 27),
+            String(def.min + def.step * 3.7),
+            String(def.min + def.step * 6),
+            "x",
+          ]) {
+            const field = readNumberField(
+              text,
+              program.groups[0].rules[last].condition.value,
+              def,
+            );
+            if (field.commit)
+              keep(withConditionValue(program, 1, last, field.value));
+          }
         }
       }
     }
-  }
-  keep(moveRule(program, 1, 0, 1));
-  keep(moveRule(program, 1, program.groups[0].rules.length - 1, -1));
-  keep(removeRule(program, 1, 2));
-  keep(removeRule(program, 1, 0));
-  assert.ok(built.length > 30, `only ${built.length} programs built`);
+    keep(moveRule(program, 1, 0, 1));
+    keep(moveRule(program, 1, program.groups[0].rules.length - 1, -1));
+    keep(removeRule(program, 1, 2));
+    keep(removeRule(program, 1, 0));
+    assert.ok(built.length > 30, `only ${built.length} programs built`);
+    return built;
+  };
+
+  // Before sending the editor offers the resources of every map; during a run, those of its map alone
+  // (D-289), so the stone of Zbocze is offered before sending and not on Las.
+  const beforeResources = offeredResources(newKnowingGame());
+  const duringResources = offeredResources(
+    send(
+      createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+      SENT,
+      1760000000000,
+    ).state,
+  );
+  assert.ok(beforeResources.includes("stone"), "precondition: stone offered");
+  assert.ok(!duringResources.includes("stone"), "precondition: not on Las");
 
   const before = newGame();
   const during = send(
@@ -910,11 +945,16 @@ test("every program the editor builds passes setProgram, before sending and duri
     SENT,
     1760000000000,
   ).state;
-  for (const candidate of built) {
+  const builtDuring = programsBuiltWith(duringResources);
+  for (const candidate of builtDuring) {
     for (const state of [before, during]) {
       const result = setProgram(state, candidate);
       assert.deepEqual(heldProgram(result.state), candidate);
     }
+  }
+  for (const candidate of programsBuiltWith(beforeResources)) {
+    const result = setProgram(before, candidate);
+    assert.deepEqual(heldProgram(result.state), candidate);
   }
 });
 
@@ -1102,7 +1142,7 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
           "Załóż",
         ],
       ],
-      ["Wytwarzanie", ["Wytwórz"]],
+      ["Wytwarzanie", ["Wytwórz", "Napraw"]],
     ],
   );
   const cells = cellsOf(sections);

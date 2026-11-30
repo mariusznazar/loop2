@@ -1741,7 +1741,7 @@ test("the actions stand in the five groups Ruch, Zbieranie, Ogień, Żywność i
           "Załóż",
         ],
       ],
-      ["Wytwarzanie", ["Wytwórz"]],
+      ["Wytwarzanie", ["Wytwórz", "Napraw"]],
     ]);
     const timeOf = (name) =>
       cellNamed(panel, name).parentElement.querySelector(".rule-panel-time")

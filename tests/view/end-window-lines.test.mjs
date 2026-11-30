@@ -424,7 +424,7 @@ test("the trip rows give what the character entered with, the revealed terrain a
 });
 
 // Catches a button after a death, a button for a map that the completed map does not open, or a missing
-// button after the completion of Las (D-132, D-53, D-149), and the buttons of a map that opens two maps out
+// button after the completion of Las (D-132, D-53, D-149), and the buttons of a map that opens several maps out
 // of the order of the maps' data (D-466).
 test("the way-on buttons after a completion of Las name the map it opens, and none after a death or a completion of a map that opens none", () => {
   // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
@@ -434,23 +434,33 @@ test("the way-on buttons after a completion of Las name the map it opens, and no
   assert.deepEqual(wayOnButtons(runOf({ completion: { minute: 480 } })), [
     { mapId: "forestDeep", text: "Otwarte: Las — głębiej →" },
   ]);
-  // Las — głębiej opens Las — wataha and then the rung Las — głębiej II, in the data's order (D-466).
+  // Las — głębiej opens Las — wataha, the rung Las — głębiej II and Zbocze, in the data's order (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestDeep", completion: { minute: 540 } })),
     [
       { mapId: "forestPack", text: "Otwarte: Las — wataha →" },
       { mapId: "forestDeep2", text: "Otwarte: Las — głębiej II →" },
+      { mapId: "slope", text: "Otwarte: Zbocze →" },
+    ],
+  );
+  // Las — wataha opens Las — matecznik and then Las — jar, in the data's order (D-466).
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "forestPack", completion: { minute: 540 } })),
+    [
+      { mapId: "forestLair", text: "Otwarte: Las — matecznik →" },
+      { mapId: "forestRavine", text: "Otwarte: Las — jar →" },
     ],
   );
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestDeep2", completion: { minute: 600 } })),
     [{ mapId: "forestDeep3", text: "Otwarte: Las — głębiej III →" }],
   );
-  assert.deepEqual(
-    wayOnButtons(runOf({ mapId: "forestLair", completion: { minute: 600 } })),
-    [],
-    "the last map of the data opens none",
-  );
+  for (const mapId of ["forestLair", "forestRavine", "slope"])
+    assert.deepEqual(
+      wayOnButtons(runOf({ mapId, completion: { minute: 600 } })),
+      [],
+      `${mapId} opens no map`,
+    );
   assert.deepEqual(
     wayOnButtons(runOf({ death: { minute: 312, cause: "cold" } })),
     [],
