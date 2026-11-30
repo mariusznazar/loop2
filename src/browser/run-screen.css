@@ -1272,60 +1272,100 @@
 }
 
 /*
- * The glow of Otulina around the mage (D-316, D-317, D-271): a warm halo that stands as long as Otulina
- * lasts, a state of the scene and no effect of an ordinary event, so it has no 300 ms and no motion at
- * all: nothing in it moves or changes with time, so the system's setting for reduced motion and the
- * player's pause have nothing to stop, and it never changes the light of the whole scene (D-317).
+ * The glow of Otulina around the mage (D-316, D-317, D-271, D-372): a warm halo that stands as long as
+ * Otulina lasts, a state of the scene and no effect of an ordinary event, so it has no 300 ms and no
+ * motion at all: nothing in it moves or changes with time, so the system's setting for reduced motion and
+ * the player's pause have nothing to stop, and it never changes the light of the whole scene (D-317).
  * The element `scene-otulina` that the scene draws while Otulina lasts carries no place, since the
  * mage's place is the mage's own, so it is only the mark and draws nothing; the glow is drawn on the
  * mage's own box, as the mage's `::before`, behind its figure, so it stands where the mage stands and
  * walks with it. It lies in the layer of the mage, under the tint of the light, which colours it as it
  * colours the mage, and, as the mage is, under the cloud of the scuffle, the flying icon and the badge.
- * It is a layer of colour and no figure: two bands of one colour, a core and a rim, in elliptical rings
- * round the figure with a hard edge between them and none at the outer one, bands in the manner of
- * pixel art; the edge is an ellipse and no staircase of the scene's pixels, which the human judges at
- * the request (D-271, D-415). Its place is in parts of the mage's frame of 64 × 64 pixels of the scene,
- * so it is the same at both sizes of the scene (D-349): the standing figure is 25 pixels wide and 32
- * high, columns 20 to 44 and rows 32 to 63, so its middle is at column 32 and row 48, and the glow's
- * ellipse is 52 pixels wide and 56 high round that middle, 13 pixels beyond the figure's sides and 12
- * under its feet. The colour and the two opacities are the design tokens `--scene-otulina-glow*`.
+ *
+ * It is a layer of colour and no figure, built as the frost is of squares of one pixel of the scene on
+ * the grid of the mage's frame, whose box stands on the scene's grid (D-271, D-372): two bands of one
+ * colour, a core and a rim round it, each a stepped ellipse whose edge is a staircase of whole pixels.
+ * A pixel lies in a band where its middle lies inside the band's ellipse; the rim's ellipse fills the
+ * glow's box and the core's has 60 % of its half-axes. A band is the union of rectangles of whole pixels
+ * centred in the box, one for each width its rows take, so each rectangle is a mask layer of the box:
+ * the rectangles of the rim, added; over them a layer that keeps the share of the rim's opacity in the
+ * core's, by `intersect`; and over that the rectangles of the core, added whole. The box is filled with
+ * the colour at the core's opacity, so the core shows at the core's opacity and the rest of the rim at
+ * the rim's. The colour and the two opacities are the design tokens `--scene-otulina-glow*`.
+ *
+ * Its place is in parts of the mage's frame of 64 × 64 pixels of the scene, so a pixel of the glow is a
+ * pixel of the scene at both sizes of the scene (D-349). The standing figure is 25 pixels wide and 32
+ * high, columns 20 to 44 and rows 32 to 63, so its middle is column 32 and the line between rows 47
+ * and 48, and the glow's box is 51 pixels wide and 56 high, columns 7 to 57 and rows 20 to 75, 13 pixels
+ * beyond the figure's sides and 12 over its head and under its feet. A mage facing left is mirrored
+ * (`data-facing`, as the figure is), its figure columns 19 to 43, so its glow stands one pixel to the left.
  *
  * After a death the mage lies in the last frame of its death sheet, 42 pixels wide and 16 high, columns
  * 22 to 63 and rows 48 to 63 for a mage that falls to the right and, mirrored, columns 0 to 41 for one
- * that falls to the left (`data-facing`, as the figure is mirrored), so the glow stands round the lying
- * mage: an ellipse 68 pixels wide and 40 high round its middle, 13 pixels beyond its sides and 12 over
- * and under it. It stays, as Otulina's state does (D-317), and does not hang in the air where the
- * standing mage was.
+ * that falls to the left, so the glow stands round the lying mage: a box of 68 pixels by 40, columns 9
+ * to 76 (or -13 to 54) and rows 36 to 75, 13 pixels beyond its sides and 12 over and under it. It
+ * stays, as Otulina's state does (D-317), and does not hang in the air where the standing mage was.
  */
 .scene-otulina {
   display: none;
 }
 
 .scene-mage:has(~ .scene-otulina)::before {
+  --glow-solid: linear-gradient(currentColor, currentColor);
+  --glow-share: color-mix(
+    in srgb,
+    currentColor
+      calc(
+        var(--scene-otulina-glow-rim-opacity) /
+          var(--scene-otulina-glow-core-opacity) * 100%
+      ),
+    transparent
+  );
+  --glow-rim-share: linear-gradient(var(--glow-share), var(--glow-share));
   content: "";
   position: absolute;
-  left: 10.15625%;
+  left: 10.9375%;
   top: 31.25%;
-  width: 81.25%;
+  width: 79.6875%;
   height: 87.5%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(
-        in srgb,
-        var(--scene-otulina-glow)
-          calc(var(--scene-otulina-glow-core-opacity) * 100%),
-        transparent
-      )
-      0 60%,
-    color-mix(
-        in srgb,
-        var(--scene-otulina-glow)
-          calc(var(--scene-otulina-glow-rim-opacity) * 100%),
-        transparent
-      )
-      60% 100%,
-    transparent 100%
+  background: color-mix(
+    in srgb,
+    var(--scene-otulina-glow)
+      calc(var(--scene-otulina-glow-core-opacity) * 100%),
+    transparent
   );
+  mask:
+    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 6 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 29 / 51) calc(100% * 14 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 18 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 20 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 23 / 51) calc(100% * 24 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 26 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 19 / 51) calc(100% * 28 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 15 / 51) calc(100% * 30 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 11 / 51) calc(100% * 32 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 5 / 51) calc(100% * 34 / 56) no-repeat,
+    var(--glow-rim-share) intersect,
+    var(--glow-solid) center / calc(100% * 51 / 51) calc(100% * 12 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 49 / 51) calc(100% * 18 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 47 / 51) calc(100% * 24 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 45 / 51) calc(100% * 28 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 43 / 51) calc(100% * 32 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 41 / 51) calc(100% * 34 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 39 / 51) calc(100% * 38 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 37 / 51) calc(100% * 40 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 35 / 51) calc(100% * 42 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 33 / 51) calc(100% * 44 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 46 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 48 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 50 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 52 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 17 / 51) calc(100% * 54 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 9 / 51) calc(100% * 56 / 56) no-repeat;
+}
+
+.scene-mage[data-facing="left"]:has(~ .scene-otulina)::before {
+  left: 9.375%;
 }
 
 .scene[data-standing="dead"] .scene-mage:has(~ .scene-otulina)::before {
@@ -1333,6 +1373,32 @@
   top: 56.25%;
   width: 106.25%;
   height: 62.5%;
+  mask:
+    var(--glow-solid) center / calc(100% * 40 / 68) calc(100% * 8 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 10 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 36 / 68) calc(100% * 12 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 34 / 68) calc(100% * 14 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 16 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 28 / 68) calc(100% * 18 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 24 / 68) calc(100% * 20 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 20 / 68) calc(100% * 22 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 12 / 68) calc(100% * 24 / 40) no-repeat,
+    var(--glow-rim-share) intersect,
+    var(--glow-solid) center / calc(100% * 68 / 68) calc(100% * 6 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 66 / 68) calc(100% * 12 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 64 / 68) calc(100% * 16 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 62 / 68) calc(100% * 18 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 60 / 68) calc(100% * 20 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 58 / 68) calc(100% * 22 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 56 / 68) calc(100% * 24 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 54 / 68) calc(100% * 26 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 50 / 68) calc(100% * 28 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 46 / 68) calc(100% * 30 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 42 / 68) calc(100% * 32 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 34 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 36 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 26 / 68) calc(100% * 38 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 16 / 68) calc(100% * 40 / 40) no-repeat;
 }
 
 .scene[data-standing="dead"]

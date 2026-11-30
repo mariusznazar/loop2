@@ -1572,13 +1572,16 @@ i nigdy nie rozjaśnia ani nie przyciemnia całego obszaru sceny. Scena czyta Ot
 gry, przez zapytanie o nią (`src/browser/view/scene-otulina.tsx`, element `scene-otulina`), więc
 poświata stoi też w pauzie i w trzech chwilach, gdy czas stoi, i znika, gdy Otulina się kończy albo
 pęka; scena niczego o niej nie pamięta z odczytu do odczytu. Poświata nie ma własnej warstwy
-w kolejności warstw wyżej: to dwa pasma jednego koloru, rdzeń i obrzeże, w eliptycznych pierścieniach
-wokół postaci, z twardą granicą między nimi i bez granicy na zewnętrznym, narysowane jako `::before`
-elementu maga, za jego figurą (`src/browser/run-screen.css`). Leży więc w warstwie maga, pod odcieniem,
-który ją koloruje tak jak maga, i pod obłokiem szamotaniny, lotem ikony i plakietką nad głową.
-Jej miejsce stoi w częściach klatki maga, 64 × 64 piksele sceny, więc jest takie samo przy obu
-rozmiarach sceny (D-349): wokół stojącego maga elipsa 52 na 56 pikseli wokół jego środka, a wokół
-maga leżącego po śmierci elipsa 68 na 40, która zostaje przy nim, tak jak zostaje stan Otuliny. Kolor
+w kolejności warstw wyżej: to dwa pasma jednego koloru, rdzeń i obrzeże wokół niego, narysowane jako
+`::before` elementu maga, za jego figurą (`src/browser/run-screen.css`). Leży więc w warstwie maga, pod
+odcieniem, który ją koloruje tak jak maga, i pod obłokiem szamotaniny, lotem ikony i plakietką nad głową.
+Tak jak szron, poświata składa się z kwadratów jednego piksela sceny na siatce klatki maga, która stoi na
+siatce sceny (D-271, D-372): każde pasmo to elipsa o schodkowym brzegu z całych pikseli, piksel należy
+do pasma, gdy jego środek leży w elipsie pasma, a elipsa rdzenia ma 60 % półosi elipsy obrzeża. Jej
+miejsce stoi w częściach klatki maga, 64 × 64 piksele sceny, więc piksel poświaty jest pikselem sceny
+przy obu rozmiarach sceny (D-349): wokół stojącego maga pole 51 na 56 pikseli, po 13 pikseli za bokami
+jego figury i po 12 nad głową i pod stopami, a wokół maga leżącego po śmierci pole 68 na 40, które
+zostaje przy nim, tak jak zostaje stan Otuliny. Kolor
 i dwa krycia to tokeny `--scene-otulina-glow*`. Ich wartości wybrał agent, bo zadanie `czary-maga`
 zostawiło je jemu: wybór z 2026-11-30, w granicach D-271 i D-415, oglądany w zbudowanej grze w prawdziwej
 przeglądarce przy obu rozmiarach sceny; kolor to wartość `--scene-tint-warm`, ciepłe złoto światła
