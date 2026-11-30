@@ -597,8 +597,7 @@ test("the comparison of a wall takes its chain's maps and the maps a map of its 
 // Catches the row without the thing measured with the stock of the chain alone, the row with it given
 // a chest from above, the wall's own rows taking the widened stock, and a row measured with another
 // character or on other seeds than the wall's check.
-// decision: D-468 "both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program"
-// decision: D-468 "while the check itself stays with the chain"
+// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain."
 test("both rows of a wall's comparison take their stock from the widened candidates with the wall's character and seeds, while the wall's own rows take it from its chain alone", () => {
   const { rows, maps, comparisons } = trialWall();
   const [wall] = maps;
