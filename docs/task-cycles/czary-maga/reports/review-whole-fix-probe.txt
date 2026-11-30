@@ -1,2 +1,0 @@
-refused 0; {"saves":17657,"lasting":7018,"timed":8764,"lost":2,"fled":80,"gale":2,"gust":80,"spark":3}
-exit 0

@@ -1,4 +1,0 @@
-stick-336 (offset 0,0): scale 1, scene 336 x 152; changed pixels of the scene 1913, of them not whole or not of one colour 0, outside the staircase 0; staircase 2248 pixels, unchanged in it 335
-stick-336-paused (offset 0,0): scale 1, scene 336 x 152; changed pixels of the scene 1587, of them not whole or not of one colour 0, outside the staircase 0; staircase 2248 pixels, unchanged in it 661
-combat-336 (offset 0,0): scale 1, scene 336 x 152; changed pixels of the scene 2740, of them not whole or not of one colour 0, outside the staircase 737; staircase 2248 pixels, unchanged in it 245
-dead-left-336 (offset 0,0): scale 1, scene 336 x 152; changed pixels of the scene 1788, of them not whole or not of one colour 0, outside the staircase 0; staircase 2140 pixels, unchanged in it 352
