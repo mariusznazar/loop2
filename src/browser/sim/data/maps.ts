@@ -454,10 +454,10 @@ const ROWS = {
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
     attackers: [{ id: "fox", chancePerMinute: 0.015, cooldownMinutes: 90 }],
-    solving: { streak: 540, defeatedAttacks: 5 },
+    solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
-      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści lisa",
-    goalText: "Dziewięć godzin bez zmiany programu i pięć pokonanych lisów.",
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
+    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
   },
