@@ -32,6 +32,7 @@
       "tests/sim/encounters.test.mjs",
       "tests/sim/first-map-balance.test.mjs",
       "tests/sim/flow.test.mjs",
+      "tests/sim/fox.test.mjs",
       "tests/sim/gather.test.mjs",
       "tests/sim/gear-acts.test.mjs",
       "tests/sim/gear-combat-wear.test.mjs",

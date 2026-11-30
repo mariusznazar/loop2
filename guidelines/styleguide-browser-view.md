@@ -1456,7 +1456,7 @@ layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją t
 - **Good:** Plakietka nad głową maga na `panel` z ikoną czynności w `text-strong`, bez tekstu obok, i pod nią paskiem postępu: wypełnienie w `positive` na torze w `highlight`; pauza szarzy całą scenę, a jej ruch stoi; wilk w walce stoi obok maga, a między nimi leży mały obłok kurzu; scena 672 × 304 px w układzie komputera i 336 × 152 px w układzie telefonu przy 360 px, z bokami lekko przyciętymi tylko tam, gdzie szerokości brakuje, a plakietka nad głową czytelna w obu rozmiarach.
 - **Bad:** Scena rysowana w ułamku obrazu, na przykład półtora raza, albo w trzykrotności; scena 336 × 152 px w układzie komputera; przycięcie sceny, które chowa maga przy brzegu lasu albo stwora; plakietka nad głową zmniejszona razem ze sceną do rozmiaru trudnego do odczytania; efekt sceny zrobiony dla trzeciego rozmiaru; pasek postępu nad głową maga w `warning` albo w `text-strong`; ikona czynności narysowana wprost na drzewach; tekst, przycisk albo reakcja na kliknięcie na scenie; błysk, który rozjaśnia albo przyciemnia całą scenę na chwilę; plakietka nad głową pod warstwą odcienia; szron pod nią; las w pełnym złocie przy passie wymaganej, a nie dopiero po rozwiązaniu; efekt odkrycia, śmierci albo rozwiązania, który gra od nowa przy każdym ponownym narysowaniu sceny albo w pętli; chłodna warstwa po śmierci z głodu; ruch ognia, gdy gra efekt chwili; obłok szamotaniny, który zakrywa maga i wilka, albo błysk w nim; martwy wilk leżący w scenie do następnej napaści; bieg wilka dłuższy niż 300 ms.
 
-Scena przebiegu mapy to obraz lasu z rekwizytami, ogniskiem, magiem i, w minutach starcia, stworzeniem, które napada: wilkiem albo niedźwiedziem. Stoi
+Scena przebiegu mapy to obraz lasu z rekwizytami, ogniskiem, magiem i, w minutach starcia, stworzeniem, które napada: wilkiem, niedźwiedziem albo lisem. Stoi
 w `src/browser/view/scene.tsx`, `src/browser/view/scene-memory.ts` i
 `src/browser/view/scene-picture.ts`, a jej ruch i szarości w `src/browser/run-screen.css`; nazwy plików obrazków postaci,
 stworzeń i zasobów leżą w danych gry, w `src/browser/sim/data/scene.ts`, nie w kodzie
@@ -1576,8 +1576,11 @@ a po lewej stronie maga i przy odbiegnięciu za prawy brzeg odbija je CSS, jak m
 Las — matecznik stoi w scenie tak samo, w tym samym miejscu i w tej samej kolejności warstw co wilk, bo scena
 bierze arkusze i położenie stworzenia z jego identyfikatora w danych, ale ma własne arkusze, klatki
 64 × 64, a jego łapy nie stoją w dolnym rzędzie klatki, tylko kilka rzędów wyżej. Scena obniża więc jego
-klatkę o `SCENE_FIGHT.sink`, liczbę rzędów z danych sceny, różną dla każdego stworzenia (wilk 0, niedźwiedź 4),
-tak że łapy niedźwiedzia stoją na linii gruntu, jak wilka; bez tego unosiłyby się nad nią. Kłąb szamotaniny to ten
+klatkę o `SCENE_FIGHT.sink`, liczbę rzędów z danych sceny, różną dla każdego stworzenia (wilk 0, niedźwiedź 4, lis 16),
+tak że łapy niedźwiedzia i lisa stoją na linii gruntu, jak wilka; bez tego unosiłyby się nad nią. Lis z tej samej paczki co niedźwiedź
+stoi w scenie tak samo, z klatkami 64 × 64 i łapami kilka rzędów nad dołem klatki, ale paczka daje mu same rzędy chodu, bez ataku i bez
+śmierci: jego bieg i stanie to klatki chodu bez zmiany pikseli, gryzienie to dwie z nich na przemian, a śmierć to jego klatki chodu, dwie
+ostatnie odwrócone do góry nogami, więc pada na grzbiet; żaden piksel nie jest dorysowany (README.md podaje to przy każdym pliku). Kłąb szamotaniny to ten
 sam plik kurzu co chybienie, osiem klatek w pętli w takcie klatek sceny, między wilkiem a magiem; jest mały,
 nie zakrywa żadnego z nich i nie błyska. Plik wilka i miejsce kłębu stoją w danych sceny, a czasy w regułach
 sceny w `src/browser/run-screen.css`; kod widoku nie nazywa żadnego pliku stworzenia.

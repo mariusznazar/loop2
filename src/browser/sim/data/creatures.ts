@@ -51,6 +51,17 @@ export const CREATURES = {
     // The bear has one rule, a strike: its only lever against the character is its numbers.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
   },
+  fox: {
+    name: "lis",
+    nameWith: "lisem",
+    icon: "fox-head",
+    iconTitle: "Fox head icon",
+    revealedBy: { kind: "attacked", creature: "fox" },
+    health: 36,
+    strikeDamage: 8,
+    // The fox has one rule, a strike, as the bear has.
+    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+  },
 } as const satisfies Record<string, CreatureDef>;
 
 export type CreatureId = keyof typeof CREATURES;

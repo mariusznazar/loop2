@@ -1672,7 +1672,7 @@ test("each creature is lowered by the rows its standing figure stops short of th
       sheets.idle.height - lowestRow(sheets.idle),
       id,
     );
-  assert.deepEqual(SCENE_FIGHT.sink, { wolf: 0, bear: 4 });
+  assert.deepEqual(SCENE_FIGHT.sink, { wolf: 0, bear: 4, fox: 16 });
 });
 
 // D-316. Catches a creature drawn on the bottom edge of its frame whatever its figure: the drawing carries the
