@@ -289,7 +289,10 @@ test("the branch effects of the spells: damage, the opening of Odnów and Zawier
     kind: "wrapEnergy",
     amount: 5,
   });
-  assert.deepEqual(BRANCHES.secondSkin.effect, { kind: "lastingWrap" });
+  assert.deepEqual(BRANCHES.secondSkin.effect, {
+    kind: "lastingWrap",
+    blows: 3,
+  });
   assert.deepEqual(BRANCHES.firstBlow.effect, { kind: "firstStrike" });
   assert.deepEqual(BRANCHES.furtherSense.effect, {
     kind: "senseRadius",
@@ -303,6 +306,27 @@ test("the branch effects of the spells: damage, the opening of Odnów and Zawier
     kind: "renewBlows",
     amount: 2,
   });
+});
+
+test("the numbers the later code reads are in the data, and the previews agree with them", () => {
+  // decision: D-379 "These numbers stand in the data of the character skills (D-18)"
+  assert.equal(ACTIONS.wrap.spell.lastingMinutes, 60);
+  assert.equal(ACTIONS.sense.spell.radius, 2);
+  assert.equal(ACTIONS.sense.spell.tiles, 1);
+  assert.equal(ACTIONS.renew.spell.blows, 4);
+  assert.equal(
+    BRANCHES.longerWrap.preview.base,
+    ACTIONS.wrap.spell.lastingMinutes,
+  );
+  assert.equal(BRANCHES.cheaperWrap.preview.base, ACTIONS.wrap.natureEnergy);
+  assert.equal(
+    BRANCHES.strongerSpark.preview.base,
+    ACTIONS.spark.combat.damage,
+  );
+  assert.equal(BRANCHES.furtherSense.preview.base, ACTIONS.sense.spell.radius);
+  assert.equal(BRANCHES.widerSense.preview.base, ACTIONS.sense.spell.tiles);
+  assert.equal(BRANCHES.deeperRenew.preview.base, ACTIONS.renew.spell.blows);
+  assert.equal(BRANCHES.secondSkin.effect.blows, 3);
 });
 
 function pick(object, keys) {

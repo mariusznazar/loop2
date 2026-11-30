@@ -49,6 +49,17 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /**
+   * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts,
+   * the steps of radius and the tiles of `Wyczuj`, the blows `Odnów` gives back. Absent for an
+   * action that has none of them.
+   */
+  spell?: {
+    lastingMinutes?: number;
+    radius?: number;
+    tiles?: number;
+    blows?: number;
+  };
   /** Combat-only effect; absent actions belong to ordinary map time. See `CombatEffect`. */
   combat?: CombatEffect;
   /**
@@ -334,6 +345,7 @@ export const ACTIONS = {
     status: "Otula",
     minutes: 5,
     natureEnergy: 25,
+    spell: { lastingMinutes: 60 },
     revealedBy: { kind: "chilled" },
     icon: "heat-haze",
     iconTitle: "Heat haze icon",
@@ -344,6 +356,7 @@ export const ACTIONS = {
     status: "Wyczuwa",
     minutes: 5,
     natureEnergy: 10,
+    spell: { radius: 2, tiles: 1 },
     revealedBy: { kind: "explored" },
     icon: "radar-sweep",
     iconTitle: "Radar sweep icon",
@@ -355,6 +368,7 @@ export const ACTIONS = {
     minutes: 10,
     itemTargets: { property: "repair" },
     natureEnergy: 15,
+    spell: { blows: 4 },
     revealedBy: { kind: "crafted", item: "club" },
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",

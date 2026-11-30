@@ -153,7 +153,8 @@ export type BranchEffect =
         | "renewBlows";
       amount: number;
     }
-  | { kind: "cleanFlame" | "scout" | "lastingWrap" | "firstStrike" }
+  | { kind: "lastingWrap"; blows: number }
+  | { kind: "cleanFlame" | "scout" | "firstStrike" }
   | { kind: "action"; action: ActionId };
 
 export type BranchDef = {
@@ -365,7 +366,7 @@ export const BRANCHES = {
     name: "Druga skóra",
     description: "Otulina nie mija z czasem, pęka po 3 ciosach",
     costs: [3],
-    effect: { kind: "lastingWrap" },
+    effect: { kind: "lastingWrap", blows: 3 },
   },
   strongerSpark: {
     skill: "sparkSpell",
