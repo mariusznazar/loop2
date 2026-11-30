@@ -1130,7 +1130,7 @@ test("Enter in the number field is consumed, so the press cannot reach the cell 
 
 /**
  * A new game whose first map run reached its first chill: the game pauses on the discovery
- * „Wędruj” and „Temperatura poniżej”, and the copy's group „Program” holds the rule the game wrote,
+ * „Wędruj”, „Otul” and „Temperatura poniżej”, and the copy's group „Program” holds the rule the game wrote,
  * „Zawsze → Eksploruj”.
  */
 function firstChill() {
@@ -1156,7 +1156,7 @@ test("at the first chill „Dodaj regułę z tym” adds „Zawsze → Wędruj�
     const chilled = firstChill();
     assert.deepEqual(
       chilled.discovery?.actions,
-      ["wander"],
+      ["wander", "wrap"],
       "precondition: the first chill holds its discovery",
     );
     assert.deepEqual(

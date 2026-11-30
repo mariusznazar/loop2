@@ -154,12 +154,13 @@ test("the first chill adds „Zawsze → Wędruj” at the end of the group „P
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
   // decision: D-313 "„Dodaj regułę z tym” in the band of a discovery adds a program rule at the end of the copy's first rule group"
-  // The real first chill of a new game: the discovery holds „Wędruj” and „Temperatura poniżej”, and
-  // the copy already holds the rule the game wrote, „Zawsze → Eksploruj” (D-123).
+  // The real first chill of a new game: the discovery holds „Wędruj”, „Otul” (To do 9) and
+  // „Temperatura poniżej”, and the copy already holds the rule the game wrote, „Zawsze → Eksploruj”
+  // (D-123). The rule takes the first action of the discovery, „Wędruj”.
   let state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   state = send(state, SENT, 1760000000003).state;
   const chilled = advanceMinutes(state, 100).state;
-  assert.deepEqual(chilled.discovery.actions, ["wander"]);
+  assert.deepEqual(chilled.discovery.actions, ["wander", "wrap"]);
   assert.deepEqual(chilled.discovery.conditions, ["temperatureBelow"]);
   const before = chilled.run.copy.program.groups[0].rules;
   assert.equal(before.length, 1);
