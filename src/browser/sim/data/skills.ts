@@ -92,6 +92,33 @@ const skills = {
     ],
     thresholds: [5, 15, 35],
   },
+  // The five spell trees, after the trees above, in the order of the spells' data (D-379).
+  wrapSpell: {
+    name: "Rzucanie czaru Otulina",
+    grownBy: [{ action: "wrap" }],
+    thresholds: [5, 15, 35],
+  },
+  sparkSpell: {
+    name: "Rzucanie czaru Iskra",
+    grownBy: [{ action: "spark" }],
+    thresholds: [10, 30, 70],
+  },
+  gustSpell: {
+    name: "Rzucanie czaru Podmuch",
+    // „Zawierucha” grows the tree of „Podmuch” as well, the tree whose branch opens it (D-150).
+    grownBy: [{ action: "gust" }, { action: "gale" }],
+    thresholds: [5, 15, 30],
+  },
+  senseSpell: {
+    name: "Rzucanie czaru Wyczucie",
+    grownBy: [{ action: "sense" }],
+    thresholds: [10, 30, 70],
+  },
+  renewSpell: {
+    name: "Rzucanie czaru Odnowa",
+    grownBy: [{ action: "renew" }],
+    thresholds: [5, 15, 35],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;
@@ -117,7 +144,16 @@ export type BranchEffect =
         | "bindingBlows";
       amount: number;
     }
-  | { kind: "cleanFlame" | "scout" }
+  | {
+      kind:
+        | "wrapMinutes"
+        | "wrapEnergy"
+        | "senseRadius"
+        | "senseTiles"
+        | "renewBlows";
+      amount: number;
+    }
+  | { kind: "cleanFlame" | "scout" | "lastingWrap" | "firstStrike" }
   | { kind: "action"; action: ActionId };
 
 export type BranchDef = {
@@ -305,6 +341,78 @@ export const BRANCHES = {
     description: "Sznur cofa 10 ciosów zużycia tłuka.",
     costs: [3],
     effect: { kind: "action", action: "repair" },
+  },
+  // The branches of the five spell trees, in the order of D-379. The numbers of the preview are the
+  // numbers the player sees before the purchase; the effects give only the change per rank.
+  longerWrap: {
+    skill: "wrapSpell",
+    name: "Dłuższa otulina",
+    description: "Otulina trwa dłużej",
+    costs: [1, 1],
+    effect: { kind: "wrapMinutes", amount: 20 },
+    preview: { base: 60, step: 20, unit: "min" },
+  },
+  cheaperWrap: {
+    skill: "wrapSpell",
+    name: "Tańsza otulina",
+    description: "Otul kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "wrapEnergy", amount: 5 },
+    preview: { base: 25, step: -5, unit: "energii natury" },
+  },
+  secondSkin: {
+    skill: "wrapSpell",
+    name: "Druga skóra",
+    description: "Otulina nie mija z czasem, pęka po 3 ciosach",
+    costs: [3],
+    effect: { kind: "lastingWrap" },
+  },
+  strongerSpark: {
+    skill: "sparkSpell",
+    name: "Mocniejsza iskra",
+    description: "Większe obrażenia Iskrą",
+    costs: [1, 1, 1],
+    effect: { kind: "damage", actions: ["spark"], amount: 2 },
+    preview: { base: 6, step: 2, unit: "obrażeń" },
+  },
+  firstBlow: {
+    skill: "sparkSpell",
+    name: "Rozbłysk",
+    description:
+      "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
+    costs: [3],
+    effect: { kind: "firstStrike" },
+  },
+  galeOpening: {
+    skill: "gustSpell",
+    name: "Zawierucha",
+    description: "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
+    costs: [3],
+    effect: { kind: "action", action: "gale" },
+  },
+  furtherSense: {
+    skill: "senseSpell",
+    name: "Dalsze wyczucie",
+    description: "Wyczucie sięga dalej",
+    costs: [1, 2],
+    effect: { kind: "senseRadius", amount: 1 },
+    preview: { base: 2, step: 1, unit: "kroki" },
+  },
+  widerSense: {
+    skill: "senseSpell",
+    name: "Szersze wyczucie",
+    description: "Więcej pól odsłoniętych jednym Wyczuciem",
+    costs: [1, 2],
+    effect: { kind: "senseTiles", amount: 1 },
+    preview: { base: 1, step: 1, unit: "szt." },
+  },
+  deeperRenew: {
+    skill: "renewSpell",
+    name: "Głębsza odnowa",
+    description: "Odnowa cofa więcej ciosów zużycia",
+    costs: [1, 1, 1],
+    effect: { kind: "renewBlows", amount: 2 },
+    preview: { base: 4, step: 2, unit: "ciosów" },
   },
 } as const satisfies Record<string, BranchDef>;
 

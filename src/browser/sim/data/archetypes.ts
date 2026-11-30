@@ -29,6 +29,11 @@ export const ARCHETYPES = {
       "dodging",
       "tending",
       "toolmaking",
+      "wrapSpell",
+      "sparkSpell",
+      "gustSpell",
+      "senseSpell",
+      "renewSpell",
     ],
   },
 } as const satisfies Record<string, ArchetypeDef>;
