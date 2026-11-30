@@ -987,8 +987,10 @@
  * the fire, the dust, the creature that attacks, the mage, the cloud of the scuffle, the flying icon on
  * its plaque, the tint of the light, the cold layer
  * after a death of cold, the frost, the specks of light after a completion, the plaques of a discovery
- * and the badge over the mage's head. The scene isolates its layers, so the tint and the cold layer
- * blend with what lies under them in the scene and with nothing else on the page.
+ * and the badge over the mage's head. The glow of Otulina (D-316) has no layer of its own in this order:
+ * it is drawn behind the mage's figure, in the mage's own layer, where its rules stand below. The scene
+ * isolates its layers, so the tint and the cold layer blend with what lies under them in the scene and
+ * with nothing else on the page.
  */
 .scene-place {
   display: flex;
@@ -1267,6 +1269,75 @@
   animation-duration: 300ms;
   animation-timing-function: linear;
   animation-fill-mode: forwards;
+}
+
+/*
+ * The glow of Otulina around the mage (D-316, D-317, D-271): a warm halo that stands as long as Otulina
+ * lasts, a state of the scene and no effect of an ordinary event, so it has no 300 ms and no motion at
+ * all: nothing in it moves or changes with time, so the system's setting for reduced motion and the
+ * player's pause have nothing to stop, and it never changes the light of the whole scene (D-317).
+ * The element `scene-otulina` that the scene draws while Otulina lasts carries no place, since the
+ * mage's place is the mage's own, so it is only the mark and draws nothing; the glow is drawn on the
+ * mage's own box, as the mage's `::before`, behind its figure, so it stands where the mage stands and
+ * walks with it. It lies in the layer of the mage, under the tint of the light, which colours it as it
+ * colours the mage, and, as the mage is, under the cloud of the scuffle, the flying icon and the badge.
+ * It is a layer of colour and no figure: two bands of one colour, a core and a rim, in elliptical rings
+ * round the figure with a hard edge between them and none at the outer one, bands in the manner of
+ * pixel art; the edge is an ellipse and no staircase of the scene's pixels, which the human judges at
+ * the request (D-271, D-415). Its place is in parts of the mage's frame of 64 × 64 pixels of the scene,
+ * so it is the same at both sizes of the scene (D-349): the standing figure is 25 pixels wide and 32
+ * high, columns 20 to 44 and rows 32 to 63, so its middle is at column 32 and row 48, and the glow's
+ * ellipse is 52 pixels wide and 56 high round that middle, 13 pixels beyond the figure's sides and 12
+ * under its feet. The colour and the two opacities are the design tokens `--scene-otulina-glow*`.
+ *
+ * After a death the mage lies in the last frame of its death sheet, 42 pixels wide and 16 high, columns
+ * 22 to 63 and rows 48 to 63 for a mage that falls to the right and, mirrored, columns 0 to 41 for one
+ * that falls to the left (`data-facing`, as the figure is mirrored), so the glow stands round the lying
+ * mage: an ellipse 68 pixels wide and 40 high round its middle, 13 pixels beyond its sides and 12 over
+ * and under it. It stays, as Otulina's state does (D-317), and does not hang in the air where the
+ * standing mage was.
+ */
+.scene-otulina {
+  display: none;
+}
+
+.scene-mage:has(~ .scene-otulina)::before {
+  content: "";
+  position: absolute;
+  left: 10.15625%;
+  top: 31.25%;
+  width: 81.25%;
+  height: 87.5%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(
+        in srgb,
+        var(--scene-otulina-glow)
+          calc(var(--scene-otulina-glow-core-opacity) * 100%),
+        transparent
+      )
+      0 60%,
+    color-mix(
+        in srgb,
+        var(--scene-otulina-glow)
+          calc(var(--scene-otulina-glow-rim-opacity) * 100%),
+        transparent
+      )
+      60% 100%,
+    transparent 100%
+  );
+}
+
+.scene[data-standing="dead"] .scene-mage:has(~ .scene-otulina)::before {
+  left: 14.0625%;
+  top: 56.25%;
+  width: 106.25%;
+  height: 62.5%;
+}
+
+.scene[data-standing="dead"]
+  .scene-mage[data-facing="left"]:has(~ .scene-otulina)::before {
+  left: -20.3125%;
 }
 
 /*
