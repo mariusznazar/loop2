@@ -1,0 +1,324 @@
+// Expectations: D-469, D-470, D-471, D-472, D-473 and D-476 in foundations/decisions.md, and D-22 for
+// the generator of the draw.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { SKILLS } from "../../dist/browser/sim/data/skills.js";
+import {
+  drawPiece,
+  keptPieceByPiece,
+  pieceOfKind,
+} from "../../dist/browser/sim/pieces.js";
+import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
+import { skillProgress } from "../../dist/browser/sim/skills.js";
+
+/** The generator states of 600 map runs of seeds 1 to 600, each at the start of its stream of pieces. */
+const STATES = Array.from({ length: 600 }, (_, index) =>
+  streamState(index + 1, "piece"),
+);
+const NUMBERS = ["damage", "blows"];
+
+/** The skills of a maker of the given level of the tree that grows the making of the club, with the ranks given. */
+function maker(level, ranks = {}) {
+  const thresholds = SKILLS.toolmaking.thresholds;
+  const skills = {
+    toolmaking: {
+      practice: level === 1 ? 0 : thresholds[level - 2],
+      ranks,
+    },
+  };
+  assert.equal(
+    skillProgress(skills, "toolmaking").level,
+    level,
+    "precondition: the maker's level",
+  );
+  return skills;
+}
+
+/** The ends of the interval a club's number is drawn from at a maker's level, read from the data. */
+function interval(name, level) {
+  const { width, bonus } = ITEMS.club.drawn[name];
+  const centre = ITEMS.club.weapon[name] + (level - 1) * bonus;
+  return { low: centre - width / 2, high: centre + width / 2 };
+}
+
+/** The values of one number of the club over every state, drawn by a maker. */
+function drawn(name, skills) {
+  return STATES.map(
+    (state) => drawPiece("club", skills, state).piece.numbers[name],
+  );
+}
+
+function deepFreeze(value) {
+  for (const inner of Object.values(value))
+    if (typeof inner === "object" && inner !== null) deepFreeze(inner);
+  return Object.freeze(value);
+}
+
+// Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
+test("every row of the items carries the mark of its keeping, and only the club is kept piece by piece", () => {
+  // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
+  for (const [id, item] of Object.entries(ITEMS))
+    assert.ok(
+      ["counted", "piece-by-piece"].includes(item.keeping),
+      `${id} carries the mark: ${item.keeping}`,
+    );
+  assert.deepEqual(
+    Object.keys(ITEMS).filter((id) => ITEMS[id].keeping === "piece-by-piece"),
+    ["club"],
+  );
+  for (const id of [
+    "stone",
+    "rope",
+    "stick",
+    "berry",
+    "moss",
+    "fiber",
+    "bandage",
+  ])
+    assert.equal(ITEMS[id].keeping, "counted", id);
+  for (const id of Object.keys(ITEMS))
+    assert.equal(keptPieceByPiece(id), id === "club", id);
+});
+
+// Catches a kind told apart by its name: the mark of the row decides, so a later kind comes by the
+// mark alone.
+test("whether a kind is kept piece by piece is read from the mark of its row and from no name", () => {
+  // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
+  const clubMark = ITEMS.club.keeping;
+  const stickMark = ITEMS.stick.keeping;
+  try {
+    ITEMS.club.keeping = "counted";
+    ITEMS.stick.keeping = "piece-by-piece";
+    assert.equal(keptPieceByPiece("club"), false);
+    assert.equal(keptPieceByPiece("stick"), true);
+  } finally {
+    ITEMS.club.keeping = clubMark;
+    ITEMS.stick.keeping = stickMark;
+  }
+  assert.equal(keptPieceByPiece("club"), true);
+  assert.equal(keptPieceByPiece("stick"), false);
+});
+
+// Catches a piece that takes the numbers from anywhere but its kind's row, and one with wear.
+test("the piece of a kind has the kind's numbers and no wear, and a counted kind has no piece", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  assert.deepEqual(pieceOfKind("club"), {
+    kind: "club",
+    numbers: {
+      damage: ITEMS.club.weapon.damage,
+      blows: ITEMS.club.weapon.blows,
+    },
+    wear: 0,
+  });
+  assert.throws(() => pieceOfKind("stick"));
+  assert.throws(() => drawPiece("stick", maker(1), STATES[0]));
+});
+
+// Catches an interval not centred on the number of the kind, one that is not drawn whole, a width
+// written into the code, and a draw that always lands on one value.
+test("a maker at the first level draws the numbers of a piece around those of the kind, within the width of the data, and each level above the first moves the interval up by its bonus", () => {
+  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  for (const name of NUMBERS) {
+    for (const level of [1, 2, 3, 4]) {
+      const { low, high } = interval(name, level);
+      const values = drawn(name, maker(level));
+      assert.equal(Math.min(...values), low, `${name} at level ${level}: low`);
+      assert.equal(
+        Math.max(...values),
+        high,
+        `${name} at level ${level}: high`,
+      );
+      for (let value = low; value <= high; value += 1)
+        assert.ok(
+          values.includes(value),
+          `${name} at level ${level} draws ${value}`,
+        );
+      for (const value of values) assert.ok(Number.isInteger(value));
+    }
+    const first = interval(name, 1);
+    assert.equal(
+      (first.low + first.high) / 2,
+      ITEMS.club.weapon[name],
+      `${name} at the first level is centred on the number of the kind`,
+    );
+  }
+});
+
+// Catches a bonus given by the level itself (the first level too), a bonus that changes the draw
+// of chance, and a bonus read from the wrong number.
+test("from one generator state each level above the first gives each number exactly its bonus more", () => {
+  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  for (const state of STATES.slice(0, 40)) {
+    for (const level of [1, 2, 3]) {
+      const lower = drawPiece("club", maker(level), state);
+      const higher = drawPiece("club", maker(level + 1), state);
+      for (const name of NUMBERS)
+        assert.equal(
+          higher.piece.numbers[name] - lower.piece.numbers[name],
+          ITEMS.club.drawn[name].bonus,
+          `${name} from level ${level} to ${level + 1}`,
+        );
+      assert.equal(higher.state, lower.state, "the draw is the same");
+    }
+  }
+});
+
+// Catches a branch added to the damage, a rank counted by the striker's ranks, a branch of another
+// tree adding blows, and a binding that moves the draw of chance.
+test("the ranks of „Mocne wiązanie” of the maker add 5 blows for each rank to the blows at the making and nothing else", () => {
+  // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
+  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making, from the ranks its maker holds at that moment, and changes no piece made before (D-473)."
+  for (const state of STATES.slice(0, 40)) {
+    const none = drawPiece("club", maker(3), state);
+    for (const rank of [1, 2, 3]) {
+      const bound = drawPiece("club", maker(3, { strongBinding: rank }), state);
+      assert.equal(
+        bound.piece.numbers.blows - none.piece.numbers.blows,
+        5 * rank,
+        `rank ${rank}`,
+      );
+      assert.equal(bound.piece.numbers.damage, none.piece.numbers.damage);
+      assert.equal(bound.state, none.state);
+    }
+    const nimble = drawPiece("club", maker(3, { nimbleHands: 2 }), state);
+    assert.deepEqual(nimble, none, "the other branch of the tree adds none");
+  }
+});
+
+// Catches a piece that keeps a number of a character's later skill: the piece is a value of its
+// making, and the skills passed in are read, never written.
+test("a piece made keeps what its maker held then: the skills passed in are not changed and the piece shares nothing with them", () => {
+  // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment: the piece keeps it for good, a rank bought later changes no piece already made, and a character that uses a piece another made gets the branch of the maker, not its own."
+  const skills = deepFreeze(maker(3, { strongBinding: 1 }));
+  const made = drawPiece("club", skills, STATES[0]);
+  assert.deepEqual(skills, maker(3, { strongBinding: 1 }));
+  const later = drawPiece("club", maker(4, { strongBinding: 2 }), STATES[0]);
+  assert.notDeepEqual(later.piece, made.piece, "a later maker draws otherwise");
+  assert.equal(made.piece.wear, 0);
+  assert.equal(made.piece.kind, "club");
+});
+
+// Catches a draw that reads the clock or another source, and a state that does not advance.
+test("two draws from one state give the same piece and the same next state, which differs from the state, and the next draw starts from it", () => {
+  // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces"
+  for (const state of STATES.slice(0, 20)) {
+    const first = drawPiece("club", maker(2), state);
+    assert.deepEqual(drawPiece("club", maker(2), state), first);
+    assert.notEqual(first.state, state);
+    assert.ok(
+      Number.isInteger(first.state) &&
+        first.state >= 0 &&
+        first.state <= 0xffffffff,
+    );
+    const second = drawPiece("club", maker(2), first.state);
+    assert.deepEqual(
+      drawPiece("club", maker(2), first.state),
+      second,
+      "the next draw is a function of the returned state",
+    );
+  }
+  const pieces = new Set(
+    STATES.map((state) =>
+      JSON.stringify(drawPiece("club", maker(2), state).piece),
+    ),
+  );
+  assert.ok(pieces.size > 1, "chance gives pieces that differ");
+});
+
+// Catches a piece that takes a number of draws that depends on the maker, which would move the pieces
+// made after it.
+test("a piece takes the same two steps of the generator whatever its maker holds", () => {
+  // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind."
+  for (const state of STATES.slice(0, 20)) {
+    const twoSteps = nextRandom(nextRandom(state).state).state;
+    for (const skills of [
+      maker(1),
+      maker(4, { strongBinding: 3, nimbleHands: 2 }),
+      null,
+    ])
+      assert.equal(drawPiece("club", skills, state).state, twoSteps);
+  }
+});
+
+// Catches a won piece drawn by a mechanism of its own, or one that takes a maker's bonus or ranks it
+// has not got.
+test("a won piece, with no maker, is drawn by the same function as a made one, from the seed of the map run, and gets the numbers of a maker at the first level with no rank", () => {
+  // decision: D-476 "The numbers of a made piece and of a won piece are drawn by one mechanism of chance, so that a way of winning that a later change brings gives its pieces numbers by the mechanism the making uses (D-470, D-22)."
+  for (const seed of [1, 12345, 4294967295, 77, 600]) {
+    const state = streamState(seed, "piece");
+    const won = drawPiece("club", null, state);
+    assert.deepEqual(won, drawPiece("club", maker(1), state));
+    assert.deepEqual(won, drawPiece("club", {}, state));
+    for (const name of NUMBERS) {
+      const { low, high } = interval(name, 1);
+      assert.ok(won.piece.numbers[name] >= low);
+      assert.ok(won.piece.numbers[name] <= high);
+    }
+  }
+  const values = STATES.map((state) => drawPiece("club", null, state)).map(
+    (draw) => draw.piece.numbers.blows,
+  );
+  const { low, high } = interval("blows", 1);
+  assert.equal(Math.min(...values), low);
+  assert.equal(Math.max(...values), high);
+});
+
+/** A row of a kind kept piece by piece that no map, recipe or tree of the game holds. */
+const SPEAR = {
+  ...ITEMS.club,
+  name: "włócznia",
+  keeping: "piece-by-piece",
+  weapon: { damage: 30, blows: 10 },
+  drawn: { damage: { width: 2, bonus: 3 }, blows: { width: 0, bonus: 1 } },
+};
+/** The same, whose making no skill of the game grows. */
+const SLING = { ...SPEAR, name: "proca" };
+
+// Catches a kind named in the code of the simulation: a kind laid in the data by a row alone is kept
+// piece by piece, gets its numbers from its row and its skill from the pairs of the data.
+test("a kind laid in the data with the mark and its numbers is drawn by its row, and its skill is the one whose pair names its making", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
+  // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
+  assert.ok(!Object.hasOwn(ITEMS, "spear"), "precondition: no item spear");
+  assert.ok(!Object.hasOwn(ITEMS, "sling"), "precondition: no item sling");
+  const pairs = SKILLS.toolmaking.grownBy;
+  const pairCount = pairs.length;
+  ITEMS.spear = SPEAR;
+  ITEMS.sling = SLING;
+  pairs.push({ action: "craft", item: "spear" });
+  try {
+    assert.equal(keptPieceByPiece("spear"), true);
+    assert.deepEqual(pieceOfKind("spear").numbers, { damage: 30, blows: 10 });
+    for (const state of STATES.slice(0, 60)) {
+      const third = drawPiece("spear", maker(3, { strongBinding: 2 }), state);
+      assert.ok(
+        [35, 36, 37].includes(third.piece.numbers.damage),
+        `damage ${third.piece.numbers.damage}`,
+      );
+      assert.equal(third.piece.numbers.blows, 10 + 2 * 1 + 2 * 5, "blows");
+      const first = drawPiece("spear", maker(1), state);
+      assert.equal(first.piece.numbers.blows, 10);
+      assert.ok([29, 30, 31].includes(first.piece.numbers.damage));
+      // No tree grows the making of the sling: its maker's level moves nothing.
+      assert.deepEqual(
+        drawPiece("sling", maker(4), state),
+        drawPiece("sling", maker(1), state),
+      );
+      assert.ok(
+        [29, 30, 31].includes(
+          drawPiece("sling", maker(4), state).piece.numbers.damage,
+        ),
+      );
+    }
+  } finally {
+    pairs.pop();
+    delete ITEMS.spear;
+    delete ITEMS.sling;
+  }
+  assert.equal(
+    pairs.length,
+    pairCount,
+    "the pairs of the tree are as they were",
+  );
+});
