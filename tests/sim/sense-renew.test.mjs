@@ -274,14 +274,16 @@ const deeper = (ranks) => ({
 
 /**
  * A map run of Las whose character, of `skills`, holds the piece `hand` of the club in its main hand, or
- * the stick where `hand` is the stick, the pieces `packed` in its backpack and the counts of blows
- * `wear`, with 50 nature energy, casting `action` to land in the next game minute.
+ * the stick where `hand` is the stick, or nothing where `hand` is null, the pieces `packed` in its
+ * backpack and the counts of blows `wear`, with 50 nature energy, casting `action` to land in the next
+ * game minute.
  */
 function renewRun(
   hand,
   { packed = [], skills = {}, wear = { stick: 0 }, action = RENEW_CLUB } = {},
 ) {
   const stick = hand === "stick";
+  const empty = hand === null;
   const { run } = newMapRun(
     forest,
     1,
@@ -290,10 +292,10 @@ function renewRun(
     undefined,
     skills,
     { ...NO_ITEMS, club: packed.length },
-    { ...EMPTY_GEAR, mainHand: stick ? "stick" : "club" },
+    { ...EMPTY_GEAR, mainHand: empty ? null : stick ? "stick" : "club" },
     wear,
     packed,
-    { ...NO_GEAR_PIECES, mainHand: stick ? null : hand },
+    { ...NO_GEAR_PIECES, mainHand: stick || empty ? null : hand },
   );
   const ready = { ...run, natureEnergy: 50 };
   return { ...ready, current: ending(ready, action) };
@@ -348,4 +350,52 @@ test("„Odnów — Tłuk” landing with a club in the hand that has lost no bl
   assert.deepEqual(run.character.gearPieces.mainHand, club(12, 20, 0));
   assert.equal(run.natureEnergy, 50.5, "50 + 0.5, nothing paid");
   assert.equal(run.practice.renewSpell ?? 0, 0);
+});
+
+// Catches a renewal that takes hold with nothing in the main hand, paying for it or practising, taking
+// the worn club of the backpack into the hand or renewing it there.
+test("„Odnów — Tłuk” landing with an empty hand takes no energy, gives no practice and leaves the club of the backpack as it was", () => {
+  // decision: D-145 "It is not carried out with no such piece in the main hand or with a piece that has lost no blow, and it waits for no number of lost blows."
+  // decision: D-451 "„Odnów — {rzecz}” renews the piece the main hand holds, and no club that lies in the backpack or the chest."
+  const packed = [club(10, 18, 9)];
+  const before = renewRun(null, { packed });
+  const { run } = landed(before);
+  assert.equal(run.natureEnergy, 50.5, "50 + 0.5, nothing paid");
+  assert.equal(run.practice.renewSpell ?? 0, 0);
+  assert.equal(run.character.gear.mainHand, null);
+  assert.equal(run.character.gearPieces.mainHand, null);
+  assert.deepEqual(run.character.backpackPieces, [club(10, 18, 9)]);
+  assert.deepEqual(run.character.backpack, before.character.backpack);
+  assert.deepEqual(run.character.wear, { stick: 0 });
+});
+
+// Catches a renewal that takes hold on another item in the hand, the worn stick or its count of blows,
+// paying for it or practising, or one that reaches for the worn club of the backpack past the stick.
+test("„Odnów — Tłuk” landing with another item in the hand takes no energy, gives no practice and changes no count nor piece", () => {
+  // decision: D-145 "It is not carried out with no such piece in the main hand or with a piece that has lost no blow, and it waits for no number of lost blows."
+  // decision: D-451 "„Odnów — {rzecz}” renews the piece the main hand holds, and no club that lies in the backpack or the chest."
+  const packed = [club(10, 18, 9)];
+  const before = renewRun("stick", { packed, wear: { stick: 6 } });
+  const { run } = landed(before);
+  assert.equal(run.natureEnergy, 50.5, "50 + 0.5, nothing paid");
+  assert.equal(run.practice.renewSpell ?? 0, 0);
+  assert.equal(run.character.gear.mainHand, "stick");
+  assert.equal(run.character.gearPieces.mainHand, null);
+  assert.deepEqual(run.character.wear, { stick: 6 });
+  assert.deepEqual(run.character.backpackPieces, [club(10, 18, 9)]);
+  assert.deepEqual(run.character.backpack, before.character.backpack);
+});
+
+// Catches a threshold of lost blows (a club worn by 1 blow refused), or a renewal that stops short of the
+// blows it gives while the club has lost many.
+test("„Odnów — Tłuk” landing with a club worn by 1 blow or by 12 is carried out, paying 15 energy and giving one practice", () => {
+  // decision: D-145 "It is not carried out with no such piece in the main hand or with a piece that has lost no blow, and it waits for no number of lost blows."
+  const byOne = landed(renewRun(club(12, 20, 1))).run;
+  assert.deepEqual(byOne.character.gearPieces.mainHand, club(12, 20, 0));
+  assert.equal(byOne.natureEnergy, 35.5, "50 + 0.5 − 15");
+  assert.equal(byOne.practice.renewSpell, 1);
+  const byTwelve = landed(renewRun(club(12, 20, 12))).run;
+  assert.deepEqual(byTwelve.character.gearPieces.mainHand, club(12, 20, 8));
+  assert.equal(byTwelve.natureEnergy, 35.5, "50 + 0.5 − 15");
+  assert.equal(byTwelve.practice.renewSpell, 1);
 });
