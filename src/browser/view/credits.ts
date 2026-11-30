@@ -234,6 +234,36 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/auto-repair.html",
     changes: CHANGES,
   },
+  "heat-haze": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/heat-haze.html",
+    changes: CHANGES,
+  },
+  "spark-spirit": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/spark-spirit.html",
+    changes: CHANGES,
+  },
+  "wind-slap": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/wind-slap.html",
+    changes: CHANGES,
+  },
+  whirlwind: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/whirlwind.html",
+    changes: CHANGES,
+  },
+  "radar-sweep": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/radar-sweep.html",
+    changes: CHANGES,
+  },
+  "glowing-hands": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/glowing-hands.html",
+    changes: CHANGES,
+  },
 };
 
 /**
