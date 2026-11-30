@@ -79,7 +79,7 @@ function runOf(
     packed = [],
     sticks = 0,
     stickInHand = false,
-    wear = { stick: 0, club: 0 },
+    wear = { stick: 0 },
     skills = {},
     ropes = 0,
     map = MAPS.forest,

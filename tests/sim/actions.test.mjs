@@ -547,7 +547,7 @@ function repairer({
     skills,
     { ...NO_PIECES, ...pieces },
     { ...EMPTY_GEAR, mainHand: hand },
-    { stick: 0, club: 0, ...counts },
+    { stick: 0, ...counts },
     Array.from({ length: pieces.club ?? 0 }, worn),
     { ...NO_GEAR_PIECES, mainHand: hand === "club" ? worn() : null },
   ).run;
@@ -870,7 +870,7 @@ test("„Napraw — Tłuk” takes 10 minutes, then uses up one rope and gives b
     ...pieceOfKind("club"),
     wear: 2,
   });
-  assert.deepEqual(done.character.wear, { stick: 3, club: 0 });
+  assert.deepEqual(done.character.wear, { stick: 3 });
   assert.deepEqual(done.character.backpack, { ...NO_PIECES, rope: 1 });
   assert.deepEqual(done.character.gear, { ...EMPTY_GEAR, mainHand: "club" });
   assert.deepEqual(done.practice, { toolmaking: 1 });
@@ -913,7 +913,7 @@ test("with an empty main hand „Napraw — Tłuk” takes nothing from the back
     club: 1,
     rope: 1,
   });
-  assert.deepEqual(later.character.wear, { stick: 0, club: 0 });
+  assert.deepEqual(later.character.wear, { stick: 0 });
   assert.deepEqual(
     later.character.backpackPieces,
     [{ ...pieceOfKind("club"), wear: 12 }],
@@ -993,7 +993,7 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
         chestPieces: [{ ...pieceOfKind("club"), wear: 12 }],
         characters: state.team.characters.map((character) => ({
           ...character,
-          wear: { stick: 0, club: 0 },
+          wear: { stick: 0 },
           skills: { ...character.skills, ...skills },
         })),
       },
@@ -1004,7 +1004,7 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
   const buyer = advanced(REPAIRING);
   assert.equal(buyer.gear.mainHand, "club");
   assert.equal(buyer.gearPieces.mainHand.wear, 2);
-  assert.deepEqual(buyer.wear, { stick: 0, club: 0 });
+  assert.deepEqual(buyer.wear, { stick: 0 });
   assert.equal(buyer.backpack.rope, 0);
   const other = advanced({});
   assert.equal(other.gear.mainHand, "club");
@@ -1027,7 +1027,7 @@ test("a repair whose rope is gone when it ends changes nothing and grows no tree
   };
   const done = advance(robbed, 10, program);
   assert.equal(done.character.gearPieces.mainHand.wear, 12);
-  assert.deepEqual(done.character.wear, { stick: 0, club: 0 });
+  assert.deepEqual(done.character.wear, { stick: 0 });
   assert.deepEqual(done.character.backpack, NO_PIECES);
   assert.deepEqual(done.practice, {});
 });

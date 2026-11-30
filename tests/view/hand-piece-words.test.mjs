@@ -27,7 +27,7 @@ const NO_PIECES = {
   pocket2: null,
   pocket3: null,
 };
-const NEW = { stick: 0, club: 0 };
+const NEW = { stick: 0 };
 const NO_SKILLS = {};
 
 /** A piece of a kind with the given damage, blows and wear, as the simulation holds it. */
@@ -93,7 +93,7 @@ test("a stick in the hand gives its words as today, with no damage", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   assert.equal(
     gearLine(
-      holding({ ...EMPTY, mainHand: "stick" }, NO_PIECES, { stick: 3, club: 0 }),
+      holding({ ...EMPTY, mainHand: "stick" }, NO_PIECES, { stick: 3 }),
     ),
     "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
   );

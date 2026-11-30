@@ -32,7 +32,7 @@ const NO_PIECES = {
   pocket2: null,
   pocket3: null,
 };
-const NEW = { stick: 0, club: 0 };
+const NEW = { stick: 0 };
 
 /** The character of a map run as the line reads it: its gear, its pieces, its counts of blows lost and its skills. */
 const holding = (gear, wear = NEW, skills = {}, gearPieces = NO_PIECES) => ({
@@ -69,7 +69,7 @@ test("a club worn by 6 blows reads „Tłuk — 14 z 20 ciosów, 12 obrażeń”
     gearLine(
       holding(
         { ...EMPTY, mainHand: "club" },
-        { stick: 3, club: 0 },
+        { stick: 3 },
         {},
         { ...NO_PIECES, mainHand: clubPiece(6) },
       ),
@@ -77,7 +77,7 @@ test("a club worn by 6 blows reads „Tłuk — 14 z 20 ciosów, 12 obrażeń”
     "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
   );
   assert.equal(
-    gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3, club: 0 })),
+    gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3 })),
     "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
   );
 });
@@ -100,7 +100,7 @@ test("a club's limit is its piece's own blows, whatever ranks of binding the cha
     "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
   );
   assert.equal(
-    gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3, club: 0 }, skills)),
+    gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3 }, skills)),
     "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
   );
 });
@@ -157,7 +157,7 @@ test("the main hand comes first with its blows left, then the pockets, whatever 
     gearLine(
       holding(
         { ...EMPTY, pocket2: "bandage", mainHand: "club", pocket1: "bandage" },
-        { stick: 0, club: 0 },
+        { stick: 0 },
         {},
         { ...NO_PIECES, mainHand: clubPiece(6) },
       ),
@@ -176,7 +176,7 @@ test("a pocket with a gap between two bandages still counts both", () => {
 test("the function changes neither the gear, the pieces nor the counts it is given", () => {
   const character = holding(
     { ...EMPTY, mainHand: "club", pocket1: "bandage" },
-    { stick: 2, club: 0 },
+    { stick: 2 },
     toolmaking({ strongBinding: 1 }),
     { ...NO_PIECES, mainHand: clubPiece(6) },
   );
