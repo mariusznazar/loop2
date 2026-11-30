@@ -167,6 +167,9 @@ function startActivity(
       case "tend":
       case "equip":
       case "repair":
+      case "wrap":
+      case "sense":
+      case "renew":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -425,7 +428,7 @@ function landUse(state: Landing, action: Action): Landing {
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid.
  */
 function finishUse(state: Landing, action: Action): Landing {
-  const cost = natureEnergyCost(action);
+  const cost = natureEnergyCost(action, state.character.skills);
   if (state.natureEnergy < cost) return state;
   const landed = landUse(state, action);
   if (landed === state || cost === 0) return landed;

@@ -138,6 +138,7 @@ export function actionInRepertoire(
     case "walkTo":
     case "gather":
     case "patrol":
+    case "sense":
       return repertoire.items.includes(action.resource);
     default: {
       const item = targetItem(action);
@@ -257,7 +258,8 @@ function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
   if (
     (action.kind === "walkTo" ||
       action.kind === "gather" ||
-      action.kind === "patrol") &&
+      action.kind === "patrol" ||
+      action.kind === "sense") &&
     !repertoire.items.includes(action.resource)
   )
     return RESOURCES[action.resource].name;

@@ -191,8 +191,10 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
         kind: "walkTo",
         resource: checkResource(value.resource, allowed),
       };
+    // „Wyczuj” takes a resource of the maps as the actions of walking and gathering do (D-289).
     case "gather":
     case "patrol":
+    case "sense":
       return {
         kind: value.kind,
         resource: checkResource(value.resource, allowed),
@@ -205,6 +207,7 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
     case "equip":
     case "strike":
     case "repair":
+    case "renew":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
     // The actions on the campfire and the backpack name nothing: the simulation picks the
     // campfire on the character's tile, or the nearest one, and the pieces they use.
@@ -224,6 +227,12 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
       return { kind: "kick" };
     case "dodge":
       return { kind: "dodge" };
+    // The spells that name nothing: „Otul” and the three of combat.
+    case "wrap":
+    case "spark":
+    case "gust":
+    case "gale":
+      return { kind: value.kind };
     default:
       throw new ProgramCheckError(
         `program: action kind ${shown(value.kind)} is not on the closed list`,

@@ -82,11 +82,17 @@ export type Action =
   | { kind: "craft"; item: ItemId }
   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
   | { kind: "repair"; item: ItemId }
+  /** „Otul”: takes nothing and names nothing; its Otulina lasts after it (D-58, D-290). */
   | { kind: "wrap" }
+  /** „Iskra”: a spell of combat that deals damage of its own and names nothing (D-144). */
   | { kind: "spark" }
+  /** „Podmuch”: a spell of combat that ends the encounter in flight and names nothing (D-146). */
   | { kind: "gust" }
+  /** „Zawierucha”: a spell of combat that takes the creature's next two turns and names nothing (D-140). */
   | { kind: "gale" }
+  /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
+  /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
   | { kind: "renew"; item: ItemId };
 
 /** Stable within a program, including after a rule moves to another group. */
@@ -177,7 +183,8 @@ export type Wrap =
   | { kind: "lasting"; blowsLeft: number };
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
-export type CombatVerbKind = "strike" | "kick" | "dodge" | "pressure";
+export type CombatVerbKind =
+  "strike" | "kick" | "dodge" | "pressure" | "spark" | "gust" | "gale";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of

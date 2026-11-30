@@ -351,6 +351,9 @@ const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   kick: true,
   dodge: true,
   pressure: true,
+  spark: true,
+  gust: true,
+  gale: true,
 };
 
 function isCombatVerb(

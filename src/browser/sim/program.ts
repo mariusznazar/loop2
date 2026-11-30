@@ -17,7 +17,13 @@ import {
 } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
-import { nearestTile, neighbours, sameHex, tileAt } from "./hex.js";
+import {
+  hexDistance,
+  nearestTile,
+  neighbours,
+  sameHex,
+  tileAt,
+} from "./hex.js";
 import { RESOURCES } from "./data/resources.js";
 import {
   actionMinutes,
@@ -59,9 +65,32 @@ export type RunView = Pick<
   "tiles" | "character" | "campfires" | "body" | "natureEnergy"
 >;
 
-/** The nature energy an action costs, from the actions' data; 0 for an action that costs none. */
-export function natureEnergyCost(action: Action): number {
-  return (ACTIONS[action.kind] as ActionDef).natureEnergy ?? 0;
+/**
+ * The nature energy a kind of action costs a character of `skills`, from the actions' data; 0 for one
+ * that costs none. „Otul” costs 5 less for each rank of „Tańsza otulina” (D-379), never below 0; no other
+ * spell is changed by a branch.
+ */
+function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
+  const price = (ACTIONS[kind] as ActionDef).natureEnergy ?? 0;
+  return kind === "wrap"
+    ? Math.max(0, price - skillBonus(skills, "wrapEnergy"))
+    : price;
+}
+
+/** The nature energy an action costs a character of `skills`; 0 for an action that costs none. */
+export function natureEnergyCost(
+  action: Action,
+  skills: CharacterSkills,
+): number {
+  return energyPrice(action.kind, skills);
+}
+
+/**
+ * The steps „Wyczuj” reaches from the character's tile: the data's radius and one more for each rank of
+ * „Dalsze wyczucie” of a character of `skills` (D-379).
+ */
+export function senseRadius(skills: CharacterSkills): number {
+  return ACTIONS.sense.spell.radius + skillBonus(skills, "senseRadius");
 }
 
 /**
@@ -83,7 +112,8 @@ export type ActionPrice = {
 /**
  * The price of an action for a character of `skills`, as the data gives it: what crafting, lighting,
  * feeding and eating use up of the piece the data marks for that use (the same first piece the
- * reason of a rule names, D-310), and the nature energy of a spell (D-175). An action with a target
+ * reason of a rule names, D-310), and the nature energy of a spell (D-175) with the ranks of „Tańsza
+ * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Opatrz” and
  * „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
  * (D-363, D-443, D-145); the bare verb, with no target, uses up nothing. A strike
@@ -95,7 +125,7 @@ export function actionPrice(
   skills: CharacterSkills,
   item?: ItemId,
 ): ActionPrice {
-  const natureEnergy = (ACTIONS[kind] as ActionDef).natureEnergy ?? 0;
+  const natureEnergy = energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
   switch (kind) {
     case "craftCampfire":
@@ -425,6 +455,33 @@ export function repaired(
 }
 
 /**
+ * Whether an unrevealed tile lies within `radius` steps of the character's tile, which counts as one
+ * of them (D-25): where none does, „Wyczuj” has nothing to reveal.
+ */
+function unrevealedWithin(run: RunView, radius: number): boolean {
+  return run.tiles.some(
+    (tile) =>
+      !tile.revealed && hexDistance(tile.at, run.character.at) <= radius,
+  );
+}
+
+/**
+ * Why „Odnów — {rzecz}” cannot renew `item` now (D-380): null where it can. The spell has one reason,
+ * „nic do naprawy”, for an empty main hand, another item in it and a piece of `item` in it that has lost
+ * no blow; it has no threshold of lost blows, as „Napraw” has. `item` is a target of the action, so its
+ * row carries the mark of repair.
+ */
+function renewRefusal(
+  character: Pick<RunCharacter, "gear" | "gearPieces" | "wear">,
+  item: ItemId,
+): string | null {
+  const worn =
+    character.gear[WIELDING_SLOT] === item &&
+    blowsLostIn(character, WIELDING_SLOT, item) > 0;
+  return worn ? null : "nic do naprawy";
+}
+
+/**
  * Why „Załóż — {rzecz}” cannot put a piece of `item` on (D-380, D-458), in the player's words: null
  * where it can. A reason about the state of a slot stands before the lack in the backpack.
  */
@@ -462,7 +519,7 @@ export function equipped(character: Carried, item: ItemId): Carried | null {
 export function actionRefusal(run: RunView, action: Action): string | null {
   const refusal = worldRefusal(run, action);
   if (refusal !== null) return refusal;
-  const cost = natureEnergyCost(action);
+  const cost = natureEnergyCost(action, run.character.skills);
   if (run.natureEnergy < cost)
     return `brak energii natury: ${Math.floor(run.natureEnergy)} z ${cost}`;
   if (!branchActionAvailable(run.character.skills, action.kind))
@@ -475,12 +532,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
   const backpack = run.character.backpack;
   switch (action.kind) {
     case "wrap":
-    case "spark":
-    case "gust":
-    case "gale":
-    case "sense":
-    case "renew":
       return null;
+    case "sense":
+      return unrevealedWithin(run, senseRadius(run.character.skills))
+        ? null
+        : "wokół wszystko odkryte";
+    case "renew":
+      return renewRefusal(run.character, action.item);
     case "explore": {
       const here = tileAt(run.tiles, run.character.at);
       return here !== undefined && !here.revealed
@@ -562,6 +620,9 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "kick":
     case "dodge":
     case "pressure":
+    case "spark":
+    case "gust":
+    case "gale":
       return "tylko w walce";
   }
 }
