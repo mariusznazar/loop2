@@ -1602,7 +1602,7 @@ bierze arkusze i położenie stworzenia z jego identyfikatora w danych, ale ma w
 64 × 64, a jego łapy nie stoją w dolnym rzędzie klatki, tylko kilka rzędów wyżej. Scena obniża więc jego
 klatkę o `SCENE_FIGHT.sink`, liczbę rzędów z danych sceny, różną dla każdego stworzenia (wilk 0, niedźwiedź 4, lis 16),
 tak że łapy niedźwiedzia i lisa stoją na linii gruntu, jak wilka; bez tego unosiłyby się nad nią. Lis z tej samej paczki co niedźwiedź
-stoi w scenie tak samo, z klatkami 64 × 64 i łapami kilka rzędów nad dołem klatki, ale paczka daje mu same rzędy chodu, bez ataku i bez
+stoi w scenie tak samo, z klatkami 64 × 64 i łapami nad dołem klatki, o tyle rzędów, ile daje mu `SCENE_FIGHT.sink`, ale paczka daje mu same rzędy chodu, bez ataku i bez
 śmierci: jego bieg i stanie to klatki chodu bez zmiany pikseli, gryzienie to dwie z nich na przemian, a śmierć to jego klatki chodu, dwie
 ostatnie odwrócone do góry nogami, więc pada na grzbiet; żaden piksel nie jest dorysowany (README.md podaje to przy każdym pliku). Kłąb szamotaniny to ten
 sam plik kurzu co chybienie, osiem klatek w pętli w takcie klatek sceny, między wilkiem a magiem; jest mały,
