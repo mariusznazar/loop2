@@ -670,10 +670,8 @@ function otherInHand(
   const item = combatItem(action);
   const held = pieceSlots(action.kind)
     .map((slot) => character.gear[slot])
-    .find((piece) => piece !== null && piece !== item);
-  return held === undefined || held === null
-    ? null
-    : `w ręku: ${itemName(held)}`;
+    .find((piece): piece is ItemId => piece !== null && piece !== item);
+  return held === undefined ? null : `w ręku: ${itemName(held)}`;
 }
 
 /**
