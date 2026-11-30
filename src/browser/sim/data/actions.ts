@@ -50,12 +50,13 @@ export type ActionDef = {
    */
   natureEnergy?: number;
   /**
-   * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts,
-   * the steps of radius and the tiles of `Wyczuj`, the blows `Odnów` gives back. Absent for an
-   * action that has none of them.
+   * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts
+   * and the degrees Celsius it warms the body a game minute, the steps of radius and the tiles of
+   * `Wyczuj`, the blows `Odnów` gives back. Absent for an action that has none of them.
    */
   spell?: {
     lastingMinutes?: number;
+    warmth?: number;
     radius?: number;
     tiles?: number;
     blows?: number;
@@ -345,7 +346,7 @@ export const ACTIONS = {
     status: "Otula",
     minutes: 5,
     natureEnergy: 25,
-    spell: { lastingMinutes: 60 },
+    spell: { lastingMinutes: 60, warmth: 0.1 },
     revealedBy: { kind: "chilled" },
     icon: "heat-haze",
     iconTitle: "Heat haze icon",

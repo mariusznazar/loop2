@@ -25,6 +25,7 @@ import {
   tileAt,
 } from "./hex.js";
 import { RESOURCES } from "./data/resources.js";
+import { wrapLeft } from "./spells.js";
 import {
   actionMinutes,
   branchActionAvailable,
@@ -62,7 +63,7 @@ import type {
 /** The part of a map run the program reads: never the generator, never the current activity. */
 export type RunView = Pick<
   MapRun,
-  "tiles" | "character" | "campfires" | "body" | "natureEnergy"
+  "tiles" | "character" | "campfires" | "body" | "natureEnergy" | "wrap"
 >;
 
 /**
@@ -532,7 +533,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
   const backpack = run.character.backpack;
   switch (action.kind) {
     case "wrap":
-      return null;
+      return wrapLeft(run) === null ? null : "otulina trwa";
     case "sense":
       return unrevealedWithin(run, senseRadius(run.character.skills))
         ? null

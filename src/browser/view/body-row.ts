@@ -63,7 +63,8 @@ export type BodyNote = { text: string; danger: boolean };
 
 /**
  * The words of the note under temperature: „marznie” in `danger`, otherwise „przy ogniu”, „nie
- * stygnie” or „bez ognia {n} min” in `text-secondary` (D-337). Pure.
+ * stygnie”, „otulina {n} min”, „otulina, {n} ciosów” or „bez ognia {n} min” in `text-secondary`
+ * (D-337). Pure.
  */
 export function temperatureNoteText(note: TemperatureNote): BodyNote {
   switch (note.kind) {
@@ -73,6 +74,10 @@ export function temperatureNoteText(note: TemperatureNote): BodyNote {
       return { text: "przy ogniu", danger: false };
     case "not-cooling":
       return { text: "nie stygnie", danger: false };
+    case "wrap-minutes":
+      return { text: `otulina ${note.minutes} min`, danger: false };
+    case "wrap-blows":
+      return { text: `otulina, ${note.blows} ciosów`, danger: false };
     case "minutes":
       return { text: `bez ognia ${note.minutes} min`, danger: false };
   }
