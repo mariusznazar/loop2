@@ -69,6 +69,7 @@
       "tests/sim/saved-game-pieces.test.mjs",
       "tests/sim/saved-game-spells.test.mjs",
       "tests/sim/skills.test.mjs",
+      "tests/sim/spells-actions.test.mjs",
       "tests/sim/spells-data.test.mjs",
       "tests/sim/spells-discovery.test.mjs",
       "tests/sim/streak.test.mjs",
