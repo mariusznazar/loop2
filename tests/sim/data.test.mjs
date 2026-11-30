@@ -105,7 +105,9 @@ test("each map's data name its region, and the region stands in the list of regi
     forestDeep2: "Las",
     forestDeep3: "Las",
     forestDeep4: "Las",
+    slope: "Zbocze",
     forestLair: "Las",
+    forestRavine: "Las",
   });
   for (const region of Object.values(regionOf)) {
     assert.ok(REGIONS.includes(region), region);
@@ -124,7 +126,9 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "slope",
     "forestLair",
+    "forestRavine",
   ]);
   assert.equal(MAPS.forestEdge.opensAfter, undefined);
   for (let at = 1; at < ids.length; at += 1) {
@@ -133,16 +137,23 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack and the first rung, each rung opens the next, and the wolf pack opens the lair", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, and the wolf pack opens the lair and Las — jar", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
     Object.keys(MAPS).filter((id) => MAPS[id].opensAfter === opener);
-  assert.deepEqual(openedBy("forestDeep"), ["forestPack", "forestDeep2"]);
+  assert.deepEqual(openedBy("forestDeep"), [
+    "forestPack",
+    "forestDeep2",
+    "slope",
+  ]);
   assert.deepEqual(openedBy("forestDeep2"), ["forestDeep3"]);
   assert.deepEqual(openedBy("forestDeep3"), ["forestDeep4"]);
   assert.deepEqual(openedBy("forestDeep4"), []);
-  assert.deepEqual(openedBy("forestPack"), ["forestLair"]);
+  assert.deepEqual(openedBy("forestPack"), ["forestLair", "forestRavine"]);
+  assert.deepEqual(openedBy("slope"), []);
+  assert.deepEqual(openedBy("forestLair"), []);
+  assert.deepEqual(openedBy("forestRavine"), []);
 });
 
 /** A made-up map that opens made-up rungs: its numbers are the test's, not the game's. */
@@ -1473,9 +1484,13 @@ test("each map's solving condition holds a requirement, each a whole number abov
     const requirements = Object.entries(map.solving);
     assert.ok(requirements.length >= 1, `map ${id} solving`);
     for (const [kind, value] of requirements) {
+      const count = kind === "backpackItem" ? value.count : value;
+      if (kind === "backpackItem") {
+        assert.ok(value.item in ITEMS, `map ${id} solving names ${value.item}`);
+      }
       assert.ok(
-        Number.isInteger(value) && value > 0,
-        `map ${id} solving ${kind} = ${value}`,
+        Number.isInteger(count) && count > 0,
+        `map ${id} solving ${kind} = ${count}`,
       );
     }
   }

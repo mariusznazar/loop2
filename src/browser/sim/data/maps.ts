@@ -6,7 +6,7 @@ import type { ItemId } from "./items.js";
  * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
  * so a typo is a type error and a region the list lacks cannot be named.
  */
-export const REGIONS = ["Las"] as const;
+export const REGIONS = ["Las", "Zbocze"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
@@ -392,6 +392,28 @@ const ROWS = {
     goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych wilków.",
     completionText: "Las — głębiej IV rozwiązany",
   },
+  slope: {
+    name: "Zbocze",
+    region: "Zbocze",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 8,
+    resources: [
+      { id: "stone", density: 0.3, stock: 15 },
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
+    solving: { streak: 480, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze rozwiązane",
+    opensAfter: "forestDeep",
+  },
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
@@ -416,6 +438,28 @@ const ROWS = {
     completionText: "Las — matecznik rozwiązany",
     opensAfter: "forestPack",
     recordCreature: "bear",
+  },
+  forestRavine: {
+    name: "Las — jar",
+    region: "Las",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
+      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "fox", chancePerMinute: 0.015, cooldownMinutes: 90 }],
+    solving: { streak: 540, defeatedAttacks: 5 },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści lisa",
+    goalText: "Dziewięć godzin bez zmiany programu i pięć pokonanych lisów.",
+    completionText: "Las — jar rozwiązany",
+    opensAfter: "forestPack",
   },
 } as const satisfies Record<string, MapRow>;
 
