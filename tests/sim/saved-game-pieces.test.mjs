@@ -268,15 +268,18 @@ test("pieces load at the edges of what a piece admits", () => {
 
 // invariant: save-version
 // D-206: the document of version 13 is discarded whole, whatever it holds: its holders keep counts
-// alone, with no pieces, and its map runs no generator state of pieces; version 14 is the one after it.
+// alone, with no pieces, and its map runs no generator state of pieces; version 14 is the one after it,
+// and version 15, which holds what the spells leave, is the current one, so the pieces of the game of the
+// current version held under version 14 are discarded with it too.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 14);
-  assertRefused(
-    "the game of the current version held under version 13",
-    { ...documentWithPieces(), version: 13 },
-    "version",
-  );
+  assert.equal(SAVED_GAME_VERSION, 15);
+  for (const version of [13, 14])
+    assertRefused(
+      `the game of the current version held under version ${version}`,
+      { ...documentWithPieces(), version },
+      "version",
+    );
   const withoutPieces = changed((game) => {
     delete game.team.chestPieces;
     delete game.team.characters[0].gearPieces;

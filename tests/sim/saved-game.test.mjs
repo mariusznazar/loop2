@@ -115,17 +115,27 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // beside the action „Napraw”. Its holders keep counts alone; the game refuses it as another version
 // since version 14.
 //
-// The document of the current version, version 14, is that of version 13 with the pieces of the kinds
-// kept piece by piece, the club alone among them (D-469, D-471, D-22, D-206): the chest keeps the piece
-// of its one club beside its counts, the backpack of the map run and the backpack of its combat's result
-// the piece of their one club, the earning loop's map run a club with its piece in the main hand and a
-// piece in its backpack, each other gear and backpack no piece, and each map run the generator state of
-// the stream of pieces. `HEADQUARTERS` holds a character with a club and its piece in the main hand.
-// The counts of blows of the document hold the stick alone: the club, kept piece by piece, wears at
-// its pieces (D-471), so the count of it that version 13 held is no key of the shape. Version 14 was
-// changed so, while its pieces were being made, without another rise of the version: no saved game
-// state of version 14 existed anywhere before that change was merged, so none is discarded by it
-// (D-206).
+// The document of version 14 is that of version 13 with the pieces of the kinds kept piece by piece, the
+// club alone among them (D-469, D-471, D-22, D-206): the chest keeps the piece of its one club beside its
+// counts, the backpack of the map run and the backpack of its combat's result the piece of their one
+// club, the earning loop's map run a club with its piece in the main hand and a piece in its backpack,
+// each other gear and backpack no piece, and each map run the generator state of the stream of pieces.
+// The counts of blows of the document hold the stick alone: the club, kept piece by piece, wears at its
+// pieces (D-471), so the count of it that version 13 held is no key of the shape. Version 14 was changed
+// so, while its pieces were being made, without another rise of the version: no saved game state of
+// version 14 existed anywhere before that change was merged, so none is discarded by it (D-206). Its map
+// runs and the results of their encounters hold no Otulina and the results no nature energy, and its
+// game minutes by action no kind of „Otul”, „Wyczuj” or „Odnów”; the game refuses it as another version
+// since version 15.
+//
+// The document of the current version, version 15, is that of version 14 with what the spells of the
+// mage leave in the game state (D-58, D-141, D-146, D-140, D-379, D-206): the manual map run holds an
+// Otulina of minutes, and so does the result of its last encounter, which holds the nature energy its
+// turns left too; the earning loop's map run holds an Otulina of the blows of „Druga skóra” and a last
+// encounter that ended in the flight by „Podmuch”, in which the wolf lost a turn to „Zawierucha”;
+// `HEADQUARTERS` holds a map run with no Otulina; the game minutes by action hold the kinds of „Otul”,
+// „Wyczuj” and „Odnów”, and the Understanding the action „Otul” and its tree. `HEADQUARTERS` holds a
+// character with a club and its piece in the main hand.
 // The document fills every optional branch of the game state: the chest, the Understanding, the
 // report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
 // earning loop whose two counts stand above 0 with the run below the longest, a map run with a
@@ -138,8 +148,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // and one of whose turns put a bandage on; counts of blows above 0 at a character of the team, at the
 // character of each map run and in the combat's result; pieces of the club in the chest, in a backpack
 // of a map run and of the combat's result and in the gear of a map run, each with its own numbers and a
-// wear of its own, 0 at one of them; an earning loop with an activity going on; a stopped earning loop
-// that gathered practice; and report lines open, stopped away and stopped in the open game.
+// wear of its own, 0 at one of them; an Otulina of minutes and one of blows at a map run and in the
+// result of an encounter, and a map run with none; a flight and a lost turn in a combat record; an
+// earning loop with an activity going on; a stopped earning loop that gathered practice; and report
+// lines open, stopped away and stopped in the open game.
 // `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
 // outside a map run, and an earning loop in a combat going on, with no manual map run. Its map run is
 // written paused, so the load's pause changes nothing in it. A change of the game state's shape makes
@@ -1489,17 +1501,17 @@ const LAST_COMBAT_14 = {
 };
 
 /**
- * The document of the current version, version 14: version 13 with the pieces of the club (D-469,
- * D-471, D-22). The chest keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the
- * backpack of the map run the piece of its one club, as the backpack of its combat's result does, whose
- * gear holds a club piece too (`LAST_COMBAT_14`); Ola's earning loop's map run holds a club in its main
- * hand, which her team's character, holding a stick for her next map run, does not, with its piece, 14
- * damage, 23 blows and 9 borne. No other gear and no other backpack holds a piece, and each map run
- * holds the generator state of the stream of pieces.
+ * The document of version 14: version 13 with the pieces of the club (D-469, D-471, D-22). The chest
+ * keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the backpack of the map run the
+ * piece of its one club, as the backpack of its combat's result does, whose gear holds a club piece too
+ * (`LAST_COMBAT_14`); Ola's earning loop's map run holds a club in its main hand, which her team's
+ * character, holding a stick for her next map run, does not, with its piece, 14 damage, 23 blows and 9
+ * borne. No other gear and no other backpack holds a piece, and each map run holds the generator state
+ * of the stream of pieces. The game refuses it as another version since version 15.
  */
 const [ALA_V13, OLA_V13, EWA_V13] = DOCUMENT_V13.game.team.characters;
 const OLA_LOOP_RUN_V13 = DOCUMENT_V13.game.loops[2].run;
-const DOCUMENT = {
+const DOCUMENT_V14 = {
   version: 14,
   game: {
     ...DOCUMENT_V13.game,
@@ -1534,6 +1546,112 @@ const DOCUMENT = {
 };
 
 /**
+ * The record of the map run of the document of the current version: that of version 14 with the game
+ * minutes of „Otul”, „Wyczuj” and „Odnów” among its kinds (D-379): the 5 minutes of the one „Otul” Ala
+ * cast, taken from those of gathering, so the counts still sum to the game minute 212, and none of the
+ * other two, whose actions the Understanding does not hold.
+ */
+const MINUTES_BY_ACTION_15 = {
+  ...RUN_RECORD_13.minutesByAction,
+  gather: RUN_RECORD_13.minutesByAction.gather - 5,
+  wrap: 5,
+  sense: 0,
+  renew: 0,
+};
+
+/**
+ * The last combat of the manual map run of the current version: that of version 14, whose result holds
+ * the nature energy and the Otulina its turns left (D-141): 72 energy, from which the 17 game minutes
+ * after it, well fed, brought the map run's 80.5 back at 0.5 a minute, and 57 minutes of Otulina, of
+ * which the same 17 minutes left the map run's 40 (D-58).
+ */
+const LAST_COMBAT_15 = {
+  ...LAST_COMBAT_14,
+  result: {
+    ...LAST_COMBAT_14.result,
+    natureEnergy: 72,
+    wrap: { kind: "timed", minutesLeft: 57 },
+  },
+};
+
+/** The turn of an encounter in which the wolf lost its turn to „Zawierucha” and Ola did nothing (D-140). */
+const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
+
+/**
+ * The last combat of Ola's earning loop's map run of the current version, attacked in its game minute
+ * 20 and resolved in 25: a strike of the wolf, then a turn the wolf lost, and the flight by „Podmuch” as
+ * its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
+ * result holds the gear, the backpack and their pieces of the map run, and the counts of blows; they
+ * left 70 nature energy and an Otulina of „Druga skóra” with 2 of its 3 blows, the wolf's strike having
+ * taken one (D-58, D-141). The load reads the result against neither its turns nor the skills that
+ * open a spell, so the state is one no turn above leads to, and the load takes it all the same.
+ */
+const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
+const OLA_FLIGHT = {
+  creatureId: "wolf",
+  attackMinute: 20,
+  resolveMinute: 25,
+  result: {
+    practice: {},
+    characterHealth: 93,
+    creatureHealth: 24,
+    outcome: "characterFled",
+    exchanges: [
+      {
+        creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+        characterAction: null,
+      },
+      LOST_TURN,
+    ],
+    ruleStarts: {},
+    gear: { ...OLA_LOOP_RUN_V14.character.gear },
+    backpack: { ...OLA_LOOP_RUN_V14.character.backpack },
+    backpackPieces: structuredClone(OLA_LOOP_RUN_V14.character.backpackPieces),
+    gearPieces: structuredClone(OLA_LOOP_RUN_V14.character.gearPieces),
+    wear: { ...OLA_LOOP_RUN_V14.character.wear },
+    natureEnergy: 70,
+    wrap: { kind: "lasting", blowsLeft: 2 },
+  },
+};
+
+/**
+ * The document of the current version, version 15: version 14 with what the spells of the mage leave
+ * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
+ * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
+ * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
+ * brings together (D-121, D-195); Ola's earning loop's map run holds 2 blows of an Otulina of „Druga
+ * skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of it.
+ */
+const DOCUMENT = {
+  version: 15,
+  game: {
+    ...DOCUMENT_V14.game,
+    understanding: {
+      ...DOCUMENT_V14.game.understanding,
+      trees: [...DOCUMENT_V14.game.understanding.trees, "wrapSpell"],
+      actions: [...DOCUMENT_V14.game.understanding.actions, "wrap"],
+    },
+    run: {
+      ...DOCUMENT_V14.game.run,
+      wrap: { kind: "timed", minutesLeft: 40 },
+      minutesByAction: MINUTES_BY_ACTION_15,
+      lastCombat: LAST_COMBAT_15,
+    },
+    loops: {
+      2: {
+        ...DOCUMENT_V14.game.loops[2],
+        run: {
+          ...OLA_LOOP_RUN_V14,
+          wrap: { kind: "lasting", blowsLeft: 2 },
+          lastCombat: OLA_FLIGHT,
+          attackCooldownStart: 25,
+        },
+      },
+    },
+  },
+};
+
+/**
  * A document of the current version with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
@@ -1542,16 +1660,19 @@ const DOCUMENT = {
  * 12 damage, 20 blows and 5 borne, and put a bandage into her first pocket for her next map run, two
  * changes, while the map run going on keeps the stick it started with and holds no piece. Ala has
  * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands. The
- * chest is empty and keeps no piece.
+ * chest is empty and keeps no piece. The earning loop's map run holds no Otulina.
  */
-const HEADQUARTERS_LOOP_RUN = runWithPieces(
-  runWorn(runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }), {
-    stick: 7,
-  }),
-  3000000000,
-);
+const HEADQUARTERS_LOOP_RUN = {
+  ...runWithPieces(
+    runWorn(runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }), {
+      stick: 7,
+    }),
+    3000000000,
+  ),
+  wrap: null,
+};
 const HEADQUARTERS = {
-  version: 14,
+  version: 15,
   game: {
     programs: [
       { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
@@ -1641,13 +1762,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 14,
+    version: 15,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 14 is the current version since the raise, so 13 is another one.
-  assert.deepEqual(loadSavedGame({ ...save, version: 13 }), {
+  // D-206: 15 is the current version since the raise, so 14 is another one.
+  assert.deepEqual(loadSavedGame({ ...save, version: 14 }), {
     ok: false,
     reason: "version",
   });
@@ -1879,8 +2000,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 14 is the current version since the raise, so 13 and 15 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 15, -1]) {
+  // D-206: 15 is the current version since the raise, so 14 and 16 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 16, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -1888,14 +2009,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 15 of another shape",
-    { version: 15, game: "Las" },
+    "version 16 of another shape",
+    { version: 16, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 15 with an archetype absent from the data",
+    "version 16 with an archetype absent from the data",
     changed((document) => {
-      document.version = 15;
+      document.version = 16;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -2130,12 +2251,11 @@ test("the document of version 12 is refused as version, whatever its game holds"
 // invariant: save-version
 // D-206: the document of version 13 is discarded whole, whatever it holds. Its chest, its backpacks and
 // its gears hold counts and items alone, with no pieces of the kinds kept piece by piece, and its map
-// runs no generator state of the stream of pieces (D-469, D-471, D-22); the current version is the one
-// after it. The same game under the current version is no document of it, and is refused as shape.
+// runs no generator state of the stream of pieces (D-469, D-471, D-22); version 14 is the one after it.
+// The same game under the current version is no document of it, and is refused as shape.
 test("the document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(DOCUMENT_V13.version, 13);
-  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V13.version + 1);
   assertRefused(
     "the document of version 13",
     structuredClone(DOCUMENT_V13),
@@ -2150,6 +2270,67 @@ test("the document of version 13 is refused as version, whatever its game holds"
     "the game of version 13 held under the current version",
     { ...structuredClone(DOCUMENT_V13), version: SAVED_GAME_VERSION },
     "shape",
+  );
+});
+
+// invariant: save-version
+// D-206: the document of version 14 is discarded whole, whatever it holds. Its map runs and the results
+// of their encounters hold no Otulina and the results no nature energy, and its game minutes by action
+// no kind of „Otul”, „Wyczuj” or „Odnów” (D-58, D-141, D-379); a game of it whose first chill is past
+// would never get „Otul” and its tree (D-121, D-195). The current version is the one after it. The same
+// game under the current version is no document of it, and is refused as shape.
+test("the document of version 14 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V14.version, 14);
+  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V14.version + 1);
+  assertRefused(
+    "the document of version 14",
+    structuredClone(DOCUMENT_V14),
+    "version",
+  );
+  assertRefused(
+    "the document of version 14 with the Otulina, the flight and the lost turn of the current version",
+    { ...structuredClone(DOCUMENT), version: 14 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 14 held under the current version",
+    { ...structuredClone(DOCUMENT_V14), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// invariant: save-version
+test("the document of the current version holds an Otulina of minutes and one of blows, the energy a fight left, a flight and a lost turn, and the load gives them back", () => {
+  // decision: D-146 "„Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns."
+  const loaded = loadSavedGame(structuredClone(DOCUMENT));
+  assert.equal(loaded.ok, true);
+  const { state } = loaded;
+  assert.deepEqual(state.run.wrap, { kind: "timed", minutesLeft: 40 });
+  assert.deepEqual(state.run.lastCombat.result.wrap, {
+    kind: "timed",
+    minutesLeft: 57,
+  });
+  assert.equal(state.run.lastCombat.result.natureEnergy, 72);
+  const ola = state.loops[2].run;
+  assert.deepEqual(ola.wrap, { kind: "lasting", blowsLeft: 2 });
+  assert.equal(ola.lastCombat.result.outcome, "characterFled");
+  assert.deepEqual(
+    ola.lastCombat.result.exchanges.map((turn) => turn.creatureAction.kind),
+    ["strike", "lost"],
+  );
+  assert.equal(state.loops[2].run.attackCooldownStart, 25);
+  assert.equal(
+    loadSavedGame(structuredClone(HEADQUARTERS)).state.loops[1].run.wrap,
+    null,
+  );
+  assert.deepEqual(
+    [
+      state.run.minutesByAction.wrap,
+      state.run.minutesByAction.sense,
+      state.run.minutesByAction.renew,
+    ],
+    [5, 0, 0],
   );
 });
 
@@ -4440,10 +4621,12 @@ test("the document of the current version holds the tree of „Opatrywanie mały
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
   const { state } = loaded;
-  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one.
-  assert.deepEqual(state.understanding.trees.slice(-2), [
+  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the tree
+  // of „Otul” after both.
+  assert.deepEqual(state.understanding.trees.slice(-3), [
     "tending",
     "toolmaking",
+    "wrapSpell",
   ]);
   assert.deepEqual(state.team.characters[0].skills.tending, {
     practice: 110,
@@ -4509,8 +4692,9 @@ test("the document of the current version holds counts of blows, a strike that b
     "rope",
     "club",
   ]);
-  assert.equal(state.understanding.trees.at(-1), "toolmaking");
-  assert.equal(state.understanding.actions.at(-1), "repair");
+  // „Otul” and its tree came into the Understanding after these, in version 15.
+  assert.equal(state.understanding.trees.at(-2), "toolmaking");
+  assert.equal(state.understanding.actions.at(-2), "repair");
   assert.deepEqual(state.team.characters[0].skills.toolmaking, {
     practice: 5,
     ranks: { strongBinding: 1 },
@@ -4583,7 +4767,7 @@ test("the record loads back whole from a map run that goes on, one that died and
     assert.equal(loaded.ok, true, name);
     const { run } = loaded.state;
     assert.equal(run.longestStreak, RUN_RECORD_13.longestStreak, name);
-    assert.deepEqual(run.minutesByAction, RUN_RECORD_13.minutesByAction, name);
+    assert.deepEqual(run.minutesByAction, MINUTES_BY_ACTION_15, name);
     assert.deepEqual(run.enteredWith, RUN_RECORD_13.enteredWith, name);
   }
 });
@@ -4593,7 +4777,7 @@ test("the record loads back whole from a map run that goes on, one that died and
 test("a record at the edges of what it admits loads", () => {
   // decision: D-369 "The record begins at the start of the map run and again at „Restart”"
   const onlyWaiting = Object.fromEntries(
-    Object.keys(RUN_RECORD_13.minutesByAction).map((kind) => [kind, 0]),
+    Object.keys(MINUTES_BY_ACTION_15).map((kind) => [kind, 0]),
   );
   const edges = {
     "a longest streak equal to the streak going on": (document) =>
@@ -4623,6 +4807,8 @@ test("a record at the edges of what it admits loads", () => {
       ]),
     "every game minute counted to „Napraw”": (document) =>
       (document.game.run.minutesByAction = { ...onlyWaiting, repair: 212 }),
+    "every game minute counted to „Otul”": (document) =>
+      (document.game.run.minutesByAction = { ...onlyWaiting, wrap: 212 }),
   };
   for (const [name, change] of Object.entries(edges)) {
     const document = changed(change);
