@@ -1,0 +1,12 @@
+stick-672 rim over ground: 1138 px, 1.06..10.32, median 1.08 at (55,113) #bfc6af against #bacfd0
+stick-672 core over ground: 579 px, 1.00..17.95, median 1.18 at (67,131) #c3bd8c against #bacfd0
+stick-672 core over sticks: 98 px, 1.18..17.95, median 2.51 at (86,123) #998746 against #514a22
+stick-672 rim over sticks: 150 px, 1.07..9.86, median 1.22 at (92,128) #9d8f5a against #898157
+combat-672 rim over ground: 1066 px, 1.01..1.89, median 1.08 at (155,113) #bfc6af against #bacfd0
+combat-672 core over ground: 313 px, 1.00..11.20, median 1.18 at (167,127) #c3bd8c against #bacfd0
+combat-672 core over wolf: 259 px, 1.05..13.25, median 2.38 at (184,114) #73436c against #0e180b
+combat-672 rim over wolf: 365 px, 1.01..13.52, median 1.08 at (190,135) #bfc6af against #bacfd0
+stick-336 rim over ground: 1086 px, 1.06..10.32, median 1.08 at (93,114) #bfc6af against #bacfd0
+stick-336 core over ground: 579 px, 1.00..17.95, median 1.18 at (67,131) #c3bd8c against #bacfd0
+stick-336 core over sticks: 98 px, 1.18..17.95, median 2.51 at (86,123) #998746 against #514a22
+stick-336 rim over sticks: 150 px, 1.07..9.86, median 1.22 at (92,128) #9d8f5a against #898157

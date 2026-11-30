@@ -1,0 +1,96 @@
+# Sizes of the changed files
+
+Lines of each file that differs between `6ee55e7e` and `407cbdb14dc248d433965173be949778578e4974`, before the change and after it.
+
+| File | Before | After | Change | Note |
+|---|---|---|---|---|
+| `assets/icons/glowing-hands.svg` | — | 1 | +1 | added |
+| `assets/icons/heat-haze.svg` | — | 1 | +1 | added |
+| `assets/icons/radar-sweep.svg` | — | 1 | +1 | added |
+| `assets/icons/spark-spirit.svg` | — | 1 | +1 | added |
+| `assets/icons/whirlwind.svg` | — | 1 | +1 | added |
+| `assets/icons/wind-slap.svg` | — | 1 | +1 | added |
+| `foundations/decisions.md` | 13308 | 13433 | +125 | modified |
+| `foundations/environment_facts.md` | 1122 | 1158 | +36 | modified |
+| `foundations/glossary.md` | 348 | 348 | +0 | modified |
+| `foundations/invariants.md` | 1486 | 1486 | +0 | modified |
+| `guidelines/coding-saved-game.md` | 192 | 192 | +0 | modified |
+| `guidelines/styleguide-browser-view.md` | 2213 | 2241 | +28 | modified |
+| `guidelines/testing.md` | 509 | 509 | +0 | modified |
+| `src/browser/run-screen.css` | 1882 | 1953 | +71 | modified |
+| `src/browser/sim/body.ts` | 224 | 238 | +14 | modified |
+| `src/browser/sim/combat-spells.ts` | — | 123 | +123 | added |
+| `src/browser/sim/combat.ts` | 264 | 391 | +127 | modified |
+| `src/browser/sim/data/actions.ts` | 290 | 377 | +87 | modified |
+| `src/browser/sim/data/archetypes.ts` | 39 | 44 | +5 | modified |
+| `src/browser/sim/data/skills.ts` | 313 | 422 | +109 | modified |
+| `src/browser/sim/program.ts` | 809 | 884 | +75 | modified |
+| `src/browser/sim/programs.ts` | 884 | 893 | +9 | modified |
+| `src/browser/sim/run.ts` | 926 | 961 | +35 | modified |
+| `src/browser/sim/saved-game.ts` | 1737 | 1864 | +127 | modified |
+| `src/browser/sim/spells.ts` | — | 158 | +158 | added |
+| `src/browser/sim/types.ts` | 653 | 704 | +51 | modified |
+| `src/browser/sim/understanding.ts` | 579 | 593 | +14 | modified |
+| `src/browser/sim/wear.ts` | 176 | 185 | +9 | modified |
+| `src/browser/tokens.css` | 133 | 138 | +5 | modified |
+| `src/browser/view/body-blow.ts` | 53 | 53 | +0 | modified |
+| `src/browser/view/body-row.ts` | 294 | 302 | +8 | modified |
+| `src/browser/view/combat-line.ts` | 139 | 175 | +36 | modified |
+| `src/browser/view/credits.ts` | 253 | 283 | +30 | modified |
+| `src/browser/view/program-editor.ts` | 996 | 998 | +2 | modified |
+| `src/browser/view/scene-otulina.tsx` | — | 15 | +15 | added |
+| `src/browser/view/scene.tsx` | 837 | 839 | +2 | modified |
+| `stryker.config.json` | 83 | 91 | +8 | modified |
+| `tests/balance/agreement.test.mjs` | 525 | 593 | +68 | modified |
+| `tests/invariants/test_icon_credits.py` | 428 | 442 | +14 | modified |
+| `tests/invariants/test_program_closed_lists.py` | 595 | 608 | +13 | modified |
+| `tests/sim/action-targets.test.mjs` | 607 | 607 | +0 | modified |
+| `tests/sim/actions.test.mjs` | 1033 | 1035 | +2 | modified |
+| `tests/sim/campfire.test.mjs` | 934 | 934 | +0 | modified |
+| `tests/sim/combat-spells.test.mjs` | — | 276 | +276 | added |
+| `tests/sim/craft-and-tend.test.mjs` | 907 | 938 | +31 | modified |
+| `tests/sim/data.test.mjs` | 1548 | 1573 | +25 | modified |
+| `tests/sim/discovery.test.mjs` | 1131 | 1149 | +18 | modified |
+| `tests/sim/encounters.test.mjs` | 894 | 931 | +37 | modified |
+| `tests/sim/gear-wear.test.mjs` | 493 | 496 | +3 | modified |
+| `tests/sim/held-items.test.mjs` | 297 | 297 | +0 | modified |
+| `tests/sim/otulina.test.mjs` | — | 424 | +424 | added |
+| `tests/sim/pressure.test.mjs` | 639 | 650 | +11 | modified |
+| `tests/sim/previous-programs.test.mjs` | 1401 | 1410 | +9 | modified |
+| `tests/sim/reference-programs.mjs` | 876 | 934 | +58 | modified |
+| `tests/sim/repertoire.test.mjs` | 671 | 671 | +0 | modified |
+| `tests/sim/rozblysk.test.mjs` | — | 194 | +194 | added |
+| `tests/sim/run-record.test.mjs` | 401 | 401 | +0 | modified |
+| `tests/sim/saved-game-pieces.test.mjs` | 984 | 987 | +3 | modified |
+| `tests/sim/saved-game-spells.test.mjs` | — | 955 | +955 | added |
+| `tests/sim/saved-game.test.mjs` | 5581 | 5822 | +241 | modified |
+| `tests/sim/sense-renew.test.mjs` | — | 350 | +350 | added |
+| `tests/sim/skills.test.mjs` | 923 | 926 | +3 | modified |
+| `tests/sim/spells-actions.test.mjs` | — | 474 | +474 | added |
+| `tests/sim/spells-data.test.mjs` | — | 334 | +334 | added |
+| `tests/sim/spells-discovery.test.mjs` | — | 160 | +160 | added |
+| `tests/sim/streak.test.mjs` | 268 | 268 | +0 | modified |
+| `tests/sim/team.test.mjs` | 928 | 934 | +6 | modified |
+| `tests/sim/tending.test.mjs` | 291 | 291 | +0 | modified |
+| `tests/sim/tree-entry.test.mjs` | 177 | 181 | +4 | modified |
+| `tests/view/body-row-cells.test.mjs` | 630 | 630 | +0 | modified |
+| `tests/view/body-row-motion.test.mjs` | 595 | 595 | +0 | modified |
+| `tests/view/body-row-otulina.test.mjs` | — | 147 | +147 | added |
+| `tests/view/body-row.test.mjs` | 555 | 555 | +0 | modified |
+| `tests/view/character-screen.test.mjs` | 791 | 791 | +0 | modified |
+| `tests/view/character-skills.test.mjs` | 295 | 295 | +0 | modified |
+| `tests/view/chronicle.test.mjs` | 1007 | 1007 | +0 | modified |
+| `tests/view/combat-line-spells.test.mjs` | — | 269 | +269 | added |
+| `tests/view/discovery-band.test.mjs` | 335 | 335 | +0 | modified |
+| `tests/view/gear-editor.test.mjs` | 184 | 187 | +3 | modified |
+| `tests/view/icons.test.mjs` | 721 | 733 | +12 | modified |
+| `tests/view/pressure-pick.test.mjs` | 144 | 151 | +7 | modified |
+| `tests/view/program-editor.test.mjs` | 2197 | 2219 | +22 | modified |
+| `tests/view/repair-pick.test.mjs` | 153 | 153 | +0 | modified |
+| `tests/view/rule-editor.test.mjs` | 2245 | 2256 | +11 | modified |
+| `tests/view/scene-otulina.test.mjs` | — | 207 | +207 | added |
+| `tests/view/spell-trees.test.mjs` | — | 352 | +352 | added |
+| `tests/view/spells-pick.test.mjs` | — | 210 | +210 | added |
+
+Summary: 87 files changed (22 added, 0 deleted, 0 renamed, 65 modified, 0 not measured); lines before 63126, after 69394, change +6268.
+exit 0

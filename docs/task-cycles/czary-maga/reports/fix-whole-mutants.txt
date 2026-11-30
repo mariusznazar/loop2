@@ -1,0 +1,6 @@
+M-h: ℹ pass 8 ℹ fail 1  ✖ with „Druga skóra” an encounter that ends right after the third bite leaves no Otulina (1.2329ms)
+M-i: ℹ pass 13 ℹ fail 1  ✖ with „Druga skóra” and a branch of another tree bought, „Otul” gives an Otulina of 3 blows in the form of blows, and the minutes keep it so (1.9621ms)
+M-j-55: ℹ pass 13 ℹ fail 1  ✖ with „Druga skóra” and a branch of another tree bought, „Otul” gives an Otulina of 3 blows in the form of blows, and the minutes keep it so (1.6304ms)
+M-j-78: ℹ pass 13 ℹ fail 1  ✖ with „Druga skóra” and a branch of another tree bought, „Otul” gives an Otulina of 3 blows in the form of blows, and the minutes keep it so (2.2941ms)
+M-k-sum: ℹ pass 10 ℹ fail 0  
+M-k-reverse: ℹ pass 9 ℹ fail 1  ✖ „Wyczuj — Mech” reveals the nearest unrevealed tile with moss within 2 steps, the earlier in the list of two equally near, and no other (3.4392ms)
