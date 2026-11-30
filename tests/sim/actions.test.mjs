@@ -958,7 +958,9 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
     minuteRun(34, {}),
     [],
   );
-  assert.deepEqual(chill.revealed.trees, []);
+  // The first chill brings „Otul” and with it its tree, „Rzucanie czaru Otulina” (D-121; To do 9).
+  assert.deepEqual(chill.revealed.trees, ["wrapSpell"]);
+  assert.ok(chill.revealed.actions.includes("wrap"));
   assert.ok(!chill.revealed.actions.includes("repair"));
 });
 
