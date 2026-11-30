@@ -30,6 +30,14 @@ export type Fight = {
   fled: boolean;
 };
 
+/**
+ * Whether a character of `skills` acts first in every turn of an encounter, also one in which the
+ * creature attacked: with a bought branch whose data give the first strike, „Rozbłysk” (D-140).
+ */
+export function actsFirst(skills: CharacterSkills): boolean {
+  return skillBonus(skills, "firstStrike") > 0;
+}
+
 /** Whether an action of combat is a spell: one whose data give it a price in nature energy (D-144). */
 export function isCombatSpell(kind: Action["kind"]): boolean {
   const def = ACTIONS[kind] as ActionDef;
@@ -78,7 +86,8 @@ export function castInCombat(
 
 /**
  * The fight with the creature's action of this turn lost to „Zawierucha”, one fewer of its lost turns
- * left (D-140); null where none waits and the creature acts.
+ * left (D-140); null where none waits and the creature acts. Where the character acts first, the
+ * action of the turn in which it cast the spell is the first such action not yet come.
  */
 export function losingTurn(fight: Fight): Fight | null {
   return fight.lostTurns > 0

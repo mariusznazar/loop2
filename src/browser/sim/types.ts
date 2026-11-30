@@ -210,8 +210,13 @@ export type CombatCharacterAction = {
   broke: boolean;
 };
 
+/**
+ * A combat turn: the action of each side, at most one (D-146). The creature's part is none only in the
+ * last turn of an encounter in which the character acts first, where the character's action beat the
+ * creature or fled by „Podmuch” before the creature's response (D-140).
+ */
 export type CombatExchange = {
-  creatureAction: CombatCreatureAction;
+  creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
 };
 
@@ -219,13 +224,16 @@ export type CombatExchange = {
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
  * the gear, the backpack, their pieces of the kinds kept piece by piece, the blows lost by each kind
  * of weapon counted in pieces, the nature energy and the Otulina of the character as its turns left
- * them, which the map run takes when the turns resolve (D-141).
+ * them, which the map run takes when the turns resolve (D-141). It holds too whether the character
+ * acted first in every turn, as „Rozbłysk” gives it for the whole encounter, the creature that attacked
+ * acting first otherwise (D-140), so the exchanges are read in the order they took place (D-147).
  */
 export type CombatResult = {
   practice: Practice;
   characterHealth: number;
   creatureHealth: number;
   outcome: CombatOutcome;
+  characterFirst: boolean;
   exchanges: CombatExchange[];
   ruleStarts: Record<RuleId, number>;
   gear: Gear;

@@ -86,11 +86,11 @@ function actionText(combat: LastCombat): string[] {
   const creature = CREATURES[combat.creatureId];
   const lines = result.exchanges.flatMap((exchange) => {
     const actions: string[] = [];
-    if (exchange.creatureAction.kind === "strike") {
-      actions.push(
-        `${capitalized(creature.name)} gryzie: −${exchange.creatureAction.damage}`,
-      );
-    } else {
+    const blow = exchange.creatureAction;
+    // A turn ended by the character's action before the creature's response holds none (D-140).
+    if (blow?.kind === "strike") {
+      actions.push(`${capitalized(creature.name)} gryzie: −${blow.damage}`);
+    } else if (blow !== null) {
       actions.push(`${capitalized(creature.name)} odskakuje`);
     }
     const character = exchange.characterAction;

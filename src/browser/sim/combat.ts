@@ -1,6 +1,7 @@
 import { tendedBody } from "./body.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import {
+  actsFirst,
   castInCombat,
   type Fight,
   isCombatSpell,
@@ -277,19 +278,66 @@ function outcomeOf(fight: Fight): CombatOutcome {
 }
 
 /**
+ * One combat turn (D-146, D-140): the creature that attacked acts first and the character answers,
+ * unless the creature's action killed it; or, where `characterFirst`, the character acts first and the
+ * creature answers, unless the character's action beat it or fled by „Podmuch”, the turn then holding
+ * no action of the creature.
+ */
+function combatTurn(
+  run: MapRun,
+  fight: Fight,
+  creatureId: CreatureId,
+  program: Program,
+  characterFirst: boolean,
+): { fight: Fight; exchange: CombatExchange } {
+  if (characterFirst) {
+    const character = characterTurn(run, fight, program);
+    if (outcomeOf(character.fight) !== "creatureDeparted")
+      return {
+        fight: character.fight,
+        exchange: { creatureAction: null, characterAction: character.action },
+      };
+    const creature = creatureTurn(run, character.fight, creatureId);
+    return {
+      fight: creature.fight,
+      exchange: {
+        creatureAction: creature.record,
+        characterAction: character.action,
+      },
+    };
+  }
+  const creature = creatureTurn(run, fight, creatureId);
+  if (creature.fight.characterHealth === 0)
+    return {
+      fight: creature.fight,
+      exchange: { creatureAction: creature.record, characterAction: null },
+    };
+  const character = characterTurn(run, creature.fight, program);
+  return {
+    fight: character.fight,
+    exchange: {
+      creatureAction: creature.record,
+      characterAction: character.action,
+    },
+  };
+}
+
+/**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
  * character's gear, backpack, blows lost by each kind of weapon, nature energy and Otulina as the turns
  * before left them, and the result gives them after the fight, with the pieces of the kinds kept piece
  * by piece the backpack and the gear hold (D-141). In a turn of a strike the empty hand takes its piece
  * before the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break. The
  * encounter ends when a side reaches zero health, when „Podmuch” ends it in flight, or at the limit of
- * turns, each turn whose creature's action „Zawierucha” took counted in it (D-146, D-140).
+ * turns, each turn whose creature's action „Zawierucha” took counted in it (D-146, D-140). A character
+ * with „Rozbłysk” acts first in every turn, and the result says so (D-140).
  */
 export function resolveCombat(
   run: MapRun,
   creatureId: CreatureId,
   program: Program,
 ): CombatResult {
+  const characterFirst = actsFirst(run.character.skills);
   let fight: Fight = {
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
@@ -309,24 +357,18 @@ export function resolveCombat(
     turn < BALANCE.combatTurns && outcomeOf(fight) === "creatureDeparted";
     turn += 1
   ) {
-    const creature = creatureTurn(run, fight, creatureId);
-    fight = creature.fight;
-    if (fight.characterHealth === 0) {
-      exchanges.push({
-        creatureAction: creature.record,
-        characterAction: null,
-      });
-      break;
-    }
-    const character = characterTurn(run, fight, program);
-    fight = character.fight;
-    if (character.action)
-      ruleStarts[character.action.ruleId] =
-        (ruleStarts[character.action.ruleId] ?? 0) + 1;
-    exchanges.push({
-      creatureAction: creature.record,
-      characterAction: character.action,
-    });
+    const turnResult = combatTurn(
+      run,
+      fight,
+      creatureId,
+      program,
+      characterFirst,
+    );
+    fight = turnResult.fight;
+    const ruleId = turnResult.exchange.characterAction?.ruleId;
+    if (ruleId !== undefined)
+      ruleStarts[ruleId] = (ruleStarts[ruleId] ?? 0) + 1;
+    exchanges.push(turnResult.exchange);
   }
 
   const { character } = fight;
@@ -334,6 +376,7 @@ export function resolveCombat(
     characterHealth: fight.characterHealth,
     creatureHealth: fight.creatureHealth,
     outcome: outcomeOf(fight),
+    characterFirst,
     exchanges,
     ruleStarts,
     practice: fight.practice,

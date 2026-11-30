@@ -135,7 +135,12 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // encounter that ended in the flight by „Podmuch”, in which the wolf lost a turn to „Zawierucha”;
 // `HEADQUARTERS` holds a map run with no Otulina; the game minutes by action hold the kinds of „Otul”,
 // „Wyczuj” and „Odnów”, and the Understanding the action „Otul” and its tree. `HEADQUARTERS` holds a
-// character with a club and its piece in the main hand.
+// character with a club and its piece in the main hand. The result of each encounter holds whether the
+// character acted first in every turn, which neither character of the document did, having no
+// „Rozbłysk” (D-140); a turn with no action of the creature, which that order gives, stands in the
+// documents of `tests/sim/saved-game-spells.test.mjs`. Version 15 was changed so, while the spells were
+// being made, without another rise of the version: no saved game state of version 15 existed anywhere
+// before that change was merged, so none is discarded by it (D-206).
 // The document fills every optional branch of the game state: the chest, the Understanding, the
 // report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
 // earning loop whose two counts stand above 0 with the run below the longest, a map run with a
@@ -1563,12 +1568,14 @@ const MINUTES_BY_ACTION_15 = {
  * The last combat of the manual map run of the current version: that of version 14, whose result holds
  * the nature energy and the Otulina its turns left (D-141): 72 energy, from which the 17 game minutes
  * after it, well fed, brought the map run's 80.5 back at 0.5 a minute, and 57 minutes of Otulina, of
- * which the same 17 minutes left the map run's 40 (D-58).
+ * which the same 17 minutes left the map run's 40 (D-58). Ala bought no „Rozbłysk”, so the wolf that
+ * attacked acted first in every turn (D-140).
  */
 const LAST_COMBAT_15 = {
   ...LAST_COMBAT_14,
   result: {
     ...LAST_COMBAT_14.result,
+    characterFirst: false,
     natureEnergy: 72,
     wrap: { kind: "timed", minutesLeft: 57 },
   },
@@ -1583,8 +1590,9 @@ const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
  * its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
  * result holds the gear, the backpack and their pieces of the map run, and the counts of blows; they
  * left 70 nature energy and an Otulina of „Druga skóra” with 2 of its 3 blows, the wolf's strike having
- * taken one (D-58, D-141). The load reads the result against neither its turns nor the skills that
- * open a spell, so the state is one no turn above leads to, and the load takes it all the same.
+ * taken one (D-58, D-141). Ola bought no „Rozbłysk”, so the wolf acted first in every turn (D-140). The
+ * load reads the result against neither its turns nor the skills that open a spell, so the state is one
+ * no turn above leads to, and the load takes it all the same.
  */
 const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
 const OLA_FLIGHT = {
@@ -1596,6 +1604,7 @@ const OLA_FLIGHT = {
     characterHealth: 93,
     creatureHealth: 24,
     outcome: "characterFled",
+    characterFirst: false,
     exchanges: [
       {
         creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },

@@ -43,7 +43,7 @@ export function blowMarker(
       attacker = event.creature;
     } else if (event.kind === "combatExchange") {
       const blow = event.exchange.creatureAction;
-      if (blow.kind === "strike") sum += blow.damage;
+      if (blow?.kind === "strike") sum += blow.damage;
       minute = event.minute;
     } else if (event.kind === "combatEnded") {
       close();

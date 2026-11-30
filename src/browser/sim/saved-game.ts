@@ -21,6 +21,7 @@ import {
   gearSlots,
 } from "./character.js";
 import { GEAR_SLOTS } from "./data/gear.js";
+import { actsFirst } from "./combat-spells.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import { combatItem, healsInCombat } from "./program.js";
@@ -107,9 +108,11 @@ import type {
  * lost by each kind of weapon counted in pieces alone, a kind kept piece by piece wearing at its pieces
  * (D-469, D-471, D-22). Version 15 holds the Otulina of a map run and of the result of an encounter,
  * the nature energy of that result, the flight by „Podmuch” among the results, the turn of the creature
- * lost to „Zawierucha” among the turns, and „Otul”, „Wyczuj” and „Odnów” among the kinds of
- * `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game of version 14 in which the first chill
- * is already past would never get „Otul” and its tree (D-121, D-195).
+ * lost to „Zawierucha” among the turns, whether the character acted first in the turns of an encounter,
+ * with „Rozbłysk”, and the last turn with no action of the creature that this order gives, and „Otul”,
+ * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
+ * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
+ * D-195).
  */
 export const SAVED_GAME_VERSION = 15;
 
@@ -1002,14 +1005,17 @@ function characterAction(
   };
 }
 
+/** A turn of a combat record: the creature's part, or none, and the character's action, or none. */
 function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
   const read = fields(value, ["creatureAction", "characterAction"]);
   const creature = read.creatureAction;
   return {
     creatureAction:
-      CREATURE_ACTIONS[
-        oneOf(own(plainObject(creature), "kind"), CREATURE_ACTIONS)
-      ](creature),
+      creature === null
+        ? null
+        : CREATURE_ACTIONS[
+            oneOf(own(plainObject(creature), "kind"), CREATURE_ACTIONS)
+          ](creature),
     characterAction:
       read.characterAction === null
         ? null
@@ -1018,11 +1024,49 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
 }
 
 /**
+ * Whether the character acted first in every turn of an encounter: a truth value, true only for a
+ * character that bought „Rozbłysk”, `skills` being the skills of the map run's character (D-140).
+ */
+function characterFirst(value: unknown, skills: CharacterSkills): boolean {
+  const first = flag(value);
+  if (first && !actsFirst(skills)) refuse();
+  return first;
+}
+
+/**
+ * The turns of an encounter: a turn holds no action of the creature only where the character acted
+ * first and its own action ended the encounter before the creature's response, beating the creature
+ * or fleeing by „Podmuch” (D-140, D-146), so only as the last turn, of a result `creatureDefeated` or
+ * `characterFled`, and with an action of the character.
+ */
+function exchanges(
+  value: unknown,
+  skills: CharacterSkills,
+  first: boolean,
+  outcome: CombatOutcome,
+): CombatExchange[] {
+  const turns = list(value).map((item) => exchange(item, skills));
+  const endedByCharacter =
+    first && (outcome === "creatureDefeated" || outcome === "characterFled");
+  turns.forEach((turn, index) => {
+    if (
+      turn.creatureAction === null &&
+      (!endedByCharacter ||
+        index !== turns.length - 1 ||
+        turn.characterAction === null)
+    )
+      refuse();
+  });
+  return turns;
+}
+
+/**
  * The result of an encounter, with the gear, the backpack, their pieces, the blows lost, the nature
  * energy and the Otulina its turns left: a gear and its pieces as any gear is read, a backpack and its
  * pieces each within the carrying capacity of the map run's character, `capacity`, and agreeing with
  * its counts, blows below the limits of the data, the energy and the Otulina as a map run's are read,
- * and turns of actions that character may carry out, by its `skills`.
+ * turns of actions that character may carry out, by its `skills`, and the order of the turns, the
+ * character first only with „Rozbłysk” (D-140).
  */
 function combatResult(
   value: unknown,
@@ -1034,6 +1078,7 @@ function combatResult(
     "characterHealth",
     "creatureHealth",
     "outcome",
+    "characterFirst",
     "exchanges",
     "ruleStarts",
     "gear",
@@ -1051,12 +1096,15 @@ function combatResult(
   const held = gear(read.gear);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
+  const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
+  const first = characterFirst(read.characterFirst, skills);
   return {
     practice: practice(read.practice),
     characterHealth: finite(read.characterHealth, 0),
     creatureHealth: finite(read.creatureHealth, 0),
-    outcome: oneOf(read.outcome, COMBAT_OUTCOMES),
-    exchanges: list(read.exchanges).map((item) => exchange(item, skills)),
+    outcome,
+    characterFirst: first,
+    exchanges: exchanges(read.exchanges, skills, first, outcome),
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: held,
     backpack: left,
