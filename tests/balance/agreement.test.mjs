@@ -47,10 +47,17 @@ const CAP_MINUTES = 4000;
 
 /**
  * The game as a player holds it before a send: the character "Ala" with the program, the chest
- * and the solved maps given, the entries of `skills` laid over the skills of a new character and
- * the entries of `gear` laid over its empty gear.
+ * and the solved maps given, the entries of `skills` laid over the skills of a new character, the
+ * entries of `gear` laid over its empty gear and the entries of `wear` over its counts of blows.
  */
-function readyGame({ program, chest, solvedMaps, skills = {}, gear = {} }) {
+function readyGame({
+  program,
+  chest,
+  solvedMaps,
+  skills = {},
+  gear = {},
+  wear = {},
+}) {
   let state = newKnowingGame();
   state = setProgram({ ...state, solvedMaps }, program).state;
   state = createCharacter(state, "Ala").state;
@@ -64,6 +71,7 @@ function readyGame({ program, chest, solvedMaps, skills = {}, gear = {} }) {
           ...character,
           skills: { ...character.skills, ...skills },
           gear: { ...character.gear, ...gear },
+          wear: { ...character.wear, ...wear },
         },
       ],
       chest: { pieces: { ...chest } },
@@ -344,5 +352,64 @@ test("on Las — wataha with the program of bandages, its chest, the branch „U
     skillSpec: { ranks: { pressure: 1 } },
     gear: { pocket1: "bandage" },
   });
+  assert.ok(minutes.size > 1);
+});
+
+// A character whose counts of blows stand above 0 (D-145): the stick in the main hand two blows short
+// of the limit its data give, so it breaks at the second strike of a map run, and a count of the club,
+// which the program never strikes with. The engine's `runOnce` takes no counts, so the instrument's run
+// starts here through `startOf` from a state whose character holds them, and is stepped with the game's
+// `stepMinute`, as `runOnce` steps it.
+const WORN = { stick: ITEMS.stick.weapon.blows - 2, club: 4 };
+const WORN_CASE = {
+  mapId: "forestDeep",
+  program: forestDeepBest,
+  chest: { stick: 8, berry: 7 },
+  solvedMaps: ["forestEdge", "forest"],
+  gear: { mainHand: "stick" },
+};
+
+/** How the instrument's map run of the seed, started from the worn character, ends: its minute and counts. */
+function wornThroughTheInstrument(seed) {
+  const { mapId, program, chest, solvedMaps, gear } = WORN_CASE;
+  const skills = buildSkills();
+  const made = makeState({ program, skills, gear, chest, solvedMaps });
+  const [character] = made.team.characters;
+  const state = {
+    ...made,
+    team: {
+      ...made.team,
+      characters: [{ ...character, wear: { ...character.wear, ...WORN } }],
+    },
+  };
+  const started = startOf(state, mapId, seed, skills);
+  let run = started.run;
+  while (!mapRunEnded(run) && run.minute < CAP_MINUTES)
+    run = stepMinute(run, started.map, started.reduced).run;
+  return { minute: run.minute, wear: run.character.wear };
+}
+
+// invariant: instrument-game-agreement
+test("on Las — głębiej from a character whose counts of blows stand above 0 the instrument's run ends each seed in the game's minute with the game's counts", () => {
+  const ready = readyGame({ ...WORN_CASE, wear: WORN });
+  let broke = 0;
+  const minutes = new Set();
+  for (let index = 0; index < SEEDS_PER_CASE; index += 1) {
+    const sent = send(
+      ready,
+      { mapId: WORN_CASE.mapId, characterId: 1 },
+      FIRST_REAL_MS + index * MOMENT_STEP_MS,
+    ).state;
+    const { run } = advanceMinutes(sent, CAP_MINUTES).state;
+    const game = { minute: run.minute, wear: run.character.wear };
+    assert.deepEqual(
+      wornThroughTheInstrument(sent.run.seed),
+      game,
+      `seed ${sent.run.seed}`,
+    );
+    if (game.wear.stick < WORN.stick) broke += 1;
+    minutes.add(game.minute);
+  }
+  assert.ok(broke > 0, "precondition: some map run broke the worn stick");
   assert.ok(minutes.size > 1);
 });
