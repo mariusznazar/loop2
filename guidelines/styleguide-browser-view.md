@@ -44,7 +44,7 @@ bez odstępstw zgodnie z D-38.
 | `chill-zone`      | other      | Przy tej temperaturze ciało jest wychłodzone: strefa wychłodzenia na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec `panel`; stoi też jako ramka przycisku komórki temperatury, dopóki nic postaci nie grzeje, a jej mapa jest zimniejsza od jej ciała — ramka mówi wtedy o tym, co działa na postać, nie o tekście w komórce.                                                                                   | —          | D-40 · D-39 |
 | `safe-zone`       | other      | Przy tej temperaturze ciało jest bezpieczne: strefa bezpieczna na skali temperatury w wierszu ciała, neutralna szarość, z co najmniej 3:1 wobec `panel`.                                                                                                                                                                                                                     | —          | D-40     |
 | `scale-marker`    | other      | Tu stoi wartość na swojej skali: ciemne boki kreski temperatury teraz na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec każdej strefy; między nimi stoi jasny środek kreski w `text-strong`.                                                                                                                                                                                                                                  | —          | D-40     |
-| `warming-frame`   | other      | Coś grzeje postać: bursztynowa ramka przycisku komórki temperatury w wierszu ciała, dopóki na polu postaci coś się pali, z co najmniej 3:1 wobec `panel`; ramka mówi o tym, co działa na postać, nie o tekście w komórce, i nie bierze jego koloru.                                                                                                                              | —          | D-39     |
+| `warming-frame`   | other      | Coś grzeje postać: bursztynowa ramka przycisku komórki temperatury w wierszu ciała, dopóki na polu postaci coś się pali albo trwa Otulina, z co najmniej 3:1 wobec `panel`; ramka mówi o tym, co działa na postać, nie o tekście w komórce, i nie bierze jego koloru.                                                                                                                              | —          | D-39     |
 
 Tabela nie trzyma wartości: wartości ról stoją w pliku tokenów, który wskazuje
 Where in code.
@@ -1496,7 +1496,7 @@ layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją t
 
 ### The scene of a map run
 
-- **Decision:** D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-132 · D-39 · D-40 · D-42 · D-43 · D-396
+- **Decision:** D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-132 · D-39 · D-40 · D-42 · D-43 · D-396 · D-415
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga na `panel` z ikoną czynności w `text-strong`, bez tekstu obok, i pod nią paskiem postępu: wypełnienie w `positive` na torze w `highlight`; pauza szarzy całą scenę, a jej ruch stoi; wilk w walce stoi obok maga, a między nimi leży mały obłok kurzu; scena 672 × 304 px w układzie komputera i 336 × 152 px w układzie telefonu przy 360 px, z bokami lekko przyciętymi tylko tam, gdzie szerokości brakuje, a plakietka nad głową czytelna w obu rozmiarach.
 - **Bad:** Scena rysowana w ułamku obrazu, na przykład półtora raza, albo w trzykrotności; scena 336 × 152 px w układzie komputera; przycięcie sceny, które chowa maga przy brzegu lasu albo stwora; plakietka nad głową zmniejszona razem ze sceną do rozmiaru trudnego do odczytania; efekt sceny zrobiony dla trzeciego rozmiaru; pasek postępu nad głową maga w `warning` albo w `text-strong`; ikona czynności narysowana wprost na drzewach; tekst, przycisk albo reakcja na kliknięcie na scenie; błysk, który rozjaśnia albo przyciemnia całą scenę na chwilę; plakietka nad głową pod warstwą odcienia; szron pod nią; las w pełnym złocie przy passie wymaganej, a nie dopiero po rozwiązaniu; efekt odkrycia, śmierci albo rozwiązania, który gra od nowa przy każdym ponownym narysowaniu sceny albo w pętli; chłodna warstwa po śmierci z głodu; ruch ognia, gdy gra efekt chwili; obłok szamotaniny, który zakrywa maga i wilka, albo błysk w nim; martwy wilk leżący w scenie do następnej napaści; bieg wilka dłuższy niż 300 ms.
@@ -1564,6 +1564,27 @@ Płonące ognisko ma dwa stopnie płomienia (D-373): pełny płomień i, w ostat
 mniejszy — ten sam płomień na tych samych kamieniach, zmniejszony ręcznie z klatek pełnego w kolorach
 paczki Pixel Crawler, w tylu samych klatkach i tym samym takcie. Plik mniejszego płomienia i próg
 w minutach palenia stoją w danych sceny; wygasłe ognisko zostaje takie, jakie jest.
+
+Póki trwa Otulina, scena rysuje wokół maga jej poświatę, ciepłą i bez ruchu (D-316, D-317).
+To stan sceny, nie efekt zwykłego zdarzenia: stoi tak długo, jak Otulina, nie ma 300 ms ani
+żadnego ruchu, więc ani pauza gracza, ani ustawienie ograniczenia ruchu nie mają czego zatrzymywać,
+i nigdy nie rozjaśnia ani nie przyciemnia całego obszaru sceny. Scena czyta Otulinę z odczytu stanu
+gry, przez zapytanie o nią (`src/browser/view/scene-otulina.tsx`, element `scene-otulina`), więc
+poświata stoi też w pauzie i w trzech chwilach, gdy czas stoi, i znika, gdy Otulina się kończy albo
+pęka; scena niczego o niej nie pamięta z odczytu do odczytu. Poświata nie ma własnej warstwy
+w kolejności warstw wyżej: to dwa pasma jednego koloru, rdzeń i obrzeże, w eliptycznych pierścieniach
+wokół postaci, z twardą granicą między nimi i bez granicy na zewnętrznym, narysowane jako `::before`
+elementu maga, za jego figurą (`src/browser/run-screen.css`). Leży więc w warstwie maga, pod odcieniem,
+który ją koloruje tak jak maga, i pod obłokiem szamotaniny, lotem ikony i plakietką nad głową.
+Jej miejsce stoi w częściach klatki maga, 64 × 64 piksele sceny, więc jest takie samo przy obu
+rozmiarach sceny (D-349): wokół stojącego maga elipsa 52 na 56 pikseli wokół jego środka, a wokół
+maga leżącego po śmierci elipsa 68 na 40, która zostaje przy nim, tak jak zostaje stan Otuliny. Kolor
+i dwa krycia to tokeny `--scene-otulina-glow*`. Ich wartości wybrał agent, bo zadanie `czary-maga`
+zostawiło je jemu: wybór z 2026-11-30, w granicach D-271 i D-415, oglądany w zbudowanej grze w prawdziwej
+przeglądarce przy obu rozmiarach sceny; kolor to wartość `--scene-tint-warm`, ciepłe złoto światła
+sceny, które Mariusz wybrał 2026-11-11, a krycia to 0,6 rdzenia i 0,3 obrzeża. Przewodnik nie daje
+poświacie najmniejszego kontrastu wobec gruntu ani rekwizytu: ocenia go człowiek przy prośbie o scalenie
+(D-415).
 
 Na brzegach kadru leży szron (D-372), nad odcieniem, więc jego kolor nie zmienia się z passą, i pod
 plakietką nad głową, nigdy na całym obszarze sceny. Jego grubość w pikselach obrazu sceny, liczba
@@ -1746,8 +1767,11 @@ Komórka (D-337, D-178, D-57):
   D-337 go daje, czyli pod temperaturą i pod sytością; zdrowie i energia natury dopisku nie mają.
   D-40 nie nazywa ról spoczynku nazwy i liczby, więc ta reguła je nazywa; liczba zachowuje swoją
   jednostkę, temperatura stoi w dziesiątych z przecinkiem, a pozostałe w całych liczbach. Zasady
-  tych słów — „marznie”, „głoduje”, „przy ogniu”, „nie stygnie”, minuty — stoją w D-337 i w
-  `src/browser/view/body-row.ts`;
+  tych słów — „marznie”, „głoduje”, „przy ogniu”, „nie stygnie”, „otulina {n} min” i, z „Drugą
+  skórą”, „otulina, {n} ciosów”, minuty — stoją w D-337 i w `src/browser/view/body-row.ts`. Pod
+  temperaturą stoi pierwsza z tych notek, która zachodzi, w kolejności „marznie”, „przy ogniu”,
+  „nie stygnie”, notka Otuliny, „bez ognia {n} min”: notka Otuliny stoi więc w miejscu „bez
+  ognia {n} min”, a nie między „marznie” a „przy ogniu”;
 - trzy komórki, temperatury, sytości i energii natury, są przyciskami zbudowanymi z rodzaju
   `value-cell` wspólnego przycisku (D-44): nazwa, liczba, pasek i dopisek stoją w nim jako jego
   części, które stoją też w komórce zdrowia, a ekran daje im tylko to, co jego własne — kolor
@@ -1808,11 +1832,15 @@ Alarm (D-337, D-39, D-42):
 Ramka komórki temperatury (D-337, D-39):
 
 - ramka przycisku komórki temperatury mówi, co działa na postać: w `warming-frame`, dopóki na polu
-  postaci coś się pali, także gdy temperatura stoi już na swoim maksimum; w `chill-zone`, dopóki
-  nic postaci nie grzeje, a mapa jest od jej ciała zimniejsza, jak liczy to krok ciała; zwykła
-  w `control-border` tam, gdzie mapa nie chłodzi. Klasy `frame-warming` i `frame-cooling` znaczą
-  ją w komórce. Ma grubość ramki przycisku, nie pulsuje i nie rusza się, zmienia się tylko wtedy,
-  gdy zmienia się to, co działa na postać, więc ograniczenie ruchu jej nie dotyczy. Od obwódki
+  postaci coś się pali albo trwa Otulina, także gdy temperatura stoi już na swoim maksimum, także
+  gdy postać jest wychłodzona i także na mapie, która ciała nie chłodzi, a z „Drugą skórą” tak długo,
+  jak Otulinie zostały ciosy; w `chill-zone`, dopóki nic postaci nie grzeje, nie trwa Otulina,
+  a mapa jest od jej ciała zimniejsza, jak liczy to krok ciała; zwykła
+  w `control-border` tam, gdzie nic nie grzeje, nie trwa Otulina i mapa nie chłodzi. Klasy
+  `frame-warming` i `frame-cooling` znaczą ją w komórce. Ma grubość ramki przycisku, nie pulsuje
+  i nie rusza się, zmienia się tylko wtedy, gdy zmienia się to, co działa na postać — przy Otulinie
+  wtedy, gdy się zaczyna i gdy się kończy albo pęka, w żadnej innej jej chwili — więc ograniczenie
+  ruchu jej nie dotyczy. Od obwódki
   fokusu, którą rysuje wyłącznie reguła Visible focus, odróżnia ją to, że obwódka jest grubsza
   i odsunięta od komórki. Nie jest ramką przy tekście w rozumieniu reguły A line at a text takes the colour of
   that text: nie bierze koloru tekstu w komórce. Na ekranie po końcu przejścia mówi o stanie
