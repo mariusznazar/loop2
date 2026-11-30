@@ -121,7 +121,7 @@ wskrzeszenia drużyny (zużytych użyć nie może być więcej, także w rozlicz
 śmierci, która zużyła użycie), predyspozycje
 archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę), progi
 wprawy, od których zależą punkty do wydania na rangi, oraz granicę ciosów
-każdej broni: licznik ciosów postaci i postaci przebiegu jest mniejszy od
+każdej broni: licznik ciosów postaci, postaci przebiegu i wyniku walki jest mniejszy od
 granicy, jaką dają ciosy z danych broni i kupione rangi „Mocne wiązanie”
 (D-145, D-379), więc obniżenie ciosów broni w danych odrzuca zapis, którego
 licznik stoi na nowej granicy albo nad nią. Zmiana którejś
