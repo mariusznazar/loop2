@@ -12,8 +12,11 @@ import { resolveCombat } from "./combat.js";
 import {
   backpackCap,
   backpackCount,
+  copyGearPieces,
+  copyPiece,
   newBackpack,
   newGear,
+  newGearPieces,
   newTraits,
 } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
@@ -59,10 +62,12 @@ import type {
   CurrentActivity,
   DeathCause,
   Gear,
+  GearPieces,
   Hex,
   ItemId,
   MapId,
   MapRun,
+  Piece,
   Program,
   ResourceId,
   Traits,
@@ -414,10 +419,12 @@ function finishUse(state: Landing, action: Action): Landing {
 }
 
 /**
- * A new map run at minute 0: the layout drawn from the seed, the first activity chosen. The
- * character carries the given traits, or those of a new character, and the entry equipment, and
- * holds a copy of the given gear, the empty gear where none is given, and a copy of the given counts
- * of blows its weapons have lost, a new character's where none are given (D-145).
+ * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, and the
+ * generator of pieces started from the seed (D-22). The character carries the given traits, or those
+ * of a new character, the entry equipment and a copy of the given pieces of its backpack, none where
+ * none are given, and holds a copy of the given gear, the empty gear where none is given, a copy of the
+ * pieces the gear holds, none where none are given (D-469), and a copy of the given counts of blows
+ * its weapons have lost, a new character's where none are given (D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -429,6 +436,8 @@ export function newMapRun(
   backpack: Backpack = newBackpack(),
   gear: Gear = newGear(),
   wear: Wear = newWear(),
+  backpackPieces: readonly Piece[] = [],
+  gearPieces: GearPieces = newGearPieces(),
 ): { run: MapRun; events: GameEvent[] } {
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
@@ -443,7 +452,9 @@ export function newMapRun(
       traits: { ...traits },
       skills: copySkills(skills),
       backpack: { ...backpack },
+      backpackPieces: backpackPieces.map(copyPiece),
       gear: { ...gear },
+      gearPieces: copyGearPieces(gearPieces),
       wear: { ...wear },
     },
     body: startingBody(),
@@ -452,6 +463,7 @@ export function newMapRun(
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
+    pieceRandom: streamState(seed, "piece"),
     attackRandom: streamState(seed, "attack"),
     attackCooldownStart: 0,
     activeCombat: null,
@@ -807,11 +819,13 @@ export function finishMinute(
     const result = resolveCombat(run, combat.creatureId, program);
     run = {
       ...run,
-      // The gear, the backpack and the blows lost as the turns left them (D-457, D-145).
+      // The gear, the backpack, their pieces and the blows lost as the turns left them (D-457, D-145).
       character: {
         ...run.character,
         gear: { ...result.gear },
         backpack: { ...result.backpack },
+        backpackPieces: result.backpackPieces.map(copyPiece),
+        gearPieces: copyGearPieces(result.gearPieces),
         wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },

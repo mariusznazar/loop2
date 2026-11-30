@@ -4,7 +4,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type PieceNumberName } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -24,6 +24,7 @@ import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import { combatItem, healsInCombat } from "./program.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
+import { keptPieceByPiece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { branchActionAvailable, skillProgress } from "./skills.js";
@@ -60,6 +61,7 @@ import type {
   GameMapRun,
   GameState,
   Gear,
+  GearPieces,
   Hex,
   ItemId,
   LastCombat,
@@ -68,6 +70,7 @@ import type {
   MapRun,
   MinutesByAction,
   Pace,
+  Piece,
   Practice,
   Program,
   ProgramCopy,
@@ -96,9 +99,12 @@ import type {
  * get the tree of „Opatrywanie małych ran”. Version 13 holds the stone, the rope and the club, the
  * strike as „Uderz — {rzecz}” with a weapon as its target, the blows lost by each kind of weapon, the
  * mark of a broken weapon in a turn of combat and „Napraw” among the kinds of `minutesByAction` (D-144,
- * D-145, D-443).
+ * D-145, D-443). Version 14 holds the pieces of the kinds kept piece by piece beside the counts of the
+ * chest and of the backpack of a map run, beside the gear of a character and of a map run and in the
+ * result of a combat, and the generator state of the stream of pieces of a map run (D-469, D-471,
+ * D-22).
  */
-export const SAVED_GAME_VERSION = 13;
+export const SAVED_GAME_VERSION = 14;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -548,11 +554,12 @@ function resurrectionUses(
 }
 
 /**
- * The team: its characters, numbers each once and below the next one, its chest and the uses of its
- * one resurrection that are spent, with the moment the next returns. Each character holds its gear,
- * the slots of the data the player changed, each once, which the game reads against the earning loops
- * once it has read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows
- * lost by each kind of weapon, below the limits its own ranks give (D-145).
+ * The team: its characters, numbers each once and below the next one, its chest with the pieces it
+ * keeps, within its capacity, and the uses of its one resurrection that are spent, with the moment the
+ * next returns. Each character holds its gear and the pieces of it, the slots of the data the player
+ * changed, each once, which the game reads against the earning loops once it has read them, the count
+ * of its gear changes, a safe integer from 0 (D-463), and the blows lost by each kind of weapon, below
+ * the limits its own ranks give (D-145).
  */
 function team(
   value: unknown,
@@ -562,6 +569,7 @@ function team(
   const read = fields(value, [
     "characters",
     "chest",
+    "chestPieces",
     "resurrectionUsesSpent",
     "resurrectionNextReturnAtMs",
   ]);
@@ -575,6 +583,7 @@ function team(
       "skills",
       "generation",
       "gear",
+      "gearPieces",
       "changedSlots",
       "gearChanges",
       "wear",
@@ -592,6 +601,7 @@ function team(
       skills,
       generation: identity(character.generation),
       gear: gear(character.gear),
+      gearPieces: gearPieces(character.gearPieces),
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
       gearChanges: count(character.gearChanges),
       wear: wear(character.wear, skills),
@@ -600,6 +610,7 @@ function team(
   return {
     characters,
     chest: chest(read.chest),
+    chestPieces: pieceList(read.chestPieces, BALANCE.chestCapacity),
     ...resurrectionUses(
       read.resurrectionUsesSpent,
       read.resurrectionNextReturnAtMs,
@@ -664,6 +675,65 @@ function gear(value: unknown): Gear {
     const item = oneOf(read[slot], ITEMS);
     if (!fitsSlot(item, slot)) refuse();
     held[slot] = item;
+  }
+  return held;
+}
+
+/**
+ * The numbers of a piece and the least of each (D-471): the damage of a blow from 0, and the blows the
+ * piece withstands from 1, since a piece breaks at the blow that reaches them.
+ */
+const PIECE_NUMBER_LEAST: Record<PieceNumberName, number> = {
+  damage: 0,
+  blows: 1,
+};
+
+const PIECE_NUMBERS = Object.keys(PIECE_NUMBER_LEAST) as PieceNumberName[];
+
+/**
+ * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, each of its numbers a safe
+ * integer from the least of that number, and its wear, the blows it has borne, from 0 and below the
+ * blows it withstands.
+ */
+function piece(value: unknown): Piece {
+  const read = fields(value, ["kind", "numbers", "wear"]);
+  const kind = oneOf(read.kind, ITEMS);
+  if (!keptPieceByPiece(kind)) refuse();
+  const given = fields(read.numbers, PIECE_NUMBERS);
+  const numbers = {} as Piece["numbers"];
+  for (const name of PIECE_NUMBERS)
+    numbers[name] = integer(given[name], PIECE_NUMBER_LEAST[name]);
+  const wear = count(read.wear);
+  if (wear >= numbers.blows) refuse();
+  return { kind, numbers, wear };
+}
+
+/**
+ * The pieces of a chest or a backpack, in the order they came into it: a list of pieces, no more of
+ * them than `capacity`, as each piece counts as one (D-50, D-64). Whether the counts beside them hold
+ * them is not compared here.
+ */
+function pieceList(value: unknown, capacity: number): Piece[] {
+  const pieces = list(value).map(piece);
+  if (pieces.length > capacity) refuse();
+  return pieces;
+}
+
+/**
+ * The pieces a gear holds (D-469): each slot of the data present and no other, each holding none or a
+ * piece of a kind that fits the slot's place.
+ */
+function gearPieces(value: unknown): GearPieces {
+  const read = fields(value, SLOTS);
+  const held = {} as GearPieces;
+  for (const slot of SLOTS) {
+    if (read[slot] === null) {
+      held[slot] = null;
+      continue;
+    }
+    const kept = piece(read[slot]);
+    if (!fitsSlot(kept.kind, slot)) refuse();
+    held[slot] = kept;
   }
   return held;
 }
@@ -833,10 +903,10 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
 }
 
 /**
- * The result of an encounter, with the gear, the backpack and the blows lost its turns left: a gear
- * as any gear is read, a backpack within the carrying capacity of the map run's character,
- * `capacity`, blows below the limits that character's `skills` give, and turns of actions that
- * character may carry out, by its `skills`.
+ * The result of an encounter, with the gear, the backpack, their pieces and the blows lost its turns
+ * left: a gear and its pieces as any gear is read, a backpack and its pieces each within the carrying
+ * capacity of the map run's character, `capacity`, blows below the limits that character's `skills`
+ * give, and turns of actions that character may carry out, by its `skills`.
  */
 function combatResult(
   value: unknown,
@@ -852,6 +922,8 @@ function combatResult(
     "ruleStarts",
     "gear",
     "backpack",
+    "backpackPieces",
+    "gearPieces",
     "wear",
   ]);
   const left = backpack(read.backpack);
@@ -865,6 +937,8 @@ function combatResult(
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: gear(read.gear),
     backpack: left,
+    backpackPieces: pieceList(read.backpackPieces, capacity),
+    gearPieces: gearPieces(read.gearPieces),
     wear: wear(read.wear, skills),
   };
 }
@@ -1046,6 +1120,7 @@ const MAP_RUN_KEYS = [
   "attackCooldownStart",
   "wanderRandom",
   "gatherRandom",
+  "pieceRandom",
   "streak",
   "defeatedAttacks",
   "death",
@@ -1090,7 +1165,9 @@ function plainMapRun(
     "at",
     "traits",
     "backpack",
+    "backpackPieces",
     "gear",
+    "gearPieces",
     "wear",
   ]);
   const id = identity(carried.id);
@@ -1101,13 +1178,19 @@ function plainMapRun(
     owner.archetypeId,
     records.trees,
   );
+  const carrying = traits(carried.traits);
   const character: RunCharacter = {
     skills,
     id,
     at: onMap(carried.at),
-    traits: traits(carried.traits),
+    traits: carrying,
     backpack: backpack(carried.backpack),
+    backpackPieces: pieceList(
+      carried.backpackPieces,
+      backpackCap({ traits: carrying }),
+    ),
     gear: gear(carried.gear),
+    gearPieces: gearPieces(carried.gearPieces),
     wear: wear(carried.wear, skills),
   };
 
@@ -1177,6 +1260,7 @@ function plainMapRun(
     attackCooldownStart,
     wanderRandom: uint32(read.wanderRandom),
     gatherRandom: uint32(read.gatherRandom),
+    pieceRandom: uint32(read.pieceRandom),
     streak,
     defeatedAttacks: count(read.defeatedAttacks),
     ...ended,

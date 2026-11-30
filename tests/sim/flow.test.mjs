@@ -56,6 +56,7 @@ test("a new game has one empty program, a team with no character and an empty ch
   assert.deepEqual(state.team, {
     characters: [],
     chest: { pieces: {} },
+    chestPieces: [],
     resurrectionUsesSpent: 0,
     resurrectionNextReturnAtMs: null,
   });

@@ -1,4 +1,5 @@
 import { tendedBody } from "./body.js";
+import { copyGearPieces, copyPiece } from "./character.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES, type CreatureAction } from "./data/creatures.js";
@@ -113,7 +114,8 @@ function healed(
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
  * character's gear, backpack and blows lost by each kind of weapon as the turns before left them, and
- * the result gives them after the fight. In a turn of a strike the empty hand takes its piece before
+ * the result gives them after the fight, with the pieces of the kinds kept piece by piece the backpack
+ * and the gear hold. In a turn of a strike the empty hand takes its piece before
  * the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break.
  */
 export function resolveCombat(
@@ -253,6 +255,8 @@ export function resolveCombat(
     practice,
     gear: { ...character.gear },
     backpack: { ...character.backpack },
+    backpackPieces: character.backpackPieces.map(copyPiece),
+    gearPieces: copyGearPieces(character.gearPieces),
     wear: { ...character.wear },
   };
 }

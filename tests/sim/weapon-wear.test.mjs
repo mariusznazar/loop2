@@ -373,7 +373,9 @@ function documentAtTheEdge() {
     character: {
       ...fighting.character,
       gear: result.gear,
+      gearPieces: result.gearPieces,
       backpack: result.backpack,
+      backpackPieces: result.backpackPieces,
       wear: result.wear,
     },
   };

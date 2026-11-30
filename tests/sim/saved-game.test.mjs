@@ -103,16 +103,24 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // piece from a pocket and one that refilled an empty pocket from the backpack (D-457). Its strikes are
 // the former kind `strikeWithStick`; the game refuses it as another version since version 13.
 //
-// The document of the current version, version 13, is that of version 12 with the stone, the rope and
-// the club, the strike as „Uderz — {rzecz}”, the blows lost by each kind of weapon, the mark of a broken
-// weapon, the action „Napraw” and the tenth character skill, „Wytwarzanie prostych narzędzi” (D-144,
-// D-145, D-379, D-443, D-195, D-206): the backpacks hold the three items beside the five, the chest and
-// the Understanding hold them too, the strikes of the copy, its base and the combat record are the
-// strike with the stick as its target, each character of the team and of a map run and the result of
-// the combat hold the blows lost by the stick and the club, each action of the combat record the mark
-// of a broken weapon, true at the first strike, which broke its stick, the keys of `minutesByAction`
-// hold `repair`, and each character holds the skill, Ala with a rank of „Mocne wiązanie”, whose tree the
-// Understanding holds beside the action „Napraw”.
+// The document of version 13 is that of version 12 with the stone, the rope and the club, the strike as
+// „Uderz — {rzecz}”, the blows lost by each kind of weapon, the mark of a broken weapon, the action
+// „Napraw” and the tenth character skill, „Wytwarzanie prostych narzędzi” (D-144, D-145, D-379, D-443,
+// D-195, D-206): the backpacks hold the three items beside the five, the chest and the Understanding
+// hold them too, the strikes of the copy, its base and the combat record are the strike with the stick
+// as its target, each character of the team and of a map run and the result of the combat hold the
+// blows lost by the stick and the club, each action of the combat record the mark of a broken weapon,
+// true at the first strike, which broke its stick, the keys of `minutesByAction` hold `repair`, and each
+// character holds the skill, Ala with a rank of „Mocne wiązanie”, whose tree the Understanding holds
+// beside the action „Napraw”. Its holders keep counts alone; the game refuses it as another version
+// since version 14.
+//
+// The document of the current version, version 14, is that of version 13 with the pieces of the kinds
+// kept piece by piece, the club alone among them (D-469, D-471, D-22, D-206): the chest keeps the piece
+// of its one club beside its counts, the backpack of the map run and the backpack of its combat's result
+// the piece of their one club, the earning loop's map run a club with its piece in the main hand and a
+// piece in its backpack, each other gear and backpack no piece, and each map run the generator state of
+// the stream of pieces. `HEADQUARTERS` holds a character with a club and its piece in the main hand.
 // The document fills every optional branch of the game state: the chest, the Understanding, the
 // report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
 // earning loop whose two counts stand above 0 with the run below the longest, a map run with a
@@ -123,9 +131,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // character with an empty gear, map runs whose gear differs from their character's, and a combat record
 // whose first strike took a stick into the hand and broke it, whose second took another into the hand,
 // and one of whose turns put a bandage on; counts of blows above 0 at a character of the team, at the
-// character of each map run and in the combat's result; an earning loop with an activity going on; a
-// stopped earning loop that gathered practice; and report lines open, stopped away and stopped in the
-// open game.
+// character of each map run and in the combat's result; pieces of the club in the chest, in a backpack
+// of a map run and of the combat's result and in the gear of a map run, each with its own numbers and a
+// wear of its own, 0 at one of them; an earning loop with an activity going on; a stopped earning loop
+// that gathered practice; and report lines open, stopped away and stopped in the open game.
 // `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
 // outside a map run, and an earning loop in a combat going on, with no manual map run. Its map run is
 // written paused, so the load's pause changes nothing in it. A change of the game state's shape makes
@@ -1331,17 +1340,18 @@ const RUN_RECORD_13 = {
 };
 
 /**
- * The document of the current version, version 13: version 12 with the three new items, the strike
- * with its target, the counts of blows, the mark of a broken weapon, „Napraw” and the tenth character
- * skill. The Understanding holds the stone, the rope and the club, the tree „Wytwarzanie prostych
- * narzędzi” and the action „Napraw”, and the strike in place of the former kind; the chest holds the
- * three items, and the backpack of the map run one of each. Ala of the team has lost 7 blows of the
- * stick, one below its 8, and 12 of the club, as her map run started; her map run's character, after
+ * The document of version 13: version 12 with the three new items, the strike with its target, the
+ * counts of blows, the mark of a broken weapon, „Napraw” and the tenth character skill. The
+ * Understanding holds the stone, the rope and the club, the tree „Wytwarzanie prostych narzędzi” and
+ * the action „Napraw”, and the strike in place of the former kind; the chest holds the three items,
+ * and the backpack of the map run one of each. Ala of the team has lost 7 blows of the stick, one
+ * below its 8, and 12 of the club, as her map run started; her map run's character, after
  * `LAST_COMBAT_13`, 1 of the stick and 12 of the club. Ola has lost 2 blows of the stick and her
- * earning loop's map run 3, and Ewa none. The copy and its base strike with the stick.
+ * earning loop's map run 3, and Ewa none. The copy and its base strike with the stick. Its holders
+ * keep counts alone, with no pieces; the game refuses it as another version since version 14.
  */
 const [ALA_V12, OLA_V12, EWA_V12] = DOCUMENT_V12.game.team.characters;
-const DOCUMENT = {
+const DOCUMENT_V13 = {
   version: 13,
   game: {
     ...DOCUMENT_V12.game,
@@ -1411,21 +1421,119 @@ const DOCUMENT = {
   },
 };
 
+/** The pieces of a gear holding none: each of the eight slots of the data, in its order (D-469). */
+const NO_GEAR_PIECES = { ...EMPTY_GEAR };
+
+/** A piece of the club with its damage, the blows it withstands and the blows it has borne (D-471). */
+const clubPiece = (damage, blows, wear) => ({
+  kind: "club",
+  numbers: { damage, blows },
+  wear,
+});
+
+/**
+ * `run` of version 13 with the fields of version 14: the generator state of the stream of pieces,
+ * `pieceRandom`, and its character holding `backpackPieces` beside its backpack and `gearPieces`
+ * beside its gear, none of either where none are given.
+ */
+function runWithPieces(
+  run,
+  pieceRandom,
+  backpackPieces = [],
+  gearPieces = NO_GEAR_PIECES,
+) {
+  return {
+    ...run,
+    pieceRandom,
+    character: { ...run.character, backpackPieces, gearPieces },
+  };
+}
+
+/** `character` of the team of version 13 with the pieces of its gear, none where none are given. */
+const withGearPieces = (character, gearPieces = NO_GEAR_PIECES) => ({
+  ...character,
+  gearPieces,
+});
+
+/**
+ * The last combat of the current version: that of version 13, whose result holds the piece of the one
+ * club its backpack holds, 13 damage, 24 blows and none borne, and no piece in its gear, which holds
+ * a stick and no kind kept piece by piece.
+ */
+const LAST_COMBAT_14 = {
+  ...LAST_COMBAT_13,
+  result: {
+    ...LAST_COMBAT_13.result,
+    backpackPieces: [clubPiece(13, 24, 0)],
+    gearPieces: NO_GEAR_PIECES,
+  },
+};
+
+/**
+ * The document of the current version, version 14: version 13 with the pieces of the club (D-469,
+ * D-471, D-22). The chest keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the
+ * backpack of the map run the piece of its one club, which no turn of its combat moved, as its combat's
+ * result does; Ola's earning loop's map run holds a club in its main hand, which her team's character,
+ * holding a stick for her next map run, does not, with its piece, 14 damage, 23 blows and 9 borne. No
+ * other gear and no other backpack holds a piece, and each map run holds the generator state of the
+ * stream of pieces.
+ */
+const [ALA_V13, OLA_V13, EWA_V13] = DOCUMENT_V13.game.team.characters;
+const OLA_LOOP_RUN_V13 = DOCUMENT_V13.game.loops[2].run;
+const DOCUMENT = {
+  version: 14,
+  game: {
+    ...DOCUMENT_V13.game,
+    team: {
+      ...DOCUMENT_V13.game.team,
+      characters: [ALA_V13, OLA_V13, EWA_V13].map((character) =>
+        withGearPieces(character),
+      ),
+      chestPieces: [clubPiece(11, 19, 4)],
+    },
+    run: {
+      ...runWithPieces(DOCUMENT_V13.game.run, 2718281828, [
+        clubPiece(13, 24, 0),
+      ]),
+      lastCombat: LAST_COMBAT_14,
+    },
+    loops: {
+      2: {
+        ...DOCUMENT_V13.game.loops[2],
+        run: runWithPieces(
+          runGeared(OLA_LOOP_RUN_V13, {
+            ...OLA_LOOP_RUN_V13.character.gear,
+            mainHand: "club",
+          }),
+          44,
+          [],
+          { ...NO_GEAR_PIECES, mainHand: clubPiece(14, 23, 9) },
+        ),
+      },
+    },
+  },
+};
+
 /**
  * A document of the current version with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
  * Its one program is of content revision 1, and its game was made at the moment 0 the new game takes where
- * the page gives none. Ala took the stick off her main hand and put a bandage into her first pocket for
- * her next map run, two changes, while the map run going on keeps the stick it started with. Ala has
- * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands.
+ * the page gives none. Ala exchanged the stick in her main hand for a club, whose piece her gear holds,
+ * 12 damage, 20 blows and 5 borne, and put a bandage into her first pocket for her next map run, two
+ * changes, while the map run going on keeps the stick it started with and holds no piece. Ala has
+ * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands. The
+ * chest is empty and keeps no piece.
  */
-const HEADQUARTERS_LOOP_RUN = runWorn(
-  runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }),
-  { stick: 7, club: 0 },
+const HEADQUARTERS_LOOP_RUN = runWithPieces(
+  runWorn(runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }), {
+    stick: 7,
+    club: 0,
+  }),
+  3000000000,
 );
 const HEADQUARTERS = {
-  version: 13,
+  version: 14,
   game: {
     programs: [
       { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
@@ -1452,13 +1560,15 @@ const HEADQUARTERS = {
           traits: { carryingCapacity: 15 },
           skills: NEW_SKILLS_13,
           generation: 1,
-          gear: { ...EMPTY_GEAR, pocket1: "bandage" },
+          gear: { ...EMPTY_GEAR, mainHand: "club", pocket1: "bandage" },
+          gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 5) },
           changedSlots: ["pocket1", "mainHand"],
           gearChanges: 2,
           wear: { stick: 5, club: 0 },
         },
       ],
       chest: { pieces: {} },
+      chestPieces: [],
       resurrectionUsesSpent: 0,
       resurrectionNextReturnAtMs: null,
     },
@@ -1513,13 +1623,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 13,
+    version: 14,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 13 is the current version since the raise, so 12 is another one.
-  assert.deepEqual(loadSavedGame({ ...save, version: 12 }), {
+  // D-206: 14 is the current version since the raise, so 13 is another one.
+  assert.deepEqual(loadSavedGame({ ...save, version: 13 }), {
     ok: false,
     reason: "version",
   });
@@ -1730,6 +1840,10 @@ test("the load changes nothing passed to it, and the state it gives shares nothi
   passed.game.loops[2].run.character.wear.stick = 0;
   passed.game.run.lastCombat.result.wear.club = 0;
   passed.game.run.lastCombat.result.exchanges[0].characterAction.broke = false;
+  passed.game.team.chestPieces[0].wear = 0;
+  passed.game.run.character.backpackPieces[0].numbers.blows = 30;
+  passed.game.loops[2].run.character.gearPieces.mainHand.numbers.damage = 1;
+  passed.game.run.lastCombat.result.backpackPieces.pop();
   assert.deepEqual(state, DOCUMENT.game);
 });
 
@@ -1747,8 +1861,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 13 is the current version since the raise, so 12 and 14 stand in for another one.
-  for (const version of [0, 10, 11, 12, 14, -1]) {
+  // D-206: 14 is the current version since the raise, so 13 and 15 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 15, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -1756,14 +1870,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 14 of another shape",
-    { version: 14, game: "Las" },
+    "version 15 of another shape",
+    { version: 15, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 14 with an archetype absent from the data",
+    "version 15 with an archetype absent from the data",
     changed((document) => {
-      document.version = 14;
+      document.version = 15;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -1973,12 +2087,11 @@ test("the document of version 11 is refused as version, whatever its game holds"
 // D-206: the document of version 12 is discarded whole, whatever it holds. Its game holds the former
 // strike `strikeWithStick`, its backpacks lack the stone, the rope and the club, its characters and the
 // result of its combat lack the counts of blows, the turns of that combat the mark of a broken weapon,
-// and its game minutes by action the kind of „Napraw” (D-144, D-145, D-443); the current version is the
-// one after it. The same game under the current version is no document of it, and is refused as shape.
+// and its game minutes by action the kind of „Napraw” (D-144, D-145, D-443); version 13 is the one after
+// it. The same game under the current version is no document of it, and is refused as shape.
 test("the document of version 12 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(DOCUMENT_V12.version, 12);
-  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V12.version + 1);
   assertRefused(
     "the document of version 12",
     structuredClone(DOCUMENT_V12),
@@ -1992,6 +2105,32 @@ test("the document of version 12 is refused as version, whatever its game holds"
   assertRefused(
     "the game of version 12 held under the current version",
     { ...structuredClone(DOCUMENT_V12), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// invariant: save-version
+// D-206: the document of version 13 is discarded whole, whatever it holds. Its chest, its backpacks and
+// its gears hold counts and items alone, with no pieces of the kinds kept piece by piece, and its map
+// runs no generator state of the stream of pieces (D-469, D-471, D-22); the current version is the one
+// after it. The same game under the current version is no document of it, and is refused as shape.
+test("the document of version 13 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V13.version, 13);
+  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V13.version + 1);
+  assertRefused(
+    "the document of version 13",
+    structuredClone(DOCUMENT_V13),
+    "version",
+  );
+  assertRefused(
+    "the document of version 13 with the pieces of the current version",
+    { ...structuredClone(DOCUMENT), version: 13 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 13 held under the current version",
+    { ...structuredClone(DOCUMENT_V13), version: SAVED_GAME_VERSION },
     "shape",
   );
 });

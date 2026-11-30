@@ -1,7 +1,14 @@
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { TRAITS } from "./data/traits.js";
-import type { Backpack, Gear, RunCharacter, Traits } from "./types.js";
+import type {
+  Backpack,
+  Gear,
+  GearPieces,
+  Piece,
+  RunCharacter,
+  Traits,
+} from "./types.js";
 
 /** The traits of a new character, from the data; the one place traits are made. */
 export function newTraits(): Traits {
@@ -33,6 +40,28 @@ export function gearSlots(): GearSlot[] {
 /** The gear of a new character: every slot of the data holding none. */
 export function newGear(): Gear {
   return Object.fromEntries(gearSlots().map((slot) => [slot, null])) as Gear;
+}
+
+/** The pieces of the gear of a new character: every slot of the data holding no piece (D-469). */
+export function newGearPieces(): GearPieces {
+  return Object.fromEntries(
+    gearSlots().map((slot) => [slot, null]),
+  ) as GearPieces;
+}
+
+/** A copy of a piece, sharing nothing with it. */
+export function copyPiece(piece: Piece): Piece {
+  return { ...piece, numbers: { ...piece.numbers } };
+}
+
+/** A copy of the pieces of a gear, slot by slot, sharing nothing with them. */
+export function copyGearPieces(pieces: GearPieces): GearPieces {
+  return Object.fromEntries(
+    Object.entries(pieces).map(([slot, piece]) => [
+      slot,
+      piece && copyPiece(piece),
+    ]),
+  ) as GearPieces;
 }
 
 /**

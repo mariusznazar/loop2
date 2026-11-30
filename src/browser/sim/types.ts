@@ -8,6 +8,7 @@ import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
 import type { BranchId, SkillId } from "./data/skills.js";
+import type { Piece } from "./pieces.js";
 
 export type CharacterSkills = Partial<
   Record<
@@ -23,6 +24,7 @@ export type {
   GearSlot,
   ItemId,
   MapId,
+  Piece,
   ResourceId,
   Traits,
   WeaponId,
@@ -182,8 +184,9 @@ export type CombatExchange = {
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
- * the gear, the backpack and the blows lost by each kind of weapon of the character as its turns left
- * them, which the map run takes when the turns resolve.
+ * the gear, the backpack, their pieces of the kinds kept piece by piece and the blows lost by each
+ * kind of weapon of the character as its turns left them, which the map run takes when the turns
+ * resolve.
  */
 export type CombatResult = {
   practice: Practice;
@@ -194,6 +197,8 @@ export type CombatResult = {
   ruleStarts: Record<RuleId, number>;
   gear: Gear;
   backpack: Backpack;
+  backpackPieces: Piece[];
+  gearPieces: GearPieces;
   wear: Wear;
 };
 
@@ -267,6 +272,13 @@ export type Backpack = Record<ItemId, number>;
 export type Gear = Record<GearSlot, ItemId | null>;
 
 /**
+ * The pieces a gear holds beside the items its slots name (D-451, D-469): for each slot of the data,
+ * the piece it holds of a kind kept piece by piece, or none, which a slot holding a counted item or no
+ * item holds.
+ */
+export type GearPieces = Record<GearSlot, Piece | null>;
+
+/**
  * The blows of wear lost by each kind of weapon (D-145): one count for every item whose row carries
  * a weapon, every such item present, each from 0 and below the weapon's limit of blows for the
  * character's bought ranks, since the blow that reaches the limit breaks the piece and sets its count
@@ -276,8 +288,10 @@ export type Wear = Record<WeaponId, number>;
 
 /**
  * The character of a map run: the team's character it is, by its id, where it stands, its own copy
- * of the character's traits for the map run, what it carries, the gear of the map run and the blows
- * lost by each kind of weapon in it.
+ * of the character's traits for the map run, what it carries, the gear of the map run, the pieces of
+ * the kinds kept piece by piece in both, and the blows lost by each kind of weapon in it. The backpack
+ * keeps its counts of every item, and beside them the pieces of the kinds kept piece by piece in the
+ * order they came into it (D-469).
  */
 export type RunCharacter = {
   skills: CharacterSkills;
@@ -285,7 +299,9 @@ export type RunCharacter = {
   at: Hex;
   traits: Traits;
   backpack: Backpack;
+  backpackPieces: Piece[];
   gear: Gear;
+  gearPieces: GearPieces;
   wear: Wear;
 };
 
@@ -344,6 +360,11 @@ export type MapRun = {
   wanderRandom: number;
   /** Generator state of the gathering stream. */
   gatherRandom: number;
+  /**
+   * Generator state of the stream of pieces, from which the numbers of a piece made or won are
+   * drawn (D-22, D-470); started from the seed at the start.
+   */
+  pieceRandom: number;
   /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
@@ -523,6 +544,8 @@ export type Character = {
    * loop the gear of its next map run (D-453). Empty at creation.
    */
   gear: Gear;
+  /** The pieces of the kinds kept piece by piece the gear holds (D-469); none at creation. */
+  gearPieces: GearPieces;
   /**
    * The slots the player changed on the screen Postać since the start of the map run going on of the
    * character's earning loop, each once (D-460); none at a character with no earning loop.
@@ -552,6 +575,11 @@ export type Chest = { pieces: Partial<Record<ItemId, number>> };
 export type Team = {
   characters: Character[];
   chest: Chest;
+  /**
+   * The pieces of the kinds kept piece by piece the chest keeps beside its counts, in the order they
+   * came into it (D-469); none in a new game.
+   */
+  chestPieces: Piece[];
   resurrectionUsesSpent: number;
   resurrectionNextReturnAtMs: number | null;
 };

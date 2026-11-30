@@ -50,6 +50,7 @@ function team() {
   state = {
     ...state,
     team: {
+      ...state.team,
       characters: [{ ...ala, skills }, ola],
       chest: { pieces: { stick: 5, berry: 2 } },
       resurrectionUsesSpent: 0,
