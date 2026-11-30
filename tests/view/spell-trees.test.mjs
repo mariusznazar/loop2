@@ -1,0 +1,352 @@
+// The five spell trees of the mage on the screen Postać (D-199) and in the screen Wiedza (D-416): the
+// rows of the trees, the words, values and prices of their branches, and the line of steps of each
+// numeric branch. Every expected value is written out here from the decisions and the task's text,
+// not computed by the code under test.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import {
+  branchText,
+  treeRow,
+} from "../../dist/browser/view/character-skills.js";
+import { knownTrees } from "../../dist/browser/view/knowledge-lines.js";
+
+/** A character of a new game holding the practice and ranks of one skill alone. */
+const skilled = (skill, practice = 0, ranks = {}) => ({
+  ...createCharacter(newGame(), "Ala").state.team.characters[0],
+  skills: { [skill]: { practice, ranks } },
+});
+
+/** An Understanding holding the trees given, the others empty. */
+const understanding = (trees) => ({
+  trees,
+  actions: [],
+  conditions: [],
+  items: [],
+  creatures: [],
+});
+
+// Catches a spell tree missing from the screen Postać, a first threshold read from anywhere but the
+// data, and a row that shows points or a waiting mark at practice 0.
+test("each of the five spell trees stands on the screen Postać as a row at level 1 with its first threshold", () => {
+  // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”"
+  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  assert.deepEqual(treeRow(skilled("wrapSpell"), "wrapSpell", {}), {
+    name: "Rzucanie czaru Otulina",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 5",
+    points: null,
+    waiting: null,
+  });
+  assert.deepEqual(treeRow(skilled("sparkSpell"), "sparkSpell", {}), {
+    name: "Rzucanie czaru Iskra",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 10",
+    points: null,
+    waiting: null,
+  });
+  assert.deepEqual(treeRow(skilled("gustSpell"), "gustSpell", {}), {
+    name: "Rzucanie czaru Podmuch",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 5",
+    points: null,
+    waiting: null,
+  });
+  assert.deepEqual(treeRow(skilled("senseSpell"), "senseSpell", {}), {
+    name: "Rzucanie czaru Wyczucie",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 10",
+    points: null,
+    waiting: null,
+  });
+  assert.deepEqual(treeRow(skilled("renewSpell"), "renewSpell", {}), {
+    name: "Rzucanie czaru Odnowa",
+    level: "poziom 1",
+    share: 0,
+    amount: "0 / 5",
+    points: null,
+    waiting: null,
+  });
+});
+
+// Catches a level or a point counted from the practice alone rather than from the thresholds the data
+// name, and a bar that is not full, or still shows a next threshold, after the last one.
+test("a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy”", () => {
+  // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”"
+  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // 15 practice of Podmuch reaches the thresholds 5 and 15: level 3 and two points, and 15 of the 30 the next asks.
+  assert.deepEqual(treeRow(skilled("gustSpell", 15), "gustSpell", {}), {
+    name: "Rzucanie czaru Podmuch",
+    level: "poziom 3",
+    share: 0.5,
+    amount: "15 / 30",
+    points: "2 pkt",
+    waiting: null,
+  });
+  // 35 practice of Otulina reaches its last threshold: level 4, three points, a full bar.
+  assert.deepEqual(treeRow(skilled("wrapSpell", 35), "wrapSpell", {}), {
+    name: "Rzucanie czaru Otulina",
+    level: "poziom 4",
+    share: 1,
+    amount: "najwyższy",
+    points: "3 pkt",
+    waiting: null,
+  });
+});
+
+// Catches a waiting mark counted from the practice alone, as if the tree stood at zero, and one shown
+// for a practice that brings the tree no new threshold.
+test("„+{n} pkt czeka w pętli” stands on a spell tree where its practice waiting in the earning loop reaches a threshold, and nowhere else", () => {
+  // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli”"
+  // 5 practice waiting in Odnowa at 0 reaches its first threshold, 5: one new point.
+  assert.equal(
+    treeRow(skilled("renewSpell"), "renewSpell", { renewSpell: 5 }).waiting,
+    "+1 pkt czeka w pętli",
+  );
+  // 4 practice waiting in Odnowa at 0 reaches no threshold.
+  assert.equal(
+    treeRow(skilled("renewSpell"), "renewSpell", { renewSpell: 4 }).waiting,
+    null,
+  );
+});
+
+// Catches a numeric branch whose unit, value or price differs from the data of D-379 and Q8 at any
+// rank, a before-and-after value beside a fully bought branch, and the price of a branch without a
+// number shown with a before-and-after value it does not have.
+test("the numeric branches of the spell trees read their name, rank, description, value before and after the purchase, and price at each rank", () => {
+  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”"
+  // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of lighting, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, prices 1, 1; „Szybki posiłek” −1 minute of eating, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each."
+  assert.equal(
+    branchText(skilled("wrapSpell"), "longerWrap"),
+    "Dłuższa otulina 0/2 — Otulina trwa dłużej · teraz 60 min → po kupnie 80 min · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell", 0, { longerWrap: 1 }), "longerWrap"),
+    "Dłuższa otulina 1/2 — Otulina trwa dłużej · teraz 80 min → po kupnie 100 min · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell", 0, { longerWrap: 2 }), "longerWrap"),
+    "Dłuższa otulina 2/2 — Otulina trwa dłużej · teraz 100 min",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell"), "cheaperWrap"),
+    "Tańsza otulina 0/2 — Otul kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell", 0, { cheaperWrap: 1 }), "cheaperWrap"),
+    "Tańsza otulina 1/2 — Otul kosztuje mniej energii natury · teraz 20 energii natury → po kupnie 15 energii natury · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell", 0, { cheaperWrap: 2 }), "cheaperWrap"),
+    "Tańsza otulina 2/2 — Otul kosztuje mniej energii natury · teraz 15 energii natury",
+  );
+  assert.equal(
+    branchText(skilled("sparkSpell"), "strongerSpark"),
+    "Mocniejsza iskra 0/3 — Większe obrażenia Iskrą · teraz 6 obrażeń → po kupnie 8 obrażeń · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("sparkSpell", 0, { strongerSpark: 1 }), "strongerSpark"),
+    "Mocniejsza iskra 1/3 — Większe obrażenia Iskrą · teraz 8 obrażeń → po kupnie 10 obrażeń · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("sparkSpell", 0, { strongerSpark: 2 }), "strongerSpark"),
+    "Mocniejsza iskra 2/3 — Większe obrażenia Iskrą · teraz 10 obrażeń → po kupnie 12 obrażeń · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("sparkSpell", 0, { strongerSpark: 3 }), "strongerSpark"),
+    "Mocniejsza iskra 3/3 — Większe obrażenia Iskrą · teraz 12 obrażeń",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell"), "furtherSense"),
+    "Dalsze wyczucie 0/2 — Wyczucie sięga dalej · teraz 2 kroki → po kupnie 3 kroki · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell", 0, { furtherSense: 1 }), "furtherSense"),
+    "Dalsze wyczucie 1/2 — Wyczucie sięga dalej · teraz 3 kroki → po kupnie 4 kroki · cena 2",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell", 0, { furtherSense: 2 }), "furtherSense"),
+    "Dalsze wyczucie 2/2 — Wyczucie sięga dalej · teraz 4 kroki",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell"), "widerSense"),
+    "Szersze wyczucie 0/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 1 szt. → po kupnie 2 szt. · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell", 0, { widerSense: 1 }), "widerSense"),
+    "Szersze wyczucie 1/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 2 szt. → po kupnie 3 szt. · cena 2",
+  );
+  assert.equal(
+    branchText(skilled("senseSpell", 0, { widerSense: 2 }), "widerSense"),
+    "Szersze wyczucie 2/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 3 szt.",
+  );
+  assert.equal(
+    branchText(skilled("renewSpell"), "deeperRenew"),
+    "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosów → po kupnie 6 ciosów · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("renewSpell", 0, { deeperRenew: 1 }), "deeperRenew"),
+    "Głębsza odnowa 1/3 — Odnowa cofa więcej ciosów zużycia · teraz 6 ciosów → po kupnie 8 ciosów · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("renewSpell", 0, { deeperRenew: 2 }), "deeperRenew"),
+    "Głębsza odnowa 2/3 — Odnowa cofa więcej ciosów zużycia · teraz 8 ciosów → po kupnie 10 ciosów · cena 1",
+  );
+  assert.equal(
+    branchText(skilled("renewSpell", 0, { deeperRenew: 3 }), "deeperRenew"),
+    "Głębsza odnowa 3/3 — Odnowa cofa więcej ciosów zużycia · teraz 10 ciosów",
+  );
+});
+
+// Catches a branch without a number that shows a before-and-after value it does not have, a missing
+// price, and a description other than the one the task gives for the screens.
+test("the branches with no number of the spell trees give their description and price alone, with no before-and-after value", () => {
+  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”."
+  assert.equal(
+    branchText(skilled("wrapSpell"), "secondSkin"),
+    "Druga skóra 0/1 — Otulina nie mija z czasem, pęka po 3 ciosach · cena 3",
+  );
+  assert.equal(
+    branchText(skilled("wrapSpell", 0, { secondSkin: 1 }), "secondSkin"),
+    "Druga skóra 1/1 — Otulina nie mija z czasem, pęka po 3 ciosach",
+  );
+  assert.equal(
+    branchText(skilled("sparkSpell"), "firstBlow"),
+    "Rozbłysk 0/1 — Pierwszy cios starcia zawsze należy do postaci, także napadniętej · cena 3",
+  );
+  assert.equal(
+    branchText(skilled("gustSpell"), "galeOpening"),
+    "Zawierucha 0/1 — Odbiera stworzeniu dwie najbliższe tury, a starcie trwa · cena 3",
+  );
+});
+
+// Catches the five trees listed out of the order of the data, a branch of another tree in a row, a
+// line of steps given to a branch with no number, and a line of steps missing from a numeric branch
+// or its values or prices written wrongly.
+test("the five spell trees stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
+  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn"
+  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk” and „Zawierucha”, shows its description and its prices with no line of steps."
+  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in the computer layout and in the phone layout alike, the line of its steps: the value with no step of the branch bought and then each step in turn with the value it gives and its price"
+  // The trees are given in a different order than the data's, to show that the screen takes the data's.
+  const trees = knownTrees(
+    understanding([
+      "renewSpell",
+      "senseSpell",
+      "gustSpell",
+      "sparkSpell",
+      "wrapSpell",
+    ]),
+  );
+  assert.deepEqual(
+    trees.map((tree) => [tree.name, tree.branches]),
+    [
+      ["Rzucanie czaru Otulina", "3 gałęzie"],
+      ["Rzucanie czaru Iskra", "2 gałęzie"],
+      ["Rzucanie czaru Podmuch", "1 gałąź"],
+      ["Rzucanie czaru Wyczucie", "2 gałęzie"],
+      ["Rzucanie czaru Odnowa", "1 gałąź"],
+    ],
+  );
+  assert.deepEqual(
+    trees.map((tree) =>
+      tree.branchList.map((branch) => [
+        branch.name,
+        branch.steps,
+        branch.costs,
+        branch.values,
+      ]),
+    ),
+    [
+      [
+        [
+          "Dłuższa otulina",
+          "2 stopnie",
+          "1 · 1 pkt",
+          {
+            without: "60 min",
+            steps: [
+              { numeral: "I", value: "80 min", price: "1 pkt" },
+              { numeral: "II", value: "100 min", price: "1 pkt" },
+            ],
+          },
+        ],
+        [
+          "Tańsza otulina",
+          "2 stopnie",
+          "1 · 1 pkt",
+          {
+            without: "25 energii natury",
+            steps: [
+              { numeral: "I", value: "20 energii natury", price: "1 pkt" },
+              { numeral: "II", value: "15 energii natury", price: "1 pkt" },
+            ],
+          },
+        ],
+        ["Druga skóra", "1 stopień", "3 pkt", null],
+      ],
+      [
+        [
+          "Mocniejsza iskra",
+          "3 stopnie",
+          "1 · 1 · 1 pkt",
+          {
+            without: "6 obrażeń",
+            steps: [
+              { numeral: "I", value: "8 obrażeń", price: "1 pkt" },
+              { numeral: "II", value: "10 obrażeń", price: "1 pkt" },
+              { numeral: "III", value: "12 obrażeń", price: "1 pkt" },
+            ],
+          },
+        ],
+        ["Rozbłysk", "1 stopień", "3 pkt", null],
+      ],
+      [["Zawierucha", "1 stopień", "3 pkt", null]],
+      [
+        [
+          "Dalsze wyczucie",
+          "2 stopnie",
+          "1 · 2 pkt",
+          {
+            without: "2 kroki",
+            steps: [
+              { numeral: "I", value: "3 kroki", price: "1 pkt" },
+              { numeral: "II", value: "4 kroki", price: "2 pkt" },
+            ],
+          },
+        ],
+        [
+          "Szersze wyczucie",
+          "2 stopnie",
+          "1 · 2 pkt",
+          {
+            without: "1 szt.",
+            steps: [
+              { numeral: "I", value: "2 szt.", price: "1 pkt" },
+              { numeral: "II", value: "3 szt.", price: "2 pkt" },
+            ],
+          },
+        ],
+      ],
+      [
+        [
+          "Głębsza odnowa",
+          "3 stopnie",
+          "1 · 1 · 1 pkt",
+          {
+            without: "4 ciosów",
+            steps: [
+              { numeral: "I", value: "6 ciosów", price: "1 pkt" },
+              { numeral: "II", value: "8 ciosów", price: "1 pkt" },
+              { numeral: "III", value: "10 ciosów", price: "1 pkt" },
+            ],
+          },
+        ],
+      ],
+    ],
+  );
+});
