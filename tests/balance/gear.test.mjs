@@ -65,6 +65,8 @@ test("buildGear refuses a slot the data lacks, an item the data lacks and an ite
     mainHand: "stick",
     pocket1: "bandage",
   });
+  assert.deepEqual(buildGear({ mainHand: "club" }), { mainHand: "club" });
+  assert.throws(() => buildGear({ head: "club" }), /club/);
 });
 
 test("the flag --gear reads slot=item pairs, and a pair the data refuses is refused with the usage error", () => {
@@ -77,6 +79,10 @@ test("the flag --gear reads slot=item pairs, and a pair the data refuses is refu
     parseArgs([...sweepFlags, "--gear", "mainHand=stick,pocket1=bandage"])
       .options.gear,
     { mainHand: "stick", pocket1: "bandage" },
+  );
+  assert.deepEqual(
+    parseArgs([...sweepFlags, "--gear", "mainHand=club"]).options.gear,
+    { mainHand: "club" },
   );
   assert.deepEqual(parseArgs(sweepFlags).options.gear, {}, "no flag, no gear");
   const refused = [

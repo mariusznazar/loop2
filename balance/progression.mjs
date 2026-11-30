@@ -9,7 +9,8 @@
 // practice with the game's `buyBranch` as far as its points reach; and the stock of the program's take
 // list, brought out by manual runs of the solved maps before it, each run with the best program of
 // the map it is made on, with the game's `send` and `advanceMinutes`, so that the chest
-// takes and keeps by the rules of the game, counted. The character that brings out the stock and the
+// takes and keeps by the rules of the game, counted, and beside the counts the pieces of the kinds kept
+// piece by piece as those runs made and brought them, their numbers and wear as they stand (D-469). The character that brings out the stock and the
 // one measured buy ranks from the same practice, so its points are spent twice. Each map run of the
 // measurement itself is stepped by the engine, so it ends as it ends in the game (invariant
 // instrument-game-agreement). The result is data, and its table names no program by more than a
@@ -25,6 +26,7 @@
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
+import { copyPiece } from "../dist/browser/sim/character.js";
 import { advanceMinutes, end, send } from "../dist/browser/sim/game.js";
 import { buyBranch } from "../dist/browser/sim/skills.js";
 import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
@@ -134,6 +136,7 @@ function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
     runs,
     complete: coveredPieces(chest, take) === total(take),
     chest,
+    chestPieces: state.team.chestPieces.map(copyPiece),
     mapId: candidate.mapId,
   };
 }
@@ -154,7 +157,9 @@ function betterStock(a, b, take) {
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
  * (`{ mapId, program }`, each map solved and each program its best), with the character's `practice`:
  * the attempt on one map that holds the whole list in the fewest runs, the earliest of equals, or,
- * where none does, the one that comes nearest. Gives `{ runs, complete, chest, mapId }`. A list that is
+ * where none does, the one that comes nearest. Gives `{ runs, complete, chest, chestPieces, mapId }`,
+ * the chest's counts and, beside them, the pieces of the kinds kept piece by piece as those runs made
+ * and brought them out, their numbers and wear as they stand. A list that is
  * empty needs no run; one that is more than the chest holds, or that no map gives, is not complete.
  */
 export function stockFor({
@@ -164,7 +169,13 @@ export function stockFor({
   gear = {},
   maxRuns = MAX_STOCK_RUNS,
 }) {
-  const none = { runs: 0, complete: false, chest: {}, mapId: null };
+  const none = {
+    runs: 0,
+    complete: false,
+    chest: {},
+    chestPieces: [],
+    mapId: null,
+  };
   if (take.length === 0) return { ...none, complete: true };
   if (total(take) > BALANCE.chestCapacity) return none;
   const attempts = candidates.map((candidate) =>
@@ -209,8 +220,11 @@ function bestOf(rows) {
   );
 }
 
-/** One reference program measured on one map from its own ranks and its own stock, with the results of the seeds. */
-function measureProgram({
+/**
+ * One reference program measured on one map from its own ranks and its own stock, with the results of
+ * the seeds: each map run starts with the stock's counts and, beside them, its pieces.
+ */
+export function measureProgram({
   mapId,
   programId,
   practiceIn,
@@ -234,6 +248,7 @@ function measureProgram({
     skills,
     gear,
     chest: stock.chest,
+    chestPieces: stock.chestPieces,
   });
   const row = {
     mapId,

@@ -65,6 +65,7 @@ import {
   fullUnderstanding,
   meanNumber,
   outcomeOf,
+  piecesOfKinds,
   quantile,
 } from "./engine.mjs";
 import {
@@ -178,8 +179,8 @@ function buyRanks(state, characterId, order, bought) {
  * The state of a new account: one mage, the programs of the player on the list in place of the game's
  * first program, the seed given. The programs are appended by the game's own function, so each takes
  * the number and the content revision the game gives a program it makes. The player's gear is put on
- * the mage by the game's own act from a chest that holds exactly those pieces, so the chest is left
- * empty.
+ * the mage by the game's own act from a chest that holds exactly those pieces, a kind kept piece by
+ * piece as a piece of the kind's numbers with no wear, so the chest is left empty.
  */
 export function newAccount(player, programs, seed) {
   let state = newGame(GAME_MADE_AT_MS);
@@ -203,7 +204,11 @@ export function newAccount(player, programs, seed) {
   let account = {
     ...made,
     lastSeed: seed,
-    team: { ...made.team, chest: { pieces } },
+    team: {
+      ...made.team,
+      chest: { pieces },
+      chestPieces: piecesOfKinds(pieces),
+    },
   };
   const [character] = account.team.characters;
   for (const [slot, item] of Object.entries(gear)) {

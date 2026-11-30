@@ -8,7 +8,7 @@ import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
 } from "../dist/browser/sim/data/archetypes.js";
-import { fitsSlot } from "../dist/browser/sim/character.js";
+import { copyPiece, fitsSlot } from "../dist/browser/sim/character.js";
 import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { CAMPFIRE } from "../dist/browser/sim/data/campfire.js";
@@ -24,6 +24,7 @@ import {
   programOf,
   setProgram,
 } from "../dist/browser/sim/game.js";
+import { keptPieceByPiece, pieceOfKind } from "../dist/browser/sim/pieces.js";
 import { teamProgram } from "../dist/browser/sim/programs.js";
 import { minuteKind } from "../dist/browser/sim/run-record.js";
 import { mapRunEnded, newMapRun, stepMinute } from "../dist/browser/sim/run.js";
@@ -92,6 +93,42 @@ export function buildGear(spec = {}) {
   return gear;
 }
 
+/** Whether the data has the item and keeps it piece by piece (D-469); an item the data lack is counted by the engine's caller. */
+function isKeptPieceByPiece(item) {
+  return Object.hasOwn(ITEMS, item) && keptPieceByPiece(item);
+}
+
+/**
+ * The pieces a chest of counts stands for where it names a kind kept piece by piece by its kind alone
+ * (the flags `--chest` and `--gear` and a campaign's gear do): for each such kind, in the order the
+ * counts give them, as many pieces as its count, each with the kind's numbers and no wear (D-469). A
+ * counted item stands for no piece.
+ */
+export function piecesOfKinds(counts = {}) {
+  return Object.entries(counts).flatMap(([item, count]) =>
+    isKeptPieceByPiece(item)
+      ? Array.from({ length: count }, () => pieceOfKind(item))
+      : [],
+  );
+}
+
+/**
+ * The chest's pieces as a state of the game holds them: the pieces given, copied, or where none are
+ * given the pieces the counts stand for. Pieces that part from the counts, in a kind or in how many,
+ * are refused, since no state of the game holds such a chest (D-474).
+ */
+function chestPiecesOf(chest, given) {
+  if (given === undefined) return piecesOfKinds(chest);
+  const held = {};
+  for (const { kind } of given) held[kind] = (held[kind] ?? 0) + 1;
+  for (const item of new Set([...Object.keys(chest), ...Object.keys(held)]))
+    if (isKeptPieceByPiece(item) && (chest[item] ?? 0) !== (held[item] ?? 0))
+      throw new Error(
+        `chest: ${chest[item] ?? 0} ${item} counted and ${held[item] ?? 0} pieces held`,
+      );
+  return given.map(copyPiece);
+}
+
 /**
  * The maps that must be solved before the game sends a character to `mapId`, the farthest back
  * first: the map that opens it, the one that opens that one, and so on.
@@ -110,13 +147,17 @@ export function prerequisitesOf(mapId) {
  * A game state with one character, a full Understanding, the given program as the one the
  * character goes with, the given skills, gear, chest and solved maps: the state every measurement
  * starts from. The skills are those of a new character where none are given, and the gear is the
- * gear of a new character, empty, where none is given.
+ * gear of a new character, empty, where none is given. A kind kept piece by piece that the gear or
+ * the chest names by its kind alone stands as a piece of the kind's numbers with no wear; a chest
+ * may instead be given its pieces, `chestPieces`, as a run made them, worn or not, and they must
+ * agree with its counts.
  */
 export function makeState({
   program,
   skills,
   gear = {},
   chest = {},
+  chestPieces,
   solvedMaps = [],
 } = {}) {
   let state = {
@@ -134,9 +175,19 @@ export function makeState({
           ...created,
           skills: skills ?? created.skills,
           gear: { ...created.gear, ...gear },
+          gearPieces: {
+            ...created.gearPieces,
+            ...Object.fromEntries(
+              Object.entries(gear).map(([slot, item]) => [
+                slot,
+                isKeptPieceByPiece(item) ? pieceOfKind(item) : null,
+              ]),
+            ),
+          },
         },
       ],
       chest: { pieces: { ...chest } },
+      chestPieces: chestPiecesOf(chest, chestPieces),
     },
     solvedMaps: [...solvedMaps],
   };
@@ -145,8 +196,8 @@ export function makeState({
 
 /**
  * The map run's start: the layout of the seed, with the equipment the take list draws from the chest,
- * the character's gear and counts of blows, as the game starts a map run with them, and the events the
- * start gives. The engine and the trace both start a map run through it.
+ * the pieces of the kinds kept piece by piece among it, the character's gear with its pieces and
+ * counts of blows, as the game starts a map run with them, and the events the start gives. The engine and the trace both start a map run through it.
  */
 export function startOf(state, mapId, seed, skills) {
   const map = MAPS[mapId];
@@ -158,6 +209,7 @@ export function startOf(state, mapId, seed, skills) {
     state.team.chest,
     character.traits.carryingCapacity,
     map,
+    state.team.chestPieces,
   );
   const reduced = programOf(state, program, character.id, skills);
   const { run, events } = newMapRun(
@@ -170,6 +222,8 @@ export function startOf(state, mapId, seed, skills) {
     equipment.backpack,
     character.gear,
     character.wear,
+    equipment.backpackPieces,
+    character.gearPieces,
   );
   return { map, program, equipment, reduced, run, events };
 }
@@ -240,8 +294,9 @@ function lootOf(run, equipment, program, map) {
 
 /**
  * One map run, to its end or to `capMinutes`: the layout from `seed`, the equipment taken from
- * `chest` by the program's take list as a send to a map not yet solved takes it, and the character
- * starts with the `gear` given (empty where none is). The maps that open `mapId` count as solved.
+ * `chest` by the program's take list as a send to a map not yet solved takes it, the pieces of a
+ * kind kept piece by piece with it (`chestPieces`, or the kind's pieces where the chest names the kind
+ * by its count alone), and the character starts with the `gear` given (empty where none is). The maps that open `mapId` count as solved.
  * The Understanding is full, so nothing is discovered and no game minute pauses. Gives how the map
  * run ended, `solved`, `death` with its cause, or `cap`, and what it showed on the way.
  */
@@ -253,6 +308,7 @@ export function runOnce(options) {
     skills = buildSkills(),
     gear = {},
     chest = {},
+    chestPieces,
     capMinutes = DEFAULT_CAP_MINUTES,
   } = options;
   const state = makeState({
@@ -260,6 +316,7 @@ export function runOnce(options) {
     skills,
     gear,
     chest,
+    chestPieces,
     solvedMaps: prerequisitesOf(mapId),
   });
   const started = startOf(state, mapId, seed, skills);
@@ -289,7 +346,11 @@ export function runOnce(options) {
     health: run.body.health,
     practice: run.practice,
     taken: equipment.backpack,
+    takenPieces: equipment.backpackPieces,
     backpack: run.character.backpack,
+    backpackPieces: run.character.backpackPieces,
+    gear: run.character.gear,
+    gearPieces: run.character.gearPieces,
     loot:
       outcome === "solved" ? lootOf(run, equipment, started.program, map) : {},
     entrance: { ...entrance.stock },

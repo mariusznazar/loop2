@@ -108,6 +108,7 @@ test("an empty take list needs no run, and one the chest cannot hold or the maps
     runs: 0,
     complete: true,
     chest: {},
+    chestPieces: [],
     mapId: null,
   });
   const tooMany = stockFor({
