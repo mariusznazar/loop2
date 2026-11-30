@@ -278,3 +278,20 @@ test("a rung keeps the pieces its opener asks, and a row cannot add that kind to
     /backpackItem, which its opener lacks/,
   );
 });
+
+// Catches a rung's row that changes the item of the pieces its opener asks for, not only their count.
+test("a rung's row that asks for pieces of another item than its opener's is refused", () => {
+  // decision: D-464 "A rung has the same resources in the same order, the same attackers and the same kinds of solving condition as the map that opens it, which its row matches by identifier and by kind and changes in their numbers alone"
+  const opener = mapAsking({ streak: 480, ...TEN_STONES });
+  const row = {
+    opensAfter: "forest",
+    solving: { backpackItem: { item: "rope", count: 10 } },
+    solvingText: "",
+    goalText: "",
+    completionText: "",
+  };
+  assert.throws(
+    () => composeRung(opener, row, "Las II"),
+    /Las II asks for pieces of rope/,
+  );
+});

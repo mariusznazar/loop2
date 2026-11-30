@@ -157,7 +157,10 @@ function matchedById<T extends { id: string }>(
   }));
 }
 
-/** The solving condition of the opener with the numbers its row gives, of kinds the opener has. */
+/**
+ * The solving condition of the opener with the numbers its row gives, of kinds the opener has; the
+ * pieces in the backpack of the opener's item alone, since a rung changes their count and not the item.
+ */
 function solvingOf(
   opener: SolvingDef,
   row: SolvingDef,
@@ -168,6 +171,11 @@ function solvingOf(
       throw new Error(
         `${rung} gives the kind of solving condition ${kind}, which its opener lacks`,
       );
+  const asked = row.backpackItem?.item;
+  if (asked !== undefined && asked !== opener.backpackItem?.item)
+    throw new Error(
+      `${rung} asks for pieces of ${asked} in the backpack, not of its opener's item`,
+    );
   return { ...opener, ...defined(row) };
 }
 
