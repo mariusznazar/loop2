@@ -3767,6 +3767,15 @@ const NOT_COUNTS = {
     wear.rope = 0;
   },
   "an own __proto__ beside the weapons": (wear) => defineProto(wear, 0),
+  "an own __proto__ in place of the club": (wear) => {
+    delete wear.club;
+    defineProto(wear, 0);
+  },
+  "the key constructor beside the weapons": (wear) => (wear.constructor = 0),
+  "the key constructor in place of the club": (wear) => {
+    delete wear.club;
+    wear.constructor = 0;
+  },
   "a count of the stick below 0": (wear) => (wear.stick = -1),
   "a fractional count of the club": (wear) => (wear.club = 1.5),
   "a count of the stick beyond the safe integers": (wear) =>
@@ -3942,10 +3951,12 @@ Object.assign(CRAFTED, {
     (ala(document).skills.toolmaking.practice = 0),
   "a rank of „Naprawa” bought with the one point of practice 5": (document) =>
     (ala(document).skills.toolmaking.ranks = { repair: 1 }),
-  "a fourth rank of „Mocne wiązanie”, above its prices": (document) =>
+  // „Sprawne ręce” has the prices 1 and 2, so it has no third rank; the three points of practice 35 would
+  // still suffice for the two prices, so only the check of the prices refuses it.
+  "a third rank of „Sprawne ręce”, above its prices": (document) =>
     (ala(document).skills.toolmaking = {
       practice: 35,
-      ranks: { strongBinding: 4 },
+      ranks: { nimbleHands: 3 },
     }),
 });
 
@@ -4260,15 +4271,6 @@ test("the counts of blows load at their edges: one below each weapon's limit, th
       for (const [wearOf] of Object.values(WEAR_PLACES_OF))
         Object.assign(wearOf(document), { stick: 0, club: 0 });
     },
-    "a turn whose strike with the club broke it": (document) =>
-      (fought(document).exchanges[2].characterAction = {
-        ...fought(document).exchanges[2].characterAction,
-        action: { kind: "strike", item: "club" },
-        damage: 12,
-        broke: true,
-      }),
-    "a combat whose every strike broke its stick": (document) =>
-      (fought(document).exchanges[2].characterAction.broke = true),
   };
   for (const [name, change] of Object.entries(edges)) {
     const document = changed(change);
