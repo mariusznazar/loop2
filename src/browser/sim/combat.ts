@@ -260,5 +260,8 @@ export function resolveCombat(
     backpackPieces: character.backpackPieces.map(copyPiece),
     gearPieces: copyGearPieces(character.gearPieces),
     wear: { ...character.wear },
+    // No turn takes nature energy or touches Otulina yet: the result holds them as the run did.
+    natureEnergy: run.natureEnergy,
+    wrap: run.wrap && { ...run.wrap },
   };
 }

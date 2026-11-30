@@ -436,8 +436,8 @@ function finishUse(state: Landing, action: Action): Landing {
 }
 
 /**
- * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, and the
- * generator of pieces started from the seed (D-22). The character carries the given traits, or those
+ * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the generator
+ * of pieces started from the seed (D-22), and no Otulina (D-58). The character carries the given traits, or those
  * of a new character, the entry equipment and a copy of the given pieces of its backpack, none where
  * none are given, and holds a copy of the given gear, the empty gear where none is given, a copy of the
  * pieces the gear holds, none where none are given (D-469), and a copy of the given counts of blows
@@ -476,6 +476,7 @@ export function newMapRun(
     },
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
+    wrap: null,
     campfires: [],
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),
@@ -848,6 +849,9 @@ export function finishMinute(
         wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },
+      // The nature energy and the Otulina as the turns left them, with health (D-141).
+      natureEnergy: result.natureEnergy,
+      wrap: result.wrap && { ...result.wrap },
       practice: sumPractice(run.practice, result.practice),
       activeCombat: null,
       lastCombat: { ...combat, result },

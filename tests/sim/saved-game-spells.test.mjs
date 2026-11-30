@@ -353,8 +353,7 @@ test("a crafted Otulina, result, lost turn or nature energy of a result is refus
     "a result without its energy": (game) => delete fought(game).natureEnergy,
     "a result with a key of the flight added": (game) =>
       (fought(game).fled = true),
-    "a map run with a key of the flight added": (game) =>
-      (game.run.fledAt = 0),
+    "a map run with a key of the flight added": (game) => (game.run.fledAt = 0),
   };
   for (const [name, change] of Object.entries(others))
     assertRefused(name, changed(change), "shape");

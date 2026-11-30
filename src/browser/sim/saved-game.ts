@@ -10,6 +10,7 @@ import { RESOURCES } from "./data/resources.js";
 import {
   BRANCHES,
   SKILLS,
+  type BranchEffect,
   type BranchId,
   type SkillId,
 } from "./data/skills.js";
@@ -86,6 +87,7 @@ import type {
   TripEntry,
   Understanding,
   Wear,
+  Wrap,
 } from "./types.js";
 
 /**
@@ -103,9 +105,13 @@ import type {
  * chest and of the backpack of a map run, beside the gear of a character and of a map run and in the
  * result of a combat, and the generator state of the stream of pieces of a map run, and the blows
  * lost by each kind of weapon counted in pieces alone, a kind kept piece by piece wearing at its pieces
- * (D-469, D-471, D-22).
+ * (D-469, D-471, D-22). Version 15 holds the Otulina of a map run and of the result of an encounter,
+ * the nature energy of that result, the flight by „Podmuch” among the results, the turn of the creature
+ * lost to „Zawierucha” among the turns, and „Otul”, „Wyczuj” and „Odnów” among the kinds of
+ * `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game of version 14 in which the first chill
+ * is already past would never get „Otul” and its tree (D-121, D-195).
  */
-export const SAVED_GAME_VERSION = 14;
+export const SAVED_GAME_VERSION = 15;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -336,6 +342,7 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
   creatureDefeated: true,
   characterDied: true,
   creatureDeparted: true,
+  characterFled: true,
 };
 
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
@@ -798,6 +805,64 @@ function wear(value: unknown): Wear {
   return lost;
 }
 
+/** The effect of each branch of the data, with the number of its ranks. */
+const BRANCH_EFFECTS: readonly { effect: BranchEffect; ranks: number }[] =
+  Object.values(BRANCHES).map((branch) => ({
+    effect: branch.effect,
+    ranks: branch.costs.length,
+  }));
+
+/**
+ * The most game minutes an Otulina lasts: those „Otul” gives, with every rank of each branch that
+ * lengthens it (D-58, D-379), so no Otulina the game casts stands above it.
+ */
+const WRAP_MINUTES_MOST = BRANCH_EFFECTS.reduce<number>(
+  (most, { effect, ranks }) =>
+    effect.kind === "wrapMinutes" ? most + effect.amount * ranks : most,
+  ACTIONS.wrap.spell.lastingMinutes,
+);
+
+/** The most blows an Otulina withstands: those of the branch that makes it last, „Druga skóra” (D-58). */
+const WRAP_BLOWS_MOST = Math.max(
+  0,
+  ...BRANCH_EFFECTS.map(({ effect }) =>
+    effect.kind === "lastingWrap" ? effect.blows : 0,
+  ),
+);
+
+/** A whole number from 1 up to `most`. */
+function upTo(value: unknown, most: number): number {
+  const number = identity(value);
+  if (number > most) refuse();
+  return number;
+}
+
+const WRAPS: { [K in Wrap["kind"]]: (value: unknown) => Wrap } = {
+  timed: (value) => {
+    const read = fields(value, ["kind", "minutesLeft"]);
+    return {
+      kind: "timed",
+      minutesLeft: upTo(read.minutesLeft, WRAP_MINUTES_MOST),
+    };
+  },
+  lasting: (value) => {
+    const read = fields(value, ["kind", "blowsLeft"]);
+    return {
+      kind: "lasting",
+      blowsLeft: upTo(read.blowsLeft, WRAP_BLOWS_MOST),
+    };
+  },
+};
+
+/**
+ * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to the most the data give,
+ * or its whole blows left, from 1 up to those of „Druga skóra”, each form with its own key alone.
+ */
+function wrap(value: unknown): Wrap | null {
+  if (value === null) return null;
+  return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](value);
+}
+
 /** Nature energy from 0 up to the cap of the data (invariant nature-energy-range). */
 function natureEnergy(value: unknown): number {
   const energy = finite(value, 0);
@@ -887,6 +952,10 @@ const CREATURE_ACTIONS: {
     fields(value, ["kind"]);
     return { kind: "dodge" };
   },
+  lost: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "lost" };
+  },
 };
 
 /**
@@ -946,10 +1015,11 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
 }
 
 /**
- * The result of an encounter, with the gear, the backpack, their pieces and the blows lost its turns
- * left: a gear and its pieces as any gear is read, a backpack and its pieces each within the carrying
- * capacity of the map run's character, `capacity`, and agreeing with its counts, blows below the
- * limits of the data, and turns of actions that character may carry out, by its `skills`.
+ * The result of an encounter, with the gear, the backpack, their pieces, the blows lost, the nature
+ * energy and the Otulina its turns left: a gear and its pieces as any gear is read, a backpack and its
+ * pieces each within the carrying capacity of the map run's character, `capacity`, and agreeing with
+ * its counts, blows below the limits of the data, the energy and the Otulina as a map run's are read,
+ * and turns of actions that character may carry out, by its `skills`.
  */
 function combatResult(
   value: unknown,
@@ -968,6 +1038,8 @@ function combatResult(
     "backpackPieces",
     "gearPieces",
     "wear",
+    "natureEnergy",
+    "wrap",
   ]);
   const left = backpack(read.backpack);
   if (backpackCount(left) > capacity) refuse();
@@ -988,6 +1060,8 @@ function combatResult(
     backpackPieces: leftPieces,
     gearPieces: heldPieces,
     wear: wear(read.wear),
+    natureEnergy: natureEnergy(read.natureEnergy),
+    wrap: wrap(read.wrap),
   };
 }
 
@@ -1159,6 +1233,7 @@ const MAP_RUN_KEYS = [
   "character",
   "body",
   "natureEnergy",
+  "wrap",
   "campfires",
   "burningItems",
   "current",
@@ -1297,6 +1372,7 @@ function plainMapRun(
     character,
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
+    wrap: wrap(read.wrap),
     campfires,
     burningItems,
     current,

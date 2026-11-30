@@ -150,12 +150,31 @@ export type ProgramCopy = {
   base: Program;
 };
 
+/**
+ * How an encounter ended: the creature beaten, the character dead, the creature leaving at the limit
+ * of turns, or the character fleeing by „Podmuch”, a result of its own after which the attack stays
+ * unbeaten and the next one may come after half the map's cooldown (D-146, D-142).
+ */
 export type CombatOutcome =
-  "creatureDefeated" | "characterDied" | "creatureDeparted";
+  "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
+/**
+ * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha”, an entry of
+ * its own among the turns (D-140).
+ */
 export type CombatCreatureAction =
   | { kind: "strike"; damage: number; characterHealth: number }
-  | { kind: "dodge" };
+  | { kind: "dodge" }
+  | { kind: "lost" };
+
+/**
+ * Otulina that lasts on a map run (D-58): the whole game minutes left of it, or, with „Druga skóra”
+ * bought, the blows left before it breaks, which pass with no time. Each is 1 at least: an Otulina
+ * with no minute or no blow left is none, and the map run then holds null.
+ */
+export type Wrap =
+  | { kind: "timed"; minutesLeft: number }
+  | { kind: "lasting"; blowsLeft: number };
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind = "strike" | "kick" | "dodge" | "pressure";
@@ -191,9 +210,9 @@ export type CombatExchange = {
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
- * the gear, the backpack, their pieces of the kinds kept piece by piece and the blows lost by each
- * kind of weapon counted in pieces of the character as its turns left them, which the map run takes
- * when the turns resolve.
+ * the gear, the backpack, their pieces of the kinds kept piece by piece, the blows lost by each kind
+ * of weapon counted in pieces, the nature energy and the Otulina of the character as its turns left
+ * them, which the map run takes when the turns resolve (D-141).
  */
 export type CombatResult = {
   practice: Practice;
@@ -207,6 +226,8 @@ export type CombatResult = {
   backpackPieces: Piece[];
   gearPieces: GearPieces;
   wear: Wear;
+  natureEnergy: number;
+  wrap: Wrap | null;
 };
 
 export type ActiveCombat = {
@@ -352,6 +373,11 @@ export type MapRun = {
    * cap at the start of every map run; six decimal places, as the body's numbers.
    */
   natureEnergy: number;
+  /**
+   * The Otulina that lasts; none at the start of every map run, a restart included, so none goes on
+   * from the map run before (D-58).
+   */
+  wrap: Wrap | null;
   /** None at start. */
   campfires: Campfire[];
   /** None at start. */
@@ -362,7 +388,11 @@ export type MapRun = {
   lastCombat: LastCombat | null;
   /** Generator state of the independent attack stream. */
   attackRandom: number;
-  /** Minute zero or the end of the latest encounter. */
+  /**
+   * Minute zero or the end of the latest encounter. Whether that encounter ended in flight, after which
+   * the cooldown is half the map's (D-142), is read from the result of `lastCombat`, which only the next
+   * attack replaces.
+   */
   attackCooldownStart: number;
   /** Generator state of the wander stream. */
   wanderRandom: number;
