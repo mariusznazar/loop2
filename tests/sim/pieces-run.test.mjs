@@ -408,6 +408,7 @@ test("„Załóż — patyk” with clubs in the backpack leaves their pieces as
 // Catches the hand refilled by the last piece or by the best one (D-474), and a result of combat
 // that gives the pieces back as the encounter began.
 test("a strike at an empty hand takes the first club of the backpack, and the result of the combat carries the pieces as the turns left them", () => {
+  // decision: D-23 "Where the simulation picks among pieces of one kind, it takes the one that came first to the backpack or to the chest (D-474)."
   // decision: D-457 "Of several fitting pieces it takes the one that came first to the backpack (D-474)."
   // decision: D-474 "The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first"
   const [first, second] = [clubPiece(10, 18), clubPiece(14, 26)];

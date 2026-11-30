@@ -196,6 +196,7 @@ function practised(state) {
 }
 
 test("a send and a restart take into the backpack the pieces that came first to the chest, and leave the others there", () => {
+  // decision: D-23 "Where the simulation picks among pieces of one kind, it takes the one that came first to the backpack or to the chest (D-474)."
   // decision: D-179 "Of the pieces of a kind kept piece by piece that a list names, „Zabierz” takes from the chest the pieces that came first to it"
   // decision: D-474 "The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first"
   const start = game({

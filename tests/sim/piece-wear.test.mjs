@@ -126,6 +126,8 @@ const breaks = (result) =>
 test("two clubs of different numbers deal their own damage and break at their own blows, whatever the other club of the character holds", () => {
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage of the piece in the main hand where its weapon is kept piece by piece (D-471)"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
+  // decision: D-451 "An action that uses a piece of a kind kept piece by piece uses the piece the gear holds."
+  // decision: D-473 "A branch of combat acts at the blow, from the character that strikes (D-144)."
   // The wolf's 24 health: a club of 14 takes it in two strikes, a club of 9 in three.
   const strong = club(14, 20);
   const weak = club(9, 2);
@@ -276,6 +278,7 @@ test("the refusal of „Napraw — Tłuk” reads the wear of the club in the ha
 // clubs, or changes the numbers of the piece.
 test("„Napraw — Tłuk” gives 10 blows back to the piece in the main hand alone, its numbers as they were", () => {
   // decision: D-145 "The blows it gives back are given to the piece the main hand holds where the item is kept piece by piece."
+  // decision: D-451 "An action that uses a piece of a kind kept piece by piece uses the piece the gear holds."
   const run = repairer({
     hand: club(13, 17, 15),
     packed: [club(12, 20, 15)],
