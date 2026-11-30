@@ -845,10 +845,16 @@ test("every program the editor builds passes setProgram, before sending and duri
     "strike",
     "kick",
     "dodge",
+    "spark",
+    "gust",
+    "gale",
     "pressure",
     "equip",
     "craft",
     "repair",
+    "wrap",
+    "sense",
+    "renew",
   ]);
 
   // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
@@ -879,7 +885,11 @@ test("every program the editor builds passes setProgram, before sending and duri
         keep(
           withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
         );
-        if (actionKind === "craft" || actionKind === "tend")
+        if (
+          actionKind === "craft" ||
+          actionKind === "tend" ||
+          actionKind === "renew"
+        )
           for (const item of ITEMS_LISTED)
             keep(withActionItem(program, 1, last, item));
         for (const resource of resources) {
@@ -888,7 +898,8 @@ test("every program the editor builds passes setProgram, before sending and duri
           if (
             actionKind === "walkTo" ||
             actionKind === "gather" ||
-            actionKind === "patrol"
+            actionKind === "patrol" ||
+            actionKind === "sense"
           )
             keep(withActionResource(program, 1, last, resource));
         }
