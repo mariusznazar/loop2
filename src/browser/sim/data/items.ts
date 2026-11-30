@@ -61,15 +61,24 @@ export type ItemDef = {
    * ranks of „Mocne wiązanie” (D-379), and with no other item's.
    */
   binding?: true;
+  /**
+   * Present for an item mended with „Napraw” (D-145): the piece one repair uses up and the blows of
+   * wear it gives back, which the item must have lost, at least, for the repair to be carried out.
+   */
+  repair?: {
+    uses: { item: ItemId; count: number };
+    blows: number;
+  };
 };
 
 /**
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
- * targets (D-144).
+ * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets (D-145).
  */
-export type TargetProperty = "recipe" | "healing" | "fits" | "weapon";
+export type TargetProperty =
+  "recipe" | "healing" | "fits" | "weapon" | "repair";
 
 /** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
 function wordsOf(resource: ResourceId) {
@@ -81,11 +90,15 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe"> & {
+type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
   revealedBy: { kind: string; item: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
+  };
+  repair?: {
+    uses: { item: string; count: number };
+    blows: number;
   };
 };
 
@@ -144,6 +157,7 @@ const ITEM_ROWS = {
     fits: "mainHand",
     weapon: { damage: 12, blows: 20 },
     binding: true,
+    repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   bandage: {
     name: "opatrunek",

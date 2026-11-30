@@ -27,6 +27,25 @@ export function newWear(): Wear {
   return Object.fromEntries(weaponItems().map((id) => [id, 0])) as Wear;
 }
 
+/**
+ * The blows of wear the character has lost with `item` (D-145): the count of its kind of weapon, and 0
+ * for an item that is no weapon, which wears none.
+ */
+export function lostBlows(wear: Wear, item: ItemId): number {
+  return isWeapon(item) ? wear[item] : 0;
+}
+
+/**
+ * The counts of blows after „Napraw — {rzecz}” repaired `item` (D-145): the count of its kind of weapon
+ * lowered by the blows the mark of repair of its row gives back, to 0 at the lowest; the counts as they
+ * were for an item that is no weapon or carries no mark. The counts passed are not changed.
+ */
+export function repairedWear(wear: Wear, item: ItemId): Wear {
+  const repair = ITEMS[item].repair;
+  if (repair === undefined || !isWeapon(item)) return wear;
+  return { ...wear, [item]: Math.max(0, wear[item] - repair.blows) };
+}
+
 /** Whether two counts of blows hold the same number for every kind of weapon of the data. */
 export function sameWear(left: Wear, right: Wear): boolean {
   return weaponItems().every((weapon) => left[weapon] === right[weapon]);

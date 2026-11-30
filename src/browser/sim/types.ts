@@ -76,7 +76,9 @@ export type Action =
   | { kind: "pressure"; item: ItemId }
   /** „Załóż — {rzecz}”: puts a piece of the item on from the backpack into the slot it fits (D-458). */
   | { kind: "equip"; item: ItemId }
-  | { kind: "craft"; item: ItemId };
+  | { kind: "craft"; item: ItemId }
+  /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
+  | { kind: "repair"; item: ItemId };
 
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;

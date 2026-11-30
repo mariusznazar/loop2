@@ -40,6 +40,7 @@ import {
   equipped,
   itemFor,
   natureEnergyCost,
+  repaired,
   walkTarget,
 } from "./program.js";
 import { nextRandom, streamState } from "./random.js";
@@ -159,6 +160,7 @@ function startActivity(
       case "eat":
       case "tend":
       case "equip":
+      case "repair":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -269,8 +271,9 @@ type Landing = Pick<
  * room, as the recipe uses at least one piece; „Opatrz” takes one piece of its target and raises
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
  * target from the backpack into the slot it fits and the piece the slot held into the backpack
- * (D-458). Where what the action needs is no longer there, nothing changes — health full at the end
- * of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
+ * (D-458); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
+ * of blows of the target's kind by the blows the mark gives back (D-145). Where what the action needs is
+ * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
  */
 function landUse(state: Landing, action: Action): Landing {
@@ -369,6 +372,11 @@ function landUse(state: Landing, action: Action): Landing {
       const put = equipped(character, action.item);
       if (put === null) return state;
       return { ...state, character: { ...character, ...put } };
+    }
+    case "repair": {
+      const mended = repaired(character, action.item);
+      if (mended === null) return state;
+      return { ...state, character: { ...character, ...mended } };
     }
     case "tend": {
       const healing = ITEMS[action.item].healing;

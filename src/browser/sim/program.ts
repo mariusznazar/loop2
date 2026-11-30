@@ -30,6 +30,7 @@ import {
   outsideReason,
   type Repertoire,
 } from "./understanding.js";
+import { lostBlows, repairedWear } from "./wear.js";
 import type {
   Action,
   Activity,
@@ -83,7 +84,8 @@ export type ActionPrice = {
  * feeding and eating use up of the piece the data marks for that use (the same first piece the
  * reason of a rule names, D-310), and the nature energy of a spell (D-175). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Opatrz” and
- * „Ucisk” by one piece of it (D-363, D-443); the bare verb, with no target, uses up nothing. A strike
+ * „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
+ * (D-363, D-443, D-145); the bare verb, with no target, uses up nothing. A strike
  * has no price, whatever its target, and nor does any action of walking, gathering or any other of
  * combat. Pure.
  */
@@ -123,6 +125,11 @@ export function actionPrice(
     case "pressure":
       if (item !== undefined) pieces.push({ item, count: 1 });
       break;
+    case "repair": {
+      const repair = item === undefined ? undefined : ITEMS[item].repair;
+      if (repair !== undefined) pieces.push({ ...repair.uses });
+      break;
+    }
     default:
       break;
   }
@@ -359,6 +366,51 @@ export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
 }
 
 /**
+ * Why „Napraw — {rzecz}” cannot repair `item` now (D-380, D-145): null where it can. The hand comes
+ * first: another item in the main hand, „w ręku: {rzecz}”, or none, „w ręku: nic”, since the repair
+ * takes nothing into an empty hand; then the wear, „za małe zużycie: {n} z {m} ciosów”, {n} being the
+ * blows `item` has lost and {m} the blows the mark of repair of its row gives back, which it must have
+ * lost at least; then the lack of the piece the repair uses up. A reason about the state of things stands
+ * before the lack in the backpack. `item` is a target of the action, so its row carries the mark.
+ */
+function repairRefusal(
+  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  item: ItemId,
+): string | null {
+  const repair = ITEMS[item].repair!;
+  const held = character.gear[WIELDING_SLOT];
+  if (held === null) return "w ręku: nic";
+  if (held !== item) return `w ręku: ${itemName(held)}`;
+  const lost = lostBlows(character.wear, item);
+  if (lost < repair.blows)
+    return `za małe zużycie: ${lost} z ${repair.blows} ciosów`;
+  return holds(character.backpack, repair.uses)
+    ? null
+    : lacking(character.backpack, repair.uses);
+}
+
+/**
+ * The backpack and the counts of blows after „Napraw — {rzecz}” repaired the piece of `item` in the main
+ * hand (D-145): the piece the repair uses up taken out of the backpack, and the count of the item's kind
+ * lowered by the blows its mark gives back; null where it cannot be carried out, in the cases
+ * `repairRefusal` names. Inputs are not changed.
+ */
+export function repaired(
+  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  item: ItemId,
+): Pick<RunCharacter, "backpack" | "wear"> | null {
+  if (repairRefusal(character, item) !== null) return null;
+  const { uses } = ITEMS[item].repair!;
+  return {
+    backpack: {
+      ...character.backpack,
+      [uses.item]: character.backpack[uses.item] - uses.count,
+    },
+    wear: repairedWear(character.wear, item),
+  };
+}
+
+/**
  * Why „Załóż — {rzecz}” cannot put a piece of `item` on (D-380, D-458), in the player's words: null
  * where it can. A reason about the state of a slot stands before the lack in the backpack.
  */
@@ -488,6 +540,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
         : lacking(backpack, { item: action.item, count: 1 });
     case "equip":
       return equipRefusal(run.character, action.item);
+    case "repair":
+      return repairRefusal(run.character, action.item);
     case "strike":
     case "kick":
     case "dodge":

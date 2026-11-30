@@ -638,6 +638,7 @@ test("each action names its group and each condition its section and place in th
       ["pressure", "foodAndCombat"],
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
+      ["repair", "crafting"],
     ],
   );
   const written = {
@@ -869,6 +870,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
       fits: "mainHand",
       weapon: { damage: 12 },
       binding: true,
+      repair: { uses: { item: "rope", count: 1 }, blows: 10 },
     },
   );
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
@@ -1045,6 +1047,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "craft", item: "rope" },
           { action: "craft", item: "club" },
+          { action: "repair", item: "club" },
         ],
       ],
     ],
@@ -1171,6 +1174,13 @@ const ROWS = [
     conditions: [],
     items: [],
   },
+  {
+    // D-121, D-195: „Napraw”, which a branch of the tree of simple tools opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "toolmaking" },
+    actions: ["repair"],
+    conditions: [],
+    items: [],
+  },
   ...["stick", "berry", "moss", "fiber", "stone"].map((item) => ({
     // Each item with the revealed tile that holds it.
     event: { kind: "tileHolds", item },
@@ -1184,6 +1194,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"

@@ -275,4 +275,16 @@ export const ACTIONS = {
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
   },
+  // „Napraw” takes the targets of the items that carry the mark of repair, and in the main hand gives
+  // back the blows that mark names, using up the piece it names (D-145).
+  repair: {
+    label: "Napraw",
+    group: "crafting",
+    status: "Naprawia",
+    minutes: 10,
+    itemTargets: { property: "repair" },
+    revealedBy: { kind: "treeDiscovered", skill: "toolmaking" },
+    icon: "auto-repair",
+    iconTitle: "Auto repair icon",
+  },
 } as const satisfies Record<string, ActionDef>;

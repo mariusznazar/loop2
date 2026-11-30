@@ -88,6 +88,7 @@ const skills = {
     grownBy: [
       { action: "craft", item: "rope" },
       { action: "craft", item: "club" },
+      { action: "repair", item: "club" },
     ],
     thresholds: [5, 15, 35],
   },
@@ -295,6 +296,13 @@ export const BRANCHES = {
     costs: [1, 2],
     effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
     preview: { base: 0, step: 2, unit: "min szybciej" },
+  },
+  repair: {
+    skill: "toolmaking",
+    name: "Naprawa",
+    description: "Sznur cofa 10 ciosów zużycia tłuka.",
+    costs: [3],
+    effect: { kind: "action", action: "repair" },
   },
 } as const satisfies Record<string, BranchDef>;
 
