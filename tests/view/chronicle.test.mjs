@@ -449,7 +449,8 @@ for (const { item, limit, refill, broke } of [
       bandage: 0,
       [item]: 3,
     };
-    const wear = { stick: 0, club: 0, [item]: limit - 1 };
+    // The stick's wear is a count of the character; the club's wear stands at its piece (D-145, D-471).
+    const wear = { stick: item === "stick" ? limit - 1 : 0 };
     let events = [];
     let run = null;
     for (let seed = 1; seed < 400 && events.length === 0; seed += 1) {
@@ -463,9 +464,12 @@ for (const { item, limit, refill, broke } of [
         backpack,
         noGear,
         wear,
-        // A club of the count is a piece of the club beside it.
-        Array.from({ length: item === "club" ? 3 : 0 }, () =>
-          pieceOfKind("club"),
+        // The three clubs of the backpack are pieces; the first has worn to its last blow, so the first
+        // strike breaks it, and the second piece is whole (D-471).
+        Array.from({ length: item === "club" ? 3 : 0 }, (_, index) =>
+          index === 0
+            ? { ...pieceOfKind("club"), wear: limit - 1 }
+            : pieceOfKind("club"),
         ),
       ).run;
       const played = [];
