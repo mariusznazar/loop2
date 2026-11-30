@@ -1335,33 +1335,59 @@
     transparent
   );
   mask:
-    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 6 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 29 / 51) calc(100% * 14 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 18 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 20 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 23 / 51) calc(100% * 24 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 26 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 19 / 51) calc(100% * 28 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 15 / 51) calc(100% * 30 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 11 / 51) calc(100% * 32 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 5 / 51) calc(100% * 34 / 56) no-repeat,
+    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 6 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 29 / 51) calc(100% * 14 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 18 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 20 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 23 / 51) calc(100% * 24 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 26 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 19 / 51) calc(100% * 28 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 15 / 51) calc(100% * 30 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 11 / 51) calc(100% * 32 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 5 / 51) calc(100% * 34 / 56)
+      no-repeat,
     var(--glow-rim-share) intersect,
-    var(--glow-solid) center / calc(100% * 51 / 51) calc(100% * 12 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 49 / 51) calc(100% * 18 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 47 / 51) calc(100% * 24 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 45 / 51) calc(100% * 28 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 43 / 51) calc(100% * 32 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 41 / 51) calc(100% * 34 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 39 / 51) calc(100% * 38 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 37 / 51) calc(100% * 40 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 35 / 51) calc(100% * 42 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 33 / 51) calc(100% * 44 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 46 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 48 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 50 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 52 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 17 / 51) calc(100% * 54 / 56) no-repeat,
-    var(--glow-solid) center / calc(100% * 9 / 51) calc(100% * 56 / 56) no-repeat;
+    var(--glow-solid) center / calc(100% * 51 / 51) calc(100% * 12 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 49 / 51) calc(100% * 18 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 47 / 51) calc(100% * 24 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 45 / 51) calc(100% * 28 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 43 / 51) calc(100% * 32 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 41 / 51) calc(100% * 34 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 39 / 51) calc(100% * 38 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 37 / 51) calc(100% * 40 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 35 / 51) calc(100% * 42 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 33 / 51) calc(100% * 44 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 46 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 48 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 50 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 52 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 17 / 51) calc(100% * 54 / 56)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 9 / 51) calc(100% * 56 / 56)
+      no-repeat;
 }
 
 .scene-mage[data-facing="left"]:has(~ .scene-otulina)::before {
@@ -1374,31 +1400,55 @@
   width: 106.25%;
   height: 62.5%;
   mask:
-    var(--glow-solid) center / calc(100% * 40 / 68) calc(100% * 8 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 10 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 36 / 68) calc(100% * 12 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 34 / 68) calc(100% * 14 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 16 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 28 / 68) calc(100% * 18 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 24 / 68) calc(100% * 20 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 20 / 68) calc(100% * 22 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 12 / 68) calc(100% * 24 / 40) no-repeat,
+    var(--glow-solid) center / calc(100% * 40 / 68) calc(100% * 8 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 10 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 36 / 68) calc(100% * 12 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 34 / 68) calc(100% * 14 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 16 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 28 / 68) calc(100% * 18 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 24 / 68) calc(100% * 20 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 20 / 68) calc(100% * 22 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 12 / 68) calc(100% * 24 / 40)
+      no-repeat,
     var(--glow-rim-share) intersect,
-    var(--glow-solid) center / calc(100% * 68 / 68) calc(100% * 6 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 66 / 68) calc(100% * 12 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 64 / 68) calc(100% * 16 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 62 / 68) calc(100% * 18 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 60 / 68) calc(100% * 20 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 58 / 68) calc(100% * 22 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 56 / 68) calc(100% * 24 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 54 / 68) calc(100% * 26 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 50 / 68) calc(100% * 28 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 46 / 68) calc(100% * 30 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 42 / 68) calc(100% * 32 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 34 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 36 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 26 / 68) calc(100% * 38 / 40) no-repeat,
-    var(--glow-solid) center / calc(100% * 16 / 68) calc(100% * 40 / 40) no-repeat;
+    var(--glow-solid) center / calc(100% * 68 / 68) calc(100% * 6 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 66 / 68) calc(100% * 12 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 64 / 68) calc(100% * 16 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 62 / 68) calc(100% * 18 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 60 / 68) calc(100% * 20 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 58 / 68) calc(100% * 22 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 56 / 68) calc(100% * 24 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 54 / 68) calc(100% * 26 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 50 / 68) calc(100% * 28 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 46 / 68) calc(100% * 30 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 42 / 68) calc(100% * 32 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 34 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 36 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 26 / 68) calc(100% * 38 / 40)
+      no-repeat,
+    var(--glow-solid) center / calc(100% * 16 / 68) calc(100% * 40 / 40)
+      no-repeat;
 }
 
 .scene[data-standing="dead"]

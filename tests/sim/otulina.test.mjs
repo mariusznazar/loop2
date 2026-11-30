@@ -173,7 +173,11 @@ test("with „Druga skóra” and a branch of another tree bought, „Otul” gi
     },
   });
   const runs = minutes(start, cold, CASTING, 50);
-  assert.equal(runs[3].wrap, null, "precondition: nothing lasts before „Otul” lands");
+  assert.equal(
+    runs[3].wrap,
+    null,
+    "precondition: nothing lasts before „Otul” lands",
+  );
   assert.deepEqual(runs[4].wrap, { kind: "lasting", blowsLeft: 3 });
   assert.deepEqual(runs[49].wrap, { kind: "lasting", blowsLeft: 3 });
 });

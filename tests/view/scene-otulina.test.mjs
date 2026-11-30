@@ -9,7 +9,11 @@ import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { createCharacter, send, setProgram } from "../../dist/browser/sim/game.js";
+import {
+  createCharacter,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
 import { Scene } from "../../dist/browser/view/scene.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
@@ -201,7 +205,11 @@ test("the mage stays where it stands at „Otul”, „Wyczuj — stick” and �
         changed(GATHER_STICK, action, 10),
       );
       const mage = before.mage();
-      assert.equal(mage.hasAttribute("data-walking"), false, JSON.stringify(action));
+      assert.equal(
+        mage.hasAttribute("data-walking"),
+        false,
+        JSON.stringify(action),
+      );
       assert.equal(mage.style.left, left, JSON.stringify(action));
     });
   }
