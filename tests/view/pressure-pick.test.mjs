@@ -64,15 +64,22 @@ function withPressureBought(state) {
   };
 }
 
-test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and before „Załóż”, with the icon of „Opatrz”", () => {
+test("„Ucisk” stands in „Żywność i walka” after the spells of combat and before „Załóż”, with the icon of „Opatrz”", () => {
   // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zasil — ognisko”; Żywność i walka — „Zjedz — jagoda”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”"
   const sections = actionPick(newKnowingGame(), EXPLORE);
   const food = sections.find((section) => section.name === "Żywność i walka");
   assert.ok(food, "the group „Żywność i walka” is in the pick");
   const labels = food.cells.map((cell) => cell.label);
   const at = labels.indexOf("Odskocz");
-  assert.equal(labels[at + 1], "Ucisk");
-  assert.equal(labels[at + 2], "Załóż");
+  // The spells of combat (D-290, D-363) stand between „Odskocz” and „Ucisk”; „Załóż” ends the group.
+  assert.deepEqual(labels.slice(at), [
+    "Odskocz",
+    "Iskra (10 energii natury)",
+    "Podmuch (20 energii natury)",
+    "Zawierucha (30 energii natury)",
+    "Ucisk",
+    "Załóż",
+  ]);
   // The view draws the icon from the action's data; the pick's cell carries none (see the report).
   assert.equal(ACTIONS.pressure.icon, ACTIONS.tend.icon);
 });
