@@ -185,7 +185,7 @@ test("a sent map run's character holds the counts of blows of the team's charact
 // no mark of binding, and the ranks act at the making of a piece (D-473), so the limit is the data's blows
 // whatever the character bought.
 test("the limit of blows of a weapon counted in pieces is the blows its data give, whatever ranks of „Mocne wiązanie” a character bought", () => {
-  // decision: D-145 "the count of blows that the next sentence gives is that of a weapon counted in pieces alone, which breaks at the limit of blows the data of the item give, leaving the main hand"
+  // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand; the count of blows that the next sentence gives is that of a weapon counted in pieces alone, which breaks at the limit of blows the data of the item give, leaving the main hand"
   assert.equal(blowLimit("stick"), STICK_BLOWS);
   const result = fight([always(STRIKE_STICK)], {
     gear: { mainHand: "stick" },
