@@ -1,6 +1,7 @@
 // The fox (task kamien-i-tluk, To do 11): its numbers and its one rule, the attack that reveals it,
-// the fight against it and the words of „Teraz” for it. The expectations are the task's numbers,
-// 36 health and a strike of 8, and arithmetic written out beside each case.
+// and the fight against it; the words of „Teraz” for it stand in tests/view/now-lines.test.mjs. The
+// expectations are the task's numbers, 36 health and a strike of 8, and arithmetic written out beside
+// each case.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -8,7 +9,6 @@ import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
-import { nowRows } from "../../dist/browser/view/now-lines.js";
 import { programFromRules } from "./program-fixture.mjs";
 
 const mapId = "forest";
@@ -115,25 +115,4 @@ test("a character that does nothing is killed by the thirteenth bite of the fox"
   assert.equal(result.characterHealth, 0);
   assert.equal(result.creatureHealth, 36);
   assert.equal(result.exchanges.length, 13);
-});
-
-// Catches the fox's name read in the nominative or built by the view's own rule in place of the
-// field of its data.
-test("„Teraz” in the minutes of an attack by the fox says „Walczy z lisem”", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
-  const { program } = runOf("kick");
-  const rows = nowRows(
-    {
-      now: { kind: "combat", creatureId: "fox" },
-      next: { kind: "none" },
-    },
-    program,
-  );
-  assert.deepEqual(rows.now, {
-    icon: null,
-    text: "Walczy z lisem",
-    role: "text",
-    right: null,
-  });
 });
