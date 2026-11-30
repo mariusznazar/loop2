@@ -256,7 +256,7 @@ const dies = (team, index, nowMs) =>
     team.characters[index],
     {},
     nowMs,
-    team.characters[index].gear,
+    team.characters[index],
   );
 
 /** The uses of the team's resurrection at a moment, as a pair: the uses left and the moment of the next return. */

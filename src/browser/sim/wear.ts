@@ -27,6 +27,11 @@ export function newWear(): Wear {
   return Object.fromEntries(weaponItems().map((id) => [id, 0])) as Wear;
 }
 
+/** Whether two counts of blows hold the same number for every kind of weapon of the data. */
+export function sameWear(left: Wear, right: Wear): boolean {
+  return weaponItems().every((weapon) => left[weapon] === right[weapon]);
+}
+
 /**
  * The limit of blows of a weapon for a character holding `skills` (D-145, D-379): the blows its data
  * give, with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row carries the

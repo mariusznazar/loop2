@@ -58,9 +58,10 @@ function withLoop(
 /**
  * A map run of an earning loop at minute 0 (D-241, D-249): the program of the earning loop reduced to the
  * repertoire of the run's skills, the skills and traits those of the team's `character` now, the
- * equipment the take list takes from the chest as it stands, whether the map is solved or not, and the
- * gear the game keeps at the character, whole and apart from the chest (D-452). The
- * map run is not marked, and nothing is discovered, counted or reported by it.
+ * equipment the take list takes from the chest as it stands, whether the map is solved or not, the
+ * gear the game keeps at the character, whole and apart from the chest (D-452), and the character's
+ * counts of blows (D-145). The map run is not marked, and nothing is discovered, counted or reported
+ * by it.
  */
 function beginRun(
   state: GameState,
@@ -87,6 +88,7 @@ function beginRun(
     character.skills,
     equipment.backpack,
     character.gear,
+    character.wear,
   );
   return { run: started.run, chest: equipment.chest };
 }
@@ -192,8 +194,9 @@ export function waitingPractice(loop: EarningLoop): Practice {
  * Stops the earning loop of a character at once (D-245): the practice waiting at the earning loop is paid
  * into the character's skills, the earning loop is dropped, and the sum paid is written into
  * `stoppedLoops`, `{}` where none waited. The items the map run carries are lost and its loot does
- * not reach the chest; its gear is merged into the character's as at every end of a map run of an
- * earning loop (`teamAtRunEnd`, D-460). With no earning loop of that character, returns the very state.
+ * not reach the chest; its gear is merged into the character's, and its counts of blows become the
+ * character's, as at every end of a map run of an earning loop (`teamAtRunEnd`, D-460, D-145). With no
+ * earning loop of that character, returns the very state.
  */
 export function stopLoop(
   state: GameState,
@@ -215,7 +218,7 @@ export function stopLoop(
         team: teamAtRunEnd(
           paidState.team,
           characterId,
-          loop.run.character.gear,
+          loop.run.character,
           false,
         ),
         stoppedLoops: { ...state.stoppedLoops, [characterId]: paid },
@@ -338,7 +341,7 @@ function takeEnd(
       found.character,
       waitingPractice(loop),
       nowMs,
-      run.character.gear,
+      run.character,
     );
     team = settled.team;
     chest = team.chest;
@@ -367,7 +370,7 @@ function takeEnd(
     team = teamAtRunEnd(
       { ...team, chest: { pieces } },
       characterId,
-      run.character.gear,
+      run.character,
       false,
     );
     chest = team.chest;
@@ -419,8 +422,9 @@ function takeEnd(
  * gathered; where the earning loop goes on, the run of map runs with no death starts anew at 0 and the
  * loop record stays. The carried items go with the run and the chest stays as it stood. At every end
  * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), after
- * the loot of a completion, and taken where the death finds no use left (D-190); the next map run
- * starts with the gear so merged. One `loopRunEnded` event follows for the end.
+ * the loot of a completion, and the character takes the map run's counts of blows (D-145); both are
+ * taken, every count set to 0, where the death finds no use left (D-190); the next map run starts with
+ * the gear so merged and those counts. One `loopRunEnded` event follows for the end.
  * With no earning loop or a map run that goes on, returns the very state without reading `nowMs`; otherwise a
  * `nowMs` that is no safe integer is a RangeError.
  */

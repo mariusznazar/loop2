@@ -8,8 +8,15 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { BALANCE } from "./data/balance.js";
 import { mapRunEnded } from "./run.js";
 import { pieceCount } from "./trip.js";
+import { newWear, sameWear } from "./wear.js";
 import type { GameResult } from "./game.js";
-import type { Character, CharacterId, GameState, Gear, Team } from "./types.js";
+import type {
+  Character,
+  CharacterId,
+  GameState,
+  RunCharacter,
+  Team,
+} from "./types.js";
 
 /** Why the player's act on a gear slot was refused. */
 export type GearRefusal =
@@ -223,29 +230,33 @@ export function gearPick(
 }
 
 /**
- * The team after the end of a map run of the character `characterId`, whose gear stood at `runGear`
- * at that end (D-183, D-190, D-460), merged slot by slot. A slot the player changed since that map run
- * started keeps the player's choice, and the piece the map run left in it goes to the chest, in the
- * order of the slots of the data, or is lost where the chest has no room, as loot beyond the free room
- * of the chest is; any other slot takes what the map run left. Where the death that ended the map run
+ * The team after the end of a map run of the character `characterId`, whose gear and counts of blows
+ * stood at `runCharacter`'s at that end (D-183, D-190, D-460), the gear merged slot by slot. A slot the
+ * player changed since that map run started keeps the player's choice, and the piece the map run left
+ * in it goes to the chest, in the order of the slots of the data, or is lost where the chest has no
+ * room, as loot beyond the free room of the chest is; any other slot takes what the map run left. The
+ * character takes the counts of blows the map run left, whichever piece then stands in a slot, since
+ * the count is the character's for a kind of weapon (D-145). Where the death that ended the map run
  * takes the gear (`taken`), the gear of the map run is lost: a changed slot keeps the player's choice,
- * any other is emptied, and nothing goes to the chest. The changed slots are cleared. The very team
- * where nothing changes, and for a character the team does not list.
+ * any other is emptied, nothing goes to the chest, and every count of blows is 0 (D-145, D-190). The
+ * changed slots are cleared. The very team where nothing changes, and for a character the team does
+ * not list.
  */
 export function teamAtRunEnd(
   team: Team,
   characterId: CharacterId,
-  runGear: Gear,
+  runCharacter: Pick<RunCharacter, "gear" | "wear">,
   taken: boolean,
 ): Team {
   const before = team.characters.find((listed) => listed.id === characterId);
   if (!before) return team;
   const gear = { ...before.gear };
+  const wear = taken ? newWear() : { ...runCharacter.wear };
   const pieces = { ...team.chest.pieces };
   let room = BALANCE.chestCapacity - pieceCount(pieces);
-  let changed = before.changedSlots.length > 0;
+  let changed = before.changedSlots.length > 0 || !sameWear(before.wear, wear);
   for (const slot of gearSlots()) {
-    const left = taken ? null : runGear[slot];
+    const left = taken ? null : runCharacter.gear[slot];
     if (!before.changedSlots.includes(slot)) {
       changed ||= gear[slot] !== left;
       gear[slot] = left;
@@ -256,7 +267,7 @@ export function teamAtRunEnd(
     }
   }
   if (!changed) return team;
-  const after: Character = { ...before, gear, changedSlots: [] };
+  const after: Character = { ...before, gear, wear, changedSlots: [] };
   return {
     ...team,
     chest: { pieces },
@@ -267,12 +278,13 @@ export function teamAtRunEnd(
 }
 
 /**
- * The team after „Zakończ” or „Restart” ends the manual map run of `state` (D-183): before a completion
- * and a death the map run's gear becomes its character's; after either, the team as it stands, since
- * the completion and the settled death have given the gear already. The very team with no map run.
+ * The team after „Zakończ” or „Restart” ends the manual map run of `state` (D-183, D-145): before a
+ * completion and a death the map run's gear and counts of blows become its character's; after either,
+ * the team as it stands, since the completion and the settled death have given them already. The very
+ * team with no map run.
  */
 export function teamAtRunStop(state: GameState): Team {
   const run = state.run;
   if (!run || mapRunEnded(run)) return state.team;
-  return teamAtRunEnd(state.team, run.character.id, run.character.gear, false);
+  return teamAtRunEnd(state.team, run.character.id, run.character, false);
 }

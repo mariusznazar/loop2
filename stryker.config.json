@@ -67,6 +67,7 @@
       "tests/sim/traits.test.mjs",
       "tests/sim/tree-entry.test.mjs",
       "tests/sim/trip.test.mjs",
+      "tests/sim/weapon-wear-runs.test.mjs",
       "tests/sim/weapon-wear.test.mjs",
       "tests/sim/world.test.mjs"
     ]

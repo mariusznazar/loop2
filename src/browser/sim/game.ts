@@ -49,7 +49,6 @@ import type {
   DeathSettlement,
   GameMapRun,
   GameState,
-  Gear,
   MapId,
   MapRun,
   Pace,
@@ -58,6 +57,7 @@ import type {
   Practice,
   ProgramId,
   RuleId,
+  RunCharacter,
   Team,
   Traits,
   Understanding,
@@ -661,9 +661,10 @@ export function setPace(state: GameState, pace: Pace): GameResult {
  * renewal after `nowMs`, and a death with the clock running leaves its moment as it runs, which a
  * death settled at an earlier real moment after another never moves back (D-240); the settlement
  * holds the uses spent after it. With none left the character loses all its practice and ranks and its
- * generation number grows by one, the uses and their moment unchanged. The gear goes as
- * `teamAtRunEnd` gives it from `runGear`, the gear the map run left: taken where no use is left at `nowMs`, a character with no practice included, and given back
- * otherwise, the death that spends the last use included (D-190). `nowMs` is taken as a safe
+ * generation number grows by one, the uses and their moment unchanged. The gear and the counts of
+ * blows go as `teamAtRunEnd` gives them from `runCharacter`, the map run's character as it was left:
+ * taken, every count set to 0, where no use is left at `nowMs`, a character with no practice included,
+ * and given back otherwise, the death that spends the last use included (D-190, D-145). `nowMs` is taken as a safe
  * integer; the caller checks it. A safe `nowMs` that carries a moment of the clock beyond the safe
  * integers is still a RangeError (D-386).
  */
@@ -672,11 +673,11 @@ export function teamAfterDeath(
   died: Character,
   gathered: Practice,
   nowMs: number,
-  runGear: Gear,
+  runCharacter: Pick<RunCharacter, "gear" | "wear">,
 ): { team: Team; settlement: DeathSettlement } {
   const { spent, nextReturnMs } = usesAt(team, nowMs);
   const noneLeft = spent >= BALANCE.resurrectionUses;
-  const geared = teamAtRunEnd(team, died.id, runGear, noneLeft);
+  const geared = teamAtRunEnd(team, died.id, runCharacter, noneLeft);
   if (hasNoPractice(died.skills, gathered))
     return { team: geared, settlement: { kind: "noPractice" } };
   if (!noneLeft)
@@ -713,8 +714,9 @@ export function teamAfterDeath(
  * run's character having no earning loop and so no practice gathered at one: a character with no
  * practice leaves the team and itself as they were; otherwise, with a use of the team's resurrection
  * left it is spent, and with none left the character loses all its practice and ranks and its
- * generation number grows by one; the gear the map run left becomes the character's, or is taken where
- * no use is left, a character with no practice included (D-190). The map run holds how it went; its own
+ * generation number grows by one; the gear and the counts of blows the map run left become the
+ * character's, or are taken, every count set to 0, where no use is left, a character with no practice
+ * included (D-190, D-145). The map run holds how it went; its own
  * skills, the chest, the programs, the Understanding and the solved maps are out of reach, and the
  * mark of a solved map plays no part. With no map run, no death or a death settled, returns the very
  * state it got, without reading `nowMs`; otherwise a `nowMs` that is no safe integer, or whose
@@ -731,13 +733,7 @@ export function settleDeath(state: GameState, nowMs: number): GameResult {
   const died = state.team.characters.find(
     (character) => character.id === run.character.id,
   )!;
-  const settled = teamAfterDeath(
-    state.team,
-    died,
-    {},
-    nowMs,
-    run.character.gear,
-  );
+  const settled = teamAfterDeath(state.team, died, {}, nowMs, run.character);
   return {
     state: {
       ...state,
@@ -990,11 +986,12 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     for (const { item, count } of deposited)
       pieces[item] = (pieces[item] ?? 0) + count;
     current = { ...current, team: { ...current.team, chest: { pieces } } };
-    // The gear the map run left becomes the character's in the game minute of the completion (D-183).
+    // The gear and the counts of blows the map run left become the character's in the game minute of
+    // the completion (D-183, D-145).
     const team = teamAtRunEnd(
       current.team,
       run.character.id,
-      run.character.gear,
+      run.character,
       false,
     );
     current = { ...current, team };
