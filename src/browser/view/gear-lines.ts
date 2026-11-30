@@ -48,7 +48,7 @@ export function pieceWords(piece: Piece): string {
  * piece in the hand gives (D-471), and the wear words of the count for a kind counted in pieces. Throws
  * where a kind kept piece by piece is in the hand with no piece of it: the load refuses such a document.
  */
-function mainHandWords(
+export function mainHandWords(
   item: ItemId,
   piece: Piece | null,
   wear: Wear,
