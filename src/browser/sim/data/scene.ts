@@ -93,7 +93,8 @@ export const SCENE_MAGES = {
 /**
  * The sheets of a creature that attacks, by its id: standing, running, biting and dying, each in its
  * frame size, which is common to all four of them. The scene places a creature by its frame's bottom
- * edge; the wolf's feet stand on that edge, the bear's stand a few rows above it in its own sheets. The
+ * edge; the wolf's feet stand on that edge, the bear's and the fox's stand above it in their own sheets, by the
+ * rows `SCENE_FIGHT.sink` gives for each. The
  * pictures are the pack LPC Wolf's own side views of the wolf in the frames of the scene, facing left (D-271):
  * the idle sheet is the standing frame of its walk, the run sheet serves the creature that runs in and
  * runs off, the bite sheet loops while the creature fights and starts on the frame the idle sheet is,
@@ -122,25 +123,35 @@ export const SCENE_CREATURES = {
     bite: { file: "bear-bite.png", width: 64, height: 64, frames: 3 },
     death: { file: "bear-death.png", width: 64, height: 64, frames: 4 },
   },
+  fox: {
+    idle: { file: "fox-idle.png", width: 64, height: 64, frames: 1 },
+    run: { file: "fox-run.png", width: 64, height: 64, frames: 4 },
+    bite: { file: "fox-bite.png", width: 64, height: 64, frames: 4 },
+    death: { file: "fox-death.png", width: 64, height: 64, frames: 4 },
+  },
 } as const satisfies Record<CreatureId, SceneCreatureSheets>;
 
 /**
  * Where a creature stands at the mage, in the scene's pixels. The mage's figure is columns 20 to 44 of
  * its frame when it faces right and, mirrored about the frame's middle, columns 19 to 43 when it faces
- * left, and it faces the creature; the creature's frame, which its sheets fill from its nose to its tail,
- * starts `gap` pixels from the figure on the creature's side. A creature stands on the right of the mage
+ * left, and it faces the creature; the creature's frame starts `gap` pixels from the figure on the
+ * creature's side. The wolf's and the bear's sheets fill their frames from the nose, within three columns
+ * of the frame's edge, but the fox's figure starts seven or eight columns into its frame, so the fox
+ * stands about ten pixels from the mage. A creature stands on the right of the mage
  * where its frame then lies inside the scene, as it does at every place the mage stands at but the
  * right edge, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
  * over the gap, its middle on the gap's middle and its bottom edge `cloudUp` pixels above the ground
  * line. `sink` is how many rows below the ground line the bottom edge of a creature's frame stands, so
- * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's a few
- * rows above it in its own sheets.
+ * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's 4
+ * rows above it and the fox's 16 rows above it in their own sheets. The fox's sheets are the walk rows of its
+ * pack, which has no attack and no death for it: its bite sheet is two of its walk frames in turn and its
+ * death sheet is walk frames, the last two turned upside down (D-271).
  */
 export const SCENE_FIGHT = {
   mageFigure: { left: 20, right: 44 },
   gap: 2,
   cloudUp: 3,
-  sink: { wolf: 0, bear: 4 },
+  sink: { wolf: 0, bear: 4, fox: 16 },
 } as const satisfies {
   mageFigure: { left: number; right: number };
   gap: number;

@@ -7,6 +7,7 @@ import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { SolvingRequirement } from "../sim/run.js";
+import { capitalized } from "./capitalized.js";
 
 const PAUSED_SUFFIX = " (pauza)";
 
@@ -28,14 +29,22 @@ const REQUIREMENT_NAMES = {
   defeatedAttacks: "Pokonane napaści",
 } as const;
 
+/** The name of a requirement in the header: the words of its kind, for the pieces the item's name and „ w plecaku”. */
+function requirementName(requirement: SolvingRequirement): string {
+  if (requirement.kind === "backpackItem")
+    return `${capitalized(ITEMS[requirement.item].name)} w plecaku`;
+  return REQUIREMENT_NAMES[requirement.kind];
+}
+
 /**
  * The words of a requirement of the solving condition in the header: its name and its numbers,
- * „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten
- * attacks (D-133). The count is the map run's current one, so after a death of cold the streak
- * reads 0 and never the longest one (D-135). Pure.
+ * „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten
+ * attacks and „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such
+ * as „Kamień w plecaku 7/10” (D-133). The count is the map run's current one, so after a death of
+ * cold the streak reads 0 and never the longest one (D-135). Pure.
  */
 export function requirementText(requirement: SolvingRequirement): string {
-  return `${REQUIREMENT_NAMES[requirement.kind]} ${requirement.count}/${requirement.required}`;
+  return `${requirementName(requirement)} ${requirement.count}/${requirement.required}`;
 }
 
 /**
@@ -60,7 +69,7 @@ export function pauseLabel(state: GameState): string | null {
 /** The name of an item or of the campfire, with a capital first letter. */
 function discoveredItemName(id: Understanding["items"][number]): string {
   const name = id === CAMPFIRE.id ? CAMPFIRE.name : ITEMS[id].name;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
 }
 
 /** A creature's name with a capital first letter. */
@@ -68,7 +77,7 @@ function discoveredCreatureName(
   id: Understanding["creatures"][number],
 ): string {
   const name = CREATURES[id].name;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(name);
 }
 
 /** A condition's label, followed for a condition that takes a number by „ … ” and its unit. */

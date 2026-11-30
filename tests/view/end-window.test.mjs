@@ -612,13 +612,14 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
       "Zakończ",
       "Otwarte: Las — wataha →",
       "Otwarte: Las — głębiej II →",
+      "Otwarte: Zbocze →",
     ]);
     const last = withRun(SOLVED, { mapId: "forestLair" });
     await show(last);
     assert.deepEqual(
       labels(buttonsOf(container)),
       ["Restart", "Zakończ"],
-      "the last map of the data opens none",
+      "a map that opens none has no „Otwarte: …” button",
     );
   });
 });

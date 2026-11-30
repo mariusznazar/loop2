@@ -119,8 +119,12 @@ stworzeń, rodzajów działań i warunków, umiejętności postaci i gałęzi ic
 drzew, górną granicę energii natury, pojemność skrzyni, liczbę użyć
 wskrzeszenia drużyny (zużytych użyć nie może być więcej, także w rozliczeniu
 śmierci, która zużyła użycie), predyspozycje
-archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę) oraz progi
-wprawy, od których zależą punkty do wydania na rangi. Zmiana którejś
+archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę), progi
+wprawy, od których zależą punkty do wydania na rangi, oraz granicę ciosów
+każdej broni: licznik ciosów postaci, postaci przebiegu i wyniku walki jest mniejszy od
+granicy, jaką dają ciosy z danych broni i kupione rangi „Mocne wiązanie”
+(D-145, D-379), więc obniżenie ciosów broni w danych odrzuca zapis, którego
+licznik stoi na nowej granicy albo nad nią. Zmiana którejś
 z tych rzeczy nie podnosi wersji sama (poza dodaniem albo usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje grę, jakiej reguły już nie robią; te ją podnoszą), ale dokumenty bieżącej wersji, które
 jej już nie spełniają, są odrzucane jako uszkodzone (powód `shape`, zdanie
 „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.”), nie jako

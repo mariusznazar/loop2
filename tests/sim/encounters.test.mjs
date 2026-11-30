@@ -370,7 +370,6 @@ test("editing during the wait preserves encounter state and resolves with the ne
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero, wounds taken in combat do not"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-141 "Editing the program during the encounter leaves its resolution minute, attack generator and cooldown intact, and resets solving progress as D-131 gives"
-  // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const state = fighting();
@@ -382,7 +381,7 @@ test("editing during the wait preserves encounter state and resolves with the ne
     waiting,
     programFromRules({
       condition: ALWAYS,
-      action: { kind: "strikeWithStick" },
+      action: { kind: "strike", item: "stick" },
     }),
   ).state;
   for (const key of [
@@ -410,7 +409,7 @@ test("combat filters unavailable actions and group conditions through the curren
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   for (const blocked of ["action", "group"]) {
     const program = programFromRules(
-      { condition: ALWAYS, action: { kind: "strikeWithStick" } },
+      { condition: ALWAYS, action: { kind: "strike", item: "stick" } },
       { condition: ALWAYS, action: { kind: "kick" } },
     );
     if (blocked === "group") {
@@ -433,7 +432,7 @@ test("combat filters unavailable actions and group conditions through the curren
     state.run.character.backpack.stick = 1;
     if (blocked === "action")
       state.understanding.actions = state.understanding.actions.filter(
-        (kind) => kind !== "strikeWithStick",
+        (kind) => kind !== "strike",
       );
     else
       state.understanding.conditions = state.understanding.conditions.filter(
@@ -454,7 +453,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
   // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz — patyk”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const state = prepared();
@@ -482,7 +481,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
 test("the discovered wolf stays known through another attack, restart and end", () => {
   // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
   // decision: D-119 "The Understanding belongs to the player"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz — patyk”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack, and later attacks of an already known creature leave time running unless the minute discovers something else"
   const initial = prepared();
   initial.understanding.creatures = [];
@@ -521,7 +520,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band"
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz — patyk”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared();
@@ -543,15 +542,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
     ["activityFinished", "tileRevealed", "attacked", "discovered"],
   );
   assert.deepEqual(result.state.discovery, {
-    actions: [
-      "walkTo",
-      "gather",
-      "patrol",
-      "strikeWithStick",
-      "kick",
-      "dodge",
-      "equip",
-    ],
+    actions: ["walkTo", "gather", "patrol", "strike", "kick", "dodge", "equip"],
     conditions: [
       "hereBelow",
       "itemBelow",
@@ -575,7 +566,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz — patyk”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared(programFromRules());
@@ -596,7 +587,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   assert.deepEqual(result.state.ruleCounts, { 1: 0 });
   assert.equal(result.state.run.current, null);
   assert.deepEqual(result.state.discovery, {
-    actions: ["wander", "strikeWithStick", "kick", "dodge", "equip"],
+    actions: ["wander", "strike", "kick", "dodge", "equip"],
     conditions: [
       "temperatureBelow",
       "healthBelow",
@@ -617,7 +608,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
 test("a departed creature starts cooldown but adds no defeated attack", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), and deals a base 6 damage increased by its bought branch ranks, „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
   // decision: D-144 "Another dodge refreshes that reduction"
   // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
@@ -807,8 +798,8 @@ const COMBAT_SPLITS = [
 for (const scenario of COMBAT_SPLITS) {
   test(`combat time splitting preserves every state and ordered event: ${scenario.name}`, () => {
     // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-    // decision: D-143 "The first wolf attack brings the wolf, „Uderz — patyk”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
-    // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), and deals a base 6 damage increased by its bought branch ranks, „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+    // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+    // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
     // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
     // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
     // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"

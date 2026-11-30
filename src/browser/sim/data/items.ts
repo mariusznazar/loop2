@@ -48,14 +48,37 @@ export type ItemDef = {
   };
   /** Present for an item a slot of the gear can hold: the one place of the gear it fits (D-456). */
   fits?: GearPlace;
+  /**
+   * Present for an item that is a weapon: the damage one strike with it deals, before bought ranks
+   * (D-144), and the blows of wear it withstands before it breaks, before bought ranks (D-145).
+   */
+  weapon?: {
+    damage: number;
+    blows: number;
+  };
+  /**
+   * Present for an item held together by binding: the blows it withstands rise with the bought
+   * ranks of „Mocne wiązanie” (D-379), and with no other item's.
+   */
+  binding?: true;
+  /**
+   * Present for an item mended with „Napraw” (D-145): the piece one repair uses up and the blows of
+   * wear it gives back, which the item must have lost, at least, for the repair to be carried out.
+   */
+  repair?: {
+    uses: { item: ItemId; count: number };
+    blows: number;
+  };
 };
 
 /**
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
- * place of the gear an item fits, gives „Załóż” its targets (D-458).
+ * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
+ * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets (D-145).
  */
-export type TargetProperty = "recipe" | "healing" | "fits";
+export type TargetProperty =
+  "recipe" | "healing" | "fits" | "weapon" | "repair";
 
 /** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
 function wordsOf(resource: ResourceId) {
@@ -67,17 +90,21 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe"> & {
+type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
   revealedBy: { kind: string; item: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
   };
+  repair?: {
+    uses: { item: string; count: number };
+    blows: number;
+  };
 };
 
 /**
- * The rows of the items; the type checker holds that every resource has one. The bandage is an item
- * no map holds, so it has no resource row and carries its own words. Fiber has no use yet.
+ * The rows of the items; the type checker holds that every resource has one. The rope, the club and
+ * the bandage are items no map holds, so they have no resource row and carry their own words.
  */
 const ITEM_ROWS = {
   stick: {
@@ -86,6 +113,7 @@ const ITEM_ROWS = {
     fuel: { burnMinutes: 20 },
     lightable: { burnMinutes: 3, warmth: 0.15 },
     fits: "mainHand",
+    weapon: { damage: 6, blows: 8 },
   },
   berry: {
     ...wordsOf("berry"),
@@ -99,6 +127,37 @@ const ITEM_ROWS = {
   fiber: {
     ...wordsOf("fiber"),
     revealedBy: { kind: "tileHolds", item: "fiber" },
+  },
+  stone: {
+    ...wordsOf("stone"),
+    revealedBy: { kind: "tileHolds", item: "stone" },
+  },
+  rope: {
+    name: "sznur",
+    plural: { few: "sznury", many: "sznurów" },
+    icon: "rope-coil",
+    iconTitle: "Rope coil icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
+  },
+  club: {
+    name: "tłuk",
+    plural: { few: "tłuki", many: "tłuków" },
+    icon: "wood-club",
+    iconTitle: "Wood club icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "mainHand",
+    weapon: { damage: 12, blows: 20 },
+    binding: true,
+    repair: { uses: { item: "rope", count: 1 }, blows: 10 },
   },
   bandage: {
     name: "opatrunek",
@@ -115,5 +174,19 @@ const ITEM_ROWS = {
 /** The identifier of an item: a key of `ITEMS`. */
 export type ItemId = keyof typeof ITEM_ROWS;
 
+/** The identifier of an item whose row carries a weapon (D-144): a kind of weapon. */
+export type WeaponId = {
+  [K in ItemId]: (typeof ITEM_ROWS)[K] extends { weapon: object } ? K : never;
+}[ItemId];
+
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
+
+/**
+ * The item each former kind of action named in its own kind, by that kind: the target the action that
+ * took its place has, where the reader of a previous save's programs translates it (D-401). A change
+ * that rewrites a kind of action adds its entry here.
+ */
+export const FORMER_ACTION_ITEMS = {
+  strikeWithStick: "stick",
+} as const satisfies Record<string, ItemId>;

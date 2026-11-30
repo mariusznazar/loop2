@@ -40,7 +40,10 @@ export const lightFire = { kind: "lightCampfire" };
 export const lightItem = { kind: "lightItem" };
 export const feedFire = { kind: "feedCampfire" };
 export const eat = { kind: "eat" };
-export const strike = { kind: "strikeWithStick" };
+export const strike = { kind: "strike", item: "stick" };
+export const strikeWith = (item) => ({ kind: "strike", item });
+export const equip = (item) => ({ kind: "equip", item });
+export const craft = (item) => ({ kind: "craft", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const tend = (item) => ({ kind: "tend", item });
@@ -702,6 +705,146 @@ export const forestBandages = program({
   groups: settlingGroups({ fight: true, berries: 4, bandages: true }),
 });
 
+/**
+ * For Zbocze, which is solved with ten stones in the backpack at the completion: a program that
+ * gathers stone wherever it stands away from its campfire, walks from the campfire to a stone it
+ * knows, or wanders to look for one, until the backpack holds ten, and keeps them to the end. The cold
+ * comes before the stone: below 36 degrees it walks back to its campfire, lights it or feeds it, and
+ * where it has none it builds one on the tile it stands on, since the sticks and berries of Zbocze lie
+ * too sparse to look for a tile that holds both. With ten stones the backpack has room for five pieces
+ * besides, so it keeps three sticks and two berries, and fetches them from the tiles it knows. It
+ * takes eight sticks and seven berries from the chest and brings stone out, so the stone of the maps
+ * after Zbocze comes from it.
+ */
+export const slopeStoneKeeper = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: [["stone", 15], ...STICKS_AND_BERRIES_OUT],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    FIGHT,
+    {
+      name: "Zimno",
+      when: temperatureBelow(36),
+      rules: [
+        [always, lightFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [always, walkToFire],
+        [always, feedFire],
+        [always, explore],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Głód",
+      when: satietyBelow(50),
+      rules: [
+        [itemBelow("berry", 1), gather("berry")],
+        [itemBelow("berry", 1), walkTo("berry")],
+      ],
+    },
+    {
+      name: "Z dala od ogniska",
+      when: awayFromFire,
+      rules: [
+        [itemBelow("stone", 10), gather("stone")],
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stick", 3), gather("stick")],
+        [always, explore],
+        [always, walkToFire],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stick", 3), gather("stick")],
+        [itemBelow("stone", 10), walkTo("stone")],
+        [itemBelow("stick", 3), walkTo("stick")],
+        [itemBelow("berry", 2), walkTo("berry")],
+        [itemBelow("stone", 10), wander],
+      ],
+    },
+  ],
+});
+
+/**
+ * For Las — jar: the settling program with a group "Walka" that puts the club on before it strikes
+ * with it, strikes with a stick where it holds no club, and kicks where it holds neither. It makes the
+ * rope from the fibre of the map and the club from the stone it carries in, a stick and the rope: it
+ * gathers fibre away from its campfire while it stands warm, above 36.6 degrees, walks from the
+ * campfire to fibre it knows, and makes a club while it holds none in the backpack, so a second stone
+ * gives a spare. It takes two stones, eight sticks and five berries from the chest; no map of the
+ * chain that opens Las — jar gives stone, so in the check of the map it goes in without it and fights
+ * with sticks.
+ */
+export const ravineClub = program({
+  take: [
+    ["stone", 2],
+    ["stick", 8],
+    ["berry", 5],
+  ],
+  bring: ALL_OUT,
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    {
+      name: "Walka",
+      rules: [
+        [always, equip("club")],
+        [always, strikeWith("club")],
+        [always, strike],
+        [always, kick],
+      ],
+    },
+    {
+      name: "Głód",
+      when: satietyBelow(50),
+      rules: [[itemBelow("berry", 1), gather("berry")]],
+    },
+    {
+      name: "Miejsce na ognisko",
+      when: awayFromFire,
+      rules: [
+        [temperatureBelow(36.6), walkToFire],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [always, walkToFire],
+        [always, explore],
+        [hereBelow("berry", 1), wander],
+        [hereBelow("stick", 1), wander],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36.4),
+      rules: [
+        [always, lightFire],
+        [itemBelow("stick", 2), gather("stick")],
+      ],
+    },
+    {
+      name: "Narzędzia",
+      rules: [
+        [itemBelow("club", 1), craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stick", 6), gather("stick")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+        [itemBelow("berry", 4), gather("berry")],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -728,4 +871,6 @@ export const REFERENCE_PROGRAMS = {
   wastelandCleanFlame,
   forestSettledVariantExample,
   forestBandages,
+  slopeStoneKeeper,
+  ravineClub,
 };

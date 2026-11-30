@@ -1,6 +1,8 @@
 // Expectations: D-191, D-193, D-194, D-197, D-198, D-374 and D-379 in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
@@ -23,9 +25,12 @@ import { actionFeasible } from "../../dist/browser/sim/program.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { neighbours } from "../../dist/browser/sim/hex.js";
 import {
+  actionMinutes,
+  bindingBlowsOf,
   branchRank,
   buyBranch,
   skillProgress,
+  skillsGrowing,
 } from "../../dist/browser/sim/skills.js";
 import { editorRepertoire } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
@@ -109,7 +114,7 @@ test("new characters own independent zero practice and empty ranks, with level o
 test("all cumulative thresholds of D-379 grant exactly one point and level each, then stop", () => {
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-379 "The nine character skills give a level and a point at each of these amounts of practice"
+  // decision: D-379 "The ten character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450],
     campfireCrafting: [20, 55, 110, 190],
@@ -120,6 +125,7 @@ test("all cumulative thresholds of D-379 grant exactly one point and level each,
     dodging: [4, 15],
     eating: [15, 40, 80],
     tending: [10, 28, 60, 110],
+    toolmaking: [5, 15, 35],
   };
   for (const [id, thresholds] of Object.entries(expected)) {
     thresholds.forEach((threshold, index) => {
@@ -571,7 +577,7 @@ test("crafting, feeding, item lighting and eating grant one only when their effe
 });
 
 test("combat practice counts damaging effects and effective dodges, not last or unused dodge requests", () => {
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), and deals a base 6 damage increased by its bought branch ranks, „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
   // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero"
   // decision: D-191 "A character skill grows by practice, which counts only its actions that ended in effect"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
@@ -587,7 +593,7 @@ test("combat practice counts damaging effects and effective dodges, not last or 
   const hit = resolveCombat(
     stick,
     "wolf",
-    program({ kind: "strikeWithStick" }),
+    program({ kind: "strike", item: "stick" }),
   );
   assert.equal(hit.exchanges[0].characterAction.damage, 14);
   assert.deepEqual(hit.practice, { oneHandedCombat: 2 });
@@ -613,7 +619,7 @@ test("combat practice counts damaging effects and effective dodges, not last or 
 });
 
 test("the combat resolution minute adds its successful strikes to the run's earlier practice", () => {
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), and deals a base 6 damage increased by its bought branch ranks, „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage the weapon's data give, 6 for the stick and 12 for the club, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which sets one pending reduction of a base 5 damage increased by its bought branch ranks for the next damaging enemy strike"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   // D-379: 6 + 4*2 = 14 damage, so two strikes defeat the 24-health wolf.
@@ -640,7 +646,7 @@ test("the combat resolution minute adds its successful strikes to the run's earl
   const result = stepMinute(
     fixture,
     MAPS.forestDeep,
-    program({ kind: "strikeWithStick" }),
+    program({ kind: "strike", item: "stick" }),
   );
   assert.equal(result.run.minute, 5);
   assert.equal(result.run.activeCombat, null);
@@ -767,4 +773,151 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   assert.ok(result.state.discovery.actions.includes("patrol"));
   assert.ok(result.state.understanding.items.includes("fiber"));
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
+});
+
+// Catches the tenth tree standing anywhere but last in the data of the skills and in the mage's
+// predispositions (row 5 of the task's settlements), and a tree that grows „Wytwórz” with another
+// item than the rope and the club, which the data of the recipes give it.
+test("the tree „Wytwarzanie prostych narzędzi” stands last in the skills and in the mage's predispositions and grows „Wytwórz” with the rope and with the club alone", () => {
+  assert.equal(Object.keys(SKILLS).at(-1), "toolmaking");
+  assert.equal(SKILLS.toolmaking.name, "Wytwarzanie prostych narzędzi");
+  assert.equal(ARCHETYPES.elementalMage.predispositions.at(-1), "toolmaking");
+  assert.deepEqual(skillsGrowing("craft", "rope"), ["toolmaking"]);
+  assert.deepEqual(skillsGrowing("craft", "club"), ["toolmaking"]);
+  assert.deepEqual(skillsGrowing("craft", "bandage"), ["tending"]);
+});
+
+test("„Mocne wiązanie” costs 1, 1 and 2 and „Sprawne ręce” 1 and 2 of the three points of the tree, and a rank that costs more than the points left is refused", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  const points = (state) =>
+    skillProgress(state.team.characters[0].skills, "toolmaking").points;
+  const start = headquarters();
+  assert.equal(points(start), 3, "precondition: 1000 practice is three points");
+  let bound = buyBranch(start, 1, "strongBinding").state;
+  assert.equal(points(bound), 2, "the first rank costs 1");
+  bound = buyBranch(bound, 1, "strongBinding").state;
+  assert.equal(points(bound), 1, "the second rank costs 1");
+  assert.equal(
+    buyBranch(bound, 1, "strongBinding").state,
+    bound,
+    "the third rank costs more than the 1 point left",
+  );
+  let nimble = buyBranch(start, 1, "nimbleHands").state;
+  assert.equal(points(nimble), 2, "the first rank costs 1");
+  nimble = buyBranch(nimble, 1, "nimbleHands").state;
+  assert.equal(points(nimble), 0, "the second rank costs 2");
+  assert.equal(buyBranch(nimble, 1, "nimbleHands").state, nimble);
+});
+
+/** The game minutes one making of `item` takes from the start of the activity, for a character holding `skills`. */
+function makingMinutes(item, skills) {
+  const run = ready({ kind: "craft", item }, skills);
+  const fixture = {
+    ...run,
+    character: {
+      ...run.character,
+      backpack: {
+        ...run.character.backpack,
+        fiber: 3,
+        stone: 1,
+        stick: 1,
+        rope: 1,
+        moss: 2,
+      },
+    },
+  };
+  const picked = pickActivity(fixture, program({ kind: "craft", item })).run;
+  assert.equal(
+    picked.current.activity.kind,
+    "rule",
+    `precondition: the making of ${item} starts`,
+  );
+  return picked.current.endMinute - picked.current.startMinute;
+}
+
+// Catches „Sprawne ręce” shortening every „Wytwórz”, the bandage's too, or none, or by the wrong
+// number of minutes for a rank.
+test("„Sprawne ręce” makes the rope and the club 2 minutes sooner for each rank and leaves the bandage as it was", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  const nimble = (rank) => ranks("toolmaking", { nimbleHands: rank }, 35);
+  assert.deepEqual(
+    [0, 1, 2].map((rank) => [
+      makingMinutes("rope", nimble(rank)),
+      makingMinutes("club", nimble(rank)),
+      makingMinutes("bandage", nimble(rank)),
+    ]),
+    [
+      [10, 15, 10],
+      [8, 13, 10],
+      [6, 11, 10],
+    ],
+  );
+});
+
+// Catches a bonus of blows given to a weapon by its name or to every weapon, a bonus that grows with
+// the other branch of the tree, and one for an item whose row carries no mark.
+test("„Mocne wiązanie” gives the club 5 blows more for each rank and the stick, the rope and the bandage none", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
+  const bound = (rank) => ranks("toolmaking", { strongBinding: rank }, 35);
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) => bindingBlowsOf(bound(rank), "club")),
+    [0, 5, 10, 15],
+  );
+  for (const item of ["stick", "rope", "bandage"])
+    assert.equal(bindingBlowsOf(bound(3), item), 0, item);
+  assert.equal(
+    bindingBlowsOf(ranks("toolmaking", { nimbleHands: 2 }, 35), "club"),
+    0,
+    "the other branch of the tree gives no blows",
+  );
+  assert.equal(bindingBlowsOf({}, "club"), 0, "a character with no skill");
+});
+
+/** An item no map and no recipe of the game holds: the rope's words, a recipe of 3 minutes, the mark of binding. */
+const TWIG = {
+  name: "witka",
+  plural: { few: "witki", many: "witek" },
+  icon: "rope-coil",
+  iconTitle: "Rope coil icon",
+  revealedBy: { kind: "gathered", item: "fiber" },
+  recipe: { uses: [{ item: "fiber", count: 1 }], minutes: 3 },
+  binding: true,
+};
+
+// Catches a branch that names the rope or the club in the code of the simulation: an item laid in the
+// data gets „Mocne wiązanie” by the mark of its row and „Sprawne ręce” by the pair of the tree, not
+// before, and the shortening stops at the floor of one minute of D-374.
+test("an item laid in the data gets „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
+  // decision: D-379 "„Mocne wiązanie” and „Sprawne ręce” take their targets from the game's data — the mark of binding of an item and the pairs of an action and a target that grow the tree — and not from names of items in the code, so a later item of this tree gets them by a row of data"
+  // decision: D-374 "An action shortened by bought branches lasts at least one game minute"
+  assert.ok(!Object.hasOwn(ITEMS, "twig"), "precondition: no item twig");
+  const pairs = SKILLS.toolmaking.grownBy;
+  const pairCount = pairs.length;
+  const both = (rank) =>
+    ranks("toolmaking", { strongBinding: rank, nimbleHands: rank }, 35);
+  ITEMS.twig = TWIG;
+  try {
+    assert.equal(
+      actionMinutes(3, "craft", both(1), "twig"),
+      3,
+      "its pair is no pair of the tree yet",
+    );
+    assert.equal(bindingBlowsOf(both(2), "twig"), 10, "its mark carries");
+    pairs.push({ action: "craft", item: "twig" });
+    assert.equal(actionMinutes(3, "craft", both(1), "twig"), 1);
+    assert.equal(
+      actionMinutes(3, "craft", both(2), "twig"),
+      1,
+      "3 − 2 × 2 is held at one minute",
+    );
+    assert.equal(actionMinutes(10, "craft", both(2), "rope"), 6);
+  } finally {
+    pairs.pop();
+    delete ITEMS.twig;
+  }
+  assert.equal(
+    pairs.length,
+    pairCount,
+    "the pairs of the tree are as they were",
+  );
 });

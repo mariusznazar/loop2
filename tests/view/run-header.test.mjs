@@ -110,7 +110,7 @@ const click = (element) =>
 test("the header reads the character's name, the map's name, the clock, the bar of the solving condition, „Pauza”, the paces, „Restart” and „Zakończ”, in that order, with no action of the character", async () => {
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   // decision: D-130 "The player picks the pace with five buttons „1×”, „2×”, „4×”, „8×” and „16×” beside „Pauza” in the header of the screen of a map run"
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   // decision: D-311 "The header holds the character's name, the map's name, the clock"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
@@ -499,7 +499,7 @@ const textOf = (requirement) =>
 // D-133: the bar stands right after the clock, before „Pauza”. Catches a bar at the end
 // of the header, before the clock or after the buttons.
 test("the bar of the solving condition stands right after the clock, with its numbers and its bar", async () => {
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   await withPage(async ({ document }) => {
     const running = counted(sent(), "forest", { streak: 120 });
     const { container } = await draw(document, running);
@@ -522,7 +522,7 @@ test("the bar of the solving condition stands right after the clock, with its nu
 
 // D-133: the parts of Las — głębiej, in their order. Catches the beaten attacks before the passa.
 test("on Las — głębiej the passa stands before the beaten attacks, each with its own bar", async () => {
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   await withPage(async ({ document }) => {
     const state = counted(sent(), "forestDeep", {
       streak: 120,
@@ -543,7 +543,7 @@ test("on Las — głębiej the passa stands before the beaten attacks, each with
 
 // D-133: Las asks for a passa alone. Catches a bar for a requirement the map's data lacks.
 test("Las has no part for beaten attacks, as it asks for none", async () => {
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     assert.equal(requirementsOf(container).length, 1);

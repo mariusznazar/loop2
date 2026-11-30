@@ -466,6 +466,7 @@ const WITHOUT_TENDING = [
   "oneHandedCombat",
   "kicking",
   "dodging",
+  "toolmaking",
 ];
 
 const CRAFT_BANDAGE = { kind: "craft", item: "bandage" };

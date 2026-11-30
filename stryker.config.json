@@ -32,6 +32,7 @@
       "tests/sim/encounters.test.mjs",
       "tests/sim/first-map-balance.test.mjs",
       "tests/sim/flow.test.mjs",
+      "tests/sim/fox.test.mjs",
       "tests/sim/gather.test.mjs",
       "tests/sim/gear-acts.test.mjs",
       "tests/sim/gear-combat-wear.test.mjs",
@@ -40,6 +41,7 @@
       "tests/sim/gear-state.test.mjs",
       "tests/sim/gear-transfer.test.mjs",
       "tests/sim/gear-wear.test.mjs",
+      "tests/sim/held-items.test.mjs",
       "tests/sim/hex.test.mjs",
       "tests/sim/judging-record.test.mjs",
       "tests/sim/judging.test.mjs",
@@ -67,6 +69,8 @@
       "tests/sim/traits.test.mjs",
       "tests/sim/tree-entry.test.mjs",
       "tests/sim/trip.test.mjs",
+      "tests/sim/weapon-wear-runs.test.mjs",
+      "tests/sim/weapon-wear.test.mjs",
       "tests/sim/world.test.mjs"
     ]
   }

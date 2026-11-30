@@ -318,9 +318,11 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
 });
 
 // Catches the line of gear drawn anywhere but right under the backpack line, in another class or text than
-// the backpack's, or naming the pockets before the main hand, and the line left off a map run (D-311, D-455).
+// the backpack's, or naming the pockets before the main hand, the line left off a map run, and the blows left
+// of the weapon in the main hand missing from it or read from other counts than the map run's (D-311, D-455, D-467).
 test("the line of gear stands right under the backpack line, in its class and text, naming the main hand first", async () => {
   // decision: D-311 "Under the line of the backpack stands the line of the gear, in the same text as the line of the backpack, naming the main hand first and the pockets after it"
+  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand"
   await withPage(async ({ document }) => {
     const base = sent();
     const held = withRun(base, {
@@ -338,10 +340,28 @@ test("the line of gear stands right under the backpack line, in its class and te
     const names = classesOf(container);
     assert.equal(names[names.indexOf("body-row") + 1], "backpack-text");
     const line = partsOf(container)[names.indexOf("backpack-text")];
-    assert.equal(line[1], "Wyposażenie: patyk w ręku, 2 × opatrunek pod ręką");
+    assert.equal(
+      line[1],
+      "Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów), 2 × opatrunek pod ręką",
+    );
     assert.equal(
       worldOf(container).querySelector(".body-row .backpack-text").textContent,
       "Plecak 5/15: patyk 5",
+    );
+
+    // A club the map run has worn by 6 blows reads its blows left from the map run's own counts (D-467).
+    await show(
+      withRun(base, {
+        character: {
+          ...base.run.character,
+          gear: { ...base.run.character.gear, mainHand: "club" },
+          wear: { stick: 3, club: 6 },
+        },
+      }),
+    );
+    assert.equal(
+      partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
+      "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów)",
     );
 
     // A character holding nothing, on the same screen.

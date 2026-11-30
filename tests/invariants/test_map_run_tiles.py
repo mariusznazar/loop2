@@ -11,7 +11,7 @@ The new game of each start has an Understanding that holds everything the built 
 modules list, as `KNOWING_GAME_JS` in `program_fixture.py` gives it, so that the rules of the
 program stay what the check drives. Its solved maps include Skraj lasu, Las, Las — głębiej and
 Las — wataha, Las — głębiej II and Las — głębiej III, the prerequisites for each map of
-MAP_RESOURCES down to Las — matecznik (D-149); this
+MAP_RESOURCES down to Las — matecznik, Zbocze and Las — jar (D-149); this
 input opens the maps without changing their generated tiles.
 
 Reading of the sentence:
@@ -103,7 +103,18 @@ MAP_RESOURCES = {
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
     ),
+    "slope": (
+        {"id": "stone", "stock": 15},
+        {"id": "stick", "stock": 8},
+        {"id": "berry", "stock": 6},
+    ),
     "forestLair": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+    ),
+    "forestRavine": (
         {"id": "stick", "stock": 12},
         {"id": "berry", "stock": 8},
         {"id": "moss", "stock": 6},

@@ -6,7 +6,9 @@
  * the shared button (D-44): the icon of the piece its slot holds, or the pale name of its place where
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
  * as the heading of its pick is, the pockets by their numbers; every slot stands, a slot no item of the
- * data fits yet too (D-454).
+ * data fits yet too (D-454). Where the main hand holds a weapon, the blows it has left stand in a line
+ * right under the tiles, in the heading of the pick of the main hand and in the name of its tile, and
+ * never on the tile, which keeps its icon alone (D-467).
  *
  * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
  * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
@@ -36,6 +38,7 @@ import type { Character, GameState } from "../sim/types.js";
 import { CharacterFigure } from "./character-figure.js";
 import { ReactButton, type TileFace } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
+import { wearWords } from "./gear-lines.js";
 
 export type CharacterGearProps = {
   character: Character;
@@ -81,20 +84,39 @@ function slotName(slot: GearSlot): string {
   return siblings.length === 1 ? name : `${name} ${siblings.indexOf(slot) + 1}`;
 }
 
-/** What a slot holds and what it holds it as: „{miejsce}: {rzecz}” or „{miejsce}: nic”. */
-function slotLine(slot: GearSlot, piece: ItemId | null): string {
-  return `${slotName(slot)}: ${piece === null ? "nic" : ITEMS[piece].name}`;
+/**
+ * The words of the weapon in the main hand of a character with the blows it has left, „Tłuk — 14 z 20
+ * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the skills are the
+ * character's, which the tiles' gear is kept with outside a map run (D-452).
+ */
+function handWear(character: Character): string | null {
+  const piece = character.gear.mainHand;
+  return piece === null
+    ? null
+    : wearWords(piece, character.wear, character.skills);
+}
+
+/**
+ * What a slot holds and what it holds it as: „{miejsce}: {rzecz}” or „{miejsce}: nic”; the weapon in the
+ * main hand is named by its words of wear, „Ręka główna: Tłuk — 14 z 20 ciosów” (D-467).
+ */
+function slotLine(character: Character, slot: GearSlot): string {
+  const piece = character.gear[slot];
+  if (piece === null) return `${slotName(slot)}: nic`;
+  const worn = slot === "mainHand" ? handWear(character) : null;
+  return `${slotName(slot)}: ${worn ?? ITEMS[piece].name}`;
 }
 
 /**
  * What the tile of a slot shows: the icon of its piece, named for a reader of the screen by the slot
- * and the piece, as the heading of the pick reads, or the name of its place, which names the tile.
+ * and the piece, as the heading of the pick reads, or the name of its place, which names the tile. The
+ * blows left of a weapon stand in that name and not on the tile, which keeps its icon alone (D-467).
  */
 function faceOf(character: Character, slot: GearSlot): TileFace {
   const piece = character.gear[slot];
   return piece === null
     ? { slotName: GEAR_PLACES[GEAR_SLOTS[slot]].name }
-    : { icon: ITEMS[piece].icon, name: slotLine(slot, piece) };
+    : { icon: ITEMS[piece].icon, name: slotLine(character, slot) };
 }
 
 /** The two acts of the section, which the screen sends out as it sends its others (D-461). */
@@ -124,7 +146,7 @@ function GearPickCells({
   onTake: () => void;
 }) {
   const held = character.gear[slot];
-  const heading = slotLine(slot, held);
+  const heading = slotLine(character, slot);
   return (
     <div className="character-gear-pick" role="group" aria-label={heading}>
       <h4 className="character-gear-pick-heading">{heading}</h4>
@@ -160,7 +182,8 @@ function GearPickCells({
 }
 
 /**
- * The body of the section: the figure with the tiles around it, which tile is chosen, and under them the
+ * The body of the section: the figure with the tiles around it, which tile is chosen, under the tiles the
+ * line of the blows left of the weapon in the main hand where the hand holds one (D-467), and under it the
  * pick of the chosen tile. A pick or „Zdejmij” sends its act and closes the pick, and the focus goes to the
  * tile of the slot, since the cell that held it has left the screen with the pick.
  */
@@ -204,6 +227,7 @@ function GearBody({
     />
   );
   const pick = chosen === null ? null : gearPick(state, character.id, chosen);
+  const worn = handWear(character);
   return (
     <>
       <div className="character-gear-body">
@@ -218,6 +242,7 @@ function GearBody({
           {slotsOf([POCKETS_PLACE]).map(tile)}
         </div>
       </div>
+      {worn === null ? null : <p className="character-gear-wear">{worn}</p>}
       {chosen === null || pick === null ? null : (
         <GearPickCells
           character={character}

@@ -1,0 +1,553 @@
+// The blows of wear that each kind of weapon has lost, in the game state: the counts a character holds,
+// the counts a map run starts with, the limit of blows of a weapon for a character, the wear and the
+// break of a weapon in an encounter, and the counts the saved game state holds. The expectations come
+// from D-145 (the character holds the count of blows, one for each kind of weapon, each strike loses one
+// blow, and a piece breaks at the limit of blows its data give), D-457 (an empty hand takes its piece
+// from the backpack at the strike), D-144 (the wolf's 24 health and strike of 7, the damage of the stick
+// and the club in their rows), D-379 („Mocne wiązanie” +5 blows for a weapon the data mark for binding)
+// and D-213 and D-206 (the strict load) in foundations/decisions.md. The limits of blows are read from
+// the items' data, never written here.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import {
+  createCharacter,
+  send,
+  withSaveTime,
+} from "../../dist/browser/sim/game.js";
+import { takeOffPiece } from "../../dist/browser/sim/gear.js";
+import { newMapRun } from "../../dist/browser/sim/run.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { blowLimit } from "../../dist/browser/sim/wear.js";
+import { programFromRules } from "./program-fixture.mjs";
+import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+
+const REAL_MS = 1760000000000;
+const SAVE_MS = REAL_MS + 60000;
+const STICK_BLOWS = ITEMS.stick.weapon.blows;
+const CLUB_BLOWS = ITEMS.club.weapon.blows;
+const ALWAYS = { kind: "always" };
+const EMPTY_HAND = { kind: "emptyPlace", place: "mainHand" };
+const STRIKE_STICK = { kind: "strike", item: "stick" };
+const STRIKE_CLUB = { kind: "strike", item: "club" };
+const KICK = { kind: "kick" };
+const DODGE = { kind: "dodge" };
+const PRESSURE = { kind: "pressure", item: "bandage" };
+const EQUIP_CLUB = { kind: "equip", item: "club" };
+const STICK_STRIKE = programFromRules({
+  condition: ALWAYS,
+  action: STRIKE_STICK,
+});
+
+/** The gear of a new character: the eight slots of the data, each holding none. */
+const EMPTY_GEAR = {
+  mainHand: null,
+  secondHand: null,
+  head: null,
+  torso: null,
+  legs: null,
+  pocket1: null,
+  pocket2: null,
+  pocket3: null,
+};
+const NO_PIECES = {
+  stick: 0,
+  berry: 0,
+  moss: 0,
+  fiber: 0,
+  stone: 0,
+  rope: 0,
+  club: 0,
+  bandage: 0,
+};
+
+/**
+ * The result of a fight with the wolf of a map run of Las at its start whose character follows the
+ * rules `rules`, holds `gear` in its slots and `pieces` in its backpack, has lost `wear` blows of each
+ * kind of weapon and holds `skills`, at `health`.
+ */
+function fight(
+  rules,
+  { gear = {}, pieces = {}, wear, skills = {}, health = 100 },
+) {
+  const program = programFromRules(...rules);
+  const { run } = newMapRun(
+    MAPS.forest,
+    1,
+    program,
+    { mapId: "forest", characterId: 1 },
+    undefined,
+    skills,
+    { ...NO_PIECES, ...pieces },
+    { ...EMPTY_GEAR, ...gear },
+    wear,
+  );
+  return resolveCombat(
+    { ...run, body: { ...run.body, health } },
+    "wolf",
+    program,
+  );
+}
+
+/** For each exchange of a result, the character's action as its kind and target, or null. */
+function acts(result) {
+  return result.exchanges.map(
+    ({ characterAction }) =>
+      characterAction &&
+      [characterAction.action.kind, characterAction.action.item]
+        .filter(Boolean)
+        .join(" "),
+  );
+}
+
+/** For each exchange of a result, `field` of the character's action, or null where it gave up its turn. */
+function marks(result, field) {
+  return result.exchanges.map(
+    ({ characterAction }) => characterAction?.[field] ?? null,
+  );
+}
+
+const always = (action) => ({ condition: ALWAYS, action });
+
+/** The skills of a character holding three points of „Wytwarzanie prostych narzędzi” and `ranks` bought. */
+function toolmaking(ranks) {
+  return { toolmaking: { practice: 35, ranks } };
+}
+
+/** Ala, created in a game that knows everything and has solved Skraj lasu, holding `change` beside her own. */
+function withAla(change = {}) {
+  const state = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        ...change,
+        skills: { ...character.skills, ...change.skills },
+      })),
+    },
+  };
+}
+
+test("a new character has lost no blow of the stick and none of the club, and holds a count for no other item", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
+  const [ala] = createCharacter(newKnowingGame(), "Ala").state.team.characters;
+  assert.deepEqual(ala.wear, { stick: 0, club: 0 });
+});
+
+test("a sent map run's character holds the counts of blows of the team's character, and a map run given none starts from a new character's", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
+  const state = withAla({ wear: { stick: 3, club: 11 } });
+  const sent = send(state, { mapId: "forest", characterId: 1 }, REAL_MS).state;
+  assert.deepEqual(sent.run.character.wear, { stick: 3, club: 11 });
+  assert.deepEqual(
+    state.team.characters[0].wear,
+    { stick: 3, club: 11 },
+    "the team's character keeps its counts",
+  );
+  const given = newMapRun(MAPS.forest, 1, STICK_STRIKE, {
+    mapId: "forest",
+    characterId: 1,
+  }).run;
+  assert.deepEqual(given.character.wear, { stick: 0, club: 0 });
+});
+
+// Catches a bonus of „Mocne wiązanie” left out of the limit, given to the stick, which carries no mark
+// of binding, or counted other than by 5 blows a rank.
+test("the limit of blows of the club grows with „Mocne wiązanie” and that of the stick does not", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2"
+  const bound = (rank) => toolmaking(rank === 0 ? {} : { strongBinding: rank });
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) => blowLimit(bound(rank), "club")),
+    [CLUB_BLOWS, CLUB_BLOWS + 5, CLUB_BLOWS + 10, CLUB_BLOWS + 15],
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) => blowLimit(bound(rank), "stick")),
+    [STICK_BLOWS, STICK_BLOWS, STICK_BLOWS, STICK_BLOWS],
+  );
+  assert.equal(blowLimit({}, "club"), CLUB_BLOWS, "a character with no skill");
+});
+
+// Catches a strike that wears no weapon, wears it by more than one blow, wears the other kind, or wears
+// the kind of the weapon in the hand rather than the kind it struck with.
+test("each strike loses one blow of the kind of weapon it strikes with, and the other kind loses none", () => {
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // The wolf's 24 health takes four strikes of the stick, the last at its dodge below 8, and two of the club.
+  const stick = fight([always(STRIKE_STICK)], {
+    gear: { mainHand: "stick" },
+    wear: { stick: 2, club: 5 },
+  });
+  assert.deepEqual(acts(stick), Array(4).fill("strike stick"));
+  assert.deepEqual(stick.wear, { stick: 6, club: 5 });
+  assert.deepEqual(stick.gear, { ...EMPTY_GEAR, mainHand: "stick" });
+
+  const club = fight([always(STRIKE_CLUB)], {
+    gear: { mainHand: "club" },
+    wear: { stick: 2, club: 5 },
+  });
+  assert.deepEqual(acts(club), ["strike club", "strike club"]);
+  assert.deepEqual(club.wear, { stick: 2, club: 7 });
+  assert.deepEqual(club.gear, { ...EMPTY_GEAR, mainHand: "club" });
+});
+
+// Catches a kick, a dodge or „Ucisk” counted as a blow of the weapon in the hand.
+test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", () => {
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  const held = { gear: { mainHand: "stick" }, wear: { stick: 3, club: 4 } };
+  const kicks = fight([always(KICK)], held);
+  const dodges = fight([always(DODGE)], held);
+  const pressures = fight(
+    [
+      { condition: { kind: "healthBelow", value: 100 }, action: PRESSURE },
+      always(KICK),
+    ],
+    {
+      ...held,
+      gear: { mainHand: "stick", pocket1: "bandage" },
+      skills: { tending: { practice: 60, ranks: { pressure: 1 } } },
+      health: 50,
+    },
+  );
+  assert.ok(
+    acts(kicks).every((act) => act === "kick") &&
+      acts(dodges).every((act) => act === "dodge") &&
+      acts(pressures).includes("pressure bandage"),
+    "precondition: the fights are made of kicks, of dodges and of a „Ucisk” with kicks",
+  );
+  for (const [name, result] of Object.entries({ kicks, dodges, pressures })) {
+    assert.deepEqual(result.wear, { stick: 3, club: 4 }, name);
+    assert.equal(result.gear.mainHand, "stick", name);
+    assert.ok(
+      marks(result, "broke").every((broke) => broke !== true),
+      name,
+    );
+  }
+});
+
+// Catches a weapon that never breaks, breaks a blow early or late, breaks at a limit written in the
+// code rather than read from its row and the character's ranks, stays in the hand when it breaks,
+// keeps its count after the break, or leaves the turn of its break unmarked or marks another turn.
+test("the strike that reaches the weapon's limit breaks the piece: the main hand is empty, the count of its kind is 0 and that turn alone is marked", () => {
+  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal and break at the limit of blows the data of the item give, the broken piece leaving the main hand"
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands, a break sets the count of its kind to zero"
+  const stick = fight([always(STRIKE_STICK), always(KICK)], {
+    gear: { mainHand: "stick" },
+    wear: { stick: STICK_BLOWS - 2, club: 4 },
+  });
+  // No stick is left anywhere, so the third turn's strike gives way to the kick.
+  assert.deepEqual(acts(stick).slice(0, 3), [
+    "strike stick",
+    "strike stick",
+    "kick",
+  ]);
+  assert.deepEqual(marks(stick, "broke").slice(0, 3), [false, true, false]);
+  assert.equal(marks(stick, "broke").filter((broke) => broke).length, 1);
+  assert.deepEqual(stick.gear, EMPTY_GEAR);
+  assert.deepEqual(stick.wear, { stick: 0, club: 4 });
+  assert.equal(stick.backpack.stick, 0);
+
+  const club = fight([always(STRIKE_CLUB), always(KICK)], {
+    gear: { mainHand: "club" },
+    wear: { stick: 3, club: CLUB_BLOWS - 1 },
+  });
+  assert.deepEqual(acts(club).slice(0, 2), ["strike club", "kick"]);
+  assert.deepEqual(marks(club, "broke").slice(0, 2), [true, false]);
+  assert.deepEqual(club.gear, EMPTY_GEAR);
+  assert.deepEqual(club.wear, { stick: 3, club: 0 });
+
+  // With a rank of „Mocne wiązanie” the same club withstands the blow, and two strikes beat the wolf.
+  const bound = fight([always(STRIKE_CLUB), always(KICK)], {
+    gear: { mainHand: "club" },
+    wear: { stick: 3, club: CLUB_BLOWS - 1 },
+    skills: toolmaking({ strongBinding: 1 }),
+  });
+  assert.deepEqual(acts(bound), ["strike club", "strike club"]);
+  assert.deepEqual(marks(bound, "broke"), [false, false]);
+  assert.deepEqual(bound.gear, { ...EMPTY_GEAR, mainHand: "club" });
+  assert.deepEqual(bound.wear, { stick: 3, club: CLUB_BLOWS + 1 });
+});
+
+// Catches a refill that starts its piece fresh, a refill after the strike rather than before it, a
+// break before the strike's count, or a hand refilled at the break rather than at the next strike.
+test("the next strike with an empty hand takes a piece of its weapon from the backpack and wears on from that kind's count", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
+  // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
+  const broken = fight([always(STRIKE_STICK)], {
+    gear: { mainHand: "stick" },
+    pieces: { stick: 1 },
+    wear: { stick: STICK_BLOWS - 1, club: 0 },
+  });
+  assert.deepEqual(acts(broken), Array(4).fill("strike stick"));
+  assert.deepEqual(marks(broken, "broke"), [true, false, false, false]);
+  assert.deepEqual(marks(broken, "refill"), [false, true, false, false]);
+  assert.deepEqual(broken.gear, { ...EMPTY_GEAR, mainHand: "stick" });
+  assert.equal(broken.backpack.stick, 0);
+  assert.deepEqual(broken.wear, { stick: 3, club: 0 });
+
+  // A piece taken into an empty hand wears on from the count its kind stands at, so its first blow
+  // breaks it, and the strike of the next turn takes another.
+  const fresh = fight([always(STRIKE_STICK)], {
+    pieces: { stick: 2 },
+    wear: { stick: STICK_BLOWS - 1, club: 0 },
+  });
+  assert.deepEqual(acts(fresh), Array(4).fill("strike stick"));
+  assert.deepEqual(marks(fresh, "refill"), [true, true, false, false]);
+  assert.deepEqual(marks(fresh, "broke"), [true, false, false, false]);
+  assert.deepEqual(fresh.gear, { ...EMPTY_GEAR, mainHand: "stick" });
+  assert.equal(fresh.backpack.stick, 0);
+  assert.deepEqual(fresh.wear, { stick: 3, club: 0 });
+});
+
+// Catches „Załóż” that sets a count to 0, sets the count of the kind it puts on to that of the kind it
+// takes off, or lets the club wear on from anything but its own count.
+test("„Załóż — Tłuk” in a turn over a worn stick leaves both counts, and the club's strikes wear on from its own", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands"
+  const worn = {
+    gear: { mainHand: "stick" },
+    pieces: { club: 1 },
+    wear: { stick: 5, club: 9 },
+  };
+  const swapped = fight([always(EQUIP_CLUB), always(KICK)], worn);
+  assert.deepEqual(acts(swapped).slice(0, 2), ["equip club", "kick"]);
+  assert.deepEqual(swapped.gear, { ...EMPTY_GEAR, mainHand: "club" });
+  assert.deepEqual(swapped.backpack, { ...NO_PIECES, stick: 1 });
+  assert.deepEqual(swapped.wear, { stick: 5, club: 9 });
+
+  const struck = fight([always(EQUIP_CLUB), always(STRIKE_CLUB)], worn);
+  assert.deepEqual(acts(struck), ["equip club", "strike club", "strike club"]);
+  assert.deepEqual(struck.wear, { stick: 5, club: 11 });
+});
+
+// Catches taking a weapon off on the screen Postać setting the count of its kind to 0.
+test("taking the club off on the screen Postać leaves the counts of both kinds", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands"
+  const state = withAla({
+    gear: { ...EMPTY_GEAR, mainHand: "club" },
+    wear: { stick: 5, club: 9 },
+  });
+  const result = takeOffPiece(state, 1, "mainHand");
+  assert.equal(result.refusal, null, "precondition: the club is taken off");
+  const [ala] = result.state.team.characters;
+  assert.equal(ala.gear.mainHand, null);
+  assert.deepEqual(ala.wear, { stick: 5, club: 9 });
+});
+
+/** One strike with the stick, which takes it into the empty hand, and kicks after it. */
+const STRIKE_ONCE = programFromRules(
+  { condition: EMPTY_HAND, action: STRIKE_STICK },
+  always(KICK),
+);
+
+/**
+ * Ala with one rank of „Mocne wiązanie”, sent to Las with one strike with the stick and kicks after it,
+ * each kind of weapon one blow below its limit, and a fight with the wolf resolved at minute 0 as the
+ * record of the last combat of her map run, which her map run's character took as the game takes it:
+ * the saved document of that state, stamped at SAVE_MS. The fight starts with the stick two blows below
+ * its limit, so its one strike leaves the stick one below.
+ */
+function documentAtTheEdge() {
+  const wear = { stick: STICK_BLOWS - 1, club: CLUB_BLOWS + 5 - 1 };
+  const state = withAla({ wear, skills: toolmaking({ strongBinding: 1 }) });
+  const sent = send(
+    {
+      ...state,
+      programs: [{ ...state.programs[0], program: STRIKE_ONCE }],
+    },
+    { mapId: "forest", characterId: 1 },
+    REAL_MS,
+  ).state;
+  const fighting = {
+    ...sent.run,
+    character: {
+      ...sent.run.character,
+      backpack: { ...sent.run.character.backpack, stick: 1 },
+      wear: { ...wear, stick: STICK_BLOWS - 2 },
+    },
+  };
+  const result = resolveCombat(fighting, "wolf", STRIKE_ONCE);
+  const run = {
+    ...fighting,
+    character: {
+      ...fighting.character,
+      gear: result.gear,
+      backpack: result.backpack,
+      wear: result.wear,
+    },
+  };
+  return savedGame(
+    withSaveTime(
+      {
+        ...sent,
+        run: {
+          ...run,
+          lastCombat: {
+            creatureId: "wolf",
+            attackMinute: 0,
+            resolveMinute: 0,
+            result,
+          },
+        },
+      },
+      SAVE_MS,
+    ),
+  );
+}
+
+/** The document of `documentAtTheEdge` with `change` made to its game in place. */
+function changed(change) {
+  const document = documentAtTheEdge();
+  change(document.game);
+  return document;
+}
+
+/** The places of the document that hold counts of blows. */
+const PLACES = {
+  "the team's character": (game) => game.team.characters[0].wear,
+  "the map run's character": (game) => game.run.character.wear,
+  "the result of the last combat": (game) => game.run.lastCombat.result.wear,
+};
+
+// invariant: save-version
+test("the counts of blows load back from the character, the map run's character and the result of a fight, each one blow below its weapon's limit for the character's ranks", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
+  const document = documentAtTheEdge();
+  const game = document.game;
+  // Preconditions: the club stands above the limit its data give alone, and the fight has turns.
+  assert.ok(game.team.characters[0].wear.club >= CLUB_BLOWS);
+  assert.ok(game.run.lastCombat.result.exchanges[0].characterAction !== null);
+  const loaded = loadSavedGame(document);
+  assert.equal(loaded.ok, true);
+  for (const [place, read] of Object.entries(PLACES))
+    assert.deepEqual(
+      read(loaded.state),
+      { stick: STICK_BLOWS - 1, club: CLUB_BLOWS + 5 - 1 },
+      place,
+    );
+  assert.deepEqual(
+    loaded.state.run.lastCombat.result.exchanges.map(
+      (exchange) => exchange.characterAction?.broke,
+    ),
+    game.run.lastCombat.result.exchanges.map(
+      (exchange) => exchange.characterAction?.broke,
+    ),
+  );
+});
+
+// invariant: save-version
+test("a count of blows at its weapon's limit, below 0, fractional, beyond the safe integers or no number, a weapon missing or another item counted is refused as shape, at each of its places", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const crafted = {
+    "the stick at its limit, which „Mocne wiązanie” does not raise": (wear) => {
+      wear.stick = STICK_BLOWS;
+    },
+    "the club at its limit with the rank bought": (wear) => {
+      wear.club = CLUB_BLOWS + 5;
+    },
+    "a count below 0": (wear) => {
+      wear.stick = -1;
+    },
+    "a fractional count": (wear) => {
+      wear.club = 0.5;
+    },
+    "a count beyond the safe integers": (wear) => {
+      wear.club = 2 ** 53;
+    },
+    "a count written as text": (wear) => {
+      wear.stick = "0";
+    },
+    "a count of null": (wear) => {
+      wear.club = null;
+    },
+    "the club missing": (wear) => {
+      delete wear.club;
+    },
+    "the rope counted beside the weapons": (wear) => {
+      wear.rope = 0;
+    },
+  };
+  assert.equal(
+    loadSavedGame(documentAtTheEdge()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  for (const [place, read] of Object.entries(PLACES))
+    for (const [name, change] of Object.entries(crafted))
+      assert.deepEqual(
+        loadSavedGame(changed((game) => change(read(game)))),
+        { ok: false, reason: "shape" },
+        `${name}, at ${place}`,
+      );
+  for (const [name, change] of Object.entries({
+    "a list in place of the counts": (game) => {
+      game.run.character.wear = [STICK_BLOWS - 1, CLUB_BLOWS + 4];
+    },
+    "no counts at the team's character": (game) => {
+      delete game.team.characters[0].wear;
+    },
+    "the rank of „Mocne wiązanie” taken from the team's character": (game) => {
+      game.team.characters[0].skills.toolmaking.ranks = {};
+    },
+    "the rank of „Mocne wiązanie” taken from the map run's character": (
+      game,
+    ) => {
+      game.run.character.skills.toolmaking.ranks = {};
+    },
+  }))
+    assert.deepEqual(
+      loadSavedGame(changed(change)),
+      { ok: false, reason: "shape" },
+      name,
+    );
+});
+
+// invariant: save-version
+test("the mark of a broken weapon of a turn is a boolean, and only a strike holds it true", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const turn = (game, index) =>
+    game.run.lastCombat.result.exchanges[index].characterAction;
+  assert.deepEqual(
+    [0, 1].map((index) => {
+      const { action, broke } = turn(documentAtTheEdge().game, index);
+      return [action.kind, broke];
+    }),
+    [
+      ["strike", false],
+      ["kick", false],
+    ],
+    "precondition: the first turn strikes and breaks nothing, the second kicks",
+  );
+  assert.equal(
+    loadSavedGame(
+      changed((game) => {
+        turn(game, 0).broke = true;
+      }),
+    ).ok,
+    true,
+    "a strike that broke its weapon",
+  );
+  for (const [name, change] of Object.entries({
+    "a mark of null": (game) => {
+      turn(game, 0).broke = null;
+    },
+    "a mark of 0": (game) => {
+      turn(game, 0).broke = 0;
+    },
+    "a mark written as text": (game) => {
+      turn(game, 0).broke = "false";
+    },
+    "no mark": (game) => {
+      delete turn(game, 0).broke;
+    },
+    "a kick that broke a weapon": (game) => {
+      turn(game, 1).broke = true;
+    },
+  }))
+    assert.deepEqual(
+      loadSavedGame(changed(change)),
+      { ok: false, reason: "shape" },
+      name,
+    );
+});

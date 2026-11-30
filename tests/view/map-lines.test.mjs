@@ -9,6 +9,7 @@ import {
   capLines,
   demandRows,
   goalSentence,
+  holdRow,
   resourceLines,
   sendMaps,
   solvingSentence,
@@ -16,7 +17,8 @@ import {
 } from "../../dist/browser/view/map-lines.js";
 
 // The made-up cases below change one field of Las or Las — głębiej, so each case names the field.
-const { forestEdge, forest, forestDeep, forestLair } = MAPS;
+const { forestEdge, forest, forestDeep, forestLair, forestRavine, slope } =
+  MAPS;
 
 /** A row of a table of the card, with no note and no icon unless given. */
 const row = (label, value, note = null, icons = []) => ({
@@ -34,20 +36,29 @@ test("importing the map lines touches no DOM: Node has no document and the impor
 // D-327: the short sentence under the heading of the card is written by hand in each map's data, and it
 // gives the hours of the streak and the attacks to beat of the map's own solving condition: 480 minutes are
 // eight hours, 540 nine and 600 ten; Las — głębiej asks two beaten attacks of the wolf, Las — wataha six and
-// Las — matecznik one of the bear. Catches a sentence taken from another map, and the long solving text in
-// its place.
+// Las — matecznik one of the bear. The beaten attacks of Las — jar are a free number of its data (D-449), so
+// its sentence is read from its data. Catches a sentence taken from another map, and the long solving text
+// in its place.
 test("the short sentence of each map's demand comes from its data and gives the hours and the attacks of its condition", () => {
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   assert.deepEqual(
-    ["forestEdge", "forest", "forestDeep", "forestPack", "forestLair"].map(
-      goalSentence,
-    ),
+    [
+      "forestEdge",
+      "forest",
+      "forestDeep",
+      "forestPack",
+      "slope",
+      "forestLair",
+      "forestRavine",
+    ].map(goalSentence),
     [
       "Osiem godzin bez jednej zmiany programu.",
       "Osiem godzin bez jednej zmiany programu.",
       "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
       "Dziewięć godzin bez zmiany programu i sześć pokonanych wilków.",
+      "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
       "Dziesięć godzin bez zmiany programu i jeden pokonany niedźwiedź.",
+      forestRavine.goalText,
     ],
   );
 });
@@ -73,7 +84,9 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "slope",
     "forestLair",
+    "forestRavine",
   ]);
   assert.deepEqual(sendMaps([]), ["forestEdge"]);
   assert.deepEqual(sendMaps(["forestEdge"]), ["forestEdge", "forest"]);
@@ -82,14 +95,16 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forest",
     "forestDeep",
   ]);
-  // Las — głębiej opens Las — wataha and the rung Las — głębiej II, in the data's order.
+  // Las — głębiej opens Las — wataha, the rung Las — głębiej II and Zbocze, in the data's order.
   assert.deepEqual(sendMaps(["forestEdge", "forest", "forestDeep"]), [
     "forestEdge",
     "forest",
     "forestDeep",
     "forestPack",
     "forestDeep2",
+    "slope",
   ]);
+  // Las — wataha opens Las — matecznik and Las — jar, and they stand after Zbocze in the data's order.
   assert.deepEqual(
     sendMaps(["forestEdge", "forest", "forestDeep", "forestPack"]),
     [
@@ -98,7 +113,9 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep",
       "forestPack",
       "forestDeep2",
+      "slope",
       "forestLair",
+      "forestRavine",
     ],
   );
   // Each rung opens the next one only once the one before it is solved.
@@ -111,6 +128,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestPack",
       "forestDeep2",
       "forestDeep3",
+      "slope",
     ],
   );
   assert.deepEqual(
@@ -129,6 +147,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep2",
       "forestDeep3",
       "forestDeep4",
+      "slope",
     ],
   );
 });
@@ -178,6 +197,44 @@ test("the heading gives the icon of each creature that attacks on the map, and n
   assert.deepEqual(cardHeading(forestEdge, false).icons, []);
 });
 
+// D-327: where the solving condition asks pieces of an item in the backpack, „Żąda” holds a row of them
+// with the item's icon, „{n} × {przedmiot} w plecaku”, and the sentence of the same minute under it; the
+// item's name and icon come from its data. Zbocze asks 10 stones. Catches the count given alone, with no
+// item, the sentence of the minute left out, and an icon or a name taken from another item.
+test("the card of Zbocze holds the row „10 × kamień w plecaku” with the stone's icon, and under it the sentence of the minute of the streak", () => {
+  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  assert.deepEqual(holdRow(slope), {
+    icon: "rock",
+    text: "10 × kamień w plecaku",
+    sentence:
+      "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
+  });
+});
+
+// D-327: the row takes the item and the count from the map's own condition, so another item and another
+// count give another row, and a map whose condition asks no pieces has none. The club is made-up here
+// as the item of a condition: the pieces alone, with no streak, still give the row. Catches an item or a
+// count fixed in the code, and a row for a condition that asks none.
+test("the row of the pieces in the backpack follows the item and the count of the condition, and a condition that asks none gives no row", () => {
+  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  const asking = (solving) => ({ ...slope, solving });
+  assert.deepEqual(
+    holdRow(asking({ streak: 90, backpackItem: { item: "club", count: 3 } })),
+    {
+      icon: "wood-club",
+      text: "3 × tłuk w plecaku",
+      sentence:
+        "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
+    },
+  );
+  assert.equal(
+    holdRow(asking({ backpackItem: { item: "stick", count: 12 } })).text,
+    "12 × patyk w plecaku",
+  );
+  for (const map of [forestEdge, forest, forestDeep, forestRavine, forestLair])
+    assert.equal(holdRow(map), null, map.name);
+});
+
 // D-327: „Żąda” is a table of what the solving condition asks: the streak in hours, or in minutes where it
 // is not a whole number of hours (480 minutes are 8 h, 540 are 9 h, and 90 stay 90 min), and the attacks to beat with the icon of the creature
 // that attacks. Catches a streak in the wrong unit, a row for a requirement the condition lacks, and
@@ -196,6 +253,20 @@ test("the table „Żąda” gives the streak in hours, or in minutes where it i
   assert.deepEqual(demandRows({ ...forest, solving: { streak: 90 } }), [
     row("passa", "90 min"),
   ]);
+  assert.deepEqual(demandRows(forestRavine), [
+    row("passa", "9 h"),
+    row("do pokonania", String(forestRavine.solving.defeatedAttacks), null, [
+      "fox-head",
+    ]),
+  ]);
+});
+
+// D-327: the pieces of an item in the backpack are no row of the table: Zbocze asks no attack to beat,
+// so its table holds the streak alone, and the stones stand in the row under the table. Catches the pieces
+// given a row of the table too, and an attacks row for a map that asks no beaten attack.
+test("the table „Żąda” of Zbocze holds the streak alone, the stones standing in the row under it", () => {
+  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  assert.deepEqual(demandRows(slope), [row("passa", "8 h")]);
 });
 
 // D-327: the grid, the entrance, the step and the minutes without fire with the temperature as their

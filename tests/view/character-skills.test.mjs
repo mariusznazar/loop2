@@ -21,7 +21,7 @@ const character = (practice = 0, ranks = {}) => ({
 // numbers name, a bar that is not full after the last threshold, and points shown at zero.
 test("a tree's row gives its level, its practice against the next threshold with the bar's share, and its points only where they wait; after the last threshold a full bar and „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend"
-  // decision: D-379 "The nine character skills give a level and a point at each of these amounts of practice"
+  // decision: D-379 "The ten character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(character(), "exploration", {}), {
     name: "Eksploracja",
     level: "poziom 1",
@@ -122,14 +122,14 @@ test("the combat branches show their ranks from the data: Mocniejszy cios has fo
       skilled("oneHandedCombat", 300, { strongerStrike: 3 }),
       "strongerStrike",
     ),
-    "Mocniejszy cios 3/4 — Większe obrażenia patykiem · teraz 12 obrażeń → po kupnie 14 obrażeń · cena 1",
+    "Mocniejszy cios 3/4 — Większe obrażenia bronią · teraz 12 obrażeń → po kupnie 14 obrażeń · cena 1",
   );
   assert.equal(
     branchText(
       skilled("oneHandedCombat", 300, { strongerStrike: 4 }),
       "strongerStrike",
     ),
-    "Mocniejszy cios 4/4 — Większe obrażenia patykiem · teraz 14 obrażeń",
+    "Mocniejszy cios 4/4 — Większe obrażenia bronią · teraz 14 obrażeń",
   );
   assert.equal(
     branchText(skilled("kicking", 30, { heavierKick: 1 }), "heavierKick"),
@@ -259,5 +259,37 @@ test("the numerical branches of the other trees read as they do today", () => {
   assert.equal(
     branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
     "Szybki posiłek 2/3 — Krótsze jedzenie · teraz 3 min → po kupnie 2 min · cena 1",
+  );
+});
+
+// Catches the words of the two numerical branches of the tree of simple tools, their numbers at each
+// rank and their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands.
+test("the two numerical branches of „Wytwarzanie prostych narzędzi” read their words, values and prices at each rank", () => {
+  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień” and „Zwiad” give the price and omit numerical before-and-after values"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  const made = (ranks) => ({
+    ...createCharacter(newGame(), "Ala").state.team.characters[0],
+    skills: { toolmaking: { practice: 0, ranks } },
+  });
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchText(made({ strongBinding: rank }), "strongBinding"),
+    ),
+    [
+      "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 1/3 — Wiązana broń znosi więcej ciosów · teraz 5 dodatkowych ciosów → po kupnie 10 dodatkowych ciosów · cena 1",
+      "Mocne wiązanie 2/3 — Wiązana broń znosi więcej ciosów · teraz 10 dodatkowych ciosów → po kupnie 15 dodatkowych ciosów · cena 2",
+      "Mocne wiązanie 3/3 — Wiązana broń znosi więcej ciosów · teraz 15 dodatkowych ciosów",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchText(made({ nimbleHands: rank }), "nimbleHands"),
+    ),
+    [
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie prostych narzędzi · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min skrócenia",
+    ],
   );
 });

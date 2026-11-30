@@ -30,6 +30,7 @@ import {
   outsideReason,
   type Repertoire,
 } from "./understanding.js";
+import { lostBlows, repairedWear } from "./wear.js";
 import type {
   Action,
   Activity,
@@ -83,8 +84,10 @@ export type ActionPrice = {
  * feeding and eating use up of the piece the data marks for that use (the same first piece the
  * reason of a rule names, D-310), and the nature energy of a spell (D-175). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Opatrz” and
- * „Ucisk” by one piece of it (D-363, D-443); the bare verb, with no target, uses up nothing. A strike
- * uses up nothing (D-145), nor does any action of walking, gathering or any other of combat. Pure.
+ * „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
+ * (D-363, D-443, D-145); the bare verb, with no target, uses up nothing. A strike
+ * has no price, whatever its target, and nor does any action of walking, gathering or any other of
+ * combat. Pure.
  */
 export function actionPrice(
   kind: Action["kind"],
@@ -122,6 +125,11 @@ export function actionPrice(
     case "pressure":
       if (item !== undefined) pieces.push({ item, count: 1 });
       break;
+    case "repair": {
+      const repair = item === undefined ? undefined : ITEMS[item].repair;
+      if (repair !== undefined) pieces.push({ ...repair.uses });
+      break;
+    }
     default:
       break;
   }
@@ -358,6 +366,51 @@ export function equipSlot(gear: Gear, item: ItemId): GearSlot | null {
 }
 
 /**
+ * Why „Napraw — {rzecz}” cannot repair `item` now (D-380, D-145): null where it can. The hand comes
+ * first: another item in the main hand, „w ręku: {rzecz}”, or none, „w ręku: nic”, since the repair
+ * takes nothing into an empty hand; then the wear, „za małe zużycie: {n} z {m} ciosów”, {n} being the
+ * blows `item` has lost and {m} the blows the mark of repair of its row gives back, which it must have
+ * lost at least; then the lack of the piece the repair uses up. A reason about the state of things stands
+ * before the lack in the backpack. `item` is a target of the action, so its row carries the mark.
+ */
+function repairRefusal(
+  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  item: ItemId,
+): string | null {
+  const repair = ITEMS[item].repair!;
+  const held = character.gear[WIELDING_SLOT];
+  if (held === null) return "w ręku: nic";
+  if (held !== item) return `w ręku: ${itemName(held)}`;
+  const lost = lostBlows(character.wear, item);
+  if (lost < repair.blows)
+    return `za małe zużycie: ${lost} z ${repair.blows} ciosów`;
+  return holds(character.backpack, repair.uses)
+    ? null
+    : lacking(character.backpack, repair.uses);
+}
+
+/**
+ * The backpack and the counts of blows after „Napraw — {rzecz}” repaired the piece of `item` in the main
+ * hand (D-145): the piece the repair uses up taken out of the backpack, and the count of the item's kind
+ * lowered by the blows its mark gives back; null where it cannot be carried out, in the cases
+ * `repairRefusal` names. Inputs are not changed.
+ */
+export function repaired(
+  character: Pick<RunCharacter, "gear" | "backpack" | "wear">,
+  item: ItemId,
+): Pick<RunCharacter, "backpack" | "wear"> | null {
+  if (repairRefusal(character, item) !== null) return null;
+  const { uses } = ITEMS[item].repair!;
+  return {
+    backpack: {
+      ...character.backpack,
+      [uses.item]: character.backpack[uses.item] - uses.count,
+    },
+    wear: repairedWear(character.wear, item),
+  };
+}
+
+/**
  * Why „Załóż — {rzecz}” cannot put a piece of `item` on (D-380, D-458), in the player's words: null
  * where it can. A reason about the state of a slot stands before the lack in the backpack.
  */
@@ -487,7 +540,9 @@ function worldRefusal(run: RunView, action: Action): string | null {
         : lacking(backpack, { item: action.item, count: 1 });
     case "equip":
       return equipRefusal(run.character, action.item);
-    case "strikeWithStick":
+    case "repair":
+      return repairRefusal(run.character, action.item);
+    case "strike":
     case "kick":
     case "dodge":
     case "pressure":
@@ -504,20 +559,37 @@ export function actionFeasible(run: RunView, action: Action): boolean {
 }
 
 /**
- * The item a combat action uses: the item the actions' data give a strike, the target of an action that
- * heals by its target, as „Ucisk — {rzecz}” does; null for one that uses none.
+ * The item a combat action uses: the target of an action that strikes or heals by its target, as
+ * „Uderz — {rzecz}” and „Ucisk — {rzecz}” do; null for one that uses none.
  */
 export function combatItem(action: Action): ItemId | null {
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
   if (!effect) return null;
-  if ("heals" in effect) return targetItem(action) ?? null;
-  return "item" in effect && effect.item ? effect.item : null;
+  if ("heals" in effect || "strikes" in effect)
+    return targetItem(action) ?? null;
+  return null;
+}
+
+/**
+ * The damage an action of combat deals before the character's bought ranks: the damage the data give
+ * the action, or, for a strike, the damage the data give the weapon it names (D-144); null for an
+ * action that deals none, which a strike with a target that is no weapon would be.
+ */
+export function combatDamage(action: Action): number | null {
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  if (!effect) return null;
+  if ("damage" in effect) return effect.damage;
+  if ("strikes" in effect) {
+    const item = targetItem(action);
+    return item === undefined ? null : (ITEMS[item].weapon?.damage ?? null);
+  }
+  return null;
 }
 
 /**
  * The slots a combat action that uses an item takes its piece from, in their order: those of the place
- * its data name, the pockets for „Ucisk”, and otherwise the main hand, the one slot „Uderz — patyk”
- * takes its stick from (D-456).
+ * its data name, the pockets for „Ucisk”, and otherwise the main hand, the one slot „Uderz — {rzecz}”
+ * takes its weapon from (D-456).
  */
 function pieceSlots(kind: Action["kind"]): GearSlot[] {
   const effect = (ACTIONS[kind] as ActionDef).combat;
@@ -562,7 +634,8 @@ export function healsInCombat(kind: Action["kind"]): boolean {
  * picks in that turn: null where it can. Only an action of combat can, and one the data mark as also
  * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-380, D-458); one that
  * heals is refused at full health first (D-144, D-380); an action of combat that uses an item needs a
- * piece of it in one of its slots or, where one of them is empty, in the backpack (D-380, D-457).
+ * piece of it in one of its slots or, where one of them is empty, in the backpack (D-380, D-457), and a
+ * strike with another weapon in the hand names that weapon before it names its own lack.
  */
 function combatRefusal(
   run: RunView,
@@ -576,8 +649,29 @@ function combatRefusal(
     return "zdrowie pełne";
   const item = combatItem(action);
   if (item !== null && combatPiece(run.character, action) === null)
-    return `brakuje 1 × ${itemName(item)}`;
+    return (
+      otherInHand(run.character, action) ?? `brakuje 1 × ${itemName(item)}`
+    );
   return null;
+}
+
+/**
+ * Why a strike cannot start for what its slot holds (D-380): „w ręku: {rzecz}”, {rzecz} being the
+ * item of that slot where it is not the weapon the strike names, which the strike never swaps (D-144);
+ * null for an action that does not strike and for a slot that is empty. A state of the hand comes
+ * before the lack of the weapon.
+ */
+function otherInHand(
+  character: Pick<RunCharacter, "gear">,
+  action: Action,
+): string | null {
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  if (!effect || !("strikes" in effect)) return null;
+  const item = combatItem(action);
+  const held = pieceSlots(action.kind)
+    .map((slot) => character.gear[slot])
+    .find((piece): piece is ItemId => piece !== null && piece !== item);
+  return held === undefined ? null : `w ręku: ${itemName(held)}`;
 }
 
 /**

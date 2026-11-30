@@ -1,10 +1,17 @@
 /**
+ * The mark in the words of a refill (`refill` of a place) where the name of the item taken from the
+ * backpack stands: the view writes the item's name from its data in its place (D-340).
+ */
+export const REFILL_ITEM_MARK = "{item}";
+
+/**
  * The row of a place of the gear: the name the player reads for a slot of that place, the words
  * that name the place in the line of gear on the screen of a map run, absent where no item of the
  * data fits the place yet, and the words of an action that takes a piece from the backpack into an
- * empty slot of the place when it uses it (D-457), after the name of the one who acts in the paragraph
- * of an encounter and with its first letter capitalized, with no actor, in the chronicle (D-340),
- * absent where no action of the data takes a piece from the place yet.
+ * empty slot of the place when it uses it (D-457), with `REFILL_ITEM_MARK` where the item's name
+ * stands, after the name of the one who acts in the paragraph of an encounter and with its first
+ * letter capitalized, with no actor, in the chronicle (D-340), absent where no action of the data
+ * takes a piece from the place yet.
  */
 type PlaceRow = { name: string; line?: string; refill?: string };
 
@@ -17,7 +24,7 @@ export const GEAR_PLACES = {
   mainHand: {
     name: "Ręka główna",
     line: "w ręku",
-    refill: "bierze patyk z plecaka do ręki",
+    refill: `bierze ${REFILL_ITEM_MARK} z plecaka do ręki`,
   },
   secondHand: { name: "Druga ręka" },
   head: { name: "Głowa" },
@@ -26,7 +33,7 @@ export const GEAR_PLACES = {
   pocket: {
     name: "Kieszeń",
     line: "pod ręką",
-    refill: "bierze opatrunek z plecaka do kieszeni",
+    refill: `bierze ${REFILL_ITEM_MARK} z plecaka do kieszeni`,
   },
 } as const satisfies Record<string, PlaceRow>;
 

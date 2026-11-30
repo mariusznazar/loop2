@@ -31,7 +31,7 @@ with it standard output holds the result alone.
 | `campaign` | Plays one player from an empty account through the game's own actions | header and summary; with `--out` also the log of each campaign |
 | `programs` | Lists the reference programs in the words the game shows the player, each headed by its label `P1`, `P2`... and its identifier: the key to the labels of the map check's table | the list; with `--out DIR` one `<identifier>.json` per program and one file of all of them in words |
 | `check-map` | Checks the maps an overlay adds against every reference program (below) | one Markdown table |
-| `progression` | Measures each map of the game against every reference program, from what the maps before it gave, with no earning loop (below) | one Markdown table, one sentence under it, and a second table that sets each map beside its opener |
+| `progression` | Measures each map of the game against every reference program, from what the maps before it gave, with no earning loop (below) | one Markdown table, one sentence under it, and a second table that sets each map beside its opener; with `--thing-program` a third table, the comparison of each wall, and one sentence under it |
 | `help` | Lists each command's flags | the usage text |
 
 Each command takes only its own flags. A flag of another command, a missing value, a repeated flag
@@ -42,8 +42,9 @@ or an unknown name stops the command with a sentence on standard error and exit 
 - `--map <id>`: a map of the game, or a map an overlay adds. The game's maps are `forestEdge`
   (Skraj lasu), `forest` (Las), `forestDeep` (Las — głębiej), `forestPack` (Las — wataha), `forestDeep2`,
   `forestDeep3` and `forestDeep4` (Las — głębiej II, III and IV, the rungs of the ladder that Las —
-  głębiej opens; the game composes their names from the first map of their line) and `forestLair`
-  (Las — matecznik), named as the game shows them.
+  głębiej opens; the game composes their names from the first map of their line), `slope` (Zbocze,
+  which Las — głębiej opens), `forestLair` (Las — matecznik) and `forestRavine` (Las — jar, which Las
+  — wataha opens, as it opens Las — matecznik), named as the game shows them.
 - `--program <id or path>`: an identifier of the reference programs (`npm run --silent balance -- programs`
   lists them), or the path of a program file of the game's shape.
 - `--seeds <list>`: a range `1-500`, a list `3,7,12`, or both `1-5,9`. Default `1-100`; `trace`
@@ -69,6 +70,10 @@ or an unknown name stops the command with a sentence on standard error and exit 
   that does not fit its slot stops the command. Without `gear` the mage starts with empty gear.
 - `--maps <list>` and `--programs <list>`: narrow the rows of `check-map` (maps an overlay adds)
   and of `progression` (maps of the game, as `forest,forestDeep`).
+- `--thing-program <id>`: for `progression` only, the reference program that holds the thing the
+  walls named by `--maps` ask for; it adds the comparison of each of those maps (below). It needs
+  `--maps`, and stops the command where it is no reference program, where `--programs` leaves it
+  out, or where `--programs` holds no other program.
 - `--out <path>`: writes the result to that file and prints nothing (for `programs`, a directory).
 
 ## Overlays
@@ -199,6 +204,31 @@ let through a map that a player without an equally good program passes more rare
 open it, and the best program of each is picked among the programs named, so a narrowed run is no
 cut of the whole table. A map the game's data lacks and a program that is no reference program stop the command
 before any measurement.
+
+### Comparing a wall with and without its thing
+
+A wall is a map that asks for something new that improves the result (D-448). To see what that
+thing gives, name the walls and the reference program that holds the thing:
+
+```sh
+npm run --silent balance -- progression --maps forestRavine --thing-program <id> --out .runs/<name>.md
+```
+
+Under its two tables the command then prints a third, with two rows for each map of `--maps`: first
+the best of the programs other than the one named, then the program named, each by its label alone.
+Both rows are measured with the character the check built for that map, its practice and the ranks
+each program buys from it, on the check's seeds, and both take the stock of their program in the
+same way as the check, from the check's maps before the map widened by the maps that some map of its
+chain of openers opens, each with its best program (D-468). The widened maps leave out the measured
+map itself and a map that no program solves, as Las — matecznik, since the stock is brought out by
+manual runs of solved maps alone. For Las — jar the widened maps are Zbocze and Las — głębiej II, so
+a stone in its comparison comes from Zbocze alone. Each widened map is measured first with its own
+chain, so a run that names only `forestRavine` measures Zbocze, Las — głębiej II and Las — matecznik
+before it, and prints the rows of Las — jar only. The first two tables stay as they are: the check of
+the map keeps the stock of its chain alone. One sentence under the third table names, for each map,
+the maps its stock came from and the manual runs that the stock of each row took. The comparison is
+no requirement of the game (D-449): it goes into the request for the merge as a table, and nothing
+is tuned to it.
 
 ## Adding a rung of the ladder and checking it
 

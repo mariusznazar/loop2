@@ -102,8 +102,8 @@ const asked = (mapId, characterId = 1) => ({
 /**
  * The map run of `seed` of the character of `state` with the program of the list, passed minute by minute
  * with the engine's steps to its end or to `cap`: the equipment is what an earning loop's map run takes
- * (`takeTrip`), the program is reduced to the character's repertoire, the skills and traits are the
- * character's.
+ * (`takeTrip`), the program is reduced to the character's repertoire, the skills, traits, gear and
+ * counts of blows are the character's.
  */
 function passed(state, ids, seed, cap = 4000) {
   const map = MAPS[ids.mapId];
@@ -131,6 +131,8 @@ function passed(state, ids, seed, cap = 4000) {
     { ...character.traits },
     character.skills,
     equipment.backpack,
+    character.gear,
+    character.wear,
   ).run;
   while (!mapRunEnded(run) && run.minute < cap)
     run = stepMinute(run, map, program).run;

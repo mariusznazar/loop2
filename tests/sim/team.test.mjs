@@ -39,6 +39,7 @@ const ZERO_SKILLS = {
   kicking: { practice: 0, ranks: {} },
   dodging: { practice: 0, ranks: {} },
   tending: { practice: 0, ranks: {} },
+  toolmaking: { practice: 0, ranks: {} },
 };
 /** The gear of a new character: each slot of the data holding none (D-456). */
 const EMPTY_GEAR = {
@@ -93,6 +94,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
     {
       id: 2,
@@ -104,6 +106,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
     {
       id: 3,
@@ -115,6 +118,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       gear: EMPTY_GEAR,
       changedSlots: [],
       gearChanges: 0,
+      wear: { stick: 0, club: 0 },
     },
   ]);
   assert.equal(state.nextCharacterId, 4);
@@ -252,7 +256,7 @@ const dies = (team, index, nowMs) =>
     team.characters[index],
     {},
     nowMs,
-    team.characters[index].gear,
+    team.characters[index],
   );
 
 /** The uses of the team's resurrection at a moment, as a pair: the uses left and the moment of the next return. */

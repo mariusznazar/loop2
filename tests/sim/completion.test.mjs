@@ -283,7 +283,7 @@ test("the program edited on a map run that has completed leaves its streak at 48
 test("solving requirements present in data are all required and absent ones are ignored", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, alone or together — and a map opens when the map its data names as its opener is solved"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   const deep = MAPS.forestDeep;
   const run = {
     ...sent().run,
@@ -317,7 +317,7 @@ test("solving requirements present in data are all required and absent ones are 
 
 test("Las gives the one requirement it has, the streak, with the count of the map run, met only at the number required", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   const run = sent().run;
   assert.deepEqual(solvingRequirements({ ...run, streak: 120 }, MAPS.forest), [
     { kind: "streak", count: 120, required: 480, met: false },
@@ -332,7 +332,7 @@ test("Las gives the one requirement it has, the streak, with the count of the ma
 
 test("Las - deeper gives both requirements, the streak first and the beaten attacks second, each met on its own", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`"
   const run = { ...sent().run, mapId: "forestDeep" };
   const deep = MAPS.forestDeep;
@@ -354,8 +354,8 @@ test("Las - deeper gives both requirements, the streak first and the beaten atta
 
 test("a requirement the data of the map leaves out is not given, and the other one stands alone", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten attacks, in that order when both are present"
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, alone or together — and a map opens when the map its data names as its opener is solved"
+  // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   const run = {
     ...sent().run,
     mapId: "forestDeep",
@@ -423,7 +423,7 @@ test("solvingRequirements changes neither the map run nor the map", () => {
 test("a map is sendable only after each map it opens after is solved", () => {
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, alone or together — and a map opens when the map its data names as its opener is solved"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send"
   assert.deepEqual(canSendMap([], "forestEdge"), true);
   assert.deepEqual(canSendMap([], "forest"), false);
@@ -447,7 +447,7 @@ test("a map is sendable only after each map it opens after is solved", () => {
 test("completing Skraj lasu solves it alone and opens Las, which a send then reaches", () => {
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-398 "Skraj lasu is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1"
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, alone or together — and a map opens when the map its data names as its opener is solved"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send"
   const ready = createCharacter(
     setProgram(newKnowingGame(), EXPLORING).state,

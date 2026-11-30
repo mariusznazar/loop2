@@ -131,7 +131,7 @@ function deepFreeze(value) {
 }
 
 // Versions 1 and 2 have programs with no trip plan; versions 3 to 8 have the trip plan; the items
-// of versions 9 to 11 and of version 12, the current version, carry the content revision beside
+// of versions 9 to 12 and of version 13, the current version, carry the content revision beside
 // the other three keys, so the bound of the readable versions is read in as well.
 test("a document of each readable version, the current one included, gives its programs in order, a program without a trip plan skipped and named", () => {
   // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
@@ -242,10 +242,19 @@ test("a document of each readable version, the current one included, gives its p
         ],
       },
     },
+    13: {
+      version: 13,
+      game: {
+        programs: [
+          { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
+          { id: 2, name: "Las nocą", program: LAS, contentRevision: 3 },
+        ],
+      },
+    },
   };
   assert.equal(
     SAVED_GAME_VERSION,
-    12,
+    13,
     "precondition: the last document of the table is the current version",
   );
   assert.deepEqual(readPreviousPrograms(documents[1]), {
@@ -280,7 +289,7 @@ test("a document of each readable version, the current one included, gives its p
       { kind: "read", name: "Las nocą", program: LAS },
     ],
   });
-  for (const version of [6, 7, 8, 9, 10, 11, 12]) {
+  for (const version of [6, 7, 8, 9, 10, 11, 12, 13]) {
     // The result holds no content revision: the pull makes each program one of revision 0.
     assert.deepEqual(readPreviousPrograms(documents[version]), {
       ok: true,
@@ -716,6 +725,7 @@ test("no value a document can hold, at any place of a program holding „Wytwór
 test("a program holding every kind of action of today, as a document of version 9 holds it, is read, checked and appended with exactly that content", () => {
   // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
   // The kinds of today, written out: walkTo, gather and patrol name a resource; the rest name nothing.
+  // The former strike is no kind of today: the case after this one reads it.
   const actions = [
     { kind: "explore" },
     { kind: "wander" },
@@ -728,7 +738,6 @@ test("a program holding every kind of action of today, as a document of version 
     { kind: "lightItem" },
     { kind: "feedCampfire" },
     { kind: "eat" },
-    { kind: "strikeWithStick" },
     { kind: "kick" },
     { kind: "dodge" },
   ];
@@ -765,6 +774,289 @@ test("a program holding every kind of action of today, as a document of version 
   });
   const appended = appendPrograms(newGame(), [read.items[0]]);
   assert.deepEqual(appended.programs.at(-1).program, expected);
+});
+
+/**
+ * The document of `version` with one item per program, named by the keys of `programs`; the items
+ * carry the content revision from version 9.
+ */
+function documentOfVersion(version, programs) {
+  return {
+    version,
+    game: {
+      programs: Object.entries(programs).map(([name, program], index) => ({
+        id: index + 1,
+        name,
+        program,
+        ...(version >= 9 ? { contentRevision: 0 } : {}),
+      })),
+    },
+  };
+}
+
+/** The former strike, which a document up to version 12 holds, and the action that took its place. */
+const FORMER_STRIKE = { kind: "strikeWithStick" };
+const STRIKE_WITH_STICK = { kind: "strike", item: "stick" };
+
+/** A program of two groups whose rules hold `strike` at two places, among actions of other kinds. */
+function programStriking(strike) {
+  return {
+    groups: [
+      {
+        id: 1,
+        name: "Program",
+        condition: ALWAYS,
+        rules: [
+          {
+            id: 1,
+            condition: { kind: "healthBelow", value: 50 },
+            action: strike,
+          },
+          {
+            id: 2,
+            condition: ALWAYS,
+            action: { kind: "walkTo", resource: "berry" },
+          },
+          {
+            id: 3,
+            condition: { kind: "opponentHealthBelow", value: 10 },
+            action: { kind: "kick" },
+          },
+        ],
+      },
+      {
+        id: 2,
+        name: "Noc",
+        condition: { kind: "temperatureBelow", value: 35.5 },
+        rules: [
+          { id: 4, condition: ALWAYS, action: strike },
+          { id: 5, condition: ALWAYS, action: { kind: "dodge" } },
+        ],
+      },
+    ],
+    nextGroupId: 3,
+    nextRuleId: 6,
+    tripPlan: {
+      take: [{ item: "berry", count: 2 }],
+      bring: [{ item: "stick", count: 12 }],
+    },
+  };
+}
+
+// invariant: previous-save-programs-reader
+test("a program of a document of version up to 12 with the former „Uderz — patyk” is read and appended with the strike with the stick as its target, and with exactly its content otherwise", () => {
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
+  assert.equal(
+    SAVED_GAME_VERSION,
+    13,
+    "precondition: version 12, the last that wrote the former strike, is the one before the current",
+  );
+  for (const version of [3, 8, 9, 10, 11, 12]) {
+    const read = readPreviousPrograms(
+      documentOfVersion(version, {
+        Uderz: programStriking(FORMER_STRIKE),
+        Obok: EXPLORE,
+      }),
+    );
+    assert.deepEqual(
+      read,
+      {
+        ok: true,
+        items: [
+          {
+            kind: "read",
+            name: "Uderz",
+            program: programStriking(STRIKE_WITH_STICK),
+          },
+          { kind: "read", name: "Obok", program: EXPLORE },
+        ],
+      },
+      `version ${version}`,
+    );
+  }
+  const read = readPreviousPrograms(
+    documentOfVersion(12, { Uderz: programStriking(FORMER_STRIKE) }),
+  );
+  const appended = appendPrograms(newGame(), read.items);
+  assert.deepEqual(
+    appended.programs.at(-1).program,
+    programStriking(STRIKE_WITH_STICK),
+  );
+});
+
+// invariant: previous-save-programs-reader
+// Fault: the translation reads a document of a version that no longer writes the former strike as
+// one that does, and turns into a strike a kind no game of that version wrote. Version 13 writes the
+// strike with its target, so a program of it holding the former kind is one the check refuses.
+test("a program of a document of version 13 holding the former „Uderz — patyk” is skipped and named, and one holding the strike with a weapon as its target is read", () => {
+  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
+  const strikeWithClub = { kind: "strike", item: "club" };
+  const read = readPreviousPrograms(
+    documentOfVersion(13, {
+      Przed: EXPLORE,
+      Dawne: programStriking(FORMER_STRIKE),
+      Patyk: programStriking(STRIKE_WITH_STICK),
+      Tłuk: programStriking(strikeWithClub),
+    }),
+  );
+  assert.deepEqual(read, {
+    ok: true,
+    items: [
+      { kind: "read", name: "Przed", program: EXPLORE },
+      { kind: "skipped", name: "Dawne" },
+      {
+        kind: "read",
+        name: "Patyk",
+        program: programStriking(STRIKE_WITH_STICK),
+      },
+      { kind: "read", name: "Tłuk", program: programStriking(strikeWithClub) },
+    ],
+  });
+});
+
+// invariant: previous-save-programs-reader
+test("a field of the former strike beyond its kind is dropped, and the program is appended with the strike with the stick alone", () => {
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  const read = readPreviousPrograms(
+    documentOfVersion(12, {
+      Pola: programStriking({
+        kind: "strikeWithStick",
+        item: "bandage",
+        resource: "moss",
+        count: 3,
+      }),
+    }),
+  );
+  assert.deepEqual(read, {
+    ok: true,
+    items: [
+      {
+        kind: "read",
+        name: "Pola",
+        program: programStriking(STRIKE_WITH_STICK),
+      },
+    ],
+  });
+});
+
+// invariant: previous-save-programs-reader
+test("a program of a version up to 12 holding an action the translation does not name is still skipped and named, whatever else it holds", () => {
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
+  const refused = {};
+  for (const [label, action] of [
+    ["a case variant", { kind: "StrikeWithStick" }],
+    ["a kind with a space", { kind: "strikeWithStick " }],
+    ["a kind of a weapon no version wrote", { kind: "strikeWithClub" }],
+    ["a list holding the former kind", { kind: ["strikeWithStick"] }],
+    ["a name every object answers to", { kind: "constructor" }],
+    ["another such name", { kind: "toString" }],
+    ["the prototype's name", { kind: "__proto__" }],
+    ["the strike with no target", { kind: "strike" }],
+    [
+      "the strike with a target that is no weapon",
+      { kind: "strike", item: "bandage" },
+    ],
+    ["no kind", {}],
+  ])
+    refused[label] = programStriking(action);
+  refused["the former strike beside an unlisted kind"] = {
+    ...programStriking(FORMER_STRIKE),
+    groups: [
+      {
+        ...programStriking(FORMER_STRIKE).groups[0],
+        rules: [
+          { id: 1, condition: ALWAYS, action: FORMER_STRIKE },
+          { id: 2, condition: ALWAYS, action: { kind: "fly" } },
+        ],
+      },
+    ],
+    nextRuleId: 3,
+  };
+  const read = readPreviousPrograms(
+    documentOfVersion(12, {
+      Przed: EXPLORE,
+      ...refused,
+      Po: programStriking(FORMER_STRIKE),
+    }),
+  );
+  assert.equal(read.ok, true);
+  assert.deepEqual(read.items, [
+    { kind: "read", name: "Przed", program: EXPLORE },
+    ...Object.keys(refused).map((name) => ({ kind: "skipped", name })),
+    {
+      kind: "read",
+      name: "Po",
+      program: programStriking(STRIKE_WITH_STICK),
+    },
+  ]);
+});
+
+// invariant: previous-save-programs-reader
+// Fault: a value a document holds at the place of a group, a rule or an action, or at any other
+// place of a program holding the former strike, makes the translation throw. The expected result
+// comes from D-213 and D-401: the reader refuses or skips and never throws, and leaves the document
+// as it was.
+test("no value a document can hold, at any place of a program holding the former strike, throws out of the reading", () => {
+  const program = programStriking(FORMER_STRIKE);
+  for (const version of [12, 8]) {
+    const document = documentOfVersion(version, { Uderz: program });
+    const places = placesIn(document);
+    assert.ok(
+      places.some((path) => path.join(".").endsWith("rules.0.action.kind")),
+      "precondition: the sweep reaches the kind of an action",
+    );
+    for (const path of places) {
+      const label = `version ${version}, ${path.join(".")}`;
+      for (const hostile of HOSTILE_VALUES) {
+        const edited = editedAt(document, path, (holder, key) => {
+          holder[key] = structuredClone(hostile);
+        });
+        const before = structuredClone(edited);
+        assert.doesNotThrow(() => readPreviousPrograms(edited), label);
+        assert.deepEqual(edited, before, label);
+      }
+      const removed = editedAt(document, path, (holder, key) => {
+        delete holder[key];
+      });
+      assert.doesNotThrow(
+        () => readPreviousPrograms(removed),
+        `${label} removed`,
+      );
+    }
+  }
+});
+
+// invariant: previous-save-programs-reader
+test("a document frozen all the way down, holding the former strike, is read without error and is left holding it, and the result shares no action with the translation", () => {
+  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on, and throws for no value a document can hold."
+  const document = deepFreeze(
+    documentOfVersion(12, { Uderz: programStriking(FORMER_STRIKE) }),
+  );
+  const first = readPreviousPrograms(document);
+  assert.deepEqual(first.items, [
+    {
+      kind: "read",
+      name: "Uderz",
+      program: programStriking(STRIKE_WITH_STICK),
+    },
+  ]);
+  assert.deepEqual(
+    document,
+    documentOfVersion(12, { Uderz: programStriking(FORMER_STRIKE) }),
+    "the document still holds the former strike",
+  );
+  // A change of an action of the result reaches neither the document nor a later reading.
+  first.items[0].program.groups[0].rules[0].action.item = "bandage";
+  first.items[0].program.groups[1].rules[0].action.kind = "kick";
+  assert.deepEqual(readPreviousPrograms(document).items, [
+    {
+      kind: "read",
+      name: "Uderz",
+      program: programStriking(STRIKE_WITH_STICK),
+    },
+  ]);
 });
 
 // invariant: save-version

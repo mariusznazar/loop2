@@ -43,7 +43,7 @@ const map = MAPS[mapId];
 const T0 = 1_760_000_000_000;
 const ALWAYS = { kind: "always" };
 const PRESSURE = { kind: "pressure", item: "bandage" };
-const STRIKE = { kind: "strikeWithStick" };
+const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 const below = (value) => ({ kind: "healthBelow", value });
 const rule = (condition, action) => ({ condition, action });
@@ -108,7 +108,7 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
-    ["eat", "tend", "strikeWithStick", "kick", "dodge", "pressure", "equip"],
+    ["eat", "tend", "strike", "kick", "dodge", "pressure", "equip"],
   );
   const pressure = ACTIONS.pressure;
   assert.equal(pressure.label, "Ucisk");
@@ -178,7 +178,7 @@ test("„Ucisk” grows „Opatrywanie małych ran” with the bandage and with 
 });
 
 test("„Ucisk” costs one piece of its target, and the bare verb, with no target, nothing", () => {
-  // decision: D-363 "„Ucisk” with an item as the target is such an action too, its cell showing no price and its target and the action chosen showing it, such as „Ucisk — Opatrunek (1 opatrunek)”."
+  // decision: D-363 "„Ucisk” with an item as the target is such an action too, its cell showing no price and its target and the action chosen showing it, such as „Ucisk — Opatrunek (1 opatrunek)”"
   assert.deepEqual(actionPrice("pressure", {}, "bandage"), {
     pieces: [{ item: "bandage", count: 1 }],
     natureEnergy: 0,
@@ -277,7 +277,7 @@ test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie peł
 
 test("the piece of „Ucisk” comes from the first pocket holding its item, else through the first empty pocket from the backpack, and that of a strike from the main hand alone", () => {
   // decision: D-144 "„Ucisk — {rzecz}” uses up one piece of its item from a pocket of the belt, an empty pocket taking a piece from the backpack (D-457), while „Opatrz” outside combat takes its piece from the backpack."
-  // decision: D-456 "„Uderz — patyk” takes its stick from the main hand and from no other slot."
+  // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const at = (gear, backpack = {}) => ({
     gear: { ...EMPTY_GEAR, ...gear },
     backpack: { ...NO_PIECES, ...backpack },
@@ -380,6 +380,7 @@ test("„Ucisk” uses up the bandage of the first pocket holding one, and with 
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   assert.deepEqual(result.exchanges[3].characterAction, {
     ruleId: 1,
@@ -388,6 +389,7 @@ test("„Ucisk” uses up the bandage of the first pocket holding one, and with 
     damage: 0,
     creatureHealth: 12,
     characterHealth: 62,
+    broke: false,
   });
   assert.equal(result.characterHealth, 55);
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
@@ -448,6 +450,7 @@ test("at full health in a turn „Ucisk” is passed over for the next rule and 
     damage: 0,
     creatureHealth: 6,
     characterHealth: 100,
+    broke: false,
   });
   assert.deepEqual(result.exchanges[4].characterAction, {
     ruleId: 2,
@@ -456,6 +459,7 @@ test("at full health in a turn „Ucisk” is passed over for the next rule and 
     damage: 6,
     creatureHealth: 0,
     characterHealth: 100,
+    broke: false,
   });
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
   assert.deepEqual(result.backpack, { ...NO_PIECES, bandage: 1 });
@@ -538,6 +542,7 @@ test("without the bought branch a rule with „Ucisk” is passed over in the fi
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   // „Ucisk” at 33 and at 44; at 48 no bandage is left, and the kick comes in its place.
   assert.equal(acted.practice.tending, 2);
@@ -565,6 +570,7 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
     damage: 0,
     creatureHealth: 24,
     characterHealth: 58,
+    broke: false,
   });
   assert.deepEqual(turns[2], {
     ruleId: 1,
@@ -573,6 +579,7 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
     damage: 0,
     creatureHealth: 21,
     characterHealth: 69,
+    broke: false,
   });
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);

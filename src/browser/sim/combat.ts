@@ -4,6 +4,7 @@ import { BALANCE } from "./data/balance.js";
 import { CREATURES, type CreatureAction } from "./data/creatures.js";
 import {
   chooseCombatRule,
+  combatDamage,
   combatItem,
   combatPiece,
   conditionHolds,
@@ -25,6 +26,7 @@ import type {
   Practice,
   RunCharacter,
 } from "./types.js";
+import { isWeapon, struck } from "./wear.js";
 
 function chooseCreatureAction(
   run: RunView,
@@ -45,7 +47,7 @@ function chooseCreatureAction(
 /**
  * The character before `action`: where the action uses an item and none of its slots holds it, with
  * one piece of it taken from the backpack into the first empty one of them (D-457), and whether it
- * was; otherwise the very character. The piece of a strike stays in the hand after it (D-145).
+ * was; otherwise the very character.
  */
 function withPiece(
   character: RunCharacter,
@@ -63,6 +65,22 @@ function withPiece(
     },
     refill: true,
   };
+}
+
+/**
+ * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
+ * one blow, and broken out of its slot at its limit (D-145), and whether it broke; for an action that
+ * strikes with no weapon, as „Kopnij” does, the very character.
+ */
+function afterBlow(
+  character: RunCharacter,
+  action: CombatCharacterAction["action"],
+): { character: RunCharacter; broke: boolean } {
+  const item = combatItem(action);
+  const piece = combatPiece(character, action);
+  if (item === null || piece === null || !isWeapon(item))
+    return { character, broke: false };
+  return struck(character, item, piece.slot);
 }
 
 /**
@@ -94,8 +112,9 @@ function healed(
 
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
- * character's gear and backpack as the turns before left them, and the result gives both after the
- * fight.
+ * character's gear, backpack and blows lost by each kind of weapon as the turns before left them, and
+ * the result gives them after the fight. In a turn of a strike the empty hand takes its piece before
+ * the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break.
  */
 export function resolveCombat(
   run: MapRun,
@@ -156,6 +175,7 @@ export function resolveCombat(
 
     let damage = 0;
     let refill = false;
+    let broke = false;
     if (action.kind === "equip") {
       // „Załóż” takes the turn and changes the gear and the backpack at once: no damage, no practice.
       const put = equipped(character, action.item);
@@ -185,16 +205,25 @@ export function resolveCombat(
       const armed = withPiece(character, action);
       character = armed.character;
       refill = armed.refill;
-      if ("damage" in effect) {
-        damage =
-          effect.damage +
-          skillBonus(run.character.skills, "damage", action.kind);
-        if (damage > 0) practice = practiced(practice, action.kind);
+      const base = combatDamage(action);
+      if (base !== null) {
+        damage = base + skillBonus(run.character.skills, "damage", action.kind);
+        if (damage > 0)
+          practice = practiced(
+            practice,
+            action.kind,
+            combatItem(action) ?? undefined,
+          );
         creatureHealth = Math.max(0, creatureHealth - damage);
-      } else {
+        const blow = afterBlow(character, action);
+        character = blow.character;
+        broke = blow.broke;
+      } else if ("reducesNextDamageBy" in effect) {
         pendingReduction =
           effect.reducesNextDamageBy +
           skillBonus(run.character.skills, "reduction");
+      } else {
+        throw new Error("combat: selected strike has no weapon to strike with");
       }
     }
     const characterAction: CombatCharacterAction = {
@@ -204,6 +233,7 @@ export function resolveCombat(
       damage,
       creatureHealth,
       characterHealth,
+      broke,
     };
     exchanges.push({ creatureAction: creatureRecord, characterAction });
   }
@@ -223,5 +253,6 @@ export function resolveCombat(
     practice,
     gear: { ...character.gear },
     backpack: { ...character.backpack },
+    wear: { ...character.wear },
   };
 }

@@ -2,25 +2,36 @@ import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
-import { GEAR_PLACES, GEAR_SLOTS, WIELDING_SLOT } from "../sim/data/gear.js";
+import {
+  GEAR_PLACES,
+  GEAR_SLOTS,
+  REFILL_ITEM_MARK,
+  WIELDING_SLOT,
+} from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
+import { combatItem } from "../sim/program.js";
 import { whole } from "./body-row.js";
+import { capitalized } from "./capitalized.js";
 import type {
   CombatCharacterAction,
   Condition,
   LastCombat,
 } from "../sim/types.js";
 
-function capitalized(value: string): string {
-  return value.charAt(0).toUpperCase() + value.slice(1);
+/** The name, from its data, of the item a turn's action names: the piece it takes from the backpack or breaks. */
+function namedItem(action: CombatCharacterAction["action"]): string {
+  const item = combatItem(action);
+  if (item === null) throw new Error(`the action ${action.kind} names no item`);
+  return ITEMS[item].name;
 }
 
 /**
  * The words of the refill of an empty slot that a turn of combat takes its piece from (D-457): the
- * words of the place the action takes its piece from, the place of its item target for „Ucisk”, and
- * the main hand for a strike, which takes its stick from there (D-456). Used by the paragraph of an
- * encounter and by the chronicle alike, so they name the same place.
+ * words of the place the action takes its piece from, the place of its item target for „Ucisk” and
+ * the main hand for a strike, which takes its weapon from there (D-456), with the name of the item
+ * the action names, from its data, where the words mark it (D-340). Used by the paragraph of an
+ * encounter and by the chronicle alike, so they name the same place and the same piece.
  */
 export function refillWords(action: CombatCharacterAction["action"]): string {
   const def: ActionDef = ACTIONS[action.kind];
@@ -31,7 +42,17 @@ export function refillWords(action: CombatCharacterAction["action"]): string {
       : GEAR_SLOTS[WIELDING_SLOT];
   const row = GEAR_PLACES[place];
   if (!("refill" in row)) throw new Error(`the place ${place} has no refill`);
-  return row.refill;
+  const name = namedItem(action);
+  return row.refill.replace(REFILL_ITEM_MARK, () => name);
+}
+
+/**
+ * The words of the break of the weapon a strike broke (D-145): the item's name from its data with a
+ * capital first letter and „pękł”, with no actor, as the entry of the chronicle reads (D-340) and as
+ * the paragraph of an encounter reads right after the strike (D-147).
+ */
+export function breakWords(action: CombatCharacterAction["action"]): string {
+  return `${capitalized(namedItem(action))} pękł`;
 }
 
 function conditionText(condition: Condition): string {
@@ -95,6 +116,8 @@ function actionText(combat: LastCombat): string[] {
           `Mag ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
         );
       }
+      // The break follows the strike that caused it, before the next turn (D-147, D-340).
+      if (character.broke) actions.push(breakWords(character.action));
     }
     return actions;
   });

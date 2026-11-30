@@ -64,7 +64,7 @@ const MAGE_AT_MOSS = 32;
 const MAGE_AT_FIRE = 80;
 const CLEARING = 144;
 const RIGHT_EDGE = 275;
-const COMBAT_KINDS = ["strikeWithStick", "kick", "dodge"];
+const COMBAT_KINDS = ["strike", "kick", "dodge"];
 const NO_UNDERSTANDING_ITEMS = {
   trees: [],
   actions: [],
@@ -162,6 +162,17 @@ test("Wytwórz and Opatrz with an item as the target leave the mage where it sta
   // decision: D-318 "Where its action leads nowhere"
   assert.deepEqual(goalOf(doing({ kind: "craft", item: "bandage" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "tend", item: "bandage" })), STAYS);
+});
+
+test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", () => {
+  // decision: D-318 "Where its action leads nowhere"
+  assert.deepEqual(
+    goalOf(doing({ kind: "strike", item: "stick" })),
+    STAYS,
+    "strike",
+  );
+  assert.deepEqual(goalOf(doing({ kind: "kick" })), STAYS, "kick");
+  assert.deepEqual(goalOf(doing({ kind: "dodge" })), STAYS, "dodge");
 });
 
 test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right edge, always the same place", () => {
@@ -343,6 +354,13 @@ test("the fire's data hold the place of the fire and the place the mage stands a
 
 test("the badge shows the icon of the action, the file of the rule's row, for each action", () => {
   // decision: D-320 "Over the mage's head stands a badge"
+  // A kind of combat the data no longer hold, as the former strikeWithStick, would leave its action
+  // among the ordinary ones the loop below reads.
+  for (const kind of COMBAT_KINDS)
+    assert.ok(
+      Object.hasOwn(ACTIONS, kind),
+      `precondition: ${kind} is an action of the data`,
+    );
   const ordinary = Object.keys(ACTIONS).filter(
     (kind) => !COMBAT_KINDS.includes(kind),
   );
@@ -1661,7 +1679,7 @@ test("each creature is lowered by the rows its standing figure stops short of th
       sheets.idle.height - lowestRow(sheets.idle),
       id,
     );
-  assert.deepEqual(SCENE_FIGHT.sink, { wolf: 0, bear: 4 });
+  assert.deepEqual(SCENE_FIGHT.sink, { wolf: 0, bear: 4, fox: 16 });
 });
 
 // D-316. Catches a creature drawn on the bottom edge of its frame whatever its figure: the drawing carries the

@@ -59,7 +59,8 @@ const skills = {
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
-    grownBy: [{ action: "strikeWithStick" }],
+    // „Uderz” with every target.
+    grownBy: [{ action: "strike" }],
     thresholds: [15, 40, 100, 300],
   },
   kicking: {
@@ -82,6 +83,15 @@ const skills = {
     ],
     thresholds: [10, 28, 60, 110],
   },
+  toolmaking: {
+    name: "Wytwarzanie prostych narzędzi",
+    grownBy: [
+      { action: "craft", item: "rope" },
+      { action: "craft", item: "club" },
+      { action: "repair", item: "club" },
+    ],
+    thresholds: [5, 15, 35],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;
@@ -89,6 +99,12 @@ export const SKILLS = skills satisfies Record<string, SkillDef>;
 
 export type BranchEffect =
   | { kind: "duration"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Shortens the actions named, for a target alone whose pair of verb and target the branch's own
+   * skill grows (`grownBy`): the targets come from the skill's data, so an item that joins its
+   * pairs is shortened with no change of the branch.
+   */
+  | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
   | {
       kind:
@@ -97,7 +113,8 @@ export type BranchEffect =
         | "fuel"
         | "reduction"
         | "healing"
-        | "healthRegain";
+        | "healthRegain"
+        | "bindingBlows";
       amount: number;
     }
   | { kind: "cleanFlame" | "scout" }
@@ -202,9 +219,9 @@ export const BRANCHES = {
   strongerStrike: {
     skill: "oneHandedCombat",
     name: "Mocniejszy cios",
-    description: "Większe obrażenia patykiem",
+    description: "Większe obrażenia bronią",
     costs: [1, 1, 1, 1],
-    effect: { kind: "damage", actions: ["strikeWithStick"], amount: 2 },
+    effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 6, step: 2, unit: "obrażeń" },
   },
   heavierKick: {
@@ -262,6 +279,30 @@ export const BRANCHES = {
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
     costs: [3],
     effect: { kind: "action", action: "pressure" },
+  },
+  strongBinding: {
+    skill: "toolmaking",
+    name: "Mocne wiązanie",
+    description: "Wiązana broń znosi więcej ciosów",
+    costs: [1, 1, 2],
+    // The blows more go to each item whose row carries the mark of binding (items.ts).
+    effect: { kind: "bindingBlows", amount: 5 },
+    preview: { base: 0, step: 5, unit: "dodatkowych ciosów" },
+  },
+  nimbleHands: {
+    skill: "toolmaking",
+    name: "Sprawne ręce",
+    description: "Krótsze wytwarzanie prostych narzędzi",
+    costs: [1, 2],
+    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
+    preview: { base: 0, step: 2, unit: "min skrócenia" },
+  },
+  repair: {
+    skill: "toolmaking",
+    name: "Naprawa",
+    description: "Sznur cofa 10 ciosów zużycia tłuka.",
+    costs: [3],
+    effect: { kind: "action", action: "repair" },
   },
 } as const satisfies Record<string, BranchDef>;
 

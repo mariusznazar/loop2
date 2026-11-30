@@ -203,6 +203,8 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
     case "tend":
     case "pressure":
     case "equip":
+    case "strike":
+    case "repair":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
     // The actions on the campfire and the backpack name nothing: the simulation picks the
     // campfire on the character's tile, or the nearest one, and the pieces they use.
@@ -218,8 +220,6 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
       return { kind: "feedCampfire" };
     case "eat":
       return { kind: "eat" };
-    case "strikeWithStick":
-      return { kind: "strikeWithStick" };
     case "kick":
       return { kind: "kick" };
     case "dodge":

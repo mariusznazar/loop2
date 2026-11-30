@@ -125,6 +125,16 @@
 }
 
 /*
+ * The blows left of the weapon in the main hand (D-467), „Tłuk — 14 z 20 ciosów”: one line right under the
+ * tiles, in `text` as the line of what the character does is (a value to read, D-40); the pick under it
+ * stands a step lower. Its words wrap between words where the left area is narrow.
+ */
+.character-gear-wear {
+  margin: var(--space-s) 0 0;
+  color: var(--text);
+}
+
+/*
  * The pick under the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
  * `text-strong`, the name to look at first (D-40), and under it the cells of the pick, the shared pick
  * cells of the rule panel, two to a line in both layouts as the rule panel's pick stands in the phone

@@ -145,7 +145,8 @@ export function makeState({
 
 /**
  * The map run's start: the layout of the seed, with the equipment the take list draws from the chest,
- * and the events the start gives. The engine and the trace both start a map run through it.
+ * the character's gear and counts of blows, as the game starts a map run with them, and the events the
+ * start gives. The engine and the trace both start a map run through it.
  */
 export function startOf(state, mapId, seed, skills) {
   const map = MAPS[mapId];
@@ -168,6 +169,7 @@ export function startOf(state, mapId, seed, skills) {
     skills,
     equipment.backpack,
     character.gear,
+    character.wear,
   );
   return { map, program, equipment, reduced, run, events };
 }

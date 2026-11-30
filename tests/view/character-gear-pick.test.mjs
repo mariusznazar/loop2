@@ -123,7 +123,7 @@ test("a touch of the tile of a held slot opens the pick of the chest's items tha
     await mount(page, propsOf(state));
     assert.equal(pickOf(page.root), null, "no pick before a tile is chosen");
     await press(tile(page.root, "mainHand"));
-    assert.equal(headingOf(page.root), "Ręka główna: patyk");
+    assert.equal(headingOf(page.root), "Ręka główna: Patyk — 8 z 8 ciosów");
     assert.deepEqual(facesOf(page.root), [
       {
         name: "2 × patyk",
@@ -220,7 +220,7 @@ test("a „Zdejmij” that the chest cannot take is greyed with the simulation's
     assert.deepEqual(sent, [], "a greyed cell sends nothing");
     assert.equal(
       headingOf(page.root),
-      "Ręka główna: patyk",
+      "Ręka główna: Patyk — 8 z 8 ciosów",
       "and the pick stays",
     );
   });

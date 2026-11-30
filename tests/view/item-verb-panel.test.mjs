@@ -20,6 +20,8 @@ import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
 
 const ALWAYS = { kind: "always" };
 const CRAFT_BANDAGE = { kind: "craft", item: "bandage" };
+// The first target „Wytwórz” offers in the data's order, the rope with its recipe of its own (D-443).
+const CRAFT_ROPE = { kind: "craft", item: "rope" };
 const TEND_BANDAGE = { kind: "tend", item: "bandage" };
 
 // The recipe's pieces and minutes and the minutes of „Opatrz” stand only in the game's data (D-82), so
@@ -188,6 +190,9 @@ const timeAt = (cell) =>
 const textIn = (element, selector) =>
   element.querySelector(selector)?.textContent ?? null;
 
+/** The pick of the field labelled `label` in the panel. */
+const pickOfField = (panel, label) =>
+  panel.querySelector(`.rule-panel-pick[aria-label="${label}"]`);
 /** The row of the field labelled `label` in the panel. */
 const fieldOf = (panel, label) =>
   [...panel.querySelectorAll(".rule-panel-field")].find(
@@ -323,18 +328,26 @@ test("a pick of „Wytwórz” moves on to the field of its target, the bandage 
     await press(rowOf(page.root, 1).querySelector(".rule-condition"));
     await press(cellNamed(panelOf(page.root), "Zawsze"));
     await press(cellNamed(panelOf(page.root), "Wytwórz"));
+    // The verb takes the first target the pick offers, the rope (D-313), and the pick moves on to its field.
+    assert.deepEqual(editor.commits[0].groups[0].rules[0].action, CRAFT_ROPE);
+    const targets = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
+    assert.equal(
+      page.document.activeElement,
+      targets[0],
+      "the pick moved on to the target",
+    );
+    await press(cellNamed(panelOf(page.root), CRAFT_CELL));
     assert.deepEqual(
-      editor.commits[0].groups[0].rules[0].action,
+      editor.commits[1].groups[0].rules[0].action,
       CRAFT_BANDAGE,
     );
     const panel = panelOf(page.root);
     const chosen = cellNamed(panel, CRAFT_CELL);
     assert.ok(chosen, "the cell of the bandage");
     assert.equal(chosen.getAttribute("aria-pressed"), "true");
-    assert.equal(page.document.activeElement, chosen, "the pick moved on");
     assert.equal(timeAt(chosen), MAKING_TIME);
     await press(chosen);
-    assert.equal(editor.commits.length, 1, "the target held commits nothing");
+    assert.equal(editor.commits.length, 2, "the target held commits nothing");
     assert.ok(panelOf(page.root), "the panel stays open after the last field");
     assert.match(
       textIn(

@@ -69,7 +69,7 @@ export function itemTargetTime(
   const base = ITEMS[item][minutes.fromTarget]?.minutes;
   if (base === undefined) return null;
   const run = state.run;
-  return `${run ? actionMinutes(base, kind, run.character.skills) : base} min`;
+  return `${run ? actionMinutes(base, kind, run.character.skills, item) : base} min`;
 }
 
 /**

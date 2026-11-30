@@ -67,9 +67,9 @@ test("the line of gear names the main hand „w ręku” and the pockets „pod 
   assert.equal(GEAR_PLACES.pocket.line, "pod ręką");
 });
 
-test("the stick fits the main hand and the bandage each pocket, and nothing fits the other slots", () => {
+test("the stick and the club fit the main hand and the bandage each pocket, and nothing fits the other slots, the stone and the rope no slot at all", () => {
   // decision: D-456 "An item whose data name no place fits no slot."
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket."
+  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket, the club fits the main hand, and the stone and the rope fit no slot"
   const fitting = Object.entries(GEAR_SLOTS).flatMap(([slot, place]) =>
     Object.entries(ITEMS)
       .filter(([, row]) => row.fits === place)
@@ -77,6 +77,7 @@ test("the stick fits the main hand and the bandage each pocket, and nothing fits
   );
   assert.deepEqual(fitting, [
     ["stick", "mainHand"],
+    ["club", "mainHand"],
     ["bandage", "pocket1"],
     ["bandage", "pocket2"],
     ["bandage", "pocket3"],

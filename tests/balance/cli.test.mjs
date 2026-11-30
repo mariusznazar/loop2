@@ -645,6 +645,87 @@ test("the progression command prints the measurement's table and sentence, and w
   assert.deepEqual(written.files, [{ path: target, content: expected }]);
 });
 
+test("the progression command reads the program of a wall's thing, and no other command takes the flag", () => {
+  const { options } = parseArgs([
+    "progression",
+    "--maps",
+    "forestRavine",
+    "--thing-program",
+    "forestBandages",
+  ]);
+  assert.equal(options.thingProgram, "forestBandages");
+  assert.equal(parseArgs(["progression"]).options.thingProgram, undefined);
+  assert.throws(
+    () => parseArgs(["progression", "--thing-program"]),
+    /--thing-program/,
+  );
+  assert.throws(
+    () => parseArgs(["sweep", ...SWEEP_FLAGS, "--thing-program", "forestBest"]),
+    /--thing-program/,
+  );
+});
+
+test("the progression command with the program of a wall's thing prints the measurement's comparison under its two tables", () => {
+  const given = parseArgs([
+    "progression",
+    "--seeds",
+    "1-4",
+    "--maps",
+    "forest",
+    "--programs",
+    "forestBest,forestLoopWithStock",
+    "--thing-program",
+    "forestLoopWithStock",
+  ]).options;
+  const expected = renderProgression(
+    measureProgression({
+      mapIds: ["forest"],
+      seeds: seedRange(1, 4),
+      programIds: ["forestBest", "forestLoopWithStock"],
+      thingProgramId: "forestLoopWithStock",
+    }),
+  );
+  assert.equal(
+    expected.trimEnd().split("\n\n").length,
+    5,
+    "precondition: the measurement gives the third table and its sentence",
+  );
+  assert.equal(runCommand("progression", given).printed, expected);
+});
+
+test("the program of a wall's thing is refused without the walls of --maps, where it is no reference program, where --programs leaves it out, and where it is the only program", () => {
+  const base = parseArgs(["progression", "--seeds", "1-2"]).options;
+  const refused = [
+    [
+      { maps: ["forest"], thingProgram: "noSuchProgram" },
+      /--thing-program.*noSuchProgram/,
+    ],
+    [
+      {
+        maps: ["forest"],
+        programs: ["forestBest", "emptyProgram"],
+        thingProgram: "forestLoopWithStock",
+      },
+      /--thing-program.*forestLoopWithStock.*--programs/,
+    ],
+    [
+      {
+        maps: ["forest"],
+        programs: ["forestBest"],
+        thingProgram: "forestBest",
+      },
+      /--programs.*forestBest/,
+    ],
+    [{ thingProgram: "forestBest" }, /--thing-program.*--maps/],
+  ];
+  for (const [extra, pattern] of refused)
+    assert.throws(
+      () => runCommand("progression", { ...base, ...extra }),
+      pattern,
+      JSON.stringify(extra),
+    );
+});
+
 test("the progression command refuses a map the game lacks and a program that is no reference program before any measurement", () => {
   const base = parseArgs(["progression"]).options;
   assert.throws(

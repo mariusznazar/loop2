@@ -1,3 +1,5 @@
+import type { ItemAction } from "./action-targets.js";
+import { FORMER_ACTION_ITEMS } from "./data/items.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
 import { SAVED_GAME_VERSION } from "./saved-game.js";
 import type { Program } from "./types.js";
@@ -75,11 +77,92 @@ const KEYS_WITH_REVISION = [
 ] as const;
 
 /**
+ * A kind of action that a change of the game rewrote: the last version of a document that wrote it,
+ * and the action that took its place, with the item the former action acted on as its target (D-401,
+ * D-443).
+ */
+interface FormerAction {
+  readonly lastVersion: number;
+  readonly becomes: ItemAction;
+}
+
+/**
+ * The kinds of action that a change of the game rewrote, by their former kind. A change that
+ * rewrites a kind of action adds its row here, for as long as a previous save may come from a version
+ * that wrote the former kind.
+ */
+const FORMER_ACTIONS: ReadonlyMap<string, FormerAction> = new Map([
+  [
+    "strikeWithStick",
+    {
+      lastVersion: 12,
+      becomes: { kind: "strike", item: FORMER_ACTION_ITEMS.strikeWithStick },
+    },
+  ],
+]);
+
+/**
+ * An action read in a document of `version`: the action that took the place of its kind where the
+ * table names the kind and the version is not above the last one that wrote it, a fresh copy of the
+ * table's action, else the action as it stands. Whatever the action held beyond its kind is dropped
+ * with the former kind, as the program check drops what it does not read. Reads only the own `kind`
+ * of a plain object.
+ */
+function translatedAction(action: unknown, version: number): unknown {
+  if (!isPlainObject(action)) return action;
+  const kind = ownData(action, "kind");
+  if (!kind || typeof kind.value !== "string") return action;
+  const former = FORMER_ACTIONS.get(kind.value);
+  return former && version <= former.lastVersion
+    ? { ...former.becomes }
+    : action;
+}
+
+/** A copy of a rule with its action translated; a value that is no plain object with an action stays as it is. */
+function translatedRule(rule: unknown, version: number): unknown {
+  if (!isPlainObject(rule)) return rule;
+  const action = ownData(rule, "action");
+  return action
+    ? { ...rule, action: translatedAction(action.value, version) }
+    : rule;
+}
+
+/** A copy of a rule group with its rules translated; a value that is no plain object with a list of rules stays as it is. */
+function translatedGroup(group: unknown, version: number): unknown {
+  if (!isPlainObject(group)) return group;
+  const rules = ownData(group, "rules");
+  if (!rules || !Array.isArray(rules.value)) return group;
+  const held: unknown[] = rules.value;
+  return {
+    ...group,
+    rules: held.map((rule) => translatedRule(rule, version)),
+  };
+}
+
+/**
+ * A copy of a program of a document of `version` with the action of each rule translated by the table
+ * of the former kinds, before the program check reads it; everything else in the program is copied as
+ * it stands, and a value that is no plain object with a list of groups stays as it is, for the check
+ * to refuse. Neither the program nor anything in it is changed or handed on.
+ */
+function translatedProgram(program: unknown, version: number): unknown {
+  if (!isPlainObject(program)) return program;
+  const groups = ownData(program, "groups");
+  if (!groups || !Array.isArray(groups.value)) return program;
+  const held: unknown[] = groups.value;
+  return {
+    ...program,
+    groups: held.map((group) => translatedGroup(group, version)),
+  };
+}
+
+/**
  * One item of the list, at its place counted from 1, of a document of `version`. An item is read
  * only when it is a plain object with exactly the keys `id`, `name`, `program` and the content
  * revision in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an
  * earlier version, its name is a text not empty after trimming and the program check accepts its
- * program; any other item is skipped and named. The values of `id` and of the content revision are
+ * program, which it reads after the table of the former kinds of action has been applied to a copy of
+ * it; any other item is skipped and named. The values of `id` and of the content revision are
  * neither read nor checked, and the result holds no revision, since a program pulled starts at
  * revision 0. Only the program check's own refusal is a skip; every other error propagates.
  */
@@ -103,7 +186,11 @@ function readItem(
   const program = ownData(value, "program");
   if (!program) return { kind: "skipped", name };
   try {
-    return { kind: "read", name, program: checkProgram(program.value, null) };
+    return {
+      kind: "read",
+      name,
+      program: checkProgram(translatedProgram(program.value, version), null),
+    };
   } catch (error) {
     if (error instanceof ProgramCheckError) return { kind: "skipped", name };
     throw error;

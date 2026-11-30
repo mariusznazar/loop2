@@ -3,7 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
-import type { ItemId } from "./data/items.js";
+import type { ItemId, WeaponId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
@@ -25,6 +25,7 @@ export type {
   MapId,
   ResourceId,
   Traits,
+  WeaponId,
 };
 
 /** A multiplier of the game minutes per real second that the player picks, from the data. */
@@ -67,14 +68,17 @@ export type Action =
   | { kind: "feedCampfire" }
   | { kind: "eat" }
   | { kind: "tend"; item: ItemId }
-  | { kind: "strikeWithStick" }
+  /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
+  | { kind: "strike"; item: ItemId }
   | { kind: "kick" }
   | { kind: "dodge" }
   /** „Ucisk — {rzecz}”: in a combat turn uses up a piece of the item from a pocket and heals (D-144). */
   | { kind: "pressure"; item: ItemId }
   /** „Załóż — {rzecz}”: puts a piece of the item on from the backpack into the slot it fits (D-458). */
   | { kind: "equip"; item: ItemId }
-  | { kind: "craft"; item: ItemId };
+  | { kind: "craft"; item: ItemId }
+  /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
+  | { kind: "repair"; item: ItemId };
 
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;
@@ -145,7 +149,7 @@ export type CombatCreatureAction =
   | { kind: "dodge" };
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
-export type CombatVerbKind = "strikeWithStick" | "kick" | "dodge" | "pressure";
+export type CombatVerbKind = "strike" | "kick" | "dodge" | "pressure";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
@@ -156,14 +160,19 @@ export type CombatCharacterAction = {
   action: Extract<Action, { kind: CombatVerbKind | "equip" }>;
   /**
    * Whether the action first took a piece from the backpack into the empty slot it uses, in the same
-   * turn (D-457): the strike taking a stick into an empty main hand, „Ucisk” a bandage into an empty
-   * pocket, which it then uses up.
+   * turn (D-457): the strike taking the weapon it names into an empty main hand, „Ucisk” a bandage into
+   * an empty pocket, which it then uses up.
    */
   refill: boolean;
   /** The damage the action dealt: 0 for one that deals none, „Odskocz”, „Ucisk” and „Załóż”. */
   damage: number;
   creatureHealth: number;
   characterHealth: number;
+  /**
+   * Whether the strike of the turn broke its weapon, the blow that reached the weapon's limit (D-145);
+   * false for every other action.
+   */
+  broke: boolean;
 };
 
 export type CombatExchange = {
@@ -173,8 +182,8 @@ export type CombatExchange = {
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
- * the gear and the backpack of the character as its turns left them, which the map run takes when the
- * turns resolve.
+ * the gear, the backpack and the blows lost by each kind of weapon of the character as its turns left
+ * them, which the map run takes when the turns resolve.
  */
 export type CombatResult = {
   practice: Practice;
@@ -185,6 +194,7 @@ export type CombatResult = {
   ruleStarts: Record<RuleId, number>;
   gear: Gear;
   backpack: Backpack;
+  wear: Wear;
 };
 
 export type ActiveCombat = {
@@ -257,8 +267,17 @@ export type Backpack = Record<ItemId, number>;
 export type Gear = Record<GearSlot, ItemId | null>;
 
 /**
+ * The blows of wear lost by each kind of weapon (D-145): one count for every item whose row carries
+ * a weapon, every such item present, each from 0 and below the weapon's limit of blows for the
+ * character's bought ranks, since the blow that reaches the limit breaks the piece and sets its count
+ * to 0.
+ */
+export type Wear = Record<WeaponId, number>;
+
+/**
  * The character of a map run: the team's character it is, by its id, where it stands, its own copy
- * of the character's traits for the map run, what it carries and the gear of the map run.
+ * of the character's traits for the map run, what it carries, the gear of the map run and the blows
+ * lost by each kind of weapon in it.
  */
 export type RunCharacter = {
   skills: CharacterSkills;
@@ -267,6 +286,7 @@ export type RunCharacter = {
   traits: Traits;
   backpack: Backpack;
   gear: Gear;
+  wear: Wear;
 };
 
 /** A campfire standing on its tile; a tile holds at most one. */
@@ -510,6 +530,11 @@ export type Character = {
   changedSlots: GearSlot[];
   /** The gear changes the player made on the screen Postać, from 0; it never goes down (D-463). */
   gearChanges: number;
+  /**
+   * The blows lost by each kind of weapon, which the character holds between map runs (D-145): 0 for
+   * every weapon at creation.
+   */
+  wear: Wear;
 };
 
 /** The team's chest: pieces held, by item; a key absent holds none. */

@@ -1,4 +1,4 @@
-// The strike with the gear of a character: „Uderz — patyk” takes its stick from the main hand, an
+// The strike with the gear of a character: „Uderz — Patyk” takes its stick from the main hand, an
 // empty hand takes one stick from the backpack at the strike, in the same turn, the stick stays in the
 // hand, and the turns of an encounter read the gear and the backpack as the turns before left them,
 // which the map run takes when the turns resolve. Every gear, backpack and health expected is written
@@ -18,7 +18,7 @@ import { programFromRules } from "./program-fixture.mjs";
 const mapId = "forest";
 const map = MAPS[mapId];
 const ALWAYS = { kind: "always" };
-const STRIKE = { kind: "strikeWithStick" };
+const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 
 /** The gear of a new character: the eight slots of the data, each holding none. */
@@ -58,9 +58,8 @@ function refills(result) {
 
 test("a strike with a stick in the main hand takes that stick and leaves the backpack's sticks", () => {
   // decision: D-23 "Which piece of an item an action uses — which fuel goes into a campfire — the simulation chooses, not the program, and an action that uses an item from the gear uses the piece the gear holds (D-451)."
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear"
-  // decision: D-456 "„Uderz — patyk” takes its stick from the main hand and from no other slot."
-  // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear"
+  // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const run = carrying(program, 2, STICK_IN_HAND);
   const result = resolveCombat(run, "wolf", program);
@@ -76,8 +75,7 @@ test("a strike with a stick in the main hand takes that stick and leaves the bac
 test("a strike at an empty main hand takes one stick from the backpack into the hand and strikes in the same turn", () => {
   // decision: D-457 "An empty slot of the gear stays empty until a rule puts something on it or the character uses an action that takes a piece from that slot."
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-144 "The character uses „Uderz — patyk”, which requires a stick in the main hand of its gear, taken there from the backpack where the hand is empty (D-457)"
-  // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457)"
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const run = carrying(program, 3, EMPTY_GEAR);
   const runBefore = structuredClone(run);
@@ -95,6 +93,7 @@ test("a strike at an empty main hand takes one stick from the backpack into the 
     damage: 6,
     creatureHealth: 18,
     characterHealth: 93,
+    broke: false,
   });
   assert.equal(refills(result), 1);
   assert.deepEqual(result.gear, STICK_IN_HAND);
@@ -104,8 +103,8 @@ test("a strike at an empty main hand takes one stick from the backpack into the 
 });
 
 test("with no stick in the main hand or the backpack the strike is passed over with „brakuje 1 × patyk”, and a stick in the hand alone is enough", () => {
-  // decision: D-380 "„Uderz — patyk” is short of a thing where its stick lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × patyk”."
-  // decision: D-456 "„Uderz — patyk” takes its stick from the main hand and from no other slot."
+  // decision: D-380 "„Uderz — {rzecz}” is short of a thing where the weapon it names lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × {rzecz}”"
+  // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules(
     { condition: ALWAYS, action: STRIKE },
     { condition: ALWAYS, action: KICK },
@@ -146,7 +145,7 @@ test("with no stick in the main hand or the backpack the strike is passed over w
     const first = resolveCombat(run, "wolf", program).exchanges[0];
     assert.equal(
       first.characterAction.action.kind,
-      bar === "go" ? "strikeWithStick" : "kick",
+      bar === "go" ? "strike" : "kick",
       name,
     );
   }
@@ -157,7 +156,7 @@ test("with no stick in the main hand or the backpack the strike is passed over w
 // hand here holds a bandage, which the data refuse it, to stand for such an item.
 test("a strike takes a stick from the backpack only into an empty main hand: a hand holding another item keeps it and the strike is passed over", () => {
   // decision: D-457 "An empty slot of the gear stays empty until a rule puts something on it or the character uses an action that takes a piece from that slot."
-  // decision: D-456 "„Uderz — patyk” takes its stick from the main hand and from no other slot."
+  // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules(
     { condition: ALWAYS, action: STRIKE },
     { condition: ALWAYS, action: KICK },
@@ -216,7 +215,6 @@ test("each turn reads the backpack and the gear as the turns before left them", 
 
 test("a strike that takes the last stick into the hand turns no later strike into a second take", () => {
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-145 "A stick stays in the main hand after a strike, with its condition unchanged."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const result = resolveCombat(
     carrying(program, 1, EMPTY_GEAR),
@@ -227,7 +225,7 @@ test("a strike that takes the last stick into the hand turns no later strike int
   assert.equal(result.outcome, "creatureDefeated");
   assert.ok(
     result.exchanges.every(
-      (exchange) => exchange.characterAction.action.kind === "strikeWithStick",
+      (exchange) => exchange.characterAction.action.kind === "strike",
     ),
   );
   assert.equal(refills(result), 1);

@@ -703,7 +703,8 @@ test("the resource lists offer the resources of every map before sending and the
   // D-289: with no map run every discovered target may be picked, whichever maps are open.
   const game = newKnowingGame();
   assert.deepEqual(game.solvedMaps, []);
-  assert.deepEqual(offeredResources(game), LAS);
+  // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data.
+  assert.deepEqual(offeredResources(game), [...LAS, "stone"]);
   const onLas = send(
     createCharacter(withEdgeSolved(game), "Ala").state,
     SENT,
@@ -716,6 +717,24 @@ test("the resource lists offer the resources of every map before sending and the
     1760000000000,
   ).state;
   assert.deepEqual(offeredResources(onEdge), ["stick", "berry"]);
+  // Zbocze, opened by Las — głębiej, lists its stone first, as its resources stand in the data.
+  const onSlope = send(
+    createCharacter(
+      {
+        ...newKnowingGame(),
+        solvedMaps: ["forestEdge", "forest", "forestDeep"],
+      },
+      "Ala",
+    ).state,
+    { mapId: "slope", characterId: 1 },
+    1760000000000,
+  ).state;
+  assert.equal(
+    onSlope.run.mapId,
+    "slope",
+    "precondition: the run is on Zbocze",
+  );
+  assert.deepEqual(offeredResources(onSlope), ["stone", "stick", "berry"]);
 });
 
 // D-124, D-121. Hand-written
@@ -799,7 +818,6 @@ test("„Zapas poniżej” starts with Patyk wherever Patyk stands among the off
 });
 
 test("every program the editor builds passes setProgram, before sending and during a run", () => {
-  const resources = offeredResources(newKnowingGame());
   const conditionKinds = Object.keys(CONDITIONS);
   const actionKinds = Object.keys(ACTIONS);
   assert.deepEqual(conditionKinds, [
@@ -824,85 +842,102 @@ test("every program the editor builds passes setProgram, before sending and duri
     "patrol",
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "pressure",
     "equip",
     "craft",
+    "repair",
   ]);
 
-  // Every pair of kinds, every resource and item in every slot, and the number at its ends, off its
-  // step and outside them.
-  let program = newGame().programs[0].program;
-  const built = [];
-  const keep = (next) => {
-    if (next) {
-      program = next;
-      built.push(next);
-    }
-  };
-  for (const conditionKind of conditionKinds) {
-    for (const actionKind of actionKinds) {
-      keep(addRule(program, 1));
-      const last = program.groups[0].rules.length - 1;
-      keep(
-        withConditionKind(
-          program,
-          1,
-          last,
-          conditionKind,
-          resources,
-          ITEMS_LISTED,
-        ),
-      );
-      keep(
-        withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
-      );
-      if (actionKind === "craft" || actionKind === "tend")
-        for (const item of ITEMS_LISTED)
-          keep(withActionItem(program, 1, last, item));
-      for (const resource of resources) {
-        if (conditionKind === "hereBelow")
-          keep(withConditionResource(program, 1, last, resource));
-        if (
-          actionKind === "walkTo" ||
-          actionKind === "gather" ||
-          actionKind === "patrol"
-        )
-          keep(withActionResource(program, 1, last, resource));
+  // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
+  // ends, off its step and outside them.
+  const programsBuiltWith = (resources) => {
+    let program = newGame().programs[0].program;
+    const built = [];
+    const keep = (next) => {
+      if (next) {
+        program = next;
+        built.push(next);
       }
-      if (conditionKind === "itemBelow") {
-        for (const item of ITEMS_LISTED)
-          keep(withConditionItem(program, 1, last, item));
-      }
-      const def = CONDITIONS[conditionKind];
-      if (def.step !== undefined) {
-        for (const text of [
-          String(def.min),
-          String(def.max),
-          String(def.min - 5),
-          String(def.max + 27),
-          String(def.min + def.step * 3.7),
-          String(def.min + def.step * 6),
-          "x",
-        ]) {
-          const field = readNumberField(
-            text,
-            program.groups[0].rules[last].condition.value,
-            def,
-          );
-          if (field.commit)
-            keep(withConditionValue(program, 1, last, field.value));
+    };
+    for (const conditionKind of conditionKinds) {
+      for (const actionKind of actionKinds) {
+        keep(addRule(program, 1));
+        const last = program.groups[0].rules.length - 1;
+        keep(
+          withConditionKind(
+            program,
+            1,
+            last,
+            conditionKind,
+            resources,
+            ITEMS_LISTED,
+          ),
+        );
+        keep(
+          withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
+        );
+        if (actionKind === "craft" || actionKind === "tend")
+          for (const item of ITEMS_LISTED)
+            keep(withActionItem(program, 1, last, item));
+        for (const resource of resources) {
+          if (conditionKind === "hereBelow")
+            keep(withConditionResource(program, 1, last, resource));
+          if (
+            actionKind === "walkTo" ||
+            actionKind === "gather" ||
+            actionKind === "patrol"
+          )
+            keep(withActionResource(program, 1, last, resource));
+        }
+        if (conditionKind === "itemBelow") {
+          for (const item of ITEMS_LISTED)
+            keep(withConditionItem(program, 1, last, item));
+        }
+        const def = CONDITIONS[conditionKind];
+        if (def.step !== undefined) {
+          for (const text of [
+            String(def.min),
+            String(def.max),
+            String(def.min - 5),
+            String(def.max + 27),
+            String(def.min + def.step * 3.7),
+            String(def.min + def.step * 6),
+            "x",
+          ]) {
+            const field = readNumberField(
+              text,
+              program.groups[0].rules[last].condition.value,
+              def,
+            );
+            if (field.commit)
+              keep(withConditionValue(program, 1, last, field.value));
+          }
         }
       }
     }
-  }
-  keep(moveRule(program, 1, 0, 1));
-  keep(moveRule(program, 1, program.groups[0].rules.length - 1, -1));
-  keep(removeRule(program, 1, 2));
-  keep(removeRule(program, 1, 0));
-  assert.ok(built.length > 30, `only ${built.length} programs built`);
+    keep(moveRule(program, 1, 0, 1));
+    keep(moveRule(program, 1, program.groups[0].rules.length - 1, -1));
+    keep(removeRule(program, 1, 2));
+    keep(removeRule(program, 1, 0));
+    assert.ok(built.length > 30, `only ${built.length} programs built`);
+    return built;
+  };
+
+  // Before sending the editor offers the resources of every map; during a run, those of its map alone
+  // (D-289), so the stone of Zbocze is offered before sending and not on Las.
+  const beforeResources = offeredResources(newKnowingGame());
+  const duringResources = offeredResources(
+    send(
+      createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+      SENT,
+      1760000000000,
+    ).state,
+  );
+  assert.ok(beforeResources.includes("stone"), "precondition: stone offered");
+  assert.ok(!duringResources.includes("stone"), "precondition: not on Las");
 
   const before = newGame();
   const during = send(
@@ -910,11 +945,16 @@ test("every program the editor builds passes setProgram, before sending and duri
     SENT,
     1760000000000,
   ).state;
-  for (const candidate of built) {
+  const builtDuring = programsBuiltWith(duringResources);
+  for (const candidate of builtDuring) {
     for (const state of [before, during]) {
       const result = setProgram(state, candidate);
       assert.deepEqual(heldProgram(result.state), candidate);
     }
+  }
+  for (const candidate of programsBuiltWith(beforeResources)) {
+    const result = setProgram(before, candidate);
+    assert.deepEqual(heldProgram(result.state), candidate);
   }
 });
 
@@ -1095,19 +1135,19 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
         [
           "Zjedz — jagoda (1 jagoda)",
           "Opatrz",
-          "Uderz — patyk",
+          "Uderz",
           "Kopnij",
           "Odskocz",
           "Ucisk",
           "Załóż",
         ],
       ],
-      ["Wytwarzanie", ["Wytwórz"]],
+      ["Wytwarzanie", ["Wytwórz", "Napraw"]],
     ],
   );
   const cells = cellsOf(sections);
   for (const kind of [
-    "strikeWithStick",
+    "strike",
     "kick",
     "dodge",
     "gather",
@@ -1116,6 +1156,12 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
     "craft",
   ])
     assert.equal(cells[kind].greyed, false, kind);
+  // The cell names the verb „Uderz”; its row names the verb with the stick as its target.
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club"
+  assert.equal(
+    actionSentence({ kind: "strike", item: "stick" }),
+    "Uderz — Patyk",
+  );
 });
 
 test("the conditions of the pick stand in four sections with no names, in the order of D-290", () => {
@@ -1292,6 +1338,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, null],
         ["Mech", false, null],
         ["Włókno", true, NOT_ON_MAP],
+        ["Kamień", true, NOT_ON_MAP],
       ],
     );
     const here = conditionTargetPick(during, {
@@ -1306,6 +1353,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, false, null],
         ["Mech", false, false, null],
         ["Włókno", true, true, NOT_ON_MAP],
+        ["Kamień", false, true, NOT_ON_MAP],
       ],
     );
     // „Zapas poniżej” stays bound to no map: the backpack can be filled elsewhere.
@@ -1321,6 +1369,9 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false, null],
         ["Mech", false, null],
         ["Włókno", false, null],
+        ["Kamień", false, null],
+        ["Sznur", false, null],
+        ["Tłuk", false, null],
         ["Opatrunek", false, null],
       ],
     );
@@ -1335,6 +1386,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Jagoda", false],
         ["Mech", false],
         ["Włókno", false],
+        ["Kamień", false],
       ],
     );
   } finally {
@@ -1376,13 +1428,19 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const state = newKnowingGame();
+  // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too.
   const crafting = actionTargetPick(state, { kind: "craft", item: "bandage" });
   assert.deepEqual(
     crafting.map((cell) => [cell.value, cell.chosen, cell.greyed, cell.reason]),
-    [["bandage", true, false, null]],
+    [
+      ["rope", false, false, null],
+      ["club", false, false, null],
+      ["bandage", true, false, null],
+    ],
   );
-  const named = /^Opatrunek \((.*)\)$/.exec(crafting[0].label);
-  assert.ok(named, crafting[0].label);
+  const bandageCell = crafting.find((cell) => cell.value === "bandage");
+  const named = /^Opatrunek \((.*)\)$/.exec(bandageCell.label);
+  assert.ok(named, bandageCell.label);
   assert.match(named[1], BANDAGE_PRICE);
   assert.deepEqual(
     actionTargetPick(state, { kind: "tend", item: "bandage" }).map((cell) => [
@@ -1443,6 +1501,35 @@ test("the time of one making comes from the recipe of its target, the minutes of
   // A target a verb does not take adds nothing to an action that names none.
   assert.equal(actionTime(outside, "gather", "bandage"), "10 min");
   assert.equal(actionPriceText(outside, "eat", "bandage"), "1 jagoda");
+});
+
+// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
+// the recipe, while the simulation makes the rope and the club sooner.
+test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
+  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  const during = runningGame();
+  const nimble = {
+    ...during,
+    run: {
+      ...during.run,
+      character: {
+        ...during.run.character,
+        skills: { toolmaking: { practice: 35, ranks: { nimbleHands: 2 } } },
+      },
+    },
+  };
+  assert.deepEqual(
+    ["rope", "club", "bandage"].map((item) => [
+      itemTargetTime(nimble, "craft", item),
+      actionTime(nimble, "craft", item),
+    ]),
+    [
+      ["6 min", "6 min"],
+      ["11 min", "11 min"],
+      ["10 min", "10 min"],
+    ],
+  );
 });
 
 test("the sentence of a rule's row names the verb and its target, with no price and no time", () => {
@@ -1561,11 +1648,13 @@ test("a second item with a recipe and a healing property becomes a target of bot
     assert.deepEqual(
       craft.map((cell) => [cell.value, cell.chosen, cell.greyed]),
       [
+        ["rope", false, false],
+        ["club", false, false],
         ["bandage", false, false],
         ["splint", true, false],
       ],
     );
-    assert.equal(craft[1].label, "Szyna (3 patyki)");
+    assert.equal(craft[3].label, "Szyna (3 patyki)");
     const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),
@@ -1623,13 +1712,13 @@ test("a second item with a recipe and a healing property becomes a target of bot
         kind,
       );
   });
-  // Taken away, it stands in no pick: the targets follow the data.
+  // Taken away, it stands in no pick: the targets follow the data, the rope and the club among them.
   assert.equal("splint" in ITEMS, false);
   assert.deepEqual(
     actionTargetPick(newKnowingGame(), { kind: "craft", item: "bandage" }).map(
       (cell) => cell.value,
     ),
-    ["bandage"],
+    ["rope", "club", "bandage"],
   );
 });
 
@@ -1759,7 +1848,7 @@ test("the time of one execution: minutes from the data, „tura” in combat, a 
   assert.equal(actionTime(outside, "patrol"), "40 min");
   assert.equal(actionTime(outside, "craftCampfire"), "20 min");
   assert.equal(actionTime(outside, "lightCampfire"), "5 min");
-  for (const kind of ["kick", "dodge", "strikeWithStick"])
+  for (const kind of ["kick", "dodge", "strike"])
     assert.equal(actionTime(outside, kind), "tura", kind);
   for (const kind of ["wander", "walkTo", "walkToCampfire"])
     assert.equal(actionTime(outside, kind), null, kind);
@@ -1804,11 +1893,11 @@ test("an action that uses up nothing has no price: a strike leaves its stick in 
     "walkToCampfire",
     "gather",
     "patrol",
-    "strikeWithStick",
     "kick",
     "dodge",
   ])
     assert.equal(actionPriceText(outside, kind), null, kind);
+  assert.equal(actionPriceText(outside, "strike", "stick"), null);
 });
 
 test("the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's", () => {
@@ -1840,6 +1929,7 @@ test("every resource of the data has the forms of its name that its count takes 
     berry: ["jagoda", "jagody", "jagód"],
     moss: ["mech", "mchy", "mchów"],
     fiber: ["włókno", "włókna", "włókien"],
+    stone: ["kamień", "kamienie", "kamieni"],
   };
   assert.deepEqual(Object.keys(RESOURCES), Object.keys(forms));
   for (const [id, [one, few, many]] of Object.entries(forms)) {

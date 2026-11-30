@@ -116,7 +116,7 @@ test("in combat the condition reads the gear the turns before left, so a stick t
   // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const program = programFromRules(
-    rule(emptyPlace("mainHand"), { kind: "strikeWithStick" }),
+    rule(emptyPlace("mainHand"), { kind: "strike", item: "stick" }),
   );
   const combat = { health: 100, opponentHealth: 100 };
   // The hand is empty and the backpack holds a stick: the strike takes one into the hand, so it goes.

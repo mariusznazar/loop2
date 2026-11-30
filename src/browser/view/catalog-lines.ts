@@ -10,6 +10,7 @@ import {
   type MapResourceDef,
   type RegionName,
 } from "../sim/data/maps.js";
+import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import {
   expectedTiles,
@@ -17,6 +18,7 @@ import {
   usualStep,
 } from "../sim/map-card.js";
 import type { MapId } from "../sim/types.js";
+import { capitalized } from "./capitalized.js";
 import { countedName } from "./counted-name.js";
 import {
   recordCreatureOf,
@@ -186,9 +188,11 @@ function countText(count: number, forms: Forms): string {
 }
 
 /**
- * The facts of a row in the old game's order (D-325): the demand, what the map takes, the terrain,
- * and last the record of D-440 in the role `text` where one stands. The mark „⊘” stands on the first
- * of what the map takes only; the step is named only where it differs from the usual one (D-333).
+ * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat and
+ * the pieces to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data — what the
+ * map takes, the terrain, and last the record of D-440 in the role `text` where one stands. The mark
+ * „⊘” stands on the first of what the map takes only; the step is named only where it differs from the
+ * usual one (D-333).
  */
 function rowFacts(
   map: MapDef,
@@ -196,11 +200,16 @@ function rowFacts(
   record: number | null,
 ): CatalogFact[] {
   const facts: CatalogFact[] = [];
-  const { streak, defeatedAttacks } = map.solving;
+  const { streak, defeatedAttacks, backpackItem } = map.solving;
   if (streak !== undefined)
     facts.push({ text: streakText(streak), warning: false });
   if (defeatedAttacks !== undefined)
     facts.push({ text: `${defeatedAttacks} do pokonania`, warning: false });
+  if (backpackItem !== undefined)
+    facts.push({
+      text: `${backpackItem.count} × ${capitalized(ITEMS[backpackItem.item].name)}`,
+      warning: false,
+    });
   const taken = [
     ...(map.carryIn === undefined ? [] : [`wnosisz ${map.carryIn}`]),
     ...(map.carryOut === undefined ? [] : [`wynosisz ${map.carryOut}`]),

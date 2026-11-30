@@ -181,18 +181,26 @@ const TITLES = {
   cultist: "Cultist icon",
   "magnifying-glass": "Magnifying glass icon",
   gloves: "Gloves icon",
+  rock: "Rock icon",
+  "rope-coil": "Rope coil icon",
+  "wood-club": "Wood club icon",
+  "fox-head": "Fox head icon",
+  "auto-repair": "Auto repair icon",
 };
 
 /**
- * The icons of the items, one line each, the first lines of the section: the four resources' and the
- * bandage's, whose icon is the first aid kit's and which no map holds, in the order of the data
- * (items.ts).
+ * The icons of the items, one line each, the first lines of the section: the five resources', the
+ * rope's and the club's, and the bandage's, whose icon is the first aid kit's and which no map holds,
+ * in the order of the data (items.ts).
  */
 const ITEM_ICONS = [
   { name: "patyk", icon: "wood-stick" },
   { name: "jagoda", icon: "berry-bush" },
   { name: "mech", icon: "fern" },
   { name: "włókno", icon: "flax" },
+  { name: "kamień", icon: "rock" },
+  { name: "sznur", icon: "rope-coil" },
+  { name: "tłuk", icon: "wood-club" },
   { name: "opatrunek", icon: "first-aid-kit" },
 ];
 
@@ -215,16 +223,18 @@ const ACTION_ICONS = [
   { name: "Zasil — ognisko", icon: "logging" },
   { name: "Zjedz — jagoda", icon: "meal" },
   { name: "Opatrz, Ucisk", icon: "bandage-roll" },
-  { name: "Uderz — patyk", icon: "deadly-strike" },
+  { name: "Uderz", icon: "deadly-strike" },
   { name: "Kopnij", icon: "boot-kick" },
   { name: "Odskocz", icon: "dodge" },
   { name: "Załóż", icon: "gloves" },
+  { name: "Napraw", icon: "auto-repair" },
 ];
 
-/** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, then the bear's (creatures.ts). */
+/** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, the bear's, then the fox's (creatures.ts). */
 const CREATURE_ICONS = [
   { name: "wilk", icon: "wolf-head" },
   { name: "niedźwiedź", icon: "bear-head" },
+  { name: "lis", icon: "fox-head" },
 ];
 
 /** The icon of the archetypes, one line after the creatures' (archetypes.ts). */
@@ -256,11 +266,11 @@ const NAMED = [
 // `sprite-credits`): what the pack is for, the title, author and licence the pack's page on OpenGameArt
 // gives, and the change the files of the game made to it, with its page and its licence linked. The
 // dust is the pack Smoke & Fire Animated Particle [16x16], the wolf the pack LPC Wolf and the bear the
-// pack [LPC] bears, deer, lions and more, whose files are frames cut from its sheets.
+// pack [LPC] bears, deer, lions and more, whose files, the bear's and the fox's, are frames cut from its sheets.
 const PACK_LINES = [
   "Kurz i obłok walki: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
   "Wilk: „[LPC] Wolf Animation”, Stephen „Redshrike” Challener (grafika), William.Thompsonj (współtwórca), opengameart.org, CC BY 3.0, zmienione (wycięte klatki)",
-  "Niedźwiedź: „[LPC] bears, deer, lions and more”, tapatilorenzo, opengameart.org, CC BY 4.0, zmienione (wycięte klatki)",
+  "Niedźwiedź i lis: „[LPC] bears, deer, lions and more”, tapatilorenzo, opengameart.org, CC BY 4.0, zmienione (wycięte klatki; klatki ugryzienia i śmierci lisa złożone z przestawionych albo odwróconych klatek chodu)",
 ];
 const PACK_PAGES = [
   "https://opengameart.org/content/smoke-fire-animated-particle-16x16",
@@ -364,7 +374,7 @@ test("the section credits the wolf's icon, by Lorc, after the actions' icons and
   assert.match(textOfMarkup(items[at + 1]), /^niedźwiedź: /);
 });
 
-test("the section credits the bear's icon, by Delapouite, after the wolf's and before the archetype's", () => {
+test("the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 1;
@@ -376,7 +386,31 @@ test("the section credits the bear's icon, by Delapouite, after the wolf's and b
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/bear-head\.html"/,
   );
+  assert.match(textOfMarkup(items[at + 1]), /^lis: /);
+});
+
+test("the section credits the fox's icon, by Lorc, after the bear's and before the archetype's", () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  const items = itemsOf(sectionMarkup());
+  const at = ACTIONS_AT + ACTION_ICONS.length + 2;
+  assert.equal(
+    textOfMarkup(items[at]),
+    "lis: „Fox head icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[at])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/fox-head\.html"/,
+  );
   assert.match(textOfMarkup(items[at + 1]), /^Mag żywiołów: /);
+});
+
+test("the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  assert.equal(CREATURES.fox.icon, "fox-head");
+  assert.equal(CREATURES.fox.iconTitle, "Fox head icon");
+  assert.ok(existsSync(`${ICONS}fox-head.svg`));
 });
 
 test("the section credits the elemental mage's icon, the cultist by Lorc, after the creatures' and before the icons of the interface", () => {
@@ -572,6 +606,10 @@ const PACK_OF_SPRITE = {
   "fire-small.png": "Pixel Crawler",
   "fire.png": "Pixel Crawler",
   "forest-scene.png": "Pixel Crawler",
+  "fox-bite.png": "[LPC] bears, deer, lions and more",
+  "fox-death.png": "[LPC] bears, deer, lions and more",
+  "fox-idle.png": "[LPC] bears, deer, lions and more",
+  "fox-run.png": "[LPC] bears, deer, lions and more",
   "login-backdrop.png": "Pixel Crawler",
   "mage-bend.png": "Pixel Crawler",
   "mage-death.png": "Pixel Crawler",

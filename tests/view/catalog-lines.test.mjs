@@ -61,6 +61,75 @@ function input(overrides) {
   };
 }
 
+// D-325, D-466: a map whose solving condition asks pieces of an item in the backpack gives, in the old
+// game's place, the fact „{n} × {Przedmiot}” — after the streak and the attacks to beat, before what the
+// map takes — with the item's name from its data and its first letter capital. Zbocze stands in a region of
+// its own, opened by Las — głębiej. A made-up condition on the lair (rope, three pieces) shows that the
+// count and the name come from the data, that the fact keeps its place among the other facts, and that the
+// record stays last. Catches the fact put after what the map takes or after the record, a lower-case name,
+// the stone written into the code, and a map that asks no pieces given the fact.
+test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after the streak and the attacks to beat, before what the map takes, the name capital and from the data", () => {
+  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+  const result = catalogLines(
+    input({ solvedMaps: ["forestEdge", "forest", "forestDeep"] }),
+  );
+  assert.deepEqual(
+    result.regions.map((region) => region.region),
+    ["Las", "Zbocze"],
+    "Zbocze stands in a region of its own, after Las",
+  );
+  assert.deepEqual(result.regions[1], {
+    region: "Zbocze",
+    header: "Zbocze · 0 z 1",
+    rows: [
+      {
+        id: "slope",
+        name: "Zbocze",
+        solved: false,
+        selected: false,
+        icons: ["wolf-head"],
+        facts: [
+          plain("8 h"),
+          plain("10 × Kamień"),
+          plain("bez ognia 33 min"),
+          plain("krok 8 min"),
+        ],
+      },
+    ],
+    solved: null,
+  });
+  const ropeData = {
+    ...MAPS,
+    forestLair: {
+      ...MAPS.forestLair,
+      solving: {
+        streak: 600,
+        defeatedAttacks: 1,
+        backpackItem: { item: "rope", count: 3 },
+      },
+    },
+  };
+  const lair = rowOf(
+    catalogLinesOf(
+      ropeData,
+      REGIONS,
+      input({
+        solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"],
+        recordOf: () => 24,
+      }),
+    ).regions[0].rows,
+    "forestLair",
+  );
+  assert.deepEqual(lair.facts, [
+    plain("10 h"),
+    plain("1 do pokonania"),
+    plain("3 × Sznur"),
+    warn("⊘ wnosisz 0"),
+    plain("bez ognia 33 min"),
+    { text: "niedźwiedź: 24 ze 120", warning: false, role: "text" },
+  ]);
+});
+
 test("importing the catalog touches no DOM, and the three views come in the order of the screen", () => {
   assert.equal(typeof globalThis.document, "undefined");
   assert.deepEqual(
@@ -70,15 +139,16 @@ test("importing the catalog touches no DOM, and the three views come in the orde
 });
 
 // D-325: the header of a region counts its solved maps over all its maps in the data, those not yet
-// opened included: „Las · 0 z 8” with none solved, and the map not yet opened does not stand on the
-// list. Catches a counter that counts only the open maps, or the list that shows a closed map.
-test("the region's counter counts all eight maps of the data, and only the open map stands on the list", () => {
+// opened included: „Las · 0 z 9” with none solved (nine maps of Las; Zbocze is a region of its own), and
+// the map not yet opened does not stand on the list. Catches a counter that counts only the open maps or
+// the maps of another region, or the list that shows a closed map.
+test("the region's counter counts all nine maps of Las in the data, and only the open map stands on the list", () => {
   // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
   const result = catalogLines(input({ solvedMaps: [] }));
   assert.equal(result.view, "dokad");
   assert.equal(result.counter, "1 poznana · 0 rozwiązanych");
   assert.deepEqual(result.regions, [
-    { region: "Las", header: "Las · 0 z 8", rows: [edgeRow], solved: null },
+    { region: "Las", header: "Las · 0 z 9", rows: [edgeRow], solved: null },
   ]);
   assert.equal(result.none, null);
 });
@@ -99,7 +169,7 @@ test("a solved map folds under one row that counts it, the player folds and unfo
     catalogLines(input({ solvedMaps: ["forestEdge"], ...overrides }))
       .regions[0];
   const closed = region({});
-  assert.equal(closed.header, "Las · 1 z 8");
+  assert.equal(closed.header, "Las · 1 z 9");
   assert.deepEqual(closed.rows, [forestRow]);
   assert.deepEqual(closed.solved, {
     text: "1 rozwiązana",
@@ -170,11 +240,16 @@ test("the facts of a row keep the old order: the demand, what the map takes with
   const result = catalogLines(
     input({ solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"] }),
   );
-  // The rung Las — głębiej II stands before the lair (D-466). Its numbers are not pinned here: the rungs'
-  // numbers are not settled yet, so the case checks the identifiers and the order only.
+  // The rung Las — głębiej II stands before the lair, and the jar after it (D-466); Zbocze, which the same
+  // solved maps open, stands in its own region. The rungs' numbers are not pinned here: they are not settled
+  // yet, so the case checks the identifiers and the order only.
   assert.deepEqual(
     result.regions[0].rows.map((row) => row.id),
-    ["forestDeep2", "forestLair"],
+    ["forestDeep2", "forestLair", "forestRavine"],
+  );
+  assert.deepEqual(
+    result.regions.map((region) => region.rows.map((row) => row.id)),
+    [["forestDeep2", "forestLair", "forestRavine"], ["slope"]],
   );
   assert.deepEqual(rowOf(result.regions[0].rows, "forestLair"), lairRow);
   assert.deepEqual(
@@ -326,21 +401,22 @@ test("„Postęp” gives an empty place for each map not yet opened, and none w
   const result = catalogLines(input({ view: "postep", solvedMaps: [] }));
   assert.equal(result.counter, "0 rozwiązanych z 1 poznanej");
   assert.deepEqual(result.regions, [
-    { header: "Las · 0 z 8", rows: [edgeRow], empty: 7 },
+    { header: "Las · 0 z 9", rows: [edgeRow], empty: 8 },
   ]);
   const searched = catalogLines(
     input({ view: "postep", solvedMaps: [], query: "skraj" }),
   );
   assert.deepEqual(searched.regions, [
-    { header: "Las · 0 z 8", rows: [edgeRow], empty: 0 },
+    { header: "Las · 0 z 9", rows: [edgeRow], empty: 0 },
   ]);
 });
 
 // D-466: the three rungs of Las — głębiej stand in the data's order, after Las — wataha and before Las —
-// matecznik, once Las — głębiej and the rungs before each are solved; „Postęp” shows every map of the
-// data in that order, so the case takes it there. Catches a rung put right after its opener, or at the
-// end of the region, and a rung whose opener is not the one before it.
-test("„Postęp” shows the three rungs in the data's order, after Las — wataha and before Las — matecznik", () => {
+// matecznik, and the jar after the lair, once Las — głębiej and the rungs before each are solved; „Postęp”
+// shows every map of the data in that order, so the case takes it there. Zbocze, which Las — głębiej opens,
+// stands in its region of its own. Catches a rung put right after its opener, or at the end of the region,
+// a rung whose opener is not the one before it, the jar before the lair, and Zbocze counted in Las.
+test("„Postęp” shows the three rungs in the data's order, after Las — wataha and before Las — matecznik, then the jar, and Zbocze in its region", () => {
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   const postep = catalogLines(
     input({
@@ -355,8 +431,8 @@ test("„Postęp” shows the three rungs in the data's order, after Las — wat
       ],
     }),
   );
-  assert.equal(postep.counter, "6 rozwiązanych z 8 poznanych");
-  assert.equal(postep.regions[0].header, "Las · 6 z 8");
+  assert.equal(postep.counter, "6 rozwiązanych z 10 poznanych");
+  assert.equal(postep.regions[0].header, "Las · 6 z 9");
   assert.equal(postep.regions[0].empty, 0, "every map of the region is opened");
   assert.deepEqual(
     postep.regions[0].rows.map((row) => [row.id, row.solved]),
@@ -369,8 +445,15 @@ test("„Postęp” shows the three rungs in the data's order, after Las — wat
       ["forestDeep3", true],
       ["forestDeep4", false],
       ["forestLair", false],
+      ["forestRavine", false],
     ],
   );
+  assert.equal(postep.regions[1].header, "Zbocze · 0 z 1");
+  assert.deepEqual(
+    postep.regions[1].rows.map((row) => [row.id, row.solved]),
+    [["slope", false]],
+  );
+  assert.equal(postep.regions[1].empty, 0);
 });
 
 // D-325: a region with no map shown stands nowhere, and the picked map's row alone is marked as picked.
@@ -468,7 +551,7 @@ test("the record is asked for only the map whose data name a creature for it, an
 
 // D-325: the counters decline by their number, as the counters of the screen Wiedza do (D-416): the open
 // maps are „1 poznana”, „2 poznane”, „5 poznanych”, and after „z” the genitive, „z 1 poznanej”. The cases
-// give one to six open maps; the rule for 12 and 22 is the shared one, tested in counted-name.test.mjs.
+// give one to eight open maps; the rule for 12 and 22 is the shared one, tested in counted-name.test.mjs.
 // Catches a „1 poznanych” and a „z 1 poznanych”.
 test("the counters of „Dokąd” and „Postęp” decline the open maps and the solved ones by their number", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”"
@@ -483,13 +566,13 @@ test("the counters of „Dokąd” and „Postęp” decline the open maps and t
     ],
     [
       ["forestEdge", "forest", "forestDeep"],
-      "5 poznanych · 3 rozwiązane",
-      "3 rozwiązane z 5 poznanych",
+      "6 poznanych · 3 rozwiązane",
+      "3 rozwiązane z 6 poznanych",
     ],
     [
       ["forestEdge", "forest", "forestDeep", "forestPack"],
-      "6 poznanych · 4 rozwiązane",
-      "4 rozwiązane z 6 poznanych",
+      "8 poznanych · 4 rozwiązane",
+      "4 rozwiązane z 8 poznanych",
     ],
   ];
   for (const [solvedMaps, dokad, postep] of cases) {

@@ -40,9 +40,11 @@ import {
   equipped,
   itemFor,
   natureEnergyCost,
+  repaired,
   walkTarget,
 } from "./program.js";
 import { nextRandom, streamState } from "./random.js";
+import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import type {
   Action,
@@ -65,6 +67,7 @@ import type {
   ResourceId,
   Traits,
   Understanding,
+  Wear,
 } from "./types.js";
 
 /**
@@ -157,6 +160,7 @@ function startActivity(
       case "eat":
       case "tend":
       case "equip":
+      case "repair":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -164,7 +168,12 @@ function startActivity(
         minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
         break;
     }
-    minutes = actionMinutes(minutes, action.kind, run.character.skills);
+    minutes = actionMinutes(
+      minutes,
+      action.kind,
+      run.character.skills,
+      targetItem(action),
+    );
   }
 
   const current: CurrentActivity = {
@@ -262,8 +271,9 @@ type Landing = Pick<
  * room, as the recipe uses at least one piece; „Opatrz” takes one piece of its target and raises
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
  * target from the backpack into the slot it fits and the piece the slot held into the backpack
- * (D-458). Where what the action needs is no longer there, nothing changes — health full at the end
- * of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
+ * (D-458); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
+ * of blows of the target's kind by the blows the mark gives back (D-145). Where what the action needs is
+ * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
  */
 function landUse(state: Landing, action: Action): Landing {
@@ -363,6 +373,11 @@ function landUse(state: Landing, action: Action): Landing {
       if (put === null) return state;
       return { ...state, character: { ...character, ...put } };
     }
+    case "repair": {
+      const mended = repaired(character, action.item);
+      if (mended === null) return state;
+      return { ...state, character: { ...character, ...mended } };
+    }
     case "tend": {
       const healing = ITEMS[action.item].healing;
       if (
@@ -401,7 +416,8 @@ function finishUse(state: Landing, action: Action): Landing {
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen. The
  * character carries the given traits, or those of a new character, and the entry equipment, and
- * holds a copy of the given gear, the empty gear where none is given.
+ * holds a copy of the given gear, the empty gear where none is given, and a copy of the given counts
+ * of blows its weapons have lost, a new character's where none are given (D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -412,6 +428,7 @@ export function newMapRun(
   skills: CharacterSkills = {},
   backpack: Backpack = newBackpack(),
   gear: Gear = newGear(),
+  wear: Wear = newWear(),
 ): { run: MapRun; events: GameEvent[] } {
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
@@ -427,6 +444,7 @@ export function newMapRun(
       skills: copySkills(skills),
       backpack: { ...backpack },
       gear: { ...gear },
+      wear: { ...wear },
     },
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
@@ -475,12 +493,12 @@ export function mapRunEnded(run: MapRun): boolean {
 }
 
 /** The solving requirements of a map, in the order the condition is written (D-133). */
-export type SolvingRequirementKind = "streak" | "defeatedAttacks";
+export type SolvingRequirementKind =
+  "streak" | "defeatedAttacks" | "backpackItem";
 
-/** One requirement of a map's solving condition, with the map run's count of it. */
-export type SolvingRequirement = {
-  kind: SolvingRequirementKind;
-  /** The map run's count: its current streak or its beaten attacks. */
+/** What a requirement says of the map run: its count, the number the map requires, and whether it is met. */
+type RequirementCount = {
+  /** The map run's count: its current streak, its beaten attacks or the pieces in its backpack. */
   count: number;
   /** The number the map's solving condition requires. */
   required: number;
@@ -488,15 +506,25 @@ export type SolvingRequirement = {
 };
 
 /**
- * Each requirement present in the map's solving condition, streak first and beaten attacks second,
- * with the map run's count of it. A requirement the map's data leaves out is not given. It reads
- * the map run as it stands, also after its end. Inputs stay unchanged.
+ * One requirement of a map's solving condition, with the map run's count of it. The requirement of
+ * pieces names its item.
+ */
+export type SolvingRequirement =
+  | ({ kind: "streak" | "defeatedAttacks" } & RequirementCount)
+  | ({ kind: "backpackItem"; item: ItemId } & RequirementCount);
+
+/**
+ * Each requirement present in the map's solving condition, streak first, beaten attacks second and
+ * the pieces of an item in the backpack third, with the map run's count of it. The pieces counted are
+ * those in the backpack as it stands, a piece in the gear counting for none (D-136, D-455). A
+ * requirement the map's data leaves out is not given. It reads the map run as it stands, also after
+ * its end. Inputs stay unchanged.
  */
 export function solvingRequirements(
   run: MapRun,
   map: MapDef,
 ): SolvingRequirement[] {
-  const { streak, defeatedAttacks } = map.solving;
+  const { streak, defeatedAttacks, backpackItem } = map.solving;
   const requirements: SolvingRequirement[] = [];
   if (streak !== undefined)
     requirements.push({
@@ -512,6 +540,16 @@ export function solvingRequirements(
       required: defeatedAttacks,
       met: run.defeatedAttacks >= defeatedAttacks,
     });
+  if (backpackItem !== undefined) {
+    const pieces = run.character.backpack[backpackItem.item];
+    requirements.push({
+      kind: "backpackItem",
+      item: backpackItem.item,
+      count: pieces,
+      required: backpackItem.count,
+      met: pieces >= backpackItem.count,
+    });
+  }
   return requirements;
 }
 
@@ -769,11 +807,12 @@ export function finishMinute(
     const result = resolveCombat(run, combat.creatureId, program);
     run = {
       ...run,
-      // The gear and the backpack as the turns left them (D-457).
+      // The gear, the backpack and the blows lost as the turns left them (D-457, D-145).
       character: {
         ...run.character,
         gear: { ...result.gear },
         backpack: { ...result.backpack },
+        wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },
       practice: sumPractice(run.practice, result.practice),

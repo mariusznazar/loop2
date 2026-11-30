@@ -957,8 +957,8 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 - **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396
 - **Invariant:** none
-- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 ze 120” w `text`; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
-- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
+- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; w wierszu Zbocza, w jego regionie, za passą „10 × Kamień” w `text-secondary`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 ze 120” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
+- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; „10 × kamień” z małą literą albo po „⊘ wnosisz” w wierszu Zbocza; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
 
 Ekran Mapy (`#/mapy` i `#/mapy/{map}`, D-325, D-331) ma dwa obszary: w układzie
 komputera po lewej katalog map, po prawej kartę wybranej mapy, a w układzie
@@ -1012,10 +1012,14 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   rozwiązanej i „○” w `text-secondary` przy otwartej; czytnik ekranu czyta je jako
   „Rozwiązana” albo „Otwarta” (D-134). W drugiej linii, pod nazwą, stoją fakty
   mapy w `text-secondary`, w tej kolejności: czas passy („12 h”, a gdy nie jest
-  pełną liczbą godzin, w minutach), „{n} do pokonania”, „⊘ wnosisz {n}” i
-  „wynosisz {n}” w `warning`, „bez ognia {n} min” oraz „krok {n} min” tylko tam,
-  gdzie krok odstaje od kroku większości map (D-333). Każdy fakt jest osobnym
-  elementem, który się nie łamie w środku; wąski wiersz łamie się między faktami.
+  pełną liczbą godzin, w minutach), „{n} do pokonania”, „{n} × {Przedmiot}”,
+  gdy warunek mapy żąda sztuk przedmiotu w plecaku — „10 × Kamień”, z nazwą
+  przedmiotu z jego wpisu w danych i wielką pierwszą literą, jak w starej grze —
+  „⊘ wnosisz {n}” i „wynosisz {n}” w `warning`, „bez ognia {n} min” oraz „krok {n}
+  min” tylko tam, gdzie krok odstaje od kroku większości map (D-333). Mapa,
+  której warunek nie żąda sztuk, faktu „{n} × {Przedmiot}” nie ma. Każdy fakt
+  jest osobnym elementem, który się nie łamie w środku; wąski wiersz łamie się
+  między faktami.
   Wiersz wybranej mapy stoi wypełniony `highlight`, z tekstem w `text-strong`
   i belką w `positive` o grubości `--bar-width` po lewej, jak wybrany wiersz
   starej gry (D-331, D-39, D-40); wiersz pod kursorem ma tło `highlight`.
@@ -1048,8 +1052,16 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   linię `divider` nad nazwą, a nazwy części stoją w `text-label` (nazwy sekcji,
   D-40). „Żąda” i „Teren” to tabele: podpis w `text-secondary` w jednej kolumnie
   i wartość w `text` w następnej — „passa 8 h”, „do pokonania 2” z ikoną
-  stworzenia, które napada, a pod tabelą „Żąda” zdanie warunku rozwiązania z
-  danych mapy w `text-secondary` w rozmiarze szczegółu (D-133); „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez
+  stworzenia, które napada; pod tabelą „Żąda”, gdy warunek mapy żąda sztuk
+  przedmiotu w plecaku, wiersz „{n} × {przedmiot} w plecaku” — „10 × kamień w
+  plecaku” — w `text`, z ikoną przedmiotu z danych gry rysowaną maską w kolorze
+  tekstu obok (D-43), jak nazwa wiersza „Leży tu”, a pod nim zdanie „w tej samej
+  minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz” w
+  `text-secondary` w rozmiarze szczegółu, jak szczegół wiersza „Leży tu”; dopiero
+  pod nimi zdanie warunku rozwiązania z danych mapy w `text-secondary` w
+  rozmiarze szczegółu (D-133); słowa wiersza, nazwę i ikonę przedmiotu, daje jego
+  wpis w danych, a mapa, której warunek nie żąda sztuk, wiersza nie ma;
+  „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez
   ognia 83 min — otoczenie 25 °C”, gdzie dopisek po wartości, także „— drożej niż
   zwykle” albo „— taniej niż zwykle” przy kroku innym niż zwykły, stoi w
   `text-secondary`. Wiersz „Leży tu” i „Czyha” ma ikonę w osobnej kolumnie, w
@@ -1174,10 +1186,10 @@ between them).
 
 ### The screen Postać
 
-- **Decision:** D-445 · D-446 · D-447 · D-454 · D-461 · D-462 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
+- **Decision:** D-445 · D-446 · D-447 · D-454 · D-461 · D-462 · D-467 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
 - **Invariant:** none
-- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku ośmiu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna” i „Druga ręka”, pod nim trzy kieszenie — z samą ikoną patyka w `text-strong` na kafelku ręki głównej i z bladymi nazwami miejsc w `text-label` na pustych; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami „Ręka główna: patyk” w `text-strong` i komórki wyboru, wśród nich „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
-- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
+- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku ośmiu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna” i „Druga ręka”, pod nim trzy kieszenie — z samą ikoną tłuka w `text-strong` na kafelku ręki głównej i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` „Tłuk — 14 z 20 ciosów”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszem ciosów, „Ręka główna: Tłuk — 14 z 20 ciosów” w `text-strong` i komórki wyboru, wśród nich „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
+- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
 
 Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282), i każdy stoi w bloku
 `screen-area`, jak kolumny ekranów Siedziba, Mapy, Wiedza i Przejście: na tle `panel` z cienką ramką
@@ -1230,9 +1242,10 @@ wtedy nad „Umiejętnościami” prawego.
   - Kafelek miejsca, które coś trzyma, pokazuje samą ikonę przedmiotu z danych gry, tę samą co przy
     rzeczy w obszarze Zrozumienie ekranu Wiedza, rysowaną maską w `text-strong`, bo obok niej nie
     ma tekstu (D-43, jak ikona nad głową maga); nazwy przedmiotu ani liczby na nim nie ma, a czytnik
-    ekranu czyta miejsce i przedmiot razem, „{miejsce}: {rzecz}” („Ręka główna: patyk”), tak jak
-    brzmi nagłówek wyboru, z kieszeniami po numerach („Kieszeń 1: opatrunek”), więc trzy opatrunki
-    w trzech kieszeniach nie brzmią jednakowo.
+    ekranu czyta miejsce i przedmiot razem, „{miejsce}: {rzecz}” („Kieszeń 1: opatrunek”), tak jak
+    brzmi nagłówek wyboru, z kieszeniami po numerach, więc trzy opatrunki w trzech kieszeniach nie
+    brzmią jednakowo; dla broni w ręce głównej {rzecz} to słowa jej zużycia, „Ręka główna: Tłuk — 14 z
+    20 ciosów” (D-467).
   - Kafelek miejsca, które nic nie trzyma, pokazuje bladą nazwę miejsca w `text-label`: bladość daje
     rola, nie przezroczystość ani nowy kolor. Nie jest w `text-disabled`, bo `text-disabled` mówi,
     że tego nie da się teraz użyć, a puste miejsce da się wybrać.
@@ -1240,13 +1253,24 @@ wtedy nad „Umiejętnościami” prawego.
     jego treść zostaje w swojej roli, więc wybrane puste miejsce dalej ma bladą nazwę. Wybrany jest
     najwyżej jeden z ośmiu. Kafelek wyłączony, przy niezakończonym przejściu ręcznym, ma treść
     w `text-disabled`.
+- Zużycie broni w ręce głównej (D-467): gdy ręka główna trzyma broń, tuż pod kafelkami, nad wyborem,
+  stoi jeden wiersz „{Przedmiot} — {n} z {limit} ciosów” — „Tłuk — 14 z 20 ciosów” — w `text`, bo to
+  wartość do przeczytania, nie wyjaśnienie; wiersz łamie się między słowami, gdy obszar jest wąski.
+  Liczbę podaje symulacja: {limit} to ciosy broni z danych i ciosy za każdą kupioną rangę gałęzi „Mocne wiązanie”, a {n} to {limit} bez ciosów, które postać straciła tym rodzajem broni; kod widoku żadnej z
+  tych liczb nie wpisuje (`wearWords` w `src/browser/view/gear-lines.ts`, te same słowa co wiersz
+  wyposażenia ekranu przejścia). Wiersza nie ma, gdy ręka nic nie trzyma albo trzyma rzecz, która nie
+  jest bronią, choćby inna broń leżała w plecaku. Wiersz mówi o broni, którą pokazuje kafelek ręki, także
+  przy postaci w pętli i przy postaci z przejściem ręcznym, i czyta liczby, które gra trzyma przy
+  postaci poza przejściem. Liczba stoi tylko tu, w nagłówku wyboru i w nazwie kafelka dla czytnika
+  ekranu, nigdy na kafelku. Wiersz nie wnosi nowej roli ani wartości tokenu.
 - Wybór pod kafelkami (D-461): dotknięcie kafelka wybiera go i otwiera pod kafelkami wybór, dotknięcie
   innego kafelka przenosi wybór na niego, a drugie dotknięcie wybranego go zamyka; wybór przedmiotu
   albo „Zdejmij” też zamyka wybór. Każde wejście na ekran zaczyna bez wybranego kafelka, jak drzewa
   zaczynają zwinięte.
   - Nad komórkami stoi nagłówek „{miejsce}: {rzecz}”, a przy pustym miejscu „{miejsce}: nic”,
     z kieszeniami po numerach — „Kieszeń 1: opatrunek”, „Kieszeń 2: nic” — w `text-strong`, bo to
-    nazwa, na którą patrzy się najpierw (D-40).
+    nazwa, na którą patrzy się najpierw (D-40); przy broni w ręce głównej {rzecz} to słowa jej
+    zużycia, „Ręka główna: Tłuk — 14 z 20 ciosów” (D-467).
   - Komórki to komórki wyboru wspólnej kontrolki, te same, których używa wybór czynności w edytorze
     programu (reguła States of shared controls, D-288): jedna na każdy przedmiot ze skrzynki, który
     pasuje do miejsca, z ikoną przedmiotu rysowaną maską w kolorze nazwy obok (D-291, D-43), nazwą
@@ -1456,7 +1480,7 @@ layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją t
 - **Good:** Plakietka nad głową maga na `panel` z ikoną czynności w `text-strong`, bez tekstu obok, i pod nią paskiem postępu: wypełnienie w `positive` na torze w `highlight`; pauza szarzy całą scenę, a jej ruch stoi; wilk w walce stoi obok maga, a między nimi leży mały obłok kurzu; scena 672 × 304 px w układzie komputera i 336 × 152 px w układzie telefonu przy 360 px, z bokami lekko przyciętymi tylko tam, gdzie szerokości brakuje, a plakietka nad głową czytelna w obu rozmiarach.
 - **Bad:** Scena rysowana w ułamku obrazu, na przykład półtora raza, albo w trzykrotności; scena 336 × 152 px w układzie komputera; przycięcie sceny, które chowa maga przy brzegu lasu albo stwora; plakietka nad głową zmniejszona razem ze sceną do rozmiaru trudnego do odczytania; efekt sceny zrobiony dla trzeciego rozmiaru; pasek postępu nad głową maga w `warning` albo w `text-strong`; ikona czynności narysowana wprost na drzewach; tekst, przycisk albo reakcja na kliknięcie na scenie; błysk, który rozjaśnia albo przyciemnia całą scenę na chwilę; plakietka nad głową pod warstwą odcienia; szron pod nią; las w pełnym złocie przy passie wymaganej, a nie dopiero po rozwiązaniu; efekt odkrycia, śmierci albo rozwiązania, który gra od nowa przy każdym ponownym narysowaniu sceny albo w pętli; chłodna warstwa po śmierci z głodu; ruch ognia, gdy gra efekt chwili; obłok szamotaniny, który zakrywa maga i wilka, albo błysk w nim; martwy wilk leżący w scenie do następnej napaści; bieg wilka dłuższy niż 300 ms.
 
-Scena przebiegu mapy to obraz lasu z rekwizytami, ogniskiem, magiem i, w minutach starcia, stworzeniem, które napada: wilkiem albo niedźwiedziem. Stoi
+Scena przebiegu mapy to obraz lasu z rekwizytami, ogniskiem, magiem i, w minutach starcia, stworzeniem, które napada: wilkiem, niedźwiedziem albo lisem. Stoi
 w `src/browser/view/scene.tsx`, `src/browser/view/scene-memory.ts` i
 `src/browser/view/scene-picture.ts`, a jej ruch i szarości w `src/browser/run-screen.css`; nazwy plików obrazków postaci,
 stworzeń i zasobów leżą w danych gry, w `src/browser/sim/data/scene.ts`, nie w kodzie
@@ -1576,8 +1600,11 @@ a po lewej stronie maga i przy odbiegnięciu za prawy brzeg odbija je CSS, jak m
 Las — matecznik stoi w scenie tak samo, w tym samym miejscu i w tej samej kolejności warstw co wilk, bo scena
 bierze arkusze i położenie stworzenia z jego identyfikatora w danych, ale ma własne arkusze, klatki
 64 × 64, a jego łapy nie stoją w dolnym rzędzie klatki, tylko kilka rzędów wyżej. Scena obniża więc jego
-klatkę o `SCENE_FIGHT.sink`, liczbę rzędów z danych sceny, różną dla każdego stworzenia (wilk 0, niedźwiedź 4),
-tak że łapy niedźwiedzia stoją na linii gruntu, jak wilka; bez tego unosiłyby się nad nią. Kłąb szamotaniny to ten
+klatkę o `SCENE_FIGHT.sink`, liczbę rzędów z danych sceny, różną dla każdego stworzenia (wilk 0, niedźwiedź 4, lis 16),
+tak że łapy niedźwiedzia i lisa stoją na linii gruntu, jak wilka; bez tego unosiłyby się nad nią. Lis z tej samej paczki co niedźwiedź
+stoi w scenie tak samo, z klatkami 64 × 64 i łapami nad dołem klatki, o tyle rzędów, ile daje mu `SCENE_FIGHT.sink`, ale paczka daje mu same rzędy chodu, bez ataku i bez
+śmierci: jego bieg i stanie to klatki chodu bez zmiany pikseli, gryzienie to dwie z nich na przemian, a śmierć to jego klatki chodu, dwie
+ostatnie odwrócone do góry nogami, więc pada na grzbiet; żaden piksel nie jest dorysowany (README.md podaje to przy każdym pliku). Kłąb szamotaniny to ten
 sam plik kurzu co chybienie, osiem klatek w pętli w takcie klatek sceny, między wilkiem a magiem; jest mały,
 nie zakrywa żadnego z nich i nie błyska. Plik wilka i miejsce kłębu stoją w danych sceny, a czasy w regułach
 sceny w `src/browser/run-screen.css`; kod widoku nie nazywa żadnego pliku stworzenia.
@@ -1657,18 +1684,22 @@ design token”).
 
 ### The body row of a map run
 
-- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-125 · D-455
+- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-125 · D-455 · D-467
 - **Invariant:** none
-- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: patyk w ręku, 2 × opatrunek pod ręką”, tym samym tekstem i bez paska; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok.
-- **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
+- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok.
+- **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; wiersz wyposażenia bez ciosów broni z ręki albo z ciosami broni z kieszeni lub z plecaka; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
 
 Wiersz ciała stoi w obszarze świata ekranu przejścia, pod „Teraz” i „Potem” (D-311): cztery
 wartości ciała — temperatura, sytość, zdrowie i energia natury — każda w komórce, a pod nimi wiersz
 plecaka, który jest samym tekstem i nie ma paska, a pod wierszem plecaka wiersz wyposażenia (D-311):
 tym samym tekstem co wiersz plecaka, w tej samej roli i wielkości, bez paska, z ręką przed kieszeniami
-— „Wyposażenie: patyk w ręku, 2 × opatrunek pod ręką”, „Wyposażenie: 2 × opatrunek pod ręką”,
-„Wyposażenie: patyk w ręku” i, gdy postać nic nie trzyma, „Wyposażenie: nic”. Wyposażenie nie wchodzi
-do wiersza plecaka (D-455). Komponent wiersza ciała z wierszem plecaka to
+— „Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów), 2 × opatrunek pod ręką”, „Wyposażenie: 2 × opatrunek
+pod ręką”, „Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów)” i, gdy postać nic nie trzyma,
+„Wyposażenie: nic”. Wyposażenie nie wchodzi do wiersza plecaka (D-455). Zaraz po sztuce ręki głównej,
+gdy jest bronią, stoją w nawiasie jej ciosy, w tych samych słowach co na ekranie Postać (D-467):
+„{Przedmiot} — {n} z {limit} ciosów”, czytane z liczb przejścia, czyli z ciosów, które postać w tym
+przejściu straciła tym rodzajem broni, i z jej kupionych rang „Mocne wiązanie”; kieszenie liczby ciosów nie
+mają, a ręka z rzeczą, która nie jest bronią, albo pusta — też. Komponent wiersza ciała z wierszem plecaka to
 `src/browser/view/body-row-cells.tsx`, a wiersz wyposażenia rysuje `src/browser/view/world-area.tsx`
 zaraz po nim, ze słowami z `src/browser/view/gear-lines.ts`;
 liczby, skale, dopiski i słowa objaśnień składa `src/browser/view/body-row.ts`, znacznik ciosu

@@ -11,6 +11,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -236,7 +237,7 @@ test("with no map named the catalog holds the open maps alone, the solved ones f
     const { screen } = await mount(page, propsOf(newTeamOf("Ala")));
     assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Skraj lasu"]);
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 8",
+      "Las · 0 z 9",
     ]);
     assert.equal(
       text(page.root, ".maps-card-area"),
@@ -621,6 +622,81 @@ test("the heading of the card of Las — głębiej holds the wolf's icon between
         `${mapId} has no attacker, so its heading holds no icon`,
       );
     }
+  });
+});
+
+// D-327: where the solving condition asks pieces of an item in the backpack, „Żąda” holds, after its table
+// and before the sentence of the condition, a row „{n} × {przedmiot} w plecaku” with the item's icon and
+// under it the sentence of the same minute; the count, the item's name and its icon come from the data.
+// Zbocze asks 10 stones, Las — głębiej asks none. Catches a card that drops the row, one that draws the
+// count with no item, no icon or no sentence under it, one that draws the row at another place of „Żąda”,
+// and a row on the card of a map that asks no pieces.
+test("the card of Zbocze draws „10 × kamień w plecaku” with the stone's icon and under it the sentence of the minute of the streak, and the card of Las — głębiej draws neither", async () => {
+  // decision: D-327 "„Żąda” holds the streak in hours, or in minutes where it is not a whole number of hours, the attacks to beat with the icon of the attacking creature, and a row „{n} × {przedmiot} w plecaku” with the item's icon over „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”, and under them the sentence of the solving condition (D-133)"
+  // decision: D-327 "The card of a map follows the card of the predecessor game, loop, with its numbers taken from the map's data, and a part the map lacks stands nowhere"
+  const { item, count } = MAPS.slope.solving.backpackItem;
+  const words = `${count} × ${ITEMS[item].name} w plecaku`;
+  const icon = `url("/icons/${ITEMS[item].icon}.svg")`;
+  const sentence =
+    "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz";
+  const state = {
+    ...teamOf("Ala"),
+    solvedMaps: ["forestEdge", "forest", "forestDeep"],
+  };
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(state, "slope"));
+    assert.equal(text(page.root, ".maps-card-name"), "Zbocze");
+    const asks = part(page.root, "Żąda");
+    assert.deepEqual(
+      kinds(asks),
+      [
+        "maps-card-part-name",
+        "maps-card-table",
+        "maps-card-lines",
+        "maps-card-condition",
+      ],
+      "the row stands after the table and before the sentence of the condition",
+    );
+    assert.deepEqual(tableRows(asks), [["passa", "8 h"]]);
+    assert.deepEqual(entries(asks), [[words, sentence]]);
+    const hold = asks.querySelector(".maps-card-hold");
+    assert.deepEqual(
+      all(hold, ".icon-mask").map((mark) =>
+        mark.style.getPropertyValue("--icon"),
+      ),
+      [icon],
+      "the row stands with the item's icon, drawn as a mask",
+    );
+    assert.equal(hold.querySelector("img"), null, "the icon is no picture");
+    assert.deepEqual(
+      [...hold.querySelector(".maps-card-entry-text").children].map((line) => [
+        line.className,
+        line.textContent,
+      ]),
+      [
+        ["maps-card-entry-head", words],
+        ["maps-card-detail", sentence],
+      ],
+      "the sentence stands under the words of the row",
+    );
+    await inAct(() => screen.update(propsOf(state, "forestDeep")));
+    assert.equal(text(page.root, ".maps-card-name"), "Las — głębiej");
+    const deep = part(page.root, "Żąda");
+    assert.deepEqual(kinds(deep), [
+      "maps-card-part-name",
+      "maps-card-table",
+      "maps-card-condition",
+    ]);
+    assert.equal(page.root.querySelector(".maps-card-hold"), null);
+    assert.equal(
+      deep.querySelector(".maps-card-lines"),
+      null,
+      "no row of pieces stands on a card of a map that asks none",
+    );
+    assert.ok(
+      !page.root.querySelector(".maps-card").textContent.includes(sentence),
+      "nor the sentence of the minute",
+    );
   });
 });
 

@@ -29,6 +29,7 @@ import { MINUTE_KINDS } from "./run-record.js";
 import { branchActionAvailable, skillProgress } from "./skills.js";
 import { pieceCount } from "./trip.js";
 import { newUnderstanding } from "./understanding.js";
+import { blowLimit, weaponItems } from "./wear.js";
 import type {
   Action,
   Activity,
@@ -81,6 +82,7 @@ import type {
   Traits,
   TripEntry,
   Understanding,
+  Wear,
 } from "./types.js";
 
 /**
@@ -91,9 +93,12 @@ import type {
  * removed one changes those keys. It rises too where the keys stay and an old document still describes
  * a game the rules no longer make: a skill's tree enters the Understanding only with a pair discovered
  * in a minute (D-195), so a game of version 11 in which „Wytwórz” is already discovered would never
- * get the tree of „Opatrywanie małych ran”, and a record of combat may now hold a turn of „Ucisk”.
+ * get the tree of „Opatrywanie małych ran”. Version 13 holds the stone, the rope and the club, the
+ * strike as „Uderz — {rzecz}” with a weapon as its target, the blows lost by each kind of weapon, the
+ * mark of a broken weapon in a turn of combat and „Napraw” among the kinds of `minutesByAction` (D-144,
+ * D-145, D-443).
  */
-export const SAVED_GAME_VERSION = 12;
+export const SAVED_GAME_VERSION = 13;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -328,7 +333,7 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
 
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
 const COMBAT_VERBS: Record<CombatVerbKind, true> = {
-  strikeWithStick: true,
+  strike: true,
   kick: true,
   dodge: true,
   pressure: true,
@@ -546,7 +551,8 @@ function resurrectionUses(
  * The team: its characters, numbers each once and below the next one, its chest and the uses of its
  * one resurrection that are spent, with the moment the next returns. Each character holds its gear,
  * the slots of the data the player changed, each once, which the game reads against the earning loops
- * once it has read them, and the count of its gear changes, a safe integer from 0 (D-463).
+ * once it has read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows
+ * lost by each kind of weapon, below the limits its own ranks give (D-145).
  */
 function team(
   value: unknown,
@@ -571,21 +577,24 @@ function team(
       "gear",
       "changedSlots",
       "gearChanges",
+      "wear",
     ]);
     const id = identity(character.id);
     if (id >= nextCharacterId || ids.has(id)) refuse();
     ids.add(id);
     const archetypeId = oneOf(character.archetypeId, ARCHETYPES);
+    const skills = characterSkills(character.skills, archetypeId, trees);
     return {
       id,
       name: givenName(character.name),
       archetypeId,
       traits: traits(character.traits),
-      skills: characterSkills(character.skills, archetypeId, trees),
+      skills,
       generation: identity(character.generation),
       gear: gear(character.gear),
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
       gearChanges: count(character.gearChanges),
+      wear: wear(character.wear, skills),
     };
   });
   return {
@@ -657,6 +666,23 @@ function gear(value: unknown): Gear {
     held[slot] = item;
   }
   return held;
+}
+
+/**
+ * The blows lost by each kind of weapon (D-145): every weapon of the data present and no other item,
+ * each a safe integer from 0 up to one less than the weapon's limit for a character holding `skills`,
+ * since the blow that reaches the limit breaks the piece and sets its count to 0.
+ */
+function wear(value: unknown, skills: CharacterSkills): Wear {
+  const weapons = weaponItems();
+  const read = fields(value, weapons);
+  const lost = {} as Wear;
+  for (const weapon of weapons) {
+    const blows = count(read[weapon]);
+    if (blows >= blowLimit(skills, weapon)) refuse();
+    lost[weapon] = blows;
+  }
+  return lost;
 }
 
 /** Nature energy from 0 up to the cap of the data (invariant nature-energy-range). */
@@ -752,9 +778,10 @@ const CREATURE_ACTIONS: {
 
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, with the mark of a refill,
- * which only an action that uses an item makes (D-457), the strike and „Ucisk”, and the damage of an
- * action that deals none: „Załóż” and „Ucisk” deal 0. An action a branch opens was carried out by a
- * character that bought the branch, `skills` being the skills of the map run's character.
+ * which only an action that uses an item makes (D-457), the strike and „Ucisk”, the damage of an
+ * action that deals none: „Załóż” and „Ucisk” deal 0, and the mark of a broken weapon, which only a
+ * strike makes (D-145). An action a branch opens was carried out by a character that bought the
+ * branch, `skills` being the skills of the map run's character.
  */
 function characterAction(
   value: unknown,
@@ -767,6 +794,7 @@ function characterAction(
     "damage",
     "creatureHealth",
     "characterHealth",
+    "broke",
   ]);
   const acted = action(read.action);
   if (!isTurnAction(acted) || !branchActionAvailable(skills, acted.kind))
@@ -776,6 +804,8 @@ function characterAction(
   const damage = finite(read.damage, 0);
   if ((acted.kind === "equip" || healsInCombat(acted.kind)) && damage !== 0)
     refuse();
+  const broke = flag(read.broke);
+  if (broke && acted.kind !== "strike") refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
@@ -783,6 +813,7 @@ function characterAction(
     damage,
     creatureHealth: finite(read.creatureHealth, 0),
     characterHealth: finite(read.characterHealth, 0),
+    broke,
   };
 }
 
@@ -802,9 +833,10 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
 }
 
 /**
- * The result of an encounter, with the gear and the backpack its turns left: a gear as any gear is
- * read, a backpack within the carrying capacity of the map run's character, `capacity`, and turns
- * of actions that character may carry out, by its `skills`.
+ * The result of an encounter, with the gear, the backpack and the blows lost its turns left: a gear
+ * as any gear is read, a backpack within the carrying capacity of the map run's character,
+ * `capacity`, blows below the limits that character's `skills` give, and turns of actions that
+ * character may carry out, by its `skills`.
  */
 function combatResult(
   value: unknown,
@@ -820,6 +852,7 @@ function combatResult(
     "ruleStarts",
     "gear",
     "backpack",
+    "wear",
   ]);
   const left = backpack(read.backpack);
   if (backpackCount(left) > capacity) refuse();
@@ -832,6 +865,7 @@ function combatResult(
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: gear(read.gear),
     backpack: left,
+    wear: wear(read.wear, skills),
   };
 }
 
@@ -1057,17 +1091,24 @@ function plainMapRun(
     "traits",
     "backpack",
     "gear",
+    "wear",
   ]);
   const id = identity(carried.id);
   const owner = records.characters.get(id);
   if (owner === undefined) refuse();
+  const skills = characterSkills(
+    carried.skills,
+    owner.archetypeId,
+    records.trees,
+  );
   const character: RunCharacter = {
-    skills: characterSkills(carried.skills, owner.archetypeId, records.trees),
+    skills,
     id,
     at: onMap(carried.at),
     traits: traits(carried.traits),
     backpack: backpack(carried.backpack),
     gear: gear(carried.gear),
+    wear: wear(carried.wear, skills),
   };
 
   const campfires = list(read.campfires).map((item): Campfire => {

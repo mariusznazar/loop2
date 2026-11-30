@@ -56,15 +56,21 @@ ENTRIES = (
     {"kind": "map", "id": "forestDeep2", "name": "Las — głębiej II"},
     {"kind": "map", "id": "forestDeep3", "name": "Las — głębiej III"},
     {"kind": "map", "id": "forestDeep4", "name": "Las — głębiej IV"},
+    {"kind": "map", "id": "slope", "name": "Zbocze"},
     {"kind": "map", "id": "forestLair", "name": "Las — matecznik"},
+    {"kind": "map", "id": "forestRavine", "name": "Las — jar"},
     {"kind": "resource", "id": "stick", "name": "patyk"},
     {"kind": "resource", "id": "berry", "name": "jagoda"},
     {"kind": "resource", "id": "moss", "name": "mech"},
     {"kind": "resource", "id": "fiber", "name": "włókno"},
+    {"kind": "resource", "id": "stone", "name": "kamień"},
     {"kind": "item", "id": "stick", "name": "patyk"},
     {"kind": "item", "id": "berry", "name": "jagoda"},
     {"kind": "item", "id": "moss", "name": "mech"},
     {"kind": "item", "id": "fiber", "name": "włókno"},
+    {"kind": "item", "id": "stone", "name": "kamień"},
+    {"kind": "item", "id": "rope", "name": "sznur"},
+    {"kind": "item", "id": "club", "name": "tłuk"},
     {"kind": "item", "id": "bandage", "name": "opatrunek"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
@@ -183,9 +189,9 @@ class ContentIdentifiers(unittest.TestCase):
     def test_control_the_tripwire_fails_on_an_entry_not_written_out(self):
         # invariant: content-identifiers
         self.assertEqual(not_written_out(list(ENTRIES), ENTRIES), [])
-        stone = {"kind": "resource", "id": "stone", "name": "kamień"}
+        pebble = {"kind": "resource", "id": "pebble", "name": "otoczak"}
         self.assertTrue(
-            not_written_out(list(ENTRIES) + [stone], ENTRIES),
+            not_written_out(list(ENTRIES) + [pebble], ENTRIES),
             "a resource added to the data goes unseen",
         )
         bandage = {"kind": "item", "id": "bandage", "name": "bandaż"}

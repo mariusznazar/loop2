@@ -1,11 +1,12 @@
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
+import type { ItemId } from "./items.js";
 
 /**
  * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
  * so a typo is a type error and a region the list lacks cannot be named.
  */
-export const REGIONS = ["Las"] as const;
+export const REGIONS = ["Las", "Zbocze"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
@@ -21,13 +22,19 @@ export type MapResourceDef = {
 
 /**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
- * its kind.
+ * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
   streak?: number;
   /** Attacks defeated in this map run, a whole number above zero. */
   defeatedAttacks?: number;
+  /**
+   * Pieces of an item in the backpack, a piece in the gear not counting, in the game minute in which
+   * the completion is checked (D-136, D-455): the item, and the number of its pieces, a whole number
+   * above zero.
+   */
+  backpackItem?: { item: ItemId; count: number };
 };
 
 export type MapAttackerDef = {
@@ -150,7 +157,10 @@ function matchedById<T extends { id: string }>(
   }));
 }
 
-/** The solving condition of the opener with the numbers its row gives, of kinds the opener has. */
+/**
+ * The solving condition of the opener with the numbers its row gives, of kinds the opener has; the
+ * pieces in the backpack of the opener's item alone, since a rung changes their count and not the item.
+ */
 function solvingOf(
   opener: SolvingDef,
   row: SolvingDef,
@@ -161,6 +171,11 @@ function solvingOf(
       throw new Error(
         `${rung} gives the kind of solving condition ${kind}, which its opener lacks`,
       );
+  const asked = row.backpackItem?.item;
+  if (asked !== undefined && asked !== opener.backpackItem?.item)
+    throw new Error(
+      `${rung} asks for pieces of ${asked} in the backpack, not of its opener's item`,
+    );
   return { ...opener, ...defined(row) };
 }
 
@@ -385,6 +400,28 @@ const ROWS = {
     goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych wilków.",
     completionText: "Las — głębiej IV rozwiązany",
   },
+  slope: {
+    name: "Zbocze",
+    region: "Zbocze",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 8,
+    resources: [
+      { id: "stone", density: 0.3, stock: 15 },
+      { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.004, cooldownMinutes: 240 }],
+    solving: { streak: 480, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze rozwiązane",
+    opensAfter: "forestDeep",
+  },
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
@@ -409,6 +446,28 @@ const ROWS = {
     completionText: "Las — matecznik rozwiązany",
     opensAfter: "forestPack",
     recordCreature: "bear",
+  },
+  forestRavine: {
+    name: "Las — jar",
+    region: "Las",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
+      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "fox", chancePerMinute: 0.015, cooldownMinutes: 90 }],
+    solving: { streak: 540, defeatedAttacks: 2 },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
+    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
+    completionText: "Las — jar rozwiązany",
+    opensAfter: "forestPack",
   },
 } as const satisfies Record<string, MapRow>;
 

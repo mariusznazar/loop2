@@ -12,6 +12,7 @@ import type { GameResult } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import {
   actEntries,
+  eventEntries,
   eventEntry,
   type ChronicleEntry,
   type ChronicleKind,
@@ -109,7 +110,7 @@ function emptyIndex(): KindIndex {
  * result, as at a send, picks „Kronika” and „Wszystko” again, while „Restart” keeps the tab and the
  * filter (D-343, D-346). The start of a wait gives its entry only where the last start recorded was
  * not a wait; an attack moves the paragraph to the end of the order at its minute and ends the wait;
- * every other event gives the entry `eventEntry` gives it, or none.
+ * every other event gives the entries `eventEntries` gives it, in their order, or none.
  */
 export function createChronicle(state: GameState): Chronicle {
   let entries: ChronicleEntry[] = [];
@@ -202,10 +203,8 @@ export function createChronicle(state: GameState): Chronicle {
           }
           break;
         }
-        default: {
-          const entry = eventEntry(event, result.state);
-          if (entry) add(entry);
-        }
+        default:
+          for (const entry of eventEntries(event, result.state)) add(entry);
       }
     }
     if (version !== from) notify();

@@ -46,9 +46,10 @@ export type PackCredit = {
 
 /**
  * The packs of the scene's pictures that ask for a credit: the cloud of dust of a miss and of a scuffle
- * is from the first, the wolf from the second, the bear from the third. The wolf's and the bear's files
- * are frames cut from the pack's sheets, their pixels moved unchanged, none mirrored; the bear's
- * standing figure is one frame of its walk.
+ * is from the first, the wolf from the second, the bear and the fox from the third. The wolf's, the bear's
+ * and the fox's files are frames cut from the pack's sheets, their pixels moved unchanged, none mirrored,
+ * except the fox's death frames, which are turned upside down; the bear's standing figure is one frame of
+ * its walk, and the fox's standing and running frames are those of its walk row.
  */
 export const PACK_CREDITS: readonly PackCredit[] = [
   {
@@ -74,14 +75,15 @@ export const PACK_CREDITS: readonly PackCredit[] = [
     changes: "zmienione (wycięte klatki)",
   },
   {
-    name: "Niedźwiedź",
+    name: "Niedźwiedź i lis",
     title: "[LPC] bears, deer, lions and more",
     author: "tapatilorenzo",
     sourceSite: "opengameart.org",
     sourceUrl: "https://opengameart.org/content/lpc-bears-deer-lions-and-more",
     licenceName: "CC BY 4.0",
     licenceUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changes: "zmienione (wycięte klatki)",
+    changes:
+      "zmienione (wycięte klatki; klatki ugryzienia i śmierci lisa złożone z przestawionych albo odwróconych klatek chodu)",
   },
 ];
 
@@ -205,6 +207,31 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
   gloves: {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/gloves.html",
+    changes: CHANGES,
+  },
+  rock: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/rock.html",
+    changes: CHANGES,
+  },
+  "rope-coil": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/rope-coil.html",
+    changes: CHANGES,
+  },
+  "wood-club": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/wood-club.html",
+    changes: CHANGES,
+  },
+  "fox-head": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/fox-head.html",
+    changes: CHANGES,
+  },
+  "auto-repair": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/auto-repair.html",
     changes: CHANGES,
   },
 };

@@ -94,7 +94,7 @@ test("a map run starts with a longest streak of 0 and a count of 0 game minutes 
   );
   for (const kind of ["explore", "eat", "wait", "combat"])
     assert.equal(run.minutesByAction[kind], 0, kind);
-  for (const kind of ["kick", "dodge", "strikeWithStick"])
+  for (const kind of ["kick", "dodge", "strike"])
     assert.equal(Object.hasOwn(run.minutesByAction, kind), false, kind);
   assert.equal(sum(run.minutesByAction), 0);
 });

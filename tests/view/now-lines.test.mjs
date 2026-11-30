@@ -135,6 +135,19 @@ test("Teraz in the minutes of an attack by a bear says „Walczy z niedźwiedzie
   });
 });
 
+// Catches the fox's name read in the nominative or built by the view's own rule in place of the
+// field of its data.
+test("„Teraz” in the minutes of an attack by the fox says „Walczy z lisem”", () => {
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  assert.deepEqual(nowOf({ kind: "combat", creatureId: "fox" }), {
+    icon: null,
+    text: "Walczy z lisem",
+    role: "text",
+    right: null,
+  });
+});
+
 // Catches a view that keeps the form of the case in its own table, or a rule of the name's ending, in
 // place of the field of the creature's data: the made-up form on the wolf's entry must reach the row,
 // and the entry is put back as it was after the case, also when the row fails.

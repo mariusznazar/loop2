@@ -1309,7 +1309,7 @@ test("no function of the earning loop changes a value passed to it, an earning l
   const character = team.characters[0];
   assertPure(
     "teamAfterDeath with a use left",
-    () => teamAfterDeath(team, character, {}, T0, character.gear),
+    () => teamAfterDeath(team, character, {}, T0, character),
     team,
     character,
   );
@@ -1322,7 +1322,7 @@ test("no function of the earning loop changes a value passed to it, an earning l
         used.characters[0],
         { eating: 1 },
         T0,
-        used.characters[0].gear,
+        used.characters[0],
       ),
     used,
   );
@@ -1365,7 +1365,7 @@ test("what a death does to the team is one rule for a manual map run and an earn
       ala(state),
       {},
       T0,
-      ala(state).gear,
+      ala(state),
     );
     assert.equal(viaFunction.settlement.kind, kind, name);
     const loopDead = advanceLoopRun(
@@ -1395,15 +1395,15 @@ test("a character with no practice in its skills has practice when its earning l
   const bare = game().team.characters[0];
   const team = game().team;
   assert.equal(
-    teamAfterDeath(team, bare, {}, T0, bare.gear).settlement.kind,
+    teamAfterDeath(team, bare, {}, T0, bare).settlement.kind,
     "noPractice",
   );
   assert.equal(
-    teamAfterDeath(team, bare, { eating: 1 }, T0, bare.gear).settlement.kind,
+    teamAfterDeath(team, bare, { eating: 1 }, T0, bare).settlement.kind,
     "resurrectionUsed",
   );
   assert.equal(
-    teamAfterDeath(team, bare, { eating: 0 }, T0, bare.gear).settlement.kind,
+    teamAfterDeath(team, bare, { eating: 0 }, T0, bare).settlement.kind,
     "noPractice",
   );
 });

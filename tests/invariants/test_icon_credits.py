@@ -89,6 +89,11 @@ AUTHORS = {
     "cultist.svg": "Lorc",
     "magnifying-glass.svg": "Lorc",
     "gloves.svg": "Delapouite",
+    "rock.svg": "Lorc",
+    "rope-coil.svg": "Delapouite",
+    "wood-club.svg": "Delapouite",
+    "fox-head.svg": "Lorc",
+    "auto-repair.svg": "Lorc",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
@@ -98,8 +103,9 @@ AUTHORS = {
 # game-icons-logging-title, game-icons-meal-title, game-icons-deadly-strike-title,
 # game-icons-boot-kick-title, game-icons-dodge-title, game-icons-wood-pile-title,
 # game-icons-wolf-head-title, game-icons-bear-head-title, game-icons-bandage-roll-title,
-# game-icons-first-aid-kit-title, game-icons-cultist-title, game-icons-magnifying-glass-title and
-# game-icons-gloves-title).
+# game-icons-first-aid-kit-title, game-icons-cultist-title, game-icons-magnifying-glass-title,
+# game-icons-gloves-title, game-icons-rock-title, game-icons-rope-coil-title,
+# game-icons-wood-club-title, game-icons-fox-head-title and game-icons-auto-repair-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -125,6 +131,11 @@ TITLES = {
     "cultist.svg": "Cultist icon",
     "magnifying-glass.svg": "Magnifying glass icon",
     "gloves.svg": "Gloves icon",
+    "rock.svg": "Rock icon",
+    "rope-coil.svg": "Rope coil icon",
+    "wood-club.svg": "Wood club icon",
+    "fox-head.svg": "Fox head icon",
+    "auto-repair.svg": "Auto repair icon",
 }
 
 REACT_DRIVER = r"""
