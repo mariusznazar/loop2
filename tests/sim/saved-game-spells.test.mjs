@@ -500,3 +500,239 @@ test("the result of the turns holds the nature energy and the Otulina as the map
   const none = resolveCombat({ ...fighting, wrap: null }, "wolf", KICKING);
   assert.equal(none.wrap, null);
 });
+
+/** The skills of a mage that bought „Zawierucha”: 30 practice of „Rzucanie czaru Podmuch” give its 3 points. */
+const GALE_BOUGHT = { practice: 30, ranks: { galeOpening: 1 } };
+
+/**
+ * A turn of an encounter in which the creature dodged and the character carried out `kind`, a spell of
+ * combat that names nothing, as it dealt `damage`; `extra` is written over the character's action.
+ */
+function spellTurn(kind, damage, extra = {}) {
+  return {
+    creatureAction: { kind: "dodge" },
+    characterAction: {
+      ruleId: 1,
+      action: { kind },
+      refill: false,
+      damage,
+      creatureHealth: 14,
+      characterHealth: 100,
+      broke: false,
+      ...extra,
+    },
+  };
+}
+
+/** The three spells of combat with the damage each deals in the data: „Iskra” 6, „Podmuch” and „Zawierucha” none. */
+const COMBAT_SPELLS = [
+  ["spark", 6],
+  ["gust", 0],
+  ["gale", 0],
+];
+
+/**
+ * The document of `documentWithSpells` with a turn of each of the three spells of combat after its
+ * turns, the map run's character holding `skills` of the tree of „Podmuch” beside what it holds.
+ */
+function documentWithSpellTurns(gustSpell) {
+  return changed((game) => {
+    fought(game).exchanges.push(
+      ...COMBAT_SPELLS.map(([kind, damage]) => spellTurn(kind, damage)),
+    );
+    if (gustSpell) game.run.character.skills.gustSpell = gustSpell;
+  });
+}
+
+// invariant: save-version
+// Catches a load that keeps the three spells of combat off the verbs of a turn, so that a fight the mage
+// won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
+test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  assert.equal(SAVED_GAME_VERSION, 15, "no second raise of the version");
+  const document = documentWithSpellTurns(GALE_BOUGHT);
+  assertLoads("the three turns", structuredClone(document));
+  const { state } = loadSavedGame(structuredClone(document));
+  const turns = fought(state).exchanges.slice(-3);
+  assert.deepEqual(
+    turns.map((turn) => turn.characterAction.action),
+    [{ kind: "spark" }, { kind: "gust" }, { kind: "gale" }],
+  );
+  for (const [kind, damage] of COMBAT_SPELLS) {
+    // Each alone, with the branch of „Zawierucha” bought only for the turn that needs it.
+    assertLoads(
+      `a turn of ${kind}`,
+      changed((game) => {
+        fought(game).exchanges.push(spellTurn(kind, damage));
+        if (kind === "gale") game.run.character.skills.gustSpell = GALE_BOUGHT;
+      }),
+    );
+  }
+});
+
+// invariant: save-version
+// Catches a load that takes „Zawierucha” from a character that never bought the branch which opens it,
+// so that a crafted save gives the mage a spell it has not bought.
+test("a turn of „Zawierucha” of a character that did not buy its branch is refused whole as shape, and „Iskra” and „Podmuch” need no branch", () => {
+  // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
+  assert.equal(
+    loadSavedGame(documentWithSpellTurns(GALE_BOUGHT)).ok,
+    true,
+    "precondition: the turn loads where the branch is bought",
+  );
+  assertRefused(
+    "the branch not bought",
+    documentWithSpellTurns(undefined),
+    "shape",
+  );
+  assertRefused(
+    "another branch of the same tree bought",
+    documentWithSpellTurns({ practice: 5, ranks: {} }),
+    "shape",
+  );
+  for (const [kind, damage] of COMBAT_SPELLS.slice(0, 2))
+    assertLoads(
+      `a turn of ${kind} with no branch bought`,
+      changed((game) => fought(game).exchanges.push(spellTurn(kind, damage))),
+    );
+});
+
+// invariant: save-version
+// Catches a turn of a spell of combat read as loosely as no turn: a refill or a broken weapon where the
+// action uses no item and strikes with none, a damage that is no number of its range, or a key of the
+// turn that is lacking.
+test("a crafted turn of a spell of combat is refused whole as shape", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const crafted = {
+    "a refill of a pocket by a spell": { refill: true },
+    "a broken weapon by a spell": { broke: true },
+    "a damage below 0": { damage: -1 },
+    "a damage that is no number": { damage: NaN },
+    "a damage as text": { damage: "6" },
+    "a damage of none": { damage: null },
+    "a refill that is no truth value": { refill: 1 },
+    "a mark of a broken weapon that is no truth value": { broke: "no" },
+    "a rule of no identity": { ruleId: 0 },
+  };
+  for (const [name, extra] of Object.entries(crafted))
+    for (const [kind, damage] of COMBAT_SPELLS.slice(0, 2)) {
+      const document = changed((game) =>
+        fought(game).exchanges.push(spellTurn(kind, damage, extra)),
+      );
+      assertRefused(`${name}, in a turn of ${kind}`, document, "shape");
+    }
+  for (const key of [
+    "ruleId",
+    "action",
+    "refill",
+    "damage",
+    "creatureHealth",
+    "characterHealth",
+    "broke",
+  ])
+    assertRefused(
+      `a turn of „Iskra” without ${key}`,
+      changed((game) => {
+        const turn = spellTurn("spark", 6);
+        delete turn.characterAction[key];
+        fought(game).exchanges.push(turn);
+      }),
+      "shape",
+    );
+  assertRefused(
+    "a turn of a spell of combat with a kind of its own the data lack",
+    changed((game) => fought(game).exchanges.push(spellTurn("lightning", 6))),
+    "shape",
+  );
+});
+
+// invariant: save-version
+// Catches a spell of combat taken as the activity going on outside a fight, and an ordinary spell
+// refused as one: the pick starts „Otul”, „Wyczuj” and „Odnów” by their minutes and starts no spell of
+// combat but in a fight, whatever the way the character took it.
+test("an ordinary spell loads as the activity going on, and a spell of combat there is refused whole as shape", () => {
+  // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it, but for „Załóż” (D-458)."
+  const going = (action) =>
+    changed((game) => {
+      game.run.current = {
+        activity: { kind: "rule", ruleId: 1, action },
+        startMinute: 0,
+        endMinute: 5,
+        stepTo: null,
+      };
+    });
+  for (const action of [
+    { kind: "wrap" },
+    { kind: "sense", resource: "moss" },
+    { kind: "renew", item: "club" },
+  ])
+    assertLoads(`${action.kind} as the activity going on`, going(action));
+  for (const kind of ["spark", "gust", "gale"])
+    assertRefused(`${kind} as the activity going on`, going({ kind }), "shape");
+  assertRefused(
+    "„Wyczuj” with a thing that lies on no map as the activity going on",
+    going({ kind: "sense", resource: "bandage" }),
+    "shape",
+  );
+  assertRefused(
+    "„Odnów” with an item no mark of repair names as the activity going on",
+    going({ kind: "renew", item: "stick" }),
+    "shape",
+  );
+});
+
+// invariant: save-version
+// Catches a record of a map run that counts game minutes to a spell of combat, which no game minute
+// outside a fight counts to.
+test("a record of minutes with a count for a spell of combat is refused whole as shape", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  for (const kind of ["spark", "gust", "gale"])
+    assertRefused(
+      `minutes counted to ${kind}`,
+      changed((game) => (game.run.minutesByAction[kind] = 0)),
+      "shape",
+    );
+});
+
+// invariant: save-version
+// Fault: a value of a turn of a spell of combat that no JSON rule stops makes the reading throw
+// something other than its own refusal.
+test("no value a document can hold, at any place of a turn of a spell of combat, throws out of the load", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const document = documentWithSpellTurns(GALE_BOUGHT);
+  const exchanges = ["game", "run", "lastCombat", "result", "exchanges"];
+  const length = fought(document.game).exchanges.length;
+  const roots = [length - 3, length - 2, length - 1].map((index) => [
+    ...exchanges,
+    String(index),
+  ]);
+  const valueAt = (path) => path.reduce((holder, key) => holder[key], document);
+  const places = roots.flatMap((root) => [
+    root,
+    ...placesIn(valueAt(root), root),
+  ]);
+  assert.ok(places.length >= 24, "precondition: the sweep reaches the turns");
+  const skills = ["game", "run", "character", "skills", "gustSpell"];
+  for (const path of [...places, skills, [...skills, "ranks"]]) {
+    const label = path.join(".");
+    for (const hostile of HOSTILE_VALUES)
+      assert.doesNotThrow(
+        () =>
+          loadSavedGame(
+            editedAt(document, path, (holder, key) => {
+              holder[key] = structuredClone(hostile);
+            }),
+          ),
+        label,
+      );
+    assert.doesNotThrow(
+      () =>
+        loadSavedGame(
+          editedAt(document, path, (holder, key) => {
+            delete holder[key];
+          }),
+        ),
+      `${label} removed`,
+    );
+  }
+});
