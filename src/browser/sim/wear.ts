@@ -3,6 +3,7 @@ import { keptPieceByPiece, type Piece } from "./pieces.js";
 import { bindingBlowsOf } from "./skills.js";
 import type {
   CharacterSkills,
+  CountedWeaponId,
   GearSlot,
   ItemId,
   RunCharacter,
@@ -23,18 +24,38 @@ export function weaponItems(): WeaponId[] {
   return (Object.keys(ITEMS) as ItemId[]).filter(isWeapon);
 }
 
-/** The counts of blows of a new character: 0 lost by every kind of weapon (D-145). */
+/**
+ * Whether `item` is a kind of weapon counted in pieces: a weapon whose row does not mark it as kept
+ * piece by piece (D-469). The character counts the blows such a kind has lost in one number for the
+ * kind (D-145); a weapon kept piece by piece wears at each of its pieces (D-471).
+ */
+export function isCountedWeapon(item: ItemId): item is CountedWeaponId {
+  return isWeapon(item) && !keptPieceByPiece(item);
+}
+
+/**
+ * The kinds of weapon counted in pieces: the weapons of the data, in the data's order, that are not
+ * kept piece by piece. Read from the table at each call, as `weaponItems` is.
+ */
+export function countedWeaponItems(): CountedWeaponId[] {
+  return weaponItems().filter(isCountedWeapon);
+}
+
+/**
+ * The counts of blows of a new character: 0 lost by every kind of weapon counted in pieces (D-145,
+ * D-471).
+ */
 export function newWear(): Wear {
-  return Object.fromEntries(weaponItems().map((id) => [id, 0])) as Wear;
+  return Object.fromEntries(countedWeaponItems().map((id) => [id, 0])) as Wear;
 }
 
 /**
  * The blows of wear the character has lost with `item` (D-145): the count of its kind of weapon, and 0
- * for an item that is no weapon, which wears none. For a kind kept piece by piece the count is not
- * the wear of any piece (`blowsLostIn` reads the piece's).
+ * for an item that is no weapon, which wears none. A kind kept piece by piece has no count, so 0 is
+ * not the wear of any piece (`blowsLostIn` reads the piece's).
  */
 export function lostBlows(wear: Wear, item: ItemId): number {
-  return isWeapon(item) ? wear[item] : 0;
+  return isCountedWeapon(item) ? wear[item] : 0;
 }
 
 /**
@@ -62,7 +83,7 @@ export function blowsLostIn(
  */
 export function repairedWear(wear: Wear, item: ItemId): Wear {
   const repair = ITEMS[item].repair;
-  if (repair === undefined || !isWeapon(item)) return wear;
+  if (repair === undefined || !isCountedWeapon(item)) return wear;
   return { ...wear, [item]: Math.max(0, wear[item] - repair.blows) };
 }
 
@@ -77,17 +98,17 @@ export function repairedPiece(piece: Piece): Piece {
   return { ...piece, wear: Math.max(0, piece.wear - repair.blows) };
 }
 
-/** Whether two counts of blows hold the same number for every kind of weapon of the data. */
+/** Whether two counts of blows hold the same number for every kind of weapon counted in pieces. */
 export function sameWear(left: Wear, right: Wear): boolean {
-  return weaponItems().every((weapon) => left[weapon] === right[weapon]);
+  return countedWeaponItems().every((weapon) => left[weapon] === right[weapon]);
 }
 
 /**
- * The limit of blows of the character's count for a weapon (D-145, D-379): the blows its data give,
- * with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row carries the mark of
- * binding. The strike reads no such limit for a weapon kept piece by piece: its piece breaks at the
- * blows of its own, which its maker gave it at the making (D-473). The limit stays for the count the
- * character still holds for such a kind, which no strike wears.
+ * The limit of blows of the character's count for a weapon counted in pieces (D-145, D-379): the blows
+ * its data give, with the blows more of the bought ranks of „Mocne wiązanie” for a weapon whose row
+ * carries the mark of binding. A weapon kept piece by piece has no count to limit: its piece breaks at
+ * the blows of its own, which its maker gave it at the making (D-473), so what this gives for such a
+ * kind is the blows its row and the ranks give, not the blows of any piece.
  */
 export function blowLimit(skills: CharacterSkills, weapon: WeaponId): number {
   const row = ITEMS[weapon].weapon;

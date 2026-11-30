@@ -3,7 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
-import type { ItemId, WeaponId } from "./data/items.js";
+import type { CountedWeaponId, ItemId, WeaponId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
@@ -20,6 +20,7 @@ export type Practice = Partial<Record<SkillId, number>>;
 
 export type {
   ArchetypeId,
+  CountedWeaponId,
   CreatureId,
   GearSlot,
   ItemId,
@@ -185,8 +186,8 @@ export type CombatExchange = {
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
  * the gear, the backpack, their pieces of the kinds kept piece by piece and the blows lost by each
- * kind of weapon of the character as its turns left them, which the map run takes when the turns
- * resolve.
+ * kind of weapon counted in pieces of the character as its turns left them, which the map run takes
+ * when the turns resolve.
  */
 export type CombatResult = {
   practice: Practice;
@@ -279,19 +280,20 @@ export type Gear = Record<GearSlot, ItemId | null>;
 export type GearPieces = Record<GearSlot, Piece | null>;
 
 /**
- * The blows of wear lost by each kind of weapon (D-145): one count for every item whose row carries
- * a weapon, every such item present, each from 0 and below the weapon's limit of blows for the
- * character's bought ranks, since the blow that reaches the limit breaks the piece and sets its count
- * to 0.
+ * The blows of wear lost by each kind of weapon counted in pieces (D-145, D-471): one count for every
+ * item whose row carries a weapon and does not mark it as kept piece by piece, every such item present
+ * and no other, each from 0 and below the weapon's limit of blows for the character's bought ranks,
+ * since the blow that reaches the limit breaks the weapon and sets its count to 0. A weapon kept piece
+ * by piece has no count: the wear it has borne stands at its piece.
  */
-export type Wear = Record<WeaponId, number>;
+export type Wear = Record<CountedWeaponId, number>;
 
 /**
  * The character of a map run: the team's character it is, by its id, where it stands, its own copy
  * of the character's traits for the map run, what it carries, the gear of the map run, the pieces of
- * the kinds kept piece by piece in both, and the blows lost by each kind of weapon in it. The backpack
- * keeps its counts of every item, and beside them the pieces of the kinds kept piece by piece in the
- * order they came into it (D-469).
+ * the kinds kept piece by piece in both, and the blows lost by each kind of weapon counted in pieces in
+ * it. The backpack keeps its counts of every item, and beside them the pieces of the kinds kept piece
+ * by piece in the order they came into it (D-469).
  */
 export type RunCharacter = {
   skills: CharacterSkills;
@@ -554,8 +556,8 @@ export type Character = {
   /** The gear changes the player made on the screen Postać, from 0; it never goes down (D-463). */
   gearChanges: number;
   /**
-   * The blows lost by each kind of weapon, which the character holds between map runs (D-145): 0 for
-   * every weapon at creation.
+   * The blows lost by each kind of weapon counted in pieces, which the character holds between map
+   * runs (D-145): 0 for every such weapon at creation.
    */
   wear: Wear;
 };

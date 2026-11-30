@@ -226,6 +226,13 @@ export type PieceKind = {
     : never;
 }[ItemId];
 
+/**
+ * The identifier of an item whose row carries a weapon and counts it in pieces (D-144, D-469): a kind of
+ * weapon whose blows lost a character counts in one number for the kind (D-145). A weapon kept piece
+ * by piece has none: its wear counts at each of its pieces (D-471).
+ */
+export type CountedWeaponId = Exclude<WeaponId, PieceKind>;
+
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
 
