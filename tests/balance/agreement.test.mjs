@@ -22,8 +22,10 @@ import {
   forestBest,
   forestDeepBest,
   forestDeepDecent,
+  forestDeepSparkBest,
   forestLoopWithStock,
   forestSettledPatrol,
+  forestSettledWrap,
   gather,
   healthBelow,
   itemBelow,
@@ -501,6 +503,69 @@ const TAKING_CLUBS = program({
     when: group.condition,
     rules: group.rules.map((rule) => [rule.condition, rule.action]),
   })),
+});
+
+/** How many turns of combat the program of „Iskra” spent on the spell in one map run, stepped by the game's own function. */
+function sparkTurns(seed) {
+  const skills = buildSkills();
+  const state = makeState({
+    program: forestDeepSparkBest,
+    skills,
+    chest: { stick: 8, berry: 7 },
+    solvedMaps: ["forestEdge", "forest"],
+  });
+  const started = startOf(state, "forestDeep", seed, skills);
+  let run = started.run;
+  let turns = 0;
+  while (!mapRunEnded(run) && run.minute < CAP_MINUTES) {
+    const before = run;
+    run = stepMinute(run, started.map, started.reduced).run;
+    if (before.activeCombat && !run.activeCombat && run.lastCombat?.result)
+      turns += run.lastCombat.result.exchanges.filter(
+        ({ characterAction }) => characterAction?.action.kind === "spark",
+      ).length;
+  }
+  return turns;
+}
+
+// The two reference programs of the spells, both on Las — głębiej, a map of 7 °C: one keeps a camp and
+// casts „Otul” when cold, the other fights with „Iskra” while its energy lasts.
+test("precondition: on Las — głębiej the program that keeps a camp casts Otulina on some seed, and the program that fights casts Iskra on some seed", () => {
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const wrapped = seeds.filter(
+    (seed) =>
+      runOnce({
+        mapId: "forestDeep",
+        program: forestSettledWrap,
+        seed,
+        capMinutes: CAP_MINUTES,
+      }).minutesBy.wrap > 0,
+  );
+  assert.ok(wrapped.length > 0, "some seed cast Otulina");
+  const sparked = seeds.filter((seed) => sparkTurns(seed) > 0);
+  assert.ok(sparked.length > 0, "some seed cast Iskra");
+});
+
+// invariant: instrument-game-agreement
+test("on Las — głębiej with the program that keeps a camp and casts Otulina when cold the instrument ends each seed as the game does", () => {
+  const minutes = agrees({
+    mapId: "forestDeep",
+    program: forestSettledWrap,
+    chest: {},
+    solvedMaps: ["forestEdge", "forest"],
+  });
+  assert.ok(minutes.size > 1);
+});
+
+// invariant: instrument-game-agreement
+test("on Las — głębiej with the program that fights with Iskra and its chest the instrument ends each seed as the game does", () => {
+  const minutes = agrees({
+    mapId: "forestDeep",
+    program: forestDeepSparkBest,
+    chest: { stick: 8, berry: 7 },
+    solvedMaps: ["forestEdge", "forest"],
+  });
+  assert.ok(minutes.size > 1);
 });
 
 // invariant: instrument-game-agreement

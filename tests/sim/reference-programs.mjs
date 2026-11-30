@@ -46,6 +46,8 @@ export const equip = (item) => ({ kind: "equip", item });
 export const craft = (item) => ({ kind: "craft", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
+export const wrap = { kind: "wrap" };
+export const spark = { kind: "spark" };
 export const tend = (item) => ({ kind: "tend", item });
 export const pressure = (item) => ({ kind: "pressure", item });
 
@@ -845,6 +847,60 @@ export const ravineClub = program({
   ],
 });
 
+/**
+ * The settling program with the spell of Otulina: after its eating, below 36 degrees it casts
+ * „Otul”, so the body warms while the camp is kept. The spell is refused while Otulina lasts and
+ * while the nature energy does not reach its price; then the rules below it go on.
+ */
+function withWrapWhenCold(groups) {
+  const [eating, ...rest] = groups;
+  return [
+    eating,
+    {
+      name: "Otul",
+      when: temperatureBelow(36),
+      rules: [[always, wrap]],
+    },
+    ...rest,
+  ];
+}
+
+/**
+ * The settling program with the spell of fire in combat: its group "Walka" casts „Iskra” before the
+ * strike, while the nature energy reaches its price; the rules of the group stand as they do in
+ * the settling program with the fight.
+ */
+function withSparkInCombat(groups) {
+  return groups.map((group) =>
+    group.name === "Walka"
+      ? { ...group, rules: [[always, spark], ...group.rules] }
+      : group,
+  );
+}
+
+/**
+ * The settling program, which keeps its camp, with the spell of Otulina below 36 degrees. Nothing
+ * taken from the chest, as the settling program on Las.
+ */
+export const forestSettledWrap = program({
+  bring: ALL_OUT,
+  groups: withWrapWhenCold(settlingGroups({ fight: false, berries: 4 })),
+});
+
+/**
+ * The settling program with the group "Walka" on Las - głębiej, with eight sticks and seven berries
+ * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” first,
+ * while the nature energy reaches its price.
+ */
+export const forestDeepSparkBest = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: withSparkInCombat(settlingGroups({ fight: true, berries: 4 })),
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -873,4 +929,6 @@ export const REFERENCE_PROGRAMS = {
   forestBandages,
   slopeStoneKeeper,
   ravineClub,
+  forestSettledWrap,
+  forestDeepSparkBest,
 };
