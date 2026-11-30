@@ -78,6 +78,7 @@ import {
 } from "./scene-memory.js";
 import type { Facing, Shown } from "./scene-memory.js";
 import { sceneDrawing, scuffleCloud } from "./scene-picture.js";
+import { SceneOtulina } from "./scene-otulina.js";
 import type {
   CreaturePlace,
   SceneCreature,
@@ -800,6 +801,7 @@ export function Scene({
           onEnd={effectEnd}
         />
       )}
+      <SceneOtulina state={state} />
       <div
         key={`tint-${tintSerial}`}
         className="scene-tint"
