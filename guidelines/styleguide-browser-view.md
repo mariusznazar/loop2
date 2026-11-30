@@ -1269,8 +1269,9 @@ wtedy nad „Umiejętnościami” prawego.
   skrzynki w Siedzibie). Wiersza nie ma, gdy ręka nic nie trzyma albo trzyma rzecz, która nie
   jest bronią, choćby inna broń leżała w plecaku. Wiersz mówi o broni, którą pokazuje kafelek ręki, także
   przy postaci w pętli i przy postaci z przejściem ręcznym, i czyta liczby, które gra trzyma przy
-  postaci poza przejściem, a dla egzemplarza liczby egzemplarza, który ręka trzyma. Liczba stoi tylko tu, w nagłówku wyboru i w nazwie kafelka dla czytnika
-  ekranu, nigdy na kafelku. Wiersz nie wnosi nowej roli ani wartości tokenu.
+  postaci poza przejściem, a dla egzemplarza liczby egzemplarza, który ręka trzyma. Liczby broni z ręki stoją tylko tu, w nagłówku wyboru
+  i w nazwie kafelka dla czytnika ekranu, nigdy na kafelku; liczby egzemplarzy ze skrzynki stoją w ich komórkach
+  wyboru. Wiersz nie wnosi nowej roli ani wartości tokenu.
 - Wybór pod kafelkami (D-461): dotknięcie kafelka wybiera go i otwiera pod kafelkami wybór, dotknięcie
   innego kafelka przenosi wybór na niego, a drugie dotknięcie wybranego go zamyka; wybór przedmiotu
   albo „Zdejmij” też zamyka wybór. Każde wejście na ekran zaczyna bez wybranego kafelka, jak drzewa
