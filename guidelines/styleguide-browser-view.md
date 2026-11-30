@@ -957,8 +957,8 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 - **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396
 - **Invariant:** none
-- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 ze 120” w `text`; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
-- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
+- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 ze 120” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
+- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
 
 Ekran Mapy (`#/mapy` i `#/mapy/{map}`, D-325, D-331) ma dwa obszary: w układzie
 komputera po lewej katalog map, po prawej kartę wybranej mapy, a w układzie
@@ -1048,8 +1048,16 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   linię `divider` nad nazwą, a nazwy części stoją w `text-label` (nazwy sekcji,
   D-40). „Żąda” i „Teren” to tabele: podpis w `text-secondary` w jednej kolumnie
   i wartość w `text` w następnej — „passa 8 h”, „do pokonania 2” z ikoną
-  stworzenia, które napada, a pod tabelą „Żąda” zdanie warunku rozwiązania z
-  danych mapy w `text-secondary` w rozmiarze szczegółu (D-133); „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez
+  stworzenia, które napada; pod tabelą „Żąda”, gdy warunek mapy żąda sztuk
+  przedmiotu w plecaku, wiersz „{n} × {przedmiot} w plecaku” — „10 × kamień w
+  plecaku” — w `text`, z ikoną przedmiotu z danych gry rysowaną maską w kolorze
+  tekstu obok (D-43), jak nazwa wiersza „Leży tu”, a pod nim zdanie „w tej samej
+  minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz” w
+  `text-secondary` w rozmiarze szczegółu, jak szczegół wiersza „Leży tu”; dopiero
+  pod nimi zdanie warunku rozwiązania z danych mapy w `text-secondary` w
+  rozmiarze szczegółu (D-133); słowa wiersza, nazwę i ikonę przedmiotu, daje jego
+  wpis w danych, a mapa, której warunek nie żąda sztuk, wiersza nie ma;
+  „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez
   ognia 83 min — otoczenie 25 °C”, gdzie dopisek po wartości, także „— drożej niż
   zwykle” albo „— taniej niż zwykle” przy kroku innym niż zwykły, stoi w
   `text-secondary`. Wiersz „Leży tu” i „Czyha” ma ikonę w osobnej kolumnie, w

@@ -1,4 +1,5 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
+import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { canSendMap } from "../sim/game.js";
@@ -132,6 +133,30 @@ export function demandRows(map: MapDef): TableRow[] {
       ),
     });
   return rows;
+}
+
+/** The sentence under the row of the pieces to hold: the stock counts in the minute the streak closes (D-327). */
+const HOLD_SENTENCE =
+  "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz";
+
+/** The row of the pieces to hold in the backpack under the table „Żąda”: the item's icon, its words and the sentence under them. */
+export type HoldRow = { icon: string; text: string; sentence: string };
+
+/**
+ * The row of the pieces the solving condition asks to hold in the backpack (D-327): the icon of the item,
+ * „{n} × {przedmiot} w plecaku” with the count of the condition and the item's name from its data, and
+ * the sentence that the stock is counted in the minute the streak closes, so it is to be kept and not
+ * gathered once; null where the condition asks no pieces. Pure.
+ */
+export function holdRow(map: MapDef): HoldRow | null {
+  const { backpackItem } = map.solving;
+  if (backpackItem === undefined) return null;
+  const item = ITEMS[backpackItem.item];
+  return {
+    icon: item.icon,
+    text: `${backpackItem.count} × ${item.name} w plecaku`,
+    sentence: HOLD_SENTENCE,
+  };
 }
 
 /**

@@ -1,9 +1,9 @@
 /**
  * The card of a map on the right of the screen Mapy (D-327, D-328): its heading with the name, the tag of
  * the state and the opener, the button that takes the player to „Kto idzie”, the one short sentence of
- * what the map demands, and the parts the map has in two columns, „Żąda” closing with the whole sentence
- * of the solving condition, drawn from the pure lines of
- * `map-lines.ts`. It names no map, resource or creature: every name comes from the data. Nothing here runs
+ * what the map demands, and the parts the map has in two columns, „Żąda” holding, after its table, the row
+ * of the pieces to hold in the backpack where the map asks them and closing with the whole sentence of
+ * the solving condition, drawn from the pure lines of `map-lines.ts`. It names no map, resource or creature: every name comes from the data. Nothing here runs
  * when the module is imported.
  */
 import type { CSSProperties, ReactNode } from "react";
@@ -17,6 +17,7 @@ import {
   cardHeading,
   demandRows,
   goalSentence,
+  holdRow,
   resourceLines,
   solvingSentence,
   terrainRows,
@@ -130,6 +131,7 @@ export function MapCard({
   const heading = cardHeading(map, solved);
   const attackers = attackerLines(map, record);
   const caps = capLines(map);
+  const hold = holdRow(map);
   return (
     <div className="maps-card">
       <div className="maps-card-top">
@@ -169,6 +171,17 @@ export function MapCard({
         <div className="maps-card-column">
           <CardPart name="Żąda">
             <CardTable rows={demandRows(map)} />
+            {hold === null ? null : (
+              <ul className="maps-card-lines">
+                <CardEntry
+                  icon={hold.icon}
+                  head={hold.text}
+                  className="maps-card-hold"
+                >
+                  <p className="maps-card-detail">{hold.sentence}</p>
+                </CardEntry>
+              </ul>
+            )}
             <p className="maps-card-condition">{solvingSentence(mapId)}</p>
           </CardPart>
           <CardPart name="Teren">
