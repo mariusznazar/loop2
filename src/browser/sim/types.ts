@@ -81,7 +81,13 @@ export type Action =
   | { kind: "equip"; item: ItemId }
   | { kind: "craft"; item: ItemId }
   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
-  | { kind: "repair"; item: ItemId };
+  | { kind: "repair"; item: ItemId }
+  | { kind: "wrap" }
+  | { kind: "spark" }
+  | { kind: "gust" }
+  | { kind: "gale" }
+  | { kind: "sense"; resource: ResourceId }
+  | { kind: "renew"; item: ItemId };
 
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;

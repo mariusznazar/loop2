@@ -474,6 +474,13 @@ export function actionRefusal(run: RunView, action: Action): string | null {
 function worldRefusal(run: RunView, action: Action): string | null {
   const backpack = run.character.backpack;
   switch (action.kind) {
+    case "wrap":
+    case "spark":
+    case "gust":
+    case "gale":
+    case "sense":
+    case "renew":
+      return null;
     case "explore": {
       const here = tileAt(run.tiles, run.character.at);
       return here !== undefined && !here.revealed
