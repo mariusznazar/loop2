@@ -51,6 +51,7 @@
       "tests/sim/loop-record.test.mjs",
       "tests/sim/map-card.test.mjs",
       "tests/sim/new-account-first-pass.test.mjs",
+      "tests/sim/otulina.test.mjs",
       "tests/sim/piece-wear.test.mjs",
       "tests/sim/pieces.test.mjs",
       "tests/sim/pieces-run.test.mjs",
