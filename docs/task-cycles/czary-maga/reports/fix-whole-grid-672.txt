@@ -1,0 +1,9 @@
+stick-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1965, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 283
+moss-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1965, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 283
+clearing-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1843, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 405
+clearing-left-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1721, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 527
+dead-right-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1413, of them not whole or not of one colour 0, outside the staircase 0; staircase 1756 pixels, unchanged in it 343
+dead-left-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1788, of them not whole or not of one colour 8, outside the staircase 0; staircase 2140 pixels, unchanged in it 352
+combat-672 (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 2740, of them not whole or not of one colour 6, outside the staircase 737; staircase 2248 pixels, unchanged in it 245
+stick-672-paused (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1639, of them not whole or not of one colour 4, outside the staircase 0; staircase 2248 pixels, unchanged in it 609
+combat-672-paused (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1629, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 619

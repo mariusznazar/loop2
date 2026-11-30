@@ -1,0 +1,23 @@
+programs,nextProgramId,pickedPrograms,lastUsedPrograms,lastEnteredProgram,understanding,ruleCounts,countsProgram,team,nextCharacterId,run,lastSeed,paused,solvedMaps,pace,discovery,realMsCarry,loops,stoppedLoops,awayReport,saveTimeMs,madeAtMs
+runKind undefined minute 186 death {"minute":186,"cause":"combat"} settle null completion null
+body {"temperature":36.94,"satiety":99.4,"health":0} energy 0
+outcome characterDied first true lastCombat keys [ 'creatureId', 'attackMinute', 'resolveMinute', 'result' ]
+1 {"creatureAction":{"kind":"lost"},"characterAction":{"ruleId":1,"action":{"kind":"gale"},"refill":false,"damage":0,"creatureHealth":24,"characterHealth":100,"broke":false}}
+2 {"creatureAction":{"kind":"lost"},"characterAction":{"ruleId":1,"action":{"kind":"gale"},"refill":false,"damage":0,"creatureHealth":24,"characterHealth":100,"broke":false}}
+3 {"creatureAction":{"kind":"lost"},"characterAction":{"ruleId":1,"action":{"kind":"gale"},"refill":false,"damage":0,"creatureHealth":24,"characterHealth":100,"broke":false}}
+4 {"creatureAction":{"kind":"lost"},"characterAction":{"ruleId":2,"action":{"kind":"spark"},"refill":false,"damage":6,"creatureHealth":18,"characterHealth":100,"broke":false}}
+5 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":93},"characterAction":null}
+6 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":86},"characterAction":null}
+7 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":79},"characterAction":null}
+8 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":72},"characterAction":null}
+9 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":65},"characterAction":null}
+10 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":58},"characterAction":null}
+11 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":51},"characterAction":null}
+12 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":44},"characterAction":null}
+13 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":37},"characterAction":null}
+14 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":30},"characterAction":null}
+15 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":23},"characterAction":null}
+16 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":16},"characterAction":null}
+17 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":9},"characterAction":null}
+18 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":2},"characterAction":null}
+19 {"creatureAction":{"kind":"strike","damage":7,"characterHealth":0},"characterAction":null}

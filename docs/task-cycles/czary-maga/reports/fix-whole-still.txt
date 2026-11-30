@@ -1,0 +1,10 @@
+stick-672-still (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1639, of them not whole or not of one colour 5, outside the staircase 0; staircase 2248 pixels, unchanged in it 609
+combat-672-still (offset 0,1): scale 2, scene 336 x 152; changed pixels of the scene 1629, of them not whole or not of one colour 6, outside the staircase 0; staircase 2248 pixels, unchanged in it 619
+stick-672-still rim over ground: 1116 px, 1.06..1.89, median 1.08 at (93,112) #bfc6af against #bacfd0
+stick-672-still core over ground: 342 px, 1.10..1.18, median 1.18 at (84,112) #c3bd8c against #bacfd0
+stick-672-still core over sticks: 36 px, 1.18..3.97, median 1.46 at (87,123) #af9d5c against #898158
+stick-672-still rim over sticks: 145 px, 1.07..1.74, median 1.22 at (89,128) #9d8f5a against #898158
+combat-672-still rim over ground: 1066 px, 1.01..1.89, median 1.08 at (155,113) #bfc6af against #bacfd0
+combat-672-still core over ground: 193 px, 1.10..1.18, median 1.18 at (165,119) #c3bd8c against #bacfd0
+combat-672-still core over wolf: 88 px, 1.14..3.97, median 1.18 at (188,111) #c3bd8c against #bacfd0
+combat-672-still rim over wolf: 282 px, 1.06..1.88, median 1.08 at (198,121) #bfc6af against #bacfd0

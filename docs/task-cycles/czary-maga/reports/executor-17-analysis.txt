@@ -1,0 +1,48 @@
+672 stick core over ground: 57 px, glow vs without it 1.07..1.18 median 1.18; e.g. at (59,117) with #c3bd8c without #bacfd0
+672 stick core over prop: 14 px, glow vs without it 1.18..3.96 median 1.46; e.g. at (88,124) with #af9d5b without #898158
+672 stick rim over ground: 779 px, glow vs without it 1.05..1.18 median 1.08; e.g. at (53,106) with #bfc6af without #bacfd0
+672 stick rim over prop: 162 px, glow vs without it 1.08..1.90 median 1.22; e.g. at (92,128) with #9d8f5a without #898158
+672 clearing core over ground: 71 px, glow vs without it 1.08..1.18 median 1.18; e.g. at (293,119) with #c3bd8c without #bacfd0
+672 clearing core over prop: no pixel
+672 clearing rim over ground: 941 px, glow vs without it 1.05..1.18 median 1.08; e.g. at (286,114) with #bfc6af without #bacfd0
+672 clearing rim over prop: no pixel
+672 berry core over ground: 50 px, glow vs without it 1.08..1.18 median 1.18; e.g. at (241,121) with #c3bd8c without #bacfd0
+672 berry core over prop: 21 px, glow vs without it 1.54..3.65 median 2.74; e.g. at (270,116) with #938542 without #424418
+672 berry rim over ground: 654 px, glow vs without it 1.05..1.18 median 1.08; e.g. at (232,121) with #bfc6af without #bacfd0
+672 berry rim over prop: 287 px, glow vs without it 1.06..1.90 median 1.42; e.g. at (272,100) with #857b38 without #686427
+672 moss core over ground: 47 px, glow vs without it 1.08..11.12 median 1.18; e.g. at (78,116) with #c3bd8c without #bacfd0
+672 moss core over prop: 23 px, glow vs without it 1.11..11.12 median 1.18; e.g. at (49,123) with #c3bd8c without #bacfd0
+672 moss rim over ground: 733 px, glow vs without it 1.05..11.12 median 1.08; e.g. at (42,110) with #bfc6af without #bacfd0
+672 moss rim over prop: 208 px, glow vs without it 1.07..3.64 median 1.22; e.g. at (86,129) with #9d8f5a without #898158
+672 fire core over ground: 23 px, glow vs without it 1.08..1.18 median 1.18; e.g. at (99,114) with #c3bd8c without #bacfd0
+672 fire core over prop: 48 px, glow vs without it 1.08..3.97 median 1.18; e.g. at (126,123) with #c3bd8c without #bacfd0
+672 fire rim over ground: 486 px, glow vs without it 1.05..1.18 median 1.08; e.g. at (95,105) with #bfc6af without #bacfd0
+672 fire rim over prop: 455 px, glow vs without it 1.05..2.36 median 1.22; e.g. at (95,124) with #9d8f5a without #898158
+672 combat core over ground: 71 px, glow vs without it 1.08..8.26 median 1.18; e.g. at (190,119) with #c3bd8c without #bacfd0
+672 combat core over prop: no pixel
+672 combat rim over ground: 964 px, glow vs without it 1.01..11.91 median 1.08; e.g. at (159,110) with #bfc6af without #bacfd0
+672 combat rim over prop: 119 px, glow vs without it 1.07..1.08 median 1.08; e.g. at (155,116) with #bfc6af without #bacfd0
+336 stick core over ground: 57 px, glow vs without it 1.07..1.19 median 1.18; e.g. at (60,115) with #c3bd8c without #bacfd0
+336 stick core over prop: 14 px, glow vs without it 1.17..3.97 median 1.45; e.g. at (88,122) with #af9c5b without #898158
+336 stick rim over ground: 722 px, glow vs without it 1.04..1.19 median 1.08; e.g. at (55,125) with #bfc7af without #bacfd0
+336 stick rim over prop: 159 px, glow vs without it 1.08..1.92 median 1.23; e.g. at (91,121) with #9d905a without #898158
+336 clearing core over ground: 71 px, glow vs without it 1.08..1.19 median 1.18; e.g. at (292,119) with #c3bd8c without #bacfd0
+336 clearing core over prop: no pixel
+336 clearing rim over ground: 881 px, glow vs without it 1.04..1.19 median 1.08; e.g. at (289,104) with #bfc6af without #bacfd0
+336 clearing rim over prop: no pixel
+336 berry core over ground: 50 px, glow vs without it 1.08..1.19 median 1.18; e.g. at (243,118) with #c3bd8c without #bacfd0
+336 berry core over prop: 21 px, glow vs without it 1.54..3.70 median 3.41; e.g. at (270,118) with #897b3e without #282c0e
+336 berry rim over ground: 621 px, glow vs without it 1.04..1.19 median 1.08; e.g. at (241,108) with #bfc6af without #bacfd0
+336 berry rim over prop: 260 px, glow vs without it 1.05..1.92 median 1.42; e.g. at (271,108) with #857b38 without #686427
+336 moss core over ground: 47 px, glow vs without it 1.06..11.12 median 1.18; e.g. at (50,113) with #c3bd8c without #bacfd0
+336 moss core over prop: 23 px, glow vs without it 1.11..11.12 median 1.18; e.g. at (50,123) with #c3bd8c without #bacfd0
+336 moss rim over ground: 676 px, glow vs without it 1.04..11.12 median 1.08; e.g. at (51,102) with #bfc6af without #bacfd0
+336 moss rim over prop: 205 px, glow vs without it 1.06..3.65 median 1.23; e.g. at (82,127) with #9d905a without #898158
+336 fire core over ground: 23 px, glow vs without it 1.14..1.19 median 1.18; e.g. at (99,112) with #c3bd8c without #bacfd0
+336 fire core over prop: 48 px, glow vs without it 1.06..3.98 median 1.18; e.g. at (99,128) with #c3bd8c without #bacfd0
+336 fire rim over ground: 431 px, glow vs without it 1.04..1.19 median 1.08; e.g. at (129,139) with #bfc7af without #bacfd0
+336 fire rim over prop: 450 px, glow vs without it 1.04..3.97 median 1.22; e.g. at (90,125) with #9d8f5a without #898158
+336 combat core over ground: 71 px, glow vs without it 1.08..8.26 median 1.18; e.g. at (163,118) with #c3bd8c without #bacfd0
+336 combat core over prop: no pixel
+336 combat rim over ground: 961 px, glow vs without it 1.01..12.00 median 1.08; e.g. at (193,102) with #bfc6af without #bacfd0
+336 combat rim over prop: 119 px, glow vs without it 1.06..1.09 median 1.08; e.g. at (155,129) with #bfc7af without #bacfd0
