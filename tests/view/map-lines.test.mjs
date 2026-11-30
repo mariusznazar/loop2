@@ -36,8 +36,9 @@ test("importing the map lines touches no DOM: Node has no document and the impor
 // D-327: the short sentence under the heading of the card is written by hand in each map's data, and it
 // gives the hours of the streak and the attacks to beat of the map's own solving condition: 480 minutes are
 // eight hours, 540 nine and 600 ten; Las — głębiej asks two beaten attacks of the wolf, Las — wataha six and
-// Las — matecznik one of the bear. Catches a sentence taken from another map, and the long solving text in
-// its place.
+// Las — matecznik one of the bear. The beaten attacks of Las — jar are a free number of its data (D-449), so
+// its sentence is read from its data. Catches a sentence taken from another map, and the long solving text
+// in its place.
 test("the short sentence of each map's demand comes from its data and gives the hours and the attacks of its condition", () => {
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   assert.deepEqual(
@@ -57,7 +58,7 @@ test("the short sentence of each map's demand comes from its data and gives the 
       "Dziewięć godzin bez zmiany programu i sześć pokonanych wilków.",
       "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
       "Dziesięć godzin bez zmiany programu i jeden pokonany niedźwiedź.",
-      "Dziewięć godzin bez zmiany programu i pięć pokonanych lisów.",
+      forestRavine.goalText,
     ],
   );
 });
@@ -254,7 +255,9 @@ test("the table „Żąda” gives the streak in hours, or in minutes where it i
   ]);
   assert.deepEqual(demandRows(forestRavine), [
     row("passa", "9 h"),
-    row("do pokonania", "5", null, ["fox-head"]),
+    row("do pokonania", String(forestRavine.solving.defeatedAttacks), null, [
+      "fox-head",
+    ]),
   ]);
 });
 
