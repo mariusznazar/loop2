@@ -349,19 +349,24 @@ test("the line of gear stands right under the backpack line, in its class and te
       "Plecak 5/15: patyk 5",
     );
 
-    // A club the map run has worn by 6 blows reads its blows left from the map run's own counts (D-467).
+    // A club the map run has worn by 6 blows reads its blows left from the piece in the hand, and its damage
+    // beside them (D-467, D-471, D-311).
     await show(
       withRun(base, {
         character: {
           ...base.run.character,
           gear: { ...base.run.character.gear, mainHand: "club" },
-          wear: { stick: 3, club: 6 },
+          gearPieces: {
+            ...base.run.character.gearPieces,
+            mainHand: { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 6 },
+          },
+          wear: { ...base.run.character.wear, stick: 3 },
         },
       }),
     );
     assert.equal(
       partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów)",
+      "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
     );
 
     // A character holding nothing, on the same screen.
