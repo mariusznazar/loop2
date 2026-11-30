@@ -1,2 +1,0 @@
-rank 0: tree toolmaking entered at 55; items stick,berry,moss,fiber,rope ; craft started at 75 ; rope finished at 85 ; practice {"exploration":2,"smallItemGathering":3,"toolmaking":1} ; backpack rope 1
-rank 2: tree toolmaking entered at 55; items stick,berry,moss,fiber,rope ; craft started at 75 ; rope finished at 81 ; practice {"exploration":2,"smallItemGathering":3,"toolmaking":1} ; backpack rope 1
