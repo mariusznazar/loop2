@@ -186,6 +186,12 @@ const TITLES = {
   "wood-club": "Wood club icon",
   "fox-head": "Fox head icon",
   "auto-repair": "Auto repair icon",
+  "heat-haze": "Heat haze icon",
+  "spark-spirit": "Spark spirit icon",
+  "wind-slap": "Wind slap icon",
+  whirlwind: "Whirlwind icon",
+  "radar-sweep": "Radar sweep icon",
+  "glowing-hands": "Glowing hands icon",
 };
 
 /**
@@ -226,8 +232,14 @@ const ACTION_ICONS = [
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Kopnij", icon: "boot-kick" },
   { name: "Odskocz", icon: "dodge" },
+  { name: "Iskra", icon: "spark-spirit" },
+  { name: "Podmuch", icon: "wind-slap" },
+  { name: "Zawierucha", icon: "whirlwind" },
   { name: "Załóż", icon: "gloves" },
   { name: "Napraw", icon: "auto-repair" },
+  { name: "Otul", icon: "heat-haze" },
+  { name: "Wyczuj", icon: "radar-sweep" },
+  { name: "Odnów", icon: "glowing-hands" },
 ];
 
 /** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, the bear's, then the fox's (creatures.ts). */
