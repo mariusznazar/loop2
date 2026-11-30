@@ -35,9 +35,17 @@ const NO_PIECES = {
 };
 
 /** A club of the chest that came first: 14 damage and 22 blows, none worn. */
-const FIRST_CLUB = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 0 };
+const FIRST_CLUB = {
+  kind: "club",
+  numbers: { damage: 14, blows: 22 },
+  wear: 0,
+};
 /** A club of the chest that came second: 10 damage and 18 blows, 3 of them worn. */
-const SECOND_CLUB = { kind: "club", numbers: { damage: 10, blows: 18 }, wear: 3 };
+const SECOND_CLUB = {
+  kind: "club",
+  numbers: { damage: 10, blows: 18 },
+  wear: 3,
+};
 /** The club the hand holds: 12 damage and 20 blows, 6 of them worn. */
 const HELD_CLUB = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 6 };
 
@@ -149,7 +157,7 @@ test("two clubs of different numbers in the chest give two cells in the order th
 // Catches a touch on the second cell that puts the first club on, or that sends a count instead of the
 // place of the piece, so that the act of the screen cannot say which club the player chose.
 test("a touch on the second club's cell sends the act with the place of that piece, so that the second club goes on", async () => {
-  // decision: D-461 "and choosing a cell moves that piece."
+  // decision: D-461 "Of an item kept piece by piece the pick holds a cell for each piece of the chest that fits the slot, in place of one cell for the item, each with the icon, the name and the numbers of that piece, in the order the pieces came into the chest (D-474), and choosing a cell moves that piece."
   await withPage(async (page) => {
     const { sent } = await mount(
       page,
@@ -202,7 +210,7 @@ test("the numbers of the club the hand holds stand over its pick, with the club'
 // Catches a stick offered as one cell per piece, which would be a cell for each of its two, or a stick
 // that loses its one cell with its count, or whose touch sends a place the count does not need.
 test("a stick of the chest keeps one cell with its count, and a touch on it sends the act without a place", async () => {
-  // decision: D-461 "the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest"
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     const { sent } = await mount(
       page,
