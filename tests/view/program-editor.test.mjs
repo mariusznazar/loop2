@@ -1106,7 +1106,7 @@ function cellsOf(sections) {
   );
 }
 
-test("the actions of the pick stand in five named groups, in the order of D-290, the combat ones picked outside combat", () => {
+test("the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat", () => {
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba draws the team as a section with a heading, and the rule panel offers its pick in steps, the action first and its target after it"
   // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed, with its reason where one of those above fits and with none otherwise, and the player can change it"
   // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
@@ -1138,11 +1138,22 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
           "Uderz",
           "Kopnij",
           "Odskocz",
+          "Iskra (10 energii natury)",
+          "Podmuch (20 energii natury)",
+          "Zawierucha (30 energii natury)",
           "Ucisk",
           "Załóż",
         ],
       ],
       ["Wytwarzanie", ["Wytwórz", "Napraw"]],
+      [
+        "Czary",
+        [
+          "Otul (25 energii natury)",
+          "Wyczuj (10 energii natury)",
+          "Odnów (15 energii natury)",
+        ],
+      ],
     ],
   );
   const cells = cellsOf(sections);
