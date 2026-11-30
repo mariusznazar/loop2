@@ -199,6 +199,23 @@ test("a completion of a manual map run gives the character the counts the map ru
   assert.deepEqual(restarted.run.character.wear, RUN_WORN, "Restart's run");
 });
 
+// Catches a completion that leaves the character's counts as they were where its gear did not change and
+// one kind of weapon wore while the other kept its count, as a program that strikes with the stick alone
+// leaves them.
+test("a completion of a manual map run in which one kind of weapon alone wore gives the character that kind's new count and the other's as it stood", () => {
+  // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
+  for (const [label, left] of [
+    ["the stick alone wore", { stick: 6, club: 9 }],
+    ["the club alone wore", { stick: 5, club: 12 }],
+  ]) {
+    const going = sentAla(game(), (run) => completingNext(worn(run, left)));
+    const after = advanceMinutes(going, 1).state;
+    assert.ok(after.run.completion, `${label}: precondition: completed`);
+    assert.deepEqual(ala(after).gear, EMPTY_GEAR, `${label}: precondition`);
+    assert.deepEqual(ala(after).wear, left, label);
+  }
+});
+
 // Catches „Zakończ” or „Restart” before a completion setting a count to 0 or leaving the counts the
 // character held before the map run.
 test("„Zakończ” and „Restart” before a completion give the character the counts the map run holds, and „Restart”'s map run starts from them", () => {
