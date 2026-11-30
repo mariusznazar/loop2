@@ -1,0 +1,56 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/random.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the same state gives the same sequence (2.7233ms)
+✔ values lie in [0, 1) and the state stays a uint32 (1.5501ms)
+✔ nextRandom does not change its input and advances the state (0.2572ms)
+✔ different states give different sequences (0.1838ms)
+✔ streams of one seed differ (0.2708ms)
+✔ a stream state is deterministic and changes with the seed (0.175ms)
+✔ mixSeed is deterministic and changes with either argument (0.302ms)
+✔ mixSeed uses the high part of a large realMs (0.2895ms)
+✔ adding the fifth stream changes no state of the four streams before it (0.3162ms)
+✔ the fifth stream starts from the seed at a state of its own, none of the other four's (0.3887ms)
+✔ the next seed is the first draw of the fifth stream of the seed, as a uint32 (0.2351ms)
+✔ the next seed is deterministic, a uint32, differs with the seed and from the seed itself (0.2064ms)
+✔ adding the sixth stream changes no state of the five streams before it (0.2076ms)
+✖ the sixth stream starts from the seed at a state of its own, none of the other five's (1.687ms)
+✔ the piece stream is deterministic and changes with the seed (0.1113ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.8298
+
+✖ failing tests:
+
+test at tests\sim\random.test.mjs:143:1
+✖ the sixth stream starts from the seed at a state of its own, none of the other five's (1.687ms)
+  AssertionError [ERR_ASSERTION]: piece of 1
+  + actual - expected
+  
+  + 1364076727
+  - 2889763956
+  
+      at TestContext.<anonymous> (file:///tests/sim/random.test.mjs:151:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1364076727,
+    expected: 2889763956,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
