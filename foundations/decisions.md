@@ -12514,7 +12514,7 @@ The scene shows no flash of its whole area.
   action does; the effect of a discovery, a death and a completion playing once, the scene then
   standing on its last image until the moment ends, and a scene drawn again on the same moment
   showing that image at once; the cold layer blending by colour, so that it leaves the brightness of
-  the whole scene as it is; the layer of Otulina standing while Otulina lasts whatever the reading, in the player's pause and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect of an ordinary event does. For the length of the other effects, the state of the whole scene, the
+  the whole scene as it is; the layer of Otulina standing while Otulina lasts whatever the reading, in the player's pause and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect of an ordinary event does. For the length of the other effects, the time the glow of Otulina stands, the state of the whole scene, the
   system's setting for reduced motion and a flash of the whole area, an agent compares a change with
   the part no invariant and no test holds:
   - complies: the cloud of dust of a miss gone in 300 ms; the wolf running in from the right edge,
@@ -12523,8 +12523,9 @@ The scene shows no flash of its whole area.
     lasting longer than 300 ms; the scene under the system's setting for reduced motion keeping its
     frames still, standing the mage and the wolf at their places at once, showing the flight or the
     dust still at its place for 300 ms and the last image of a moment at once; an effect of the scene
-    that changes a part of its area
-  - violates: a cloud of dust, a run in or a run off of a wolf that lasts 500 ms; a wolf that runs in
+    that changes a part of its area; the glow of Otulina still around the mage after 300 ms while
+    Otulina lasts
+  - violates: the glow of Otulina faded or dropped after 300 ms while Otulina lasts; a cloud of dust, a run in or a run off of a wolf that lasts 500 ms; a wolf that runs in
     for 640 ms; the effect of a moment cut off at 300 ms; a scene that moves under the system's
     setting for reduced motion as it does without it; an effect that lights or darkens the whole area
     of the scene for a moment
@@ -13118,7 +13119,10 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469
-- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was.
+- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was. For a club of the chest, which no
+  test holds, an agent compares a change with the part no test holds:
+  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club
+  - violates: „Odnów — Tłuk” renewing a club of the chest
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece.
