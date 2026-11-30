@@ -4,9 +4,9 @@
 // Each function returns a new state and changes nothing passed to it.
 import { copyPiece, fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
 import { BALANCE } from "./data/balance.js";
-import { keptPieceByPiece, samePiece } from "./pieces.js";
+import { keptPieceByPiece, samePiece, type Piece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { pieceCount } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
@@ -44,9 +44,17 @@ export const GEAR_REFUSAL_WORDS: Record<GearRefusal, string> = {
 /** What an act returns: the usual result and the refusal, null where the act was made. */
 export type GearResult = GameResult & { refusal: GearRefusal | null };
 
-/** What the pick of a slot on the screen Postać shows: the pieces of the chest that fit, and whether „Zdejmij” acts. */
+/**
+ * One option of the pick of a slot: a counted kind with its count in the chest, or one piece of a kind
+ * kept piece by piece with the piece itself and its place in `team.chestPieces` (D-461).
+ */
+export type GearOption =
+  | { item: ItemId; count: number }
+  | { item: PieceKind; count: 1; piece: Piece; place: number };
+
+/** What the pick of a slot on the screen Postać shows: the options of the chest that fit, and whether „Zdejmij” acts. */
 export type GearPick = {
-  options: { item: ItemId; count: number }[];
+  options: GearOption[];
   takeOff: GearRefusal | null;
 };
 
@@ -92,16 +100,16 @@ function heldByLoopRun(
 }
 
 /**
- * The state after an act on `before`'s gear: the gear and the chest as given, the slot marked as
- * changed by the player at a character in an earning loop (D-453, D-460) and the count of the gear
- * changes raised by one (D-463). The character's place in the team's list stays.
+ * The state after an act on `before`'s gear: the gear and its pieces, and the chest's counts and pieces,
+ * as given; the slot marked as changed by the player at a character in an earning loop (D-453, D-460)
+ * and the count of the gear changes raised by one (D-463). The character's place in the team's list stays.
  */
 function acted(
   state: GameState,
   before: Character,
   slot: GearSlot,
-  gear: Character["gear"],
-  pieces: Partial<Record<ItemId, number>>,
+  next: Pick<Character, "gear" | "gearPieces">,
+  chest: Pick<Team, "chest" | "chestPieces">,
 ): GearResult {
   const inLoop = state.loops[before.id] !== undefined;
   const changedSlots =
@@ -110,7 +118,7 @@ function acted(
       : before.changedSlots;
   const after: Character = {
     ...before,
-    gear,
+    ...next,
     changedSlots,
     gearChanges: before.gearChanges + 1,
   };
@@ -119,7 +127,7 @@ function acted(
       ...state,
       team: {
         ...state.team,
-        chest: { pieces },
+        ...chest,
         characters: state.team.characters.map((listed) =>
           listed === before ? after : listed,
         ),
@@ -131,17 +139,42 @@ function acted(
 }
 
 /**
- * Puts `item` from the chest on `slot` of the character's gear. The piece the slot held goes back to
- * the chest, but for a piece the map run going on of the character's earning loop holds, which reaches
- * the chest at the end of that map run (`heldByLoopRun`). Refused where the chest lacks the item, where
- * the item does not fit the slot, and for the character of a manual map run (D-287, D-453); the chest is
- * read before the act.
+ * The index in `team.chestPieces` of the piece of a kind kept piece by piece that an act takes: the
+ * index `place` names, which must hold a piece of the kind, or where `place` is not given the first
+ * piece of the kind (D-474); null where there is none.
+ */
+function placeOfKind(
+  state: GameState,
+  item: PieceKind,
+  place: number | undefined,
+): number | null {
+  const pieces = state.team.chestPieces;
+  if (place !== undefined)
+    return Number.isInteger(place) &&
+      place >= 0 &&
+      place < pieces.length &&
+      pieces[place].kind === item
+      ? place
+      : null;
+  const first = pieces.findIndex((piece) => piece.kind === item);
+  return first < 0 ? null : first;
+}
+
+/**
+ * Puts `item` from the chest on `slot` of the character's gear. For a kind kept piece by piece the piece
+ * is the one at `place` in the chest's pieces, or where `place` is not given the piece that came first
+ * (D-474); a place holding no piece of the kind is refused (`notInChest`). The piece the slot held goes
+ * back to the chest as its last piece, but for a piece the map run going on of the character's earning
+ * loop holds, which reaches the chest at the end of that map run (`heldByLoopRun`). Refused where the
+ * chest lacks the item, where the item does not fit the slot, and for the character of a manual map run
+ * (D-287, D-453); the chest is read before the act.
  */
 export function putOnPiece(
   state: GameState,
   characterId: CharacterId,
   slot: GearSlot,
   item: ItemId,
+  place?: number,
 ): GearResult {
   const refusal = sharedRefusal(state, characterId, slot);
   if (refusal) return refused(state, refusal);
@@ -149,10 +182,28 @@ export function putOnPiece(
   if ((state.team.chest.pieces[item] ?? 0) < 1)
     return refused(state, "notInChest");
   if (!fitsSlot(item, slot)) return refused(state, "wrongPlace");
+  const chestPieces = [...state.team.chestPieces];
+  let picked: Piece | null = null;
+  if (keptPieceByPiece(item)) {
+    const at = placeOfKind(state, item, place);
+    if (at === null) {
+      if (place === undefined)
+        throw new Error(`pieces: the chest holds no piece of ${item}`);
+      return refused(state, "notInChest");
+    }
+    picked = chestPieces.splice(at, 1)[0];
+  }
   const pieces = { ...state.team.chest.pieces };
   const held = character.gear[slot];
-  if (held !== null && !heldByLoopRun(state, character, slot))
+  if (held !== null && !heldByLoopRun(state, character, slot)) {
     pieces[held] = (pieces[held] ?? 0) + 1;
+    if (keptPieceByPiece(held)) {
+      const heldPiece = character.gearPieces[slot];
+      if (heldPiece === null)
+        throw new Error(`pieces: ${slot} holds no piece of ${held}`);
+      chestPieces.push(copyPiece(heldPiece));
+    }
+  }
   const left = (pieces[item] ?? 0) - 1;
   if (left > 0) pieces[item] = left;
   else delete pieces[item];
@@ -160,8 +211,14 @@ export function putOnPiece(
     state,
     character,
     slot,
-    { ...character.gear, [slot]: item },
-    pieces,
+    {
+      gear: { ...character.gear, [slot]: item },
+      gearPieces: {
+        ...character.gearPieces,
+        [slot]: picked === null ? null : copyPiece(picked),
+      },
+    },
+    { chest: { pieces }, chestPieces },
   );
 }
 
@@ -171,10 +228,11 @@ function chestFull(state: GameState): boolean {
 }
 
 /**
- * Takes the piece of `slot` off the character's gear into the chest; a piece the map run going on of the
- * character's earning loop holds goes into none and needs no room there, since it reaches the chest at
- * the end of that map run (`heldByLoopRun`). Refused on an empty slot, where the chest has no room for
- * the piece (the reason „skrzynka pełna”), and for the character of a manual map run.
+ * Takes the piece of `slot` off the character's gear into the chest, as the chest's last piece; a piece
+ * the map run going on of the character's earning loop holds goes into none and needs no room there,
+ * since it reaches the chest at the end of that map run (`heldByLoopRun`). Refused on an empty slot,
+ * where the chest has no room for the piece (the reason „skrzynka pełna”), and for the character of a
+ * manual map run.
  */
 export function takeOffPiece(
   state: GameState,
@@ -194,20 +252,51 @@ export function takeOffPiece(
         ...state.team.chest.pieces,
         [held]: (state.team.chest.pieces[held] ?? 0) + 1,
       };
+  const chestPieces = [...state.team.chestPieces];
+  if (!runs && keptPieceByPiece(held)) {
+    const heldPiece = character.gearPieces[slot];
+    if (heldPiece === null)
+      throw new Error(`pieces: ${slot} holds no piece of ${held}`);
+    chestPieces.push(copyPiece(heldPiece));
+  }
   return acted(
     state,
     character,
     slot,
-    { ...character.gear, [slot]: null },
-    pieces,
+    {
+      gear: { ...character.gear, [slot]: null },
+      gearPieces: { ...character.gearPieces, [slot]: null },
+    },
+    { chest: { pieces }, chestPieces },
   );
 }
 
 /**
- * What the pick of `slot` on the screen Postać shows (D-456): the items of the chest that fit the
- * slot, in the order of the data, each with the pieces the chest holds of it, and whether „Zdejmij”
- * acts, with its reason where it does not, as `takeOffPiece` refuses it. Null for an unknown character
- * or slot.
+ * The options of the chest that fit `slot` (D-461): each counted kind that fits once, with its count, in
+ * the order of the data; each kind kept piece by piece once for every piece of the chest that fits, in
+ * the order the pieces came into the chest (D-474), with the piece and its place.
+ */
+function chestOptions(state: GameState, slot: GearSlot): GearOption[] {
+  const options: GearOption[] = [];
+  for (const item of Object.keys(ITEMS) as ItemId[]) {
+    if (!fitsSlot(item, slot)) continue;
+    if (!keptPieceByPiece(item)) {
+      const count = state.team.chest.pieces[item] ?? 0;
+      if (count > 0) options.push({ item, count });
+      continue;
+    }
+    state.team.chestPieces.forEach((piece, place) => {
+      if (piece.kind === item)
+        options.push({ item, count: 1, piece: copyPiece(piece), place });
+    });
+  }
+  return options;
+}
+
+/**
+ * What the pick of `slot` on the screen Postać shows (D-456, D-461): the options of the chest that fit the
+ * slot (`chestOptions`), and whether „Zdejmij” acts, with its reason where it does not, as `takeOffPiece`
+ * refuses it. Null for an unknown character or slot.
  */
 export function gearPick(
   state: GameState,
@@ -216,12 +305,7 @@ export function gearPick(
 ): GearPick | null {
   const character = characterOf(state, characterId);
   if (!character || !Object.hasOwn(GEAR_SLOTS, slot)) return null;
-  const options = (Object.keys(ITEMS) as ItemId[])
-    .filter(
-      (item) =>
-        fitsSlot(item, slot) && (state.team.chest.pieces[item] ?? 0) > 0,
-    )
-    .map((item) => ({ item, count: state.team.chest.pieces[item]! }));
+  const options = chestOptions(state, slot);
   let takeOff: GearRefusal | null = null;
   if (state.run?.character.id === characterId) takeOff = "manualRun";
   else if (character.gear[slot] === null) takeOff = "emptySlot";

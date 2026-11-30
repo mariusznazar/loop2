@@ -277,7 +277,11 @@ test("a death of a manual map run that takes the gear sets every count to 0, a c
 // a slot the player changed keeping the counts the character held, and a next map run starting fresh.
 test("an earning loop's map run starts from the character's counts, and its completion gives the character the counts it left, whichever piece stands in a slot, for the next map run", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
-  const started = loopingAla(game({ club: 1 }));
+  const stocked = game({ club: 1 });
+  const started = loopingAla({
+    ...stocked,
+    team: { ...stocked.team, chestPieces: [pieceOfKind("club")] },
+  });
   assert.deepEqual(started.loops[ALA].run.character.wear, HELD, "the start");
   const put = putOnPiece(started, ALA, "mainHand", "club");
   assert.equal(put.refusal, null, "precondition: the club was put on");

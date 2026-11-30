@@ -17,6 +17,7 @@ import {
   send,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { newGearPieces } from "../../dist/browser/sim/character.js";
 import { takeOffPiece } from "../../dist/browser/sim/gear.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
@@ -365,6 +366,7 @@ test("taking the club off on the screen Postać leaves the counts of both kinds"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands"
   const state = withAla({
     gear: { ...EMPTY_GEAR, mainHand: "club" },
+    gearPieces: { ...newGearPieces(), mainHand: clubPiece() },
     wear: { stick: 5, club: 9 },
   });
   const result = takeOffPiece(state, 1, "mainHand");

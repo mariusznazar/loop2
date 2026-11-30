@@ -38,6 +38,7 @@
       "tests/sim/gear-combat-wear.test.mjs",
       "tests/sim/gear-combat.test.mjs",
       "tests/sim/gear-condition.test.mjs",
+      "tests/sim/gear-pieces.test.mjs",
       "tests/sim/gear-state.test.mjs",
       "tests/sim/gear-transfer.test.mjs",
       "tests/sim/gear-wear.test.mjs",
