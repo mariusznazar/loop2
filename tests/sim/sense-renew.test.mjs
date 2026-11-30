@@ -339,3 +339,12 @@ test("„Odnów — Patyk” landing with a worn stick in the hand renews nothin
   assert.equal(run.natureEnergy, 50.5, "50 + 0.5, nothing paid");
   assert.equal(run.practice.renewSpell ?? 0, 0);
 });
+
+// Catches a renewal that takes hold on a club that has lost no blow, paying for it and practising.
+test("„Odnów — Tłuk” landing with a club in the hand that has lost no blow takes no energy and gives no practice", () => {
+  // decision: D-145 "It is not carried out with no such piece in the main hand or with a piece that has lost no blow, and it waits for no number of lost blows."
+  const { run } = landed(renewRun(club(12, 20, 0)));
+  assert.deepEqual(run.character.gearPieces.mainHand, club(12, 20, 0));
+  assert.equal(run.natureEnergy, 50.5, "50 + 0.5, nothing paid");
+  assert.equal(run.practice.renewSpell ?? 0, 0);
+});

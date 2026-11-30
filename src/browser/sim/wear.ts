@@ -86,6 +86,15 @@ export function repairedWear(wear: Wear, item: ItemId): Wear {
 }
 
 /**
+ * The piece with `blows` of its wear given back (D-145, D-471): its wear lowered by them, to 0 at the
+ * lowest, its kind and numbers as they were. The repair with rope and the spell „Odnów” both give back
+ * through it. The piece passed is not changed.
+ */
+export function lessWorn(piece: Piece, blows: number): Piece {
+  return { ...piece, wear: Math.max(0, piece.wear - blows) };
+}
+
+/**
  * The piece after „Napraw — {rzecz}” repaired it (D-145, D-471): its wear lowered by the blows the mark
  * of repair of its kind's row gives back, to 0 at the lowest, its numbers as they were; the very piece
  * for a kind that carries no mark. The piece passed is not changed.
@@ -93,7 +102,7 @@ export function repairedWear(wear: Wear, item: ItemId): Wear {
 export function repairedPiece(piece: Piece): Piece {
   const repair = ITEMS[piece.kind].repair;
   if (repair === undefined) return piece;
-  return { ...piece, wear: Math.max(0, piece.wear - repair.blows) };
+  return lessWorn(piece, repair.blows);
 }
 
 /** Whether two counts of blows hold the same number for every kind of weapon counted in pieces. */

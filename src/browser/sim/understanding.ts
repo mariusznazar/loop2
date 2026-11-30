@@ -314,9 +314,28 @@ function eventOf<K extends GameEvent["kind"]>(
 }
 
 /**
+ * The items lying on the tiles the events of a minute revealed, each as its revealing event, in the
+ * order of the data: what a revealed tile adds to the Understanding (D-121).
+ */
+function tileHoldings(
+  after: MapRun,
+  events: readonly GameEvent[],
+): Revelation[] {
+  const revealed = events.filter((event) => event.kind === "tileRevealed");
+  return (Object.keys(ITEMS) as ItemId[])
+    .filter((item) =>
+      revealed.some((event) =>
+        Object.hasOwn(tileAt(after.tiles, event.at)!.stock, item),
+      ),
+    )
+    .map((item): Revelation => ({ kind: "tileHolds", item }));
+}
+
+/**
  * The revealing events that happened in a game minute, read from the map run before the minute and
  * after it up to the pick, and from the events of that minute: the chill from the body after its
- * step; a finished exploration from its revealed tile and the items that tile holds; a gathering
+ * step; a finished exploration from its revealed tile and the items that tile holds; a landing
+ * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); a gathering
  * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
  * „Wytwórz” from the piece of its target that entered the backpack; a lighting from its successful
  * effect. The effect of an action takes hold only where the character
@@ -339,19 +358,12 @@ function happened(
   if (finished?.activity.kind !== "rule") return found;
   const action = finished.activity.action;
   switch (action.kind) {
-    case "explore": {
-      found.push({ kind: "explored" });
-      const revealed = events.filter((event) => event.kind === "tileRevealed");
-      for (const item of Object.keys(ITEMS) as ItemId[]) {
-        if (
-          revealed.some((event) =>
-            Object.hasOwn(tileAt(after.tiles, event.at)!.stock, item),
-          )
-        )
-          found.push({ kind: "tileHolds", item });
-      }
+    case "explore":
+      found.push({ kind: "explored" }, ...tileHoldings(after, events));
       break;
-    }
+    case "sense":
+      found.push(...tileHoldings(after, events));
+      break;
     case "gather":
     case "patrol":
       for (const item of Object.keys(ITEMS) as ItemId[]) {

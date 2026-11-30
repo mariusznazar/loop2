@@ -44,11 +44,12 @@ import {
   itemFor,
   natureEnergyCost,
   repaired,
+  senseRadius,
   walkTarget,
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
-import { castWrap, wrapMinute } from "./spells.js";
+import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import type {
@@ -291,7 +292,8 @@ type Landing = Pick<
  * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
  * into the backpack as the last (D-458, D-474); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
  * of blows of the target's kind by the blows the mark gives back (D-145); „Otul” gives the Otulina
- * `castWrap` gives, a new one (D-58). Where what the action needs is
+ * `castWrap` gives, a new one (D-58); „Odnów” gives back blows of wear to the piece of its target in
+ * the main hand, as `renewed` gives (D-145, D-451). Where what the action needs is
  * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
  */
@@ -422,6 +424,10 @@ function landUse(state: Landing, action: Action): Landing {
     }
     case "wrap":
       return { ...state, wrap: castWrap(character.skills) };
+    case "renew": {
+      const renewal = renewed(character, action.item);
+      return renewal === null ? state : { ...state, character: renewal };
+    }
     default:
       return state;
   }
@@ -755,6 +761,18 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
           return { ...tile, revealed: true };
         });
         practice = practiced(practice, action.kind);
+      }
+    } else if (action.kind === "sense") {
+      // „Wyczuj” pays at its landing whatever it finds, and practises only where it reveals (D-25).
+      const cost = natureEnergyCost(action, character.skills);
+      if (natureEnergy >= cost) {
+        const radius = senseRadius(character.skills);
+        const cast = sensed(tiles, character, action.resource, radius, minute);
+        tiles = cast.tiles;
+        events.push(...cast.events);
+        if (cast.events.length > 0) practice = practiced(practice, action.kind);
+        const paid = paidNatureEnergy(natureEnergy, cost);
+        landed = { ...landed, natureEnergy: paid };
       }
     } else if (finished.stepTo) {
       const to = finished.stepTo;
