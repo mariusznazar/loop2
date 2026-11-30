@@ -221,7 +221,9 @@ each program buys from it, on the check's seeds, and both take the stock of thei
 same way as the check, from the check's maps before the map widened by the maps that some map of its
 chain of openers opens, each with its best program (D-468). The widened maps leave out the measured
 map itself and a map that no program solves, as Las — matecznik, since the stock is brought out by
-manual runs of solved maps alone. For Las — jar the widened maps are Zbocze and Las — głębiej II, so
+manual runs of solved maps alone. The manual runs on a widened map start from the stock its best
+program took in that map's own measurement, and the runs that stock took count among the manual runs
+of the row; those on a map of the chain start from an empty chest, as in the check. For Las — jar the widened maps are Zbocze and Las — głębiej II, so
 a stone in its comparison comes from Zbocze alone. Each widened map is measured first with its own
 chain, so a run that names only `forestRavine` measures Zbocze, Las — głębiej II and Las — matecznik
 before it, and prints the rows of Las — jar only. The first two tables stay as they are: the check of
