@@ -1,5 +1,6 @@
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
+import type { ItemId } from "./items.js";
 
 /**
  * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
@@ -21,13 +22,19 @@ export type MapResourceDef = {
 
 /**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
- * its kind.
+ * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
   streak?: number;
   /** Attacks defeated in this map run, a whole number above zero. */
   defeatedAttacks?: number;
+  /**
+   * Pieces of an item in the backpack, a piece in the gear not counting, in the game minute in which
+   * the completion is checked (D-136, D-455): the item, and the number of its pieces, a whole number
+   * above zero.
+   */
+  backpackItem?: { item: ItemId; count: number };
 };
 
 export type MapAttackerDef = {

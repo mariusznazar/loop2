@@ -28,14 +28,27 @@ const REQUIREMENT_NAMES = {
   defeatedAttacks: "Pokonane napaści",
 } as const;
 
+/** The item's name from its data with a capital first letter. */
+function capitalizedName(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** The name of a requirement in the header: the words of its kind, for the pieces the item's name and „ w plecaku”. */
+function requirementName(requirement: SolvingRequirement): string {
+  if (requirement.kind === "backpackItem")
+    return `${capitalizedName(ITEMS[requirement.item].name)} w plecaku`;
+  return REQUIREMENT_NAMES[requirement.kind];
+}
+
 /**
  * The words of a requirement of the solving condition in the header: its name and its numbers,
- * „Passa {streak}/{required}” for a streak and „Pokonane napaści {count}/{required}” for beaten
- * attacks (D-133). The count is the map run's current one, so after a death of cold the streak
- * reads 0 and never the longest one (D-135). Pure.
+ * „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten
+ * attacks and „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such
+ * as „Kamień w plecaku 7/10” (D-133). The count is the map run's current one, so after a death of
+ * cold the streak reads 0 and never the longest one (D-135). Pure.
  */
 export function requirementText(requirement: SolvingRequirement): string {
-  return `${REQUIREMENT_NAMES[requirement.kind]} ${requirement.count}/${requirement.required}`;
+  return `${requirementName(requirement)} ${requirement.count}/${requirement.required}`;
 }
 
 /**
