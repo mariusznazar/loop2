@@ -108,7 +108,18 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
-    ["eat", "tend", "strike", "kick", "dodge", "pressure", "equip"],
+    [
+      "eat",
+      "tend",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "pressure",
+      "equip",
+    ],
   );
   const pressure = ACTIONS.pressure;
   assert.equal(pressure.label, "Ucisk");

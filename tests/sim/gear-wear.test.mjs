@@ -487,6 +487,9 @@ test("„Załóż” ends the group „Żywność i walka” of the pick", () =>
     "strike",
     "kick",
     "dodge",
+    "spark",
+    "gust",
+    "gale",
     "pressure",
     "equip",
   ]);

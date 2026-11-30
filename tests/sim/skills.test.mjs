@@ -765,23 +765,26 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   const result = advanceMinutes(fixture, 10);
   assert.equal(result.state.run.minute, 1);
   assert.equal(result.state.paused, true);
-  // The first finished exploration also brings the tree of Eksploracja (D-195).
+  // The first finished exploration also brings the tree of Eksploracja (D-195), and with it the
+  // spell „Wyczuj” and its tree, which the first finished exploration reveals (D-121).
   assert.deepEqual(result.state.discovery.trees, [
     "exploration",
     "smallItemGathering",
+    "senseSpell",
   ]);
   assert.ok(result.state.discovery.actions.includes("patrol"));
+  assert.ok(result.state.discovery.actions.includes("sense"));
   assert.ok(result.state.understanding.items.includes("fiber"));
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
 });
 
-// Catches the tenth tree standing anywhere but last in the data of the skills and in the mage's
-// predispositions (row 5 of the task's settlements), and a tree that grows „Wytwórz” with another
-// item than the rope and the club, which the data of the recipes give it.
-test("the tree „Wytwarzanie prostych narzędzi” stands last in the skills and in the mage's predispositions and grows „Wytwórz” with the rope and with the club alone", () => {
-  assert.equal(Object.keys(SKILLS).at(-1), "toolmaking");
+// Catches the tenth tree standing anywhere but before the five spell trees in the data of the skills
+// and in the mage's predispositions (D-379), and a tree that grows „Wytwórz” with another item than
+// the rope and the club, which the data of the recipes give it.
+test("the tree „Wytwarzanie prostych narzędzi” stands before the five spell trees in the skills and in the mage's predispositions and grows „Wytwórz” with the rope and with the club alone", () => {
+  assert.equal(Object.keys(SKILLS).at(-6), "toolmaking");
   assert.equal(SKILLS.toolmaking.name, "Wytwarzanie prostych narzędzi");
-  assert.equal(ARCHETYPES.elementalMage.predispositions.at(-1), "toolmaking");
+  assert.equal(ARCHETYPES.elementalMage.predispositions.at(-6), "toolmaking");
   assert.deepEqual(skillsGrowing("craft", "rope"), ["toolmaking"]);
   assert.deepEqual(skillsGrowing("craft", "club"), ["toolmaking"]);
   assert.deepEqual(skillsGrowing("craft", "bandage"), ["tending"]);
