@@ -856,9 +856,8 @@ function programStriking(strike) {
 test("a program of a document of version up to 12 with the former „Uderz — patyk” is read and appended with the strike with the stick as its target, and with exactly its content otherwise", () => {
   // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
   // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
-  assert.equal(
-    SAVED_GAME_VERSION,
-    14,
+  assert.ok(
+    SAVED_GAME_VERSION > 12,
     "precondition: version 12, the last that wrote the former strike, is below the current version",
   );
   for (const version of [3, 8, 9, 10, 11, 12]) {

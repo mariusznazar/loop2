@@ -1471,15 +1471,19 @@ const withGearPieces = (character, gearPieces = NO_GEAR_PIECES) => ({
 
 /**
  * The last combat of the current version: that of version 13, whose result holds the piece of the one
- * club its backpack holds, 13 damage, 24 blows and none borne, and no piece in its gear, which holds
- * a stick and no kind kept piece by piece.
+ * club its backpack holds, 13 damage, 24 blows and none borne, and holds a club in its main hand in
+ * place of the stick, with its piece, 12 damage, 20 blows and 3 borne, so that no optional branch of the
+ * result stays empty. Its turns strike with the stick, and the load reads the gear a result ends with
+ * against the pieces it holds, not against its turns, so the state is one no turn above leads to and the
+ * load takes it all the same.
  */
 const LAST_COMBAT_14 = {
   ...LAST_COMBAT_13,
   result: {
     ...LAST_COMBAT_13.result,
+    gear: { ...LAST_COMBAT_13.result.gear, mainHand: "club" },
     backpackPieces: [clubPiece(13, 24, 0)],
-    gearPieces: NO_GEAR_PIECES,
+    gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 3) },
     wear: stickCount(LAST_COMBAT_13.result.wear),
   },
 };
@@ -1487,11 +1491,11 @@ const LAST_COMBAT_14 = {
 /**
  * The document of the current version, version 14: version 13 with the pieces of the club (D-469,
  * D-471, D-22). The chest keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the
- * backpack of the map run the piece of its one club, which no turn of its combat moved, as its combat's
- * result does; Ola's earning loop's map run holds a club in its main hand, which her team's character,
- * holding a stick for her next map run, does not, with its piece, 14 damage, 23 blows and 9 borne. No
- * other gear and no other backpack holds a piece, and each map run holds the generator state of the
- * stream of pieces.
+ * backpack of the map run the piece of its one club, as the backpack of its combat's result does, whose
+ * gear holds a club piece too (`LAST_COMBAT_14`); Ola's earning loop's map run holds a club in its main
+ * hand, which her team's character, holding a stick for her next map run, does not, with its piece, 14
+ * damage, 23 blows and 9 borne. No other gear and no other backpack holds a piece, and each map run
+ * holds the generator state of the stream of pieces.
  */
 const [ALA_V13, OLA_V13, EWA_V13] = DOCUMENT_V13.game.team.characters;
 const OLA_LOOP_RUN_V13 = DOCUMENT_V13.game.loops[2].run;
@@ -4379,6 +4383,7 @@ test("a document at the edges of what the gear admits loads", () => {
     },
     "a combat result with an empty gear and no refill": (document) => {
       fought(document).gear = { ...EMPTY_GEAR };
+      fought(document).gearPieces = { ...NO_GEAR_PIECES };
       fought(document).exchanges[0].characterAction.refill = false;
     },
     "a combat turn with no action of the character": (document) =>
