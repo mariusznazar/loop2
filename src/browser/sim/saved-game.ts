@@ -1,4 +1,4 @@
-import { ACTIONS } from "./data/actions.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
@@ -20,14 +20,16 @@ import {
   gearSlots,
 } from "./character.js";
 import { GEAR_SLOTS } from "./data/gear.js";
+import { actsFirst, isCombatSpell } from "./combat-spells.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
-import { combatItem, healsInCombat } from "./program.js";
+import { combatDamage, combatItem, healsInCombat } from "./program.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
 import { keptPieceByPiece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { branchActionAvailable, skillProgress } from "./skills.js";
+import { wrapMost } from "./spells.js";
 import { pieceCount } from "./trip.js";
 import { newUnderstanding } from "./understanding.js";
 import { blowLimit, countedWeaponItems } from "./wear.js";
@@ -86,6 +88,7 @@ import type {
   TripEntry,
   Understanding,
   Wear,
+  Wrap,
 } from "./types.js";
 
 /**
@@ -103,9 +106,15 @@ import type {
  * chest and of the backpack of a map run, beside the gear of a character and of a map run and in the
  * result of a combat, and the generator state of the stream of pieces of a map run, and the blows
  * lost by each kind of weapon counted in pieces alone, a kind kept piece by piece wearing at its pieces
- * (D-469, D-471, D-22).
+ * (D-469, D-471, D-22). Version 15 holds the Otulina of a map run and of the result of an encounter,
+ * the nature energy of that result, the flight by „Podmuch” among the results, the turn of the creature
+ * lost to „Zawierucha” among the turns, whether the character acted first in the turns of an encounter,
+ * with „Rozbłysk”, and the last turn with no action of the creature that this order gives, and „Otul”,
+ * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
+ * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
+ * D-195).
  */
-export const SAVED_GAME_VERSION = 14;
+export const SAVED_GAME_VERSION = 15;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -336,6 +345,7 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
   creatureDefeated: true,
   characterDied: true,
   creatureDeparted: true,
+  characterFled: true,
 };
 
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
@@ -344,6 +354,9 @@ const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   kick: true,
   dodge: true,
   pressure: true,
+  spark: true,
+  gust: true,
+  gale: true,
 };
 
 function isCombatVerb(
@@ -798,6 +811,44 @@ function wear(value: unknown): Wear {
   return lost;
 }
 
+/** A whole number from 1 up to `most`. */
+function upTo(value: unknown, most: number): number {
+  const number = identity(value);
+  if (number > most) refuse();
+  return number;
+}
+
+const WRAPS: {
+  [K in Wrap["kind"]]: (
+    value: unknown,
+    most: ReturnType<typeof wrapMost>,
+  ) => Wrap;
+} = {
+  timed: (value, most) => {
+    const read = fields(value, ["kind", "minutesLeft"]);
+    return { kind: "timed", minutesLeft: upTo(read.minutesLeft, most.minutes) };
+  },
+  lasting: (value, most) => {
+    const read = fields(value, ["kind", "blowsLeft"]);
+    return { kind: "lasting", blowsLeft: upTo(read.blowsLeft, most.blows) };
+  },
+};
+
+/**
+ * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to those a landing „Otul”
+ * gives the map run's character, `skills` being its skills, the minutes of the spell's data and of
+ * each rank of „Dłuższa otulina” it bought; or its whole blows left, from 1 up to those of „Druga
+ * skóra”, which a character that did not buy it has none of; each form with its own key alone. A map
+ * run keeps the skills of its start (D-200), so every Otulina the game casts in it stands within them.
+ */
+function wrap(value: unknown, skills: CharacterSkills): Wrap | null {
+  if (value === null) return null;
+  return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](
+    value,
+    wrapMost(skills),
+  );
+}
+
 /** Nature energy from 0 up to the cap of the data (invariant nature-energy-range). */
 function natureEnergy(value: unknown): number {
   const energy = finite(value, 0);
@@ -887,14 +938,30 @@ const CREATURE_ACTIONS: {
     fields(value, ["kind"]);
     return { kind: "dodge" };
   },
+  lost: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "lost" };
+  },
 };
+
+/** Whether an action is a spell of combat whose data give it no damage: „Podmuch” and „Zawierucha” (D-144). */
+function spellWithoutDamage(acted: Action): boolean {
+  return isCombatSpell(acted.kind) && combatDamage(acted, null) === null;
+}
+
+/** Whether an action of combat takes the creature's next turns, by its data: „Zawierucha” (D-140). */
+function takesTurns(acted: Action): boolean {
+  const effect = (ACTIONS[acted.kind] as ActionDef).combat;
+  return effect !== undefined && "losesTurns" in effect;
+}
 
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, with the mark of a refill,
  * which only an action that uses an item makes (D-457), the strike and „Ucisk”, the damage of an
- * action that deals none: „Załóż” and „Ucisk” deal 0, and the mark of a broken weapon, which only a
- * strike makes (D-145). An action a branch opens was carried out by a character that bought the
- * branch, `skills` being the skills of the map run's character.
+ * action that deals none: „Załóż”, „Ucisk” and the spells of combat whose data give no damage,
+ * „Podmuch” and „Zawierucha” (D-144), deal 0, and the mark of a broken weapon, which only a strike
+ * makes (D-145). An action a branch opens was carried out by a character that bought the branch,
+ * `skills` being the skills of the map run's character.
  */
 function characterAction(
   value: unknown,
@@ -915,7 +982,12 @@ function characterAction(
   const refill = flag(read.refill);
   if (refill && combatItem(acted) === null) refuse();
   const damage = finite(read.damage, 0);
-  if ((acted.kind === "equip" || healsInCombat(acted.kind)) && damage !== 0)
+  if (
+    (acted.kind === "equip" ||
+      healsInCombat(acted.kind) ||
+      spellWithoutDamage(acted)) &&
+    damage !== 0
+  )
     refuse();
   const broke = flag(read.broke);
   if (broke && acted.kind !== "strike") refuse();
@@ -930,14 +1002,17 @@ function characterAction(
   };
 }
 
+/** A turn of a combat record: the creature's part, or none, and the character's action, or none. */
 function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
   const read = fields(value, ["creatureAction", "characterAction"]);
   const creature = read.creatureAction;
   return {
     creatureAction:
-      CREATURE_ACTIONS[
-        oneOf(own(plainObject(creature), "kind"), CREATURE_ACTIONS)
-      ](creature),
+      creature === null
+        ? null
+        : CREATURE_ACTIONS[
+            oneOf(own(plainObject(creature), "kind"), CREATURE_ACTIONS)
+          ](creature),
     characterAction:
       read.characterAction === null
         ? null
@@ -946,10 +1021,59 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
 }
 
 /**
- * The result of an encounter, with the gear, the backpack, their pieces and the blows lost its turns
- * left: a gear and its pieces as any gear is read, a backpack and its pieces each within the carrying
- * capacity of the map run's character, `capacity`, and agreeing with its counts, blows below the
- * limits of the data, and turns of actions that character may carry out, by its `skills`.
+ * Whether the character acted first in every turn of an encounter: a truth value, true only for a
+ * character that bought „Rozbłysk”, `skills` being the skills of the map run's character (D-140).
+ */
+function characterFirst(value: unknown, skills: CharacterSkills): boolean {
+  const first = flag(value);
+  if (first && !actsFirst(skills)) refuse();
+  return first;
+}
+
+/**
+ * The turns of an encounter: a turn holds no action of the creature only where the character acted
+ * first and its own action ended the encounter before the creature's response, beating the creature
+ * or fleeing by „Podmuch” (D-140, D-146), so only as the last turn, of a result `creatureDefeated` or
+ * `characterFled`, and with an action of the character; and a turn the creature lost stands only in an
+ * encounter in which the character cast „Zawierucha”, which takes the creature's next turns (D-140).
+ */
+function exchanges(
+  value: unknown,
+  skills: CharacterSkills,
+  first: boolean,
+  outcome: CombatOutcome,
+): CombatExchange[] {
+  const turns = list(value).map((item) => exchange(item, skills));
+  const endedByCharacter =
+    first && (outcome === "creatureDefeated" || outcome === "characterFled");
+  turns.forEach((turn, index) => {
+    if (
+      turn.creatureAction === null &&
+      (!endedByCharacter ||
+        index !== turns.length - 1 ||
+        turn.characterAction === null)
+    )
+      refuse();
+  });
+  if (
+    turns.some((turn) => turn.creatureAction?.kind === "lost") &&
+    !turns.some(
+      (turn) =>
+        turn.characterAction !== null &&
+        takesTurns(turn.characterAction.action),
+    )
+  )
+    refuse();
+  return turns;
+}
+
+/**
+ * The result of an encounter, with the gear, the backpack, their pieces, the blows lost, the nature
+ * energy and the Otulina its turns left: a gear and its pieces as any gear is read, a backpack and its
+ * pieces each within the carrying capacity of the map run's character, `capacity`, and agreeing with
+ * its counts, blows below the limits of the data, the energy and the Otulina as a map run's are read,
+ * turns of actions that character may carry out, by its `skills`, and the order of the turns, the
+ * character first only with „Rozbłysk” (D-140).
  */
 function combatResult(
   value: unknown,
@@ -961,6 +1085,7 @@ function combatResult(
     "characterHealth",
     "creatureHealth",
     "outcome",
+    "characterFirst",
     "exchanges",
     "ruleStarts",
     "gear",
@@ -968,6 +1093,8 @@ function combatResult(
     "backpackPieces",
     "gearPieces",
     "wear",
+    "natureEnergy",
+    "wrap",
   ]);
   const left = backpack(read.backpack);
   if (backpackCount(left) > capacity) refuse();
@@ -976,18 +1103,23 @@ function combatResult(
   const held = gear(read.gear);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
+  const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
+  const first = characterFirst(read.characterFirst, skills);
   return {
     practice: practice(read.practice),
     characterHealth: finite(read.characterHealth, 0),
     creatureHealth: finite(read.creatureHealth, 0),
-    outcome: oneOf(read.outcome, COMBAT_OUTCOMES),
-    exchanges: list(read.exchanges).map((item) => exchange(item, skills)),
+    outcome,
+    characterFirst: first,
+    exchanges: exchanges(read.exchanges, skills, first, outcome),
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: held,
     backpack: left,
     backpackPieces: leftPieces,
     gearPieces: heldPieces,
     wear: wear(read.wear),
+    natureEnergy: natureEnergy(read.natureEnergy),
+    wrap: wrap(read.wrap, skills),
   };
 }
 
@@ -1159,6 +1291,7 @@ const MAP_RUN_KEYS = [
   "character",
   "body",
   "natureEnergy",
+  "wrap",
   "campfires",
   "burningItems",
   "current",
@@ -1297,6 +1430,7 @@ function plainMapRun(
     character,
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
+    wrap: wrap(read.wrap, skills),
     campfires,
     burningItems,
     current,

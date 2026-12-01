@@ -1,0 +1,364 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ACTIONS, ACTION_GROUPS } from "../../dist/browser/sim/data/actions.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+
+const SPELLS = ["wrap", "spark", "gust", "gale", "sense", "renew"];
+
+test("the six spells stand in the data with their prices, times, icons and titles", () => {
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  assert.deepEqual(
+    SPELLS.map((id) => ACTIONS[id]?.label),
+    ["Otul", "Iskra", "Podmuch", "Zawierucha", "Wyczuj", "Odnów"],
+  );
+  assert.deepEqual(
+    { ...pick(ACTIONS.wrap, ["group", "status", "minutes", "natureEnergy"]) },
+    { group: "spells", status: "Otula", minutes: 5, natureEnergy: 25 },
+  );
+  assert.deepEqual(pick(ACTIONS.spark, ["group", "minutes", "natureEnergy"]), {
+    group: "foodAndCombat",
+    minutes: null,
+    natureEnergy: 10,
+  });
+  assert.deepEqual(pick(ACTIONS.gust, ["group", "minutes", "natureEnergy"]), {
+    group: "foodAndCombat",
+    minutes: null,
+    natureEnergy: 20,
+  });
+  assert.deepEqual(pick(ACTIONS.gale, ["group", "minutes", "natureEnergy"]), {
+    group: "foodAndCombat",
+    minutes: null,
+    natureEnergy: 30,
+  });
+  assert.deepEqual(pick(ACTIONS.sense, ["group", "minutes", "natureEnergy"]), {
+    group: "spells",
+    minutes: 5,
+    natureEnergy: 10,
+  });
+  assert.deepEqual(pick(ACTIONS.renew, ["group", "minutes", "natureEnergy"]), {
+    group: "spells",
+    minutes: 10,
+    natureEnergy: 15,
+  });
+});
+
+test("each spell has its icon and the title its game-icons.net page gives", () => {
+  assert.deepEqual(
+    SPELLS.map((id) => [ACTIONS[id].icon, ACTIONS[id].iconTitle]),
+    [
+      ["heat-haze", "Heat haze icon"],
+      ["spark-spirit", "Spark spirit icon"],
+      ["wind-slap", "Wind slap icon"],
+      ["whirlwind", "Whirlwind icon"],
+      ["radar-sweep", "Radar sweep icon"],
+      ["glowing-hands", "Glowing hands icon"],
+    ],
+  );
+});
+
+test("each spell is revealed by the event of its row in To do 9", () => {
+  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”"
+  assert.deepEqual(ACTIONS.wrap.revealedBy, { kind: "chilled" });
+  assert.deepEqual(ACTIONS.sense.revealedBy, { kind: "explored" });
+  assert.deepEqual(ACTIONS.spark.revealedBy, {
+    kind: "attacked",
+    creature: "wolf",
+  });
+  assert.deepEqual(ACTIONS.gust.revealedBy, {
+    kind: "attacked",
+    creature: "wolf",
+  });
+  assert.deepEqual(ACTIONS.renew.revealedBy, { kind: "crafted", item: "club" });
+  assert.deepEqual(ACTIONS.gale.revealedBy, {
+    kind: "treeDiscovered",
+    skill: "gustSpell",
+  });
+});
+
+test("Odnów takes the targets of the mark of repair, as Napraw does", () => {
+  assert.deepEqual(ACTIONS.renew.itemTargets, { property: "repair" });
+  assert.deepEqual(ACTIONS.repair.itemTargets, { property: "repair" });
+  assert.equal(ACTIONS.wrap.itemTargets, undefined);
+  assert.equal(ACTIONS.sense.itemTargets, undefined);
+});
+
+test("the three spells of combat each carry their combat effect and no minutes", () => {
+  // decision: D-144 "The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well"
+  assert.deepEqual(ACTIONS.spark.combat, { damage: 6 });
+  assert.deepEqual(ACTIONS.gust.combat, { endsInFlight: true });
+  assert.deepEqual(ACTIONS.gale.combat, { losesTurns: 2 });
+  assert.deepEqual(ACTIONS.kick.combat, { damage: 3 });
+  for (const id of ["wrap", "sense", "renew"])
+    assert.equal(ACTIONS[id].combat, undefined, id);
+});
+
+test("the spells' status words read as the combat record and the pick need them", () => {
+  // decision: D-144 "The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well"
+  assert.deepEqual(
+    ["spark", "gust", "gale"].map((id) => ACTIONS[id].status),
+    ["Rzuca iskrę", "Rzuca podmuch", "Rzuca zawieruchę"],
+  );
+  assert.equal(ACTIONS.sense.status, "Wyczuwa");
+  assert.equal(ACTIONS.renew.status, "Odnawia");
+});
+
+test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells", () => {
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  assert.deepEqual(Object.keys(ACTION_GROUPS), [
+    "move",
+    "gather",
+    "fire",
+    "foodAndCombat",
+    "crafting",
+    "spells",
+  ]);
+  assert.equal(ACTION_GROUPS.spells.label, "Czary");
+  assert.deepEqual(
+    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "spells"),
+    ["wrap", "sense", "renew"],
+  );
+});
+
+test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  assert.deepEqual(
+    Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
+    [
+      "eat",
+      "tend",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "pressure",
+      "equip",
+    ],
+  );
+});
+
+test("the five spell trees stand last in the skills, with their thresholds and pairs", () => {
+  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  const ids = Object.keys(SKILLS);
+  assert.deepEqual(ids.slice(-5), [
+    "wrapSpell",
+    "sparkSpell",
+    "gustSpell",
+    "senseSpell",
+    "renewSpell",
+  ]);
+  assert.equal(ids.length, 15);
+  assert.deepEqual(
+    ["wrapSpell", "sparkSpell", "gustSpell", "senseSpell", "renewSpell"].map(
+      (id) => [SKILLS[id].name, SKILLS[id].thresholds],
+    ),
+    [
+      ["Rzucanie czaru Otulina", [5, 15, 35]],
+      ["Rzucanie czaru Iskra", [10, 30, 70]],
+      ["Rzucanie czaru Podmuch", [5, 15, 30]],
+      ["Rzucanie czaru Wyczucie", [10, 30, 70]],
+      ["Rzucanie czaru Odnowa", [5, 15, 35]],
+    ],
+  );
+  assert.deepEqual(SKILLS.gustSpell.grownBy, [
+    { action: "gust" },
+    { action: "gale" },
+  ]);
+  assert.deepEqual(SKILLS.wrapSpell.grownBy, [{ action: "wrap" }]);
+  assert.deepEqual(SKILLS.renewSpell.grownBy, [{ action: "renew" }]);
+});
+
+test("the five trees are among the elemental mage's predispositions, after the others", () => {
+  // decision: D-150 "„Iskra” grows „Rzucanie czaru Iskra”, „Podmuch” grows „Rzucanie czaru Podmuch”, and „Zawierucha”, which a branch of that tree opens, grows „Rzucanie czaru Podmuch” as well, both trees standing among the elemental mage’s predispositions"
+  assert.deepEqual(ARCHETYPES.elementalMage.predispositions.slice(-5), [
+    "wrapSpell",
+    "sparkSpell",
+    "gustSpell",
+    "senseSpell",
+    "renewSpell",
+  ]);
+});
+
+test("the branches of the spell trees keep their names, prices and descriptions", () => {
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  const expected = [
+    [
+      "longerWrap",
+      "wrapSpell",
+      "Dłuższa otulina",
+      [1, 1],
+      "Otulina trwa dłużej",
+    ],
+    [
+      "cheaperWrap",
+      "wrapSpell",
+      "Tańsza otulina",
+      [1, 1],
+      "Otul kosztuje mniej energii natury",
+    ],
+    [
+      "secondSkin",
+      "wrapSpell",
+      "Druga skóra",
+      [3],
+      "Otulina nie mija z czasem, pęka po 3 ciosach",
+    ],
+    [
+      "strongerSpark",
+      "sparkSpell",
+      "Mocniejsza iskra",
+      [1, 1, 1],
+      "Większe obrażenia Iskrą",
+    ],
+    [
+      "firstBlow",
+      "sparkSpell",
+      "Rozbłysk",
+      [3],
+      "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
+    ],
+    [
+      "galeOpening",
+      "gustSpell",
+      "Zawierucha",
+      [3],
+      "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
+    ],
+    [
+      "furtherSense",
+      "senseSpell",
+      "Dalsze wyczucie",
+      [1, 2],
+      "Wyczucie sięga dalej",
+    ],
+    [
+      "widerSense",
+      "senseSpell",
+      "Szersze wyczucie",
+      [1, 2],
+      "Więcej pól odsłoniętych jednym Wyczuciem",
+    ],
+    [
+      "deeperRenew",
+      "renewSpell",
+      "Głębsza odnowa",
+      [1, 1, 1],
+      "Odnowa cofa więcej ciosów zużycia",
+    ],
+  ];
+  for (const [id, skill, name, costs, description] of expected) {
+    assert.equal(BRANCHES[id].skill, skill, id);
+    assert.equal(BRANCHES[id].name, name, id);
+    assert.deepEqual(BRANCHES[id].costs, costs, id);
+    assert.equal(BRANCHES[id].description, description, id);
+  }
+});
+
+test("the numeric branches carry their unit and preview, the others none", () => {
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  const previews = {
+    longerWrap: { base: 60, step: 20, unit: "min" },
+    cheaperWrap: { base: 25, step: -5, unit: "energii natury" },
+    strongerSpark: {
+      base: 6,
+      step: 2,
+      unit: { one: "obrażenie", few: "obrażenia", many: "obrażeń" },
+    },
+    furtherSense: {
+      base: 2,
+      step: 1,
+      unit: { one: "krok", few: "kroki", many: "kroków" },
+    },
+    widerSense: { base: 1, step: 1, unit: "szt." },
+    deeperRenew: {
+      base: 4,
+      step: 2,
+      unit: { one: "cios", few: "ciosy", many: "ciosów" },
+    },
+  };
+  for (const id of Object.keys(previews))
+    assert.deepEqual(BRANCHES[id].preview, previews[id], id);
+  for (const id of ["secondSkin", "firstBlow", "galeOpening"])
+    assert.equal(BRANCHES[id].preview, undefined, id);
+});
+
+// Catches a unit given in its three forms for a preview whose values are not whole numbers, for which
+// the Polish forms of the count do not hold (0,05 stands with the genitive), and a form left empty.
+test("a preview whose unit has the forms of a count holds whole numbers and three non-empty forms", () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
+  let withForms = 0;
+  for (const [id, { preview }] of Object.entries(BRANCHES)) {
+    if (preview === undefined || typeof preview.unit === "string") continue;
+    withForms += 1;
+    assert.deepEqual(Object.keys(preview.unit), ["one", "few", "many"], id);
+    for (const form of Object.values(preview.unit))
+      assert.notEqual(form.trim(), "", `${id} has an empty form`);
+    assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
+    assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
+  }
+  assert.equal(withForms, 7, "the inflecting units of the data");
+});
+
+test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {
+  assert.deepEqual(BRANCHES.strongerSpark.effect, {
+    kind: "damage",
+    actions: ["spark"],
+    amount: 2,
+  });
+  assert.deepEqual(BRANCHES.galeOpening.effect, {
+    kind: "action",
+    action: "gale",
+  });
+  assert.deepEqual(BRANCHES.longerWrap.effect, {
+    kind: "wrapMinutes",
+    amount: 20,
+  });
+  assert.deepEqual(BRANCHES.cheaperWrap.effect, {
+    kind: "wrapEnergy",
+    amount: 5,
+  });
+  assert.deepEqual(BRANCHES.secondSkin.effect, {
+    kind: "lastingWrap",
+    blows: 3,
+  });
+  assert.deepEqual(BRANCHES.firstBlow.effect, { kind: "firstStrike" });
+  assert.deepEqual(BRANCHES.furtherSense.effect, {
+    kind: "senseRadius",
+    amount: 1,
+  });
+  assert.deepEqual(BRANCHES.widerSense.effect, {
+    kind: "senseTiles",
+    amount: 1,
+  });
+  assert.deepEqual(BRANCHES.deeperRenew.effect, {
+    kind: "renewBlows",
+    amount: 2,
+  });
+});
+
+test("the numbers the later code reads are in the data, and the previews agree with them", () => {
+  // decision: D-379 "These numbers stand in the data of the character skills (D-18)"
+  assert.equal(ACTIONS.wrap.spell.lastingMinutes, 60);
+  assert.equal(ACTIONS.sense.spell.radius, 2);
+  assert.equal(ACTIONS.sense.spell.tiles, 1);
+  assert.equal(ACTIONS.renew.spell.blows, 4);
+  assert.equal(
+    BRANCHES.longerWrap.preview.base,
+    ACTIONS.wrap.spell.lastingMinutes,
+  );
+  assert.equal(BRANCHES.cheaperWrap.preview.base, ACTIONS.wrap.natureEnergy);
+  assert.equal(
+    BRANCHES.strongerSpark.preview.base,
+    ACTIONS.spark.combat.damage,
+  );
+  assert.equal(BRANCHES.furtherSense.preview.base, ACTIONS.sense.spell.radius);
+  assert.equal(BRANCHES.widerSense.preview.base, ACTIONS.sense.spell.tiles);
+  assert.equal(BRANCHES.deeperRenew.preview.base, ACTIONS.renew.spell.blows);
+  assert.equal(BRANCHES.secondSkin.effect.blows, 3);
+});
+
+function pick(object, keys) {
+  return Object.fromEntries(keys.map((key) => [key, object[key]]));
+}

@@ -293,7 +293,7 @@ test("the check refuses a verb with a target in a rule among valid rules and lea
 });
 
 test("the bandage is never accepted as the resource of „Idź”, „Zbierz”, „Obchód” or „Tu leży mniej niż”, in a map run or outside one", () => {
-  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód” or „Tu leży mniej niż”, in a map run or outside one."
+  // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
   for (const map of Object.values(MAPS))
     assert.ok(
       !map.resources.some((resource) => resource.id === "bandage"),

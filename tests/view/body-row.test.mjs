@@ -419,7 +419,7 @@ test("the notes of the cells are those of today, in danger below the thresholds"
 });
 
 test("the frame of the temperature cell is warming while something burns on the character's tile, also at 37,0 °C and while chilled", () => {
-  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, also once the temperature stands at 37.0 °C"
+  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C"
   const frameOf = (temperature, fields) =>
     bodyRowCells(
       runOf({ temperature, satiety: 80, health: 100 }, 100, fields),
@@ -451,7 +451,7 @@ test("the frame of the temperature cell is warming while something burns on the 
 });
 
 test("the frame of the temperature cell is cooling while nothing warms the character on a map that cools the body", () => {
-  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, also once the temperature stands at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
+  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
   const frames = [LAS, MAPS.forestDeep].map(
     (map) =>
       bodyRowCells(runOf({ temperature: 37, satiety: 80, health: 100 }), map)[0]
@@ -466,7 +466,7 @@ test("the frame of the temperature cell is cooling while nothing warms the chara
 });
 
 test("the frame of the temperature cell is plain on a map that does not cool the body, whatever the temperature", () => {
-  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, also once the temperature stands at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame of the button on a map that does not cool it"
+  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame on a map that does not cool it"
   const warm = { ...LAS, ambientTemperature: 37 };
   for (const temperature of [37, 33]) {
     assert.equal(

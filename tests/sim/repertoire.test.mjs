@@ -509,19 +509,19 @@ test("a character's death leaves the Understanding as it is", () => {
   // The Understanding already holds what the first chill reveals, so the chill on the way to
   // death discovers nothing and only death could change it.
   const understanding = {
-    actions: ["wander", "explore"],
+    actions: ["wander", "explore", "wrap"],
     conditions: ["always", "temperatureBelow"],
     items: [],
-    trees: [],
+    trees: ["wrapSpell"],
     creatures: [],
   };
   const state = advanceMinutes({ ...sent(), understanding }, 3000).state;
   assert.ok(state.run.death, "the character died");
   assert.deepEqual(state.understanding, {
-    actions: ["wander", "explore"],
+    actions: ["wander", "explore", "wrap"],
     conditions: ["always", "temperatureBelow"],
     items: [],
-    trees: [],
+    trees: ["wrapSpell"],
     creatures: [],
   });
 });

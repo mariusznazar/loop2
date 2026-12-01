@@ -9,6 +9,7 @@ import {
   tendedBody,
 } from "./body.js";
 import { resolveCombat } from "./combat.js";
+import { attackCooldownPassed } from "./combat-spells.js";
 import {
   backpackCap,
   backpackCount,
@@ -44,10 +45,12 @@ import {
   itemFor,
   natureEnergyCost,
   repaired,
+  senseRadius,
   walkTarget,
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
+import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import type {
@@ -167,6 +170,9 @@ function startActivity(
       case "tend":
       case "equip":
       case "repair":
+      case "wrap":
+      case "sense":
+      case "renew":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -266,6 +272,7 @@ type Landing = Pick<
   | "character"
   | "body"
   | "natureEnergy"
+  | "wrap"
   | "campfires"
   | "burningItems"
   | "pieceRandom"
@@ -285,7 +292,9 @@ type Landing = Pick<
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
  * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
  * into the backpack as the last (D-458, D-474); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
- * of blows of the target's kind by the blows the mark gives back (D-145). Where what the action needs is
+ * of blows of the target's kind by the blows the mark gives back (D-145); „Otul” gives the Otulina
+ * `castWrap` gives, a new one (D-58); „Odnów” gives back blows of wear to the piece of its target in
+ * the main hand, as `renewed` gives (D-145, D-451). Where what the action needs is
  * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
  * ranks of its tree (`healingOf`, D-145).
  */
@@ -414,6 +423,12 @@ function landUse(state: Landing, action: Action): Landing {
         body: tendedBody(state.body, healingOf(character.skills, action.item)),
       };
     }
+    case "wrap":
+      return { ...state, wrap: castWrap(character.skills) };
+    case "renew": {
+      const renewal = renewed(character, action.item);
+      return renewal === null ? state : { ...state, character: renewal };
+    }
     default:
       return state;
   }
@@ -425,7 +440,7 @@ function landUse(state: Landing, action: Action): Landing {
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid.
  */
 function finishUse(state: Landing, action: Action): Landing {
-  const cost = natureEnergyCost(action);
+  const cost = natureEnergyCost(action, state.character.skills);
   if (state.natureEnergy < cost) return state;
   const landed = landUse(state, action);
   if (landed === state || cost === 0) return landed;
@@ -436,8 +451,8 @@ function finishUse(state: Landing, action: Action): Landing {
 }
 
 /**
- * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, and the
- * generator of pieces started from the seed (D-22). The character carries the given traits, or those
+ * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the generator
+ * of pieces started from the seed (D-22), and no Otulina (D-58). The character carries the given traits, or those
  * of a new character, the entry equipment and a copy of the given pieces of its backpack, none where
  * none are given, and holds a copy of the given gear, the empty gear where none is given, a copy of the
  * pieces the gear holds, none where none are given (D-469), and a copy of the given counts of blows
@@ -476,6 +491,7 @@ export function newMapRun(
     },
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
+    wrap: null,
     campfires: [],
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),
@@ -626,11 +642,12 @@ function extinguishedEvents(
 
 /**
  * One game minute, in the order of D-71, up to the pick. First the body, warmed by what burns on
- * its tile, and the nature energy regained after satiety has fallen; where the character dies, the
+ * its tile and by Otulina, which passes its minute there (`wrapMinute`), and the nature energy
+ * regained after satiety has fallen; where the character dies, the
  * step stops there: what burns and the tiles stay as they
  * stood, the current activity too, giving no finish, and no program rule is picked. Otherwise what
  * burns loses a minute and the tiles renew their stock; then, when the current activity ends in
- * this minute, its finish applies. Combat minutes skip the body, the nature energy included, and
+ * this minute, its finish applies. Combat minutes skip the body, the nature energy and Otulina included, and
  * the ordinary action, advancing only the world and streak here. `finishMinute` must follow to resolve combat, completion,
  * attacks and the ordinary pick. Where the step takes a streak above zero to zero, its events begin
  * with the loss of the streak, in the minute of a death too, ahead of the death. A campfire whose
@@ -649,9 +666,11 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       picks: false,
     };
   }
+  // Otulina warms with what burns on the tile and passes its minute in the body's step (D-71).
+  const { warmth, wrap } = wrapMinute(run);
   const lived = bodyMinute(
     run.body,
-    warmthAt(run, run.character.at),
+    warmthAt(run, run.character.at) + warmth,
     map,
     BALANCE.body.healthRegain +
       skillBonus(run.character.skills, "healthRegain"),
@@ -669,6 +688,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         minute,
         body: lived.body,
         natureEnergy,
+        wrap,
         streak: streakAfter(run.streak, lived.lostHealth),
         death: { minute, cause },
       },
@@ -692,7 +712,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   // instead of never; for every duration of 1 minute or more the two are the same.
   if (!run.current || minute < run.current.endMinute)
     return {
-      run: { ...run, minute, body, natureEnergy, streak, ...world },
+      run: { ...run, minute, body, natureEnergy, wrap, streak, ...world },
       events: [...lossEvents, ...worldEvents],
       picks: false,
     };
@@ -711,6 +731,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     character,
     body,
     natureEnergy,
+    wrap,
     campfires: world.campfires,
     burningItems: world.burningItems,
     pieceRandom: run.pieceRandom,
@@ -742,6 +763,18 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         });
         practice = practiced(practice, action.kind);
       }
+    } else if (action.kind === "sense") {
+      // „Wyczuj” pays at its landing whatever it finds, and practises only where it reveals (D-25).
+      const cost = natureEnergyCost(action, character.skills);
+      if (natureEnergy >= cost) {
+        const radius = senseRadius(character.skills);
+        const cast = sensed(tiles, character, action.resource, radius, minute);
+        tiles = cast.tiles;
+        events.push(...cast.events);
+        if (cast.events.length > 0) practice = practiced(practice, action.kind);
+        const paid = paidNatureEnergy(natureEnergy, cost);
+        landed = { ...landed, natureEnergy: paid };
+      }
     } else if (finished.stepTo) {
       const to = finished.stepTo;
       character = { ...run.character, at: { ...to } };
@@ -768,6 +801,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       character,
       body: landed.body,
       natureEnergy: landed.natureEnergy,
+      wrap: landed.wrap,
       campfires: landed.campfires,
       burningItems: landed.burningItems,
       gatherRandom,
@@ -848,6 +882,9 @@ export function finishMinute(
         wear: { ...result.wear },
       },
       body: { ...run.body, health: result.characterHealth },
+      // The nature energy and the Otulina as the turns left them, with health (D-141).
+      natureEnergy: result.natureEnergy,
+      wrap: result.wrap && { ...result.wrap },
       practice: sumPractice(run.practice, result.practice),
       activeCombat: null,
       lastCombat: { ...combat, result },
@@ -891,10 +928,8 @@ export function finishMinute(
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
     const attacker = map.attackers?.[0];
-    if (
-      attacker &&
-      run.minute - run.attackCooldownStart > attacker.cooldownMinutes
-    ) {
+    // The cooldown is half the map's after a flight by „Podmuch” (D-142).
+    if (attacker && attackCooldownPassed(run, attacker.cooldownMinutes)) {
       const draw = nextRandom(run.attackRandom);
       run = { ...run, attackRandom: draw.state };
       if (draw.value < attacker.chancePerMinute) {

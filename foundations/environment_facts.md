@@ -280,6 +280,42 @@ The page of Lorc's icon `auto-repair` on game-icons.net names the icon "Auto rep
 
 - **Source:** https://game-icons.net/1x1/lorc/auto-repair.html (archived: https://web.archive.org/web/20261014044634/https://game-icons.net/1x1/lorc/auto-repair.html, 2026-10-14) § heading — "Auto repair icon"; read 2026-11-29
 
+## game-icons-heat-haze-title
+
+The page of Lorc's icon `heat-haze` on game-icons.net names the icon "Heat haze icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/heat-haze.html (archived: https://web.archive.org/web/20260621235738/https://game-icons.net/1x1/lorc/heat-haze.html, 2026-06-21) § heading — "Heat haze icon"; read 2026-11-30
+
+## game-icons-spark-spirit-title
+
+The page of Lorc's icon `spark-spirit` on game-icons.net names the icon "Spark spirit icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/spark-spirit.html (archived: https://web.archive.org/web/20261012122902/https://game-icons.net/1x1/lorc/spark-spirit.html, 2026-10-12) § heading — "Spark spirit icon"; read 2026-11-30
+
+## game-icons-wind-slap-title
+
+The page of Lorc's icon `wind-slap` on game-icons.net names the icon "Wind slap icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/wind-slap.html (archived: https://web.archive.org/web/20260924202136/https://game-icons.net/1x1/lorc/wind-slap.html, 2026-09-24) § heading — "Wind slap icon"; read 2026-11-30
+
+## game-icons-whirlwind-title
+
+The page of Lorc's icon `whirlwind` on game-icons.net names the icon "Whirlwind icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/whirlwind.html (archived: https://web.archive.org/web/20260924202134/https://game-icons.net/1x1/lorc/whirlwind.html, 2026-09-24) § heading — "Whirlwind icon"; read 2026-11-30
+
+## game-icons-radar-sweep-title
+
+The page of Lorc's icon `radar-sweep` on game-icons.net names the icon "Radar sweep icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/radar-sweep.html (archived: https://web.archive.org/web/20260918142017/https://game-icons.net/1x1/lorc/radar-sweep.html, 2026-09-18) § heading — "Radar sweep icon"; read 2026-11-30
+
+## game-icons-glowing-hands-title
+
+The page of Lorc's icon `glowing-hands` on game-icons.net names the icon "Glowing hands icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/glowing-hands.html (archived: https://web.archive.org/web/20260312143156/https://game-icons.net/1x1/lorc/glowing-hands.html, 2026-03-12) § heading — "Glowing hands icon"; read 2026-11-30
+
 ## eslint-recommended-rules
 
 The `recommended` set in @eslint/js 10.0.1 contains the following rules, each at `error` with no configured options: `constructor-super`, `for-direction`, `getter-return`, `no-async-promise-executor`, `no-case-declarations`, `no-class-assign`, `no-compare-neg-zero`, `no-cond-assign`, `no-const-assign`, `no-constant-binary-expression`, `no-constant-condition`, `no-control-regex`, `no-debugger`, `no-delete-var`, `no-dupe-args`, `no-dupe-class-members`, `no-dupe-else-if`, `no-dupe-keys`, `no-duplicate-case`, `no-empty`, `no-empty-character-class`, `no-empty-pattern`, `no-empty-static-block`, `no-ex-assign`, `no-extra-boolean-cast`, `no-fallthrough`, `no-func-assign`, `no-global-assign`, `no-import-assign`, `no-invalid-regexp`, `no-irregular-whitespace`, `no-loss-of-precision`, `no-misleading-character-class`, `no-new-native-nonconstructor`, `no-nonoctal-decimal-escape`, `no-obj-calls`, `no-octal`, `no-prototype-builtins`, `no-redeclare`, `no-regex-spaces`, `no-self-assign`, `no-setter-return`, `no-shadow-restricted-names`, `no-sparse-arrays`, `no-this-before-super`, `no-unassigned-vars`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-finally`, `no-unsafe-negation`, `no-unsafe-optional-chaining`, `no-unused-labels`, `no-unused-private-class-members`, `no-unused-vars`, `no-useless-assignment`, `no-useless-backreference`, `no-useless-catch`, `no-useless-escape`, `no-with`, `preserve-caught-error`, `require-yield`, `use-isnan`, `valid-typeof`.

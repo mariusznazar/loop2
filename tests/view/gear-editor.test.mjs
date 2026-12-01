@@ -142,7 +142,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
   assert.equal(ITEMS.bandage.fits, "pocket");
 });
 
-test("„Załóż” sits at the end of „Żywność i walka”, after „Odskocz”", () => {
+test("„Załóż” sits at the end of „Żywność i walka”, after „Odskocz” and the spells of combat", () => {
   const group = actionPick(newKnowingGame(), { kind: "explore" }).find(
     (section) => section.name === "Żywność i walka",
   );
@@ -154,6 +154,9 @@ test("„Załóż” sits at the end of „Żywność i walka”, after „Odsko
       "Uderz",
       "Kopnij",
       "Odskocz",
+      "Iskra (10 energii natury)",
+      "Podmuch (20 energii natury)",
+      "Zawierucha (30 energii natury)",
       "Ucisk",
       "Załóż",
     ],

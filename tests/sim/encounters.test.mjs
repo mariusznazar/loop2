@@ -100,7 +100,7 @@ test("start cooldown protects minute 180 and the first draw can attack at 181", 
 });
 
 test("cooldown starts at combat end E and protects E+180, but not E+181", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
@@ -198,13 +198,13 @@ test("an action ending in attack minute lands, while an interrupted move leaves 
 });
 
 test("five combat minutes freeze needs and recovery while fire, renewal and streak advance once each", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still, the streak grows, burning loses a minute and tiles renew"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew"
   // decision: D-60 "During the game minutes of combat the character's needs and health stand still until the combat actions change its health"
   // decision: D-67 "A tile holding fewer pieces of a resource than its starting stock gains one piece of it in each game minute of the map run that is a whole multiple of the resource's time to renew one piece"
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero, wounds taken in combat do not"
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery and nature energy stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
+  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   let state = fighting(KICK, 235);
@@ -240,9 +240,9 @@ test("five combat minutes freeze needs and recovery while fire, renewal and stre
 });
 
 test("nature energy stands through the five combat minutes and comes back after them", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-377 "In a game minute outside combat in which the mage's satiety, taken after its fall in that minute, is at least 60, the mage's nature energy comes back by 0.5"
-  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery and nature energy stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
+  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
   // D-71, D-377: in the minutes of combat nature energy stands, as the needs and recovery do; the
   // next ordinary minute, satiety 100 falling to 99.4, gives back 0.5.
   let state = fighting(KICK, 235);
@@ -291,7 +291,7 @@ test("a lighting interrupted by an attack takes neither its sticks nor its natur
 });
 
 test("each waiting minute M+1 through M+4 can complete without turns or an invented result", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   for (const offset of [1, 2, 3, 4]) {
@@ -312,10 +312,10 @@ test("each waiting minute M+1 through M+4 can complete without turns or an inven
 });
 
 test("combat death in M+5 wins over completion and keeps the streak", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-61 "A character whose health reaches zero through combat dies with the cause combat in the game minute of the combat turns"
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero, wounds taken in combat do not"
-  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery and nature energy stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
+  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   const state = fighting();
@@ -337,7 +337,7 @@ test("combat death in M+5 wins over completion and keeps the streak", () => {
 
 test("M+5 starts ordinary work immediately, counts every combat action once and still shows combat", () => {
   // decision: D-20 "The program chooses again at the next free game minute, and before the character's action in each combat turn"
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
@@ -542,7 +542,19 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
     ["activityFinished", "tileRevealed", "attacked", "discovered"],
   );
   assert.deepEqual(result.state.discovery, {
-    actions: ["walkTo", "gather", "patrol", "strike", "kick", "dodge", "equip"],
+    actions: [
+      "walkTo",
+      "gather",
+      "patrol",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "equip",
+      "sense",
+    ],
     conditions: [
       "hereBelow",
       "itemBelow",
@@ -551,7 +563,15 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
       "emptyPlace",
     ],
     items: ["stick"],
-    trees: ["smallItemGathering", "oneHandedCombat", "kicking", "dodging"],
+    trees: [
+      "smallItemGathering",
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "sparkSpell",
+      "gustSpell",
+      "senseSpell",
+    ],
     creatures: ["wolf"],
   });
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
@@ -587,7 +607,17 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   assert.deepEqual(result.state.ruleCounts, { 1: 0 });
   assert.equal(result.state.run.current, null);
   assert.deepEqual(result.state.discovery, {
-    actions: ["wander", "strike", "kick", "dodge", "equip"],
+    actions: [
+      "wander",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "equip",
+      "wrap",
+    ],
     conditions: [
       "temperatureBelow",
       "healthBelow",
@@ -595,7 +625,14 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "emptyPlace",
     ],
     items: [],
-    trees: ["oneHandedCombat", "kicking", "dodging"],
+    trees: [
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "wrapSpell",
+      "sparkSpell",
+      "gustSpell",
+    ],
     creatures: ["wolf"],
   });
   assert.equal(
@@ -702,7 +739,7 @@ test("two different ordinary programs on a shared seed meet their first attack i
 });
 
 test("M+5 counts the second defeated attack before checking both map requirements", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   const state = prepared();
   state.run.minute = 185;

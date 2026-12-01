@@ -277,6 +277,34 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
   });
 });
 
+// Catches a unit of a branch drawn in one form whatever its number in the line of steps as the player sees
+// it: „Cięższy kop” reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”,
+// „6 ciosów”.
+test("the line of steps writes the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", async () => {
+  // decision: D-416 "The unit of each value of the line of steps declines by that value as on the screen Postać (D-199)."
+  await withPage(async (page) => {
+    await mount(page, stateKnowing({ trees: ["kicking", "renewSpell"] }));
+    await press(rowNamed(page.root, "Kopanie"));
+    await press(rowNamed(page.root, "Rzucanie czaru Odnowa"));
+    assert.deepEqual(
+      branchesOf(page.root).map((branch) => branch.steps),
+      [
+        [
+          "bez gałęzi 3 obrażenia",
+          "I 4 obrażenia · 1 pkt",
+          "II 5 obrażeń · 1 pkt",
+        ],
+        [
+          "bez gałęzi 4 ciosy",
+          "I 6 ciosów · 1 pkt",
+          "II 8 ciosów · 1 pkt",
+          "III 10 ciosów · 1 pkt",
+        ],
+      ],
+    );
+  });
+});
+
 // Catches a screen that folds its trees at each draw of the game, which would close a tree the player is
 // reading each time the game's state changes, and a screen built again that keeps the trees open.
 test("an open tree stays open when the game state is drawn again, and a screen built anew starts with every tree folded", async () => {

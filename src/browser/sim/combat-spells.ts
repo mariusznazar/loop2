@@ -1,0 +1,123 @@
+import { paidNatureEnergy } from "./body.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { combatDamage, natureEnergyCost } from "./program.js";
+import { practiced, skillBonus } from "./skills.js";
+import { wrapLeft } from "./spells.js";
+import type {
+  Action,
+  CharacterSkills,
+  MapRun,
+  Practice,
+  RunCharacter,
+  Wrap,
+} from "./types.js";
+
+/**
+ * What the turns of an encounter carry from one to the next: the health of both sides, the reduction
+ * a dodge left for the next damaging strike, the practice gathered, the character as its gear and
+ * backpack stand, its nature energy and its Otulina, the creature's next actions „Zawierucha” takes
+ * that have not come yet (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
+ */
+export type Fight = {
+  characterHealth: number;
+  creatureHealth: number;
+  pendingReduction: number;
+  practice: Practice;
+  character: RunCharacter;
+  natureEnergy: number;
+  wrap: Wrap | null;
+  lostTurns: number;
+  fled: boolean;
+};
+
+/**
+ * Whether a character of `skills` acts first in every turn of an encounter, also one in which the
+ * creature attacked: with a bought branch whose data give the first strike, „Rozbłysk” (D-140).
+ */
+export function actsFirst(skills: CharacterSkills): boolean {
+  return skillBonus(skills, "firstStrike") > 0;
+}
+
+/** Whether an action of combat is a spell: one whose data give it a price in nature energy (D-144). */
+export function isCombatSpell(kind: Action["kind"]): boolean {
+  const def = ACTIONS[kind] as ActionDef;
+  return def.combat !== undefined && def.natureEnergy !== undefined;
+}
+
+/**
+ * The fight after the character carried out a spell of combat in its turn, and the damage it dealt:
+ * the nature energy of the spell taken in the turn, from what the turns before left (D-141), one
+ * practice of the tree the spell grows (D-193, D-150), and its effect (D-144): „Iskra” its damage of
+ * the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down to 0;
+ * „Podmuch” the flight that ends the encounter (D-146); „Zawierucha” the creature's next actions,
+ * set to the number of the data and never added to those still waiting (D-140). The caller picked
+ * the spell, so the energy reaches its price. Inputs stay unchanged.
+ */
+export function castInCombat(
+  fight: Fight,
+  action: Action,
+  skills: CharacterSkills,
+): { fight: Fight; damage: number } {
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  const paid: Fight = {
+    ...fight,
+    natureEnergy: paidNatureEnergy(
+      fight.natureEnergy,
+      natureEnergyCost(action, skills),
+    ),
+    practice: practiced(fight.practice, action.kind),
+  };
+  if (effect !== undefined && "endsInFlight" in effect)
+    return { fight: { ...paid, fled: true }, damage: 0 };
+  if (effect !== undefined && "losesTurns" in effect)
+    return { fight: { ...paid, lostTurns: effect.losesTurns }, damage: 0 };
+  const base = combatDamage(action, null);
+  if (base === null)
+    throw new Error(`combat: ${action.kind} is no spell of combat`);
+  const damage = base + skillBonus(skills, "damage", action.kind);
+  return {
+    fight: {
+      ...paid,
+      creatureHealth: Math.max(0, fight.creatureHealth - damage),
+    },
+    damage,
+  };
+}
+
+/**
+ * The fight with the creature's action of this turn lost to „Zawierucha”, one fewer of its lost turns
+ * left (D-140); null where none waits and the creature acts. Where the character acts first, the
+ * action of the turn in which it cast the spell is the first such action not yet come.
+ */
+export function losingTurn(fight: Fight): Fight | null {
+  return fight.lostTurns > 0
+    ? { ...fight, lostTurns: fight.lostTurns - 1 }
+    : null;
+}
+
+/**
+ * Otulina after a blow of the creature, whatever damage a dodge left of it, 0 included (D-58, D-141):
+ * with „Druga skóra”, one blow fewer and none after its last; an Otulina of minutes as it was. Otulina
+ * takes no damage off the blow.
+ */
+export function struckWrap(wrap: Wrap | null): Wrap | null {
+  const left = wrapLeft({ wrap });
+  if (left?.kind !== "blows") return wrap;
+  return left.blows > 1 ? { kind: "lasting", blowsLeft: left.blows - 1 } : null;
+}
+
+/**
+ * Whether the cooldown of an attacker of `cooldownMinutes` has passed in the map run's minute (D-142):
+ * more than the whole of it since its start, or, after an encounter that „Podmuch” ended in flight,
+ * more than half of it, by the same strict comparison.
+ */
+export function attackCooldownPassed(
+  run: Pick<MapRun, "minute" | "attackCooldownStart" | "lastCombat">,
+  cooldownMinutes: number,
+): boolean {
+  const fled = run.lastCombat?.result?.outcome === "characterFled";
+  return (
+    run.minute - run.attackCooldownStart >
+    (fled ? cooldownMinutes / 2 : cooldownMinutes)
+  );
+}

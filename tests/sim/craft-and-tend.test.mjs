@@ -213,7 +213,7 @@ test("a bought duration branch shortens both verbs as it does every action, down
 
 test("„Wytwórz” takes the recipe's pieces and gives one piece of its target at its end, together, and nothing before it", () => {
   // decision: D-142 "„Wytwórz” and „Opatrz” take what they use out of the backpack when they end, together with their effect, so an attack that interrupts either takes nothing."
-  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
+  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
   const run = runWith(
     { ...RECIPE_PIECES, moss: RECIPE_PIECES.moss + 1 },
     body(100),
@@ -520,6 +520,37 @@ test("neither the first rope crafted nor the first club crafted reveals the club
     [],
     "the first club crafted brings no item",
   );
+});
+
+test("the first club crafted brings Odnów with its tree, and the first rope crafted brings no spell", () => {
+  // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
+  // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  // Breaks: Odnów not brought by the first club, or its tree left out, or a spell brought by a rope.
+  const knowing = {
+    ...START,
+    actions: ["explore", "craft"],
+    items: ["rope", "club"],
+  };
+  const rope = prepared(knowing, (run) => ({
+    character: withPieces(run, { fiber: 3 }),
+    current: endingNext(run, MAKE_ROPE),
+  }));
+  assert.deepEqual(discoveries(advanceMinutes(rope, 1).events), []);
+
+  const club = prepared(knowing, (run) => ({
+    character: withPieces(run, { stone: 1, stick: 1, rope: 1 }),
+    current: endingNext(run, MAKE_CLUB),
+  }));
+  const made = advanceMinutes(club, 1);
+  assert.equal(made.state.run.character.backpack.club, 1, "precondition");
+  const found = discoveries(made.events);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].minute, 1);
+  assert.deepEqual(found[0].actions, ["renew"]);
+  assert.deepEqual(found[0].trees, ["renewSpell"]);
+  assert.deepEqual(found[0].conditions, []);
+  assert.deepEqual(found[0].items, []);
+  assert.ok(made.state.understanding.actions.includes("renew"));
 });
 
 // A wolf attack on Las — głębiej, the map that holds one.

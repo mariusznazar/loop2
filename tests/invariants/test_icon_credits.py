@@ -94,6 +94,12 @@ AUTHORS = {
     "wood-club.svg": "Delapouite",
     "fox-head.svg": "Lorc",
     "auto-repair.svg": "Lorc",
+    "heat-haze.svg": "Lorc",
+    "spark-spirit.svg": "Lorc",
+    "wind-slap.svg": "Lorc",
+    "whirlwind.svg": "Lorc",
+    "radar-sweep.svg": "Lorc",
+    "glowing-hands.svg": "Lorc",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
@@ -105,7 +111,9 @@ AUTHORS = {
 # game-icons-wolf-head-title, game-icons-bear-head-title, game-icons-bandage-roll-title,
 # game-icons-first-aid-kit-title, game-icons-cultist-title, game-icons-magnifying-glass-title,
 # game-icons-gloves-title, game-icons-rock-title, game-icons-rope-coil-title,
-# game-icons-wood-club-title, game-icons-fox-head-title and game-icons-auto-repair-title).
+# game-icons-wood-club-title, game-icons-fox-head-title, game-icons-auto-repair-title,
+# game-icons-heat-haze-title, game-icons-spark-spirit-title, game-icons-wind-slap-title,
+# game-icons-whirlwind-title, game-icons-radar-sweep-title and game-icons-glowing-hands-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -136,6 +144,12 @@ TITLES = {
     "wood-club.svg": "Wood club icon",
     "fox-head.svg": "Fox head icon",
     "auto-repair.svg": "Auto repair icon",
+    "heat-haze.svg": "Heat haze icon",
+    "spark-spirit.svg": "Spark spirit icon",
+    "wind-slap.svg": "Wind slap icon",
+    "whirlwind.svg": "Whirlwind icon",
+    "radar-sweep.svg": "Radar sweep icon",
+    "glowing-hands.svg": "Glowing hands icon",
 }
 
 REACT_DRIVER = r"""

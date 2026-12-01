@@ -310,7 +310,7 @@ test("the section „Umiejętności” is absent before a tree is known, then sh
 });
 
 test("unknown trees are hidden, purchases update existing buttons and refuse unaffordable and maximum ranks", async () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień” and „Zwiad” give the price and omit numerical before-and-after values"
+  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   await withPage(async (page) => {
@@ -339,6 +339,45 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
     assert.equal(
       scout.parentElement.querySelector("span").textContent,
       "Zwiad 1/1 — Odkrywa również sąsiednie pola",
+    );
+  });
+});
+
+// Catches a unit of a branch drawn in one form whatever its number on the screen as the player sees it:
+// „Cięższy kop” from 3 to 5 damage reads „3 obrażenia → 4 obrażenia”, then „4 obrażenia → 5 obrażeń”, and
+// „Głębsza odnowa” at 4 blows reads „4 ciosy → 6 ciosów”.
+test("a branch writes its unit in the form of its value on the screen: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy and 6 ciosów", async () => {
+  // decision: D-199 "A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch"
+  await withPage(async (page) => {
+    const state = withTrees(
+      stateWith({
+        skills: {
+          kicking: { practice: 30, ranks: {} },
+          renewSpell: { practice: 35, ranks: {} },
+        },
+      }),
+      ["kicking", "renewSpell"],
+    );
+    const { screen } = await mount(page, propsOf(state));
+    await openTree(page.root, "Kopanie");
+    await openTree(page.root, "Rzucanie czaru Odnowa");
+    const wordsOf = (name) =>
+      buttonLabelled(page.root, `Kup: ${name}`).parentElement.querySelector(
+        "span",
+      ).textContent;
+    assert.equal(
+      wordsOf("Cięższy kop"),
+      "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+    );
+    assert.equal(
+      wordsOf("Głębsza odnowa"),
+      "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
+    );
+    const bought = buyBranch(state, ID, "heavierKick").state;
+    await inAct(() => screen.update(propsOf(bought)));
+    assert.equal(
+      wordsOf("Cięższy kop"),
+      "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
     );
   });
 });

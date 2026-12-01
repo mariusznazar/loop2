@@ -36,7 +36,7 @@ const REAL_MS = 1760000000003;
 const WAIT = "Czeka — żadna reguła nie pasuje";
 // The band at the first chill of a new game (tests/view/discovery-band.test.mjs; D-122, D-312).
 const CHILL_BAND =
-  "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura poniżej … °C. Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
+  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura poniżej … °C. Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
 
 /** A new game with one character, not yet sent. */
 function readyGame() {
@@ -682,7 +682,7 @@ test("the first chill of a copy that holds a rule „Eksploruj” of the player'
   assert.deepEqual(rowsOf(chronicle, "discovery")[0], {
     kind: "discovery",
     minute: 84,
-    text: "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura poniżej … °C.",
+    text: "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura poniżej … °C.",
     role: "discovery",
   });
 });

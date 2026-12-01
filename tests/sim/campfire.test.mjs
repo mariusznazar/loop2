@@ -590,7 +590,7 @@ function withEnergy(run, natureEnergy, satiety = 100) {
 test("Płomyk can be cast with nature energy reaching its price of 10, and not with less", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
-  // decision: D-177 "A mage carries out Płomyk while its nature energy reaches the spell's price"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price"
   // decision: D-175 "Each spell costs the mage nature energy, which comes back by itself only while the mage is well fed; empty nature energy closes the spells"
   const cases = [
     [LIGHT_CAMPFIRE, at({ [stick]: 2 }, burning(0))],
@@ -619,7 +619,7 @@ test("Płomyk can be cast with nature energy reaching its price of 10, and not w
 });
 
 test("with too little nature energy the program passes over a „Zapal” rule to the next one", () => {
-  // decision: D-177 "A mage carries out Płomyk while its nature energy reaches the spell's price; with less, the program passes over a program rule with „Zapal — ognisko” or „Zapal — patyk” and picks a later one"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price in the game's data, and the energy leaves when the spell takes place; with less, the program passes over a program rule with that spell and picks a later one"
   const program = programFromRules(
     rule(ALWAYS, LIGHT_ITEM),
     rule(ALWAYS, WANDER),
@@ -846,8 +846,8 @@ test("a campfire gives its event in the game minute its last minute of burning p
 });
 
 test("a campfire going out in a minute of an encounter gives its event too", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still, the streak grows, burning loses a minute and tiles renew"
-  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery and nature energy stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew"
+  // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
   // decision: D-344 "Besides the kinds D-338 gives, the chronicle holds the kind „Świat”, with a filter of its own"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
   const fighting = {

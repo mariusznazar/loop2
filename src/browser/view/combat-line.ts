@@ -15,6 +15,8 @@ import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
 import type {
   CombatCharacterAction,
+  CombatCreatureAction,
+  CombatOutcome,
   Condition,
   LastCombat,
 } from "../sim/types.js";
@@ -80,54 +82,88 @@ function programText(creatureId: LastCombat["creatureId"]): string {
     .join("; ");
 }
 
+/**
+ * The words of the creature's part of a turn, none where the turn holds none (D-146): its strike, its
+ * dodge, or its turn lost to „Zawierucha”, in which it gets up from the ground (D-140).
+ */
+function creatureTurnWords(
+  blow: CombatCreatureAction | null,
+  name: string,
+): string[] {
+  if (blow === null) return [];
+  if (blow.kind === "strike")
+    return [`${capitalized(name)} gryzie: −${blow.damage}`];
+  if (blow.kind === "lost") return [`${capitalized(name)} zbiera się z ziemi`];
+  return [`${capitalized(name)} odskakuje`];
+}
+
+/**
+ * The words of the character's action of a turn: the refill of its empty slot, the action with its
+ * outcome, and the break of the weapon the strike caused (D-457, D-147, D-340).
+ */
+function characterTurnWords(
+  character: CombatCharacterAction,
+  creature: { name: string; health: number },
+): string[] {
+  const actions: string[] = [];
+  // The refill of an empty slot is an element of its own, before the turn's action (D-457).
+  if (character.refill) actions.push(`Mag ${refillWords(character.action)}`);
+  if (character.action.kind === "dodge") {
+    actions.push("Mag odskakuje");
+  } else if (character.action.kind === "pressure") {
+    // „Ucisk” gives the mage's own health after its turn, not the creature's (D-144, D-147).
+    actions.push(
+      `Mag ${ACTIONS.pressure.status.toLowerCase()}: zdrowie ${whole(character.characterHealth)}/${BALANCE.body.startHealth}`,
+    );
+  } else if (character.action.kind === "equip") {
+    // „Załóż” has no creature health to show: it puts the piece on and takes the turn (D-458).
+    actions.push(
+      `Mag ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].name}`,
+    );
+  } else {
+    const action = ACTIONS[character.action.kind].status.toLowerCase();
+    actions.push(
+      `Mag ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
+    );
+  }
+  // The break follows the strike that caused it, before the next turn (D-147, D-340).
+  if (character.broke) actions.push(breakWords(character.action));
+  return actions;
+}
+
+/**
+ * The words that end the paragraph of an encounter, by its result (D-146, D-147): „Podmuch” ends it
+ * in flight, which is no leaving of the creature's own.
+ */
+function outcomeWords(outcome: CombatOutcome, name: string): string {
+  const creatureName = capitalized(name);
+  if (outcome === "creatureDefeated") return `${creatureName} pokonany.`;
+  if (outcome === "characterDied") return "Mag zginął w walce.";
+  if (outcome === "characterFled")
+    return `${creatureName} odleciał — starcie przerwane.`;
+  return `${creatureName} odszedł.`;
+}
+
 function actionText(combat: LastCombat): string[] {
   const result = combat.result;
   if (!result) return [];
   const creature = CREATURES[combat.creatureId];
   const lines = result.exchanges.flatMap((exchange) => {
-    const actions: string[] = [];
-    if (exchange.creatureAction.kind === "strike") {
-      actions.push(
-        `${capitalized(creature.name)} gryzie: −${exchange.creatureAction.damage}`,
-      );
-    } else {
-      actions.push(`${capitalized(creature.name)} odskakuje`);
-    }
-    const character = exchange.characterAction;
-    if (character) {
-      // The refill of an empty slot is an element of its own, before the turn's action (D-457).
-      if (character.refill)
-        actions.push(`Mag ${refillWords(character.action)}`);
-      if (character.action.kind === "dodge") {
-        actions.push("Mag odskakuje");
-      } else if (character.action.kind === "pressure") {
-        // „Ucisk” gives the mage's own health after its turn, not the creature's (D-144, D-147).
-        actions.push(
-          `Mag ${ACTIONS.pressure.status.toLowerCase()}: zdrowie ${whole(character.characterHealth)}/${BALANCE.body.startHealth}`,
-        );
-      } else if (character.action.kind === "equip") {
-        // „Załóż” has no creature health to show: it puts the piece on and takes the turn (D-458).
-        actions.push(
-          `Mag ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].name}`,
-        );
-      } else {
-        const action = ACTIONS[character.action.kind].status.toLowerCase();
-        actions.push(
-          `Mag ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
-        );
-      }
-      // The break follows the strike that caused it, before the next turn (D-147, D-340).
-      if (character.broke) actions.push(breakWords(character.action));
-    }
-    return actions;
+    const creatureWords = creatureTurnWords(
+      exchange.creatureAction,
+      creature.name,
+    );
+    const characterWords =
+      exchange.characterAction === null
+        ? []
+        : characterTurnWords(exchange.characterAction, creature);
+    // A turn gives its actions in the order it took them: the character first where it acts first,
+    // the creature first otherwise (D-140, D-147).
+    return result.characterFirst
+      ? [...characterWords, ...creatureWords]
+      : [...creatureWords, ...characterWords];
   });
-  const outcome =
-    result.outcome === "creatureDefeated"
-      ? `${capitalized(creature.name)} pokonany.`
-      : result.outcome === "characterDied"
-        ? "Mag zginął w walce."
-        : `${capitalized(creature.name)} odszedł.`;
-  return [...lines, outcome];
+  return [...lines, outcomeWords(result.outcome, creature.name)];
 }
 
 /** The last attack and its recorded result, formatted without rerunning the encounter. */

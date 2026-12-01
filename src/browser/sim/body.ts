@@ -1,5 +1,6 @@
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
+import { wrapLeft } from "./spells.js";
 import type { Body, DeathCause, MapRun } from "./types.js";
 import { warmthAt } from "./world.js";
 
@@ -147,6 +148,10 @@ export type TemperatureNote =
   | { kind: "chilled" }
   | { kind: "fire" }
   | { kind: "not-cooling" }
+  /** Otulina lasts: its whole game minutes left after the game minute just ended (D-337). */
+  | { kind: "wrap-minutes"; minutes: number }
+  /** Otulina of „Druga skóra” lasts: the blows it bears before it breaks (D-337). */
+  | { kind: "wrap-blows"; blows: number }
   | { kind: "minutes"; minutes: number };
 
 /** What the note under the satiety of the body row says. */
@@ -197,12 +202,16 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * The notes under the temperature and the satiety of the body row for a map run on `map`.
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
- * not cooling where the map does not cool the body below the threshold; otherwise the minutes it
- * lasts. Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The
- * minutes are whole, rounded down by the counting.
+ * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
+ * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it lasts.
+ * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
+ * are whole, rounded down by the counting.
  */
 export function needNotes(
-  run: Pick<MapRun, "body" | "character" | "campfires" | "burningItems">,
+  run: Pick<
+    MapRun,
+    "body" | "character" | "campfires" | "burningItems" | "wrap"
+  >,
   map: MapDef,
 ): NeedNotes {
   const rules = BALANCE.body;
@@ -213,8 +222,13 @@ export function needNotes(
     temperature = { kind: "fire" };
   } else {
     const minutes = minutesUntilChilled(run.body, map);
-    temperature =
-      minutes === null ? { kind: "not-cooling" } : { kind: "minutes", minutes };
+    const wrap = wrapLeft(run);
+    if (minutes === null) temperature = { kind: "not-cooling" };
+    else if (wrap?.kind === "minutes")
+      temperature = { kind: "wrap-minutes", minutes: wrap.minutes };
+    else if (wrap?.kind === "blows")
+      temperature = { kind: "wrap-blows", blows: wrap.blows };
+    else temperature = { kind: "minutes", minutes };
   }
   const satiety: SatietyNote =
     run.body.satiety < rules.starvingBelow

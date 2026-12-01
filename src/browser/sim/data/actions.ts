@@ -13,13 +13,16 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" };
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
- * a slot of the place named and uses up (D-144, D-457).
+ * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
+ * (D-146); a spell that takes the creature's next turns (D-140).
  */
 export type CombatEffect =
   | { damage: number }
   | { strikes: "target" }
   | { reducesNextDamageBy: number }
-  | { heals: "target"; place: GearPlace };
+  | { heals: "target"; place: GearPlace }
+  | { endsInFlight: true }
+  | { losesTurns: number };
 
 export type ActionDef = {
   label: string;
@@ -46,6 +49,18 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /**
+   * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts
+   * and the degrees Celsius it warms the body a game minute, the steps of radius and the tiles of
+   * `Wyczuj`, the blows `Odnów` gives back. Absent for an action that has none of them.
+   */
+  spell?: {
+    lastingMinutes?: number;
+    warmth?: number;
+    radius?: number;
+    tiles?: number;
+    blows?: number;
+  };
   /** Combat-only effect; absent actions belong to ordinary map time. See `CombatEffect`. */
   combat?: CombatEffect;
   /**
@@ -83,6 +98,7 @@ export const ACTION_GROUPS = {
   fire: { label: "Ogień" },
   foodAndCombat: { label: "Żywność i walka" },
   crafting: { label: "Wytwarzanie" },
+  spells: { label: "Czary" },
 } as const satisfies Record<string, { label: string }>;
 
 export type ActionGroupId = keyof typeof ACTION_GROUPS;
@@ -239,6 +255,41 @@ export const ACTIONS = {
     icon: "dodge",
     iconTitle: "Dodge icon",
   },
+  // The spells of combat (D-144): „Iskra” deals its own damage; „Podmuch” ends the encounter in flight
+  // (D-146); „Zawierucha” takes the creature's next two turns (D-140). Each takes no target.
+  spark: {
+    label: "Iskra",
+    group: "foodAndCombat",
+    status: "Rzuca iskrę",
+    minutes: null,
+    natureEnergy: 10,
+    revealedBy: { kind: "attacked", creature: "wolf" },
+    combat: { damage: 6 },
+    icon: "spark-spirit",
+    iconTitle: "Spark spirit icon",
+  },
+  gust: {
+    label: "Podmuch",
+    group: "foodAndCombat",
+    status: "Rzuca podmuch",
+    minutes: null,
+    natureEnergy: 20,
+    revealedBy: { kind: "attacked", creature: "wolf" },
+    combat: { endsInFlight: true },
+    icon: "wind-slap",
+    iconTitle: "Wind slap icon",
+  },
+  gale: {
+    label: "Zawierucha",
+    group: "foodAndCombat",
+    status: "Rzuca zawieruchę",
+    minutes: null,
+    natureEnergy: 30,
+    revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
+    combat: { losesTurns: 2 },
+    icon: "whirlwind",
+    iconTitle: "Whirlwind icon",
+  },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
   pressure: {
@@ -286,5 +337,41 @@ export const ACTIONS = {
     revealedBy: { kind: "treeDiscovered", skill: "toolmaking" },
     icon: "auto-repair",
     iconTitle: "Auto repair icon",
+  },
+  // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
+  // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.
+  wrap: {
+    label: "Otul",
+    group: "spells",
+    status: "Otula",
+    minutes: 5,
+    natureEnergy: 25,
+    spell: { lastingMinutes: 60, warmth: 0.1 },
+    revealedBy: { kind: "chilled" },
+    icon: "heat-haze",
+    iconTitle: "Heat haze icon",
+  },
+  sense: {
+    label: "Wyczuj",
+    group: "spells",
+    status: "Wyczuwa",
+    minutes: 5,
+    natureEnergy: 10,
+    spell: { radius: 2, tiles: 1 },
+    revealedBy: { kind: "explored" },
+    icon: "radar-sweep",
+    iconTitle: "Radar sweep icon",
+  },
+  renew: {
+    label: "Odnów",
+    group: "spells",
+    status: "Odnawia",
+    minutes: 10,
+    itemTargets: { property: "repair" },
+    natureEnergy: 15,
+    spell: { blows: 4 },
+    revealedBy: { kind: "crafted", item: "club" },
+    icon: "glowing-hands",
+    iconTitle: "Glowing hands icon",
   },
 } as const satisfies Record<string, ActionDef>;

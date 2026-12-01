@@ -104,11 +104,22 @@ const SPLINT = {
 };
 
 test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and before „Załóż”, with the icon of „Opatrz” and a turn for its time", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in five named groups"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
-    ["eat", "tend", "strike", "kick", "dodge", "pressure", "equip"],
+    [
+      "eat",
+      "tend",
+      "strike",
+      "kick",
+      "dodge",
+      "spark",
+      "gust",
+      "gale",
+      "pressure",
+      "equip",
+    ],
   );
   const pressure = ACTIONS.pressure;
   assert.equal(pressure.label, "Ucisk");
@@ -148,7 +159,7 @@ test("the program check takes „Ucisk” with a target of healing and refuses i
 });
 
 test("the branch „Ucisk” of „Opatrywanie małych ran” costs 3 points and opens the action to the character that bought it alone", () => {
-  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from a bandage, prices 1 · 1 · 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1 · 1 · 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2 · 3; „Ucisk”, price 3."
+  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from a bandage, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 3."
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.deepEqual(BRANCHES.pressure, {
     skill: "tending",

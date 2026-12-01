@@ -463,8 +463,8 @@ test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker a
 // fire on its tile, at 37,0 °C too, where the temperature cannot rise; bluish away from fire on Las,
 // colder than the body; and a frame of another cell taking either colour.
 test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body", async () => {
-  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, also once the temperature stands at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
-  // decision: D-39 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile, and the role `chill-zone` (D-40) while nothing warms the character and its map is colder than its body"
+  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
+  // decision: D-39 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` (D-40) while nothing warms the character and its map is colder than its body"
   await withPage(async ({ document }) => {
     const base = sent();
     assert.equal(base.run.body.temperature, 37, "precondition: 37,0 °C");

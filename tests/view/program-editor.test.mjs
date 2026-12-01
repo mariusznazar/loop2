@@ -845,10 +845,16 @@ test("every program the editor builds passes setProgram, before sending and duri
     "strike",
     "kick",
     "dodge",
+    "spark",
+    "gust",
+    "gale",
     "pressure",
     "equip",
     "craft",
     "repair",
+    "wrap",
+    "sense",
+    "renew",
   ]);
 
   // Every pair of kinds, every resource of `resources` and item in every slot, and the number at its
@@ -879,7 +885,11 @@ test("every program the editor builds passes setProgram, before sending and duri
         keep(
           withActionKind(program, 1, last, actionKind, resources, ITEMS_LISTED),
         );
-        if (actionKind === "craft" || actionKind === "tend")
+        if (
+          actionKind === "craft" ||
+          actionKind === "tend" ||
+          actionKind === "renew"
+        )
           for (const item of ITEMS_LISTED)
             keep(withActionItem(program, 1, last, item));
         for (const resource of resources) {
@@ -888,7 +898,8 @@ test("every program the editor builds passes setProgram, before sending and duri
           if (
             actionKind === "walkTo" ||
             actionKind === "gather" ||
-            actionKind === "patrol"
+            actionKind === "patrol" ||
+            actionKind === "sense"
           )
             keep(withActionResource(program, 1, last, resource));
         }
@@ -1106,10 +1117,10 @@ function cellsOf(sections) {
   );
 }
 
-test("the actions of the pick stand in five named groups, in the order of D-290, the combat ones picked outside combat", () => {
+test("the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat", () => {
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba draws the team as a section with a heading, and the rule panel offers its pick in steps, the action first and its target after it"
   // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed, with its reason where one of those above fits and with none otherwise, and the player can change it"
-  // decision: D-290 "The pick of the rule panel sets the actions in five named groups"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
   const sections = actionPick(newKnowingGame(), EXPLORE);
@@ -1138,11 +1149,22 @@ test("the actions of the pick stand in five named groups, in the order of D-290,
           "Uderz",
           "Kopnij",
           "Odskocz",
+          "Iskra (10 energii natury)",
+          "Podmuch (20 energii natury)",
+          "Zawierucha (30 energii natury)",
           "Ucisk",
           "Załóż",
         ],
       ],
       ["Wytwarzanie", ["Wytwórz", "Napraw"]],
+      [
+        "Czary",
+        [
+          "Otul (25 energii natury)",
+          "Wyczuj (10 energii natury)",
+          "Odnów (15 energii natury)",
+        ],
+      ],
     ],
   );
   const cells = cellsOf(sections);
@@ -1507,7 +1529,7 @@ test("the time of one making comes from the recipe of its target, the minutes of
 // the recipe, while the simulation makes the rope and the club sooner.
 test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1 · 1 · 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1 · 2"
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
   const during = runningGame();
   const nimble = {
     ...during,

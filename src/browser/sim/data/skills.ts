@@ -92,6 +92,33 @@ const skills = {
     ],
     thresholds: [5, 15, 35],
   },
+  // The five spell trees, after the trees above, in the order of the spells' data (D-379).
+  wrapSpell: {
+    name: "Rzucanie czaru Otulina",
+    grownBy: [{ action: "wrap" }],
+    thresholds: [5, 15, 35],
+  },
+  sparkSpell: {
+    name: "Rzucanie czaru Iskra",
+    grownBy: [{ action: "spark" }],
+    thresholds: [10, 30, 70],
+  },
+  gustSpell: {
+    name: "Rzucanie czaru Podmuch",
+    // „Zawierucha” grows the tree of „Podmuch” as well, the tree whose branch opens it (D-150).
+    grownBy: [{ action: "gust" }, { action: "gale" }],
+    thresholds: [5, 15, 30],
+  },
+  senseSpell: {
+    name: "Rzucanie czaru Wyczucie",
+    grownBy: [{ action: "sense" }],
+    thresholds: [10, 30, 70],
+  },
+  renewSpell: {
+    name: "Rzucanie czaru Odnowa",
+    grownBy: [{ action: "renew" }],
+    thresholds: [5, 15, 35],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;
@@ -117,8 +144,25 @@ export type BranchEffect =
         | "bindingBlows";
       amount: number;
     }
-  | { kind: "cleanFlame" | "scout" }
+  | {
+      kind:
+        | "wrapMinutes"
+        | "wrapEnergy"
+        | "senseRadius"
+        | "senseTiles"
+        | "renewBlows";
+      amount: number;
+    }
+  | { kind: "lastingWrap"; blows: number }
+  | { kind: "cleanFlame" | "scout" | "firstStrike" }
   | { kind: "action"; action: ActionId };
+
+/**
+ * The three Polish forms of a unit that stands after a whole number and inflects with it: the form
+ * after 1, after 2 to 4 (not 12 to 14) and after every other number. The view picks the form by the
+ * value it shows.
+ */
+export type UnitForms = { one: string; few: string; many: string };
 
 export type BranchDef = {
   skill: SkillId;
@@ -126,9 +170,29 @@ export type BranchDef = {
   description: string;
   costs: readonly number[];
   effect: BranchEffect;
-  /** Numeric preview: its initial value, change per rank and displayed unit. */
-  preview?: { base: number; step: number; unit: string; minimum?: number };
+  /**
+   * Numeric preview: its initial value, change per rank and displayed unit. A unit that does not
+   * inflect — an abbreviation („min”, „szt.”, „%”) or a genitive („energii natury”, „zdrowia”) — is
+   * one string; a unit that inflects by the number is its three forms, and then every value of the
+   * preview is a whole number.
+   */
+  preview?: {
+    base: number;
+    step: number;
+    unit: string | UnitForms;
+    minimum?: number;
+  };
 };
+
+/** The unit of points of damage after a number: 1 obrażenie, 2 obrażenia, 5 obrażeń. */
+const DAMAGE_UNIT: UnitForms = {
+  one: "obrażenie",
+  few: "obrażenia",
+  many: "obrażeń",
+};
+
+/** The unit of blows after a number: 1 cios, 2 ciosy, 5 ciosów. */
+const BLOW_UNIT: UnitForms = { one: "cios", few: "ciosy", many: "ciosów" };
 
 export const BRANCHES = {
   keenEye: {
@@ -222,7 +286,7 @@ export const BRANCHES = {
     description: "Większe obrażenia bronią",
     costs: [1, 1, 1, 1],
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
-    preview: { base: 6, step: 2, unit: "obrażeń" },
+    preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
   },
   heavierKick: {
     skill: "kicking",
@@ -230,7 +294,7 @@ export const BRANCHES = {
     description: "Większe obrażenia kopnięciem",
     costs: [1, 1],
     effect: { kind: "damage", actions: ["kick"], amount: 1 },
-    preview: { base: 3, step: 1, unit: "obrażeń" },
+    preview: { base: 3, step: 1, unit: DAMAGE_UNIT },
   },
   agileDodge: {
     skill: "dodging",
@@ -238,7 +302,7 @@ export const BRANCHES = {
     description: "Większa redukcja obrażeń kolejnego ciosu",
     costs: [1, 1],
     effect: { kind: "reduction", amount: 1 },
-    preview: { base: 5, step: 1, unit: "obrażeń" },
+    preview: { base: 5, step: 1, unit: DAMAGE_UNIT },
   },
   quickMeal: {
     skill: "eating",
@@ -289,7 +353,15 @@ export const BRANCHES = {
     // The blows more go to each item whose row carries the mark of binding (items.ts), added to a
     // piece of it at its making, from the ranks its maker holds then (D-473).
     effect: { kind: "bindingBlows", amount: 5 },
-    preview: { base: 0, step: 5, unit: "dodatkowych ciosów" },
+    preview: {
+      base: 0,
+      step: 5,
+      unit: {
+        one: "dodatkowy cios",
+        few: "dodatkowe ciosy",
+        many: "dodatkowych ciosów",
+      },
+    },
   },
   nimbleHands: {
     skill: "toolmaking",
@@ -305,6 +377,82 @@ export const BRANCHES = {
     description: "Sznur cofa 10 ciosów zużycia tłuka.",
     costs: [3],
     effect: { kind: "action", action: "repair" },
+  },
+  // The branches of the five spell trees, in the order of D-379. The numbers of the preview are the
+  // numbers the player sees before the purchase; the effects give only the change per rank.
+  longerWrap: {
+    skill: "wrapSpell",
+    name: "Dłuższa otulina",
+    description: "Otulina trwa dłużej",
+    costs: [1, 1],
+    effect: { kind: "wrapMinutes", amount: 20 },
+    preview: { base: 60, step: 20, unit: "min" },
+  },
+  cheaperWrap: {
+    skill: "wrapSpell",
+    name: "Tańsza otulina",
+    description: "Otul kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "wrapEnergy", amount: 5 },
+    preview: { base: 25, step: -5, unit: "energii natury" },
+  },
+  secondSkin: {
+    skill: "wrapSpell",
+    name: "Druga skóra",
+    description: "Otulina nie mija z czasem, pęka po 3 ciosach",
+    costs: [3],
+    effect: { kind: "lastingWrap", blows: 3 },
+  },
+  strongerSpark: {
+    skill: "sparkSpell",
+    name: "Mocniejsza iskra",
+    description: "Większe obrażenia Iskrą",
+    costs: [1, 1, 1],
+    effect: { kind: "damage", actions: ["spark"], amount: 2 },
+    preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
+  },
+  firstBlow: {
+    skill: "sparkSpell",
+    name: "Rozbłysk",
+    description:
+      "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
+    costs: [3],
+    effect: { kind: "firstStrike" },
+  },
+  galeOpening: {
+    skill: "gustSpell",
+    name: "Zawierucha",
+    description: "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
+    costs: [3],
+    effect: { kind: "action", action: "gale" },
+  },
+  furtherSense: {
+    skill: "senseSpell",
+    name: "Dalsze wyczucie",
+    description: "Wyczucie sięga dalej",
+    costs: [1, 2],
+    effect: { kind: "senseRadius", amount: 1 },
+    preview: {
+      base: 2,
+      step: 1,
+      unit: { one: "krok", few: "kroki", many: "kroków" },
+    },
+  },
+  widerSense: {
+    skill: "senseSpell",
+    name: "Szersze wyczucie",
+    description: "Więcej pól odsłoniętych jednym Wyczuciem",
+    costs: [1, 2],
+    effect: { kind: "senseTiles", amount: 1 },
+    preview: { base: 1, step: 1, unit: "szt." },
+  },
+  deeperRenew: {
+    skill: "renewSpell",
+    name: "Głębsza odnowa",
+    description: "Odnowa cofa więcej ciosów zużycia",
+    costs: [1, 1, 1],
+    effect: { kind: "renewBlows", amount: 2 },
+    preview: { base: 4, step: 2, unit: BLOW_UNIT },
   },
 } as const satisfies Record<string, BranchDef>;
 

@@ -626,7 +626,7 @@ test("the bear has its icon, 120 health, strikes for 20 and keeps one rule, a st
 // D-290: the group of each action and the section and place of each condition in the pick of the
 // rule panel, written out in the order the pick shows them.
 test("each action names its group and each condition its section and place in the pick", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in five named groups"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
   // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line"
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
@@ -646,10 +646,16 @@ test("each action names its group and each condition its section and place in th
       ["strike", "foodAndCombat"],
       ["kick", "foodAndCombat"],
       ["dodge", "foodAndCombat"],
+      ["spark", "foodAndCombat"],
+      ["gust", "foodAndCombat"],
+      ["gale", "foodAndCombat"],
       ["pressure", "foodAndCombat"],
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
       ["repair", "crafting"],
+      ["wrap", "spells"],
+      ["sense", "spells"],
+      ["renew", "spells"],
     ],
   );
   const written = {
@@ -1099,6 +1105,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "repair", item: "club" },
         ],
       ],
+      ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
+      ["Rzucanie czaru Iskra", [{ action: "spark" }]],
+      ["Rzucanie czaru Podmuch", [{ action: "gust" }, { action: "gale" }]],
+      ["Rzucanie czaru Wyczucie", [{ action: "sense" }]],
+      ["Rzucanie czaru Odnowa", [{ action: "renew" }]],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -1127,7 +1138,7 @@ test("the elemental mage has all listed skills as predispositions", () => {
     [...ARCHETYPES.elementalMage.predispositions].sort(),
     Object.keys(SKILLS).sort(),
   );
-  assert.equal(Object.keys(SKILLS).length, 10);
+  assert.equal(Object.keys(SKILLS).length, 15);
 });
 
 test("the tree of Eksploracja, whose first action is held from the start, is revealed by the first finished exploration, and no other tree has an event of its own", () => {
@@ -1144,14 +1155,14 @@ test("the tree of Eksploracja, whose first action is held from the start, is rev
 const ROWS = [
   {
     event: { kind: "chilled" },
-    actions: ["wander"],
+    actions: ["wander", "wrap"],
     conditions: ["temperatureBelow"],
     items: [],
   },
   {
     // An item enters with the revealed tile that holds it.
     event: { kind: "explored" },
-    actions: ["walkTo", "gather"],
+    actions: ["walkTo", "gather", "sense"],
     conditions: ["hereBelow", "itemBelow"],
     items: [],
   },
@@ -1212,7 +1223,7 @@ const ROWS = [
     // The first creature attack reveals the combat health conditions, the condition on an empty place
     // and the action that puts a piece on the gear (D-143, D-458, D-459).
     event: { kind: "attacked", creature: "wolf" },
-    actions: ["strike", "kick", "dodge", "equip"],
+    actions: ["strike", "kick", "dodge", "spark", "gust", "equip"],
     conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
     items: [],
   },
@@ -1234,6 +1245,20 @@ const ROWS = [
     // D-121, D-195: „Napraw”, which a branch of the tree of simple tools opens, is discovered with its tree.
     event: { kind: "treeDiscovered", skill: "toolmaking" },
     actions: ["repair"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-150: „Zawierucha” is discovered with the tree of „Podmuch”, the tree whose branch opens it.
+    event: { kind: "treeDiscovered", skill: "gustSpell" },
+    actions: ["gale"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first club crafted brings „Odnów”.
+    event: { kind: "crafted", item: "club" },
+    actions: ["renew"],
     conditions: [],
     items: [],
   },

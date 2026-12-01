@@ -223,7 +223,7 @@ function fought() {
 }
 
 test("the minutes of a fight count to the fight, the minute of the attack to what the character was doing, and the last minute of a death in the fight too", () => {
-  // decision: D-71 "In each game minute of combat the body and the nature energy stand still"
+  // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-61 "A character whose health reaches zero through combat dies with the cause combat in the game minute of the combat turns"
   // decision: D-135 "A manual map run keeps the longest streak it reached"
   // decision: D-369 "A manual map run keeps, in the map run of the game state and so in the saved game state"

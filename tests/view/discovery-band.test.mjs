@@ -25,7 +25,7 @@ const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000003;
 const SENTENCE = "Gra dopisała regułę w grupie „Program”: Zawsze → Eksploruj.";
 const CHILL_TEXT =
-  "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura poniżej … °C.";
+  "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura poniżej … °C.";
 
 // What the first finished exploration of a tile with sticks and berries reveals.
 const EXPLORED = {

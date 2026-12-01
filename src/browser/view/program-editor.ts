@@ -123,9 +123,10 @@ export function dropRule(
   return replaceRules(removed, groupId, rules);
 }
 /**
- * An action that names a resource of the map: „Idź” and „Zbierz”. Every other action names
- * nothing — „Idź — ognisko” and the actions on the campfire and the backpack among them, whose
- * campfire and pieces the simulation picks — so the editor offers it without a target.
+ * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, and „Wyczuj”, which takes
+ * a resource as „Zbierz” does (D-289). Every other action names nothing — „Idź — ognisko” and the
+ * actions on the campfire and the backpack among them, whose campfire and pieces the simulation
+ * picks — so the editor offers it without a target.
  */
 type ResourceAction = Extract<Action, { resource: ResourceId }>;
 
@@ -133,6 +134,7 @@ const RESOURCE_ACTION_KINDS: readonly ActionKind[] = [
   "walkTo",
   "gather",
   "patrol",
+  "sense",
 ];
 
 function takesResource(kind: ActionKind): kind is ResourceAction["kind"] {
@@ -702,7 +704,7 @@ export function conditionPick(
  * The pick of the action field, in the groups of the data: the actions the Understanding holds and
  * the archetype teaches, and the held action's kind where they do not hold it. A branch action
  * stands greyed — „gałąź niewykupiona” during a map run, „wybierzesz w przejściu postaci, która ją
- * kupiła” with none; „Idź”, „Zbierz” and „Obchód” with no target to name, „nie znasz jeszcze celu”.
+ * kupiła” with none; „Idź”, „Zbierz”, „Obchód” and „Wyczuj” with no target to name, „nie znasz jeszcze celu”.
  * The actions of combat stand picked outside combat too. Pure.
  */
 export function actionPick(
@@ -802,7 +804,7 @@ export function conditionTargetPick(
 }
 
 /**
- * The pick of the action's target: the resources for „Idź”, „Zbierz” and „Obchód”, the items its kind
+ * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód” and „Wyczuj”, the items its kind
  * takes for „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
  */
 export function actionTargetPick(

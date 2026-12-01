@@ -257,7 +257,7 @@ test("the fills of satiety and health below their thresholds pulse from full to 
 // frame of the temperature cell, and a pulse under reduced motion.
 test("below its threshold the marker of the scale pulses together with the zone it stands in and no other, the frame of the temperature cell never pulses", async () => {
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red and its fill pulses in its own colour, on the scale the marker together with the zone it stands in"
-  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile, also once the temperature stands at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame of the button on a map that does not cool it, with no pulse"
+  // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body, and the plain frame on a map that does not cool it, with no pulse"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(
       document,

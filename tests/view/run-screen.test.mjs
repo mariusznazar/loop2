@@ -185,7 +185,7 @@ function firstChill() {
   assert.equal(state.run.minute, 84, "precondition: the first chill");
   assert.deepEqual(
     state.discovery?.actions,
-    ["wander"],
+    ["wander", "wrap"],
     "precondition: the first chill holds its discovery",
   );
   return state;

@@ -7,6 +7,7 @@ import {
 } from "../sim/data/skills.js";
 import { branchRank, paidPractice, skillProgress } from "../sim/skills.js";
 import type { Character, Practice } from "../sim/types.js";
+import { countedName } from "./counted-name.js";
 
 /**
  * The row of a known tree on the screen Postać (D-199), in its columns: the tree's name, „poziom
@@ -58,9 +59,10 @@ function previewNumber(value: number): string {
 
 /**
  * The value a branch with a numeric preview gives at `rank` bought steps, 0 for none, with its unit:
- * its value with no step plus its change for each step, never below its floor. The screen Postać
- * writes „teraz → po kupnie” from it and the screen Wiedza the line of the branch's steps (D-199,
- * D-416). Pure.
+ * its value with no step plus its change for each step, never below its floor. A unit of one string
+ * stands as the data give it; a unit of three forms stands in the form the value takes in Polish by
+ * the rule of `countedName` („1 cios”, „4 ciosy”, „5 ciosów”). The screen Postać writes „teraz → po
+ * kupnie” from it and the screen Wiedza the line of the branch's steps (D-199, D-416). Pure.
  */
 export function rankValue(
   preview: NonNullable<BranchDef["preview"]>,
@@ -70,7 +72,11 @@ export function rankValue(
     preview.minimum ?? -Infinity,
     preview.base + preview.step * rank,
   );
-  return `${previewNumber(value)} ${preview.unit}`;
+  const unit =
+    typeof preview.unit === "string"
+      ? preview.unit
+      : countedName(value, preview.unit);
+  return `${previewNumber(value)} ${unit}`;
 }
 
 /** The branch's current rank and, while another is available, its preview and price. Pure. */

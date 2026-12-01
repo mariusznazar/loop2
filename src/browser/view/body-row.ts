@@ -9,6 +9,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
+import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 
@@ -63,7 +64,8 @@ export type BodyNote = { text: string; danger: boolean };
 
 /**
  * The words of the note under temperature: „marznie” in `danger`, otherwise „przy ogniu”, „nie
- * stygnie” or „bez ognia {n} min” in `text-secondary` (D-337). Pure.
+ * stygnie”, „otulina {n} min”, „otulina, {n} ciosów” or „bez ognia {n} min” in `text-secondary`
+ * (D-337). Pure.
  */
 export function temperatureNoteText(note: TemperatureNote): BodyNote {
   switch (note.kind) {
@@ -73,6 +75,10 @@ export function temperatureNoteText(note: TemperatureNote): BodyNote {
       return { text: "przy ogniu", danger: false };
     case "not-cooling":
       return { text: "nie stygnie", danger: false };
+    case "wrap-minutes":
+      return { text: `otulina ${note.minutes} min`, danger: false };
+    case "wrap-blows":
+      return { text: `otulina, ${note.blows} ciosów`, danger: false };
     case "minutes":
       return { text: `bez ognia ${note.minutes} min`, danger: false };
   }
@@ -163,11 +169,13 @@ function zoneOf(temperature: number): TemperatureZone {
 
 /**
  * What acts on the character, for the frame of the temperature cell (D-337): warming while
- * something burns on the character's tile, whatever the temperature, otherwise cooling where the
- * map cools the body, as the body's own step reads it, and plain where it does not. Pure.
+ * something burns on the character's tile or Otulina lasts, whatever the temperature, otherwise
+ * cooling where the map cools the body, as the body's own step reads it, and plain where it does
+ * not. Pure.
  */
 function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
-  if (warmthAt(run, run.character.at) > 0) return "warming";
+  if (warmthAt(run, run.character.at) > 0 || wrapLeft(run) !== null)
+    return "warming";
   const cooled = bodyMinute(run.body, 0, map).body.temperature;
   return cooled < run.body.temperature ? "cooling" : "plain";
 }
