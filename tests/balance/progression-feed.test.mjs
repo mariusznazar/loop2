@@ -1,0 +1,496 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  advanceMinutes,
+  end,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
+import {
+  DEFAULT_CAP_MINUTES,
+  makeState,
+  seedRange,
+} from "../../balance/engine.mjs";
+import { LOOP_START_MS } from "../../balance/loop.mjs";
+import { applyOverlay } from "../../balance/overlay.mjs";
+import {
+  measureProgression,
+  renderProgression,
+  skillsFor,
+  stockFor,
+} from "../../balance/progression.mjs";
+import {
+  REFERENCE_PROGRAMS,
+  always,
+  eat,
+  explore,
+  gather,
+  itemBelow,
+  patrol,
+  program,
+  satietyBelow,
+  walkTo,
+  wander,
+} from "../sim/reference-programs.mjs";
+
+// The stock of a take list fed by the supplier of a candidate (D-477), on made-up maps laid by an
+// overlay apart from the game's maps. All of them are warm, so a character dies of hunger alone.
+// Larder holds sticks and berries and is solved from an empty chest; each solved run brings out what
+// the bring list of its program names, which the character gathers in full before the completion.
+// Quarry alone lays stone, beside sticks, and asks a longer streak than a character lives through
+// without food: its program, which takes berries and patrols for stone with the rank of the branch
+// „Obchód” that a practice of gathering of 160 buys, solves no map run from an empty chest and
+// every one with five berries. Pit lays stone and berries and is solved from an empty chest. Barren
+// is Quarry with its stone at a density of 0.
+
+const MADE_UP_MAP = {
+  region: "Las",
+  width: 4,
+  height: 4,
+  entrance: { col: 1, row: 1 },
+  ambientTemperature: 36,
+  stepMinutes: 5,
+  solving: { streak: 320 },
+  solvingText: "bez utraty zdrowia",
+  goalText: "Przetrwać.",
+  completionText: "Rozwiązana",
+};
+const STICKS = { id: "stick", density: 1, stock: 12, renewMinutes: 30 };
+const BERRIES = { id: "berry", density: 1, stock: 8, renewMinutes: 40 };
+const STONES = { id: "stone", density: 1, stock: 12, renewMinutes: 30 };
+const FEED_MAPS = {
+  feedLarder: {
+    ...MADE_UP_MAP,
+    name: "Larder",
+    resources: [STICKS, BERRIES],
+    solving: { streak: 240 },
+  },
+  feedQuarry: {
+    ...MADE_UP_MAP,
+    name: "Quarry",
+    resources: [STONES, STICKS],
+    opensAfter: "feedLarder",
+  },
+  feedPit: {
+    ...MADE_UP_MAP,
+    name: "Pit",
+    resources: [STONES, BERRIES],
+    solving: { streak: 240 },
+  },
+  feedBarren: {
+    ...MADE_UP_MAP,
+    name: "Barren",
+    resources: [{ ...STONES, density: 0 }],
+  },
+  feedWall: {
+    ...MADE_UP_MAP,
+    name: "Wall",
+    resources: [STICKS, BERRIES],
+    solving: { streak: 240 },
+    opensAfter: "feedQuarry",
+  },
+};
+const PRACTICE = { smallItemGathering: 160 };
+/** The bound of stock runs the cases give, far below the instrument's own, where no case reaches it. */
+const BOUND = 8;
+
+/** A program of Larder: it keeps `berries` berries and eight sticks and brings out what `bring` names. */
+function larderProgram(bring, berries = 7) {
+  return program({
+    bring,
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [satietyBelow(50), eat],
+          [itemBelow("stick", 8), gather("stick")],
+          [itemBelow("berry", berries), gather("berry")],
+          [itemBelow("stick", 8), walkTo("stick")],
+          [itemBelow("berry", berries), walkTo("berry")],
+          [always, explore],
+          [always, wander],
+        ],
+      },
+    ],
+  });
+}
+
+/** A program of Quarry: it takes what `take` names, patrols for stone and brings out what `bring` names. */
+function quarryProgram({ take = [["berry", 5]], bring = [["stone", 2]] } = {}) {
+  return program({
+    take,
+    bring,
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [satietyBelow(50), eat],
+          [itemBelow("stone", 4), patrol("stone")],
+          [itemBelow("stone", 4), walkTo("stone")],
+          [always, explore],
+          [always, wander],
+        ],
+      },
+    ],
+  });
+}
+
+/** A program of Pit: it brings out one stone and five berries. */
+const PIT_PROGRAM = program({
+  bring: [
+    ["stone", 1],
+    ["berry", 5],
+  ],
+  groups: [
+    {
+      name: "Program",
+      rules: [
+        [satietyBelow(50), eat],
+        [itemBelow("stone", 1), gather("stone")],
+        [itemBelow("berry", 7), gather("berry")],
+        [itemBelow("stone", 1), walkTo("stone")],
+        [itemBelow("berry", 7), walkTo("berry")],
+        [always, explore],
+        [always, wander],
+      ],
+    },
+  ],
+});
+
+/** A list as the trip plan writes it, from `{ item: count }`. */
+function listOf(counts) {
+  return Object.entries(counts).map(([item, count]) => ({ item, count }));
+}
+
+/** Larder as a candidate: it takes nothing, so it has no feed. */
+function larder(bring, berries) {
+  return {
+    mapId: "feedLarder",
+    program: larderProgram(bring, berries),
+    feed: null,
+  };
+}
+
+/** A candidate fed by `supplier` up to what `target` names ({ item: count }). */
+function fedBy(supplier, mapId, candidateProgram, target) {
+  return {
+    mapId,
+    program: candidateProgram,
+    feed: {
+      mapId: supplier.mapId,
+      program: supplier.program,
+      target: listOf(target),
+    },
+  };
+}
+
+/** Runs `work` with the made-up maps laid on the game's data, and restores the data after it. */
+function withFeedMaps(work) {
+  const restore = applyOverlay({ MAPS: FEED_MAPS });
+  try {
+    return work();
+  } finally {
+    restore();
+  }
+}
+
+/** The stock of `take` ({ item: count }) from `candidates`, on the made-up maps. */
+function stockOf(take, candidates, maxRuns = BOUND) {
+  return withFeedMaps(() =>
+    stockFor({
+      take: listOf(take),
+      candidates,
+      practice: PRACTICE,
+      maxRuns,
+    }),
+  );
+}
+
+// decision: D-477 "Only where no such attempt holds the whole list does a candidate get one fed attempt too, where its map lays, at a density above 0, an item of the list that the attempt holding the most pieces of the list holds fewer of than the list asks, its own item, and its own best program took its stock from a map, its supplier."
+test("an item laid only on a map whose best program cannot live through it from an empty chest reaches the stock by a fed attempt", () => {
+  const supplier = larder([
+    ["stick", 3],
+    ["berry", 5],
+  ]);
+  const quarry = quarryProgram({
+    take: [
+      ["berry", 5],
+      ["stick", 3],
+    ],
+  });
+  const take = { stone: 2, berry: 5, stick: 3 };
+  const unfed = stockOf(take, [
+    supplier,
+    { mapId: "feedQuarry", program: quarry, feed: null },
+  ]);
+  assert.equal(unfed.complete, false, "precondition: no empty chest gives it");
+  assert.equal(unfed.chest.stone ?? 0, 0, "precondition");
+  const stock = stockOf(take, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarry, { berry: 5, stick: 3 }),
+  ]);
+  // A run of Larder brings five berries and three sticks, the run of Quarry takes them and brings two
+  // stone, and the run of Larder after it brings both back.
+  assert.equal(stock.runs, 3);
+  assert.equal(stock.complete, true);
+  assert.deepEqual(stock.chest, { stone: 2, berry: 5, stick: 3 });
+  assert.deepEqual(stock.chestPieces, []);
+  assert.equal(stock.mapId, "feedQuarry");
+  assert.equal(stock.feederMapId, "feedLarder");
+});
+
+// decision: D-477 "A fed attempt runs in one game state with one chest that starts empty: while the chest holds fewer of an own item of the candidate than the list asks, runs of the supplier by its best program fill the chest up to what the candidate's own stock held of each item its best program takes, and a run of the candidate by its best program follows, and after them a closing fill by the supplier brings each other item of the measured list up to the count the list asks."
+test("a fill goes on until the chest holds the fill target, and the closing fill until it holds the measured list's count of each other item", () => {
+  const supplier = larder([
+    ["berry", 2],
+    ["stick", 1],
+  ]);
+  // The candidate takes no stick, so only the closing fill asks for the six of the list.
+  const stock = stockOf({ stone: 2, berry: 5, stick: 6 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+  ]);
+  // The fill: three runs of Larder, 6 berries and 3 sticks. The run of Quarry takes 5 berries and
+  // brings 2 stone: 1 berry. The closing fill: three runs, to 7 berries and 6 sticks.
+  assert.equal(stock.runs, 7);
+  assert.deepEqual(stock.chest, { berry: 7, stick: 6, stone: 2 });
+  assert.equal(stock.complete, true);
+});
+
+test("a run of the candidate follows another with no fill between where the chest still holds the fill target", () => {
+  const supplier = larder([["berry", 10]], 11);
+  const stock = stockOf({ stone: 4, berry: 5 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+  ]);
+  // One run of Larder brings 10 berries, two runs of Quarry take 5 each and bring 2 stone each, and
+  // one run of Larder closes.
+  assert.equal(stock.runs, 4);
+  assert.deepEqual(stock.chest, { berry: 10, stone: 4 });
+});
+
+test("the closing fill makes no run where the chest already holds the rest of the list", () => {
+  const supplier = larder([["berry", 5]]);
+  const stock = stockOf({ stone: 2 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+  ]);
+  assert.equal(stock.runs, 2);
+  assert.deepEqual(stock.chest, { berry: 0, stone: 2 });
+});
+
+test("an item of the list that the candidate's map lays but an empty chest already gave enough of is no own item, and the closing fill brings it back", () => {
+  const supplier = larder([
+    ["berry", 5],
+    ["stick", 3],
+  ]);
+  const quarry = quarryProgram({
+    take: [
+      ["berry", 5],
+      ["stick", 3],
+    ],
+  });
+  const stock = stockOf({ stone: 2, stick: 3 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarry, { berry: 5, stick: 3 }),
+  ]);
+  assert.equal(stock.runs, 3);
+  assert.equal(stock.complete, true);
+  assert.equal(stock.chest.stone, 2);
+  assert.equal(stock.chest.stick, 3);
+});
+
+// decision: D-477 "The runs of the candidate, each fill and the closing fill each stay within the bound of stock runs, a fill that does not reach its target ends the runs of the candidate, and the runs of a supplier are never fed themselves, so a fed attempt is one level deep."
+test("a fill that does not reach its target within the bound ends the runs of the candidate, and the closing fill still follows", () => {
+  const supplier = larder([["berry", 1]]);
+  const stock = stockOf(
+    { stone: 2, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 })],
+    4,
+  );
+  // Four runs of Larder bring 4 berries, short of the target, so no run of Quarry is made, and one
+  // run of the closing fill brings the fifth: more pieces of the list than the 4 of Larder alone.
+  assert.equal(stock.runs, 5);
+  assert.equal(stock.complete, false);
+  assert.deepEqual(stock.chest, { berry: 5 });
+  assert.equal(stock.mapId, "feedQuarry");
+});
+
+test("the closing fill stops at the bound where the supplier never brings what the list asks", () => {
+  const supplier = larder([["berry", 5]]);
+  const stock = stockOf(
+    { stone: 2, berry: 5, moss: 1 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 })],
+    4,
+  );
+  // One run of Larder, one of Quarry, and four of the closing fill, none of which finds moss.
+  assert.equal(stock.runs, 6);
+  assert.equal(stock.complete, false);
+  assert.deepEqual(stock.chest, { berry: 20, stone: 2 });
+});
+
+test("the runs of the candidate stop at the bound, and the closing fill follows them", () => {
+  const supplier = larder([["berry", 5]]);
+  const stock = stockOf(
+    { stone: 20, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 })],
+    3,
+  );
+  // Three times a run of Larder and a run of Quarry, and one run of Larder to close.
+  assert.equal(stock.runs, 7);
+  assert.equal(stock.complete, false);
+  assert.deepEqual(stock.chest, { berry: 5, stone: 6 });
+});
+
+// decision: D-477 "The stock is then the best of all the attempts, one that holds the whole list first, then fewer runs, else more pieces of the list, the attempts from an empty chest standing first, so a fed attempt is taken only where it is strictly better."
+test("a list that one map completes from an empty chest takes the same stock, with the same runs, though a fed attempt would take fewer", () => {
+  const supplier = larder([["berry", 5]]);
+  const pit = { mapId: "feedPit", program: PIT_PROGRAM, feed: null };
+  const quarry = quarryProgram({ bring: [["stone", 4]] });
+  const take = { stone: 4, berry: 5 };
+  const unfed = stockOf(take, [
+    supplier,
+    pit,
+    { mapId: "feedQuarry", program: quarry, feed: null },
+  ]);
+  assert.equal(unfed.runs, 4, "precondition: Pit gives one stone a run");
+  assert.equal(unfed.complete, true, "precondition");
+  const fed = fedBy(supplier, "feedQuarry", quarry, { berry: 5 });
+  const alone = stockOf(take, [supplier, fed]);
+  assert.equal(alone.runs, 3, "precondition: the fed attempt takes fewer");
+  assert.deepEqual(stockOf(take, [supplier, pit, fed]), unfed);
+  assert.equal(Object.hasOwn(unfed, "feederMapId"), false);
+});
+
+test("a candidate whose map lays a missing item at a density of 0 alone gets no fed attempt", () => {
+  const supplier = larder([["berry", 6]]);
+  const stock = stockOf(
+    { stone: 1, berry: 40 },
+    [supplier, fedBy(supplier, "feedBarren", quarryProgram(), { berry: 5 })],
+    4,
+  );
+  // Four runs of Larder from an empty chest, 6 berries each.
+  assert.equal(stock.runs, 4);
+  assert.deepEqual(stock.chest, { berry: 24 });
+  assert.equal(stock.mapId, "feedLarder");
+});
+
+test("a fed attempt that holds no more of the list than an attempt from an empty chest leaves that attempt in place", () => {
+  // The candidate takes nothing to Quarry, so no run of it is solved, fed or not.
+  const supplier = larder([["berry", 5]]);
+  const stock = stockOf(
+    { stone: 2, berry: 5 },
+    [supplier, fedBy(supplier, "feedQuarry", quarryProgram({ take: [] }), {})],
+    3,
+  );
+  assert.equal(stock.mapId, "feedLarder");
+  assert.equal(stock.runs, 3);
+  assert.equal(Object.hasOwn(stock, "feederMapId"), false);
+});
+
+/** One manual map run of the n-th seed by `runProgram`, played with the game's own functions. */
+function played(state, mapId, runProgram, seed) {
+  const [character] = state.team.characters;
+  const skilled = {
+    ...state,
+    lastSeed: seed,
+    team: {
+      ...state.team,
+      characters: [{ ...character, skills: skillsFor(runProgram, PRACTICE) }],
+    },
+  };
+  const sent = send(
+    setProgram(skilled, runProgram).state,
+    { mapId, characterId: character.id },
+    LOOP_START_MS,
+  ).state;
+  return end(advanceMinutes(sent, DEFAULT_CAP_MINUTES).state).state;
+}
+
+// Catches the runs of the two maps seeded apart, a run with the program or the ranks of the other
+// map, and a chest that is not the one the runs of the game leave.
+// decision: D-477 "In its mode `progression` the balance instrument brings out the stock of a program's list „Zabierz” by manual runs of solved candidate maps through the game's own functions:"
+test("a fed attempt leaves the chest the game leaves after the same runs from one state, each with the program and ranks of its map and seeded by its place", () => {
+  const supplier = larder(
+    [
+      ["stick", 15],
+      ["berry", 15],
+    ],
+    7,
+  );
+  const quarry = quarryProgram();
+  const stock = stockOf({ stone: 2, berry: 12 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarry, { berry: 5 }),
+  ]);
+  const chest = withFeedMaps(() => {
+    let state = makeState({ solvedMaps: ["feedLarder", "feedQuarry"] });
+    state = played(state, "feedLarder", supplier.program, 1);
+    state = played(state, "feedQuarry", quarry, 2);
+    for (let seed = 3; (state.team.chest.pieces.berry ?? 0) < 12; seed += 1) {
+      assert.ok(seed <= 10, "precondition: the closing fill ends");
+      state = played(state, "feedLarder", supplier.program, seed);
+    }
+    assert.equal(state.team.chest.pieces.stone, 2, "precondition");
+    return state.team.chest.pieces;
+  });
+  assert.deepEqual(stock.chest, chest);
+});
+
+const MEASURED = {
+  feedLarderProgram: larderProgram([
+    ["berry", 5],
+    ["stick", 3],
+  ]),
+  // No map lays moss, so no stock of this program holds any and its fill target asks none.
+  feedQuarryProgram: quarryProgram({
+    take: [
+      ["berry", 5],
+      ["moss", 1],
+    ],
+  }),
+  feedWallProgram: program({
+    take: [
+      ["stone", 2],
+      ["berry", 5],
+    ],
+    bring: [],
+    groups: [{ name: "Program", rules: [[satietyBelow(50), eat]] }],
+  }),
+};
+
+/** The measurement of the made-up wall behind Quarry, with the program that takes stone as the thing program, and its text. */
+function measuredWall() {
+  Object.assign(REFERENCE_PROGRAMS, MEASURED);
+  try {
+    return withFeedMaps(() => {
+      const result = measureProgression({
+        mapIds: ["feedWall"],
+        seeds: seedRange(1, 2),
+        programIds: Object.keys(MEASURED),
+        practice: PRACTICE,
+        thingProgramId: "feedWallProgram",
+      });
+      return { result, text: renderProgression(result) };
+    });
+  } finally {
+    for (const id of Object.keys(MEASURED)) delete REFERENCE_PROGRAMS[id];
+  }
+}
+
+// decision: D-468 "The function that takes the stock brings out a candidate's supply by manual runs of the map that supplied the candidate's own stock where no one map completes the list „Zabierz” (D-477)."
+test("a measurement feeds a candidate by the map its own measurement took its best program's stock from, up to what that stock held, and the sentence under the comparison names both maps", () => {
+  const { result, text } = measuredWall();
+  const row = result.rows.find((each) => each.programId === "feedWallProgram");
+  assert.equal(row.stock.complete, true);
+  assert.equal(row.stock.mapId, "feedQuarry");
+  assert.equal(row.stock.feederMapId, "feedLarder");
+  // Larder, Quarry and Larder again, as the fill target holds the berries and no moss.
+  assert.equal(row.stock.runs, 3);
+  assert.equal(row.stock.chest.stone, 2);
+  assert.equal(row.stock.chest.berry, 5);
+  const sentence = text.trimEnd().split("\n\n").at(-1);
+  const [, runs] = sentence.split("the stock from Larder, Quarry:");
+  assert.ok(runs.includes("Quarry") && runs.includes("Larder"), sentence);
+  assert.equal(sentence.match(/\./g).length, 1, "one sentence");
+});
