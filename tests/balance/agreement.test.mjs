@@ -571,6 +571,37 @@ test("on Las — głębiej with the program that fights with Iskra and its chest
   assert.ok(minutes.size > 1);
 });
 
+// Martwa strefa suppresses every spell tree of the mage (D-120), so there the program that fights with
+// „Iskra” and lights its fire with „Płomyk” is passed over at those rules, alike in the game and in the
+// instrument.
+const DEAD_ZONE_CASE = {
+  mapId: "deadZone",
+  program: forestDeepSparkBest,
+  chest: { stick: 8, berry: 7 },
+  solvedMaps: prerequisitesOf("deadZone"),
+};
+
+test("precondition: on Martwa strefa the program that fights with Iskra meets an attack on some seed", () => {
+  const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const attacked = seeds.filter(
+    (seed) =>
+      runOnce({
+        mapId: DEAD_ZONE_CASE.mapId,
+        program: DEAD_ZONE_CASE.program,
+        chest: DEAD_ZONE_CASE.chest,
+        seed,
+        capMinutes: CAP_MINUTES,
+      }).attacks > 0,
+  );
+  assert.ok(attacked.length > 0, "some seed met an attack");
+});
+
+// invariant: instrument-game-agreement
+test("on Martwa strefa, which suppresses the spells, with the program that fights with Iskra and its chest the instrument ends each seed as the game does", () => {
+  const minutes = agrees(DEAD_ZONE_CASE);
+  assert.ok(minutes.size > 1);
+});
+
 // invariant: instrument-game-agreement
 test("on Las — jar with two pieces of the chest, one of them worn, taken by the program the instrument ends each seed as the game does, the pieces with it", () => {
   const minutes = agrees({

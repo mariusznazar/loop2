@@ -1708,6 +1708,58 @@ test("the stylesheets let the reason of a greyed pick cell break only between it
   });
 });
 
+// Breaks: the frame of a greyed cell winning over the frame in `selected` of a chosen one, so a value a
+// rule holds outside what may be picked does not show as the one chosen; a chosen greyed cell losing
+// its dashed frame or its grey name, so it looks as one that may be picked; a greyed cell that is not
+// chosen taking the frame in `selected`.
+test("the stylesheets draw a chosen greyed pick cell with its dashed frame in selected and its name in text-disabled, and a greyed one not chosen with its frame in text-disabled", async () => {
+  // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed"
+  await withPage(async ({ document, window }) => {
+    const style = document.createElement("style");
+    style.textContent = stylesheetWithPointerClass();
+    document.head.append(style);
+    const draw = async (chosen) =>
+      drawnElement(
+        await drawn(
+          document,
+          createElement(ReactPickCell, {
+            text: PICK_TEXT,
+            chosen,
+            greyed: true,
+            reason: PICK_REASON,
+          }),
+        ),
+      );
+    const look = (cell) => ({
+      frame: lastDeclared(document, cell, "border-color"),
+      line: lastDeclared(document, cell, "border-style"),
+      name: window.getComputedStyle(cell).color,
+      background: lastDeclared(
+        document,
+        cell,
+        "background-color",
+        "background",
+      ),
+    });
+    const chosen = await draw(true);
+    const other = await draw(false);
+    const expected = {
+      frame: "var(--selected)",
+      line: "dashed",
+      name: "var(--text-disabled)",
+      background: "transparent",
+    };
+    assert.deepEqual(look(chosen), expected, "chosen and greyed");
+    assert.deepEqual(
+      look(other),
+      { ...expected, frame: "var(--text-disabled)" },
+      "greyed and not chosen",
+    );
+    chosen.classList.add("is-hovered");
+    assert.deepEqual(look(chosen), expected, "chosen, under the pointer");
+  });
+});
+
 // Breaks: a cell that takes its tab index from an effect of its panel instead of from the property
 // has none at its first drawing, so the keyboard finds it out of the order of Tab; a cell that sets
 // a tab index when none is given puts every cell of a grid in the order of Tab, which D-306 forbids.

@@ -375,7 +375,9 @@ Kontrolki odstępujące od tej listy stanów:
   wyszarzona (stan disabled) ma ramkę przerywaną w `text-disabled` — słowo
   kluczowe `dashed`, bez nowej wartości — z nazwą też w `text-disabled` i z powodem w `text-secondary` (D-289), który łamie się tylko między słowami, a nazwa komórki także w słowie, gdy żaden odstęp nie pomaga;
   pod kursorem nie dostaje tła `highlight`; klawiatura dochodzi do wyszarzonej komórki, żeby przeczytać jej
-  powód, a wybór jej niczego nie robi. Error nie dotyczy, bo komórka nie ma
+  powód, a wybór jej niczego nie robi; wybrana i zarazem wyszarzona, jak wartość reguły spoza tego, co
+  wolno wybrać (D-289), wygląda jak wyszarzona, a jej przerywana ramka stoi w `selected`, więc widać,
+  że to ona jest wybrana (D-40). Error nie dotyczy, bo komórka nie ma
   wpisu, który mógłby być błędny; empty nie dotyczy, bo komórka jest jedną
   pozycją, nie listą; loading nie dotyczy, bo żaden formularz czekający na
   serwer jej nie ma. Ikona czynności w komórce jest rysowana maską w kolorze
@@ -1080,8 +1082,10 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   pierwszej linii nazwę w `text`, a pod nią szczegół w `text-secondary` w
   rozmiarze szczegółu: „≈ 16 z 16 kafelków · po 12 · +1 co 30 min”, przy stworzeniu
   szansę, spokój i średni odstęp; „nie odnawia się” w `warning`; „wnosisz najwyżej
-  {n}” i „wynosisz najwyżej {n}” w `warning`. Części, której mapa nie ma, nie
-  rysuje się wcale.
+  {n}” i „wynosisz najwyżej {n}” w `warning`, a pod nimi, przy mapie, której dane
+  wygaszają umiejętności, wiersz „gasi: {umiejętność}” na każdą z nich w kolejności
+  danych mapy, też w `warning`, więc „Odbiera” stoi także na mapie bez pułapu, która
+  coś wygasza (D-327). Części, której mapa nie ma, nie rysuje się wcale.
   W „Czyha” mapy, której dane nazywają stworzenie do rekordu, pod wierszem szansy
   tego stworzenia stoi jego rekord „niedźwiedź: {n} z {zdrowie}”, pisany jak w
   wierszu katalogu („ze 120”, „z 24”), w roli `text`, jak nazwa stworzenia, i dopiero po pierwszej ocenie na tej mapie (D-440).

@@ -17,8 +17,15 @@ import {
 } from "../../dist/browser/view/map-lines.js";
 
 // The made-up cases below change one field of Las or Las — głębiej, so each case names the field.
-const { forestEdge, forest, forestDeep, forestLair, forestRavine, slope } =
-  MAPS;
+const {
+  deadZone,
+  forestEdge,
+  forest,
+  forestDeep,
+  forestLair,
+  forestRavine,
+  slope,
+} = MAPS;
 
 /** A row of a table of the card, with no note and no icon unless given. */
 const row = (label, value, note = null, icons = []) => ({
@@ -84,16 +91,20 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "wasteland",
     "slope",
     "forestLair",
     "forestRavine",
+    "deadZone",
   ]);
   assert.deepEqual(sendMaps([]), ["forestEdge"]);
   assert.deepEqual(sendMaps(["forestEdge"]), ["forestEdge", "forest"]);
+  // Las opens Las — głębiej and Pustkowie.
   assert.deepEqual(sendMaps(["forestEdge", "forest"]), [
     "forestEdge",
     "forest",
     "forestDeep",
+    "wasteland",
   ]);
   // Las — głębiej opens Las — wataha, the rung Las — głębiej II and Zbocze, in the data's order.
   assert.deepEqual(sendMaps(["forestEdge", "forest", "forestDeep"]), [
@@ -102,6 +113,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep",
     "forestPack",
     "forestDeep2",
+    "wasteland",
     "slope",
   ]);
   // Las — wataha opens Las — matecznik and Las — jar, and they stand after Zbocze in the data's order.
@@ -113,6 +125,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep",
       "forestPack",
       "forestDeep2",
+      "wasteland",
       "slope",
       "forestLair",
       "forestRavine",
@@ -128,6 +141,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestPack",
       "forestDeep2",
       "forestDeep3",
+      "wasteland",
       "slope",
     ],
   );
@@ -147,6 +161,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep2",
       "forestDeep3",
       "forestDeep4",
+      "wasteland",
       "slope",
     ],
   );
@@ -399,7 +414,7 @@ test("a resource that does not renew says so apart, in warning, in place of its 
 // and a mean gap that counts the chance alone.
 test("an attacker gives its icon, name, health and blow, and its chance, quiet time and mean gap", () => {
   // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in six things only"
+  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   assert.deepEqual(attackerLines(forestDeep), [
     {
@@ -433,12 +448,12 @@ test("the chance is written with a decimal comma and at most one decimal, and th
 });
 
 // D-327: both caps stand apart, each in warning; a zero cap counts as a cap, and a map with no cap
-// gives no line. Catches a zero cap dropped as if unset, a cap line without its warning role, and a
-// map without caps getting a line.
-test("the entry and exit caps stand apart, each in warning; a zero cap counts; no cap gives no line", () => {
+// that suppresses no skill gives no line. Catches a zero cap dropped as if unset, a cap line without its
+// warning role, and such a map getting a line.
+test("the entry and exit caps stand apart, each in warning; a zero cap counts; no cap and no suppressed skill give no line", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in six things only"
+  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
   assert.deepEqual(capLines(forest), []);
   assert.deepEqual(capLines({ ...forest, carryIn: 0, carryOut: 12 }), [
     { text: "wnosisz najwyżej 0", warning: true },
@@ -446,5 +461,33 @@ test("the entry and exit caps stand apart, each in warning; a zero cap counts; n
   ]);
   assert.deepEqual(capLines({ ...forest, carryOut: 7 }), [
     { text: "wynosisz najwyżej 7", warning: true },
+  ]);
+});
+
+// D-327: after the caps stands a line „gasi:” in warning for each skill the map suppresses, with the
+// skill's name from the data, in the order of the map's data; Martwa strefa has no cap and has such
+// lines. Catches a map with no cap getting no line, a line above a cap or without its warning role, a
+// skill named by its identifier and the lines put in the order of the skills' data.
+test("each skill the map suppresses gives a line „gasi:” in warning after the caps, in the order of the map's data, also with no cap", () => {
+  // decision: D-327 "„Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data."
+  assert.deepEqual(capLines(deadZone), [
+    { text: "gasi: Rzucanie czaru Płomyk", warning: true },
+    { text: "gasi: Rzucanie czaru Otulina", warning: true },
+    { text: "gasi: Rzucanie czaru Iskra", warning: true },
+    { text: "gasi: Rzucanie czaru Podmuch", warning: true },
+    { text: "gasi: Rzucanie czaru Wyczucie", warning: true },
+    { text: "gasi: Rzucanie czaru Odnowa", warning: true },
+  ]);
+  const capped = {
+    ...forest,
+    carryIn: 0,
+    carryOut: 12,
+    suppresses: ["renewSpell", "eating"],
+  };
+  assert.deepEqual(capLines(capped), [
+    { text: "wnosisz najwyżej 0", warning: true },
+    { text: "wynosisz najwyżej 12", warning: true },
+    { text: "gasi: Rzucanie czaru Odnowa", warning: true },
+    { text: "gasi: Jedzenie", warning: true },
   ]);
 });

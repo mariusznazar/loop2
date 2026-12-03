@@ -255,11 +255,11 @@ test("the earning loop of a row starts with the full number of uses of the resur
 });
 
 test("a map an overlay adds is measured under its name in the game's data, and the overlay is restored after the measurement", () => {
-  const overlay = readOverlay(overlayFile("wasteland.json"));
+  const overlay = readOverlay(overlayFile("example.json"));
   const restore = applyOverlay(overlay);
   try {
     const row = measureRow({
-      mapId: "wasteland",
+      mapId: "sampleMap",
       programLabel: "P4",
       program: forestBest,
       skills: buildSkills(),
@@ -267,16 +267,16 @@ test("a map an overlay adds is measured under its name in the game's data, and t
       loopSeeds: seedRange(1, 1),
       hours: 1,
     });
-    assert.equal(row.mapName, "Pustkowie");
+    assert.equal(row.mapName, "Mapa przykładowa");
     assert.equal(row.runs, 2);
   } finally {
     restore();
   }
-  assert.equal(MAPS.wasteland, undefined);
+  assert.equal(MAPS.sampleMap, undefined);
 });
 
 test("the check refuses no overlay, a map the overlays do not add and a program that is no reference program, before any measurement", () => {
-  const wasteland = overlayFile("wasteland.json");
+  const example = overlayFile("example.json");
   const base = { practice: {}, ranks: {}, out: undefined };
   assert.throws(
     () => runCommand("check-map", { ...base, overlays: [] }),
@@ -286,7 +286,7 @@ test("the check refuses no overlay, a map the overlays do not add and a program 
     () =>
       runCommand("check-map", {
         ...base,
-        overlays: [wasteland],
+        overlays: [example],
         maps: ["forest"],
       }),
     /forest/,
@@ -295,12 +295,12 @@ test("the check refuses no overlay, a map the overlays do not add and a program 
     () =>
       runCommand("check-map", {
         ...base,
-        overlays: [wasteland],
+        overlays: [example],
         programs: ["noSuchProgram"],
       }),
     /noSuchProgram/,
   );
-  assert.equal(MAPS.wasteland, undefined);
+  assert.equal(MAPS.sampleMap, undefined);
 });
 
 // decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
@@ -309,12 +309,12 @@ test("the check names each program by its number in the whole list of reference 
     practice: {},
     ranks: {},
     out: undefined,
-    overlays: [overlayFile("wasteland.json")],
+    overlays: [overlayFile("example.json")],
     programs: ["forestDeepBest"],
   };
   const { printed } = runCommand("check-map", options);
   const [, row] = cellsOf(printed);
-  assert.equal(row[0], "Pustkowie");
+  assert.equal(row[0], "Mapa przykładowa");
   assert.equal(row[1], "P10");
   for (const id of Object.keys(REFERENCE_PROGRAMS))
     assert.ok(!printed.includes(id), `the table holds the identifier ${id}`);

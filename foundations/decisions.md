@@ -6320,7 +6320,7 @@ A new map stands in the order of the game maps' data right after the last map th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
-- **Verification:** tests: the maps of the game's data in the order Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Zbocze, Las — matecznik, Las — jar, the map that opens each standing before it, and a rung whose opener stands after it in the data, or nowhere in it, refused; the view „Postęp” of the catalog showing the three rungs in the region Las after Las — wataha and before Las — matecznik, then Las — jar, and Zbocze in its own region, and the list of the maps open to a send in the data's order; the end-of-run window after a completion of Las — głębiej giving „Otwarte: Las — wataha →” and under it „Otwarte: Las — głębiej II →”. For a map or a rung a later change adds, an agent compares a change with the part no test holds:
+- **Verification:** tests: the maps of the game's data in the order Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Pustkowie, Zbocze, Las — matecznik, Las — jar, Martwa strefa, the map that opens each standing before it, and a rung whose opener stands after it in the data, or nowhere in it, refused; the view „Postęp” of the catalog showing the three rungs in the region Las after Las — wataha and before Las — matecznik, then Las — jar, and Zbocze in its own region, and the list of the maps open to a send in the data's order; the end-of-run window after a completion of Las — głębiej giving „Otwarte: Las — wataha →” and under it „Otwarte: Las — głębiej II →”. For a map or a rung a later change adds, an agent compares a change with the part no test holds:
   - complies: a new map that Las — głębiej opens standing after Zbocze and before Las — matecznik; a rung that Las — głębiej IV opens standing right after it
   - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
@@ -7918,6 +7918,11 @@ character skill that its pair of verb and target grows is among the predispositi
 character's archetype and, for an action opened by a branch, the character has bought that branch. An action that no character skill grows, such as a move onto a neighbouring
 tile, is open to every character, and an archetype never filters items.
 
+On a map whose data list a character skill as suppressed, a character in a map run there uses
+neither the actions of that skill nor its branches, though it has them, as if the skill did not
+stand among the predispositions of its archetype, and a program rule with such an action is passed
+over as a rule outside the repertoire (D-126).
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119
@@ -7927,19 +7932,26 @@ tile, is open to every character, and an archetype never filters items.
   „Wytwórz” and „Opatrz” with the bandage as the target, which „Opatrywanie małych ran” grows,
   leaving the repertoire with that skill, and conditions and items never filtered; a second item
   with a recipe, laid in a test, keeping the kind „Wytwórz” open for a character without that skill
-  while the rule „Wytwórz — Opatrunek” lies outside the repertoire, is passed over by the
-  simulation and reads „jeszcze nieodkryte: Wytwórz”, and „Wytwórz” with the second item stays
-  inside it, whether no skill grows its pair or another skill among the predispositions does, and
-  with that skill and without the one of the second item the bandage inside and the second item
-  outside; an action opened by a branch open only to the character that bought the branch, in the
-  program editor and in the simulation.
+  while the rule „Wytwórz — Opatrunek” lies outside the repertoire, is passed over by the simulation
+  and reads „jeszcze nieodkryte: Wytwórz”, and „Wytwórz” with the second item stays inside it,
+  whether no skill grows its pair or another skill among the predispositions does, and with that
+  skill and without the one of the second item the bandage inside and the second item outside; an
+  action opened by a branch open only to the character that bought the branch, in the program editor
+  and in the simulation; on a map whose data suppress a character skill, a character in a map run
+  there passing over a rule of its action in the pick, in the turn of a fight, in an earning loop
+  and in a judging, the copy keeping the rule and the actions of that skill standing outside its
+  repertoire; a bought branch of that skill doing nothing there, neither opening its action nor
+  changing a minute, a price, a blow, a reach or the order of the turns, while the character keeps
+  its ranks in the map run and after it; the load of a saved game refusing what only a suppressed
+  skill gives; and an action that a skill the map does not suppress grows too staying unsuppressed,
+  each beside the same on a map that suppresses nothing.
 - **Origin:** none
 
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
 the pair of verb and target names the character skill the action belongs to, and an action that no character skill grows, such as moving or wandering, is common to all. Items are things of
 the world: a character eats, burns and carries what it would not make itself, and without that the
-team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”.
-*Rejected:* reading the predisposition condition as only necessary while leaving this decision's sentence unchanged — its plain reading would admit „Obchód” without buying the branch; outside a map run the editor offering such an action when any character of the team has bought the branch; the action of a branch entering the Understanding at the first purchase of the branch, as in the game this one follows — it breaks D-118; a filter on verbs — cannot express „Wytwórz”; a filter on items — an item is a thing of
+team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”. A map can ask for a program without spells only where the spells a character has do not act on it, so the map's data name the skills it suppresses and the character stands on it as one whose archetype lacks them, as in loop, where a suppressed tree takes away both its actions and what its branches give.
+*Rejected:* no map suppressing a skill, Martwa strefa standing as a map of combat that asks for the club and the bandages at once — data alone, with no code, but the map would ask for nothing new, since Las — jar asks for the club and Las — wataha for the bandage, and no map would ask for a program without spells; cheap to undo; reading the predisposition condition as only necessary while leaving this decision's sentence unchanged — its plain reading would admit „Obchód” without buying the branch; outside a map run the editor offering such an action when any character of the team has bought the branch; the action of a branch entering the Understanding at the first purchase of the branch, as in the game this one follows — it breaks D-118; a filter on verbs — cannot express „Wytwórz”; a filter on items — an item is a thing of
 the world, not a capacity of the character; „Wytwórz — ognisko” open to every archetype — it changes the data, the tests and the curve of practice of D-379, and with one archetype it gives nothing; to be weighed again at the design of a second archetype.
 
 ### D-121 — What brings each action, item and condition of the first maps into the Understanding?
@@ -10261,35 +10273,42 @@ The pick of the rule panel holds nothing undiscovered, and what is discovered bu
 stands greyed with its reason: a branch action the character of the map run has not bought,
 „gałąź niewykupiona”; such an action while the game holds no map run, „wybierzesz w przejściu
 postaci, która ją kupiła”; „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „Zapas poniżej” with no
-target to point at, „nie znasz jeszcze celu”; and a discovered target absent from the map of the map
-run, „nie ma go na tej mapie”. While the game holds no map run every discovered target may be
+target to point at, „nie znasz jeszcze celu”; a discovered target absent from the map of the map
+run, „nie ma go na tej mapie”; and an action of a character skill that the map of the map run
+suppresses (D-120), „wygaszone na tej mapie”, or „gałąź niewykupiona” where it is also a branch
+action the character of the map run has not bought. While the game holds no map run every discovered target may be
 picked, the actions of combat may be picked outside combat too, and a rule holding a value outside
 what may be picked shows it in the panel as picked and greyed, with its reason where one of those
 above fits and with none otherwise, and the player can change it.
 
 A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu
 leży mniej niż” or „Wyczuj”, in a map run or outside one. „Wytwórz” and „Opatrz” with no known target stand
-greyed with „nie znasz jeszcze celu”, as „Idź” and the others above do.
+greyed with „nie znasz jeszcze celu”, as „Idź” and the others above do. An action of a character skill that
+the map of the map run suppresses and that has no target to point at stands greyed with „nie znasz jeszcze
+celu”, not with „wygaszone na tej mapie”.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-118 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119
+- **Relations:** derives from D-118 · derives from D-120 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119
 - **Verification:** tests: the pick of conditions, actions and targets holding only what the
-  Understanding holds; „gałąź niewykupiona” at a branch action the character of the map run has
-  not bought, and none once it has; „wybierzesz w przejściu postaci, która ją kupiła” at such an
-  action with no map run; „nie znasz jeszcze celu” at „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej
-  niż” and „Zapas poniżej” with no known target; „nie ma go na tej mapie” at a known resource the
-  map of the map run lacks; with no map run every known target open; the actions of combat open
-  outside combat; a value the rule holds outside the pick shown chosen and greyed, with the reason
-  that fits or with none, and another pick changing it; the bandage, a thing that lies on no map,
-  standing among the items of „Zapas poniżej” and in no pick of a target of „Idź”, „Zbierz”,
-  „Obchód” or „Tu leży mniej niż”, and the check of a program refusing it as their target, in a map
-  run or outside one; „Wytwórz” and „Opatrz” standing greyed with „nie znasz jeszcze celu” until
-  the Understanding holds an item each takes as its target, moss being a target of neither; „Wyczuj”
-  taking a resource as its target in the pick, the moss held and the bandage no target of it, the
-  check of a program refusing „Wyczuj — Opatrunek”, in a map run and outside one, and „Wyczuj” with
-  a resource of another map than that of the map run, and choosing „Wyczuj” with no resource to
-  name giving no action.
+  Understanding holds; „gałąź niewykupiona” at a branch action the character of the map run has not
+  bought, and none once it has; „wybierzesz w przejściu postaci, która ją kupiła” at such an action
+  with no map run; „nie znasz jeszcze celu” at „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and
+  „Zapas poniżej” with no known target; „nie ma go na tej mapie” at a known resource the map of the
+  map run lacks; with no map run every known target open; the actions of combat open outside combat;
+  a value the rule holds outside the pick shown chosen and greyed, with the reason that fits or with
+  none, and another pick changing it; the bandage, a thing that lies on no map, standing among the
+  items of „Zapas poniżej” and in no pick of a target of „Idź”, „Zbierz”, „Obchód” or „Tu leży mniej
+  niż”, and the check of a program refusing it as their target, in a map run or outside one;
+  „Wytwórz” and „Opatrz” standing greyed with „nie znasz jeszcze celu” until the Understanding holds
+  an item each takes as its target, moss being a target of neither; „Wyczuj” taking a resource as
+  its target in the pick, the moss held and the bandage no target of it, the check of a program
+  refusing „Wyczuj — Opatrunek”, in a map run and outside one, and „Wyczuj” with a resource of
+  another map than that of the map run, and choosing „Wyczuj” with no resource to name giving no
+  action; in a map run on a map that suppresses skills, the actions of those skills greyed with
+  „wygaszone na tej mapie”, a branch action of one not bought with „gałąź niewykupiona” and one with
+  no target to point at with „nie znasz jeszcze celu”, the other actions open, and with no map run
+  and on a map that suppresses nothing those actions open.
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -10298,7 +10317,7 @@ every condition from the first game minute as a violation. What has been found a
 picked now stays in sight with its reason, since a choice that vanishes without a word leaves the
 player asking where it went; a branch not bought stands greyed as in the predecessor game, loop.
 „Obchód” with no target to point at stands greyed with „nie znasz jeszcze celu” like the four other
-names, since what may not be picked stands greyed with its reason (D-288), and so do „Wytwórz” and „Opatrz” with no known target. A thing that lies on no map is no target of the actions that go to a thing of a map, since such a rule would never carry out and no map holds the thing the reason „nie ma go na tej mapie” would suggest, which holds for „Wyczuj” as for the others. An action the archetype
+names, since what may not be picked stands greyed with its reason (D-288), and so do „Wytwórz” and „Opatrz” with no known target. A thing that lies on no map is no target of the actions that go to a thing of a map, since such a rule would never carry out and no map holds the thing the reason „nie ma go na tej mapie” would suggest, which holds for „Wyczuj” as for the others. An action of a skill the map of the map run suppresses is discovered and may be picked on another map, so it stands greyed with its reason in the words of loop, and where it is also a branch not bought, the reason of the branch comes first, as in loop's order (D-310). An action the archetype
 does not teach has no case here: when this was settled the only archetype taught every action. A
 held value that none of the listed reasons fits shows with none, since no reason sentence for it has
 been set, and only a state composed by hand or an old save reaches it.
@@ -10309,7 +10328,8 @@ the listed reasons fits — wording not yet set, for a case that only a composed
 reaches; a thing that lies on no map among the targets of „Idź”, „Zbierz”, „Obchód” and „Tu leży
 mniej niż”, as every known thing is — outside a map run the player picks and saves a rule that no
 map run ever carries out, and in one the pick shows the thing greyed for ever with „nie ma go na tej
-mapie”, a reason that suggests another map holds it.
+mapie”, a reason that suggests another map holds it; for an action of a character skill the map of
+the map run suppresses, unknown.
 
 ### D-290 — How does the pick of the rule panel group its cells?
 
@@ -10490,9 +10510,12 @@ unless the condition of its rule group does not hold: the bar of a rule counts t
 every rule of such a rule group shows dark, with no reason, and a rule group whose condition lies
 outside the repertoire counts as one whose condition does not hold.
 
+A rule whose action belongs to a character skill that the map of the map run suppresses (D-120)
+shows as a rule outside the repertoire, with the reason „wygaszone na tej mapie”.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-126 · derives from D-127
+- **Relations:** derives from D-23 · derives from D-120 · derives from D-126 · derives from D-127
 - **Verification:** invariants: rule-state-from-pick. tests: during a manual map run and on its
   screen after a death until „Zakończ”, the rule of the copy that wins now marked as winning and the
   rule whose action goes on, where another rule wins, marked as running, on the stopped game minute
@@ -10505,9 +10528,10 @@ outside the repertoire counts as one whose condition does not hold.
   able to start, unable to start or with its condition not holding, a fix of the copy showing at
   once; a rule outside the repertoire unable to start with its reason whether or not its condition
   holds, and every rule of a rule group whose condition does not hold or lies outside the repertoire
-  with its condition not holding and no reason. For the colours the marks take, and for the signs
-  after a completion on the screen, an agent compares a change with the part no invariant and no test
-  holds:
+  with its condition not holding and no reason; a rule with a discovered action of a skill the map
+  of the map run suppresses giving „wygaszone na tej mapie” as its reason. For the colours the marks
+  take and for the signs after a completion on the screen, an agent compares a change with the part
+  no invariant and no test holds:
   - complies: the row that wins now on `rule-winning`, the running row on `rule-running` and an open
     row on `highlight`; the bar of a rule that can start in `positive`, of one that cannot in
     `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the
@@ -10539,8 +10563,10 @@ the group holds, at the stopped minute after the end „wins now” names a rule
 a death from cold or hunger the rule whose action was under way stays on `rule-running`, counted on the
 stopped minute, while after a death in combat no rule stands on it, since an attack ends the action
 under way, an open row shows no background of its state while it is open, as in loop, and the pointer
-over a rule that wins or runs changes nothing in its look.
-*Rejected:* the count „0×” alone — it merges a rule not reached with a rule refused; four states with
+over a rule that wins or runs changes nothing in its look. A rule with an action of a skill the map
+suppresses never starts on that map, as a rule outside the repertoire never starts, so it shows as one,
+with the reason in the words of loop.
+*Rejected:* for a rule with an action of a skill the map of the map run suppresses, unknown; the count „0×” alone — it merges a rule not reached with a rule refused; four states with
 „not checked” below the winning rule — under the winning rule nothing shows what holds; the bar beside
 the word „nie sprawdzono” — two signs in one row, and a green bar beside that word reads as a
 contradiction; a rule outside the repertoire shown as any other, amber only when its condition holds —
@@ -10601,24 +10627,30 @@ there are several, the one of combat comes first, then the world and the backpac
 energy, and a branch the character did not buy after them. The reason names the thing refused as the game writes it, in lower case and without a dot
 before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”, „brak opału: patyk” and „brak energii
 natury: 7 z 10”, and the reason of a rule outside the repertoire is „gałąź niewykupiona”, as of a greyed
-cell of the rule panel, or „jeszcze nieodkryte: {name}”.
+cell of the rule panel, or „jeszcze nieodkryte: {name}”, or, where its action belongs to a character
+skill that the map of the map run suppresses (D-120), „wygaszone na tej mapie”. A rule outside the
+repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”,
+„gałąź niewykupiona” and „wygaszone na tej mapie”, in that order.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-289
+- **Relations:** derives from D-120 · derives from D-308 · derives from D-289
 - **Verification:** invariants: rule-state-from-pick. tests: one reason for a rule that cannot
   start, the world coming before the nature energy; the reason naming the thing refused in the words
-  of the game, in lower case and with no dot before the name, „tu nie leży mech”, „brakuje 4 × patyk”,
-  „brak opału: patyk” and „brak energii natury: {ma} z {trzeba}” among them, and „gałąź niewykupiona”
-  and „jeszcze nieodkryte: {name}” for a rule outside the repertoire. For the place of combat and of
-  the backpack in the order of the reasons, an agent compares a change with the part no invariant and
-  no test holds:
+  of the game, in lower case and with no dot before the name, „tu nie leży mech”, „brakuje 4 ×
+  patyk”, „brak opału: patyk” and „brak energii natury: {ma} z {trzeba}” among them, and „gałąź
+  niewykupiona” and „jeszcze nieodkryte: {name}” for a rule outside the repertoire; „wygaszone na
+  tej mapie” for a rule whose action belongs to a skill the map of the map run suppresses, and, for
+  a rule outside the repertoire for several causes, the first of „jeszcze nieodkryte: {name}”,
+  „gałąź niewykupiona” and „wygaszone na tej mapie”, on a map that suppresses and on one that does
+  not. For the place of combat and of the backpack in the order of the reasons, an agent compares a
+  change with the part no invariant and no test holds:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
     on a tile with no moss in the minutes of an attack reading „trwa walka”; „Zapal — patyk” on a
     revealed tile with no stick and too little nature energy reading „brakuje 1 × patyk”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; „brak energii natury: 7 z 10” beside „Zapal — patyk”
-    with no stick in the backpack
+    „Zbierz — Mech” in the minutes of an attack; „brak energii natury: 7 z 10” beside „Zapal —
+    patyk” with no stick in the backpack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the
@@ -10626,9 +10658,12 @@ order is that of loop. The reasons cover every refusal of the game's check wheth
 carried out; the refusals of combat are given by D-309, and a missing weapon at „Uderz — {rzecz}” in combat
 by the reason „brakuje”. Fixing the form and the order of the reasons now keeps later work that adds
 actions from writing their reasons in another form or order. Accepted with it: every new action needs a
-reason of its own later.
+reason of its own later. The reason of an action of a skill the map suppresses and the order of the
+reasons of a rule outside the repertoire are those of loop as well, so a discovered action of a
+suppressed skill reads as suppressed, never as undiscovered.
 *Rejected:* the reasons written by the author of the work itself and judged only when the work is
-merged; a table with corrections of chosen rows.
+merged; a table with corrections of chosen rows; for the reason „wygaszone na tej mapie” and the order
+of the reasons of a rule outside the repertoire, unknown.
 
 ### D-350 — Where does the rule panel stand while the rule group of its rule is folded?
 
@@ -10762,49 +10797,52 @@ Where the bring list of the program picked is empty, „Pętla nic nie zarobi do
 
 The card of a map follows the card of the predecessor game, loop, with its numbers taken from the map's data, and a part the map lacks stands nowhere: the heading names the map in `text-strong` at the size and weight of the predecessor's card title, beside it the tag „rozwiązana” in `positive` once solved and „otwarta” in `text-secondary` before, and for a map another map opens „odsłania ją {mapa}” in `text-secondary`; under it one short sentence of what the map demands, written by hand in its data, and under that „Żąda” and „Teren” as tables of a label and a value in a left column and „Czyha”, „Leży tu” and „Odbiera” in a right one, one under the other in the phone layout (D-396). „Żąda” holds the streak in hours, or in minutes where it is not a whole number of hours, the attacks to beat with the icon of the attacking creature, and a row „{n} × {przedmiot} w plecaku” with the item's icon over „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”, and under them the sentence of the solving condition (D-133); „Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333); „Leży tu” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`; „Czyha” holds the creature with its icon, health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it; „Odbiera” the entry cap and the exit cap, each in `warning`.
 
-Beside the name and the tag of its state the heading holds the small icon of each creature that attacks on the map, and a map without an attacker has none there. At the right of the heading stands „Wejdź — wybierz postać”, whose click takes the player to the section „Kto idzie”, where each character has its own „Wejdź” (D-329). It departs from the card of the predecessor game, beyond its words and the roles of its parts, in six things only in both layouts and in one more in the phone layout: the line of an attack gives that one total number in place of the quiet time and the mean gap after it, „Odbiera” has no „gasi: {umiejętność}”, „Teren” has no line of the minutes without fire where the map does not cool the body (D-333), „Żąda” stands as a table of a label and a value and closes with the sentence of the solving condition, „Czyha” of a map whose data name a creature for the record holds at that creature the number of D-440, and „Wejdź — wybierz postać” takes the player to „Kto idzie” in place of opening a picker of a character; and in the phone layout the tag of the state and „odsłania ją {mapa}” stay in the heading at the top of the card, beside the name or, where they do not fit beside it, on the line under it, and „Wejdź — wybierz postać” stays at the top of the card, where the predecessor's card on a phone puts the tag and the opener in a bar above the card, beside a link back to the list of maps, and its button in a bar pinned at the bottom of the screen.
+„Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data.
+
+Beside the name and the tag of its state the heading holds the small icon of each creature that attacks on the map, and a map without an attacker has none there. At the right of the heading stands „Wejdź — wybierz postać”, whose click takes the player to the section „Kto idzie”, where each character has its own „Wejdź” (D-329). It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only in both layouts and in one more in the phone layout: the line of an attack gives that one total number in place of the quiet time and the mean gap after it, „Teren” has no line of the minutes without fire where the map does not cool the body (D-333), „Żąda” stands as a table of a label and a value and closes with the sentence of the solving condition, „Czyha” of a map whose data name a creature for the record holds at that creature the number of D-440, and „Wejdź — wybierz postać” takes the player to „Kto idzie” in place of opening a character picker; and in the phone layout the tag of the state and „odsłania ją {mapa}” stay in the heading at the top of the card, beside the name or, where they do not fit, on the line under it, and „Wejdź — wybierz postać” stays at the top, where the predecessor's card on a phone puts the tag and the opener in a bar above the card, beside a link back to the list of maps, and its button in a bar pinned at the bottom of the screen.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-133 · derives from D-134 · derives from D-136 · derives from D-187 · derives from D-325 · derives from D-440
-- **Verification:** tests: the heading naming the map, with the tag „rozwiązana” once it is solved and
-  „otwarta” before, and „odsłania ją {mapa}” with the opener's name from the data; the icon of each
-  creature that attacks on the map in the heading, and none in the heading of a map without an
-  attacker; the button
-  „Wejdź — wybierz postać” at the top of the card moving the focus to the heading of „Kto idzie”;
-  the short sentence of the map's demand from its data under the heading, and the sentence of the
-  solving condition from the data closing „Żąda”; „Żąda” and „Teren” in
-  the left column and „Czyha”, „Leży tu” and „Odbiera” in the right one; the table „Żąda” with the
+- **Relations:** derives from D-120 · derives from D-133 · derives from D-134 · derives from D-136 · derives from D-187 · derives from D-325 · derives from D-440
+- **Verification:** tests: the heading naming the map, with the tag „rozwiązana” once it is solved
+  and „otwarta” before, and „odsłania ją {mapa}” with the opener's name from the data; the icon of
+  each creature that attacks on the map in the heading, and none in the heading of a map without an
+  attacker; the button „Wejdź — wybierz postać” at the top of the card moving the focus to the
+  heading of „Kto idzie”; the short sentence of the map's demand from its data under the heading,
+  and the sentence of the solving condition from the data closing „Żąda”; „Żąda” and „Teren” in the
+  left column and „Czyha”, „Leży tu” and „Odbiera” in the right one; the table „Żąda” with the
   streak in hours, or in minutes where it is not a whole number of hours, and the attacks to beat
   with the creature's icon; on the card of Zbocze the row „10 × kamień w plecaku” with the stone's
   icon after that table and before the sentence of the solving condition, and under it the sentence
   of the same minute, the row following the item and the count of the condition, and a map that asks
-  for no pieces giving neither; the table „Teren” with the
-  grid, the entrance, the step with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other
-  than the usual one, and the minutes without fire with the temperature of the surroundings; „Leży
-  tu” with each resource's icon, its name, its approximate number of tiles, its stock and its renewal,
-  or „nie odnawia się” marked as a warning; „Czyha” with the creature's icon, health and blow, and one
-  line of the chance, the quiet time and the one total mean gap, and at the creature a map's data
-  name for the record the number of D-440, on the card of that map alone; „Odbiera” with the entry
-  and the exit cap, each marked as a warning, and nothing else; a part the map lacks drawn nowhere.
-  For the colours the marks and the words of the card are drawn in, the size of its title, the
-  two columns standing one under the other in the phone layout, and the place of the tag and of the
+  for no pieces giving neither; the table „Teren” with the grid, the entrance, the step with „—
+  drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the
+  minutes without fire with the temperature of the surroundings; „Leży tu” with each resource's
+  icon, its name, its approximate number of tiles, its stock and its renewal, or „nie odnawia się”
+  marked as a warning; „Czyha” with the creature's icon, health and blow, and one line of the
+  chance, the quiet time and the one total mean gap, and at the creature a map's data name for the
+  record the number of D-440, on the card of that map alone; „Odbiera” with the entry and the exit
+  cap, each marked as a warning, and after them a line „gasi:” marked as a warning for each skill
+  the map suppresses, named from the data, in the order of the map's data, also on a map with no
+  cap, and, on a map that suppresses no skill, nothing else; a part the map lacks drawn nowhere. For
+  the colours the marks and the words of the card are drawn in, the size of its title, the two
+  columns standing one under the other in the phone layout, and the place of the tag and of the
   button in the phone layout, an agent compares a change with the part no test holds:
   - complies: the name of the map at 22 px and the body weight, as the title of the predecessor's
-    card; „rozwiązana” in the heading in `positive` and „otwarta” in `text-secondary`, „odsłania
-    ją Las” and „— drożej niż zwykle” in `text-secondary`, and „nie odnawia się” and „wnosisz
-    najwyżej 5” in `warning`; at a page area 360 px wide „Czyha” and „Leży tu” standing under
-    „Teren”, and the tag „otwarta” in the heading, beside the name or on the line under it, and
-    „Wejdź — wybierz postać” at the top of the card
-  - violates: the name of the map at the 15 px of the title of a map run's header; „nie odnawia się”
-    or a cap drawn in `text` or `danger`; „rozwiązana” in the heading drawn in `text-secondary`, or
-    „otwarta” in `positive`; „odsłania ją {mapa}” drawn in `text-strong`; the two columns side by
-    side at a page area 360 px wide; „Wejdź — wybierz postać” moved into a bar pinned at the bottom
-    of the screen at a page area 360 px wide
+    card; „rozwiązana” in the heading in `positive` and „otwarta” in `text-secondary`, „odsłania ją
+    Las” and „— drożej niż zwykle” in `text-secondary`, and „nie odnawia się”, „wnosisz najwyżej 5”
+    and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Czyha” and „Leży tu”
+    standing under „Teren”, and the tag „otwarta” in the heading, beside the name or on the line
+    under it, and „Wejdź — wybierz postać” at the top of the card
+  - violates: the name of the map at the 15 px of the title of a map run's header; „nie odnawia
+    się”, a cap or a line „gasi:” drawn in `text` or `danger`; „rozwiązana” in the heading drawn in
+    `text-secondary`, or „otwarta” in `positive`; „odsłania ją {mapa}” drawn in `text-strong`; the
+    two columns side by side at a page area 360 px wide; „Wejdź — wybierz postać” moved into a bar
+    pinned at the bottom of the screen at a page area 360 px wide
 - **Origin:** none
 
-*Rationale:* the player reads on the card what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The card follows the card of the predecessor game, because the screens and solutions of the predecessor game are the minimum that the screens of this game take and they are departed from only where the result is better, never worse; the numbers come from the data of the map, and a part that the map lacks stands nowhere. On a side-by-side of the two screens the predecessor's card read clearer than a card of one column with a long sentence and lines of label and value run together: its title with the tag of the state, one sentence under it, „Żąda” and „Teren” as tables of a label and a value and „Czyha” and „Leży tu” in a second column are read at a glance, and its button at the top says at once where the way into the map is; so the card takes them, the predecessor's card being the floor and not the ceiling. Its heading holds the icon of the creature that attacks, as the predecessor's heading does, since without it the card would lack a visible thing of the predecessor's card. On a phone the predecessor puts the tag of the state in a bar above the card, which the product's own reading of the predecessor's code found, a record not open to a reader of the repository, and its button in a bar pinned at the bottom of the screen; this card keeps both at its top in either layout, and the list of departures names it. The name of the map takes the size and weight of the predecessor's card title, read from its running page, and the sentence under it is written by hand for each map, as the predecessor's is, short enough to read at a glance, while the whole sentence of the condition still stands in „Żąda”. The button leads to „Kto idzie” since each character stands there with its program, what enters and its own „Wejdź”, which a picker of a character would repeat. The card has no „gasi: {umiejętność}” because the data of the maps hold no field for it. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it stand as on the predecessor's card, so the player reads before sending a character that the stock counts in the minute the streak closes and is to be kept, not gathered once. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the card runs to a dozen or so lines; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in the sentence in minutes and in „Żąda” in hours.
-*Rejected:* the line of an attack as in the predecessor game, with the numbers of the game: „1 % szansy na minutę, potem 3 h karencji — średnio raz na ≈ 2 h” — the player sees apart how long they are safe and how often the wolf comes after it, and the line stays as in the predecessor game, so it needs no reason for a departure, but „≈ 2 h” is 100 minutes rounded up and „potem” does not say that the quiet time counts from the entry too; a short card with „Żąda”, „Teren” with the temperature alone, „Leży tu” and „Czyha” with the names alone — less code, but the player would not read „bez ognia 33 min”, which says by itself that without supplies the fire will not be made in time, nor the strength of the wolf, and the card would come out worse than the card of the predecessor game, where a departure is allowed only if it comes out better; and, once a map has a cap, the card without „Odbiera” would not say what the map takes, which D-325 gives it; „Żąda” alone, which is what Siedziba shows — nothing new to compute, but the player would still learn a map through a death, and the card would again be worse than the card of the predecessor game and would lack the parts D-325 gives it; a card of one column, the name with „rozwiązana” alone, „Żąda” as the sentence of the condition with the name of the map before it, and „Teren” as lines of a label and a value run together, with no button at the top — on the side-by-side of the two screens the predecessor's card read clearer; the heading without the icon of the creature that attacks, the icon and the button's bar on a phone named among the departures — the card would lack the one visible thing the predecessor's card has beyond it, though the predecessor's card is the floor of this one; the sentence of the departures narrowed to what the parts of the card hold, true without naming the icon or the bar — the same lack, left unnamed; other words of the row of the pieces in the backpack and of its sentence, given by the human — no cost to the product known.
+*Rationale:* the player reads on the card what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The card follows the card of the predecessor game, because the screens and solutions of the predecessor game are the minimum that the screens of this game take and they are departed from only where the result is better, never worse; the numbers come from the data of the map, and a part that the map lacks stands nowhere. On a side-by-side of the two screens the predecessor's card read clearer than a card of one column with a long sentence and lines of label and value run together: its title with the tag of the state, one sentence under it, „Żąda” and „Teren” as tables of a label and a value and „Czyha” and „Leży tu” in a second column are read at a glance, and its button at the top says at once where the way into the map is; so the card takes them, the predecessor's card being the floor and not the ceiling. Its heading holds the icon of the creature that attacks, as the predecessor's heading does, since without it the card would lack a visible thing of the predecessor's card. On a phone the predecessor puts the tag of the state in a bar above the card, which the product's own reading of the predecessor's code found, a record not open to a reader of the repository, and its button in a bar pinned at the bottom of the screen; this card keeps both at its top in either layout, and the list of departures names it. The name of the map takes the size and weight of the predecessor's card title, read from its running page, and the sentence under it is written by hand for each map, as the predecessor's is, short enough to read at a glance, while the whole sentence of the condition still stands in „Żąda”. The button leads to „Kto idzie” since each character stands there with its program, what enters and its own „Wejdź”, which a picker of a character would repeat. „Odbiera” names each skill the map suppresses, as the predecessor's card does, so the player reads before sending a character which skills will not act on the map, where otherwise the player would learn it only from a map run. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it stand as on the predecessor's card, so the player reads before sending a character that the stock counts in the minute the streak closes and is to be kept, not gathered once. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the card runs to a dozen or so lines; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in the sentence in minutes and in „Żąda” in hours.
+*Rejected:* the line of an attack as in the predecessor game, with the numbers of the game: „1 % szansy na minutę, potem 3 h karencji — średnio raz na ≈ 2 h” — the player sees apart how long they are safe and how often the wolf comes after it, and the line stays as in the predecessor game, so it needs no reason for a departure, but „≈ 2 h” is 100 minutes rounded up and „potem” does not say that the quiet time counts from the entry too; a short card with „Żąda”, „Teren” with the temperature alone, „Leży tu” and „Czyha” with the names alone — less code, but the player would not read „bez ognia 33 min”, which says by itself that without supplies the fire will not be made in time, nor the strength of the wolf, and the card would come out worse than the card of the predecessor game, where a departure is allowed only if it comes out better; and, once a map has a cap, the card without „Odbiera” would not say what the map takes, which D-325 gives it; „Żąda” alone, which is what Siedziba shows — nothing new to compute, but the player would still learn a map through a death, and the card would again be worse than the card of the predecessor game and would lack the parts D-325 gives it; a card of one column, the name with „rozwiązana” alone, „Żąda” as the sentence of the condition with the name of the map before it, and „Teren” as lines of a label and a value run together, with no button at the top — on the side-by-side of the two screens the predecessor's card read clearer; the heading without the icon of the creature that attacks, the icon and the button's bar on a phone named among the departures — the card would lack the one visible thing the predecessor's card has beyond it, though the predecessor's card is the floor of this one; the sentence of the departures narrowed to what the parts of the card hold, true without naming the icon or the bar — the same lack, left unnamed; other words of the row of the pieces in the backpack and of its sentence, given by the human — no cost to the product known; a map that suppresses skills with no line „gasi: {umiejętność}” on its card — less work in the view, but the player learns of the suppression only from a map run, though the player reads what a map asks from its card before sending a character (D-325); cheap to undo.
 
 ### D-328 — Does the card of a map show what the player has not discovered?
 
@@ -12960,16 +12998,54 @@ The results of the measurements of the balance instrument do not enter the repos
 
 ### D-468 — How does the balance instrument compare a wall with and without the thing it asks for?
 
-In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain. The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves.
+In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain. The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves. The function that takes the stock brings out a candidate's supply by manual runs of the map that supplied the candidate's own stock where no one map completes the list „Zabierz” (D-477).
+
+The row without the thing is the best of the reference programs measured other than the program with the thing and the programs the caller names as holding the thing too, which stay among the programs of the check and of the measurement of every candidate.
 
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-448 · derives from D-449 · derives from D-428
-- **Verification:** tests: on maps laid by an overlay apart from the game's maps, the comparison of a wall taking as candidates the maps of its chain and the maps a map of its chain opens, without the wall itself, a map no program solves and a map opened outside the chain; both rows of the comparison, the best other program and the program with the thing, taking their stock from a widened candidate, with the wall's character and on the wall's seeds, their shares those of the runs of that character with that stock, while the wall's own rows take their stock from its chain alone.
+- **Verification:** tests: on maps laid by an overlay apart from the game's maps, the comparison of
+  a wall taking as candidates the maps of its chain and the maps a map of its chain opens, without
+  the wall itself, a map no program solves and a map opened outside the chain; both rows of the
+  comparison, the best other program and the program with the thing, taking their stock from a
+  widened candidate, with the wall's character and on the wall's seeds, their shares those of the
+  runs of that character with that stock, while the wall's own rows take their stock from its chain
+  alone; a candidate fed in that measurement by the map that supplied its own stock; and the
+  programs the caller names as holding the thing left out of the row without it, while they stay in
+  the wall's check and in the measurement of each candidate and the row with the thing stays the
+  thing program's.
 - **Origin:** none
 
-*Rationale:* the comparison is to show what the thing the wall asks for gives, so both rows take the same stock and differ by the program alone; with the widened stock in one row the comparison would show the thing together with a stock the other row did not get. The check stays with the chain of openers, since it protects the player who comes by the shortest way (D-438, D-448), and the comparison is no requirement of the game (D-449). The candidates are widened by one rule of the instrument rather than by a chest given from above, so later walls use the same rule. The measured map has a best program only after its own measurement, and the stock is played on solved maps alone, so the widened candidates leave both out. Accepted with it: on Las — jar the row of the program with the club holds no club. The manual runs of each widened candidate start from an empty chest, and the best program of Zbocze, which takes 8 sticks and 7 berries, solves none of the seeds 1 to 500 from an empty chest, against 4.2 % of them in its own check with that stock, so no stone reaches the program with the club. Manual runs that start from the stock the candidate's own measurement took out bring no stone either: that stock is one trip of 8 sticks and 7 berries, the first run takes it whole and dies, and the stock of a program comes whole from the one map that brought out the most pieces of its list „Zabierz”. Both are the product's own measurements, and their record is not open to a reader of the repository.
+*Rationale:* the comparison is to show what the thing the wall asks for gives, so both rows take the same stock and differ by the program alone; with the widened stock in one row the comparison would show the thing together with a stock the other row did not get. The check stays with the chain of openers, since it protects the player who comes by the shortest way (D-438, D-448), and the comparison is no requirement of the game (D-449). The candidates are widened by one rule of the instrument rather than by a chest given from above, so later walls use the same rule. The measured map has a best program only after its own measurement, and the stock is played on solved maps alone, so the widened candidates leave both out. The stock is brought out by runs of the game, never given, so the stone that runs of Zbocze bring out, fed by the map that supplies Zbocze, can reach the row with the club (D-477). A program other than the program with the thing may hold the thing too, as the program of Martwa strefa, which makes a club, holds the thing Las — jar asks for, and the content of a program states no property of holding a thing, so the caller names such programs; they stay in the check and in the measurement of every candidate, so the wall's character and the best programs of its chain stay as they are. Accepted with it: the caller has to know which programs hold the thing, and a program holding it that the caller leaves out puts the thing into the row without it, which the labels under the table show.
 *Rejected:* the row with the club given from above the chest that its list „Zabierz” asks for, the stone included — a chest given, not gathered; the mode `progression` counting as the maps before a map also maps opened earlier outside its chain and taking the stock from several maps at once, so the club enters the check of Las — jar itself — a change of the instrument and its tests, a new measurement of every map, which may move through it, and a change of the sentences of D-438 or D-448 on what the maps before it are, of middling cost to undo; Zbocze opening Las — jar in place of Las — wataha — the bandages and „Ucisk” of the wolf pack drop out of the jar's chain, the jar is compared with Zbocze, and the jar and the lair no longer grow from the same map; the widened stock taken by the row with the thing alone, the row without it taking the stock of the chain — the comparison would measure the thing together with additional stock from maps outside the chain, so with the thing it would come out better more easily, also where the advantage comes from the stock and not from the thing.
+
+### D-477 — How does the balance instrument bring out the stock of a program's list „Zabierz”?
+
+In its mode `progression` the balance instrument brings out the stock of a program's list „Zabierz” by manual runs of solved candidate maps through the game's own functions: for each candidate, runs of its map by its best reference program from an empty chest until the chest holds the list or the bound of stock runs is reached, the stock being the attempt that holds the whole list with the fewest runs, the earliest on a tie. Only where no such attempt holds the whole list does a candidate get one fed attempt too, where its map lays, at a density above 0, an item of the list that the attempt holding the most pieces of the list holds fewer of than the list asks, its own item, and its own best program took its stock from a map, its supplier. The stock is then the best of all the attempts, one that holds the whole list first, then fewer runs, else more pieces of the list, the attempts from an empty chest standing first, so a fed attempt is taken only where it is strictly better.
+
+A fed attempt runs in one game state with one chest that starts empty: while the chest holds fewer of an own item of the candidate than the list asks, runs of the supplier by its best program fill the chest up to what the candidate's own stock held of each item its best program takes, and a run of the candidate by its best program follows, and after them a closing fill by the supplier brings each other item of the measured list up to the count the list asks. The runs of the candidate, each fill and the closing fill each stay within the bound of stock runs, a fill that does not reach its target ends the runs of the candidate, and the runs of a supplier are never fed themselves, so a fed attempt is one level deep.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** derives from D-438 · derives from D-448 · derives from D-468
+- **Verification:** tests: on maps laid by an overlay apart from the game's maps, a fed attempt made
+  for a candidate whose map lays a missing item of the list at a density above 0, and none at a
+  density of 0 alone, the supplier filling the chest up to the fill target between the runs of the
+  candidate and the closing fill bringing the rest of the list back; the runs of the candidate, each
+  fill and the closing fill stopping at the bound, a fill short of its target ending the runs of the
+  candidate; a list that one map completes from an empty chest keeping that stock though a fed
+  attempt would take fewer runs, and a fed attempt that holds no more of the list leaving an attempt
+  from an empty chest in place; the chest of a fed attempt being the one the game leaves after the
+  same runs from one state; and a measurement of a wall feeding a candidate by the supplier of its
+  own stock. For the runs of a supplier, an agent compares a change with the part no test holds:
+  - complies: a supplier whose own stock came from a fed attempt filling the chest by runs of its
+    map alone
+  - violates: the runs of a supplier fed in their turn by runs of its own supplier
+- **Origin:** none
+
+*Rationale:* the stock is what a player gathers on the maps before a map, by runs of the game, and never a chest given from above. A map whose best program cannot live through it from an empty chest brings out its own items only when the chest holds the supply its best program takes, so the map that supplied that program in its own measurement fills the chest before each run, as a player brings supplies there, and the closing fill puts back what the last runs of the candidate took, so the chest stands as a player's would. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, the best program of Zbocze, which takes 8 sticks and 7 berries, solved none of them from an empty chest and 4.2 % of them in its own check with that stock, so the stone of Zbocze, the one map that lays it, reached no list „Zabierz” from an empty chest, and manual runs started once from the stock that Zbocze's own measurement took out brought none either, the first run taking it whole and dying. The attempts from an empty chest stand first and a fed attempt is made only where none of them completes the list, so the stock of every list that one map completes stays as it was, and since no chain of openers of a map in the game holds Zbocze, the check of the maps in the game is expected to stay as it was. Accepted with it: a fed attempt is one level deep, so a candidate whose supplier itself needs a fed supply runs only from an empty chest; a fed attempt adds runs to a measurement where it is made.
+*Rejected:* unknown.
 
 ## Judging a program
 

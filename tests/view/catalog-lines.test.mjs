@@ -75,8 +75,8 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   );
   assert.deepEqual(
     result.regions.map((region) => region.region),
-    ["Las", "Zbocze"],
-    "Zbocze stands in a region of its own, after Las",
+    ["Las", "Zbocze", "Pustkowie"],
+    "Zbocze stands in a region of its own, after Las, and Pustkowie in another, after Zbocze",
   );
   assert.deepEqual(result.regions[1], {
     region: "Zbocze",
@@ -241,15 +241,15 @@ test("the facts of a row keep the old order: the demand, what the map takes with
     input({ solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"] }),
   );
   // The rung Las — głębiej II stands before the lair, and the jar after it (D-466); Zbocze, which the same
-  // solved maps open, stands in its own region. The rungs' numbers are not pinned here: they are not settled
-  // yet, so the case checks the identifiers and the order only.
+  // solved maps open, stands in its own region, and so does Pustkowie, which Las opens. The rungs' numbers are
+  // not pinned here: they are not settled yet, so the case checks the identifiers and the order only.
   assert.deepEqual(
     result.regions[0].rows.map((row) => row.id),
     ["forestDeep2", "forestLair", "forestRavine"],
   );
   assert.deepEqual(
     result.regions.map((region) => region.rows.map((row) => row.id)),
-    [["forestDeep2", "forestLair", "forestRavine"], ["slope"]],
+    [["forestDeep2", "forestLair", "forestRavine"], ["slope"], ["wasteland"]],
   );
   assert.deepEqual(rowOf(result.regions[0].rows, "forestLair"), lairRow);
   assert.deepEqual(
@@ -431,7 +431,7 @@ test("„Postęp” shows the three rungs in the data's order, after Las — wat
       ],
     }),
   );
-  assert.equal(postep.counter, "6 rozwiązanych z 10 poznanych");
+  assert.equal(postep.counter, "6 rozwiązanych z 11 poznanych");
   assert.equal(postep.regions[0].header, "Las · 6 z 9");
   assert.equal(postep.regions[0].empty, 0, "every map of the region is opened");
   assert.deepEqual(
@@ -454,6 +454,16 @@ test("„Postęp” shows the three rungs in the data's order, after Las — wat
     [["slope", false]],
   );
   assert.equal(postep.regions[1].empty, 0);
+  assert.equal(postep.regions[2].header, "Pustkowie · 0 z 2");
+  assert.deepEqual(
+    postep.regions[2].rows.map((row) => [row.id, row.solved]),
+    [["wasteland", false]],
+  );
+  assert.equal(
+    postep.regions[2].empty,
+    1,
+    "Martwa strefa opens after Las — jar, which is not solved",
+  );
 });
 
 // D-325: a region with no map shown stands nowhere, and the picked map's row alone is marked as picked.
@@ -551,7 +561,7 @@ test("the record is asked for only the map whose data name a creature for it, an
 
 // D-325: the counters decline by their number, as the counters of the screen Wiedza do (D-416): the open
 // maps are „1 poznana”, „2 poznane”, „5 poznanych”, and after „z” the genitive, „z 1 poznanej”. The cases
-// give one to eight open maps; the rule for 12 and 22 is the shared one, tested in counted-name.test.mjs.
+// give one to nine open maps; the rule for 12 and 22 is the shared one, tested in counted-name.test.mjs.
 // Catches a „1 poznanych” and a „z 1 poznanych”.
 test("the counters of „Dokąd” and „Postęp” decline the open maps and the solved ones by their number", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”"
@@ -561,18 +571,18 @@ test("the counters of „Dokąd” and „Postęp” decline the open maps and t
     [["forestEdge"], "2 poznane · 1 rozwiązana", "1 rozwiązana z 2 poznanych"],
     [
       ["forestEdge", "forest"],
-      "3 poznane · 2 rozwiązane",
-      "2 rozwiązane z 3 poznanych",
+      "4 poznane · 2 rozwiązane",
+      "2 rozwiązane z 4 poznanych",
     ],
     [
       ["forestEdge", "forest", "forestDeep"],
-      "6 poznanych · 3 rozwiązane",
-      "3 rozwiązane z 6 poznanych",
+      "7 poznanych · 3 rozwiązane",
+      "3 rozwiązane z 7 poznanych",
     ],
     [
       ["forestEdge", "forest", "forestDeep", "forestPack"],
-      "8 poznanych · 4 rozwiązane",
-      "4 rozwiązane z 8 poznanych",
+      "9 poznanych · 4 rozwiązane",
+      "4 rozwiązane z 9 poznanych",
     ],
   ];
   for (const [solvedMaps, dokad, postep] of cases) {

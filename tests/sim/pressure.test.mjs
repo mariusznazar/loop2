@@ -525,7 +525,7 @@ function attacked(skills) {
 
 test("without the bought branch a rule with „Ucisk” is passed over in the fight and reads „gałąź niewykupiona”; with it the rule acts and grows the tree", () => {
   // decision: D-126 "The simulation passes over a program rule whose condition, action or the target of either lies outside the character's repertoire to the next program rule"
-  // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”, „brak opału: patyk” and „brak energii natury: 7 z 10”, and the reason of a rule outside the repertoire is „gałąź niewykupiona”, as of a greyed cell of the rule panel, or „jeszcze nieodkryte: {name}”."
+  // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”, „brak opału: patyk” and „brak energii natury: 7 z 10”, and the reason of a rule outside the repertoire is „gałąź niewykupiona”, as of a greyed cell of the rule panel, or „jeszcze nieodkryte: {name}”"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
   const unbought = attacked({ tending: { practice: 60, ranks: {} } });
   assert.deepEqual(ruleSigns(unbought).judgement.rules[1], {

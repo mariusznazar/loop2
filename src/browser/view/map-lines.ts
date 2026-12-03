@@ -2,6 +2,7 @@ import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import { SKILLS } from "../sim/data/skills.js";
 import { canSendMap } from "../sim/game.js";
 import {
   expectedTiles,
@@ -264,8 +265,9 @@ export function attackerLines(
 }
 
 /**
- * The lines of „Odbiera” (D-327): the entry cap and the exit cap, each on its own line in
- * `warning`; a cap the map does not set gives no line, and a zero cap counts. Pure.
+ * The lines of „Odbiera” (D-327): the entry cap and the exit cap, and after them „gasi: {umiejętność}”
+ * for each skill the map suppresses, in the order of the map's data, with the skill's name from the data;
+ * each on its own line in `warning`. A cap the map does not set gives no line, and a zero cap counts. Pure.
  */
 export function capLines(map: MapDef): CardLine[] {
   const lines: CardLine[] = [];
@@ -273,5 +275,7 @@ export function capLines(map: MapDef): CardLine[] {
     lines.push({ text: `wnosisz najwyżej ${map.carryIn}`, warning: true });
   if (map.carryOut !== undefined)
     lines.push({ text: `wynosisz najwyżej ${map.carryOut}`, warning: true });
+  for (const skill of map.suppresses ?? [])
+    lines.push({ text: `gasi: ${SKILLS[skill].name}`, warning: true });
   return lines;
 }

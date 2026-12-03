@@ -1,0 +1,20 @@
+{
+  "description": "A made-up map, set down here as the example of an overlay: it stands nowhere in the game's data, and the tests of the balance instrument and the example of the skill name it. A grid of 3 by 3 tiles with a random entrance, an air of 15 °C, a streak of 240 game minutes, no attacks, and one resource, sticks, on half the tiles. It opens after forest, and changes nothing else.",
+  "MAPS": {
+    "sampleMap": {
+      "name": "Mapa przykładowa",
+      "width": 3,
+      "height": 3,
+      "entrance": null,
+      "ambientTemperature": 15,
+      "stepMinutes": 5,
+      "resources": [
+        { "id": "stick", "density": 0.5, "stock": 6, "renewMinutes": 30 }
+      ],
+      "solving": { "streak": 240 },
+      "solvingText": "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+      "completionText": "Mapa przykładowa rozwiązana",
+      "opensAfter": "forest"
+    }
+  }
+}

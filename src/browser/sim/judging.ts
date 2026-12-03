@@ -42,7 +42,7 @@ function fightDamage(run: MapRun): number {
  * `ids.mapId` (D-439): a map run of that map from each of the data's twelve seeds, in their order, each
  * passed game minute by game minute to its end or to the data's cap, the minute of the cap itself
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
- * reduced to the character's repertoire as the Understanding stands (D-249), the character's skills and
+ * reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
  * traits as they stand, and the take list cut by the chest, the carrying capacity and the map's entry
  * cap, the same for all twelve, the pieces of the kinds kept piece by piece that came first to the chest
  * among them (D-179, D-474), and the gear the game keeps at the character, the gear its manual map
@@ -92,6 +92,7 @@ export function judgeOnSeeds(
     chosen.program,
     character.id,
     character.skills,
+    mapId,
   );
   const seeds = BALANCE.judgingSeeds.map((seed) => {
     let run = newMapRun(

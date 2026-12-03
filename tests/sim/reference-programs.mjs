@@ -901,6 +901,66 @@ export const forestDeepSparkBest = program({
   groups: withSparkInCombat(settlingGroups({ fight: true, berries: 4 })),
 });
 
+/**
+ * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
+ * dresses with bandages, set against the programs without them on that map (D-428). It is
+ * `deadZoneNoFire` with the club: it takes two stones from the chest and makes the club from a stone,
+ * a stick and a rope, the rope from the fibre of the map. The groups of combat and dressing are those of
+ * `forestBandages`, with the strike with the club first. It makes a bandage from the moss of the map
+ * while it holds fewer than two, and dresses below 70 health. What takes time from survival, which is
+ * dressing outside a fight, making a bandage and making the club, with the gathering for both, stands
+ * below every group of `deadZoneNoFire`; in a fight, where the thing is itself survival, the pressure
+ * of a bandage and the club stand above the strikes of that program. Its thresholds are written once
+ * and are not tuned to a result.
+ */
+export const deadZoneClubAndBandages = program({
+  take: [["stone", 2]],
+  bring: ALL_OUT,
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(60), eat]] },
+    {
+      name: "Walka",
+      rules: [
+        [healthBelow(50), pressure("bandage")],
+        [always, equip("club")],
+        [always, strikeWith("club")],
+        ...FIGHT.rules,
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("stick", 2), wander],
+        [itemBelow("berry", 4), wander],
+      ],
+    },
+    DRESSING,
+    {
+      name: "Opatrunki",
+      when: itemBelow("bandage", 2),
+      rules: [
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
+        [always, craft("bandage")],
+      ],
+    },
+    {
+      name: "Narzędzia",
+      rules: [
+        [itemBelow("club", 1), craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -931,4 +991,5 @@ export const REFERENCE_PROGRAMS = {
   ravineClub,
   forestSettledWrap,
   forestDeepSparkBest,
+  deadZoneClubAndBandages,
 };

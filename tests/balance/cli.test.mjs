@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -401,16 +403,16 @@ test("a sweep prints its result and writes no file, and with --out it writes the
 
 test("an overlay is laid for the command and restored after it, also when the command fails", () => {
   const before = structuredClone(MAPS);
-  assert.ok(!Object.hasOwn(MAPS, "wasteland"), "precondition: no such map");
+  assert.ok(!Object.hasOwn(MAPS, "sampleMap"), "precondition: no such map");
   const given = options({
-    map: "wasteland",
+    map: "sampleMap",
     seeds: seedRange(1, 3),
     seedsText: "1-3",
-    overlays: [overlayFile("wasteland.json")],
+    overlays: [overlayFile("example.json")],
   });
   const result = JSON.parse(runCommand("sweep", given).printed);
   assert.equal(result.summary.runs, 3);
-  assert.deepEqual(result.header.overlays, [overlayFile("wasteland.json")]);
+  assert.deepEqual(result.header.overlays, [overlayFile("example.json")]);
   assert.deepEqual(MAPS, before);
   assert.throws(
     () => runCommand("sweep", { ...given, map: "nowhere" }),
@@ -426,22 +428,53 @@ test("an overlay is laid for the command and restored after it, also when the co
 
 test("two overlays are both laid for one command, whichever comes first, and both restored after it", () => {
   const before = structuredClone(MAPS);
-  const files = [overlayFile("wasteland.json"), overlayFile("dead-zone.json")];
-  for (const overlays of [files, [...files].reverse()])
-    for (const map of ["wasteland", "deadZone"]) {
-      const given = options({
-        map,
-        seeds: seedRange(1, 2),
-        seedsText: "1-2",
-        overlays,
-      });
-      assert.equal(
-        JSON.parse(runCommand("sweep", given).printed).summary.runs,
-        2,
-        map,
-      );
-      assert.deepEqual(MAPS, before);
-    }
+  // A second overlay of a made-up map, written to a temporary directory: the example is the only
+  // overlay file of the part, and two files are what the command must lay together.
+  const directory = mkdtempSync(path.join(tmpdir(), "balance-overlays-"));
+  try {
+    const second = path.join(directory, "second.json");
+    writeFileSync(
+      second,
+      JSON.stringify({
+        description: "A second made-up map, for the test of two overlays.",
+        MAPS: {
+          otherSample: {
+            name: "Druga mapa przykładowa",
+            width: 3,
+            height: 3,
+            entrance: null,
+            ambientTemperature: 15,
+            stepMinutes: 5,
+            resources: [
+              { id: "stick", density: 0.5, stock: 6, renewMinutes: 30 },
+            ],
+            solving: { streak: 240 },
+            solvingText: "240 minut bez utraty zdrowia",
+            completionText: "Druga mapa rozwiązana",
+            opensAfter: "forest",
+          },
+        },
+      }),
+    );
+    const files = [overlayFile("example.json"), second];
+    for (const overlays of [files, [...files].reverse()])
+      for (const map of ["sampleMap", "otherSample"]) {
+        const given = options({
+          map,
+          seeds: seedRange(1, 2),
+          seedsText: "1-2",
+          overlays,
+        });
+        assert.equal(
+          JSON.parse(runCommand("sweep", given).printed).summary.runs,
+          2,
+          map,
+        );
+        assert.deepEqual(MAPS, before);
+      }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("a chest naming an item the data lacks, a map it lacks or a program it lacks is refused before any map run", () => {
@@ -717,6 +750,97 @@ test("the program of a wall's thing is refused without the walls of --maps, wher
       /--programs.*forestBest/,
     ],
     [{ thingProgram: "forestBest" }, /--thing-program.*--maps/],
+  ];
+  for (const [extra, pattern] of refused)
+    assert.throws(
+      () => runCommand("progression", { ...base, ...extra }),
+      pattern,
+      JSON.stringify(extra),
+    );
+});
+
+test("the progression command reads the programs that hold the wall's thing too as a list, and no other command takes the flag", () => {
+  const { options } = parseArgs([
+    "progression",
+    "--maps",
+    "forestRavine",
+    "--thing-program",
+    "forestBandages",
+    "--holder-programs",
+    "forestBest,emptyProgram",
+  ]);
+  assert.deepEqual(options.holderPrograms, ["forestBest", "emptyProgram"]);
+  assert.equal(parseArgs(["progression"]).options.holderPrograms, undefined);
+  assert.throws(
+    () => parseArgs(["progression", "--holder-programs"]),
+    /--holder-programs needs a value/,
+  );
+  assert.throws(
+    () =>
+      parseArgs(["sweep", ...SWEEP_FLAGS, "--holder-programs", "forestBest"]),
+    /--holder-programs is no flag of sweep/,
+  );
+});
+
+test("the progression command with programs that hold the wall's thing prints the measurement made with them", () => {
+  const argv = [
+    "progression",
+    "--seeds",
+    "1-4",
+    "--maps",
+    "forest",
+    "--programs",
+    "forestBest,forestLoopWithStock,emptyProgram",
+    "--thing-program",
+    "forestLoopWithStock",
+  ];
+  const measurement = {
+    mapIds: ["forest"],
+    seeds: seedRange(1, 4),
+    programIds: ["forestBest", "forestLoopWithStock", "emptyProgram"],
+    thingProgramId: "forestLoopWithStock",
+  };
+  const expected = renderProgression(
+    measureProgression({ ...measurement, holderProgramIds: ["forestBest"] }),
+  );
+  assert.notEqual(
+    expected,
+    renderProgression(measureProgression(measurement)),
+    "precondition: the holder changes what the measurement prints",
+  );
+  const given = parseArgs([...argv, "--holder-programs", "forestBest"]);
+  assert.equal(runCommand("progression", given.options).printed, expected);
+});
+
+// Each refusal names the flag of the command, which a refusal of the measurement itself does not.
+test("the programs that hold the wall's thing are refused without --thing-program, where one is no reference program, where --programs leaves one out or one is the thing program, and where none is left for the row without the thing", () => {
+  const base = parseArgs(["progression", "--seeds", "1-2"]).options;
+  const wall = {
+    maps: ["forest"],
+    programs: ["forestBest", "emptyProgram", "forestNaive"],
+    thingProgram: "forestBest",
+  };
+  const refused = [
+    [
+      { maps: ["forest"], holderPrograms: ["emptyProgram"] },
+      /--holder-programs.*--thing-program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "noSuchProgram"] },
+      /--holder-programs.*noSuchProgram.*no reference program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestDeepBest"] },
+      /--holder-programs.*forestDeepBest.*--programs/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestBest"] },
+      /--holder-programs.*forestBest.*--thing-program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestNaive"] },
+      /--programs.*no program besides.*--holder-programs/,
+    ],
   ];
   for (const [extra, pattern] of refused)
     assert.throws(

@@ -28,10 +28,15 @@ import { checkProgram, ProgramCheckError } from "./programs.js";
 import { keptPieceByPiece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import { branchActionAvailable, skillProgress } from "./skills.js";
+import { branchActionAvailable, skillProgress, targetItem } from "./skills.js";
 import { wrapMost } from "./spells.js";
 import { pieceCount } from "./trip.js";
-import { newUnderstanding } from "./understanding.js";
+import {
+  newUnderstanding,
+  skillsOn,
+  suppressedOn,
+  suppressedPair,
+} from "./understanding.js";
 import { blowLimit, countedWeaponItems } from "./wear.js";
 import type {
   Action,
@@ -425,11 +430,19 @@ function chest(value: unknown): Chest {
   return { pieces: held };
 }
 
-/** Practice by character skill, each skill named holding some, as the effects add it (D-193). */
-function practice(value: unknown): Practice {
+/**
+ * Practice by character skill, each skill named holding some, as the effects add it (D-193).
+ * Practice gathered on the map `mapId` holds none in a skill that map suppresses, which only the
+ * actions of that skill give (D-120); without a map, any skill may be named.
+ */
+function practice(value: unknown, mapId?: MapId): Practice {
+  const suppressed = suppressedOn(mapId);
   const held: Practice = {};
-  for (const [key, amount] of entries(value))
-    held[oneOf(key, SKILLS)] = identity(amount);
+  for (const [key, amount] of entries(value)) {
+    const skill = oneOf(key, SKILLS);
+    if (suppressed.includes(skill)) refuse();
+    held[skill] = identity(amount);
+  }
   return held;
 }
 
@@ -840,9 +853,15 @@ const WRAPS: {
  * each rank of „Dłuższa otulina” it bought; or its whole blows left, from 1 up to those of „Druga
  * skóra”, which a character that did not buy it has none of; each form with its own key alone. A map
  * run keeps the skills of its start (D-200), so every Otulina the game casts in it stands within them.
+ * On a map `mapId` that suppresses „Otul” there is none, since only „Otul” gives one (D-120).
  */
-function wrap(value: unknown, skills: CharacterSkills): Wrap | null {
+function wrap(
+  value: unknown,
+  skills: CharacterSkills,
+  mapId: MapId,
+): Wrap | null {
   if (value === null) return null;
+  if (suppressedPair(mapId, "wrap")) refuse();
   return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](
     value,
     wrapMost(skills),
@@ -884,10 +903,37 @@ function activity(value: unknown): Activity {
   return ACTIVITIES[oneOf(own(plainObject(value), "kind"), ACTIVITIES)](value);
 }
 
-/** Where the map run stands: its game minute, its tiles and its character's tile. */
-type Place = { minute: number; onMap: (value: unknown) => Hex; at: Hex };
+/**
+ * Where the map run stands: its map, its game minute, its tiles, its character's tile and the minute
+ * of its completion, null where it has not completed.
+ */
+type Place = {
+  mapId: MapId;
+  minute: number;
+  onMap: (value: unknown) => Hex;
+  at: Hex;
+  completedAt: number | null;
+};
 
-/** The activity going on: started by the map run's minute, a move heading for a neighbouring tile. */
+/**
+ * Whether no pick on the map `mapId` starts the action: one whose pair the map suppresses (D-120),
+ * and „Dorzuć” where it suppresses lighting a campfire, since „Dorzuć” starts only over a burning
+ * one and its end adds to the campfire there, one that burns no more included (D-69, D-71), so it
+ * would light there what nothing else could.
+ */
+function neverPicked(acted: Action, mapId: MapId): boolean {
+  return (
+    suppressedPair(mapId, acted.kind, targetItem(acted)) ||
+    (acted.kind === "feedCampfire" && suppressedPair(mapId, "lightCampfire"))
+  );
+}
+
+/**
+ * The activity going on: started by the map run's minute, one a pick on its map can start, a move
+ * heading for a neighbouring tile. A map run completed in the minute in which its activity ended
+ * keeps that activity as it finished, so the character of such a move stands on the tile it headed
+ * for (D-71, D-386).
+ */
 function currentActivity(value: unknown, place: Place): CurrentActivity {
   const read = fields(value, [
     "activity",
@@ -902,10 +948,15 @@ function currentActivity(value: unknown, place: Place): CurrentActivity {
   const stepTo = read.stepTo === null ? null : place.onMap(read.stepTo);
   // The pick starts no action of combat outside a fight, so no game minute counts to one; „Załóż” is
   // no such action and goes on as any ordinary one does.
-  if (doing.kind === "rule" && isCombatVerb(doing.action)) refuse();
+  if (
+    doing.kind === "rule" &&
+    (isCombatVerb(doing.action) || neverPicked(doing.action, place.mapId))
+  )
+    refuse();
   const moves = doing.kind === "rule" && MOVES[doing.action.kind] === true;
   if (moves !== (stepTo !== null)) refuse();
-  if (stepTo && hexDistance(stepTo, place.at) !== 1) refuse();
+  const arrived = endMinute === place.completedAt;
+  if (stepTo && hexDistance(stepTo, place.at) !== (arrived ? 0 : 1)) refuse();
   return { activity: doing, startMinute, endMinute, stepTo };
 }
 
@@ -961,11 +1012,13 @@ function takesTurns(acted: Action): boolean {
  * action that deals none: „Załóż”, „Ucisk” and the spells of combat whose data give no damage,
  * „Podmuch” and „Zawierucha” (D-144), deal 0, and the mark of a broken weapon, which only a strike
  * makes (D-145). An action a branch opens was carried out by a character that bought the branch,
- * `skills` being the skills of the map run's character.
+ * `skills` being the skills of the map run's character, and no action whose pair the map `mapId` of
+ * the map run suppresses was carried out there (D-120).
  */
 function characterAction(
   value: unknown,
   skills: CharacterSkills,
+  mapId: MapId,
 ): CombatCharacterAction {
   const read = fields(value, [
     "ruleId",
@@ -977,7 +1030,11 @@ function characterAction(
     "broke",
   ]);
   const acted = action(read.action);
-  if (!isTurnAction(acted) || !branchActionAvailable(skills, acted.kind))
+  if (
+    !isTurnAction(acted) ||
+    !branchActionAvailable(skills, acted.kind) ||
+    suppressedPair(mapId, acted.kind, targetItem(acted))
+  )
     refuse();
   const refill = flag(read.refill);
   if (refill && combatItem(acted) === null) refuse();
@@ -1003,7 +1060,11 @@ function characterAction(
 }
 
 /** A turn of a combat record: the creature's part, or none, and the character's action, or none. */
-function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
+function exchange(
+  value: unknown,
+  skills: CharacterSkills,
+  mapId: MapId,
+): CombatExchange {
   const read = fields(value, ["creatureAction", "characterAction"]);
   const creature = read.creatureAction;
   return {
@@ -1016,13 +1077,14 @@ function exchange(value: unknown, skills: CharacterSkills): CombatExchange {
     characterAction:
       read.characterAction === null
         ? null
-        : characterAction(read.characterAction, skills),
+        : characterAction(read.characterAction, skills, mapId),
   };
 }
 
 /**
  * Whether the character acted first in every turn of an encounter: a truth value, true only for a
- * character that bought „Rozbłysk”, `skills` being the skills of the map run's character (D-140).
+ * character that bought „Rozbłysk”, `skills` being the skills of the map run's character as its map
+ * lets them act (D-140, D-120).
  */
 function characterFirst(value: unknown, skills: CharacterSkills): boolean {
   const first = flag(value);
@@ -1040,10 +1102,11 @@ function characterFirst(value: unknown, skills: CharacterSkills): boolean {
 function exchanges(
   value: unknown,
   skills: CharacterSkills,
+  mapId: MapId,
   first: boolean,
   outcome: CombatOutcome,
 ): CombatExchange[] {
-  const turns = list(value).map((item) => exchange(item, skills));
+  const turns = list(value).map((item) => exchange(item, skills, mapId));
   const endedByCharacter =
     first && (outcome === "creatureDefeated" || outcome === "characterFled");
   turns.forEach((turn, index) => {
@@ -1067,16 +1130,38 @@ function exchanges(
   return turns;
 }
 
+/** The kinds of the actions of combat whose data end an encounter in flight: „Podmuch” (D-146). */
+const FLIGHTS = (Object.keys(ACTIONS) as Action["kind"][]).filter((kind) => {
+  const effect = (ACTIONS[kind] as ActionDef).combat;
+  return effect !== undefined && "endsInFlight" in effect;
+});
+
 /**
- * The result of an encounter, with the gear, the backpack, their pieces, the blows lost, the nature
- * energy and the Otulina its turns left: a gear and its pieces as any gear is read, a backpack and its
- * pieces each within the carrying capacity of the map run's character, `capacity`, and agreeing with
- * its counts, blows below the limits of the data, the energy and the Otulina as a map run's are read,
- * turns of actions that character may carry out, by its `skills`, and the order of the turns, the
- * character first only with „Rozbłysk” (D-140).
+ * The outcome of an encounter on the map `mapId`: one of the closed list, and no flight where the map
+ * suppresses every action that ends an encounter in flight (D-146, D-120).
+ */
+function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
+  const outcome = oneOf(value, COMBAT_OUTCOMES);
+  if (
+    outcome === "characterFled" &&
+    FLIGHTS.every((kind) => suppressedPair(mapId, kind))
+  )
+    refuse();
+  return outcome;
+}
+
+/**
+ * The result of an encounter of a map run on the map `mapId`, with the gear, the backpack, their
+ * pieces, the blows lost, the nature energy and the Otulina its turns left: a gear and its pieces as
+ * any gear is read, a backpack and its pieces each within the carrying capacity of the map run's
+ * character, `capacity`, and agreeing with its counts, blows below the limits of the data, the
+ * practice, the energy and the Otulina as a map run's are read, turns of actions that character may
+ * carry out there, by its `skills`, the order of the turns, the character first only with „Rozbłysk”
+ * (D-140), and nothing that only a skill the map suppresses gives (D-120).
  */
 function combatResult(
   value: unknown,
+  mapId: MapId,
   capacity: number,
   skills: CharacterSkills,
 ): CombatResult {
@@ -1103,15 +1188,15 @@ function combatResult(
   const held = gear(read.gear);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
-  const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
-  const first = characterFirst(read.characterFirst, skills);
+  const outcome = combatOutcome(read.outcome, mapId);
+  const first = characterFirst(read.characterFirst, skillsOn(skills, mapId));
   return {
-    practice: practice(read.practice),
+    practice: practice(read.practice, mapId),
     characterHealth: finite(read.characterHealth, 0),
     creatureHealth: finite(read.creatureHealth, 0),
     outcome,
     characterFirst: first,
-    exchanges: exchanges(read.exchanges, skills, first, outcome),
+    exchanges: exchanges(read.exchanges, skills, mapId, first, outcome),
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: held,
     backpack: left,
@@ -1119,12 +1204,13 @@ function combatResult(
     gearPieces: heldPieces,
     wear: wear(read.wear),
     natureEnergy: natureEnergy(read.natureEnergy),
-    wrap: wrap(read.wrap, skills),
+    wrap: wrap(read.wrap, skills, mapId),
   };
 }
 
 function lastCombat(
   value: unknown,
+  mapId: MapId,
   minute: number,
   capacity: number,
   skills: CharacterSkills,
@@ -1133,8 +1219,28 @@ function lastCombat(
   return {
     ...attack(read, minute),
     result:
-      read.result === null ? null : combatResult(read.result, capacity, skills),
+      read.result === null
+        ? null
+        : combatResult(read.result, mapId, capacity, skills),
   };
+}
+
+/**
+ * Refuses the fires that only a skill the map `mapId` suppresses gives (D-120): a campfire that burns
+ * where it suppresses lighting a campfire, which an unlit one may stand there without, and a burning
+ * item where it suppresses lighting an item.
+ */
+function agreeFiresWithMap(
+  mapId: MapId,
+  campfires: readonly Campfire[],
+  burningItems: readonly BurningItem[],
+): void {
+  if (
+    suppressedPair(mapId, "lightCampfire") &&
+    campfires.some((fire) => fire.minutesLeft > 0)
+  )
+    refuse();
+  if (suppressedPair(mapId, "lightItem") && burningItems.length > 0) refuse();
 }
 
 /** The end of a map run, in its game minute: no game minute passes after it. */
@@ -1326,6 +1432,8 @@ const GAME_MAP_RUN_KEYS = [
  * A `MapRun`, with what the simulation follows in it: its character in the team, with skills its
  * archetype allows, every place on its tiles, one campfire a tile, an attack going on only with no
  * activity and before an end, an activity going on until it ends, and an end in its own game minute.
+ * It holds nothing that only the actions or the branches of a skill its map suppresses give there
+ * (D-120), while its character keeps the skills of its start, those suppressed included.
  */
 function plainMapRun(
   read: Record<(typeof MAP_RUN_KEYS)[number], unknown>,
@@ -1400,18 +1508,26 @@ function plainMapRun(
     };
   });
 
-  const place: Place = { minute, onMap, at: character.at };
+  agreeFiresWithMap(mapId, campfires, burningItems);
+
+  const ended: Pick<MapRun, "death" | "completion"> = {
+    death: read.death === null ? null : death(read.death, minute),
+    completion:
+      read.completion === null ? null : completion(read.completion, minute),
+  };
+  const place: Place = {
+    mapId,
+    minute,
+    onMap,
+    at: character.at,
+    completedAt: ended.completion?.minute ?? null,
+  };
   const current =
     read.current === null ? null : currentActivity(read.current, place);
   const activeCombat =
     read.activeCombat === null
       ? null
       : attack(fields(read.activeCombat, COMBAT_KEYS), minute);
-  const ended: Pick<MapRun, "death" | "completion"> = {
-    death: read.death === null ? null : death(read.death, minute),
-    completion:
-      read.completion === null ? null : completion(read.completion, minute),
-  };
   if (ended.death && ended.completion) refuse();
   const goesOn = !ended.death && !ended.completion;
   if (activeCombat ? current !== null || !goesOn : goesOn && current === null)
@@ -1422,7 +1538,7 @@ function plainMapRun(
   if (attackCooldownStart > minute || streak > minute) refuse();
 
   return {
-    practice: practice(read.practice),
+    practice: practice(read.practice, mapId),
     mapId,
     seed: uint32(read.seed),
     minute,
@@ -1430,7 +1546,7 @@ function plainMapRun(
     character,
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
-    wrap: wrap(read.wrap, skills),
+    wrap: wrap(read.wrap, skills, mapId),
     campfires,
     burningItems,
     current,
@@ -1440,6 +1556,7 @@ function plainMapRun(
         ? null
         : lastCombat(
             read.lastCombat,
+            mapId,
             minute,
             backpackCap(character),
             character.skills,
@@ -1458,12 +1575,13 @@ function plainMapRun(
 /**
  * What a manual map run keeps for its end: the longest streak, from the streak going on up to the
  * game minute; a count of game minutes for each kind of the closed list and for no other, summing to
- * the game minute; and the items the character entered with, read as a trip list is, in the order
- * of the data's items and no more pieces together than the character carries.
+ * the game minute, none counted to an action the run's map suppresses (D-120); and the items the
+ * character entered with, read as a trip list is, in the order of the data's items and no more pieces
+ * together than the character carries.
  */
 function record(
   read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,
-  run: Pick<MapRun, "streak" | "minute" | "character">,
+  run: Pick<MapRun, "mapId" | "streak" | "minute" | "character">,
 ): RunRecord {
   const longestStreak = count(read.longestStreak);
   if (longestStreak < run.streak || longestStreak > run.minute) refuse();
@@ -1472,6 +1590,13 @@ function record(
   let total = 0;
   for (const kind of MINUTE_KINDS) {
     minutesByAction[kind] = count(counts[kind]);
+    if (
+      minutesByAction[kind] > 0 &&
+      kind !== "wait" &&
+      kind !== "combat" &&
+      suppressedPair(run.mapId, kind)
+    )
+      refuse();
     total += minutesByAction[kind];
   }
   if (total !== run.minute) refuse();
@@ -1540,7 +1665,8 @@ function characterKey(
  * character's, goes on (D-241) and stands on a map among the solved maps, since no earning loop's map run
  * adds to them. Completions stand below the number of the map run going on, and the map runs completed
  * in a row with no death between them are whole numbers from 0, not above the loop record, which is not
- * above the completions.
+ * above the completions. All its map runs stand on one map, so the practice it gathered holds none in a
+ * skill that map suppresses (D-120).
  */
 function earningLoop(
   value: unknown,
@@ -1576,7 +1702,7 @@ function earningLoop(
     completed,
     inARow,
     loopRecord,
-    practice: practice(read.practice),
+    practice: practice(read.practice, run.mapId),
   };
 }
 

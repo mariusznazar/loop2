@@ -5,6 +5,7 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS } from "./data/items.js";
+import { MAPS } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -23,6 +24,7 @@ import type {
   Condition,
   GameState,
   ItemId,
+  MapId,
   MapRun,
   Program,
   ProgramRule,
@@ -83,29 +85,98 @@ function pairOpen(
 }
 
 /**
+ * The character skills the map `mapId` suppresses (D-120), read from the map's data; none without a
+ * map, outside a map run.
+ */
+export function suppressedOn(mapId: MapId | undefined): readonly SkillId[] {
+  if (mapId === undefined) return [];
+  return MAPS[mapId].suppresses ?? [];
+}
+
+/**
+ * Whether the map `mapId` suppresses every character skill that grows the pair of a verb and its
+ * target `item` (D-120), so that no character carries that pair out there; false for a pair no skill
+ * grows, and where there is no map. Judged by the pair, as the repertoire judges it, so a pair a
+ * skill the map does not suppress grows too stays open.
+ */
+export function suppressedPair(
+  mapId: MapId | undefined,
+  kind: Action["kind"],
+  item?: ItemId,
+): boolean {
+  const growers = skillsGrowing(kind, item);
+  const suppressed = suppressedOn(mapId);
+  return (
+    growers.length > 0 && growers.every((skill) => suppressed.includes(skill))
+  );
+}
+
+/**
+ * Whether the map `mapId` suppresses an action kind whole: each of its pairs of verb and target, or
+ * the verb alone for a kind that takes no item, as `suppressedPair` judges it. A branch's action is
+ * grown by the skill of its branch.
+ */
+export function suppressedActionOn(
+  kind: Action["kind"],
+  mapId: MapId | undefined,
+): boolean {
+  return pairTargets(kind).every((item) => suppressedPair(mapId, kind, item));
+}
+
+/** The skills less those `suppressed` names, with their practice and their bought branches. */
+function skillsWithout(
+  skills: CharacterSkills,
+  suppressed: readonly SkillId[],
+): CharacterSkills {
+  if (suppressed.length === 0) return skills;
+  return Object.fromEntries(
+    Object.entries(skills).filter(
+      ([id]) => !suppressed.includes(id as SkillId),
+    ),
+  );
+}
+
+/**
+ * The skills as the map `mapId` lets them act (D-120): less those it suppresses, so that no branch
+ * bought in them counts there; the very skills given where it suppresses none and without a map. For
+ * what a map run reads of them: the character keeps its skills, which these never replace. Inputs stay
+ * unchanged.
+ */
+export function skillsOn(
+  skills: CharacterSkills,
+  mapId: MapId | undefined,
+): CharacterSkills {
+  return skillsWithout(skills, suppressedOn(mapId));
+}
+
+/**
  * The repertoire of an Understanding through a list of predispositions. An action of the
  * Understanding is in it where a skill among the predispositions grows its pair of verb and target,
  * or where no skill grows it; an action that takes an item stays where at least one of its pairs is
  * open, and `actionInRepertoire` judges each of its pairs through the predispositions the repertoire
- * keeps. A condition and an item are in it whatever the predispositions.
+ * keeps. A condition and an item are in it whatever the predispositions. A skill among `suppressed`,
+ * the skills a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
+ * predispositions, and its bought branches open no action (D-120).
  */
 export function repertoireOf(
   understanding: Understanding,
   predispositions: readonly SkillId[],
   skills: CharacterSkills = {},
+  suppressed: readonly SkillId[] = [],
 ): Repertoire {
+  const open = predispositions.filter((skill) => !suppressed.includes(skill));
+  const usable = skillsWithout(skills, suppressed);
   return {
     actions: understanding.actions.filter(
       (kind) =>
-        pairTargets(kind).some((item) =>
-          pairOpen(kind, item, predispositions),
-        ) && branchActionAvailable(skills, kind),
+        pairTargets(kind).some((item) => pairOpen(kind, item, open)) &&
+        branchActionAvailable(usable, kind),
     ),
     conditions: [...understanding.conditions],
     items: [...understanding.items],
     creatures: [...understanding.creatures],
-    trees: understanding.trees.filter((id) => predispositions.includes(id)),
-    predispositions: [...predispositions],
+    trees: understanding.trees.filter((id) => open.includes(id)),
+    predispositions: open,
   };
 }
 
@@ -184,7 +255,8 @@ export function programInRepertoire(
 
 /**
  * The repertoire of the program the editor shows: that of the archetype of the character in the map
- * run during one, otherwise of the archetype every created character takes.
+ * run during one, less the skills its map suppresses, otherwise of the archetype every created
+ * character takes.
  */
 export function editorRepertoire(state: GameState): Repertoire {
   const runner = state.run
@@ -197,6 +269,7 @@ export function editorRepertoire(state: GameState): Repertoire {
     state.understanding,
     archetype.predispositions,
     state.run?.character.skills,
+    suppressedOn(state.run?.mapId),
   );
 }
 
@@ -232,8 +305,11 @@ export function knownRepertoire(state: GameState): Repertoire {
 /** The reason a program rule shows for an action of a branch the character did not buy. */
 export const BRANCH_NOT_BOUGHT = "gałąź niewykupiona";
 
+/** The reason a program rule shows for an action of a skill the map of the map run suppresses (D-120). */
+export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
+
 /**
- * The first thing of a rule the repertoire lacks, in the order the row reads: its condition, that
+ * The first thing of a rule the knowledge lacks, in the order the row reads: its condition, that
  * condition's target, its action, that action's target — named as the player sees it, a kind by its
  * label, a resource by its name and an item by the name its row gives. An action whose kind and item
  * the repertoire holds, but whose pair of verb and item its predispositions close, is named by the
@@ -271,21 +347,27 @@ function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
 
 /**
  * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
- * inside. An action the Understanding holds and the archetype teaches, but of a branch the
- * character did not buy, gives `BRANCH_NOT_BOUGHT`; otherwise the first thing the rule names that
- * the Understanding does not hold yet gives „jeszcze nieodkryte: {name}”. `known` is the knowledge
- * of `knownRepertoire`.
+ * inside. The first of these that holds is given (D-310): a thing the Understanding does not hold yet,
+ * „jeszcze nieodkryte: {name}”, then an action of a branch the character did not buy, „gałąź
+ * niewykupiona”, then an action of a skill the map of the map run suppresses, „wygaszone na tej
+ * mapie”. `known` is the knowledge of `knownRepertoire`; `skills` are the character's own, bought
+ * branches included, and `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
   repertoire: Repertoire,
   known: Repertoire,
   rule: ProgramRule,
+  skills: CharacterSkills = {},
+  mapId?: MapId,
 ): string | null {
   if (ruleInRepertoire(repertoire, rule)) return null;
-  const kind = rule.action.kind;
-  if (known.actions.includes(kind) && !repertoire.actions.includes(kind))
-    return BRANCH_NOT_BOUGHT;
-  return `jeszcze nieodkryte: ${undiscoveredPart(repertoire, rule)}`;
+  if (ruleInRepertoire(known, rule)) {
+    const { action } = rule;
+    if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
+    if (suppressedPair(mapId, action.kind, targetItem(action)))
+      return SUPPRESSED_ON_MAP;
+  }
+  return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
 }
 
 /** Whether two revealing events are the same event, including its named item or creature. */
