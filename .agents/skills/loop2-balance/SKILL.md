@@ -247,11 +247,11 @@ among the programs of the check and of every measurement, so the wall's characte
 of its chain stay as they are; it is left out only of the first row. A holder that the caller leaves
 out of the list stands in the first row, and the labels under the table show it.
 
-The cycle of a wall writes its comparison into the description of its request for the merge with one
-change: in each row it names, beside the label, the thing the row holds or lacks, such as the spell, the
-club or the bandage, so the reader sees what the rows differ by. This is the one exception to the rule
-above that names no skill, branch or item. The instrument's printed tables keep the labels alone, since
-the instrument does not know which thing a program holds.
+Where the task of a wall asks for it, the tables of the comparison in the description of its request for
+the merge name in each row, beside the label, the thing the row holds or lacks, such as the spell, the
+club or the bandage, so the reader sees what the rows differ by. This is an exception, for those tables
+alone, to the rule above that names no skill, branch or item. The instrument's printed tables keep the
+labels alone, since the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice and the ranks
 each program buys from it, on the check's seeds, and both take the stock of their program in the
 same way as the check, from the check's maps before the map widened by the maps that some map of its
