@@ -30,8 +30,9 @@ Reading of the sentence:
   during a map run, and outside a map run the program of the list the team goes with;
 - a kind listed there is accepted with its fields valid: a program of rules of every listed kind,
   with valid fields — the kinds that take an item, `tend`, `pressure`, `equip` and `craft`, with
-  the bandage, `strike`, with the stick, `repair` and `renew`, with the club, and `sense`, with a
-  resource of the maps (moss) — including all ten condition
+  the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the verbs with a
+  target, `lightItem` and `feedCampfire` with the stick and `eat` with the berry, and `sense`,
+  with a resource of the maps (moss) — including all ten condition
   kinds on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
 - the load of a saved game state refuses a program as `setProgram` does: a saved document whose
   program, at the one place it stands, holds a kind the data do not list is not loaded (`loadSavedGame`
@@ -169,9 +170,9 @@ VALID = program_from_rules(
         rule(ALWAYS, {"kind": "walkToCampfire"}),
         rule(ALWAYS, {"kind": "craftCampfire"}),
         rule(ALWAYS, {"kind": "lightCampfire"}),
-        rule(ALWAYS, {"kind": "lightItem"}),
-        rule(ALWAYS, {"kind": "feedCampfire"}),
-        rule(ALWAYS, {"kind": "eat"}),
+        rule(ALWAYS, {"kind": "lightItem", "item": "stick"}),
+        rule(ALWAYS, {"kind": "feedCampfire", "item": "stick"}),
+        rule(ALWAYS, {"kind": "eat", "item": "berry"}),
         rule(ALWAYS, {"kind": "tend", "item": "bandage"}),
         rule({"kind": "healthBelow", "value": 50}, {"kind": "strike", "item": "stick"}),
         rule({"kind": "opponentHealthBelow", "value": 10}, {"kind": "kick"}),
