@@ -128,7 +128,7 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // game minutes by action no kind of „Otul”, „Wyczuj” or „Odnów”; the game refuses it as another version
 // since version 15.
 //
-// The document of the current version, version 15, is that of version 14 with what the spells of the
+// The document of version 15 is that of version 14 with what the spells of the
 // mage leave in the game state (D-58, D-141, D-146, D-140, D-379, D-206): the manual map run holds an
 // Otulina of minutes, and so does the result of its last encounter, which holds the nature energy its
 // turns left too; the earning loop's map run holds an Otulina of the blows of „Druga skóra” and a last
@@ -244,7 +244,7 @@ const COPY_BASE = {
         {
           id: 3,
           condition: { kind: "opponentHealthBelow", value: 30 },
-          action: { kind: "strikeWithStick" },
+          action: { kind: "strike", item: "stick" },
         },
       ],
     },
@@ -273,7 +273,7 @@ const COPY_PROGRAM = {
         {
           id: 4,
           condition: { kind: "temperatureBelow", value: 36.5 },
-          action: { kind: "lightItem" },
+          action: { kind: "lightItem", item: "stick" },
         },
       ],
     },
@@ -1666,7 +1666,7 @@ const OLA_FLIGHT = {
 };
 
 /**
- * The document of the current version, version 15: version 14 with what the spells of the mage leave
+ * The document of version 15, the one before the current version 16: version 14 with what the spells of the mage leave
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
@@ -1674,10 +1674,9 @@ const OLA_FLIGHT = {
  * after it, in which Ola's map run character bought „Rozbłysk” and „Zawierucha”, ranks the load admits
  * only in a tree the Understanding holds; Ola's earning loop's map run holds 2 blows of an Otulina of
  * „Druga skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of
- * it. No saved game state of version 15 is on any server yet, so this document may change without a
- * raise of the version.
+ * it. It is refused as another version since version 16, which the verbs with a target raise (D-443).
  */
-const DOCUMENT = {
+const DOCUMENT_V15 = {
   version: 15,
   game: {
     ...DOCUMENT_V14.game,
@@ -1716,6 +1715,63 @@ const DOCUMENT = {
 };
 
 /**
+ * A program of the three verbs that took a target, „Zjedz — Jagoda”, „Zasil — Patyk” and „Zapal — Patyk”
+ * (D-443), with the trip plan of `PROGRAM_1`.
+ */
+const PROGRAM_VERBS = {
+  ...PROGRAM_1,
+  groups: [
+    {
+      id: 1,
+      name: "Program",
+      condition: { kind: "always" },
+      rules: [
+        {
+          id: 1,
+          condition: { kind: "always" },
+          action: { kind: "eat", item: "berry" },
+        },
+        {
+          id: 2,
+          condition: { kind: "always" },
+          action: { kind: "feedCampfire", item: "stick" },
+        },
+        {
+          id: 3,
+          condition: { kind: "always" },
+          action: { kind: "lightItem", item: "stick" },
+        },
+      ],
+    },
+  ],
+  nextGroupId: 2,
+  nextRuleId: 4,
+};
+
+/**
+ * The document of the current version, version 16: version 15 with a program of the three verbs
+ * beside its programs. No saved game state of version 16 is on any server yet, so this document may
+ * change without a raise of the version (D-206).
+ */
+const DOCUMENT = {
+  ...DOCUMENT_V15,
+  version: 16,
+  game: {
+    ...DOCUMENT_V15.game,
+    programs: [
+      ...DOCUMENT_V15.game.programs,
+      {
+        id: DOCUMENT_V15.game.nextProgramId,
+        name: "Trzy czasowniki",
+        program: PROGRAM_VERBS,
+        contentRevision: 1,
+      },
+    ],
+    nextProgramId: DOCUMENT_V15.game.nextProgramId + 1,
+  },
+};
+
+/**
  * A document of the current version with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
@@ -1736,7 +1792,7 @@ const HEADQUARTERS_LOOP_RUN = {
   wrap: null,
 };
 const HEADQUARTERS = {
-  version: 15,
+  version: 16,
   game: {
     programs: [
       { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
@@ -1826,12 +1882,12 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 15,
+    version: 16,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 15 is the current version since the raise, so 14 is another one.
+  // D-206: 16 is the current version since the raise, so 15 is another one.
   assert.deepEqual(loadSavedGame({ ...save, version: 14 }), {
     ok: false,
     reason: "version",
@@ -2064,8 +2120,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 15 is the current version since the raise, so 14 and 16 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 16, -1]) {
+  // D-206: 16 is the current version since the raise, so 15 and 17 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 17, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2073,14 +2129,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 16 of another shape",
-    { version: 16, game: "Las" },
+    "version 17 of another shape",
+    { version: 17, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 16 with an archetype absent from the data",
+    "version 17 with an archetype absent from the data",
     changed((document) => {
-      document.version = 16;
+      document.version = 17;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -2337,16 +2393,34 @@ test("the document of version 13 is refused as version, whatever its game holds"
   );
 });
 
+// The document of version 15 is the one before the current version: its verbs of a program had no
+// target (D-443), so the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 15 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V15.version, 15);
+  assertRefused(
+    "the document of version 15",
+    structuredClone(DOCUMENT_V15),
+    "version",
+  );
+  assertRefused(
+    "the document of version 15 with the verbs of the current version",
+    { ...structuredClone(DOCUMENT), version: 15 },
+    "version",
+  );
+});
+
 // invariant: save-version
 // D-206: the document of version 14 is discarded whole, whatever it holds. Its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy, and its game minutes by action
 // no kind of „Otul”, „Wyczuj” or „Odnów” (D-58, D-141, D-379); a game of it whose first chill is past
-// would never get „Otul” and its tree (D-121, D-195). The current version is the one after it. The same
+// would never get „Otul” and its tree (D-121, D-195). Versions 15 and 16 are not documents of it. The same
 // game under the current version is no document of it, and is refused as shape.
 test("the document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(DOCUMENT_V14.version, 14);
-  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V14.version + 1);
+  assert.ok(DOCUMENT_V14.version < SAVED_GAME_VERSION);
   assertRefused(
     "the document of version 14",
     structuredClone(DOCUMENT_V14),
@@ -2772,7 +2846,7 @@ const CRAFTED = {
   "a pick for a character not in the team": (document) =>
     (document.game.pickedPrograms = { 9: 3 }),
   "a pick of a program number never given": (document) =>
-    (document.game.pickedPrograms = { 2: 4 }),
+    (document.game.pickedPrograms = { 2: 5 }),
   "a pick by a key that is no number": (document) =>
     (document.game.pickedPrograms = { Ola: 3 }),
   "counts beside a program during a map run": (document) =>
@@ -5524,7 +5598,10 @@ function equipped(solved = false) {
   };
   state = buyBranch(state, 1, "quickMeal").state;
   state = setProgram(state, {
-    ...programFromRules({ condition: ALWAYS, action: { kind: "eat" } }),
+    ...programFromRules({
+      condition: ALWAYS,
+      action: { kind: "eat", item: "berry" },
+    }),
     tripPlan: {
       take: [BERRY_3],
       bring: [BERRY_3, { item: "stick", count: 2 }],

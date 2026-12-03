@@ -117,9 +117,10 @@ import type {
  * with „Rozbłysk”, and the last turn with no action of the creature that this order gives, and „Otul”,
  * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
  * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
- * D-195).
+ * D-195). Version 16 holds the three verbs that took a target, „Zjedz”, „Zasil” and „Zapal”, each with
+ * its item in every program and every action where it stands (D-443, D-401).
  */
-export const SAVED_GAME_VERSION = 15;
+export const SAVED_GAME_VERSION = 16;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
