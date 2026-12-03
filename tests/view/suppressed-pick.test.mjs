@@ -20,6 +20,7 @@ const EXPLORE = { kind: "explore" };
 const SUPPRESSED = "wygaszone na tej mapie";
 const NOT_BOUGHT = "gałąź niewykupiona";
 const NO_RUN = "wybierzesz w przejściu postaci, która ją kupiła";
+const NO_TARGET = "nie znasz jeszcze celu";
 /** The actions of the spell trees the mage has without a bought branch. */
 const SPELLS = [
   "lightCampfire",
@@ -91,6 +92,20 @@ test("on Martwa strefa „Zawierucha” reads „gałąź niewykupiona” while 
 
   assert.deepEqual(standing(unbought, "gale"), [true, NOT_BOUGHT]);
   assert.deepEqual(standing(bought, "gale"), [true, SUPPRESSED]);
+});
+
+// Catches the reason of the map standing before the reason of a missing target, which would hide from the
+// player that nothing is known to point at.
+test("on Martwa strefa „Wyczuj” with no resource known reads „nie znasz jeszcze celu”, and „Otul”, which takes no target, „wygaszone na tej mapie”", () => {
+  // decision: D-289 "An action of a character skill that the map of the map run suppresses and that has no target to point at stands greyed with „nie znasz jeszcze celu”, not with „wygaszone na tej mapie”."
+  const state = running(DEAD_ZONE);
+  const cells = actionCells({
+    ...state,
+    understanding: { ...state.understanding, items: [] },
+  });
+
+  assert.deepEqual(standing(cells, "sense"), [true, NO_TARGET]);
+  assert.deepEqual(standing(cells, "wrap"), [true, SUPPRESSED]);
 });
 
 // Catches the reason of the map read outside a map run or on a map that suppresses nothing.

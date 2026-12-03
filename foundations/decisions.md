@@ -10285,7 +10285,9 @@ above fits and with none otherwise, and the player can change it.
 
 A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu
 leży mniej niż” or „Wyczuj”, in a map run or outside one. „Wytwórz” and „Opatrz” with no known target stand
-greyed with „nie znasz jeszcze celu”, as „Idź” and the others above do.
+greyed with „nie znasz jeszcze celu”, as „Idź” and the others above do. An action of a character skill that
+the map of the map run suppresses and that has no target to point at stands greyed with „nie znasz jeszcze
+celu”, not with „wygaszone na tej mapie”.
 
 - **Scope:** browser-view
 - **Based on:** none
