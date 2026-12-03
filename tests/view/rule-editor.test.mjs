@@ -1717,6 +1717,8 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
         cellsIn(section).map(nameOf),
       ],
     );
+    // „Zapal”, „Zasil” and „Zjedz” name only the verb at their cell, with no price; their targets and
+    // prices stand in the pick of the target (D-363, D-443). „Zapal — ognisko” takes no target.
     assert.deepEqual(groups, [
       ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
       ["Zbieranie", ["Zbierz", "Obchód"]],
@@ -1725,14 +1727,14 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
         [
           "Wytwórz — ognisko (6 patyków)",
           "Zapal — ognisko (2 patyki, 10 energii natury)",
-          "Zapal — patyk (1 patyk, 10 energii natury)",
-          "Zasil — ognisko (1 patyk)",
+          "Zapal",
+          "Zasil",
         ],
       ],
       [
         "Żywność i walka",
         [
-          "Zjedz — jagoda (1 jagoda)",
+          "Zjedz",
           "Opatrz",
           "Uderz",
           "Kopnij",

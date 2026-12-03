@@ -149,7 +149,7 @@ test("„Załóż” sits at the end of „Żywność i walka”, after „Odsko
   assert.deepEqual(
     group.cells.map((cell) => cell.label),
     [
-      "Zjedz — jagoda (1 jagoda)",
+      "Zjedz",
       "Opatrz",
       "Uderz",
       "Kopnij",
