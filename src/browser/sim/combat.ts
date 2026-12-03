@@ -23,6 +23,7 @@ import {
 } from "./program.js";
 import { putOn } from "./pieces.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
+import { skillsOn } from "./understanding.js";
 import type {
   Body,
   CharacterSkills,
@@ -330,20 +331,24 @@ function combatTurn(
  * before the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break. The
  * encounter ends when a side reaches zero health, when „Podmuch” ends it in flight, or at the limit of
  * turns, each turn whose creature's action „Zawierucha” took counted in it (D-146, D-140). A character
- * with „Rozbłysk” acts first in every turn, and the result says so (D-140).
+ * with „Rozbłysk” acts first in every turn, and the result says so (D-140). The order and the turns
+ * read the character's skills as the map of the map run lets them act (`skillsOn`, D-120).
  */
 export function resolveCombat(
   run: MapRun,
   creatureId: CreatureId,
   program: Program,
 ): CombatResult {
-  const characterFirst = actsFirst(run.character.skills);
+  // The turns read this map run; their result holds no skills, so the character keeps its own.
+  const skills = skillsOn(run.character.skills, run.mapId);
+  const acting: MapRun = { ...run, character: { ...run.character, skills } };
+  const characterFirst = actsFirst(skills);
   let fight: Fight = {
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
     pendingReduction: 0,
     practice: {},
-    character: run.character,
+    character: acting.character,
     natureEnergy: run.natureEnergy,
     wrap: run.wrap,
     lostTurns: 0,
@@ -358,7 +363,7 @@ export function resolveCombat(
     turn += 1
   ) {
     const turnResult = combatTurn(
-      run,
+      acting,
       fight,
       creatureId,
       program,

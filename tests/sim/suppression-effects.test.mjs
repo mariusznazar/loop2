@@ -1,0 +1,334 @@
+// The branches of a suppressed skill on its map (D-120): on Martwa strefa, which suppresses every spell
+// tree of the mage, no bought branch of those trees changes anything, while on Las — jar, which
+// suppresses nothing, the same character gets what each branch gives; the bought ranks stay as they are.
+// A case of its own for each passive effect of a branch of the six spell trees; „Zawierucha”, the one
+// branch that opens an action, leaves the repertoire with its tree (`suppression.test.mjs`). The run of a
+// map takes the program as it is given, so a case gives it a rule of a spell, which the game itself would
+// pass over there, and what shows is what the run reads of the character's skills. Every number below is
+// written out by hand from the data of the actions, the branches and the maps.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import {
+  newBackpack,
+  newGear,
+  newGearPieces,
+} from "../../dist/browser/sim/character.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import {
+  advanceMinutes,
+  createCharacter,
+  end,
+  newGame,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
+import {
+  newMapRun,
+  pickActivity,
+  stepMinute,
+} from "../../dist/browser/sim/run.js";
+import { programFromRules } from "./program-fixture.mjs";
+import { fullUnderstanding } from "./understanding-fixture.mjs";
+
+const REAL_MS = 1760000000000;
+const DEAD_ZONE = "deadZone";
+const RAVINE = "forestRavine";
+const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
+const HERE = { q: 0, r: 0 };
+const IDLE = programFromRules();
+const rule = (action) => ({ condition: { kind: "always" }, action });
+const LIGHT = { kind: "lightCampfire" };
+const WRAP = { kind: "wrap" };
+const SENSE_MOSS = { kind: "sense", resource: "moss" };
+const RENEW_CLUB = { kind: "renew", item: "club" };
+const MOSS = { moss: 2 };
+
+/** The skills of one tree: the practice that gives the points its bought `ranks` cost, and those ranks. */
+const bought = (tree, practice, ranks) => ({ [tree]: { practice, ranks } });
+/** „Rozbłysk”: 70 practice of „Rzucanie czaru Iskra” give the 3 points it costs. */
+const FLARE = bought("sparkSpell", 70, { firstBlow: 1 });
+
+/** A tile at axial `q`, `r`, with its stock and its reveal. */
+function tile(q, r, { revealed = true, stock = {} } = {}) {
+  return {
+    col: q + Math.floor(r / 2),
+    row: r,
+    at: { q, r },
+    revealed,
+    stepMinutes: 5,
+    stock,
+  };
+}
+
+/**
+ * A map run of `mapId` at minute 0 whose character, of `skills`, stands on a revealed tile at HERE, with
+ * the tiles `around` beside it, `natureEnergy`, a healthy body and the fields of `character` replaced.
+ */
+function standing(
+  mapId,
+  { skills, around = [], natureEnergy = 50, character = {}, fields = {} },
+) {
+  const { run } = newMapRun(
+    MAPS[mapId],
+    1,
+    IDLE,
+    { mapId, characterId: 1 },
+    undefined,
+    skills,
+  );
+  return {
+    ...run,
+    tiles: [tile(0, 0), ...around],
+    character: { ...run.character, at: HERE, ...character },
+    body: HEALTHY,
+    natureEnergy,
+    ...fields,
+  };
+}
+
+/** The activity the pick of `run` starts with a program of the one rule of `action`. */
+const picked = (run, action) =>
+  pickActivity(run, programFromRules(rule(action))).run.current;
+
+/** The map run of `mapId` after the next game minute, in which `action`, under way, lands. */
+function landed(mapId, run, action) {
+  const current = {
+    activity: { kind: "rule", ruleId: 1, action },
+    startMinute: run.minute,
+    endMinute: run.minute + 1,
+    stepTo: null,
+  };
+  return stepMinute({ ...run, current }, MAPS[mapId], IDLE).run;
+}
+
+/** The first turn of a fight with a wolf in a map run of `mapId`, with a program of the one rule. */
+function wolfFight(mapId, skills, action) {
+  const run = standing(mapId, { skills, natureEnergy: 100 });
+  return resolveCombat(run, "wolf", programFromRules(rule(action)));
+}
+
+// Catches the order of the turns read from the bought branch whatever the map, and the order lost on a
+// map that suppresses nothing.
+test("a character that bought „Rozbłysk” fights a wolf on Martwa strefa with the wolf first, and on Las — jar first itself", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const onDeadZone = wolfFight(DEAD_ZONE, FLARE, { kind: "kick" });
+  const onRavine = wolfFight(RAVINE, FLARE, { kind: "kick" });
+
+  assert.equal(onDeadZone.characterFirst, false);
+  assert.equal(
+    onDeadZone.exchanges[0].characterAction.characterHealth,
+    93,
+    "the bite of 7 comes before the first kick",
+  );
+  assert.equal(onRavine.characterFirst, true);
+  assert.equal(onRavine.exchanges[0].characterAction.characterHealth, 100);
+});
+
+// Catches the skills as the map lets them act written back into the map run or into the team, so that a
+// bought rank or the practice is lost by a fight or by the end of the map run.
+test("the ranks bought in the tree of „Rozbłysk” stand as they were in the map run on Martwa strefa and after it ends", () => {
+  let state = {
+    ...newGame(),
+    understanding: fullUnderstanding(),
+    solvedMaps: ["forestPack", RAVINE],
+  };
+  state = setProgram(state, programFromRules(rule({ kind: "kick" }))).state;
+  state = createCharacter(state, "Ala").state;
+  const [character] = state.team.characters;
+  const skills = { ...character.skills, ...FLARE };
+  state = {
+    ...state,
+    team: { ...state.team, characters: [{ ...character, skills }] },
+  };
+  const sent = send(state, { mapId: DEAD_ZONE, characterId: 1 }, REAL_MS).state;
+  const activeCombat = {
+    creatureId: "wolf",
+    attackMinute: 181,
+    resolveMinute: 186,
+  };
+  const attacked = {
+    ...sent,
+    run: {
+      ...sent.run,
+      minute: 181,
+      body: HEALTHY,
+      current: null,
+      activeCombat,
+      lastCombat: { ...activeCombat, result: null },
+    },
+  };
+
+  const fought = advanceMinutes(attacked, 10).state;
+  const ended = end(fought).state;
+
+  assert.equal(
+    fought.run.lastCombat.result.characterFirst,
+    false,
+    "precondition: the fight resolved with the wolf first",
+  );
+  assert.deepEqual(fought.run.character.skills.sparkSpell, {
+    practice: 70,
+    ranks: { firstBlow: 1 },
+  });
+  assert.equal(ended.run, null, "precondition: the map run ended");
+  assert.deepEqual(ended.team.characters[0].skills.sparkSpell.ranks, {
+    firstBlow: 1,
+  });
+});
+
+// Catches the shorter lighting of „Szybka ręka” taken on a map that suppresses its tree.
+test("„Szybka ręka” shortens no lighting of a campfire on Martwa strefa: 5 minutes there, 4 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("flameSpell", 2, { quickHand: 1 });
+  const minutes = (mapId) => {
+    const run = standing(mapId, {
+      skills,
+      character: { backpack: { ...newBackpack(), stick: 5 } },
+      fields: { campfires: [{ at: HERE, minutesLeft: 0 }] },
+    });
+    const current = picked(run, LIGHT);
+    assert.equal(current.activity.action?.kind, "lightCampfire", mapId);
+    return current.endMinute - current.startMinute;
+  };
+
+  assert.equal(minutes(DEAD_ZONE), 5);
+  assert.equal(minutes(RAVINE), 4);
+});
+
+// Catches „Czysty płomień” sparing the sticks on a map that suppresses its tree, at the pick or at the
+// landing.
+test("„Czysty płomień” spares no stick on Martwa strefa: a lighting there needs 2 sticks and uses them, on Las — jar none", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("flameSpell", 14, { cleanFlame: 1 });
+  const campfire = (mapId, sticks) =>
+    standing(mapId, {
+      skills,
+      character: { backpack: { ...newBackpack(), stick: sticks } },
+      fields: { campfires: [{ at: HERE, minutesLeft: 0 }] },
+    });
+
+  assert.equal(picked(campfire(DEAD_ZONE, 0), LIGHT).activity.kind, "wait");
+  assert.equal(picked(campfire(RAVINE, 0), LIGHT).activity.kind, "rule");
+
+  const onDeadZone = landed(DEAD_ZONE, campfire(DEAD_ZONE, 5), LIGHT);
+  const onRavine = landed(RAVINE, campfire(RAVINE, 5), LIGHT);
+
+  assert.equal(onDeadZone.character.backpack.stick, 3);
+  assert.equal(onRavine.character.backpack.stick, 5);
+  assert.deepEqual(onDeadZone.character.skills, skills);
+});
+
+// Catches the price of „Otul” lessened by „Tańsza otulina” on a map that suppresses its tree, at the
+// pick or at the landing.
+test("„Tańsza otulina” takes nothing off the price of „Otul” on Martwa strefa: 25 nature energy there, 20 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("wrapSpell", 5, { cheaperWrap: 1 });
+  const mage = (mapId, natureEnergy) =>
+    standing(mapId, { skills, natureEnergy });
+
+  assert.equal(picked(mage(DEAD_ZONE, 22), WRAP).activity.kind, "wait");
+  assert.equal(picked(mage(RAVINE, 22), WRAP).activity.kind, "rule");
+
+  const onDeadZone = landed(DEAD_ZONE, mage(DEAD_ZONE, 50), WRAP);
+  const onRavine = landed(RAVINE, mage(RAVINE, 50), WRAP);
+
+  assert.equal(onDeadZone.natureEnergy, 25.5, "50 + 0.5 − 25");
+  assert.equal(onRavine.natureEnergy, 30.5, "50 + 0.5 − 20");
+});
+
+// Catches the minutes of „Dłuższa otulina” added on a map that suppresses its tree.
+test("„Dłuższa otulina” adds no minute to an Otulina on Martwa strefa: 60 minutes there, 80 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("wrapSpell", 5, { longerWrap: 1 });
+  const after = (mapId) =>
+    landed(mapId, standing(mapId, { skills }), WRAP).wrap;
+
+  assert.deepEqual(after(DEAD_ZONE), { kind: "timed", minutesLeft: 60 });
+  assert.deepEqual(after(RAVINE), { kind: "timed", minutesLeft: 80 });
+});
+
+// Catches an Otulina made lasting by „Druga skóra” on a map that suppresses its tree.
+test("„Druga skóra” makes no Otulina lasting on Martwa strefa: minutes there, 3 blows on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("wrapSpell", 35, { secondSkin: 1 });
+  const after = (mapId) =>
+    landed(mapId, standing(mapId, { skills }), WRAP).wrap;
+
+  assert.deepEqual(after(DEAD_ZONE), { kind: "timed", minutesLeft: 60 });
+  assert.deepEqual(after(RAVINE), { kind: "lasting", blowsLeft: 3 });
+});
+
+// Catches the damage of „Mocniejsza iskra” added on a map that suppresses its tree.
+test("„Mocniejsza iskra” adds no damage to „Iskra” on Martwa strefa: 6 there, 8 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("sparkSpell", 10, { strongerSpark: 1 });
+  const damage = (mapId) =>
+    wolfFight(mapId, skills, { kind: "spark" }).exchanges[0].characterAction
+      .damage;
+
+  assert.equal(damage(DEAD_ZONE), 6);
+  assert.equal(damage(RAVINE), 8);
+});
+
+// Catches the step of „Dalsze wyczucie” added to the radius on a map that suppresses its tree, at the
+// pick or at the landing.
+test("„Dalsze wyczucie” reaches no further on Martwa strefa: a tile 3 steps away stays unrevealed there and not on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("senseSpell", 10, { furtherSense: 1 });
+  const sensing = (mapId) =>
+    standing(mapId, {
+      skills,
+      around: [tile(3, 0, { revealed: false, stock: MOSS })],
+    });
+
+  assert.equal(picked(sensing(DEAD_ZONE), SENSE_MOSS).activity.kind, "wait");
+  assert.equal(picked(sensing(RAVINE), SENSE_MOSS).activity.kind, "rule");
+
+  const onDeadZone = landed(DEAD_ZONE, sensing(DEAD_ZONE), SENSE_MOSS);
+  const onRavine = landed(RAVINE, sensing(RAVINE), SENSE_MOSS);
+
+  assert.equal(onDeadZone.tiles[1].revealed, false);
+  assert.equal(onRavine.tiles[1].revealed, true);
+});
+
+// Catches the tile more of „Szersze wyczucie” revealed on a map that suppresses its tree.
+test("„Szersze wyczucie” reveals no tile more on Martwa strefa: 1 tile there, 2 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("senseSpell", 10, { widerSense: 1 });
+  const around = [
+    tile(1, 0, { revealed: false, stock: MOSS }),
+    tile(2, 0, { revealed: false, stock: MOSS }),
+  ];
+  const revealed = (mapId) =>
+    landed(mapId, standing(mapId, { skills, around }), SENSE_MOSS).tiles.map(
+      (each) => each.revealed,
+    );
+
+  assert.deepEqual(revealed(DEAD_ZONE), [true, true, false]);
+  assert.deepEqual(revealed(RAVINE), [true, true, true]);
+});
+
+// Catches the blows of „Głębsza odnowa” given back on a map that suppresses its tree, and the skills the
+// renewal read left in the character of the map run in place of its own.
+test("„Głębsza odnowa” gives back no blow more on Martwa strefa: 4 blows there, 6 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("renewSpell", 5, { deeperRenew: 1 });
+  const club = { kind: "club", numbers: { damage: 13, blows: 22 }, wear: 7 };
+  const after = (mapId) =>
+    landed(
+      mapId,
+      standing(mapId, {
+        skills,
+        character: {
+          gear: { ...newGear(), mainHand: "club" },
+          gearPieces: { ...newGearPieces(), mainHand: club },
+        },
+      }),
+      RENEW_CLUB,
+    ).character;
+
+  assert.equal(after(DEAD_ZONE).gearPieces.mainHand.wear, 3);
+  assert.equal(after(RAVINE).gearPieces.mainHand.wear, 1);
+  assert.deepEqual(after(DEAD_ZONE).skills, skills);
+});

@@ -142,15 +142,17 @@ export function sensed(
 /**
  * The character after a landing „Odnów — {rzecz}” renewed `item` (D-145, D-451, D-379): the piece of
  * `item` the main hand holds with the spell's blows of the data, and 2 more for each rank of „Głębsza
- * odnowa”, taken off its wear, to 0 at the lowest, its numbers as they were, and everything else of the
- * character, every other piece, of the backpack or another slot, and the counts of blows included, as it
- * was. Null where the main hand holds no piece of `item`, or one that has lost no blow: the spell then
+ * odnowa” in `skills`, those that act on the map (D-120), taken off its wear, to 0 at the lowest, its
+ * numbers as they were, and everything else of the character, every other piece, of the backpack or
+ * another slot, and the counts of blows included, as it was. Null where the main hand holds no piece of `item`, or one that has lost no blow: the spell then
  * takes no hold. A kind counted in pieces, as the stick, has no piece in the hand, so nothing renews it.
  * Inputs stay unchanged.
  */
-export function renewed<
-  C extends Pick<RunCharacter, "gear" | "gearPieces" | "skills">,
->(character: C, item: ItemId): C | null {
+export function renewed<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
+  character: C,
+  item: ItemId,
+  skills: CharacterSkills,
+): C | null {
   const piece = character.gearPieces[WIELDING_SLOT];
   if (
     character.gear[WIELDING_SLOT] !== item ||
@@ -158,8 +160,7 @@ export function renewed<
     piece.wear === 0
   )
     return null;
-  const blows =
-    ACTIONS.renew.spell.blows + skillBonus(character.skills, "renewBlows");
+  const blows = ACTIONS.renew.spell.blows + skillBonus(skills, "renewBlows");
   return {
     ...character,
     gearPieces: {

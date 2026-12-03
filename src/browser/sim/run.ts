@@ -53,6 +53,7 @@ import { nextRandom, streamState } from "./random.js";
 import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
+import { skillsOn } from "./understanding.js";
 import { meetsSolving } from "./solving.js";
 import type {
   Action,
@@ -122,13 +123,16 @@ export type GameEvent =
 
 /**
  * Chooses the next activity at the run's minute with the given program and starts it.
- * Only a started Wędruj draws, once, from the wander generator.
+ * Only a started Wędruj draws, once, from the wander generator. The pick and the minutes read the
+ * character's skills as the map of the map run lets them act (D-120).
  */
 function startActivity(
   run: Omit<MapRun, "current">,
   program: Program,
 ): { current: CurrentActivity; wanderRandom: number; event: GameEvent } {
-  const activity = chooseActivity(run, program);
+  const skills = skillsOn(run.character.skills, run.mapId);
+  const acting = { ...run, character: { ...run.character, skills } };
+  const activity = chooseActivity(acting, program);
   let wanderRandom = run.wanderRandom;
   let stepTo: Hex | null = null;
   let minutes: number = BALANCE.waitMinutes;
@@ -154,8 +158,8 @@ function startActivity(
       case "walkToCampfire": {
         const target =
           action.kind === "walkTo"
-            ? walkTarget(run, action.resource)
-            : campfireTarget(run);
+            ? walkTarget(acting, action.resource)
+            : campfireTarget(acting);
         const next = target!.next;
         stepTo = { ...next };
         minutes = tileAt(run.tiles, next)!.stepMinutes;
@@ -181,12 +185,7 @@ function startActivity(
         minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
         break;
     }
-    minutes = actionMinutes(
-      minutes,
-      action.kind,
-      run.character.skills,
-      targetItem(action),
-    );
+    minutes = actionMinutes(minutes, action.kind, skills, targetItem(action));
   }
 
   const current: CurrentActivity = {
@@ -215,12 +214,14 @@ type Gathering = Pick<MapRun, "tiles" | "character" | "gatherRandom">;
  * hit, with the data's chance, moves one piece from the character's tile into the backpack as the
  * item of that resource — where the tile still holds a piece and the backpack has room, so never
  * more than lies on the tile —; a miss changes neither (D-66). A tile gathered to 0 pieces keeps
- * the key of its resource.
+ * the key of its resource. The bonuses of the chance and the amount come from `skills`, those the map
+ * lets act (D-120).
  */
 function finishGathering(
   state: Gathering,
   resource: ResourceId,
   patrol: boolean,
+  skills: CharacterSkills,
 ): Gathering {
   const draw = patrol
     ? { state: state.gatherRandom, value: 0 }
@@ -230,8 +231,7 @@ function finishGathering(
   const pieces = here?.revealed ? (here.stock[resource] ?? 0) : 0;
   const hit =
     patrol ||
-    draw.value <
-      BALANCE.gatherChance + skillBonus(character.skills, "gatherChance");
+    draw.value < BALANCE.gatherChance + skillBonus(skills, "gatherChance");
   if (
     !hit ||
     pieces <= 0 ||
@@ -243,7 +243,7 @@ function finishGathering(
   const amount = Math.min(
     pieces,
     backpackCap(character) - backpackCount(character.backpack),
-    patrol ? PATROL_LIMIT : 1 + skillBonus(character.skills, "gatherAmount"),
+    patrol ? PATROL_LIMIT : 1 + skillBonus(skills, "gatherAmount"),
   );
   return {
     tiles: state.tiles.map((tile) =>
@@ -297,9 +297,14 @@ type Landing = Pick<
  * `castWrap` gives, a new one (D-58); „Odnów” gives back blows of wear to the piece of its target in
  * the main hand, as `renewed` gives (D-145, D-451). Where what the action needs is
  * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
- * ranks of its tree (`healingOf`, D-145).
+ * ranks of its tree (`healingOf`, D-145). Every bought rank and every level read here comes from
+ * `skills`, those of the map run's start that its map lets act (D-120).
  */
-function landUse(state: Landing, action: Action): Landing {
+function landUse(
+  state: Landing,
+  action: Action,
+  skills: CharacterSkills,
+): Landing {
   const { character } = state;
   const at = character.at;
   const here = state.campfires.find((campfire) => sameHex(campfire.at, at));
@@ -320,7 +325,7 @@ function landUse(state: Landing, action: Action): Landing {
     }
     case "lightCampfire": {
       const { item } = CAMPFIRE.light;
-      const count = campfireLightCount(character.skills);
+      const count = campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
       return {
         ...state,
@@ -359,7 +364,7 @@ function landUse(state: Landing, action: Action): Landing {
                 minutesLeft:
                   campfire.minutesLeft +
                   fuel.burnMinutes +
-                  skillBonus(character.skills, "fuel"),
+                  skillBonus(skills, "fuel"),
               }
             : campfire,
         ),
@@ -387,7 +392,7 @@ function landUse(state: Landing, action: Action): Landing {
         crafted,
         character.backpackPieces,
         action.item,
-        character.skills,
+        skills,
         state.pieceRandom,
       );
       return {
@@ -421,13 +426,13 @@ function landUse(state: Landing, action: Action): Landing {
       return {
         ...state,
         character: using(action.item, 1),
-        body: tendedBody(state.body, healingOf(character.skills, action.item)),
+        body: tendedBody(state.body, healingOf(skills, action.item)),
       };
     }
     case "wrap":
-      return { ...state, wrap: castWrap(character.skills) };
+      return { ...state, wrap: castWrap(skills) };
     case "renew": {
-      const renewal = renewed(character, action.item);
+      const renewal = renewed(character, action.item, skills);
       return renewal === null ? state : { ...state, character: renewal };
     }
     default:
@@ -440,10 +445,14 @@ function landUse(state: Landing, action: Action): Landing {
  * in nature energy taken together with its pieces where its effect takes hold. Where the energy no
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid.
  */
-function finishUse(state: Landing, action: Action): Landing {
-  const cost = natureEnergyCost(action, state.character.skills);
+function finishUse(
+  state: Landing,
+  action: Action,
+  skills: CharacterSkills,
+): Landing {
+  const cost = natureEnergyCost(action, skills);
   if (state.natureEnergy < cost) return state;
-  const landed = landUse(state, action);
+  const landed = landUse(state, action, skills);
   if (landed === state || cost === 0) return landed;
   return {
     ...landed,
@@ -590,7 +599,8 @@ function extinguishedEvents(
  * with the loss of the streak, in the minute of a death too, ahead of the death. A campfire whose
  * minutes of burning run out in the world's step gives its event after the loss, ahead of the
  * finished activity; the minute of a death passes no world, so it gives none. A map run that
- * has ended passes no minute. Inputs stay unchanged.
+ * has ended passes no minute. The body and the finish read the character's skills as the map of the
+ * map run lets them act (D-120). Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
@@ -603,14 +613,14 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       picks: false,
     };
   }
+  const skills = skillsOn(run.character.skills, run.mapId);
   // Otulina warms with what burns on the tile and passes its minute in the body's step (D-71).
   const { warmth, wrap } = wrapMinute(run);
   const lived = bodyMinute(
     run.body,
     warmthAt(run, run.character.at) + warmth,
     map,
-    BALANCE.body.healthRegain +
-      skillBonus(run.character.skills, "healthRegain"),
+    BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
   );
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
   const natureEnergy = regainedNatureEnergy(
@@ -681,6 +691,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         { tiles, character, gatherRandom },
         action.resource,
         action.kind === "patrol",
+        skills,
       );
       if (gathered.character !== character)
         practice = practiced(practice, action.kind);
@@ -690,7 +701,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       const here = tileAt(world.tiles, at);
       if (here && !here.revealed) {
         const targets =
-          skillBonus(character.skills, "scout") > 0
+          skillBonus(skills, "scout") > 0
             ? [here, ...neighbours(world.tiles, at)]
             : [here];
         tiles = world.tiles.map((tile) => {
@@ -702,10 +713,15 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       }
     } else if (action.kind === "sense") {
       // „Wyczuj” pays at its landing whatever it finds, and practises only where it reveals (D-25).
-      const cost = natureEnergyCost(action, character.skills);
+      const cost = natureEnergyCost(action, skills);
       if (natureEnergy >= cost) {
-        const radius = senseRadius(character.skills);
-        const cast = sensed(tiles, character, action.resource, radius, minute);
+        const cast = sensed(
+          tiles,
+          { at: character.at, skills },
+          action.resource,
+          senseRadius(skills),
+          minute,
+        );
         tiles = cast.tiles;
         events.push(...cast.events);
         if (cast.events.length > 0) practice = practiced(practice, action.kind);
@@ -722,7 +738,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         to: { ...to },
       });
     } else {
-      const used = finishUse(landed, action);
+      const used = finishUse(landed, action, skills);
       if (used !== landed)
         practice = practiced(practice, action.kind, targetItem(action));
       landed = used;

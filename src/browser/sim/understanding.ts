@@ -107,6 +107,19 @@ function skillsWithout(
 }
 
 /**
+ * The skills as the map `mapId` lets them act (D-120): less those it suppresses, so that no branch
+ * bought in them counts there; the very skills given where it suppresses none and without a map. For
+ * what a map run reads of them: the character keeps its skills, which these never replace. Inputs stay
+ * unchanged.
+ */
+export function skillsOn(
+  skills: CharacterSkills,
+  mapId: MapId | undefined,
+): CharacterSkills {
+  return skillsWithout(skills, suppressedOn(mapId));
+}
+
+/**
  * The repertoire of an Understanding through a list of predispositions. An action of the
  * Understanding is in it where a skill among the predispositions grows its pair of verb and target,
  * or where no skill grows it; an action that takes an item stays where at least one of its pairs is
