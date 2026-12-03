@@ -182,7 +182,7 @@ test("outside a suppressing map an undiscovered condition comes before a branch 
 });
 
 test("outside a suppressing map a branch not bought with a known condition reads „gałąź niewykupiona”", () => {
-  // decision: D-289 "and an action of a character skill that the map of the map run suppresses (D-120), „wygaszone na tej mapie”, or „gałąź niewykupiona” where it is also a branch action the character of the map run has not bought."
+  // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason: a branch action the character of the map run has not bought, „gałąź niewykupiona”;"
   const state = sentWith(RAVINE, [
     group(1, ALWAYS, [rule(11, ALWAYS, act("gale"))]),
   ]);
