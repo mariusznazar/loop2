@@ -759,6 +759,97 @@ test("the program of a wall's thing is refused without the walls of --maps, wher
     );
 });
 
+test("the progression command reads the programs that hold the wall's thing too as a list, and no other command takes the flag", () => {
+  const { options } = parseArgs([
+    "progression",
+    "--maps",
+    "forestRavine",
+    "--thing-program",
+    "forestBandages",
+    "--holder-programs",
+    "forestBest,emptyProgram",
+  ]);
+  assert.deepEqual(options.holderPrograms, ["forestBest", "emptyProgram"]);
+  assert.equal(parseArgs(["progression"]).options.holderPrograms, undefined);
+  assert.throws(
+    () => parseArgs(["progression", "--holder-programs"]),
+    /--holder-programs needs a value/,
+  );
+  assert.throws(
+    () =>
+      parseArgs(["sweep", ...SWEEP_FLAGS, "--holder-programs", "forestBest"]),
+    /--holder-programs is no flag of sweep/,
+  );
+});
+
+test("the progression command with programs that hold the wall's thing prints the measurement made with them", () => {
+  const argv = [
+    "progression",
+    "--seeds",
+    "1-4",
+    "--maps",
+    "forest",
+    "--programs",
+    "forestBest,forestLoopWithStock,emptyProgram",
+    "--thing-program",
+    "forestLoopWithStock",
+  ];
+  const measurement = {
+    mapIds: ["forest"],
+    seeds: seedRange(1, 4),
+    programIds: ["forestBest", "forestLoopWithStock", "emptyProgram"],
+    thingProgramId: "forestLoopWithStock",
+  };
+  const expected = renderProgression(
+    measureProgression({ ...measurement, holderProgramIds: ["forestBest"] }),
+  );
+  assert.notEqual(
+    expected,
+    renderProgression(measureProgression(measurement)),
+    "precondition: the holder changes what the measurement prints",
+  );
+  const given = parseArgs([...argv, "--holder-programs", "forestBest"]);
+  assert.equal(runCommand("progression", given.options).printed, expected);
+});
+
+// Each refusal names the flag of the command, which a refusal of the measurement itself does not.
+test("the programs that hold the wall's thing are refused without --thing-program, where one is no reference program, where --programs leaves one out or one is the thing program, and where none is left for the row without the thing", () => {
+  const base = parseArgs(["progression", "--seeds", "1-2"]).options;
+  const wall = {
+    maps: ["forest"],
+    programs: ["forestBest", "emptyProgram", "forestNaive"],
+    thingProgram: "forestBest",
+  };
+  const refused = [
+    [
+      { maps: ["forest"], holderPrograms: ["emptyProgram"] },
+      /--holder-programs.*--thing-program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "noSuchProgram"] },
+      /--holder-programs.*noSuchProgram.*no reference program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestDeepBest"] },
+      /--holder-programs.*forestDeepBest.*--programs/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestBest"] },
+      /--holder-programs.*forestBest.*--thing-program/,
+    ],
+    [
+      { ...wall, holderPrograms: ["emptyProgram", "forestNaive"] },
+      /--programs.*no program besides.*--holder-programs/,
+    ],
+  ];
+  for (const [extra, pattern] of refused)
+    assert.throws(
+      () => runCommand("progression", { ...base, ...extra }),
+      pattern,
+      JSON.stringify(extra),
+    );
+});
+
 test("the progression command refuses a map the game lacks and a program that is no reference program before any measurement", () => {
   const base = parseArgs(["progression"]).options;
   assert.throws(

@@ -691,6 +691,107 @@ test("with a thing program the text adds under its two tables a table of two row
     assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
 });
 
+// The programs named as holding the thing, on the made-up wall: the patrol program, the best on every
+// made-up map, and forestBest hold the thing beside forestLoopWithStock, the thing program here, whose
+// stock the widened candidates bring out, so the empty program alone is left for the row without it.
+const HELD_PROGRAMS = [...TRIAL_PROGRAMS, "forestBest"];
+const HOLDERS = ["forestDeepSettledPatrol", "forestBest"];
+
+/** The measurement of the made-up wall with forestLoopWithStock as the thing program and the holders given. */
+function heldWall(holderProgramIds) {
+  return withTrialMaps(() =>
+    measureProgression({
+      mapIds: ["trialWall"],
+      seeds: SEEDS,
+      programIds: HELD_PROGRAMS,
+      practice: TRIAL_PRACTICE,
+      thingProgramId: "forestLoopWithStock",
+      holderProgramIds,
+    }),
+  );
+}
+
+// Catches a holder standing in the row without the thing, a holder taken out of the wall's check or of
+// the measurement of a candidate, and only the first of the holders left out of that row.
+// decision: D-468 "The row without the thing is the best of the reference programs measured other than the program with the thing and the programs the caller names as holding the thing too, which stay among the programs of the check and of the measurement of every candidate."
+test("a program named as holding the thing is left out of the row without it and stays in the wall's check and in the measurement of its candidates", () => {
+  const unnamed = heldWall();
+  const named = heldWall(HOLDERS);
+  assert.equal(
+    unnamed.comparisons[0].rows[0].programId,
+    "forestDeepSettledPatrol",
+    "precondition: with no holder named, a holder is the row without the thing",
+  );
+  const [without, withThing] = named.comparisons[0].rows;
+  assert.equal(without.programId, "emptyProgram");
+  assert.equal(withThing.programId, "forestLoopWithStock");
+  assert.deepEqual(
+    named.rows.map((row) => row.programId),
+    HELD_PROGRAMS,
+  );
+  assert.equal(named.maps[0].bestProgramId, "forestDeepSettledPatrol");
+  assert.deepEqual(named.rows, unnamed.rows);
+  assert.deepEqual(named.maps, unnamed.maps);
+  assert.deepEqual(
+    named.comparisons[0].candidates,
+    unnamed.comparisons[0].candidates,
+  );
+  assert.equal(
+    withThing.stock.mapId,
+    "trialSide",
+    "precondition: the thing program's stock comes from a candidate whose best program is a holder",
+  );
+  assert.deepEqual(withThing, unnamed.comparisons[0].rows[1]);
+});
+
+// decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
+test("with programs named as holding the thing, the one sentence under the comparison names them too, by their labels alone", () => {
+  const text = renderProgression(heldWall(HOLDERS));
+  const sentence = text.trimEnd().split("\n\n").at(-1);
+  // The two rows are the empty program, P16, and the thing program, P6; P13 and P4 are the holders.
+  assert.match(sentence, /\bP13\b/);
+  assert.match(sentence, /\bP4\b/);
+  assert.equal(sentence.split("\n").length, 1, "one line");
+  assert.equal(sentence.match(/\./g).length, 1, "one sentence");
+  for (const id of HELD_PROGRAMS)
+    assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
+});
+
+test("programs named as holding the thing are refused before any measurement without a thing program, where one is no reference program, is not measured or is the thing program, and where none is left for the row without the thing", () => {
+  // No map run can be made from these seeds, so a measurement that began would end in another error.
+  const given = {
+    mapIds: ["forest"],
+    seeds: null,
+    programIds: ["forestBest", "emptyProgram", "forestNaive"],
+  };
+  const thingProgramId = "forestBest";
+  const refused = [
+    [{ holderProgramIds: ["emptyProgram"] }, /without a thing program/],
+    [
+      { thingProgramId, holderProgramIds: ["emptyProgram", "noSuchProgram"] },
+      /no reference program noSuchProgram/,
+    ],
+    [
+      { thingProgramId, holderProgramIds: ["emptyProgram", "forestDeepBest"] },
+      /forestDeepBest is not among/,
+    ],
+    [
+      { thingProgramId, holderProgramIds: ["emptyProgram", "forestBest"] },
+      /forestBest is the thing program/,
+    ],
+    [
+      { thingProgramId, holderProgramIds: ["emptyProgram", "forestNaive"] },
+      /no program besides .*forestBest/,
+    ],
+  ];
+  for (const [extra, pattern] of refused)
+    assert.throws(
+      () => measureProgression({ ...given, ...extra }),
+      pattern,
+      JSON.stringify(extra),
+    );
+});
+
 test("a thing program that is no reference program, is not among the programs measured, or is the only one of them is refused before any measurement", () => {
   const given = { mapIds: ["forest"], seeds: SEEDS };
   assert.throws(
