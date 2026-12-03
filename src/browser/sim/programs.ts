@@ -201,6 +201,9 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
       };
     // A verb with a target names an item among the verb's targets, and the action is built from the
     // two fields alone.
+    case "lightItem":
+    case "feedCampfire":
+    case "eat":
     case "craft":
     case "tend":
     case "pressure":
@@ -209,20 +212,14 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
     case "repair":
     case "renew":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
-    // The actions on the campfire and the backpack name nothing: the simulation picks the
-    // campfire on the character's tile, or the nearest one, and the pieces they use.
+    // The actions on the campfire alone name nothing: the simulation picks the campfire on the
+    // character's tile, or the nearest one.
     case "walkToCampfire":
       return { kind: "walkToCampfire" };
     case "craftCampfire":
       return { kind: "craftCampfire" };
     case "lightCampfire":
       return { kind: "lightCampfire" };
-    case "lightItem":
-      return { kind: "lightItem" };
-    case "feedCampfire":
-      return { kind: "feedCampfire" };
-    case "eat":
-      return { kind: "eat" };
     case "kick":
       return { kind: "kick" };
     case "dodge":

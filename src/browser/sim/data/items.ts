@@ -102,10 +102,18 @@ export type ItemDef = {
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
- * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets (D-145).
+ * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
+ * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443).
  */
 export type TargetProperty =
-  "recipe" | "healing" | "fits" | "weapon" | "repair";
+  | "recipe"
+  | "healing"
+  | "fits"
+  | "weapon"
+  | "repair"
+  | "food"
+  | "fuel"
+  | "lightable";
 
 /** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
 function wordsOf(resource: ResourceId) {
@@ -237,10 +245,14 @@ export type CountedWeaponId = Exclude<WeaponId, PieceKind>;
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
 
 /**
- * The item each former kind of action named in its own kind, by that kind: the target the action that
- * took its place has, where the reader of a previous save's programs translates it (D-401). A change
- * that rewrites a kind of action adds its entry here.
+ * The item each former kind of action stood for by its kind alone, by that kind: the target of the
+ * verb that took its place, where the reader of a previous save's programs translates it (D-401). A
+ * kind whose name the verb keeps, such as `eat`, stands here too. A change that rewrites a kind of
+ * action adds its entry here.
  */
 export const FORMER_ACTION_ITEMS = {
   strikeWithStick: "stick",
+  eat: "berry",
+  feedCampfire: "stick",
+  lightItem: "stick",
 } as const satisfies Record<string, ItemId>;

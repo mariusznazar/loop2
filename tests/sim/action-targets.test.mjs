@@ -1,7 +1,8 @@
-// The targets of the two verbs that take an item, „Wytwórz” and „Opatrz”: which items they take, how
-// the program check refuses any other value, and how the repertoire holds an action with such a
-// target. Expectations come from D-443 (the targets a verb takes follow from the properties of the
-// items in the game's data), D-126 (a rule whose target lies outside the repertoire is passed over),
+// The targets of the verbs that take an item: which items they take, how the program check refuses
+// any other value, and how the repertoire holds an action with such a target, shown on „Wytwórz” and
+// „Opatrz”; and for „Zjedz”, „Zasil” and „Zapal” their targets, their price and the piece their end
+// uses. Expectations come from D-443 (the targets a verb takes follow from the properties of the
+// items in the game's data), D-363 and D-63 (the price of a verb is read from its target), D-126 (a rule whose target lies outside the repertoire is passed over),
 // D-120 and D-193 (an action no character skill grows is open to every character and adds no
 // practice) and D-289 (a thing on no map is no target of the actions that go to a thing of a map) in
 // foundations/decisions.md; every expected value is written out here.
@@ -20,7 +21,12 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { ProgramCheckError } from "../../dist/browser/sim/programs.js";
+import { actionPrice } from "../../dist/browser/sim/program.js";
+import {
+  checkProgram,
+  ProgramCheckError,
+} from "../../dist/browser/sim/programs.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { practiced } from "../../dist/browser/sim/skills.js";
 import {
   actionInRepertoire,
@@ -29,7 +35,11 @@ import {
   repertoireOf,
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
-import { programFromRules, programRules } from "./program-fixture.mjs";
+import {
+  programFromRules,
+  programRules,
+  ruleActivity,
+} from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const VERBS = ["craft", "tend"];
@@ -119,7 +129,7 @@ test("a kind that takes no item has no target", () => {
     "gather",
     "patrol",
     "craftCampfire",
-    "eat",
+    "lightCampfire",
     "kick",
   ]) {
     assert.equal(takesItem(kind), false, kind);
@@ -604,4 +614,197 @@ test("a rule whose item target lies outside the repertoire is passed over, and t
     programRules(reduced).map((each) => each.id),
     [2],
   );
+});
+
+/** A second food, fuel and thing to light, each with that one property: none the data of the game hold. */
+const MEAL = { ...WORDS, name: "strawa", food: { satiety: 40 } };
+const LOG = { ...WORDS, name: "kłoda", fuel: { burnMinutes: 45 } };
+const WICK = {
+  ...WORDS,
+  name: "knot",
+  lightable: { burnMinutes: 9, warmth: 0.15 },
+};
+const USES = { probeMeal: MEAL, probeLog: LOG, probeWick: WICK };
+
+/** Each of the three verbs, the item laid for it and items of the data that lack its property. */
+const USE_VERBS = [
+  { verb: "eat", laid: "probeMeal", held: "berry", others: ["stick", "moss"] },
+  {
+    verb: "feedCampfire",
+    laid: "probeLog",
+    held: "stick",
+    others: ["berry", "moss"],
+  },
+  {
+    verb: "lightItem",
+    laid: "probeWick",
+    held: "stick",
+    others: ["berry", "moss"],
+  },
+];
+
+test("the targets of „Zjedz”, „Zasil” and „Zapal” follow the food, fuel and lightable properties of the data, an item laid with one of them becoming a target of that verb alone", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”, whose targets are the things to light of the game's data"
+  for (const { verb, held, others } of USE_VERBS) {
+    assert.equal(takesItem(verb), true, verb);
+    assert.ok(itemTargets(verb).includes(held), `${verb} takes the ${held}`);
+    for (const other of others)
+      assert.ok(
+        !itemTargets(verb).includes(other),
+        `${verb} takes no ${other}`,
+      );
+  }
+  withItems(USES, () => {
+    for (const { verb, laid } of USE_VERBS)
+      assert.deepEqual(
+        itemTargets(verb).filter((id) => Object.hasOwn(USES, id)),
+        [laid],
+        verb,
+      );
+  });
+});
+
+test("the check takes „Zjedz”, „Zasil” and „Zapal” with a target of its property, built from kind and item alone, and refuses each with another item or none", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  const checked = (action) =>
+    checkProgram(programFromRules(rule(ALWAYS, action)), null);
+  withItems(USES, () => {
+    for (const { verb, laid, held, others } of USE_VERBS) {
+      for (const item of [held, laid])
+        assert.deepEqual(
+          programRules(checked({ kind: verb, item, count: 3 }))[0].action,
+          { kind: verb, item },
+          `${verb} with ${item}`,
+        );
+      const lacking = Object.keys(USES).filter((id) => id !== laid);
+      for (const item of [...others, ...lacking, "unobtainium", "toString"])
+        assert.throws(
+          () => checked({ kind: verb, item }),
+          (error) =>
+            error instanceof ProgramCheckError && error.message.includes(item),
+          `${verb} with ${item}`,
+        );
+      assert.throws(() => checked({ kind: verb }), ProgramCheckError, verb);
+    }
+  });
+});
+
+test("„Zjedz”, „Zasil” and „Zapal” cost one piece of their target, „Zapal” 10 nature energy with it, and the verb with no target nothing", () => {
+  // decision: D-363 "So are „Zjedz”, „Zasil” and „Zapal” with an item as the target, the price of each target being one piece of it, with the nature energy for „Zapal”"
+  withItems(USES, () => {
+    for (const [verb, item, natureEnergy] of [
+      ["eat", "probeMeal", 0],
+      ["feedCampfire", "probeLog", 0],
+      ["lightItem", "probeWick", 10],
+    ]) {
+      assert.deepEqual(
+        actionPrice(verb, {}, item),
+        { pieces: [{ item, count: 1 }], natureEnergy },
+        verb,
+      );
+      assert.deepEqual(
+        actionPrice(verb, {}),
+        { pieces: [], natureEnergy: 0 },
+        `${verb} with no target`,
+      );
+    }
+  });
+});
+
+/**
+ * The map run of Las after the game minute in which `action` ends: the backpack holds `pieces` and
+ * nothing else, a campfire with 30 minutes left stands on the character's tile, and the body stands
+ * at a satiety of 50, which falls to 49.4 in the minute and gives no nature energy back from 50.
+ */
+function ended(action, pieces) {
+  const { run } = newMapRun(MAPS.forest, 3, programFromRules(), {
+    mapId: "forest",
+    characterId: 1,
+  });
+  const empty = Object.fromEntries(
+    Object.keys(run.character.backpack).map((id) => [id, 0]),
+  );
+  const before = {
+    ...run,
+    character: { ...run.character, backpack: { ...empty, ...pieces } },
+    body: { temperature: 36, satiety: 50, health: 100 },
+    natureEnergy: 50,
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 30 }],
+    current: {
+      activity: ruleActivity(action),
+      startMinute: run.minute - 4,
+      endMinute: run.minute + 1,
+      stepTo: null,
+    },
+  };
+  const after = stepMinute(before, MAPS.forest, programFromRules()).run;
+  return {
+    backpack: Object.fromEntries(
+      Object.keys(pieces).map((id) => [id, after.character.backpack[id]]),
+    ),
+    satiety: after.body.satiety,
+    campfire: after.campfires[0].minutesLeft,
+    burning: after.burningItems.map(({ item, minutesLeft }) => ({
+      item,
+      minutesLeft,
+    })),
+    natureEnergy: after.natureEnergy,
+  };
+}
+
+/** What the minute leaves where nothing but the world and the body acts in it. */
+const UNTOUCHED = {
+  satiety: 49.4,
+  campfire: 29,
+  burning: [],
+  natureEnergy: 50,
+};
+
+/** The berry and the stick, which stand first in the data among the food, the fuel and the things to light. */
+const CARRIED = { berry: 2, stick: 2 };
+
+test("the end of „Zjedz”, „Zasil” and „Zapal” uses one piece of its target, though another thing of the same use is carried", () => {
+  // decision: D-363 "So are „Zjedz”, „Zasil” and „Zapal” with an item as the target, the price of each target being one piece of it, with the nature energy for „Zapal”"
+  withItems(USES, () => {
+    assert.deepEqual(
+      ended({ kind: "eat", item: "probeMeal" }, { ...CARRIED, probeMeal: 2 }),
+      {
+        ...UNTOUCHED,
+        backpack: { ...CARRIED, probeMeal: 1 },
+        satiety: 89.4,
+      },
+    );
+    assert.deepEqual(
+      ended(
+        { kind: "feedCampfire", item: "probeLog" },
+        { ...CARRIED, probeLog: 1 },
+      ),
+      { ...UNTOUCHED, backpack: { ...CARRIED, probeLog: 0 }, campfire: 74 },
+    );
+    assert.deepEqual(
+      ended(
+        { kind: "lightItem", item: "probeWick" },
+        { ...CARRIED, probeWick: 1 },
+      ),
+      {
+        ...UNTOUCHED,
+        backpack: { ...CARRIED, probeWick: 0 },
+        burning: [{ item: "probeWick", minutesLeft: 9 }],
+        natureEnergy: 40,
+      },
+    );
+  });
+});
+
+test("„Zjedz”, „Zasil” and „Zapal” whose target is no longer in the backpack at their end take and give nothing, though another thing of the same use is carried", () => {
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
+  withItems(USES, () => {
+    for (const { verb, laid } of USE_VERBS)
+      assert.deepEqual(
+        ended({ kind: verb, item: laid }, { ...CARRIED, [laid]: 0 }),
+        { ...UNTOUCHED, backpack: { ...CARRIED, [laid]: 0 } },
+        verb,
+      );
+  });
 });

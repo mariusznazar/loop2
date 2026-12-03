@@ -106,7 +106,7 @@ export type ActionGroupId = keyof typeof ACTION_GROUPS;
 /**
  * The closed list of actions of the character. What an action uses and gives — which item is
  * fuel, food or can be lit, how many pieces crafting and lighting a campfire use — stands in
- * items.ts and campfire.ts; the simulation picks the pieces from the backpack.
+ * items.ts and campfire.ts; the program names the item as the target of an action that takes one.
  */
 export const ACTIONS = {
   explore: {
@@ -171,8 +171,8 @@ export const ACTIONS = {
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
   },
-  // „Zapal — ognisko” and „Zapal — patyk” are the spell Płomyk, paid with nature energy besides
-  // their sticks.
+  // „Zapal — ognisko” and „Zapal” with a thing as its target are the spell Płomyk, paid with nature
+  // energy besides their pieces.
   lightCampfire: {
     label: "Zapal — ognisko",
     group: "fire",
@@ -183,30 +183,36 @@ export const ACTIONS = {
     icon: "match-tip",
     iconTitle: "Match tip icon",
   },
+  // „Zapal” takes the targets of the items that can be lit, and uses up a piece of its target.
   lightItem: {
-    label: "Zapal — patyk",
+    label: "Zapal",
     group: "fire",
-    status: "Zapala patyk",
+    status: "Zapala",
     minutes: 5,
+    itemTargets: { property: "lightable" },
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
     icon: "match-tip",
     iconTitle: "Match tip icon",
   },
+  // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
-    label: "Zasil — ognisko",
+    label: "Zasil",
     group: "fire",
-    status: "Zasila ognisko",
+    status: "Zasila",
     minutes: 5,
+    itemTargets: { property: "fuel" },
     revealedBy: { kind: "lit" },
     icon: "logging",
     iconTitle: "Logging icon",
   },
+  // „Zjedz” takes the targets of the items that are food, and uses up a piece of its target.
   eat: {
-    label: "Zjedz — jagoda",
+    label: "Zjedz",
     group: "foodAndCombat",
-    status: "Je jagodę",
+    status: "Je",
     minutes: 5,
+    itemTargets: { property: "food" },
     revealedBy: { kind: "gathered", item: "berry" },
     icon: "meal",
     iconTitle: "Meal icon",

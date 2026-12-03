@@ -42,7 +42,6 @@ import {
   campfireTarget,
   chooseActivity,
   equipped,
-  itemFor,
   natureEnergyCost,
   repaired,
   senseRadius,
@@ -281,11 +280,11 @@ type Landing = Pick<
 
 /**
  * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
- * pieces it uses leave the backpack, together. The pieces are those the data marks for the use,
- * chosen by `itemFor`. Crafting puts an unlit campfire on the character's tile; lighting gives the
- * campfire there its minutes of burning; lighting an item puts one piece of it burning on the
- * tile; feeding adds the fuel's minutes to the campfire there, whatever its minutes left, 0
- * included (D-69, D-71); eating adds the food's satiety, not above the starting satiety (D-59);
+ * pieces it uses leave the backpack, together. Crafting puts an unlit campfire on the character's
+ * tile; lighting gives the campfire there its minutes of burning; „Zapal” puts one piece of its
+ * target burning on the tile; „Zasil” adds the minutes of its target's fuel to the campfire there,
+ * whatever its minutes left, 0 included (D-69, D-71); „Zjedz” adds the satiety of its target's food,
+ * not above the starting satiety (D-59);
  * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
  * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
  * piece by piece draws its numbers from the generator of pieces with the skills the map run started
@@ -338,9 +337,9 @@ function landUse(
       };
     }
     case "lightItem": {
-      const item = itemFor(backpack, "lightable");
-      const lightable = item && ITEMS[item].lightable;
-      if (!item || !lightable) return state;
+      const { item } = action;
+      const lightable = ITEMS[item].lightable;
+      if (!lightable || backpack[item] < 1) return state;
       return {
         ...state,
         character: using(item, 1),
@@ -351,12 +350,11 @@ function landUse(
       };
     }
     case "feedCampfire": {
-      const item = itemFor(backpack, "fuel");
-      const fuel = item && ITEMS[item].fuel;
-      if (!here || !item || !fuel) return state;
+      const fuel = ITEMS[action.item].fuel;
+      if (!here || !fuel || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: using(action.item, 1),
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? {
@@ -371,12 +369,11 @@ function landUse(
       };
     }
     case "eat": {
-      const item = itemFor(backpack, "food");
-      const food = item && ITEMS[item].food;
-      if (!item || !food) return state;
+      const food = ITEMS[action.item].food;
+      if (!food || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: using(action.item, 1),
         body: eatenBody(state.body, food.satiety),
       };
     }

@@ -67,9 +67,12 @@ export type Action =
   | { kind: "patrol"; resource: ResourceId }
   | { kind: "craftCampfire" }
   | { kind: "lightCampfire" }
-  | { kind: "lightItem" }
-  | { kind: "feedCampfire" }
-  | { kind: "eat" }
+  /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
+  | { kind: "lightItem"; item: ItemId }
+  /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
+  | { kind: "feedCampfire"; item: ItemId }
+  /** „Zjedz — {rzecz}”: eats a piece of the item. */
+  | { kind: "eat"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }
