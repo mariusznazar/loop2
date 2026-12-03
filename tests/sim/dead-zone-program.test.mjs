@@ -31,7 +31,10 @@ test("on Martwa strefa, with two stones in the chest, the program makes a bandag
   const dressed = firstRunWhere(
     (result) => result.minutesBy.tend > 0 && result.gatherMinutes.moss > 0,
   );
-  assert.ok(dressed, "some seed dressed with a bandage made from the map's moss");
+  assert.ok(
+    dressed,
+    "some seed dressed with a bandage made from the map's moss",
+  );
 });
 
 test("on Martwa strefa, with two stones in the chest, the program makes a club and strikes with it on some seed of 1 to 500", () => {

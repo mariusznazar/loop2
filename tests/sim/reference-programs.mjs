@@ -901,8 +901,62 @@ export const forestDeepSparkBest = program({
   groups: withSparkInCombat(settlingGroups({ fight: true, berries: 4 })),
 });
 
-/** Placeholder of the program of Martwa strefa, written in the next step of its slice. */
-export const deadZoneClubAndBandages = program({ groups: [] });
+/**
+ * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
+ * dresses with bandages, set against the programs without them on that map (D-428). It is
+ * `deadZoneNoFire` with the club: it takes two stones from the chest and makes the club from a stone,
+ * a stick and a rope, the rope from the fibre of the map. The groups of combat and dressing are those of
+ * `forestBandages`, with the strike with the club first. It makes a bandage from the moss of the map
+ * while it holds fewer than two, and dresses below 70 health. Its thresholds are written once and
+ * are not tuned to a result.
+ */
+export const deadZoneClubAndBandages = program({
+  take: [["stone", 2]],
+  bring: ALL_OUT,
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(60), eat]] },
+    {
+      name: "Walka",
+      rules: [
+        [healthBelow(50), pressure("bandage")],
+        [always, equip("club")],
+        [always, strikeWith("club")],
+        ...FIGHT.rules,
+      ],
+    },
+    DRESSING,
+    {
+      name: "Opatrunki",
+      when: itemBelow("bandage", 2),
+      rules: [
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
+        [always, craft("bandage")],
+      ],
+    },
+    {
+      name: "Narzędzia",
+      rules: [
+        [itemBelow("club", 1), craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+        [always, explore],
+        [itemBelow("stick", 2), wander],
+        [itemBelow("berry", 4), wander],
+      ],
+    },
+  ],
+});
 
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
