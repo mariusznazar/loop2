@@ -603,6 +603,7 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
       "Restart",
       "Zakończ",
       "Otwarte: Las — głębiej →",
+      "Otwarte: Pustkowie →",
     ]);
     assert.equal(kinds("Otwarte: Las — głębiej →"), "button");
     const deep = withRun(SOLVED, { mapId: "forestDeep" });
