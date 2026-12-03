@@ -40,8 +40,9 @@ import {
 // Quarry alone lays stone, beside sticks, and asks a longer streak than a character lives through
 // without food: its program, which takes berries and patrols for stone with the rank of the branch
 // „Obchód” that a practice of gathering of 160 buys, solves no map run from an empty chest and
-// every one with five berries. Pit lays stone and berries and is solved from an empty chest. Barren
-// is Quarry with its stone at a density of 0.
+// every one with five berries. Shallow lays stone alone and asks a streak short enough to need no
+// food. Pit lays stone and berries and is solved from an empty chest. Barren is Quarry with its stone
+// at a density of 0.
 
 const MADE_UP_MAP = {
   region: "Las",
@@ -71,6 +72,12 @@ const FEED_MAPS = {
     resources: [STONES, STICKS],
     opensAfter: "feedLarder",
   },
+  feedShallow: {
+    ...MADE_UP_MAP,
+    name: "Shallow",
+    resources: [STONES],
+    solving: { streak: 100 },
+  },
   feedPit: {
     ...MADE_UP_MAP,
     name: "Pit",
@@ -94,8 +101,8 @@ const PRACTICE = { smallItemGathering: 160 };
 /** The bound of stock runs the cases give, far below the instrument's own, where no case reaches it. */
 const BOUND = 8;
 
-/** A program of Larder: it keeps `berries` berries and eight sticks and brings out what `bring` names. */
-function larderProgram(bring, berries = 7) {
+/** A program of Larder: it keeps seven berries and eight sticks and brings out what `bring` names. */
+function larderProgram(bring) {
   return program({
     bring,
     groups: [
@@ -104,9 +111,9 @@ function larderProgram(bring, berries = 7) {
         rules: [
           [satietyBelow(50), eat],
           [itemBelow("stick", 8), gather("stick")],
-          [itemBelow("berry", berries), gather("berry")],
+          [itemBelow("berry", 7), gather("berry")],
           [itemBelow("stick", 8), walkTo("stick")],
-          [itemBelow("berry", berries), walkTo("berry")],
+          [itemBelow("berry", 7), walkTo("berry")],
           [always, explore],
           [always, wander],
         ],
@@ -163,12 +170,8 @@ function listOf(counts) {
 }
 
 /** Larder as a candidate: it takes nothing, so it has no feed. */
-function larder(bring, berries) {
-  return {
-    mapId: "feedLarder",
-    program: larderProgram(bring, berries),
-    feed: null,
-  };
+function larder(bring) {
+  return { mapId: "feedLarder", program: larderProgram(bring), feed: null };
 }
 
 /** A candidate fed by `supplier` up to what `target` names ({ item: count }). */
@@ -258,15 +261,26 @@ test("a fill goes on until the chest holds the fill target, and the closing fill
 });
 
 test("a run of the candidate follows another with no fill between where the chest still holds the fill target", () => {
-  const supplier = larder([["berry", 10]], 11);
+  const supplier = larder([
+    ["berry", 5],
+    ["stick", 3],
+  ]);
+  // The candidate takes three sticks, which it uses for nothing and brings back out.
+  const shallow = quarryProgram({
+    take: [["stick", 3]],
+    bring: [
+      ["stone", 2],
+      ["stick", 3],
+    ],
+  });
   const stock = stockOf({ stone: 4, berry: 5 }, [
     supplier,
-    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+    fedBy(supplier, "feedShallow", shallow, { stick: 3 }),
   ]);
-  // One run of Larder brings 10 berries, two runs of Quarry take 5 each and bring 2 stone each, and
-  // one run of Larder closes.
-  assert.equal(stock.runs, 4);
-  assert.deepEqual(stock.chest, { berry: 10, stone: 4 });
+  // One run of Larder and two runs of Shallow, two stone each.
+  assert.equal(stock.runs, 3);
+  assert.deepEqual(stock.chest, { berry: 5, stick: 3, stone: 4 });
+  assert.equal(stock.feederMapId, "feedLarder");
 });
 
 test("the closing fill makes no run where the chest already holds the rest of the list", () => {
@@ -411,13 +425,10 @@ function played(state, mapId, runProgram, seed) {
 // map, and a chest that is not the one the runs of the game leave.
 // decision: D-477 "In its mode `progression` the balance instrument brings out the stock of a program's list „Zabierz” by manual runs of solved candidate maps through the game's own functions:"
 test("a fed attempt leaves the chest the game leaves after the same runs from one state, each with the program and ranks of its map and seeded by its place", () => {
-  const supplier = larder(
-    [
-      ["stick", 15],
-      ["berry", 15],
-    ],
-    7,
-  );
+  const supplier = larder([
+    ["stick", 15],
+    ["berry", 15],
+  ]);
   const quarry = quarryProgram();
   const stock = stockOf({ stone: 2, berry: 12 }, [
     supplier,
