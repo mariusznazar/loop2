@@ -1,0 +1,40 @@
+CHANGED table1 Martwa strefa P8
+  was | Martwa strefa | P8 | 0 % | — | combat 416, hunger 84 | 0 |
+  now | Martwa strefa | P8 | 0.2 % | 540 | combat 441, hunger 58 | 0 |
+CHANGED table1 Martwa strefa P9
+  was | Martwa strefa | P9 | 5.4 % | 540 | combat 462, hunger 11 | 0 |
+  now | Martwa strefa | P9 | 2.8 % | 540 | combat 476, hunger 10 | 0 |
+CHANGED table1 Martwa strefa P10
+  was | Martwa strefa | P10 | 5.4 % | 540 | combat 473 | 0 |
+  now | Martwa strefa | P10 | 2.8 % | 540 | combat 486 | 0 |
+CHANGED table1 Martwa strefa P11
+  was | Martwa strefa | P11 | 1.2 % | 540 | combat 481, hunger 13 | 0 |
+  now | Martwa strefa | P11 | 0.4 % | 540 | combat 488, hunger 10 | 0 |
+CHANGED table1 Martwa strefa P12
+  was | Martwa strefa | P12 | 0 % | — | combat 296, hunger 204 | 0 |
+  now | Martwa strefa | P12 | 0 % | — | combat 327, hunger 173 | 0 |
+CHANGED table1 Martwa strefa P13
+  was | Martwa strefa | P13 | 0 % | — | combat 493, hunger 7 | 0 |
+  now | Martwa strefa | P13 | 0 % | — | combat 499, hunger 1 | 0 |
+CHANGED table1 Martwa strefa P21
+  was | Martwa strefa | P21 | 3 % | 540 | combat 463, hunger 22 | 0 |
+  now | Martwa strefa | P21 | 1.4 % | 540 | combat 473, hunger 20 | 0 |
+CHANGED table1 Martwa strefa P24
+  was | Martwa strefa | P24 | 5.4 % | 540 | combat 473 | 0 |
+  now | Martwa strefa | P24 | 2.8 % | 540 | combat 486 | 0 |
+CHANGED table1 Martwa strefa P25
+  was | Martwa strefa | P25 | 5.2 % | 540 | combat 471, hunger 3 | 0 |
+  now | Martwa strefa | P25 | 2.6 % | 540 | combat 487 | 0 |
+CHANGED table1 Martwa strefa P26
+  was | Martwa strefa | P26 | 5.2 % | 540 | combat 472, hunger 2 | 0 |
+  now | Martwa strefa | P26 | 2.6 % | 540 | combat 485, hunger 2 | 0 |
+CHANGED table1 Martwa strefa P28
+  was | Martwa strefa | P28 | 5.4 % | 540 | combat 473 | 0 |
+  now | Martwa strefa | P28 | 2.8 % | 540 | combat 486 | 0 |
+CHANGED table1 Martwa strefa P29
+  was | Martwa strefa | P29 | 9.6 % | 540 | combat 430, hunger 22 | 0 |
+  now | Martwa strefa | P29 | 6 % | 540 | combat 450, hunger 20 | 0 |
+CHANGED second Martwa strefa
+  was | Martwa strefa | 9.6 % | yes | Las — jar | 6.4 % | 9.6 % | no |
+  now | Martwa strefa | 6 % | yes | Las — jar | 6.4 % | 6 % | yes |
+unchanged entries: 359; changed or one-sided: 13

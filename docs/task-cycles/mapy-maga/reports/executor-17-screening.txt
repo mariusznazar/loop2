@@ -1,0 +1,61 @@
+Screening of single moves of the free numbers of Martwa strefa on seeds 1-500 (screen.mjs through screen-run.sh).
+Each line: solved map runs of 500, the five best programs, from the map's own chain (own) and with the character of Las - jar (opener).
+Las - jar's best share: 32 of 500 (6.4 %); the map is harder where the opener side's best is 31 or fewer.
+
+== round a
+attacks-4: own P29 48, P9 27, P10 27, P24 27, P28 27 | opener P29 48, P9 27, P10 27, P24 27, P28 27
+attacks-6: own P29 40, P9 5, P10 5, P24 5, P26 5 | opener P29 40, P9 5, P10 5, P24 5, P26 5
+attacks-7: own P29 39, P1 0, P2 0, P3 0, P4 0 | opener P29 39, P1 0, P2 0, P3 0, P4 0
+attacks-8: own P29 35, P1 0, P2 0, P3 0, P4 0 | opener P29 35, P1 0, P2 0, P3 0, P4 0
+attacks-9: own P29 26, P1 0, P2 0, P3 0, P4 0 | opener P29 26, P1 0, P2 0, P3 0, P4 0
+base: own P29 48, P9 27, P10 27, P24 27, P28 27 | opener P29 48, P9 27, P10 27, P24 27, P28 27
+chance-0.031: own P29 42, P9 22, P10 22, P24 22, P28 22 | opener P29 42, P9 22, P10 22, P24 22, P28 22
+chance-0.032: own P29 37, P9 17, P10 17, P24 17, P28 17 | opener P29 37, P9 17, P10 17, P24 17, P28 17
+chance-0.033: own P29 34, P9 15, P10 15, P24 15, P28 15 | opener P29 34, P9 15, P10 15, P24 15, P28 15
+cooldown-26: own P29 34, P9 22, P10 22, P24 22, P28 22 | opener P29 34, P9 22, P10 22, P24 22, P28 22
+cooldown-27: own P29 37, P9 22, P10 22, P24 22, P28 22 | opener P29 37, P9 22, P10 22, P24 22, P28 22
+cooldown-28: own P29 43, P9 22, P10 22, P24 22, P28 22 | opener P29 43, P9 22, P10 22, P24 22, P28 22
+streak-541: own P29 48, P9 27, P10 27, P24 27, P28 27 | opener P29 48, P9 27, P10 27, P24 27, P28 27
+streak-545: own P29 46, P9 22, P10 22, P24 22, P28 22 | opener P29 46, P9 22, P10 22, P24 22, P28 22
+streak-550: own P29 46, P9 22, P10 22, P24 22, P28 22 | opener P29 46, P9 22, P10 22, P24 22, P28 22
+streak-560: own P29 46, P9 22, P10 22, P24 22, P28 22 | opener P29 46, P9 22, P10 22, P24 22, P28 22
+streak-570: own P29 43, P9 17, P10 17, P24 17, P28 17 | opener P29 43, P9 17, P10 17, P24 17, P28 17
+
+== round b
+chance-0.034: own P29 30, P9 14, P10 14, P24 14, P28 14 | opener P29 30, P9 14, P10 14, P24 14, P28 14
+chance-0.035: own P29 28, P9 11, P10 11, P24 11, P28 11 | opener P29 28, P9 11, P10 11, P24 11, P28 11
+chance-0.036: own P29 23, P9 9, P10 9, P24 9, P25 9 | opener P29 23, P9 9, P10 9, P24 9, P25 9
+chance-0.037: own P29 23, P9 7, P10 7, P24 7, P25 7 | opener P29 23, P9 7, P10 7, P24 7, P25 7
+cooldown-22: own P29 20, P9 12, P10 12, P24 12, P28 12 | opener P29 20, P9 12, P10 12, P24 12, P28 12
+cooldown-23: own P29 25, P9 14, P10 14, P24 14, P28 14 | opener P29 25, P9 14, P10 14, P24 14, P28 14
+cooldown-24: own P29 31, P10 17, P24 17, P28 17, P9 16 | opener P29 31, P10 17, P24 17, P28 17, P9 16
+cooldown-25: own P29 33, P10 20, P24 20, P28 20, P9 19 | opener P29 33, P10 20, P24 20, P28 20, P9 19
+streak-575: own P29 43, P9 15, P10 15, P24 15, P28 15 | opener P29 43, P9 15, P10 15, P24 15, P28 15
+streak-580: own P29 43, P9 13, P10 13, P24 13, P28 13 | opener P29 43, P9 13, P10 13, P24 13, P28 13
+streak-590: own P29 40, P9 12, P10 12, P24 12, P28 12 | opener P29 40, P9 12, P10 12, P24 12, P28 12
+streak-600: own P29 37, P9 10, P10 10, P24 10, P28 10 | opener P29 37, P9 10, P10 10, P24 10, P28 10
+streak-610: own P29 36, P9 7, P10 7, P24 7, P26 7 | opener P29 36, P9 7, P10 7, P24 7, P26 7
+streak-620: own P29 34, P9 6, P10 6, P24 6, P26 6 | opener P29 34, P9 6, P10 6, P24 6, P26 6
+
+== round c
+streak-625: own P29 33, P9 6, P10 6, P24 6, P26 6 | opener P29 33, P9 6, P10 6, P24 6, P26 6
+streak-630: own P29 33, P9 6, P10 6, P24 6, P26 6 | opener P29 33, P9 6, P10 6, P24 6, P26 6
+streak-635: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-640: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-645: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-650: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-660: own P29 30, P9 5, P10 5, P24 5, P26 5 | opener P29 30, P9 5, P10 5, P24 5, P26 5
+
+== round d
+streak-651: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-652: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-653: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-654: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-655: own P29 32, P9 5, P10 5, P24 5, P26 5 | opener P29 32, P9 5, P10 5, P24 5, P26 5
+streak-656: own P29 31, P9 5, P10 5, P24 5, P26 5 | opener P29 31, P9 5, P10 5, P24 5, P26 5
+streak-657: own P29 30, P9 5, P10 5, P24 5, P26 5 | opener P29 30, P9 5, P10 5, P24 5, P26 5
+streak-658: own P29 30, P9 5, P10 5, P24 5, P26 5 | opener P29 30, P9 5, P10 5, P24 5, P26 5
+streak-659: own P29 30, P9 5, P10 5, P24 5, P26 5 | opener P29 30, P9 5, P10 5, P24 5, P26 5
+
+== every program of the move taken (chance 0.034)
+{"name":"chance-0.034","patch":{"attackers":[{"id":"wolf","chancePerMinute":0.034,"cooldownMinutes":29}]},"seeds":"1-500","attackers":[{"id":"wolf","chancePerMinute":0.034,"cooldownMinutes":29}],"solving":{"streak":540,"defeatedAttacks":3},"openerBest":6.4,"own":{"P1":0,"P2":0,"P3":0,"P4":0,"P5":0,"P6":0,"P7":0,"P8":1,"P9":14,"P10":14,"P11":2,"P12":0,"P13":0,"P14":0,"P15":0,"P16":0,"P17":0,"P18":0,"P19":0,"P20":0,"P21":7,"P22":0,"P23":0,"P24":14,"P25":13,"P26":13,"P27":0,"P28":14,"P29":30},"opener":{"P1":0,"P2":0,"P3":0,"P4":0,"P5":0,"P6":0,"P7":0,"P8":1,"P9":14,"P10":14,"P11":2,"P12":0,"P13":0,"P14":0,"P15":0,"P16":0,"P17":0,"P18":0,"P19":0,"P20":0,"P21":7,"P22":0,"P23":0,"P24":14,"P25":13,"P26":13,"P27":0,"P28":14,"P29":30}}
