@@ -11,9 +11,9 @@
 // the map it is made on, with the game's `send` and `advanceMinutes`, so that the chest
 // takes and keeps by the rules of the game, counted, and beside the counts the pieces of the kinds kept
 // piece by piece as those runs made and brought them, their numbers and wear as they stand (D-469).
-// Each map is first tried alone from an empty chest, and only where no such attempt holds the whole
-// list, the maps that lay a missing item are tried fed too, by manual runs of the map that supplied
-// their own stock (D-477). The character that brings out the stock and the
+// Each solved map is first tried alone from an empty chest, and only where no such attempt holds the
+// whole list, a map that lays a missing item is tried fed too, by manual runs of the map that supplied
+// its own stock (D-477). The character that brings out the stock and the
 // one measured buy ranks from the same practice, so its points are spent twice. Each map run of the
 // measurement itself is stepped by the engine, so it ends as it ends in the game (invariant
 // instrument-game-agreement). The result is data, and its table names no program by more than a
