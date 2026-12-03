@@ -161,7 +161,7 @@ test("the six actions are on the closed list with their labels and minutes", () 
     lightCampfire: ["Zapal — ognisko", 5],
     lightItem: ["Zapal", 5],
     feedCampfire: ["Zasil", 5],
-    eat: ["Zjedz", 5],
+    eat: ["Zjedz", { fromTarget: "food" }],
     walkToCampfire: ["Idź — ognisko", null],
   });
   for (const { kind } of NEW_ACTIONS)

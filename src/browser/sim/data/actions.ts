@@ -5,9 +5,10 @@ import type { TargetProperty } from "./items.js";
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
  * the tile the character moves onto, for the movements alone; `{ fromTarget }` is the property of
- * the action's item target that holds them, as the recipe of the item does for „Wytwórz”.
+ * the action's item target that holds them, as the recipe of the item does for „Wytwórz” and the food
+ * row of the item does for „Zjedz” (D-387).
  */
-export type ActionMinutes = number | null | { fromTarget: "recipe" };
+export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
 
 /**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
@@ -206,12 +207,13 @@ export const ACTIONS = {
     icon: "logging",
     iconTitle: "Logging icon",
   },
-  // „Zjedz” takes the targets of the items that are food, and uses up a piece of its target.
+  // „Zjedz” takes the targets of the items that are food, uses up a piece of its target, and takes its
+  // minutes from the food row of that target (D-387).
   eat: {
     label: "Zjedz",
     group: "foodAndCombat",
     status: "Je",
-    minutes: 5,
+    minutes: { fromTarget: "food" },
     itemTargets: { property: "food" },
     revealedBy: { kind: "gathered", item: "berry" },
     icon: "meal",

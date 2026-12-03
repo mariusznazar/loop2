@@ -170,7 +170,6 @@ function startActivity(
       case "lightCampfire":
       case "lightItem":
       case "feedCampfire":
-      case "eat":
       case "tend":
       case "equip":
       case "repair":
@@ -182,6 +181,10 @@ function startActivity(
       case "craft":
         // The minutes of the verb come from the property of its target that its row names.
         minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
+        break;
+      case "eat":
+        // The minutes of eating come from the food row of its target (D-387).
+        minutes = ITEMS[action.item][ACTIONS.eat.minutes.fromTarget]!.minutes;
         break;
     }
     minutes = actionMinutes(minutes, action.kind, skills, targetItem(action));

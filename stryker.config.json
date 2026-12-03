@@ -31,6 +31,7 @@
       "tests/sim/dead-zone-program.test.mjs",
       "tests/sim/death.test.mjs",
       "tests/sim/discovery.test.mjs",
+      "tests/sim/eating-time.test.mjs",
       "tests/sim/encounters.test.mjs",
       "tests/sim/first-map-balance.test.mjs",
       "tests/sim/flow.test.mjs",

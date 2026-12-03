@@ -49,6 +49,8 @@ export type ItemDef = {
   food?: {
     /** Satiety one piece gives. */
     satiety: number;
+    /** Game minutes eating one piece takes, before bought branches (D-387). */
+    minutes: number;
   };
   /** Present for an item that can be lit and held to burn on its own. */
   lightable?: {
@@ -155,7 +157,7 @@ const ITEM_ROWS = {
     ...wordsOf("berry"),
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
-    food: { satiety: 25 },
+    food: { satiety: 25, minutes: 5 },
   },
   moss: {
     ...wordsOf("moss"),
