@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
@@ -401,16 +403,16 @@ test("a sweep prints its result and writes no file, and with --out it writes the
 
 test("an overlay is laid for the command and restored after it, also when the command fails", () => {
   const before = structuredClone(MAPS);
-  assert.ok(!Object.hasOwn(MAPS, "wasteland"), "precondition: no such map");
+  assert.ok(!Object.hasOwn(MAPS, "sampleMap"), "precondition: no such map");
   const given = options({
-    map: "wasteland",
+    map: "sampleMap",
     seeds: seedRange(1, 3),
     seedsText: "1-3",
-    overlays: [overlayFile("wasteland.json")],
+    overlays: [overlayFile("example.json")],
   });
   const result = JSON.parse(runCommand("sweep", given).printed);
   assert.equal(result.summary.runs, 3);
-  assert.deepEqual(result.header.overlays, [overlayFile("wasteland.json")]);
+  assert.deepEqual(result.header.overlays, [overlayFile("example.json")]);
   assert.deepEqual(MAPS, before);
   assert.throws(
     () => runCommand("sweep", { ...given, map: "nowhere" }),
@@ -426,22 +428,53 @@ test("an overlay is laid for the command and restored after it, also when the co
 
 test("two overlays are both laid for one command, whichever comes first, and both restored after it", () => {
   const before = structuredClone(MAPS);
-  const files = [overlayFile("wasteland.json"), overlayFile("dead-zone.json")];
-  for (const overlays of [files, [...files].reverse()])
-    for (const map of ["wasteland", "deadZone"]) {
-      const given = options({
-        map,
-        seeds: seedRange(1, 2),
-        seedsText: "1-2",
-        overlays,
-      });
-      assert.equal(
-        JSON.parse(runCommand("sweep", given).printed).summary.runs,
-        2,
-        map,
-      );
-      assert.deepEqual(MAPS, before);
-    }
+  // A second overlay of a made-up map, written to a temporary directory: the example is the only
+  // overlay file of the part, and two files are what the command must lay together.
+  const directory = mkdtempSync(path.join(tmpdir(), "balance-overlays-"));
+  try {
+    const second = path.join(directory, "second.json");
+    writeFileSync(
+      second,
+      JSON.stringify({
+        description: "A second made-up map, for the test of two overlays.",
+        MAPS: {
+          otherSample: {
+            name: "Druga mapa przykładowa",
+            width: 3,
+            height: 3,
+            entrance: null,
+            ambientTemperature: 15,
+            stepMinutes: 5,
+            resources: [
+              { id: "stick", density: 0.5, stock: 6, renewMinutes: 30 },
+            ],
+            solving: { streak: 240 },
+            solvingText: "240 minut bez utraty zdrowia",
+            completionText: "Druga mapa rozwiązana",
+            opensAfter: "forest",
+          },
+        },
+      }),
+    );
+    const files = [overlayFile("example.json"), second];
+    for (const overlays of [files, [...files].reverse()])
+      for (const map of ["sampleMap", "otherSample"]) {
+        const given = options({
+          map,
+          seeds: seedRange(1, 2),
+          seedsText: "1-2",
+          overlays,
+        });
+        assert.equal(
+          JSON.parse(runCommand("sweep", given).printed).summary.runs,
+          2,
+          map,
+        );
+        assert.deepEqual(MAPS, before);
+      }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("a chest naming an item the data lacks, a map it lacks or a program it lacks is refused before any map run", () => {

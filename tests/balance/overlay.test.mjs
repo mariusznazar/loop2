@@ -43,8 +43,7 @@ const TABLES = {
 };
 
 const OVERLAY_FILES = {
-  wasteland: "../../balance/overlays/wasteland.json",
-  deadZone: "../../balance/overlays/dead-zone.json",
+  sampleMap: "../../balance/overlays/example.json",
 };
 
 function overlayFile(relative) {
@@ -84,12 +83,12 @@ test("a changed number of a map reaches the map runs of the engine, and the rest
 
 test("a map the overlay adds can be swept, after the map it opens after", () => {
   const restore = applyOverlay(
-    readOverlay(overlayFile(OVERLAY_FILES.wasteland)),
+    readOverlay(overlayFile(OVERLAY_FILES.sampleMap)),
   );
   try {
-    assert.deepEqual(prerequisitesOf("wasteland"), ["forestEdge", "forest"]);
+    assert.deepEqual(prerequisitesOf("sampleMap"), ["forestEdge", "forest"]);
     const { summary } = sweep({
-      mapId: "wasteland",
+      mapId: "sampleMap",
       program: forestBest,
       seeds: seedRange(1, 5),
     });
@@ -102,7 +101,7 @@ test("a map the overlay adds can be swept, after the map it opens after", () => 
   } finally {
     restore();
   }
-  assert.equal(Object.hasOwn(MAPS, "wasteland"), false);
+  assert.equal(Object.hasOwn(MAPS, "sampleMap"), false);
 });
 
 test("the restore leaves every table deep-equal to what it was, and removes a map the overlay added", () => {

@@ -106,7 +106,7 @@ ${Object.entries(COMMAND_FLAGS)
 --hours       real hours of the loop's readings, as 8,24,72
 --no-resurrection  the loop starts with every use of the team's resurrection spent, the uses returning as in the game
 --player      a player description: an identifier of balance/players/ or a file
---maps        the maps of the overlays to check, as wasteland,deadZone; default all of them; for
+--maps        the maps of the overlays to check, as sampleMap; default all of them; for
               progression the maps of the game, as forest,forestDeep; default all of them
 --programs    identifiers of the reference programs to check; default all of them
 --thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:

@@ -84,8 +84,8 @@ and leaves the game's data files untouched. Its keys name tables of the game's d
 values merge into the table deeply: a number changes in place, and a new key of `MAPS` adds a map.
 A `description` text is allowed and is not laid.
 
-`balance/overlays/wasteland.json` is an example: it adds the map `wasteland`, the wasteland after
-Las, which opens after `forest`, and changes nothing else. The overlay is checked whole before anything is laid. A key that
+`balance/overlays/example.json` is an example: it adds the made-up map `sampleMap`, named „Mapa
+przykładowa”, which opens after `forest`, and changes nothing else. The overlay is checked whole before anything is laid. A key that
 names no table, a table that is not an object, or a file that cannot be read stops the command with
 nothing changed.
 

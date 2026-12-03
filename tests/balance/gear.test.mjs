@@ -165,7 +165,7 @@ test("the check of the map and the progression take the flag, and a stick of the
     const { options } = parseArgs([
       command,
       ...(command === "check-map"
-        ? ["--overlay", "balance/overlays/wasteland.json"]
+        ? ["--overlay", "balance/overlays/example.json"]
         : []),
       "--gear",
       "mainHand=stick",
