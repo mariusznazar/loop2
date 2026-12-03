@@ -738,7 +738,7 @@ test("the price of an action with a target is read from the target: the recipe's
       { item: "splint", count: 1 },
     ]);
   });
-  assert.deepEqual(actionPrice("eat", {}, "bandage").pieces, [
+  assert.deepEqual(actionPrice("eat", {}, "berry").pieces, [
     { item: "berry", count: 1 },
   ]);
 });

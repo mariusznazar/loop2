@@ -98,7 +98,7 @@ test("a bought branch acts on entry equipment and completion pays practice and l
   state = editProgram(state, 1, {
     ...programFromRules({
       condition: { kind: "always" },
-      action: { kind: "eat" },
+      action: { kind: "eat", item: "berry" },
     }),
     tripPlan: { take: [entry("berry", 3)], bring: [entry("berry", 3)] },
   }).state;
@@ -550,7 +550,7 @@ test("the first action already sees entry equipment and transfers preserve their
         condition: { kind: "itemBelow", item: "berry", value: 1 },
         action: { kind: "explore" },
       },
-      { condition: { kind: "always" }, action: { kind: "eat" } },
+      { condition: { kind: "always" }, action: { kind: "eat", item: "berry" } },
     ),
     tripPlan: { take: [entry("berry", 15)], bring: [entry("berry", 15)] },
   };

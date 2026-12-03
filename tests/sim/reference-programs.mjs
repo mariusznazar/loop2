@@ -37,9 +37,11 @@ export const gather = (resource) => ({ kind: "gather", resource });
 export const patrol = (resource) => ({ kind: "patrol", resource });
 export const craftFire = { kind: "craftCampfire" };
 export const lightFire = { kind: "lightCampfire" };
-export const lightItem = { kind: "lightItem" };
-export const feedFire = { kind: "feedCampfire" };
-export const eat = { kind: "eat" };
+// The three verbs with a target keep the item each acted on before: „Zapal” the stick, „Zasil” the
+// stick and „Zjedz” the berry (D-443).
+export const lightItem = { kind: "lightItem", item: "stick" };
+export const feedFire = { kind: "feedCampfire", item: "stick" };
+export const eat = { kind: "eat", item: "berry" };
 export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
