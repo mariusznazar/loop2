@@ -96,9 +96,16 @@ const SKILLS = {
   flameSpell: { practice: 14, ranks: { cleanFlame: 1 } },
   wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
 };
+/**
+ * The bought „Wprawny krok”, whose shorter exploration shifts the activities off the grid of five
+ * minutes, so that a walk can end in the minute in which Pustkowie's streak of 196 minutes completes it.
+ */
+const SHORT_EXPLORING = {
+  exploration: { practice: 15, ranks: { practicedStep: 1 } },
+};
 
-/** A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS`. */
-function ready(program) {
+/** A game that knows everything, with `program` on its list and „Ala”, the mage of `SKILLS` and `more`. */
+function ready(program, more = {}) {
   let state = {
     ...newGame(),
     understanding: fullUnderstanding(),
@@ -107,7 +114,7 @@ function ready(program) {
   state = setProgram(state, program).state;
   state = createCharacter(state, "Ala").state;
   const [character] = state.team.characters;
-  const skills = { ...character.skills, ...SKILLS };
+  const skills = { ...character.skills, ...SKILLS, ...more };
   return {
     ...state,
     team: { ...state.team, characters: [{ ...character, skills }] },
@@ -117,8 +124,9 @@ function ready(program) {
 const ended = (run) => run.death !== null || run.completion !== null;
 
 /** The game with Ala sent to `mapId`, seeded from `seed`. */
-const sent = (program, mapId, seed = 0) =>
-  send(ready(program), { mapId, characterId: 1 }, REAL_MS + seed * 1000).state;
+const sent = (program, mapId, seed = 0, more = {}) =>
+  send(ready(program, more), { mapId, characterId: 1 }, REAL_MS + seed * 1000)
+    .state;
 
 /** The game with Ala in an earning loop on `mapId`, seeded from `seed`. */
 const looping = (program, mapId, seed = 0) =>
@@ -248,11 +256,11 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
 // headed for, so the load would discard a save the game itself wrote.
 test("a map run completed in the minute in which a walk ended loads back, and its walk heading elsewhere is refused whole as shape", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
-  for (const [mapId, seed] of [
-    [WASTELAND, 1],
-    [DEAD_ZONE, 351],
+  for (const [mapId, seed, more] of [
+    [WASTELAND, 10, SHORT_EXPLORING],
+    [DEAD_ZONE, 176, {}],
   ]) {
-    const completed = passed(sent(LIVING, mapId, seed), ended);
+    const completed = passed(sent(LIVING, mapId, seed, more), ended);
     const { run } = completed;
     assert.ok(run.completion, "precondition: completed");
     assert.equal(run.current.endMinute, run.completion.minute, "precondition");
