@@ -63,7 +63,13 @@ import type {
 /** The part of a map run the program reads: never the generator, never the current activity. */
 export type RunView = Pick<
   MapRun,
-  "tiles" | "character" | "campfires" | "body" | "natureEnergy" | "wrap"
+  | "tiles"
+  | "character"
+  | "campfires"
+  | "body"
+  | "natureEnergy"
+  | "wrap"
+  | "mapId"
 >;
 
 /**
@@ -808,7 +814,13 @@ function judgeRule(
 ): RuleJudgement {
   const { reach, combat } = options;
   if (reach) {
-    const outside = outsideReason(reach.repertoire, reach.known, rule);
+    const outside = outsideReason(
+      reach.repertoire,
+      reach.known,
+      rule,
+      run.character.skills,
+      run.mapId,
+    );
     if (outside !== null) return { bar: "blocked", reason: outside };
   }
   if (!conditionHolds(run, rule.condition, combat))

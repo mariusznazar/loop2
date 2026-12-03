@@ -93,6 +93,20 @@ export function suppressedOn(mapId: MapId | undefined): readonly SkillId[] {
   return MAPS[mapId].suppresses ?? [];
 }
 
+/**
+ * Whether the map `mapId` suppresses the skill an action kind belongs to (D-120): the action belongs to
+ * a skill whose pairs name its verb (`grownBy`), and a branch's action belongs to the skill its branch
+ * grows. False for an action of no skill, and where the map suppresses none or there is no map.
+ */
+export function suppressedActionOn(
+  kind: Action["kind"],
+  mapId: MapId | undefined,
+): boolean {
+  return suppressedOn(mapId).some((skill) =>
+    (SKILLS[skill] as SkillDef).grownBy.some((pair) => pair.action === kind),
+  );
+}
+
 /** The skills less those `suppressed` names, with their practice and their bought branches. */
 function skillsWithout(
   skills: CharacterSkills,
@@ -275,8 +289,11 @@ export function knownRepertoire(state: GameState): Repertoire {
 /** The reason a program rule shows for an action of a branch the character did not buy. */
 export const BRANCH_NOT_BOUGHT = "gałąź niewykupiona";
 
+/** The reason a program rule shows for an action of a skill the map of the map run suppresses (D-120). */
+export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
+
 /**
- * The first thing of a rule the repertoire lacks, in the order the row reads: its condition, that
+ * The first thing of a rule the knowledge lacks, in the order the row reads: its condition, that
  * condition's target, its action, that action's target — named as the player sees it, a kind by its
  * label, a resource by its name and an item by the name its row gives. An action whose kind and item
  * the repertoire holds, but whose pair of verb and item its predispositions close, is named by the
@@ -314,21 +331,26 @@ function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
 
 /**
  * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
- * inside. An action the Understanding holds and the archetype teaches, but of a branch the
- * character did not buy, gives `BRANCH_NOT_BOUGHT`; otherwise the first thing the rule names that
- * the Understanding does not hold yet gives „jeszcze nieodkryte: {name}”. `known` is the knowledge
- * of `knownRepertoire`.
+ * inside. The first of these that holds is given (D-310): a thing the Understanding does not hold yet,
+ * „jeszcze nieodkryte: {name}”, then an action of a branch the character did not buy, „gałąź
+ * niewykupiona”, then an action of a skill the map of the map run suppresses, „wygaszone na tej
+ * mapie”. `known` is the knowledge of `knownRepertoire`; `skills` are the character's own, bought
+ * branches included, and `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
   repertoire: Repertoire,
   known: Repertoire,
   rule: ProgramRule,
+  skills: CharacterSkills = {},
+  mapId?: MapId,
 ): string | null {
   if (ruleInRepertoire(repertoire, rule)) return null;
-  const kind = rule.action.kind;
-  if (known.actions.includes(kind) && !repertoire.actions.includes(kind))
+  if (!ruleInRepertoire(known, rule))
+    return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
+  if (!branchActionAvailable(skills, rule.action.kind))
     return BRANCH_NOT_BOUGHT;
-  return `jeszcze nieodkryte: ${undiscoveredPart(repertoire, rule)}`;
+  if (suppressedActionOn(rule.action.kind, mapId)) return SUPPRESSED_ON_MAP;
+  return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
 }
 
 /** Whether two revealing events are the same event, including its named item or creature. */
