@@ -1,0 +1,22 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/quality/test_mutation_test_selection.py
+
+F
+======================================================================
+FAIL: test_every_simulation_test_except_source_rules_is_listed (test_mutation_test_selection.MutationTestSelection.test_every_simulation_test_except_source_rules_is_listed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests\quality\test_mutation_test_selection.py", line 21, in test_every_simulation_test_except_source_rules_is_listed
+    self.assertEqual(set(config["tap"]["testFiles"]), expected)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Items in the second set but not the first:
+'tests/sim/suppression.test.mjs'
+'tests/sim/suppression-reasons.test.mjs'
+'tests/sim/suppression-effects.test.mjs'
+'tests/sim/saved-game-suppression.test.mjs'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)

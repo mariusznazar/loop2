@@ -1,0 +1,14 @@
+== first probe, before the change of the maps: command: node balance/cli.mjs progression --maps wasteland --thing-program forestSettledWrap --out ../out/probe-table.md
+exit: 0 seconds: 877
+(run in a worktree of 44d1c60f with probe.patch applied)
+PROBE {"mapId":"wasteland","seeds":[1,500,500],"practiceIn":{"exploration":3,"smallItemGathering":48,"campfireCrafting":2,"eating":22,"flameSpell":7,"wrapSpell":3},"candidates":[["forestEdge","forestSettledWrap"],["forest","forestDeepBest"],["forestDeep","forestDeepSparkBest"]]}
+PROBE {"withBranch":false,"needed":[],"flameSpell":{"practice":7,"ranks":{}},"label":"P22","runs":500,"solved":0,"solvedShare":0,"solveMedian":null,"deaths":{"cold":{"n":500,"minute":{"n":500,"min":300,"p10":317,"median":317,"p90":317,"max":317}}},"capped":0,"stock":{"runs":3,"complete":true,"chest":{"stick":11,"berry":5},"chestPieces":[],"mapId":"forestEdge"}}
+PROBE {"withBranch":true,"needed":["cleanFlame"],"flameSpell":{"practice":7,"ranks":{}},"label":"P22","runs":500,"solved":0,"solvedShare":0,"solveMedian":null,"deaths":{"cold":{"n":500,"minute":{"n":500,"min":300,"p10":317,"median":317,"p90":317,"max":317}}},"capped":0,"stock":{"runs":3,"complete":true,"chest":{"stick":11,"berry":5},"chestPieces":[],"mapId":"forestEdge"}}
+wrote 1 file, the first ../out/probe-table.md
+
+== probe on the maps as committed (31272157): node scripts/build.mjs && node .runs/executor-14/probe.mjs
+{"practice":{"exploration":3,"smallItemGathering":48,"campfireCrafting":2,"eating":22,"flameSpell":7,"wrapSpell":3},"candidates":["forestEdge","forest","forestDeep"],"stock":{"runs":3,"complete":true,"chest":{"stick":11,"berry":5},"chestPieces":[],"mapId":"forestEdge"}}
+{"name":"without the branch","flameSpell":{"practice":7,"ranks":{}},"solved":0,"solvedShare":0,"solveMinute":null,"deaths":{"cold":{"n":500,"minute":{"n":500,"min":300,"p10":317,"median":317,"p90":317,"max":317}}},"capped":0}
+{"name":"the branch bought from the comparison's practice","flameSpell":{"practice":7,"ranks":{}},"solved":0,"solvedShare":0,"solveMinute":null,"deaths":{"cold":{"n":500,"minute":{"n":500,"min":300,"p10":317,"median":317,"p90":317,"max":317}}},"capped":0}
+{"name":"the branch granted","flameSpell":{"practice":7,"ranks":{"cleanFlame":1}},"solved":473,"solvedShare":94.6,"solveMinute":{"n":473,"min":242,"p10":242,"median":276,"p90":408,"max":495},"deaths":{"cold":{"n":27,"minute":{"n":27,"min":300,"p10":300,"median":300,"p90":300,"max":305}}},"capped":0}
+probe exit 0
