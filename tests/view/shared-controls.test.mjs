@@ -1713,8 +1713,7 @@ test("the stylesheets let the reason of a greyed pick cell break only between it
 // its dashed frame or its grey name, so it looks as one that may be picked; a greyed cell that is not
 // chosen taking the frame in `selected`.
 test("the stylesheets draw a chosen greyed pick cell with its dashed frame in selected and its name in text-disabled, and a greyed one not chosen with its frame in text-disabled", async () => {
-  // decision: D-289 "a rule holding a value outside what may be picked shows it in the panel as picked and greyed"
-  // decision: D-40 "`selected` that this is the one chosen in its group"
+  // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
