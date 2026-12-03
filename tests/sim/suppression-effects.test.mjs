@@ -128,6 +128,7 @@ test("a character that bought „Rozbłysk” fights a wolf on Martwa strefa wit
 // Catches the skills as the map lets them act written back into the map run or into the team, so that a
 // bought rank or the practice is lost by a fight or by the end of the map run.
 test("the ranks bought in the tree of „Rozbłysk” stand as they were in the map run on Martwa strefa and after it ends", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them"
   let state = {
     ...newGame(),
     understanding: fullUnderstanding(),
