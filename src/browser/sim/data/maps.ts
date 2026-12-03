@@ -520,7 +520,7 @@ const ROWS = {
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.03, cooldownMinutes: 29 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.034, cooldownMinutes: 29 }],
     solving: { streak: 540, defeatedAttacks: 3 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",

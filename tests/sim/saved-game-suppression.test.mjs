@@ -258,7 +258,7 @@ test("a map run completed in the minute in which a walk ended loads back, and it
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   for (const [mapId, seed, more] of [
     [WASTELAND, 10, SHORT_EXPLORING],
-    [DEAD_ZONE, 176, {}],
+    [DEAD_ZONE, 119, {}],
   ]) {
     const completed = passed(sent(LIVING, mapId, seed, more), ended);
     const { run } = completed;
