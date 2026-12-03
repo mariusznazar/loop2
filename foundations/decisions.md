@@ -7881,7 +7881,9 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   point; the effects of „Pełna garść”, „Obchód”, „Oszczędne dorzucanie”, „Zgrabna konstrukcja”,
   „Szybka ręka”, „Wprawny krok”, „Długi krok”, „Mocniejszy cios”, „Cięższy kop”, „Zwinny odskok” and
   „Szybki posiłek”, and „Wprawne oko” turning a draw just above the chance of a gathering into a
-  hit; „Mocniejszy cios” adding 2 to a strike with the club as with the stick; the prices of
+  hit; „Mocniejszy cios” adding 2 to a strike with the club as with the stick; eating lasting the
+  minutes of its food's row and „Szybki posiłek” shortening the eating of the berry by one minute a
+  rank, never below one minute; the prices of
   „Mocniejszy cios”, „Cięższy kop” and „Zwiad”, the first two of „Zgrabna konstrukcja” together and
   the third above 1, the first two of „Wprawny krok” within 3 points, the first of „Oszczędne
   dorzucanie” and „Szybki posiłek”, the third of „Długi krok”, and the one rank of „Czysty płomień”;
@@ -7904,8 +7906,9 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   energy less, „Druga skóra” an Otulina of 3 blows, „Mocniejsza iskra” 2 damage more, „Dalsze
   wyczucie” a step more, „Szersze wyczucie” a tile more and „Głębsza odnowa” 2 blows more for each
   rank. For the size of the gain of „Wprawne oko”, the other prices, these numbers standing in the
-  data of the character skills and, with no test yet, „Szybka ręka” and „Szybki posiłek” on every
-  thing to light and every food, „Mocniejszy zwój” on the poultice, „Mocne wiązanie” on the spear
+  data of the character skills and, with no test yet, „Szybka ręka” on every thing to light and
+  „Szybki posiłek” on every food beyond the berry, as the data holds no other food yet,
+  „Mocniejszy zwój” on the poultice, „Mocne wiązanie” on the spear
   and „Sprawne ręce” on the knives, the spear, the clothing and the shield, an agent compares a
   change with the part no test holds:
   - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought to its second rank for 1 and then
