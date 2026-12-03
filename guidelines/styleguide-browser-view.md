@@ -375,7 +375,9 @@ Kontrolki odstępujące od tej listy stanów:
   wyszarzona (stan disabled) ma ramkę przerywaną w `text-disabled` — słowo
   kluczowe `dashed`, bez nowej wartości — z nazwą też w `text-disabled` i z powodem w `text-secondary` (D-289), który łamie się tylko między słowami, a nazwa komórki także w słowie, gdy żaden odstęp nie pomaga;
   pod kursorem nie dostaje tła `highlight`; klawiatura dochodzi do wyszarzonej komórki, żeby przeczytać jej
-  powód, a wybór jej niczego nie robi. Error nie dotyczy, bo komórka nie ma
+  powód, a wybór jej niczego nie robi; wybrana i zarazem wyszarzona, jak wartość reguły spoza tego, co
+  wolno wybrać (D-289), wygląda jak wyszarzona, a jej przerywana ramka stoi w `selected`, więc widać,
+  że to ona jest wybrana (D-40). Error nie dotyczy, bo komórka nie ma
   wpisu, który mógłby być błędny; empty nie dotyczy, bo komórka jest jedną
   pozycją, nie listą; loading nie dotyczy, bo żaden formularz czekający na
   serwer jej nie ma. Ikona czynności w komórce jest rysowana maską w kolorze
