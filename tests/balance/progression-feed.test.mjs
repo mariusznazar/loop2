@@ -101,8 +101,8 @@ const PRACTICE = { smallItemGathering: 160 };
 /** The bound of stock runs the cases give, far below the instrument's own, where no case reaches it. */
 const BOUND = 8;
 
-/** A program of Larder: it keeps seven berries and eight sticks and brings out what `bring` names. */
-function larderProgram(bring) {
+/** A program of Larder: it keeps seven berries and eight sticks, which it gets by `getStick`, and brings out what `bring` names. */
+function larderProgram(bring, getStick = gather) {
   return program({
     bring,
     groups: [
@@ -110,7 +110,7 @@ function larderProgram(bring) {
         name: "Program",
         rules: [
           [satietyBelow(50), eat],
-          [itemBelow("stick", 8), gather("stick")],
+          [itemBelow("stick", 8), getStick("stick")],
           [itemBelow("berry", 7), gather("berry")],
           [itemBelow("stick", 8), walkTo("stick")],
           [itemBelow("berry", 7), walkTo("berry")],
@@ -122,8 +122,12 @@ function larderProgram(bring) {
   });
 }
 
-/** A program of Quarry: it takes what `take` names, patrols for stone and brings out what `bring` names. */
-function quarryProgram({ take = [["berry", 5]], bring = [["stone", 2]] } = {}) {
+/** A program of Quarry: it takes what `take` names, gets stone by `getStone`, a patrol where none is given, and brings out what `bring` names. */
+function quarryProgram({
+  take = [["berry", 5]],
+  bring = [["stone", 2]],
+  getStone = patrol,
+} = {}) {
   return program({
     take,
     bring,
@@ -132,7 +136,7 @@ function quarryProgram({ take = [["berry", 5]], bring = [["stone", 2]] } = {}) {
         name: "Program",
         rules: [
           [satietyBelow(50), eat],
-          [itemBelow("stone", 4), patrol("stone")],
+          [itemBelow("stone", 4), getStone("stone")],
           [itemBelow("stone", 4), walkTo("stone")],
           [always, explore],
           [always, wander],
@@ -422,30 +426,45 @@ function played(state, mapId, runProgram, seed) {
 }
 
 // Catches the runs of the two maps seeded apart, a run with the program or the ranks of the other
-// map, and a chest that is not the one the runs of the game leave.
+// map, and a chest that is not the one the runs of the game leave. Here the supplier patrols for
+// sticks, which takes the rank of „Obchód”, and the candidate, which gathers its stone, buys no rank.
 // decision: D-477 "In its mode `progression` the balance instrument brings out the stock of a program's list „Zabierz” by manual runs of solved candidate maps through the game's own functions:"
 test("a fed attempt leaves the chest the game leaves after the same runs from one state, each with the program and ranks of its map and seeded by its place", () => {
-  const supplier = larder([
-    ["stick", 15],
-    ["berry", 15],
-  ]);
-  const quarry = quarryProgram();
-  const stock = stockOf({ stone: 2, berry: 12 }, [
+  const supplier = {
+    mapId: "feedLarder",
+    program: larderProgram(
+      [
+        ["stick", 1],
+        ["berry", 15],
+      ],
+      patrol,
+    ),
+    feed: null,
+  };
+  const quarry = quarryProgram({ getStone: gather });
+  const stock = stockOf({ stone: 2, berry: 14 }, [
     supplier,
     fedBy(supplier, "feedQuarry", quarry, { berry: 5 }),
   ]);
+  let places = 3;
   const chest = withFeedMaps(() => {
     let state = makeState({ solvedMaps: ["feedLarder", "feedQuarry"] });
+    const berries = () => state.team.chest.pieces.berry ?? 0;
     state = played(state, "feedLarder", supplier.program, 1);
-    state = played(state, "feedQuarry", quarry, 2);
-    for (let seed = 3; (state.team.chest.pieces.berry ?? 0) < 12; seed += 1) {
-      assert.ok(seed <= 10, "precondition: the closing fill ends");
-      state = played(state, "feedLarder", supplier.program, seed);
-    }
+    assert.ok(berries() < 5, "precondition: one run is short of the target");
+    state = played(state, "feedLarder", supplier.program, 2);
+    assert.ok(berries() >= 5, "precondition: two runs reach it");
+    state = played(state, "feedQuarry", quarry, 3);
     assert.equal(state.team.chest.pieces.stone, 2, "precondition");
+    while (berries() < 14) {
+      places += 1;
+      assert.ok(places <= 16, "precondition: the closing fill ends");
+      state = played(state, "feedLarder", supplier.program, places);
+    }
     return state.team.chest.pieces;
   });
   assert.deepEqual(stock.chest, chest);
+  assert.equal(stock.runs, places);
 });
 
 const MEASURED = {
