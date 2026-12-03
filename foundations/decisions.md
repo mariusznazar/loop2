@@ -12820,13 +12820,16 @@ and a fight — the mage stays where it stands.
   or the moss as the target says, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil — Patyk” to
   the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the one place
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
-  stands; „Zbierz” and „Obchód” with fibre as the target, „Zapal — Patyk”, „Zjedz” and a fight
-  leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
+  stands; „Zbierz” and „Obchód” with fibre as the target, „Zapal — Patyk”, „Zjedz — Jagoda” and a
+  fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
   mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
-  stands, with no walk. For every fuel and food and for mushrooms and herbs as targets, which no
-  test holds yet, an agent compares a change with the part no test holds:
+  stands, with no walk. For the one fuel and the one food of today's data — the stick, the only
+  fuel, and the berry, the only food — the tests hold „Zasil — Patyk” to the campfire, and „Zapal —
+  Patyk” and „Zjedz — Jagoda” standing where they stand. Fuels and foods beyond these, and mushrooms
+  and herbs as targets, which no test holds yet, stay unheld; an agent compares a change with the
+  part no test holds:
   - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zbierz — Grzyb”
     leaving it where it stands
   - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a place of its
