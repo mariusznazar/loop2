@@ -1,3 +1,0 @@
-{"mapId":"deadZone","programId":"deadZoneClubAndBandages","solvedShare":0.2,"takenStones":2,"runsWithStoneUsed":72,"runsEndingWithClub":72,"solvedRunsEndingWithClub":0}
-{"mapId":"forestRavine","programId":"ravineClub","solvedShare":7,"takenStones":2,"runsWithStoneUsed":18,"runsEndingWithClub":18,"solvedRunsEndingWithClub":6}
-exit 0
