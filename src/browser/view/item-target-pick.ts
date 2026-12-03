@@ -11,7 +11,7 @@ import {
 } from "../sim/action-targets.js";
 import { actionPrice, type ActionPrice } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";
-import { editorRepertoire } from "../sim/understanding.js";
+import { editorRepertoire, skillsOn } from "../sim/understanding.js";
 import type { Action, GameState, ItemId } from "../sim/types.js";
 
 import { countedName } from "./counted-name.js";
@@ -56,8 +56,8 @@ export function knownTargets(state: GameState, kind: Action["kind"]): ItemId[] {
 /**
  * The time one making of a target takes, as the pick shows it beside the target's cell: the minutes
  * of the property of the target's row that the action's row names, during a map run as the
- * simulation gives them for the character of the map run. Null for an action whose time is its
- * own, which stands beside the action itself.
+ * simulation gives them for the character of the map run, without the branches the map suppresses
+ * (D-120). Null for an action whose time is its own, which stands beside the action itself.
  */
 export function itemTargetTime(
   state: GameState,
@@ -69,20 +69,24 @@ export function itemTargetTime(
   const base = ITEMS[item][minutes.fromTarget]?.minutes;
   if (base === undefined) return null;
   const run = state.run;
-  return `${run ? actionMinutes(base, kind, run.character.skills, item) : base} min`;
+  const taken = run
+    ? actionMinutes(base, kind, skillsOn(run.character.skills, run.mapId), item)
+    : base;
+  return `${taken} min`;
 }
 
 /**
  * The pick of the target of an action that names an item: the targets the Understanding holds, in the
  * data's order, and the held target where it does not, greyed. Each cell is the item's name,
- * capitalised, with its price in brackets, as the action takes it. Pure.
+ * capitalised, with its price in brackets, as the action takes it, during a map run without the
+ * branches the map suppresses (D-120). Pure.
  */
 export function itemTargetPick(
   state: GameState,
   held: ItemAction,
 ): PickCell<ItemId>[] {
   const known = knownTargets(state, held.kind);
-  const skills = state.run?.character.skills ?? {};
+  const skills = skillsOn(state.run?.character.skills ?? {}, state.run?.mapId);
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))
     .map((id) => {

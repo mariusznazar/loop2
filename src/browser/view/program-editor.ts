@@ -16,11 +16,14 @@ import {
   onStep,
   type ConditionNumber,
 } from "../sim/program.js";
-import { actionMinutes } from "../sim/skills.js";
+import { actionMinutes, branchActionAvailable } from "../sim/skills.js";
 import {
   BRANCH_NOT_BOUGHT,
   editorRepertoire,
   knownRepertoire,
+  skillsOn,
+  SUPPRESSED_ON_MAP,
+  suppressedActionOn,
 } from "../sim/understanding.js";
 import type {
   Action,
@@ -598,6 +601,7 @@ export const PICK_REASONS = {
   branchWithoutRun: "wybierzesz w przejściu postaci, która ją kupiła",
   noTarget: "nie znasz jeszcze celu",
   notOnMap: "nie ma go na tej mapie",
+  suppressedOnMap: SUPPRESSED_ON_MAP,
 } as const;
 
 /**
@@ -704,8 +708,9 @@ export function conditionPick(
  * The pick of the action field, in the groups of the data: the actions the Understanding holds and
  * the archetype teaches, and the held action's kind where they do not hold it. A branch action
  * stands greyed — „gałąź niewykupiona” during a map run, „wybierzesz w przejściu postaci, która ją
- * kupiła” with none; „Idź”, „Zbierz”, „Obchód” and „Wyczuj” with no target to name, „nie znasz jeszcze celu”.
- * The actions of combat stand picked outside combat too. Pure.
+ * kupiła” with none; „Idź”, „Zbierz”, „Obchód” and „Wyczuj” with no target to name, „nie znasz
+ * jeszcze celu”; and last, an action of a skill the map of the map run suppresses, „wygaszone na
+ * tej mapie” (D-289). The actions of combat stand picked outside combat too. Pure.
  */
 export function actionPick(
   state: GameState,
@@ -714,19 +719,23 @@ export function actionPick(
   const offered = editorRepertoire(state).actions;
   const known = knownActions(state);
   const named = knownResources(state).some((resource) => resource.onMap);
+  const skills = state.run?.character.skills ?? {};
   const groups = Object.keys(ACTION_GROUPS);
   const cells = (Object.keys(ACTIONS) as ActionKind[])
     .filter((kind) => known.includes(kind) || kind === held.kind)
     .map((kind) => {
       const def: ActionDef = ACTIONS[kind];
+      const closed = known.includes(kind) && !offered.includes(kind);
       let reason: string | null = null;
-      if (known.includes(kind) && !offered.includes(kind))
+      if (closed && !branchActionAvailable(skills, kind))
         reason = state.run
           ? PICK_REASONS.branchNotBought
           : PICK_REASONS.branchWithoutRun;
       else if (takesResource(kind) && !named) reason = PICK_REASONS.noTarget;
       else if (takesItem(kind) && knownTargets(state, kind).length === 0)
         reason = PICK_REASONS.noTarget;
+      else if (closed && suppressedActionOn(kind, state.run?.mapId))
+        reason = PICK_REASONS.suppressedOnMap;
       return {
         at: groups.indexOf(def.group),
         cell: {
@@ -856,9 +865,10 @@ export function fieldAfter<Field>(
 
 /**
  * The time one carrying out of an action takes, as the editor shows it: its minutes from the data,
- * during a map run as the simulation gives them for the character of the map run; „tura” for an
- * action of combat; for a movement the step of the map of the map run, and nothing outside one. An
- * action whose time its target gives has it from `item`, the target, and none of the bare action.
+ * during a map run as the simulation gives them for the character of the map run, without the
+ * branches the map suppresses (D-120); „tura” for an action of combat; for a movement the step of
+ * the map of the map run, and nothing outside one. An action whose time its target gives has it from
+ * `item`, the target, and none of the bare action.
  */
 export function actionTime(
   state: GameState,
@@ -872,7 +882,9 @@ export function actionTime(
   const run = state.run;
   const base = def.minutes ?? (run ? MAPS[run.mapId].stepMinutes : null);
   if (base === null) return null;
-  const minutes = run ? actionMinutes(base, kind, run.character.skills) : base;
+  const minutes = run
+    ? actionMinutes(base, kind, skillsOn(run.character.skills, run.mapId))
+    : base;
   return `${minutes} min`;
 }
 
@@ -880,17 +892,19 @@ export function actionTime(
  * What one carrying out of an action costs, as the rule panel shows it after the action's name (D-363): the
  * pieces it uses up, then the nature energy, each with its name in the form the count takes — „6
  * patyków”, „2 patyki, 10 energii natury”. The price follows the character of the map run as the
- * simulation gives it (the character with the branch „Czysty płomień” lights a campfire for 10 energii natury
- * alone), and outside a map run it is the price from the data. Null for an action that costs nothing,
- * a strike with a stick among them, which leaves the stick in the backpack (D-145). An action with a
- * target is priced by it, given as `item`: the bare verb costs nothing. Pure.
+ * simulation gives it (the character with the branch „Czysty płomień” lights a campfire for 10 energii
+ * natury alone, save on a map that suppresses its skill, D-120), and outside a map run it is the price
+ * from the data. Null for an action that costs nothing, a strike with a stick among them, which
+ * leaves the stick in the backpack (D-145). An action with a target is priced by it, given as `item`:
+ * the bare verb costs nothing. Pure.
  */
 export function actionPriceText(
   state: GameState,
   kind: ActionKind,
   item?: ItemId,
 ): string | null {
-  return priceText(actionPrice(kind, state.run?.character.skills ?? {}, item));
+  const skills = skillsOn(state.run?.character.skills ?? {}, state.run?.mapId);
+  return priceText(actionPrice(kind, skills, item));
 }
 
 /** The name of an action in the pick of the rule panel: its label, with its price in brackets where it has one. */
