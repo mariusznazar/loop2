@@ -1,0 +1,103 @@
+== out-before-change/cmp-deadzone.meta
+command: node balance/cli.mjs progression --maps deadZone --thing-program deadZoneClubAndBandages --holder-programs ravineClub,forestBandages --out .runs/executor-14/out/cmp-deadzone.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 124
+seconds: 1800
+end: 2026-12-03T13:36:10
+
+== out-before-change/cmp-ravine.meta
+command: node balance/cli.mjs progression --maps forestRavine --thing-program ravineClub --holder-programs deadZoneClubAndBandages --out .runs/executor-14/out/cmp-ravine.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 124
+seconds: 1800
+end: 2026-12-03T13:36:10
+
+== out-before-change/cmp-wasteland.meta
+command: node balance/cli.mjs progression --maps wasteland --thing-program forestSettledWrap --out .runs/executor-14/out/cmp-wasteland.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 0
+seconds: 982
+end: 2026-12-03T13:22:32
+
+== out-before-change/group-a.meta
+command: node balance/cli.mjs progression --maps forestEdge,forest,forestDeep,forestPack,forestRavine,deadZone --out .runs/executor-14/out/group-a.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 0
+seconds: 1298
+end: 2026-12-03T13:27:48
+
+== out-before-change/group-b.meta
+command: node balance/cli.mjs progression --maps forestDeep2,forestDeep3,forestDeep4 --out .runs/executor-14/out/group-b.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 0
+seconds: 1312
+end: 2026-12-03T13:28:02
+
+== out-before-change/group-c.meta
+command: node balance/cli.mjs progression --maps slope,forestLair,wasteland --out .runs/executor-14/out/group-c.md
+head: 44d1c60fedff10a0d34a8f7458633ff57ae3078f
+start: 2026-12-03T13:06:10
+exit: 0
+seconds: 1684
+end: 2026-12-03T13:34:14
+
+== cmp-deadzone-attempt1.meta
+command: node balance/cli.mjs progression --maps deadZone --thing-program deadZoneClubAndBandages --holder-programs ravineClub,forestBandages --out .runs/executor-14/out/cmp-deadzone.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:25:53
+exit: 124
+seconds: 1800
+end: 2026-12-03T14:55:53
+
+== out/cmp-deadzone.meta
+command: node balance/cli.mjs progression --maps deadZone --thing-program deadZoneClubAndBandages --holder-programs ravineClub,forestBandages --out .runs/executor-14/out/cmp-deadzone.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:56:22
+exit: 0
+seconds: 1075
+end: 2026-12-03T15:14:17
+
+== out/cmp-ravine.meta
+command: node balance/cli.mjs progression --maps forestRavine --thing-program ravineClub --holder-programs deadZoneClubAndBandages --out .runs/executor-14/out/cmp-ravine.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:25:53
+exit: 0
+seconds: 1741
+end: 2026-12-03T14:54:54
+
+== out/cmp-wasteland.meta
+command: node balance/cli.mjs progression --maps wasteland --thing-program forestSettledWrap --out .runs/executor-14/out/cmp-wasteland.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:25:53
+exit: 0
+seconds: 863
+end: 2026-12-03T14:40:16
+
+== out/group-a.meta
+command: node balance/cli.mjs progression --maps forestEdge,forest,forestDeep,forestPack,forestRavine,deadZone --out .runs/executor-14/out/group-a.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:43:57
+exit: 0
+seconds: 785
+end: 2026-12-03T14:57:02
+
+== out/group-b.meta
+command: node balance/cli.mjs progression --maps forestDeep2,forestDeep3,forestDeep4 --out .runs/executor-14/out/group-b.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:25:53
+exit: 0
+seconds: 1077
+end: 2026-12-03T14:43:50
+
+== out/group-c.meta
+command: node balance/cli.mjs progression --maps slope,forestLair,wasteland --out .runs/executor-14/out/group-c.md
+head: 3127215753049651c17cf6690d4fa7156c90bcd6
+start: 2026-12-03T14:40:21
+exit: 0
+seconds: 1131
+end: 2026-12-03T14:59:12

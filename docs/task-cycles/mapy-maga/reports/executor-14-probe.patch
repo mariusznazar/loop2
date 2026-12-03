@@ -1,0 +1,65 @@
+diff --git a/balance/progression.mjs b/balance/progression.mjs
+index ac990884..2f266378 100644
+--- a/balance/progression.mjs
++++ b/balance/progression.mjs
+@@ -76,12 +76,51 @@ export function neededBranches(program) {
+       group.rules.map((rule) => rule.action.kind),
+     ),
+   );
+-  return Object.entries(BRANCHES)
++  const needed = Object.entries(BRANCHES)
+     .filter(
+       ([, branch]) =>
+         branch.effect.kind === "action" && used.has(branch.effect.action),
+     )
+     .map(([branchId]) => branchId);
++  // PROBE: while probing, wastelandCleanFlame buys the branch "Czysty płomień" too.
++  return probing && program === REFERENCE_PROGRAMS.wastelandCleanFlame
++    ? [...needed, "cleanFlame"]
++    : needed;
++}
++
++let probing = false;
++
++// PROBE: wastelandCleanFlame with the comparison's character, practice, stock candidates and seeds,
++// without and with the branch, written to standard error.
++function probeCleanFlame(shared, before) {
++  const programId = "wastelandCleanFlame";
++  const program = REFERENCE_PROGRAMS[programId];
++  const out = (value) => process.stderr.write(`PROBE ${JSON.stringify(value)}\n`);
++  out({
++    mapId: shared.mapId,
++    seeds: [shared.seeds[0], shared.seeds.at(-1), shared.seeds.length],
++    practiceIn: shared.practiceIn,
++    candidates: before.map((map) => [map.mapId, map.bestProgramId]),
++  });
++  for (const withBranch of [false, true]) {
++    probing = withBranch;
++    const skills = skillsFor(program, shared.practiceIn);
++    const { row } = measureProgram({ ...shared, programId });
++    out({
++      withBranch,
++      needed: neededBranches(program),
++      flameSpell: skills.flameSpell,
++      label: row.programLabel,
++      runs: row.runs,
++      solved: row.solved,
++      solvedShare: row.solvedShare,
++      solveMedian: row.solveMedian,
++      deaths: row.deaths,
++      capped: row.capped,
++      stock: row.stock,
++    });
++    probing = false;
++  }
+ }
+ 
+ /**
+@@ -581,6 +620,7 @@ function comparisonOf({
+     ),
+   });
+   const { row } = measureProgram({ ...shared, programId: thingProgramId });
++  if (mapId === "wasteland") probeCleanFlame(shared, before);
+   return {
+     mapId,
+     mapName: MAPS[mapId].name,
