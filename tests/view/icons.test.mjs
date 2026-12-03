@@ -192,6 +192,12 @@ const TITLES = {
   whirlwind: "Whirlwind icon",
   "radar-sweep": "Radar sweep icon",
   "glowing-hands": "Glowing hands icon",
+  "berries-bowl": "Berries bowl icon",
+  mushrooms: "Mushrooms icon",
+  log: "Log icon",
+  "primitive-torch": "Primitive torch icon",
+  "herbs-bundle": "Herbs bundle icon",
+  "arm-bandage": "Arm bandage icon",
 };
 
 /**

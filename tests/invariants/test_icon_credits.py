@@ -100,6 +100,12 @@ AUTHORS = {
     "whirlwind.svg": "Lorc",
     "radar-sweep.svg": "Lorc",
     "glowing-hands.svg": "Lorc",
+    "berries-bowl.svg": "Delapouite",
+    "mushrooms.svg": "Delapouite",
+    "log.svg": "Delapouite",
+    "primitive-torch.svg": "Delapouite",
+    "herbs-bundle.svg": "Delapouite",
+    "arm-bandage.svg": "Delapouite",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
@@ -113,7 +119,9 @@ AUTHORS = {
 # game-icons-gloves-title, game-icons-rock-title, game-icons-rope-coil-title,
 # game-icons-wood-club-title, game-icons-fox-head-title, game-icons-auto-repair-title,
 # game-icons-heat-haze-title, game-icons-spark-spirit-title, game-icons-wind-slap-title,
-# game-icons-whirlwind-title, game-icons-radar-sweep-title and game-icons-glowing-hands-title).
+# game-icons-whirlwind-title, game-icons-radar-sweep-title, game-icons-glowing-hands-title,
+# game-icons-berries-bowl-title, game-icons-mushrooms-title, game-icons-log-title,
+# game-icons-primitive-torch-title, game-icons-herbs-bundle-title and game-icons-arm-bandage-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -150,6 +158,12 @@ TITLES = {
     "whirlwind.svg": "Whirlwind icon",
     "radar-sweep.svg": "Radar sweep icon",
     "glowing-hands.svg": "Glowing hands icon",
+    "berries-bowl.svg": "Berries bowl icon",
+    "mushrooms.svg": "Mushrooms icon",
+    "log.svg": "Log icon",
+    "primitive-torch.svg": "Primitive torch icon",
+    "herbs-bundle.svg": "Herbs bundle icon",
+    "arm-bandage.svg": "Arm bandage icon",
 }
 
 REACT_DRIVER = r"""

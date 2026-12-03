@@ -264,6 +264,36 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/glowing-hands.html",
     changes: CHANGES,
   },
+  "berries-bowl": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/berries-bowl.html",
+    changes: CHANGES,
+  },
+  mushrooms: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/mushrooms.html",
+    changes: CHANGES,
+  },
+  log: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/log.html",
+    changes: CHANGES,
+  },
+  "primitive-torch": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/primitive-torch.html",
+    changes: CHANGES,
+  },
+  "herbs-bundle": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/herbs-bundle.html",
+    changes: CHANGES,
+  },
+  "arm-bandage": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/arm-bandage.html",
+    changes: CHANGES,
+  },
 };
 
 /**
