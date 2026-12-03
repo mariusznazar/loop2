@@ -120,9 +120,13 @@ const ended = (run) => run.death !== null || run.completion !== null;
 const sent = (program, mapId, seed = 0) =>
   send(ready(program), { mapId, characterId: 1 }, REAL_MS + seed * 1000).state;
 
-/** The game with Ala in an earning loop on `mapId`. */
-const looping = (program, mapId) =>
-  startLoop(ready(program), { mapId, characterId: 1 }, REAL_MS).state;
+/** The game with Ala in an earning loop on `mapId`, seeded from `seed`. */
+const looping = (program, mapId, seed = 0) =>
+  startLoop(ready(program), { mapId, characterId: 1 }, REAL_MS + seed * 1000)
+    .state;
+
+/** On each map a seed from which the program that lives through both maps completes it. */
+const COMPLETING = { [WASTELAND]: 2, [DEAD_ZONE]: 8 };
 
 /** The manual map run of `state` passed minute by minute until `done` holds of it. */
 function passed(state, done) {
@@ -200,7 +204,7 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
     const going = passed(sent(LIVING, mapId), underWay(mapId));
     assertLoads(`${mapId}: a manual map run going on`, documentOf(going));
 
-    const completed = passed(sent(LIVING, mapId, 2), ended);
+    const completed = passed(sent(LIVING, mapId, COMPLETING[mapId]), ended);
     assert.ok(completed.run.completion, "precondition: completed");
     assertLoads(`${mapId}: a manual map run completed`, documentOf(completed));
 
@@ -214,11 +218,11 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
     const loop = loopPassed(looping(LIVING, mapId), underWay(mapId));
     assertLoads(`${mapId}: an earning loop going on`, documentOf(loop));
 
-    for (const [name, program, end] of [
-      ["a completion", LIVING, "completion"],
-      ["a death", EXPLORING, "death"],
+    for (const [name, program, end, seed] of [
+      ["a completion", LIVING, "completion", COMPLETING[mapId]],
+      ["a death", EXPLORING, "death", 0],
     ]) {
-      const over = loopPassed(looping(program, mapId), ended);
+      const over = loopPassed(looping(program, mapId, seed), ended);
       assert.ok(over.loops[1].run[end], `precondition: ${name}`);
       const next = endLoopRun(over, 1, SAVE_MS).state;
       assert.equal(
@@ -231,7 +235,7 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
   }
 
   const built = passed(
-    sent(BUILDING, DEAD_ZONE),
+    sent(BUILDING, DEAD_ZONE, 22),
     (run) => run.campfires.length > 0,
   );
   assert.equal(built.run.campfires[0].minutesLeft, 0, "precondition: unlit");
@@ -245,8 +249,8 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
 test("a map run completed in the minute in which a walk ended loads back, and its walk heading elsewhere is refused whole as shape", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   for (const [mapId, seed] of [
-    [WASTELAND, 5],
-    [DEAD_ZONE, 6],
+    [WASTELAND, 1],
+    [DEAD_ZONE, 351],
   ]) {
     const completed = passed(sent(LIVING, mapId, seed), ended);
     const { run } = completed;

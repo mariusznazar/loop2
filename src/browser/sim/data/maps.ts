@@ -409,7 +409,9 @@ const ROWS = {
   },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
-  // there is no cap carried out. The numbers are those of the predecessor game's map of this name.
+  // there is no cap carried out. The numbers are those of the predecessor game's map of this name but
+  // the streak, which is shorter than that game's 480 game minutes: with 480 the map cannot be solved
+  // with what the maps before it give (D-438).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -420,11 +422,11 @@ const ROWS = {
     ambientTemperature: 5,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
-    solving: { streak: 480 },
+    solving: { streak: 195 },
     solvingText:
-      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+      "195 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
     goalText:
-      "Osiem godzin bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+      "Trzy godziny i kwadrans bez jednej zmiany programu, na mrozie i bez jednego patyka.",
     completionText: "Pustkowie rozwiązane",
     opensAfter: "forest",
   },
@@ -502,7 +504,8 @@ const ROWS = {
   // resources are those of Las; there is no stone and no cap in either direction, as in the predecessor game.
   // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
-  // which opens it. The wolf keeps the numbers it has in every map (D-144).
+  // which opens it. The wolf keeps the numbers it has in every map (D-144), but its attacks come more
+  // often here than on any other map, so that the map is harder than Las — jar (D-448).
   deadZone: {
     name: "Martwa strefa",
     region: "Pustkowie",
@@ -517,7 +520,7 @@ const ROWS = {
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.015, cooldownMinutes: 90 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.03, cooldownMinutes: 25 }],
     solving: { streak: 540, defeatedAttacks: 3 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
