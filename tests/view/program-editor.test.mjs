@@ -96,7 +96,7 @@ const THREE = {
   nextGroupId: 2,
   nextRuleId: 4,
 };
-/** The actions on the campfire and the backpack, which name nothing. */
+/** The actions on the campfire and the backpack, in the order of the pick. */
 const CAMPFIRE_AND_BACKPACK = [
   "craftCampfire",
   "lightCampfire",
@@ -104,6 +104,8 @@ const CAMPFIRE_AND_BACKPACK = [
   "feedCampfire",
   "eat",
 ];
+/** The actions of the campfire that name nothing; the three verbs with a target are not among them (D-443). */
+const CAMPFIRE = ["craftCampfire", "lightCampfire"];
 
 /** The numbers the conditions take, written out from D-376. */
 const HERE_BELOW = { defaultValue: 1, min: 0, max: 50, step: 1 };
@@ -646,20 +648,45 @@ test("switching the action to „Zbierz” takes the map's first resource, and i
   assert.equal(withActionKind(THREE, 1, 0, "gather", []), null);
 });
 
-test("„Idź — ognisko” and the actions on the campfire and the backpack are offered without a target", () => {
-  for (const kind of ["walkToCampfire", ...CAMPFIRE_AND_BACKPACK]) {
-    const switched = withActionKind(THREE, 1, 2, kind, LAS);
+test("„Idź — ognisko” and the actions of the campfire that name nothing are offered without a target", () => {
+  for (const kind of ["walkToCampfire", ...CAMPFIRE]) {
+    const switched = withActionKind(THREE, 1, 2, kind, LAS, ITEMS_LISTED);
     assert.deepEqual(switched.groups[0].rules[2], {
       id: 3,
       condition: { kind: "always" },
       action: { kind },
     });
     assert.equal(withActionResource(switched, 1, 2, "stick"), null, kind);
-    assert.equal(withActionKind(switched, 1, 2, kind, LAS), null, kind);
+    assert.equal(
+      withActionKind(switched, 1, 2, kind, LAS, ITEMS_LISTED),
+      null,
+      kind,
+    );
     assert.deepEqual(
-      withActionKind(THREE, 1, 0, kind, []).groups[0].rules[0].action,
+      withActionKind(THREE, 1, 0, kind, [], ITEMS_LISTED).groups[0].rules[0]
+        .action,
       { kind },
       `${kind} needs no resource of the map`,
+    );
+  }
+});
+
+// decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+test("„Zjedz”, „Zasil” and „Zapal” are offered with one of their targets, and with none while the items offer none", () => {
+  for (const [kind, item] of [
+    ["eat", "berry"],
+    ["feedCampfire", "stick"],
+    ["lightItem", "stick"],
+  ]) {
+    assert.equal(
+      withActionKind(THREE, 1, 0, kind, [], []),
+      null,
+      `${kind} with no target offered`,
+    );
+    assert.deepEqual(
+      withActionKind(THREE, 1, 0, kind, [], [item]).groups[0].rules[0].action,
+      { kind, item },
+      kind,
     );
   }
 });
@@ -1137,14 +1164,14 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
         [
           "Wytwórz — ognisko (6 patyków)",
           "Zapal — ognisko (2 patyki, 10 energii natury)",
-          "Zapal — patyk (1 patyk, 10 energii natury)",
-          "Zasil — ognisko (1 patyk)",
+          "Zapal",
+          "Zasil",
         ],
       ],
       [
         "Żywność i walka",
         [
-          "Zjedz — jagoda (1 jagoda)",
+          "Zjedz",
           "Opatrz",
           "Uderz",
           "Kopnij",
@@ -1282,9 +1309,12 @@ test("„Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „
     assert.equal(actions[kind].greyed, true, kind);
     assert.equal(actions[kind].reason, NO_TARGET, kind);
   }
-  for (const kind of ["explore", "wander", "walkToCampfire", "eat", "kick"]) {
+  for (const kind of ["explore", "wander", "walkToCampfire", "kick"]) {
     assert.equal(actions[kind].greyed, false, kind);
   }
+  // „Zjedz” takes a food as its target, and no food is known here (D-443), as „Zbierz” takes none.
+  assert.equal(actions.eat.greyed, true);
+  assert.equal(actions.eat.reason, NO_TARGET);
   const conditions = cellsOf(conditionPick(bare, ALWAYS));
   for (const kind of ["hereBelow", "itemBelow"]) {
     assert.equal(conditions[kind].greyed, true, kind);
@@ -1522,7 +1552,9 @@ test("the time of one making comes from the recipe of its target, the minutes of
   }
   // A target a verb does not take adds nothing to an action that names none.
   assert.equal(actionTime(outside, "gather", "bandage"), "10 min");
-  assert.equal(actionPriceText(outside, "eat", "bandage"), "1 jagoda");
+  // „Zjedz” with no target has no price; with its target, the price is one piece of it (D-363).
+  assert.equal(actionPriceText(outside, "eat"), null);
+  assert.equal(actionPriceText(outside, "eat", "berry"), "1 jagoda");
 });
 
 // Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
@@ -1898,11 +1930,14 @@ test("the price of an action: the pieces it uses up, then nature energy, each na
     "2 patyki, 10 energii natury",
   );
   assert.equal(
-    actionPriceText(outside, "lightItem"),
+    actionPriceText(outside, "lightItem", "stick"),
     "1 patyk, 10 energii natury",
   );
-  assert.equal(actionPriceText(outside, "feedCampfire"), "1 patyk");
-  assert.equal(actionPriceText(outside, "eat"), "1 jagoda");
+  assert.equal(actionPriceText(outside, "feedCampfire", "stick"), "1 patyk");
+  assert.equal(actionPriceText(outside, "eat", "berry"), "1 jagoda");
+  // The three verbs with a target have no price at the verb itself (D-363).
+  for (const kind of ["lightItem", "feedCampfire", "eat"])
+    assert.equal(actionPriceText(outside, kind), null, kind);
 });
 
 test("an action that uses up nothing has no price: a strike leaves its stick in the backpack, and walking, gathering and combat take nothing", () => {
@@ -1933,7 +1968,7 @@ test("the price follows the character of the map run: „Czysty płomień” lig
   const clean = withRanks(during, { flameSpell: { cleanFlame: 1 } });
   assert.equal(actionPriceText(clean, "lightCampfire"), "10 energii natury");
   assert.equal(
-    actionPriceText(clean, "lightItem"),
+    actionPriceText(clean, "lightItem", "stick"),
     "1 patyk, 10 energii natury",
     "lighting a stick is no part of the branch",
   );
@@ -1941,6 +1976,40 @@ test("the price follows the character of the map run: „Czysty płomień” lig
   assert.equal(
     actionPriceText(newKnowingGame(), "lightCampfire"),
     "2 patyki, 10 energii natury",
+  );
+});
+
+test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names each target with its price, and the verb names none", () => {
+  // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
+  // decision: D-363 "So are „Zjedz”, „Zasil” and „Zapal” with an item as the target, the price of each target being one piece of it, with the nature energy for „Zapal”, such as „Zjedz — Jagoda (1 jagoda)”, „Zasil — Patyk (1 patyk)” and „Zapal — Patyk (1 patyk, 10 energii natury)”"
+  const outside = newKnowingGame();
+  assert.deepEqual(
+    actionTargetPick(outside, { kind: "eat" }).map((cell) => [
+      cell.label,
+      cell.chosen,
+    ]),
+    [["Jagoda (1 jagoda)", false]],
+  );
+  assert.deepEqual(
+    actionTargetPick(outside, { kind: "feedCampfire" }).map((cell) => [
+      cell.label,
+      cell.chosen,
+    ]),
+    [["Patyk (1 patyk)", false]],
+  );
+  assert.deepEqual(
+    actionTargetPick(outside, { kind: "lightItem" }).map((cell) => [
+      cell.label,
+      cell.chosen,
+    ]),
+    [["Patyk (1 patyk, 10 energii natury)", false]],
+  );
+  assert.deepEqual(
+    actionTargetPick(outside, { kind: "eat", item: "berry" }).map((cell) => [
+      cell.label,
+      cell.chosen,
+    ]),
+    [["Jagoda (1 jagoda)", true]],
   );
 });
 

@@ -40,7 +40,7 @@ const program = (...groups) => ({
 
 const EXPLORE = rule(7, ALWAYS, act("explore"));
 const WANDER = rule(8, ALWAYS, act("wander"));
-const EAT = rule(9, ALWAYS, act("eat"));
+const EAT = rule(9, ALWAYS, { kind: "eat", item: "berry" });
 const NEVER_RULE = rule(10, NEVER, act("explore"));
 
 /** The panel of the screen of a map run (`mode`), the copy edits being real simulation calls. */
