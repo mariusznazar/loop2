@@ -790,7 +790,7 @@ test("what the chill reveals is exactly its row, and the condition Zawsze and th
 
 test("a revealing event reveals what of its row is still new, though its actions outnumber or equal the new items and conditions", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
-  // Gathering a stick: only Zapal — patyk and the campfire are new, the rest of the row is known.
+  // Gathering a stick: only Zapal — Patyk and the campfire are new, the rest of the row is known.
   const known = {
     actions: ["craftCampfire", "lightCampfire"],
     conditions: ["always"],
