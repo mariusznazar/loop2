@@ -138,7 +138,7 @@ test("a fresh map run lists nothing; exploring the entrance lists that tile with
 const FIRE_PROGRAM = [
   { condition: ALWAYS, action: { kind: "craftCampfire" } },
   { condition: ALWAYS, action: { kind: "lightCampfire" } },
-  { condition: ALWAYS, action: { kind: "lightItem" } },
+  { condition: ALWAYS, action: { kind: "lightItem", item: "stick" } },
   { condition: ALWAYS, action: { kind: "explore" } },
 ];
 
