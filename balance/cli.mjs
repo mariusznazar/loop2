@@ -26,7 +26,11 @@ import { describePrograms, programLabels } from "./describe.mjs";
 import { buildGear, buildSkills, seedRange, sweep } from "./engine.mjs";
 import { loopSweep } from "./loop.mjs";
 import { applyOverlay, readOverlay } from "./overlay.mjs";
-import { measureProgression, renderProgression } from "./progression.mjs";
+import {
+  measureProgression,
+  programsWithoutThing,
+  renderProgression,
+} from "./progression.mjs";
 import { trace } from "./trace.mjs";
 
 /** A refusal of what a person typed: its message is a sentence for them, with no stack. */
@@ -78,7 +82,15 @@ const COMMAND_FLAGS = {
     "gear",
     "out",
   ],
-  progression: ["seeds", "maps", "programs", "gear", "thing-program", "out"],
+  progression: [
+    "seeds",
+    "maps",
+    "programs",
+    "gear",
+    "thing-program",
+    "holder-programs",
+    "out",
+  ],
 };
 
 /** The flags that stand alone, with no value after them. */
@@ -112,6 +124,8 @@ ${Object.entries(COMMAND_FLAGS)
 --thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:
               each wall is also measured with its best other program and with this one, both with the
               stock of the maps before it and of the maps they open
+--holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
+              the thing too: they are left out of the best other program and measured everywhere else
 --out        a file for the result (a directory for programs); with it nothing is printed
 `;
 
@@ -219,6 +233,7 @@ function readOptions(raw) {
     maps: raw.maps?.split(","),
     programs: raw.programs?.split(","),
     thingProgram: raw["thing-program"],
+    holderPrograms: raw["holder-programs"]?.split(","),
     out: raw.out,
   };
 }
@@ -491,37 +506,65 @@ function runCheckMap(options, overlays) {
 }
 
 /**
- * Refuses a `--thing-program` that the comparison of walls cannot take: one given with no walls in
- * `--maps`, one that is no reference program, one that `--programs` leaves out, and one with no other
- * program among those measured to compare it with.
+ * Refuses a program `flag` names that is no reference program, or that `programIds`, the programs
+ * measured, leave out.
+ */
+function checkNamedProgram(programId, flag, programIds) {
+  if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
+    throw new UsageError(
+      `${flag}: ${programId} is no reference program (the programs command lists them)`,
+    );
+  if (!programIds.includes(programId))
+    throw new UsageError(
+      `${flag}: ${programId} is not among the programs --programs names`,
+    );
+}
+
+/**
+ * Refuses a `--thing-program` and `--holder-programs` that the comparison of walls cannot take:
+ * holders given without a thing program; a thing program given with no walls in `--maps`; a program of
+ * either flag that is no reference program or that `--programs` leaves out; the thing program among the
+ * holders; and no program among those measured besides the thing program and the holders, to compare
+ * it with.
  */
 function checkThingProgram(options) {
   const thing = options.thingProgram;
-  if (thing === undefined) return;
+  const holders = options.holderPrograms ?? [];
+  if (thing === undefined) {
+    if (holders.length > 0)
+      throw new UsageError(
+        "--holder-programs needs --thing-program: the programs it names hold the thing besides that one",
+      );
+    return;
+  }
   if (options.maps === undefined)
     throw new UsageError(
       "--thing-program needs --maps: the walls whose thing it holds",
     );
-  if (!Object.hasOwn(REFERENCE_PROGRAMS, thing))
-    throw new UsageError(
-      `--thing-program: ${thing} is no reference program (the programs command lists them)`,
-    );
   const programIds = options.programs ?? Object.keys(REFERENCE_PROGRAMS);
-  if (!programIds.includes(thing))
+  checkNamedProgram(thing, "--thing-program", programIds);
+  for (const holder of holders) {
+    checkNamedProgram(holder, "--holder-programs", programIds);
+    if (holder === thing)
+      throw new UsageError(
+        `--holder-programs: ${holder} is the program --thing-program names, so it is not named again`,
+      );
+  }
+  if (programsWithoutThing(programIds, thing, holders).length === 0) {
+    const named =
+      holders.length === 0 ? "" : " and those --holder-programs names";
     throw new UsageError(
-      `--thing-program: ${thing} is not among the programs --programs names`,
+      `--programs: no program besides ${thing}, which --thing-program names,${named} to compare it with`,
     );
-  if (programIds.every((id) => id === thing))
-    throw new UsageError(
-      `--programs: no program besides ${thing}, which --thing-program names, to compare it with`,
-    );
+  }
 }
 
 /**
  * The progression measurement: a row for each map of the game (or those `--maps` names) and each
  * reference program (or those `--programs` names), each map measured from what the maps before it gave,
  * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
- * of `--maps` as a wall (D-468). The maps and programs are checked before any measurement.
+ * of `--maps` as a wall (D-468), whose row without the thing leaves out the programs of
+ * `--holder-programs` too. The maps and programs are checked before any measurement.
  */
 function runProgression(options) {
   for (const mapId of options.maps ?? [])
@@ -542,6 +585,7 @@ function runProgression(options) {
         programIds: options.programs,
         gear: options.gear,
         thingProgramId: options.thingProgram,
+        holderProgramIds: options.holderPrograms,
       }),
     ),
   );

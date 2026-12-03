@@ -694,7 +694,14 @@ test("with a thing program the text adds under its two tables a table of two row
 // The programs named as holding the thing, on the made-up wall: the patrol program, the best on every
 // made-up map, and forestBest hold the thing beside forestLoopWithStock, the thing program here, whose
 // stock the widened candidates bring out, so the empty program alone is left for the row without it.
-const HELD_PROGRAMS = [...TRIAL_PROGRAMS, "forestBest"];
+// Each holder would take that row from the empty program: the patrol program by its share, and
+// forestBest, which solves no more of the wall than the empty program, by standing before it.
+const HELD_PROGRAMS = [
+  "forestLoopWithStock",
+  "forestBest",
+  "emptyProgram",
+  "forestDeepSettledPatrol",
+];
 const HOLDERS = ["forestDeepSettledPatrol", "forestBest"];
 
 /** The measurement of the made-up wall with forestLoopWithStock as the thing program and the holders given. */

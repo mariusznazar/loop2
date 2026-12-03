@@ -24,7 +24,9 @@
 // program that holds the thing a wall asks for, each requested map is also compared with and without
 // it (D-468): two rows with the map's own character, the best other program and the named one, both
 // with the stock brought out from the candidates of its chain widened by the solvable maps that some
-// map of the chain opens, while the map's own measurement keeps the candidates of its chain.
+// map of the chain opens, while the map's own measurement keeps the candidates of its chain. The
+// caller may name further programs that hold the thing too: they are left out of the row without it
+// alone, and stay in the measurement of each map.
 
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -523,19 +525,35 @@ function widenedMapsOf(mapId) {
 }
 
 /**
+ * The programs of `programIds` that may stand in the row without the thing of a wall's comparison:
+ * those other than the thing program and the ones `holderProgramIds` names as holding the thing too.
+ */
+export function programsWithoutThing(
+  programIds,
+  thingProgramId,
+  holderProgramIds,
+) {
+  return programIds.filter(
+    (id) => id !== thingProgramId && !holderProgramIds.includes(id),
+  );
+}
+
+/**
  * The comparison of a wall with and without the thing it asks for (D-468): two rows measured with the
  * character the check built for the wall, its practice and the ranks each program buys from it, on the
  * check's seeds, both with the stock `stockFor` brings out from the wall's candidates widened by the
  * maps of `widenedMapsOf`, each measured first with its own chain by `measure` and taken with its best
  * program, a map that is not solvable left out, since the stock is played on solved maps alone. The
- * first row is the best of the programs other than `thingProgramId`, the second that program.
- * `measured` holds the wall and the maps of its chain.
+ * first row is the best of the programs of `programsWithoutThing`, the second the thing program; the
+ * labels of the programs named as holding the thing are given as `holderLabels`. `measured` holds the
+ * wall and the maps of its chain.
  */
 function comparisonOf({
   mapId,
   measured,
   measure,
   thingProgramId,
+  holderProgramIds,
   programIds,
   seeds,
   labels,
@@ -556,7 +574,11 @@ function comparisonOf({
   };
   const { best } = measureFrom({
     ...shared,
-    programIds: programIds.filter((id) => id !== thingProgramId),
+    programIds: programsWithoutThing(
+      programIds,
+      thingProgramId,
+      holderProgramIds,
+    ),
   });
   const { row } = measureProgram({ ...shared, programId: thingProgramId });
   return {
@@ -564,23 +586,55 @@ function comparisonOf({
     mapName: MAPS[mapId].name,
     candidates: before.map((summary) => summary.mapId),
     candidateNames: before.map((summary) => summary.mapName),
+    holderLabels: holderProgramIds.map((id) => labels[id]),
     rows: [best, row],
   };
 }
 
-/** Refuses a thing program that is no reference program, is not among `programIds`, or is the only one of them. */
-function checkThingProgram(thingProgramId, programIds) {
-  if (thingProgramId === undefined) return;
-  if (!Object.hasOwn(REFERENCE_PROGRAMS, thingProgramId))
-    throw new Error(`progression: no reference program ${thingProgramId}`);
-  if (!programIds.includes(thingProgramId))
+/** Refuses a program, named as `role`, that is no reference program or is not among `programIds`. */
+function checkNamedProgram(programId, role, programIds) {
+  if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
+    throw new Error(`progression: no reference program ${programId}`);
+  if (!programIds.includes(programId))
     throw new Error(
-      `progression: the thing program ${thingProgramId} is not among the programs measured`,
+      `progression: ${role} ${programId} is not among the programs measured`,
     );
-  if (programIds.every((id) => id === thingProgramId))
+}
+
+/**
+ * Refuses a thing program that is no reference program or is not among `programIds`; programs named as
+ * holding the thing without a thing program; one of them that is no reference program, is not among
+ * `programIds` or is the thing program; and a thing program with them that leaves no program of
+ * `programIds` for the row without the thing.
+ */
+function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
+  if (thingProgramId === undefined) {
+    if (holderProgramIds.length > 0)
+      throw new Error(
+        "progression: programs are named as holding the thing without a thing program",
+      );
+    return;
+  }
+  checkNamedProgram(thingProgramId, "the thing program", programIds);
+  for (const holder of holderProgramIds) {
+    checkNamedProgram(holder, "the holder of the thing", programIds);
+    if (holder === thingProgramId)
+      throw new Error(
+        `progression: ${holder} is the thing program, so it is not named as holding the thing too`,
+      );
+  }
+  const rest = programsWithoutThing(
+    programIds,
+    thingProgramId,
+    holderProgramIds,
+  );
+  if (rest.length === 0) {
+    const named =
+      holderProgramIds.length === 0 ? "" : " and those named as holding it";
     throw new Error(
-      `progression: no program besides the thing program ${thingProgramId} to compare it with`,
+      `progression: no program besides the thing program ${thingProgramId}${named} to compare it with`,
     );
+  }
 }
 
 /**
@@ -598,10 +652,13 @@ function checkThingProgram(thingProgramId, programIds) {
  * each null where no map opens the map. Where `thingProgramId` names the program that holds the thing
  * the maps of `mapIds` ask for, as walls, it gives too the `comparisons`, one per map of `mapIds`, of
  * `comparisonOf` (D-468): the map's identifier and name, the `candidates` its stock came from, their
- * names as `candidateNames`, and its two `rows`; with none named, no comparison. The main measurement of each map stays with the
- * candidates of its chain. A map the game's data lacks, and a program that is no reference program,
- * are refused before any measurement, and so is a thing program that is not among `programIds` or is
- * the only one of them.
+ * names as `candidateNames`, the labels of the programs of `holderProgramIds`, none by default, as
+ * `holderLabels`, and its two `rows`; with no thing program, no comparison. The programs of
+ * `holderProgramIds` hold the thing too: they are left out of the row without it and stay among the
+ * programs of every other measurement. The main measurement of each map stays with the candidates of
+ * its chain. A map the game's data lacks, and a program that is no reference program, are refused
+ * before any measurement, and so is what `checkThingProgram` refuses of the thing program and the
+ * programs named with it.
  */
 export function measureProgression({
   mapIds = Object.keys(MAPS),
@@ -610,6 +667,7 @@ export function measureProgression({
   gear = {},
   practice = {},
   thingProgramId,
+  holderProgramIds = [],
 } = {}) {
   for (const mapId of mapIds)
     if (!Object.hasOwn(MAPS, mapId))
@@ -617,7 +675,7 @@ export function measureProgression({
   for (const programId of programIds)
     if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
       throw new Error(`progression: no reference program ${programId}`);
-  checkThingProgram(thingProgramId, programIds);
+  checkThingProgram(thingProgramId, holderProgramIds, programIds);
   const labels = programLabels(REFERENCE_PROGRAMS);
   const measured = new Map();
   const measure = (mapId) => {
@@ -657,6 +715,7 @@ export function measureProgression({
             measured,
             measure,
             thingProgramId,
+            holderProgramIds,
             programIds,
             seeds,
             labels,
@@ -774,8 +833,9 @@ function rowsTable(rows, basis) {
 
 /**
  * The table of the comparisons of walls (D-468), two rows per wall, the best program other than the
- * thing program and then the thing program, each by its label alone, and one sentence under it that
- * says what both were measured with, the maps their stock came from and the manual runs it took.
+ * thing program and the ones named as holding the thing too, and then the thing program, each by its
+ * label alone, and one sentence under it that says which programs the first row is the best of, what
+ * both rows were measured with, the maps their stock came from and the manual runs it took.
  */
 function comparisonText(comparisons, basis) {
   const table = rowsTable(
@@ -783,6 +843,11 @@ function comparisonText(comparisons, basis) {
     basis,
   );
   const thingLabel = comparisons[0].rows[1].programLabel;
+  const { holderLabels } = comparisons[0];
+  const others =
+    holderLabels.length === 0
+      ? thingLabel
+      : `${thingLabel} and the programs named with it (${holderLabels.join(", ")})`;
   const parts = comparisons.map((comparison) => {
     const { mapName, candidateNames, rows } = comparison;
     const from = candidateNames.join(", ") || "no map";
@@ -791,7 +856,7 @@ function comparisonText(comparisons, basis) {
       .join(", ");
     return `${mapName}, the stock from ${from}: ${runs}`;
   });
-  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${thingLabel} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it and of the maps they open, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
+  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${others} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it and of the maps they open, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
   return `${table}\n${sentence}`;
 }
 
