@@ -61,8 +61,9 @@ test("the catalog opens on „Dokąd” among three buttons of a group, with the
         "maps-catalog-counter",
         "maps-catalog-region",
         "maps-catalog-region",
+        "maps-catalog-region",
       ],
-      "the search, the views, the counter, then the regions: Las and Zbocze",
+      "the search, the views, the counter, then the regions: Las, Zbocze and Pustkowie",
     );
     const search = page.root.querySelector(".maps-catalog-search");
     assert.deepEqual(
@@ -112,11 +113,12 @@ test("the catalog opens on „Dokąd” among three buttons of a group, with the
       "Szukaj mapy albo zasobu",
     );
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
-      "8 poznanych · 4 rozwiązane",
+      "9 poznanych · 4 rozwiązane",
     ]);
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
       "Las · 4 z 9",
       "Zbocze · 0 z 1",
+      "Pustkowie · 0 z 2",
     ]);
   });
 });
@@ -175,7 +177,7 @@ test("the row of Zbocze stands in its own region and draws „10 × Kamień” a
   await withPage(async (page) => {
     await mount(page, { solvedMaps: FOUR, selected: null });
     const regions = all(page.root, ".maps-catalog-region");
-    assert.equal(regions.length, 2, "Las and Zbocze");
+    assert.equal(regions.length, 3, "Las, Zbocze and Pustkowie");
     const slope = all(regions[1], ".maps-list-item");
     assert.deepEqual(
       slope.map((row) => row.getAttribute("href")),
@@ -370,6 +372,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
       "Las — matecznik",
       "Las — jar",
       "Zbocze",
+      "Pustkowie",
     ]);
     await typeInto(field(page.root), "  WATA ");
     assert.deepEqual(names(page.root), ["Las — wataha"]);
@@ -428,6 +431,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
       "Las — matecznik",
       "Las — jar",
       "Zbocze",
+      "Pustkowie",
     ]);
     assert.equal(fold(page.root).disabled, false);
     assert.equal(fold(page.root).getAttribute("aria-expanded"), "false");
@@ -565,8 +569,9 @@ test("every row, of every view, is a link to the address of its map", async () =
         ["A", "#/mapy/forestRavine"],
         ["A", "#/mapy/forestDeep"],
         ["A", "#/mapy/slope"],
+        ["A", "#/mapy/wasteland"],
       ],
-      "the picked solved map stands above the folded row, and Zbocze in its region after Las",
+      "the picked solved map stands above the folded row, and Zbocze and Pustkowie in their regions after Las",
     );
     await press(fold(page.root));
     assert.deepEqual(hrefs(), [
@@ -578,6 +583,7 @@ test("every row, of every view, is a link to the address of its map", async () =
       ["A", "#/mapy/forestDeep"],
       ["A", "#/mapy/forestPack"],
       ["A", "#/mapy/slope"],
+      ["A", "#/mapy/wasteland"],
     ]);
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(
@@ -591,6 +597,7 @@ test("every row, of every view, is a link to the address of its map", async () =
         "#/mapy/forestLair",
         "#/mapy/forestRavine",
         "#/mapy/slope",
+        "#/mapy/wasteland",
       ],
       "in the data's order, by region",
     );

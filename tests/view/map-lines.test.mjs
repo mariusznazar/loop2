@@ -91,16 +91,20 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "wasteland",
     "slope",
     "forestLair",
     "forestRavine",
+    "deadZone",
   ]);
   assert.deepEqual(sendMaps([]), ["forestEdge"]);
   assert.deepEqual(sendMaps(["forestEdge"]), ["forestEdge", "forest"]);
+  // Las opens Las — głębiej and Pustkowie.
   assert.deepEqual(sendMaps(["forestEdge", "forest"]), [
     "forestEdge",
     "forest",
     "forestDeep",
+    "wasteland",
   ]);
   // Las — głębiej opens Las — wataha, the rung Las — głębiej II and Zbocze, in the data's order.
   assert.deepEqual(sendMaps(["forestEdge", "forest", "forestDeep"]), [
@@ -109,6 +113,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep",
     "forestPack",
     "forestDeep2",
+    "wasteland",
     "slope",
   ]);
   // Las — wataha opens Las — matecznik and Las — jar, and they stand after Zbocze in the data's order.
@@ -120,6 +125,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep",
       "forestPack",
       "forestDeep2",
+      "wasteland",
       "slope",
       "forestLair",
       "forestRavine",
@@ -135,6 +141,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestPack",
       "forestDeep2",
       "forestDeep3",
+      "wasteland",
       "slope",
     ],
   );
@@ -154,6 +161,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestDeep2",
       "forestDeep3",
       "forestDeep4",
+      "wasteland",
       "slope",
     ],
   );
