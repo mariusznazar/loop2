@@ -244,7 +244,7 @@ const COPY_BASE = {
         {
           id: 3,
           condition: { kind: "opponentHealthBelow", value: 30 },
-          action: { kind: "strike", item: "stick" },
+          action: { kind: "strikeWithStick" },
         },
       ],
     },
@@ -273,7 +273,7 @@ const COPY_PROGRAM = {
         {
           id: 4,
           condition: { kind: "temperatureBelow", value: 36.5 },
-          action: { kind: "lightItem", item: "stick" },
+          action: { kind: "lightItem" },
         },
       ],
     },
@@ -1272,6 +1272,21 @@ function struckWithStick(program) {
   };
 }
 
+/** `program` with each rule lighting an item given the stick as its target, „Zapal — Patyk” (D-443). */
+function lightedWithStick(program) {
+  return {
+    ...program,
+    groups: program.groups.map((group) => ({
+      ...group,
+      rules: group.rules.map((rule) =>
+        rule.action.kind === "lightItem"
+          ? { ...rule, action: { kind: "lightItem", item: "stick" } }
+          : rule,
+      ),
+    })),
+  };
+}
+
 /** `backpack` holding the three items of the current version beside its own: the stone, the rope and the club. */
 const withNewItems = (backpack, stone = 0, rope = 0, club = 0) => ({
   ...backpack,
@@ -1749,8 +1764,8 @@ const PROGRAM_VERBS = {
 };
 
 /**
- * The document of the current version, version 16: version 15 with a program of the three verbs
- * beside its programs. No saved game state of version 16 is on any server yet, so this document may
+ * The document of the current version, version 16: version 15 with the lighting of its copy given the
+ * stick as its target, and a program of the three verbs beside its programs. No saved game state of version 16 is on any server yet, so this document may
  * change without a raise of the version (D-206).
  */
 const DOCUMENT = {
@@ -1758,6 +1773,14 @@ const DOCUMENT = {
   version: 16,
   game: {
     ...DOCUMENT_V15.game,
+    run: {
+      ...DOCUMENT_V15.game.run,
+      copy: {
+        ...DOCUMENT_V15.game.run.copy,
+        program: lightedWithStick(DOCUMENT_V15.game.run.copy.program),
+        base: lightedWithStick(DOCUMENT_V15.game.run.copy.base),
+      },
+    },
     programs: [
       ...DOCUMENT_V15.game.programs,
       {
@@ -2408,6 +2431,11 @@ test("the document of version 15 is refused as version, whatever its game holds"
     "the document of version 15 with the verbs of the current version",
     { ...structuredClone(DOCUMENT), version: 15 },
     "version",
+  );
+  assertRefused(
+    "the game of version 15 held under the current version",
+    { ...structuredClone(DOCUMENT_V15), version: SAVED_GAME_VERSION },
+    "shape",
   );
 });
 
