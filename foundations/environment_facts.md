@@ -70,10 +70,10 @@ The test server's host reports zero total swap.
 
 ## game-icons-licence
 
-The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg
-and Skoll under Creative Commons 3.0 BY.
+The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg,
+Skoll and Lucas under Creative Commons 3.0 BY.
 
-- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll"; read 2026-11-05
+- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll" · § list of contributors — "Lucas"; read 2026-12-03
 
 ## cc-by-3-adaptation-credit
 
@@ -315,6 +315,108 @@ The page of Lorc's icon `radar-sweep` on game-icons.net names the icon "Radar sw
 The page of Lorc's icon `glowing-hands` on game-icons.net names the icon "Glowing hands icon".
 
 - **Source:** https://game-icons.net/1x1/lorc/glowing-hands.html (archived: https://web.archive.org/web/20260312143156/https://game-icons.net/1x1/lorc/glowing-hands.html, 2026-03-12) § heading — "Glowing hands icon"; read 2026-11-30
+
+## game-icons-berries-bowl-title
+
+The page of Delapouite's icon `berries-bowl` on game-icons.net names the icon "Berries bowl icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/berries-bowl.html (archived: https://web.archive.org/web/20260924202132/https://game-icons.net/1x1/delapouite/berries-bowl.html, 2026-09-24) § heading — "Berries bowl icon"; read 2026-12-03
+
+## game-icons-mushrooms-title
+
+The page of Delapouite's icon `mushrooms` on game-icons.net names the icon "Mushrooms icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/mushrooms.html (archived: https://web.archive.org/web/20250615002122/https://game-icons.net/1x1/delapouite/mushrooms.html, 2025-06-15) § heading — "Mushrooms icon"; read 2026-12-03
+
+## game-icons-log-title
+
+The page of Delapouite's icon `log` on game-icons.net names the icon "Log icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/log.html (archived: https://web.archive.org/web/20250720000653/https://game-icons.net/1x1/delapouite/log.html, 2025-07-20) § heading — "Log icon"; read 2026-12-03
+
+## game-icons-primitive-torch-title
+
+The page of Delapouite's icon `primitive-torch` on game-icons.net names the icon "Primitive torch icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/primitive-torch.html (archived: https://web.archive.org/web/20250720000659/https://game-icons.net/1x1/delapouite/primitive-torch.html, 2025-07-20) § heading — "Primitive torch icon"; read 2026-12-03
+
+## game-icons-herbs-bundle-title
+
+The page of Delapouite's icon `herbs-bundle` on game-icons.net names the icon "Herbs bundle icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/herbs-bundle.html (archived: https://web.archive.org/web/20251011043844/https://game-icons.net/1x1/delapouite/herbs-bundle.html, 2025-10-11) § heading — "Herbs bundle icon"; read 2026-12-03
+
+## game-icons-arm-bandage-title
+
+The page of Delapouite's icon `arm-bandage` on game-icons.net names the icon "Arm bandage icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/arm-bandage.html (archived: https://web.archive.org/web/20260122172744/https://game-icons.net/1x1/delapouite/arm-bandage.html, 2026-01-22) § heading — "Arm bandage icon"; read 2026-12-03
+
+## game-icons-animal-hide-title
+
+The page of Delapouite's icon `animal-hide` on game-icons.net names the icon "Animal hide icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/animal-hide.html (archived: https://web.archive.org/web/20261025095026/https://game-icons.net/1x1/delapouite/animal-hide.html, 2026-10-25) § heading — "Animal hide icon"; read 2026-12-03
+
+## game-icons-saber-tooth-title
+
+The page of Lorc's icon `saber-tooth` on game-icons.net names the icon "Saber tooth icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/saber-tooth.html (archived: https://web.archive.org/web/20250912201603/https://game-icons.net/1x1/lorc/saber-tooth.html, 2025-09-12) § heading — "Saber tooth icon"; read 2026-12-03
+
+## game-icons-plain-dagger-title
+
+The page of Lorc's icon `plain-dagger` on game-icons.net names the icon "Plain dagger icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/plain-dagger.html (archived: https://web.archive.org/web/20261012154409/https://game-icons.net/1x1/lorc/plain-dagger.html, 2026-10-12) § heading — "Plain dagger icon"; read 2026-12-03
+
+## game-icons-stone-spear-title
+
+The page of Lorc's icon `stone-spear` on game-icons.net names the icon "Stone spear icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/stone-spear.html (archived: https://web.archive.org/web/20260227172215/https://game-icons.net/1x1/lorc/stone-spear.html, 2026-02-27) § heading — "Stone spear icon"; read 2026-12-03
+
+## game-icons-bone-knife-title
+
+The page of Lorc's icon `bone-knife` on game-icons.net names the icon "Bone knife icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/bone-knife.html (archived: https://web.archive.org/web/20251012111358/https://game-icons.net/1x1/lorc/bone-knife.html, 2025-10-12) § heading — "Bone knife icon"; read 2026-12-03
+
+## game-icons-winter-hat-title
+
+The page of Delapouite's icon `winter-hat` on game-icons.net names the icon "Winter hat icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/winter-hat.html (archived: https://web.archive.org/web/20260217064146/https://game-icons.net/1x1/delapouite/winter-hat.html, 2026-02-17) § heading — "Winter hat icon"; read 2026-12-03
+
+## game-icons-shirt-title
+
+The page of Lucas's icon `shirt` on game-icons.net names the icon "Shirt icon".
+
+- **Source:** https://game-icons.net/1x1/lucasms/shirt.html (archived: https://web.archive.org/web/20250415201858/https://game-icons.net/1x1/lucasms/shirt.html, 2025-04-15) § heading — "Shirt icon"; read 2026-12-03
+
+## game-icons-leather-vest-title
+
+The page of Lorc's icon `leather-vest` on game-icons.net names the icon "Leather vest icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/leather-vest.html (archived: https://web.archive.org/web/20250418032632/https://game-icons.net/1x1/lorc/leather-vest.html, 2025-04-18) § heading — "Leather vest icon"; read 2026-12-03
+
+## game-icons-fur-shirt-title
+
+The page of Delapouite's icon `fur-shirt` on game-icons.net names the icon "Fur shirt icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/fur-shirt.html (archived: https://web.archive.org/web/20260906165855/https://game-icons.net/1x1/delapouite/fur-shirt.html, 2026-09-06) § heading — "Fur shirt icon"; read 2026-12-03
+
+## game-icons-trousers-title
+
+The page of Lorc's icon `trousers` on game-icons.net names the icon "Trousers icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/trousers.html (archived: https://web.archive.org/web/20250709122722/https://game-icons.net/1x1/lorc/trousers.html, 2025-07-09) § heading — "Trousers icon"; read 2026-12-03
+
+## game-icons-tribal-shield-title
+
+The page of Delapouite's icon `tribal-shield` on game-icons.net names the icon "Tribal shield icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/tribal-shield.html (archived: https://web.archive.org/web/20260415111958/https://game-icons.net/1x1/delapouite/tribal-shield.html, 2026-04-15) § heading — "Tribal shield icon"; read 2026-12-03
 
 ## eslint-recommended-rules
 
