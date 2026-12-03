@@ -43,8 +43,9 @@ or an unknown name stops the command with a sentence on standard error and exit 
   (Skraj lasu), `forest` (Las), `forestDeep` (Las — głębiej), `forestPack` (Las — wataha), `forestDeep2`,
   `forestDeep3` and `forestDeep4` (Las — głębiej II, III and IV, the rungs of the ladder that Las —
   głębiej opens; the game composes their names from the first map of their line), `slope` (Zbocze,
-  which Las — głębiej opens), `forestLair` (Las — matecznik) and `forestRavine` (Las — jar, which Las
-  — wataha opens, as it opens Las — matecznik), named as the game shows them.
+  which Las — głębiej opens), `forestLair` (Las — matecznik), `forestRavine` (Las — jar, which Las
+  — wataha opens, as it opens Las — matecznik), `wasteland` (Pustkowie, which Las opens) and `deadZone`
+  (Martwa strefa, which Las — jar opens), named as the game shows them.
 - `--program <id or path>`: an identifier of the reference programs (`npm run --silent balance -- programs`
   lists them), or the path of a program file of the game's shape.
 - `--seeds <list>`: a range `1-500`, a list `3,7,12`, or both `1-5,9`. Default `1-100`; `trace`
@@ -74,6 +75,11 @@ or an unknown name stops the command with a sentence on standard error and exit 
   walls named by `--maps` ask for; it adds the comparison of each of those maps (below). It needs
   `--maps`, and stops the command where it is no reference program, where `--programs` leaves it
   out, or where `--programs` holds no other program.
+- `--holder-programs <ids>`: for `progression` with `--thing-program` only, identifiers of the reference
+  programs that hold the thing too, as a list. They stay among the programs of the check and of every
+  measurement, and are left out only of the row without the thing (below). The command stops where one
+  of them is no reference program, where it is the thing program, where `--programs` leaves it out, or
+  where no program besides the thing program and these is left for that row.
 - `--out <path>`: writes the result to that file and prints nothing (for `programs`, a directory).
 
 ## Overlays
@@ -177,6 +183,23 @@ in with none of it. A manual run pays no practice and its death is not settled. 
 program needs without opening an action of its rules, as a reference program's comment may name, is
 not bought: read such a row as measured without it.
 
+The stock of a take list may also be fed (D-477). The one-map runs above come first: the stock is the
+complete one with the fewest runs, as before. Only where no one map completes the list, a candidate
+whose map lays, at a density above 0, an item of the list that the nearest one-map attempt holds fewer
+of than the list asks, and whose own best program took its stock from a map (its supplier), gets one
+more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
+to what the candidate's own stock held of each item its best program takes. The candidate's best
+program then runs, and at the end the supplier fills the chest with the rest of the list's items, up
+to the count the list asks. Each of these fills and runs is at most 100 runs; the runs of the candidate
+and of the supplier count together in the attempt's runs. A supplier is never fed itself, so an attempt
+is one level deep. Runs of a fed attempt pay no practice and their deaths are not settled, as in the
+one-map attempts. The attempt replaces the stock only where it is strictly better: complete first, then
+fewer runs, else more pieces of the list. This is how the stone of Zbocze, the one map that lays stone,
+can reach a take list that asks for it, such as the list of a club program: Zbocze's own best program
+needs the sticks and berries its supplier brings to live through its runs. Where no one-map attempt completes the list, the stock of the
+check and of both rows of a comparison may thus change; in the game's own maps none is expected to, and
+the full measurement shows it.
+
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
 runs, the deaths by cause and the runs at the cap. Under it stands one sentence that says with what
@@ -215,7 +238,20 @@ npm run --silent balance -- progression --maps forestRavine --thing-program <id>
 ```
 
 Under its two tables the command then prints a third, with two rows for each map of `--maps`: first
-the best of the programs other than the one named, then the program named, each by its label alone.
+the best of the programs other than the one named and the holders named with `--holder-programs`, then
+the program named, each by its label alone.
+
+The holders are the other reference programs that hold the thing the wall asks for as well: the
+content of a program does not say whether it holds a thing, so the caller names them. A holder stays
+among the programs of the check and of every measurement, so the wall's character and the best programs
+of its chain stay as they are; it is left out only of the first row. A holder that the caller leaves
+out of the list stands in the first row, and the labels under the table show it.
+
+The cycle of a wall writes its comparison into the description of its request for the merge with one
+change: in each row it names, beside the label, the thing the row holds or lacks, such as the spell, the
+club or the bandage, so the reader sees what the rows differ by. This is the one exception to the rule
+above that names no skill, branch or item. The instrument's printed tables keep the labels alone, since
+the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice and the ranks
 each program buys from it, on the check's seeds, and both take the stock of their program in the
 same way as the check, from the check's maps before the map widened by the maps that some map of its
@@ -225,8 +261,9 @@ manual runs of solved maps alone. For Las — jar the widened maps are Zbocze an
 a stone in its comparison comes from Zbocze alone. Each widened map is measured first with its own
 chain, so a run that names only `forestRavine` measures Zbocze, Las — głębiej II and Las — matecznik
 before it, and prints the rows of Las — jar only. The first two tables stay as they are: the check of
-the map keeps the stock of its chain alone. One sentence under the third table names, for each map,
-the maps its stock came from and the manual runs that the stock of each row took. The comparison is
+the map keeps the stock of its chain alone. One sentence under the third table names, for each row,
+the maps its stock came from and the manual runs that the stock took; where a fed attempt gave the
+stock, it names the map and the supplier that fed it. The comparison is
 no requirement of the game (D-449): it goes into the request for the merge as a table, and nothing
 is tuned to it.
 
@@ -293,6 +330,7 @@ One run of `progression --maps forest --out .runs/<name>.md` on seeds 1-100 took
 wall-clock time, the build of about two seconds included, measured once with the `time` command. The
 second table adds one more measurement of each map that another map opens, from its opener's
 character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-prints the rows of `forest` only. The full run over every map on seeds 1-500, with all the reference
-programs, took about 4 minutes 27 seconds of wall-clock time, the build included, measured once with the
-`time` command, with nothing else running.
+prints the rows of `forest` only. One full run of `progression` over every map and every reference
+program on seeds 1-500 took 1626 seconds (about 27 minutes) on one core, and the comparison of Las —
+jar with its thing program, narrowed to that map, took 1303 seconds. Both were measured on this computer with two other measurements running
+side by side on other cores.
