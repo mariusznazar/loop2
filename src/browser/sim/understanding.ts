@@ -5,6 +5,7 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS } from "./data/items.js";
+import { MAPS } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -23,6 +24,7 @@ import type {
   Condition,
   GameState,
   ItemId,
+  MapId,
   MapRun,
   Program,
   ProgramRule,
@@ -83,29 +85,55 @@ function pairOpen(
 }
 
 /**
+ * The character skills the map `mapId` suppresses (D-120), read from the map's data; none without a
+ * map, outside a map run.
+ */
+export function suppressedOn(mapId: MapId | undefined): readonly SkillId[] {
+  if (mapId === undefined) return [];
+  return MAPS[mapId].suppresses ?? [];
+}
+
+/** The skills less those `suppressed` names, with their practice and their bought branches. */
+function skillsWithout(
+  skills: CharacterSkills,
+  suppressed: readonly SkillId[],
+): CharacterSkills {
+  if (suppressed.length === 0) return skills;
+  return Object.fromEntries(
+    Object.entries(skills).filter(
+      ([id]) => !suppressed.includes(id as SkillId),
+    ),
+  );
+}
+
+/**
  * The repertoire of an Understanding through a list of predispositions. An action of the
  * Understanding is in it where a skill among the predispositions grows its pair of verb and target,
  * or where no skill grows it; an action that takes an item stays where at least one of its pairs is
  * open, and `actionInRepertoire` judges each of its pairs through the predispositions the repertoire
- * keeps. A condition and an item are in it whatever the predispositions.
+ * keeps. A condition and an item are in it whatever the predispositions. A skill among `suppressed`,
+ * the skills a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
+ * predispositions, and its bought branches open no action (D-120).
  */
 export function repertoireOf(
   understanding: Understanding,
   predispositions: readonly SkillId[],
   skills: CharacterSkills = {},
+  suppressed: readonly SkillId[] = [],
 ): Repertoire {
+  const open = predispositions.filter((skill) => !suppressed.includes(skill));
+  const usable = skillsWithout(skills, suppressed);
   return {
     actions: understanding.actions.filter(
       (kind) =>
-        pairTargets(kind).some((item) =>
-          pairOpen(kind, item, predispositions),
-        ) && branchActionAvailable(skills, kind),
+        pairTargets(kind).some((item) => pairOpen(kind, item, open)) &&
+        branchActionAvailable(usable, kind),
     ),
     conditions: [...understanding.conditions],
     items: [...understanding.items],
     creatures: [...understanding.creatures],
-    trees: understanding.trees.filter((id) => predispositions.includes(id)),
-    predispositions: [...predispositions],
+    trees: understanding.trees.filter((id) => open.includes(id)),
+    predispositions: open,
   };
 }
 
@@ -184,7 +212,8 @@ export function programInRepertoire(
 
 /**
  * The repertoire of the program the editor shows: that of the archetype of the character in the map
- * run during one, otherwise of the archetype every created character takes.
+ * run during one, less the skills its map suppresses, otherwise of the archetype every created
+ * character takes.
  */
 export function editorRepertoire(state: GameState): Repertoire {
   const runner = state.run
@@ -197,6 +226,7 @@ export function editorRepertoire(state: GameState): Repertoire {
     state.understanding,
     archetype.predispositions,
     state.run?.character.skills,
+    suppressedOn(state.run?.mapId),
   );
 }
 

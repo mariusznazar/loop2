@@ -197,7 +197,9 @@ export function makeState({
 /**
  * The map run's start: the layout of the seed, with the equipment the take list draws from the chest,
  * the pieces of the kinds kept piece by piece among it, the character's gear with its pieces and
- * counts of blows, as the game starts a map run with them, and the events the start gives. The engine and the trace both start a map run through it.
+ * counts of blows, as the game starts a map run with them, the program reduced to the repertoire on
+ * the map, less the skills the map suppresses (D-120), and the events the start gives. The engine and
+ * the trace both start a map run through it.
  */
 export function startOf(state, mapId, seed, skills) {
   const map = MAPS[mapId];
@@ -211,7 +213,7 @@ export function startOf(state, mapId, seed, skills) {
     map,
     state.team.chestPieces,
   );
-  const reduced = programOf(state, program, character.id, skills);
+  const reduced = programOf(state, program, character.id, skills, mapId);
   const { run, events } = newMapRun(
     map,
     seed,

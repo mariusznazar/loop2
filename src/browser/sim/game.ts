@@ -12,6 +12,7 @@ import {
   newUnderstanding,
   programInRepertoire,
   repertoireOf,
+  suppressedOn,
   withFirstChillRule,
 } from "./understanding.js";
 import { CREATURES } from "./data/creatures.js";
@@ -178,15 +179,17 @@ function countStarts(
 }
 
 /**
- * The copy `program` as the character `characterId` can carry it out with `skills`: reduced to the
- * repertoire of its archetype over the game's Understanding. A rule outside it is passed over and
- * stays in the copy; a character the team does not list takes the archetype of created characters.
+ * The copy `program` as the character `characterId` can carry it out with `skills` on the map `mapId`:
+ * reduced to the repertoire of its archetype over the game's Understanding, less the skills that map
+ * suppresses (D-120); without a map, none is suppressed. A rule outside it is passed over and stays in
+ * the copy; a character the team does not list takes the archetype of created characters.
  */
 export function programOf(
   state: GameState,
   program: Program,
   characterId: CharacterId,
   skills: CharacterSkills | undefined,
+  mapId?: MapId,
 ): Program {
   const character = state.team.characters.find(
     (listed) => listed.id === characterId,
@@ -194,7 +197,12 @@ export function programOf(
   const archetype = ARCHETYPES[character?.archetypeId ?? CREATED_ARCHETYPE];
   return programInRepertoire(
     program,
-    repertoireOf(state.understanding, archetype.predispositions, skills),
+    repertoireOf(
+      state.understanding,
+      archetype.predispositions,
+      skills,
+      suppressedOn(mapId),
+    ),
   );
 }
 
@@ -352,7 +360,7 @@ function startRun(
   const started = newMapRun(
     mapOf(mapId),
     seed,
-    programOf(state, copy.program, characterId, skills),
+    programOf(state, copy.program, characterId, skills, mapId),
     { mapId, characterId },
     traits,
     skills,
@@ -904,6 +912,7 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     copy.program,
     run.character.id,
     run.character.skills,
+    state.run.mapId,
   );
   let revealed: Understanding | null = null;
   let completed = false;
@@ -948,6 +957,7 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
         copy.program,
         run.character.id,
         run.character.skills,
+        state.run.mapId,
       );
     }
     const finished = finishMinute(stepped, map, program);

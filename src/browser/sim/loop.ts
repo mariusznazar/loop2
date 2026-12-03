@@ -58,7 +58,7 @@ function withLoop(
 
 /**
  * A map run of an earning loop at minute 0 (D-241, D-249): the program of the earning loop reduced to the
- * repertoire of the run's skills, the skills and traits those of the team's `character` now, the
+ * repertoire of the run's skills on its map (D-120), the skills and traits those of the team's `character` now, the
  * equipment the take list takes from the chest as it stands, whether the map is solved or not, with the
  * pieces that came first to the chest for the kinds kept piece by piece (D-474), the
  * gear the game keeps at the character, whole and apart from the chest (D-452), and the character's
@@ -86,7 +86,7 @@ function beginRun(
   const started = newMapRun(
     map,
     seed,
-    programOf(state, program, character.id, character.skills),
+    programOf(state, program, character.id, character.skills, mapId),
     { mapId, characterId: character.id },
     traits,
     character.skills,
@@ -278,7 +278,7 @@ export function takeLoopPractice(
 /**
  * Passes up to `minutes` game minutes of the map run of a character's earning loop and stops at its
  * end, the minute of the end included; `passed` is the minutes taken. Only game time passes: the
- * program is reduced to the repertoire of the run's skills as the Understanding stands now, nothing
+ * program is reduced to the repertoire of the run's skills on its map as the Understanding stands now, nothing
  * is discovered, and an end is left as the minute found it, for `endLoopRun` to take (D-221). With
  * no earning loop, a map run already ended or no minutes, returns the very state and 0 passed. Throws a
  * RangeError on a `minutes` that is no whole number from 0 up.
@@ -307,6 +307,7 @@ export function advanceLoopRun(
     loop.program,
     characterId,
     loop.run.character.skills,
+    loop.run.mapId,
   );
   let run = loop.run;
   let passed = 0;
