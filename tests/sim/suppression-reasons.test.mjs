@@ -4,6 +4,7 @@
 // reads „jeszcze nieodkryte”; where a rule has several reasons, the first of „jeszcze nieodkryte: {name}”,
 // „gałąź niewykupiona” and „wygaszone na tej mapie” stands.
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { test } from "node:test";
 import {
   createCharacter,
@@ -99,18 +100,48 @@ test("an action kind is suppressed on a map by the skill its pairs name, and by 
   assert.equal(suppressedActionOn("sense", undefined), false);
 });
 
+/** The mark in the address of a module of a copy of the built simulation. */
+const OWN_COPY = "?own-copy";
+
+/**
+ * A copy of the built modules of the simulation for one case that changes the skill data: the files are
+ * loaded again under an address with `OWN_COPY`, which every import of theirs takes on, down to the data
+ * files, so the tables this copy reads are not the ones the other cases read.
+ */
+async function ownSimulation() {
+  const hooks = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      const resolved = nextResolve(specifier, context);
+      return context.parentURL?.endsWith(OWN_COPY)
+        ? { ...resolved, url: resolved.url + OWN_COPY }
+        : resolved;
+    },
+  });
+  try {
+    const built = "../../dist/browser/sim";
+    const skills = await import(`${built}/data/skills.js${OWN_COPY}`);
+    const understanding = await import(`${built}/understanding.js${OWN_COPY}`);
+    return { ...skills, ...understanding };
+  } finally {
+    hooks.deregister();
+  }
+}
+
 // Catches a reason judged by the verb alone, which would read „wygaszone na tej mapie” at an action that
 // another skill of the character grows too and the map therefore leaves in the repertoire.
-test("an action that a skill the map does not suppress grows too is not suppressed there", () => {
+test("an action that a skill the map does not suppress grows too is not suppressed there", async () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
-  const { grownBy } = SKILLS.kicking;
-  grownBy.push({ action: "spark" });
-  try {
-    assert.equal(suppressedActionOn("spark", DEAD_ZONE), false);
-    assert.equal(suppressedActionOn("gust", DEAD_ZONE), true);
-  } finally {
-    grownBy.pop();
-  }
+  const own = await ownSimulation();
+  assert.notEqual(
+    own.SKILLS,
+    SKILLS,
+    "precondition: the case changes skill data of its own",
+  );
+
+  own.SKILLS.kicking.grownBy.push({ action: "spark" });
+
+  assert.equal(own.suppressedActionOn("spark", DEAD_ZONE), false);
+  assert.equal(own.suppressedActionOn("gust", DEAD_ZONE), true);
 });
 
 test("a discovered spell action of Martwa strefa, „Podmuch”, reads „wygaszone na tej mapie”", () => {
