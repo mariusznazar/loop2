@@ -28,6 +28,7 @@
       "tests/sim/copy.test.mjs",
       "tests/sim/craft-and-tend.test.mjs",
       "tests/sim/data.test.mjs",
+      "tests/sim/dead-zone-program.test.mjs",
       "tests/sim/death.test.mjs",
       "tests/sim/discovery.test.mjs",
       "tests/sim/encounters.test.mjs",

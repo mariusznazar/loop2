@@ -901,6 +901,9 @@ export const forestDeepSparkBest = program({
   groups: withSparkInCombat(settlingGroups({ fight: true, berries: 4 })),
 });
 
+/** Placeholder of the program of Martwa strefa, written in the next step of its slice. */
+export const deadZoneClubAndBandages = program({ groups: [] });
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -931,4 +934,5 @@ export const REFERENCE_PROGRAMS = {
   ravineClub,
   forestSettledWrap,
   forestDeepSparkBest,
+  deadZoneClubAndBandages,
 };
