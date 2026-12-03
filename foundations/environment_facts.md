@@ -70,10 +70,10 @@ The test server's host reports zero total swap.
 
 ## game-icons-licence
 
-The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg,
-Skoll and Lucas under Creative Commons 3.0 BY.
+The game-icons/icons repository provides the icons of its contributors Delapouite, Lorc, Felbrigg
+and Skoll under Creative Commons 3.0 BY.
 
-- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll" · § list of contributors — "Lucas"; read 2026-12-03
+- **Source:** https://raw.githubusercontent.com/game-icons/icons/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt § first line — "Icons provided under the Creative Commons 3.0 BY or CC0 if mentioned below." · § list of contributors — "Lorc, http://lorcblog.blogspot.com" · § list of contributors — "Delapouite, http://delapouite.com" · § list of contributors — "Felbrigg, http://blackdogofdoom.blogspot.co.uk" · § list of contributors — "Skoll"; read 2026-11-05
 
 ## cc-by-3-adaptation-credit
 
@@ -388,11 +388,11 @@ The page of Delapouite's icon `winter-hat` on game-icons.net names the icon "Win
 
 - **Source:** https://game-icons.net/1x1/delapouite/winter-hat.html (archived: https://web.archive.org/web/20260217064146/https://game-icons.net/1x1/delapouite/winter-hat.html, 2026-02-17) § heading — "Winter hat icon"; read 2026-12-03
 
-## game-icons-shirt-title
+## game-icons-poncho-title
 
-The page of Lucas's icon `shirt` on game-icons.net names the icon "Shirt icon".
+The page of Delapouite's icon `poncho` on game-icons.net names the icon "Poncho icon".
 
-- **Source:** https://game-icons.net/1x1/lucasms/shirt.html (archived: https://web.archive.org/web/20250415201858/https://game-icons.net/1x1/lucasms/shirt.html, 2025-04-15) § heading — "Shirt icon"; read 2026-12-03
+- **Source:** https://game-icons.net/1x1/delapouite/poncho.html (archived: https://web.archive.org/web/20250720000813/https://game-icons.net/1x1/delapouite/poncho.html, 2025-07-20) § heading — "Poncho icon"; read 2026-12-03
 
 ## game-icons-leather-vest-title
 
