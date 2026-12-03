@@ -261,7 +261,10 @@ test("with no map named the catalog holds the open maps alone, the solved ones f
       "▸ 1 rozwiązana",
     ]);
     await inAct(() => screen.update(propsOf(solved(teamOf("Ala")))));
-    assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Las — głębiej"]);
+    assert.deepEqual(texts(page.root, ".maps-catalog-name"), [
+      "Las — głębiej",
+      "Pustkowie",
+    ]);
     assert.deepEqual(texts(page.root, ".maps-catalog-fold button"), [
       "▸ 2 rozwiązane",
     ]);
@@ -283,22 +286,27 @@ test("a row is a link to the map's address, its circle says whether the map is s
     // The picked map is an open one, so it leaves the solved maps folded; the player unfolds them.
     assert.deepEqual(
       all(page.root, ".maps-list-item").map((row) => row.getAttribute("href")),
-      ["#/mapy/forestDeep"],
+      ["#/mapy/forestDeep", "#/mapy/wasteland"],
     );
     await press(page.root.querySelector(".maps-catalog-fold button"));
     const rows = all(page.root, ".maps-list-item");
     assert.deepEqual(
       rows.map((row) => row.getAttribute("href")),
-      ["#/mapy/forestDeep", "#/mapy/forestEdge", "#/mapy/forest"],
+      [
+        "#/mapy/forestDeep",
+        "#/mapy/forestEdge",
+        "#/mapy/forest",
+        "#/mapy/wasteland",
+      ],
     );
     assert.deepEqual(
       rows.map((row) => row.querySelector(".maps-catalog-state").textContent),
-      ["○", "●", "●"],
+      ["○", "●", "●", "○"],
       "a solved map has the filled circle and an open map the empty one",
     );
     assert.deepEqual(
       rows.map((row) => row.querySelector(".maps-list-solved")),
-      [null, null, null],
+      [null, null, null, null],
       "no row says „rozwiązana” after its name",
     );
     assert.equal(rows[0].getAttribute("aria-current"), "page");
