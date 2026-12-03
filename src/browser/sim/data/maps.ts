@@ -1,12 +1,13 @@
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
 import type { ItemId } from "./items.js";
+import type { SkillId } from "./skills.js";
 
 /**
  * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
  * so a typo is a type error and a region the list lacks cannot be named.
  */
-export const REGIONS = ["Las", "Zbocze"] as const;
+export const REGIONS = ["Las", "Zbocze", "Pustkowie"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
@@ -80,6 +81,11 @@ export type MapDef = {
   opensAfter?: string;
   /** The creature whose health the record of the damage shows for the map; left out, the map shows no such record. */
   recordCreature?: CreatureId;
+  /**
+   * The character skills the map suppresses: the character does not use their actions or branches on this map,
+   * even if it has them, as if they were not among the predispositions of its archetype. Left out, the map suppresses none.
+   */
+  suppresses?: readonly SkillId[];
 };
 
 /** What a rung's row gives of a resource of its opener: the identifier and only the numbers that differ. */
@@ -118,6 +124,7 @@ export type RungRow = {
   name?: never;
   region?: never;
   recordCreature?: never;
+  suppresses?: never;
 };
 
 /** A row of the maps' data: a whole map, or the row of a rung. */
@@ -400,6 +407,27 @@ const ROWS = {
     goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych wilków.",
     completionText: "Las — głębiej IV rozwiązany",
   },
+  // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
+  // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
+  // there is no cap carried out. The numbers are those of the predecessor game's map of this name.
+  wasteland: {
+    name: "Pustkowie",
+    region: "Pustkowie",
+    carryIn: 10,
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 5,
+    stepMinutes: 5,
+    resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
+    solving: { streak: 480 },
+    solvingText:
+      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Osiem godzin bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+    completionText: "Pustkowie rozwiązane",
+    opensAfter: "forest",
+  },
   slope: {
     name: "Zbocze",
     region: "Zbocze",
@@ -468,6 +496,42 @@ const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
+  },
+  // Dead zone suppresses every spell tree of the mage: with Płomyk suppressed the mage lights no fire at
+  // all, so the map must be lived through without fire. At 37 °C the body does not cool (D-58). The
+  // resources are those of Las; there is no stone and no cap in either direction, as in the predecessor game.
+  // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
+  // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
+  // which opens it. The wolf keeps the numbers it has in every map (D-144).
+  deadZone: {
+    name: "Martwa strefa",
+    region: "Pustkowie",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 37,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
+      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
+      { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.015, cooldownMinutes: 90 }],
+    solving: { streak: 540, defeatedAttacks: 3 },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
+    goalText: "Dziewięć godzin bez zmiany programu i trzy pokonane wilki.",
+    completionText: "Martwa strefa rozwiązana",
+    opensAfter: "forestRavine",
+    suppresses: [
+      "flameSpell",
+      "wrapSpell",
+      "sparkSpell",
+      "gustSpell",
+      "senseSpell",
+      "renewSpell",
+    ],
   },
 } as const satisfies Record<string, MapRow>;
 

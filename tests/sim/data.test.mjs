@@ -105,9 +105,11 @@ test("each map's data name its region, and the region stands in the list of regi
     forestDeep2: "Las",
     forestDeep3: "Las",
     forestDeep4: "Las",
+    wasteland: "Pustkowie",
     slope: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
+    deadZone: "Pustkowie",
   });
   for (const region of Object.values(regionOf)) {
     assert.ok(REGIONS.includes(region), region);
@@ -126,9 +128,11 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "wasteland",
     "slope",
     "forestLair",
     "forestRavine",
+    "deadZone",
   ]);
   assert.equal(MAPS.forestEdge.opensAfter, undefined);
   for (let at = 1; at < ids.length; at += 1) {
@@ -142,6 +146,7 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
     Object.keys(MAPS).filter((id) => MAPS[id].opensAfter === opener);
+  assert.deepEqual(openedBy("forest"), ["forestDeep", "wasteland"]);
   assert.deepEqual(openedBy("forestDeep"), [
     "forestPack",
     "forestDeep2",
@@ -150,10 +155,12 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   assert.deepEqual(openedBy("forestDeep2"), ["forestDeep3"]);
   assert.deepEqual(openedBy("forestDeep3"), ["forestDeep4"]);
   assert.deepEqual(openedBy("forestDeep4"), []);
+  assert.deepEqual(openedBy("wasteland"), []);
   assert.deepEqual(openedBy("forestPack"), ["forestLair", "forestRavine"]);
   assert.deepEqual(openedBy("slope"), []);
   assert.deepEqual(openedBy("forestLair"), []);
-  assert.deepEqual(openedBy("forestRavine"), []);
+  assert.deepEqual(openedBy("forestRavine"), ["deadZone"]);
+  assert.deepEqual(openedBy("deadZone"), []);
 });
 
 /** A made-up map that opens made-up rungs: its numbers are the test's, not the game's. */
