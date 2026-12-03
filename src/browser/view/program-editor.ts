@@ -127,9 +127,10 @@ export function dropRule(
 }
 /**
  * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, and „Wyczuj”, which takes
- * a resource as „Zbierz” does (D-289). Every other action names nothing — „Idź — ognisko” and the
- * actions on the campfire and the backpack among them, whose campfire and pieces the simulation
- * picks — so the editor offers it without a target.
+ * a resource as „Zbierz” does (D-289). No other action names a resource: a verb that takes an item
+ * names the item, as the data of its kind say (D-443), and every remaining action names nothing —
+ * „Idź — ognisko” and „Zapal — ognisko” among them, whose campfire the simulation picks — so the
+ * editor offers it without a target.
  */
 type ResourceAction = Extract<Action, { resource: ResourceId }>;
 
