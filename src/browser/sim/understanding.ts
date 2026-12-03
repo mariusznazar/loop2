@@ -94,17 +94,33 @@ export function suppressedOn(mapId: MapId | undefined): readonly SkillId[] {
 }
 
 /**
- * Whether the map `mapId` suppresses the skill an action kind belongs to (D-120): the action belongs to
- * a skill whose pairs name its verb (`grownBy`), and a branch's action belongs to the skill its branch
- * grows. False for an action of no skill, and where the map suppresses none or there is no map.
+ * Whether the map `mapId` suppresses every character skill that grows the pair of a verb and its
+ * target `item` (D-120), so that no character carries that pair out there; false for a pair no skill
+ * grows, and where there is no map. Judged by the pair, as the repertoire judges it, so a pair a
+ * skill the map does not suppress grows too stays open.
+ */
+export function suppressedPair(
+  mapId: MapId | undefined,
+  kind: Action["kind"],
+  item?: ItemId,
+): boolean {
+  const growers = skillsGrowing(kind, item);
+  const suppressed = suppressedOn(mapId);
+  return (
+    growers.length > 0 && growers.every((skill) => suppressed.includes(skill))
+  );
+}
+
+/**
+ * Whether the map `mapId` suppresses an action kind whole: each of its pairs of verb and target, or
+ * the verb alone for a kind that takes no item, as `suppressedPair` judges it. A branch's action is
+ * grown by the skill of its branch.
  */
 export function suppressedActionOn(
   kind: Action["kind"],
   mapId: MapId | undefined,
 ): boolean {
-  return suppressedOn(mapId).some((skill) =>
-    (SKILLS[skill] as SkillDef).grownBy.some((pair) => pair.action === kind),
-  );
+  return pairTargets(kind).every((item) => suppressedPair(mapId, kind, item));
 }
 
 /** The skills less those `suppressed` names, with their practice and their bought branches. */
@@ -345,11 +361,12 @@ export function outsideReason(
   mapId?: MapId,
 ): string | null {
   if (ruleInRepertoire(repertoire, rule)) return null;
-  if (!ruleInRepertoire(known, rule))
-    return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
-  if (!branchActionAvailable(skills, rule.action.kind))
-    return BRANCH_NOT_BOUGHT;
-  if (suppressedActionOn(rule.action.kind, mapId)) return SUPPRESSED_ON_MAP;
+  if (ruleInRepertoire(known, rule)) {
+    const { action } = rule;
+    if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
+    if (suppressedPair(mapId, action.kind, targetItem(action)))
+      return SUPPRESSED_ON_MAP;
+  }
   return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
 }
 

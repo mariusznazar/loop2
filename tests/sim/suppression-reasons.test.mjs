@@ -12,6 +12,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
 import { fullUnderstanding } from "./understanding-fixture.mjs";
 
@@ -96,6 +97,20 @@ test("an action kind is suppressed on a map by the skill its pairs name, and by 
   assert.equal(suppressedActionOn("kick", DEAD_ZONE), false);
   assert.equal(suppressedActionOn("sense", DEAD_ZONE), true);
   assert.equal(suppressedActionOn("sense", undefined), false);
+});
+
+// Catches a reason judged by the verb alone, which would read „wygaszone na tej mapie” at an action that
+// another skill of the character grows too and the map therefore leaves in the repertoire.
+test("an action that a skill the map does not suppress grows too is not suppressed there", () => {
+  // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
+  const { grownBy } = SKILLS.kicking;
+  grownBy.push({ action: "spark" });
+  try {
+    assert.equal(suppressedActionOn("spark", DEAD_ZONE), false);
+    assert.equal(suppressedActionOn("gust", DEAD_ZONE), true);
+  } finally {
+    grownBy.pop();
+  }
 });
 
 test("a discovered spell action of Martwa strefa, „Podmuch”, reads „wygaszone na tej mapie”", () => {

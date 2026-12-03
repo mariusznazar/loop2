@@ -28,15 +28,15 @@ import { checkProgram, ProgramCheckError } from "./programs.js";
 import { keptPieceByPiece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import {
-  branchActionAvailable,
-  skillProgress,
-  skillsGrowing,
-  targetItem,
-} from "./skills.js";
+import { branchActionAvailable, skillProgress, targetItem } from "./skills.js";
 import { wrapMost } from "./spells.js";
 import { pieceCount } from "./trip.js";
-import { newUnderstanding, skillsOn, suppressedOn } from "./understanding.js";
+import {
+  newUnderstanding,
+  skillsOn,
+  suppressedOn,
+  suppressedPair,
+} from "./understanding.js";
 import { blowLimit, countedWeaponItems } from "./wear.js";
 import type {
   Action,
@@ -428,24 +428,6 @@ function chest(value: unknown): Chest {
     held[oneOf(key, ITEMS)] = count(amount);
   if (pieceCount(held) > BALANCE.chestCapacity) refuse();
   return { pieces: held };
-}
-
-/**
- * Whether the map `mapId` suppresses every character skill that grows the pair of a verb and its
- * target `item` (D-120), so that no character carries that pair out there; false for a pair no skill
- * grows. Judged by the pair, as the repertoire judges it, so a pair another skill grows stays
- * admitted (D-386).
- */
-function suppressedPair(
-  mapId: MapId,
-  kind: Action["kind"],
-  item?: ItemId,
-): boolean {
-  const growers = skillsGrowing(kind, item);
-  const suppressed = suppressedOn(mapId);
-  return (
-    growers.length > 0 && growers.every((skill) => suppressed.includes(skill))
-  );
 }
 
 /**
