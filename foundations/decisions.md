@@ -7422,10 +7422,12 @@ an entry of its own (D-340).
 
 *Rationale:* Loot comes by itself, so a program needs no rule to take it, and it is a material
 counted in pieces that goes into the backpack, so what is made of it can be made in the same map
-run. The backpack's cap counts it with every other piece (D-64), and what does not fit is lost, as a
-piece is that the chest has no room for. Accepted with it: on the maps with wolves loot crowds out
-the supplies, and the game has no action that throws a thing out of the backpack, so a player who
-writes no rule that uses the loot finds the backpack full and the fire going out.
+run. Once in the backpack it is carried like every other piece, lost with a map run stopped or ended
+in death and brought to the chest only as the trip plan's list „Wynieś” names it (D-183, D-189). The
+backpack's cap counts it with every other piece (D-64), and what does not fit is lost, as a piece is
+that the chest has no room for. Accepted with it: on the maps with wolves loot crowds out the
+supplies, and the game has no action that throws a thing out of the backpack, so a player who writes
+no rule that uses the loot finds the backpack full and the fire going out.
 *Rejected:* no loot, the items gathered and made alone, with or without clothing and shields —
 nothing is won in a fight; of little cost to undo without the clothing and of middling cost with it;
 a beaten wolf leaving a skin and sometimes a fang as a knife ready for the main hand, a piece of its
@@ -9256,7 +9258,7 @@ The program of a new game and a newly created program have both trip lists empty
 
 ### D-183 — What happens to carried items when the player stops a run or completes with items outside its plan?
 
-When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in and gathered — are lost. At completion, the items outside the frozen bring list are lost. The gear of the character is no carried item: it stays with the character after each of these ends and comes back as it stood at the end of the map run, a piece the map run took from the backpack into the gear included, though it stands on no bring list and counts toward no exit cap, while a piece the map run put from the gear into the backpack shares the fate of the backpack.
+When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in, gathered or left by a beaten attack — are lost. At completion, the items outside the frozen bring list are lost. The gear of the character is no carried item: it stays with the character after each of these ends and comes back as it stood at the end of the map run, a piece the map run took from the backpack into the gear included, though it stands on no bring list and counts toward no exit cap, while a piece the map run put from the gear into the backpack shares the fate of the backpack.
 
 - **Scope:** simulation
 - **Based on:** none

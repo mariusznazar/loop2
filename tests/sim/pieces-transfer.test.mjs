@@ -344,7 +344,7 @@ test("the merge of an earning loop sends the piece a changed slot's map run left
 });
 
 test("„Zakończ”, „Restart” and „Zatrzymaj” lose the carried pieces and give the character its gear with the pieces as they stand, wear included", () => {
-  // decision: D-183 "When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in and gathered — are lost"
+  // decision: D-183 "When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in, gathered or left by a beaten attack — are lost"
   // decision: D-183 "The gear of the character is no carried item: it stays with the character after each of these ends and comes back as it stood at the end of the map run"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest"
   const entered = changing(
