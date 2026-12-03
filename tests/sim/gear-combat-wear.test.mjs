@@ -153,7 +153,7 @@ test("each turn starts one rule: „Puste” sees the gear and the backpack as t
 
 test("a stick put on in a turn is the stick the strike of the next turn takes and wears, and the strike takes none from the backpack", () => {
   // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns"
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   const program = programFromRules(
     { condition: EMPTY_HAND, action: EQUIP_STICK },
     { condition: ALWAYS, action: STRIKE },

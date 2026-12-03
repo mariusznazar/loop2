@@ -57,8 +57,8 @@ function refills(result) {
 }
 
 test("a strike with a stick in the main hand takes that stick and leaves the backpack's sticks", () => {
-  // decision: D-23 "Which piece of an item an action uses — which fuel goes into a campfire — the simulation chooses, not the program, and an action that uses an item from the gear uses the piece the gear holds (D-451)."
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear"
+  // decision: D-23 "Which piece of an item an action uses — which of the sticks of the backpack goes into a campfire — the simulation chooses, not the program, and an action that uses an item from the gear uses the piece the gear holds (D-451)."
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear"
   // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const run = carrying(program, 2, STICK_IN_HAND);
@@ -75,7 +75,7 @@ test("a strike with a stick in the main hand takes that stick and leaves the bac
 test("a strike at an empty main hand takes one stick from the backpack into the hand and strikes in the same turn", () => {
   // decision: D-457 "An empty slot of the gear stays empty until a rule puts something on it or the character uses an action that takes a piece from that slot."
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457)"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457)"
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const run = carrying(program, 3, EMPTY_GEAR);
   const runBefore = structuredClone(run);
@@ -235,7 +235,7 @@ test("a strike that takes the last stick into the hand turns no later strike int
 
 test("the map run takes the gear and the backpack its fight left, and the stick in the hand serves no action of the backpack", () => {
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil — ognisko”, „Zapal — patyk”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz — jagoda” and „Opatrz”."
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const attack = { creatureId: "wolf", attackMinute: 0, resolveMinute: 1 };
   const fighting = {

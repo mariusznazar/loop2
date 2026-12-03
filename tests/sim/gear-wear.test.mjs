@@ -195,7 +195,7 @@ test("„Załóż — opatrunek” puts the bandage into the first empty pocket,
 });
 
 test("an item goes only into the slot of its own place: a bandage leaves the main hand as it was and a stick leaves the pockets", () => {
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   const hand = runWith({ bandage: 1 }, { mainHand: "stick" });
   const bandaged = after(carrying(hand, EQUIP_BANDAGE), 1);
   assert.deepEqual(bandaged.character.gear, {

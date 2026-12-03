@@ -168,7 +168,7 @@ test("from one generator state each level above the first gives each number exac
 // tree adding blows, and a binding that moves the draw of chance.
 test("the ranks of „Mocne wiązanie” of the maker add 5 blows for each rank to the blows at the making and nothing else", () => {
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
-  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making, from the ranks its maker holds at that moment, and changes no piece made before (D-473)."
+  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)."
   for (const state of STATES.slice(0, 40)) {
     const none = drawPiece("club", maker(3), state);
     for (const rank of [1, 2, 3]) {

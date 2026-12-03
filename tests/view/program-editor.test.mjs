@@ -1179,7 +1179,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
   ])
     assert.equal(cells[kind].greyed, false, kind);
   // The cell names the verb „Uderz”; its row names the verb with the stick as its target.
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife"
   assert.equal(
     actionSentence({ kind: "strike", item: "stick" }),
     "Uderz — Patyk",

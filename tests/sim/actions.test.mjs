@@ -612,7 +612,7 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts
 // Catches the stick among the targets, a target named in the code rather than by the mark of the row,
 // and a row of the data with the mark that does not give a target.
 test("the targets of „Napraw” are the items whose row carries the mark of repair: the club and not the stick, and a second such item laid in the data", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and not the stick."
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   assert.deepEqual(itemTargets("repair"), ["club"]);
   assert.equal(ITEMS.stick.repair, undefined);
   withRows(ITEMS, { mallet: MALLET }, () => {
@@ -621,7 +621,7 @@ test("the targets of „Napraw” are the items whose row carries the mark of re
 });
 
 test("the program check takes „Napraw” with a target of repair and refuses it with another item or with none", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and not the stick."
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   const taken = checkProgram(programFromRules(rule(ALWAYS, REPAIR)), null);
   assert.deepEqual(taken.groups[0].rules[0].action, REPAIR);
   for (const action of [
@@ -785,7 +785,7 @@ test("„Napraw — Tłuk” is refused for the hand, then the wear, then the la
 // Catches a threshold, a word or a piece written into the code rather than read from the row of the
 // target: a laid weapon whose mark asks 4 blows and 2 moss answers by its own numbers.
 test("the threshold, the piece and the blows of a repair come from the mark of the target's row", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and not the stick."
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   withRows(ITEMS, { mallet: MALLET }, () => {
     const MALLET_REPAIR = { kind: "repair", item: "mallet" };
     const at = (wear, pieces) =>

@@ -4575,9 +4575,9 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-442 "The copy of a map run and the program of an earning loop hold content alone and carry no content revision"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included"
   // decision: D-456 "The gear has eight slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” and three pockets of the belt, each slot being of one place, the three pockets of the place „Kieszeń”."
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
@@ -4588,7 +4588,7 @@ test("a crafted document of the current version is refused whole as shape", () =
 // invariant: save-version
 test("a document at the edges of what the gear admits loads", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   const edges = {
     "a bandage in each of the three pockets": (document) =>
       Object.assign(ala(document).gear, {
@@ -4662,7 +4662,7 @@ test("a document at the edges of what the gear admits loads", () => {
 // the blow that breaks the weapon reaches (D-145).
 test("the counts of blows load at their edges: the stick one below its limit, and none lost", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   const edges = {
     "the stick one blow below its 8 at each place": (document) => {

@@ -166,7 +166,7 @@ function assertRefused(name, document, reason) {
 // Catches a field of pieces the save writes and the load does not read, reads loosely or drops, so
 // that the pieces are lost at the first reload, or a game the game writes that its own load refuses.
 test("a document of the current version holding pieces in the chest, the backpack, the gear and a combat result loads into the state it describes", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const document = documentWithPieces();
   assert.equal(document.version, SAVED_GAME_VERSION);
@@ -307,7 +307,7 @@ test("a document of version 13 is refused as version, whatever its game holds", 
 // missing or one more.
 test("a crafted piece, or a holder of pieces with a key missing or one more, is refused whole as shape", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   assert.equal(
     loadSavedGame(documentWithPieces()).ok,
@@ -574,7 +574,7 @@ test("a sent map run holds the pieces of the gear of its character and none in i
 // Catches a fight whose result drops the pieces of the backpack or of the gear, and a map run that loses
 // its pieces when the turns resolve.
 test("the result of a fight carries the pieces of the backpack and the gear as its turns left them, and the map run holds them after the fight", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   const { run } = newMapRun(MAPS.forest, 1, KICKING, {
     mapId: "forest",
     characterId: 1,
@@ -721,7 +721,7 @@ const WEAR_AT = {
 // Catches a load that still reads a count of blows of the club, which wears at its pieces (D-471) and
 // whose count the game no longer holds, or one that no longer reads the stick's.
 test("the counts of blows hold the stick alone: a count of the club among them, or none of the stick, is refused whole as shape, at each place", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   const game = documentWithPieces().game;
   for (const [place, wearOf] of Object.entries(WEAR_AT))
@@ -823,7 +823,7 @@ function withShortForest(streak, body) {
 // out, and each game minute of it is saved and loaded back.
 test("every game minute of a map run that made, put on, struck with to its break, repaired and brought out a club saves and loads back alike", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   withShortForest(40, () => {
     const worn = club(12, 20, 18);
     const older = club(13, 22, 12);

@@ -124,7 +124,7 @@ const breaks = (result) =>
 // that of another club of the character, or leaves out the bought ranks; and a break at the blows of
 // the kind (20) or of another club rather than at the blows of its own piece.
 test("two clubs of different numbers deal their own damage and break at their own blows, whatever the other club of the character holds", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage of the piece in the main hand where its weapon is kept piece by piece (D-471)"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage of the piece in the main hand where its weapon is kept piece by piece (D-471)"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // decision: D-451 "An action that uses a piece of a kind kept piece by piece uses the piece the gear holds."
   // decision: D-473 "A branch of combat acts at the blow, from the character that strikes (D-144)."
@@ -300,7 +300,7 @@ const DRAW = streamState(5, "piece");
 // Catches blows of a rank of „Mocne wiązanie” added at the strike, taken from the striker rather than
 // the maker, or taken off a piece made with the rank.
 test("a rank of „Mocne wiązanie” gives the club blows at its making, and a rank the striker buys after it changes no club made", () => {
-  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making, from the ranks its maker holds at that moment, and changes no piece made before (D-473)."
+  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)."
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment: the piece keeps it for good, a rank bought later changes no piece already made, and a character that uses a piece another made gets the branch of the maker, not its own."
   const plain = drawPiece("club", toolmaking({}), DRAW).piece;
   const bound = drawPiece("club", toolmaking({ strongBinding: 1 }), DRAW).piece;

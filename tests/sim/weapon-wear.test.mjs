@@ -159,7 +159,7 @@ function withAla(change = {}) {
 
 test("a new character has lost no blow of the stick, and holds a count for no other item, the club, kept piece by piece, included", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   const [ala] = createCharacter(newKnowingGame(), "Ala").state.team.characters;
   assert.deepEqual(ala.wear, { stick: 0 });
 });
@@ -203,7 +203,7 @@ test("the limit of blows of a weapon counted in pieces is the blows its data giv
 // Catches a strike that wears no weapon, wears it by more than one blow, wears the other kind, or wears
 // the kind of the weapon in the hand rather than the kind it struck with.
 test("each strike with a stick loses one blow of its count, and each with a club one blow of its piece and none of the counts", () => {
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // The wolf's 24 health takes four strikes of the stick, the last at its dodge below 8, and two of the club.
   const stick = fight([always(STRIKE_STICK)], {
@@ -229,7 +229,7 @@ test("each strike with a stick loses one blow of its count, and each with a club
 
 // Catches a kick, a dodge or „Ucisk” counted as a blow of the weapon in the hand.
 test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", () => {
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   const held = { gear: { mainHand: "stick" }, wear: { stick: 3 } };
   const kicks = fight([always(KICK)], held);
   const dodges = fight([always(DODGE)], held);
@@ -265,7 +265,7 @@ test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", (
 // code rather than read from its row or the blows of its piece, stays in the hand when it breaks, keeps
 // its count (or its piece) after the break, or leaves the turn of its break unmarked or marks another turn.
 test("the strike that reaches the weapon's limit breaks the piece: the main hand is empty, the stick's count is 0 and that turn alone is marked", () => {
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off; taking the weapon off on the screen Postać and „Załóż” leave the count as it stands, a break sets the count of its kind to zero"
   const stick = fight([always(STRIKE_STICK), always(KICK)], {

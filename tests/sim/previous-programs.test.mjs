@@ -863,7 +863,7 @@ function programStriking(strike) {
 
 // invariant: previous-save-programs-reader
 test("a program of a document of version up to 12 with the former „Uderz — patyk” is read and appended with the strike with the stick as its target, and with exactly its content otherwise", () => {
-  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk”, „Zjedz — jagoda” into „Zjedz — Jagoda”, „Zasil — ognisko” into „Zasil — Patyk” and „Zapal — patyk” into „Zapal — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
   // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
   assert.ok(
     SAVED_GAME_VERSION > 12,
@@ -934,7 +934,7 @@ test("a program of a document of version 13 holding the former „Uderz — paty
 
 // invariant: previous-save-programs-reader
 test("a field of the former strike beyond its kind is dropped, and the program is appended with the strike with the stick alone", () => {
-  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk”, „Zjedz — jagoda” into „Zjedz — Jagoda”, „Zasil — ognisko” into „Zasil — Patyk” and „Zapal — patyk” into „Zapal — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
   const read = readPreviousPrograms(
     documentOfVersion(12, {
       Pola: programStriking({
@@ -959,7 +959,7 @@ test("a field of the former strike beyond its kind is dropped, and the program i
 
 // invariant: previous-save-programs-reader
 test("a program of a version up to 12 holding an action the translation does not name is still skipped and named, whatever else it holds", () => {
-  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
+  // decision: D-401 "Before that check, the reader translates in a program each kind of action that a change of the game rewrote into the action that took its place, with the same item as its target — „Uderz — patyk” into „Uderz — Patyk”, „Zjedz — jagoda” into „Zjedz — Jagoda”, „Zasil — ognisko” into „Zasil — Patyk” and „Zapal — patyk” into „Zapal — Patyk” — and changes nothing else of the program, which is still accepted only through the check the program editor uses."
   // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
   const refused = {};
   for (const [label, action] of [
