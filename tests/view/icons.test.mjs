@@ -225,9 +225,9 @@ const ACTION_ICONS = [
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
-  { name: "Zapal — ognisko, Zapal — patyk", icon: "match-tip" },
-  { name: "Zasil — ognisko", icon: "logging" },
-  { name: "Zjedz — jagoda", icon: "meal" },
+  { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
+  { name: "Zasil", icon: "logging" },
+  { name: "Zjedz", icon: "meal" },
   { name: "Opatrz, Ucisk", icon: "bandage-roll" },
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Kopnij", icon: "boot-kick" },
@@ -334,7 +334,7 @@ test("the section credits the bandage's icon, the first aid kit by Delapouite, a
   );
 });
 
-test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz — jagoda”", () => {
+test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz”", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
@@ -347,7 +347,7 @@ test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/bandage-roll\.html"/,
   );
-  assert.match(textOfMarkup(items[at - 1]), /^Zjedz — jagoda: /);
+  assert.match(textOfMarkup(items[at - 1]), /^Zjedz: /);
   assert.equal(
     items.filter((item) => item.includes("bandage-roll.html")).length,
     1,

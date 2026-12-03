@@ -163,10 +163,10 @@ test("the start of an action gives its entry in the words of the rule's row, wit
     started(10, { kind: "gather", resource: "stick" }),
     started(15, { kind: "walkTo", resource: "berry" }),
     started(20, { kind: "explore" }),
-    started(40, { kind: "eat" }),
+    started(40, { kind: "eat", item: "berry" }),
   ]);
   assert.deepEqual(rowsOf(chronicle, "action", 4), [
-    entry(40, "action", "Zjedz — jagoda"),
+    entry(40, "action", "Zjedz — Jagoda"),
     entry(20, "action", "Eksploruj"),
     entry(15, "action", "Idź — Jagoda"),
     entry(10, "action", "Zbierz — Patyk"),
@@ -275,16 +275,16 @@ test("an attack places the paragraph at its minute among the entries, and the ne
   const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [started(3, { kind: "explore" })]);
   recordEvents(chronicle, state, [attacked(5)]);
-  recordEvents(chronicle, state, [started(9, { kind: "eat" })]);
+  recordEvents(chronicle, state, [started(9, { kind: "eat", item: "berry" })]);
   assert.deepEqual(rowsOf(chronicle), [
-    entry(9, "action", "Zjedz — jagoda"),
+    entry(9, "action", "Zjedz — Jagoda"),
     { paragraph: 5 },
     entry(3, "action", "Eksploruj"),
     waitAt(0),
   ]);
   assert.deepEqual(rowsOf(chronicle, "combat"), [{ paragraph: 5 }]);
   assert.deepEqual(rowsOf(chronicle, "action"), [
-    entry(9, "action", "Zjedz — jagoda"),
+    entry(9, "action", "Zjedz — Jagoda"),
     entry(3, "action", "Eksploruj"),
     waitAt(0),
   ]);
@@ -292,7 +292,7 @@ test("an attack places the paragraph at its minute among the entries, and the ne
   recordEvents(chronicle, state, [attacked(20)]);
   assert.deepEqual(rowsOf(chronicle), [
     { paragraph: 20 },
-    entry(9, "action", "Zjedz — jagoda"),
+    entry(9, "action", "Zjedz — Jagoda"),
     entry(3, "action", "Eksploruj"),
     waitAt(0),
   ]);
@@ -522,7 +522,7 @@ test("„Restart” clears the entries and the paragraph and keeps the tab and t
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   const { chronicle, state } = sentChronicle();
-  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat" })]);
+  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat", item: "berry" })]);
   recordEvents(chronicle, state, [waitStarted(12)]);
   chronicle.pickTab("terrain");
   chronicle.pickFilter("world");
@@ -540,7 +540,7 @@ test("„Restart” clears the entries and the paragraph and keeps the tab and t
 test("„Zakończ” clears the entries and the paragraph", () => {
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const { chronicle, state } = sentChronicle();
-  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat" })]);
+  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat", item: "berry" })]);
   const version = chronicle.snapshot().version;
   chronicle.record(end(state), state);
   assert.deepEqual(rowsOf(chronicle), []);
@@ -823,9 +823,9 @@ test("a filter's window holds its newest entries up to its size, newest first, a
     { kind: "streakLost", minute: 2, streak: 2, cause: "hunger" },
     started(3, { kind: "gather", resource: "stick" }),
     { kind: "campfireExtinguished", minute: 4, at: { q: 1, r: 1 } },
-    started(5, { kind: "eat" }),
+    started(5, { kind: "eat", item: "berry" }),
   ]);
-  const eat = entry(5, "action", "Zjedz — jagoda");
+  const eat = entry(5, "action", "Zjedz — Jagoda");
   const gather = entry(3, "action", "Zbierz — Patyk");
   assert.deepEqual(chronicle.window("action", 2).more, true);
   assert.deepEqual(rowsOf(chronicle, "action", 2), [eat, gather]);
@@ -858,15 +858,15 @@ test("the paragraph stands in the window of Wszystko only where the window reach
   recordEvents(chronicle, state, [attacked(5)]);
   recordEvents(chronicle, state, [
     started(9, { kind: "gather", resource: "stick" }),
-    started(12, { kind: "eat" }),
+    started(12, { kind: "eat", item: "berry" }),
   ]);
   assert.deepEqual(rowsOf(chronicle, "all", 2), [
-    entry(12, "action", "Zjedz — jagoda"),
+    entry(12, "action", "Zjedz — Jagoda"),
     entry(9, "action", "Zbierz — Patyk"),
     { paragraph: 5 },
   ]);
   assert.deepEqual(rowsOf(chronicle, "all", 1), [
-    entry(12, "action", "Zjedz — jagoda"),
+    entry(12, "action", "Zjedz — Jagoda"),
   ]);
 });
 
