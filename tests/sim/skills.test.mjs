@@ -331,8 +331,8 @@ test("numeric branches shorten exploration, crafting, both spells and eating at 
       10,
     ],
     [{ kind: "lightCampfire" }, "flameSpell", { quickHand: 3 }, 2],
-    [{ kind: "lightItem" }, "flameSpell", { quickHand: 3 }, 2],
-    [{ kind: "eat" }, "eating", { quickMeal: 3 }, 2],
+    [{ kind: "lightItem", item: "stick" }, "flameSpell", { quickHand: 3 }, 2],
+    [{ kind: "eat", item: "berry" }, "eating", { quickMeal: 3 }, 2],
   ]) {
     const run = ready(action, ranks(skill, purchased));
     const fixture = {
@@ -372,12 +372,12 @@ test("meal and walking bonuses apply to their own actions when both are bought",
     },
   };
   const before = structuredClone(fixture);
-  for (const [kind, minutes] of [
-    ["eat", 4],
-    ["wander", 3],
+  for (const [action, minutes] of [
+    [{ kind: "eat", item: "berry" }, 4],
+    [{ kind: "wander" }, 3],
   ]) {
-    const started = pickActivity(fixture, program({ kind })).run;
-    assert.equal(started.current.activity.action.kind, kind);
+    const started = pickActivity(fixture, program(action)).run;
+    assert.equal(started.current.activity.action.kind, action.kind);
     assert.equal(
       started.current.endMinute - started.current.startMinute,
       minutes,
@@ -530,7 +530,10 @@ test("clean flame needs no stick but still costs ten energy; item lighting still
   assert.equal(result.campfires[0].minutesLeft, 60);
   assert.equal(result.character.backpack.stick, 0);
   assert.deepEqual(result.practice, { flameSpell: 1 });
-  assert.equal(actionFeasible(fixture, { kind: "lightItem" }), false);
+  assert.equal(
+    actionFeasible(fixture, { kind: "lightItem", item: "stick" }),
+    false,
+  );
   assert.deepEqual(landed({ ...fixture, natureEnergy: 9 }).practice, {});
 });
 
@@ -539,16 +542,14 @@ test("crafting, feeding, item lighting and eating grant one only when their effe
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
-  for (const [kind, skill, pieces] of [
-    ["craftCampfire", "campfireCrafting", 6],
-    ["feedCampfire", "campfireCrafting", 1],
-    ["lightItem", "flameSpell", 1],
-    ["eat", "eating", 1],
+  for (const [action, skill, pieces] of [
+    [{ kind: "craftCampfire" }, "campfireCrafting", 6],
+    [{ kind: "feedCampfire", item: "stick" }, "campfireCrafting", 1],
+    [{ kind: "lightItem", item: "stick" }, "flameSpell", 1],
+    [{ kind: "eat", item: "berry" }, "eating", 1],
   ]) {
-    const run = ready(
-      { kind },
-      ranks("campfireCrafting", { carefulFeeding: 2 }),
-    );
+    const { kind } = action;
+    const run = ready(action, ranks("campfireCrafting", { carefulFeeding: 2 }));
     const fixture = {
       ...run,
       body: { ...run.body, satiety: 101 },
@@ -671,7 +672,7 @@ test("completion pays this minute's practice once to the runner of a run begun b
       ...sent.run,
       streak: 479,
       practice: { smallItemGathering: 7 },
-      current: ready({ kind: "eat" }).current,
+      current: ready({ kind: "eat", item: "berry" }).current,
       character: {
         ...sent.run.character,
         backpack: { ...sent.run.character.backpack, berry: 1 },

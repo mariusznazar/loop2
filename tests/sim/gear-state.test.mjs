@@ -216,9 +216,9 @@ function endingWithStickInHand(action, sticks) {
   };
 }
 
-test("„Zasil — ognisko” burns no stick of the main hand", () => {
+test("„Zasil — Patyk” burns no stick of the main hand", () => {
   // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
-  const feed = { kind: "feedCampfire" };
+  const feed = { kind: "feedCampfire", item: "stick" };
   const unfed = minuteBeforePick(
     endingWithStickInHand(feed, 0),
     MAPS.forest,
@@ -232,9 +232,9 @@ test("„Zasil — ognisko” burns no stick of the main hand", () => {
   assert.equal(fed.character.gear.mainHand, "stick");
 });
 
-test("„Zapal — patyk” lights no stick of the main hand", () => {
+test("„Zapal — Patyk” lights no stick of the main hand", () => {
   // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
-  const light = { kind: "lightItem" };
+  const light = { kind: "lightItem", item: "stick" };
   const unlit = minuteBeforePick(
     endingWithStickInHand(light, 0),
     MAPS.forest,

@@ -263,11 +263,11 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
     campfires: [{ at: { ...at }, minutesLeft: 10 }],
   };
   assert.equal(
-    actionRefusal(byACampfire, { kind: "feedCampfire" }),
-    "brak opału: patyk",
+    actionRefusal(byACampfire, { kind: "feedCampfire", item: "stick" }),
+    "brakuje 1 × patyk",
   );
   assert.equal(
-    actionRefusal(byACampfire, { kind: "lightItem" }),
+    actionRefusal(byACampfire, { kind: "lightItem", item: "stick" }),
     "brakuje 1 × patyk",
   );
   assert.equal(

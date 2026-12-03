@@ -459,7 +459,7 @@ test("nature energy does not come back above its cap of 100", () => {
 test("nature energy stays between 0 and its cap of 100 at every game minute", () => {
   // invariant: nature-energy-range
   const LIGHTING = programFromRules(
-    rule({ kind: "lightItem" }),
+    rule({ kind: "lightItem", item: "stick" }),
     rule({ kind: "wander" }),
   );
   const lightingRun = (natureEnergy, satiety) => {

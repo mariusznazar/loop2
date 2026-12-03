@@ -532,7 +532,7 @@ const ROWS = [
       current: ending(run, { kind: "lightCampfire" }),
     }),
     actions: ["feedCampfire"],
-    // D-121: with „Zasil — ognisko”, in one discovery line.
+    // D-121: with „Zasil”, in one discovery line.
     conditions: ["natureEnergyBelow"],
     items: [],
     trees: ["campfireCrafting"],
@@ -545,7 +545,7 @@ const ROWS = [
         ...run.character,
         backpack: { ...run.character.backpack, stick: 1 },
       },
-      current: ending(run, { kind: "lightItem" }),
+      current: ending(run, { kind: "lightItem", item: "stick" }),
     }),
     actions: ["feedCampfire"],
     conditions: ["natureEnergyBelow"],
@@ -606,7 +606,7 @@ test("a lighting that takes no hold, for want of sticks, reveals nothing", () =>
   // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const state = prepared(START, (run) => ({
-    current: ending(run, { kind: "lightItem" }),
+    current: ending(run, { kind: "lightItem", item: "stick" }),
   }));
   const result = advanceMinutes(state, 1);
   assert.deepEqual(discoveries(result.events), []);

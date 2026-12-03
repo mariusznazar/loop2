@@ -39,9 +39,9 @@ const ALWAYS = { kind: "always" };
 const WANDER = { kind: "wander" };
 const CRAFT = { kind: "craftCampfire" };
 const LIGHT_CAMPFIRE = { kind: "lightCampfire" };
-const LIGHT_ITEM = { kind: "lightItem" };
-const FEED = { kind: "feedCampfire" };
-const EAT = { kind: "eat" };
+const LIGHT_ITEM = { kind: "lightItem", item: stick };
+const FEED = { kind: "feedCampfire", item: stick };
+const EAT = { kind: "eat", item: berry };
 const TO_CAMPFIRE = { kind: "walkToCampfire" };
 const NEW_ACTIONS = [CRAFT, LIGHT_CAMPFIRE, LIGHT_ITEM, FEED, EAT, TO_CAMPFIRE];
 const rule = (condition, action) => ({ condition, action });
@@ -159,9 +159,9 @@ test("the six actions are on the closed list with their labels and minutes", () 
   assert.deepEqual(listed, {
     craftCampfire: ["Wytwórz — ognisko", 20],
     lightCampfire: ["Zapal — ognisko", 5],
-    lightItem: ["Zapal — patyk", 5],
-    feedCampfire: ["Zasil — ognisko", 5],
-    eat: ["Zjedz — jagoda", 5],
+    lightItem: ["Zapal", 5],
+    feedCampfire: ["Zasil", 5],
+    eat: ["Zjedz", 5],
     walkToCampfire: ["Idź — ognisko", null],
   });
   for (const { kind } of NEW_ACTIONS)
@@ -234,7 +234,7 @@ test("„Zapal — ognisko” is feasible at a campfire here that is not burning
   );
 });
 
-test("„Zapal — patyk” is feasible on a revealed tile with a stick, and nowhere else", () => {
+test("„Zapal — Patyk” is feasible on a revealed tile with a stick, and nowhere else", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-72 "A character crafts a campfire and lights a stick on a revealed tile"
@@ -256,7 +256,7 @@ test("„Zapal — patyk” is feasible on a revealed tile with a stick, and now
   );
 });
 
-test("„Zasil — ognisko” is feasible at a burning campfire here, with a piece of fuel", () => {
+test("„Zasil — Patyk” is feasible at a burning campfire here, with a piece of fuel", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-69 "Each feeding of a campfire burning at the feeding's start adds, at the feeding's end, its minutes of burning"
@@ -280,7 +280,7 @@ test("„Zasil — ognisko” is feasible at a burning campfire here, with a pie
   );
 });
 
-test("„Zjedz — jagoda” is feasible with a piece of food, and not without", () => {
+test("„Zjedz — Jagoda” is feasible with a piece of food, and not without", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   assert.equal(actionFeasible(at({ [berry]: 1 }), EAT), true);
@@ -751,15 +751,15 @@ test("the price of an action names the pieces it uses up and the nature energy i
     pieces: [{ item: "stick", count: 2 }],
     natureEnergy: 10,
   });
-  assert.deepEqual(price("lightItem"), {
+  assert.deepEqual(price("lightItem", {}, "stick"), {
     pieces: [{ item: "stick", count: 1 }],
     natureEnergy: 10,
   });
-  assert.deepEqual(price("feedCampfire"), {
+  assert.deepEqual(price("feedCampfire", {}, "stick"), {
     pieces: [{ item: "stick", count: 1 }],
     natureEnergy: 0,
   });
-  assert.deepEqual(price("eat"), {
+  assert.deepEqual(price("eat", {}, "berry"), {
     pieces: [{ item: "berry", count: 1 }],
     natureEnergy: 0,
   });
@@ -799,7 +799,7 @@ test("a finished action takes from the backpack and from the nature energy exact
       50,
     );
     const done = after(endingNext(before, action), 1);
-    const price = actionPrice(action.kind, skills);
+    const price = actionPrice(action.kind, skills, action.item);
     const expected = { ...before.character.backpack };
     for (const { item, count } of price.pieces) expected[item] -= count;
     const label = `${action.kind} ${JSON.stringify(skills)}`;
