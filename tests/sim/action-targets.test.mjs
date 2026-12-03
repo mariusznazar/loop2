@@ -765,6 +765,8 @@ const UNTOUCHED = {
 const CARRIED = { berry: 2, stick: 2 };
 
 test("the end of „Zjedz”, „Zasil” and „Zapal” uses one piece of its target, though another thing of the same use is carried", () => {
+  // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”, whose targets are the things to light of the game's data, ordinary actions of the character carried out outside combat, whose price is the pieces they use, the sticks of a campfire or the piece of the target, and nature energy"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price in the game's data, and the energy leaves when the spell takes place"
   // decision: D-363 "So are „Zjedz”, „Zasil” and „Zapal” with an item as the target, the price of each target being one piece of it, with the nature energy for „Zapal”"
   withItems(USES, () => {
     assert.deepEqual(

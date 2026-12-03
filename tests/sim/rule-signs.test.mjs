@@ -258,6 +258,8 @@ test("„Zjedz”, „Zasil” and „Zapal” short of their target name it, th
   // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 4 × patyk”, and „Zjedz — {rzecz}”, „Zasil — {rzecz}” and „Zapal — {rzecz}” short of their target there, „brakuje 1 × {rzecz}”, after a reason of the tile or of the campfire"
   // decision: D-380 "„Wytwórz — ognisko” and „Zapal — {rzecz}” on a tile not revealed, „kafelek nieodkryty”"
   // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason"
+  // decision: D-72 "Every thing to light is lit on a revealed tile alone, as the stick is"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price in the game's data"
   withSecondUse(() => {
     const others = { stick: 3, berry: 3, probe: 0 };
     const bare = carrying(revealedHere(freshRun()), others);
