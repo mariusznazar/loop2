@@ -939,18 +939,18 @@ export const deadZoneClubAndBandages = program({
       rules: [
         [itemBelow("club", 1), craft("club")],
         [itemBelow("rope", 1), craft("rope")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
       ],
     },
     {
       name: "Zapasy",
       rules: [
+        [always, explore],
         [itemBelow("stick", 2), gather("stick")],
         [itemBelow("berry", 4), gather("berry")],
-        [itemBelow("fiber", 3), gather("fiber")],
         [itemBelow("stick", 2), walkTo("stick")],
         [itemBelow("berry", 4), walkTo("berry")],
-        [itemBelow("fiber", 3), walkTo("fiber")],
-        [always, explore],
         [itemBelow("stick", 2), wander],
         [itemBelow("berry", 4), wander],
       ],
