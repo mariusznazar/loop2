@@ -907,8 +907,11 @@ export const forestDeepSparkBest = program({
  * `deadZoneNoFire` with the club: it takes two stones from the chest and makes the club from a stone,
  * a stick and a rope, the rope from the fibre of the map. The groups of combat and dressing are those of
  * `forestBandages`, with the strike with the club first. It makes a bandage from the moss of the map
- * while it holds fewer than two, and dresses below 70 health. Its thresholds are written once and
- * are not tuned to a result.
+ * while it holds fewer than two, and dresses below 70 health. What takes time from survival, which is
+ * dressing outside a fight, making a bandage and making the club, with the gathering for both, stands
+ * below every group of `deadZoneNoFire`; in a fight, where the thing is itself survival, the pressure
+ * of a bandage and the club stand above the strikes of that program. Its thresholds are written once
+ * and are not tuned to a result.
  */
 export const deadZoneClubAndBandages = program({
   take: [["stone", 2]],
@@ -922,6 +925,18 @@ export const deadZoneClubAndBandages = program({
         [always, equip("club")],
         [always, strikeWith("club")],
         ...FIGHT.rules,
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("stick", 2), wander],
+        [itemBelow("berry", 4), wander],
       ],
     },
     DRESSING,
@@ -941,18 +956,6 @@ export const deadZoneClubAndBandages = program({
         [itemBelow("rope", 1), craft("rope")],
         [itemBelow("fiber", 3), gather("fiber")],
         [itemBelow("fiber", 3), walkTo("fiber")],
-      ],
-    },
-    {
-      name: "Zapasy",
-      rules: [
-        [always, explore],
-        [itemBelow("stick", 2), gather("stick")],
-        [itemBelow("berry", 4), gather("berry")],
-        [itemBelow("stick", 2), walkTo("stick")],
-        [itemBelow("berry", 4), walkTo("berry")],
-        [itemBelow("stick", 2), wander],
-        [itemBelow("berry", 4), wander],
       ],
     },
   ],

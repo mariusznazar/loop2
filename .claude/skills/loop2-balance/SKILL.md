@@ -247,6 +247,13 @@ among the programs of the check and of every measurement, so the wall's characte
 of its chain stay as they are; it is left out only of the first row. A holder that the caller leaves
 out of the list stands in the first row, and the labels under the table show it.
 
+For every later map, a reference program that holds a thing or a spell is built on a base program, the
+one without it, by one rule that covers both cases, with no exception: a rule that takes time from
+survival, such as making an item, gathering for the thing or dressing outside combat, stands below
+every group of the base program; a rule that is itself survival thanks to the thing or the spell, such
+as a strike with the club in combat or „Otul” against the cold, stands in its survival group above the
+base counterpart.
+
 Where the task of a wall asks for it, the tables of the comparison in the description of its request for
 the merge name in each row, beside the label, the thing the row holds or lacks, such as the spell, the
 club or the bandage, so the reader sees what the rows differ by. This is an exception, for those tables
