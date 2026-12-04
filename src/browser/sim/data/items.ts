@@ -106,8 +106,8 @@ export type ItemDef = {
     blows: number;
   };
   /**
-   * Present for an item held together by binding: the blows it withstands rise with the bought
-   * ranks of „Mocne wiązanie” (D-379), and with no other item's.
+   * Present for an item held together by binding: the blows a weapon so marked withstands rise with
+   * the bought ranks of „Mocne wiązanie” (D-379), and no other item's do.
    */
   binding?: true;
   /**

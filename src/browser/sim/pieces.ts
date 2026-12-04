@@ -134,10 +134,10 @@ function makerLevel(kind: PieceKind, maker: CharacterSkills | null): number {
  * the draw (D-470, D-472, D-473). Each number is a whole number of the interval around the number of
  * the kind that the row's width gives, moved up by the row's bonus for each level of the maker above
  * the first; the blows more of the ranks of the maker that raise them (`bindingBlowsOf`) are added at
- * the making to a kind whose numbers hold blows. `maker` holds the skills of the maker at the moment
- * of the making, and is `null` for a piece won, which has chance alone: the numbers of a maker at the
- * first level with no rank. The one function serves both (D-476). The skills and the state passed are
- * not changed.
+ * the making of a weapon, and of no other kind (D-379). `maker` holds the skills of the maker at the
+ * moment of the making, and is `null` for a piece won, which has chance alone: the numbers of a maker
+ * at the first level with no rank. The one function serves both (D-476). The skills and the state
+ * passed are not changed.
  */
 export function drawPiece(
   item: ItemId,
@@ -154,7 +154,7 @@ export function drawPiece(
     const low = centres[name] + (level - 1) * bonus - width / 2;
     return low + Math.floor(step.value * (width + 1));
   });
-  if (maker !== null && names.includes("blows"))
+  if (maker !== null && ITEMS[kind].weapon !== undefined)
     numbers.blows += bindingBlowsOf(maker, kind);
   return {
     piece: { kind, numbers, wear: 0 },

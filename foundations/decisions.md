@@ -7900,10 +7900,12 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   buyer alone; the three branches of „Wytwarzanie prostych narzędzi” with their prices, „Mocne
   wiązanie” giving the club 5 blows more for each rank and the stick, the rope and the bandage none,
   adding them to the blows of a club at its making from the ranks of its maker and nothing else, and
-  a rank bought after the making or held by the striker changing no club made, „Sprawne ręce” making
-  the rope and the club 2 minutes sooner for each rank and the bandage not, „Naprawa” costing 3 and
-  opening „Napraw” to its buyer alone, and an item laid in the data getting „Mocne wiązanie” by its
-  mark and „Sprawne ręce” by its pair of the tree with no change of the branches; the five spell
+  a rank bought after the making or held by the striker changing no club made, a shield and a piece
+  of clothing marked for binding, laid in the data, getting no blows from it at their making,
+  „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not,
+  „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and an item laid in the data getting
+  „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree with no change of the
+  branches; the five spell
   trees standing last among the fifteen character skills with their names, thresholds and the
   actions that grow them, and the elemental mage's predispositions holding them; the nine branches
   of the spell trees with their names, prices, descriptions, units and previews and the effect each
