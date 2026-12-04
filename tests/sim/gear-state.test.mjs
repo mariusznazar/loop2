@@ -95,10 +95,13 @@ test("the items the data give each place fit its slots, and the stone and the ro
     ["fiberLeggings", "legs"],
     ["bandage", "pocket1"],
     ["poultice", "pocket1"],
+    ["stoneHatchet", "pocket1"],
     ["bandage", "pocket2"],
     ["poultice", "pocket2"],
+    ["stoneHatchet", "pocket2"],
     ["bandage", "pocket3"],
     ["poultice", "pocket3"],
+    ["stoneHatchet", "pocket3"],
   ]);
   assert.equal(ITEMS.stone.fits, undefined);
   assert.equal(ITEMS.rope.fits, undefined);
@@ -115,10 +118,13 @@ test("with no item fitting the second hand, the head, the torso or the legs, tho
       ["fangKnife", "mainHand"],
       ["bandage", "pocket1"],
       ["poultice", "pocket1"],
+      ["stoneHatchet", "pocket1"],
       ["bandage", "pocket2"],
       ["poultice", "pocket2"],
+      ["stoneHatchet", "pocket2"],
       ["bandage", "pocket3"],
       ["poultice", "pocket3"],
+      ["stoneHatchet", "pocket3"],
     ]);
   });
 });
