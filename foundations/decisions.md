@@ -7212,19 +7212,22 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   three weapons hold each of them as a target of „Uderz” by its row alone, fitting the main hand,
   with the numbers of its row: the stone knife wears longer than the club and strikes weaker, the
   spear strikes harder and wears shorter, and the fang knife beats the stone knife in both numbers.
+  The tests of the slice that adds the shield hold its reduction in the second hand: the wolf's bite
+  of 7 dealt as 5 with a shield of 2, the bear's of 20 as 17 with one of 3, a shield in the backpack
+  lowering none, a dodge of 5
+  with a shield of 2 leaving the next bite at 0, the same with the dodge's rank of „Zwinny odskok”, a
+  shield of 9 leaving a bite of 7 at 0, and the practice of the dodge counted only where the dodge
+  itself takes damage, not where the shield does.
   Unheld: a strike of the stone knife, the spear or the fang knife in a fight, and their breaking. For
-  the strike of those three weapons in a fight, a shield in the second hand, a creature's dodge, the
-  end of an encounter and „Iskra” with the three ranks of „Mocniejsza iskra”, which no test holds yet,
-  an agent compares a change with the part no test holds:
+  the strike of those three weapons in a fight, a creature's dodge, the end of an encounter and
+  „Iskra” with the three ranks of „Mocniejsza iskra”, which no test holds yet, an agent compares a
+  change with the part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first
     bite of the next; „Iskra” dealing 12 with the three ranks of „Mocniejsza iskra” bought; „Uderz —
-    Włócznia” dealing the damage of the spear piece in the main hand; a bite of 7 taken with a
-    shield of reduction 3 dealing 4, and after a dodge that takes 5 dealing none
+    Włócznia” dealing the damage of the spear piece in the main hand
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter
-    lowering the first bite of the next; „Iskra” asking for a target; a shield in the backpack
-    lowering a blow; a blow lowered by a shield below zero; damage a shield takes away growing „Unik
-    przed ciosem”
+    lowering the first bite of the next; „Iskra” asking for a target
 - **Origin:** none
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a single pending reduction describes the next strike rather than a store of protection. A shield takes a fixed number from a blow, as a dodge does, so the player reads its gain from the number of the piece; it takes it from what the dodge left, and the practice of the dodge grows only where the dodge itself removes damage (D-193). The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; with two ranks of the dodge branch the dodge takes the whole strike of the wolf; later tuning is a change of data and tests. „Iskra” deals 6 damage as the stick does, and 12 with its branch bought in full, as much as the club of the data deals, so a mage with energy and no weapon strikes as the club does while its energy lasts; the 10 damage and the 3 a rank of the predecessor game would let a mage with no weapon strike harder than the stick and hardly weaker than the club, though a map asks for a weapon stronger than the stick. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are.
@@ -13643,12 +13646,14 @@ chronicle, and the record of a turn of an encounter holds nothing of a shield's 
   giving no event of the break; a cap that breaks in the map run of an earning loop gone from the
   character and kept out of the chest; the wear of a cap lasting from one manual map run into the
   next and into the chest as it is taken off, and reaching the character from the map run of an
-  earning loop. For the wear of a shield by the blows it takes and its break, and for the chronicle
-  at a break, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: a shield bearing no wear from a blow a dodge brought to 0; a shield with one blow left
-    breaking at the blow that reaches it, the second hand empty and the record of that turn holding
-    nothing of the break; a cap that breaks in a manual map run, the chronicle of that map run
-    holding no entry of it
+  earning loop; and the wear of a shield one blow at each creature's blow that reaches it with damage
+  above 0 after a dodge, a blow a dodge brought to 0 wearing none, the wear kept in its piece from one
+  encounter to the next, and its break at its last blow leaving the second hand empty and the record
+  of that turn holding nothing of the break. For the carry of a shield's wear through a map run, and
+  for the chronicle at a break, which no test holds yet, an agent compares a change with the part no
+  test holds:
+  - complies: a cap that breaks in a manual map run, the chronicle of that map run holding no entry
+    of it
   - violates: a shield that enters its next map run with the blows it took set back to nothing; an
     entry of the chronicle at the break of a piece of clothing or of a shield
 - **Origin:** none
@@ -13704,10 +13709,13 @@ Every number the game's data give a kind kept piece by piece is a number of the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-470
-- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's or a shield's, and no wear before it is drawn; the numbers of a piece of clothing and of a shield drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow or minute more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield or the minutes of a piece of clothing; the load keeping the numbers of a weapon, a piece of clothing and a shield at the edges of what a piece admits, and the wear of each below its blows or its minutes; the minutes a piece of clothing is worn in a map run counted at that piece, a piece of its kind carried beside it keeping its own wear, and staying with the piece as „Załóż” takes it off into the backpack, from one manual map run into the next and as it is taken off into the chest. For the counting of the blows a shield takes in a map run, and their staying with the shield as it moves, which no test holds yet, an agent compares a change with the part no test holds:
+- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's or a shield's, and no wear before it is drawn; the numbers of a piece of clothing and of a shield drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow or minute more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield or the minutes of a piece of clothing; the load keeping the numbers of a weapon, a piece of clothing and a shield at the edges of what a piece admits, and the wear of each below its blows or its minutes; the minutes a piece of clothing is worn in a map run counted at that piece, a piece of its kind carried beside it keeping its own wear, and staying with the piece as „Załóż” takes it off into the backpack, from one manual map run into the next and as it is taken off into the chest. The blows a shield takes, counted at its piece from one encounter to the next, and a shield breaking at
+  its own blows, are held as well. For the carry of a shield's blows through a map run, and their
+  staying with the shield as it is taken off into the chest, which no test holds yet, an agent
+  compares a change with the part no test holds:
   - complies: the blows a shield has taken counted at that shield, which keeps them as it is taken
     off into the chest
-  - violates: a count of blows that a character keeps for a kind of shield
+  - violates: a shield taken off into the chest with the blows it took set back to nothing
 - **Origin:** none
 
 *Rationale:* Every number the data give a kind kept piece by piece is the piece's, so two pieces of a kind differ in all of them and not in one, and the wear, the blows a piece has borne, is its own as its blows to bear are. Accepted with it: two numbers and the wear stand at a piece on the screen; every number the data give a kind kept piece by piece later is a number of the piece too; the spread of both numbers moves the result of a fight with the club more than the spread of one would; cheap to undo.
@@ -13812,14 +13820,12 @@ Beyond these comparisons the numbers of these items are no requirement of the ga
   the stone knife withstanding more blows than the club, the spear dealing more damage than the
   club, and the fang knife more damage and more blows than the stone knife; each piece of clothing
   insulating more than nothing, the leather tunic more than the fibre one and the fur tunic more
-  than the leather one, and the shield taking more than nothing off a blow; and in a map run on Las
-  the body cooling less in each piece of clothing of the catalog than with nothing worn, less in the
-  leather tunic than in the fibre one and less in the fur tunic than in the leather one. For the
-  damage of a blow taken with the shield held, which no test holds yet, an agent compares a change
-  with the part no test holds:
-  - complies: a bite of the wolf taken with the hide shield in the second hand dealing less than
-    with the second hand empty
-  - violates: a bite that deals as much with the shield held as without it
+  than the leather one, and the shield taking more than nothing off a blow, a shield of
+  reduction 2 in the second hand lowering the wolf's bite of 7 to 5 against the empty hand, and one
+  of reduction 3 the bear's of 20 to 17;
+  and in a map run on Las the body cooling less in each piece of clothing of the catalog than with
+  nothing worn, less in the leather tunic than in the fibre one and less in the fur tunic than in the
+  leather one.
 - **Origin:** none
 
 *Rationale:* Getting an item is to give an advantage that is worth the gathering and still asks for
