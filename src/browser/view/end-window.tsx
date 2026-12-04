@@ -15,12 +15,14 @@
  */
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { MAPS, type MapId } from "../sim/data/maps.js";
+import { ADD_RULE_REASON } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
 import { combatText } from "./combat-line.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
+  type DiscoveryLine,
   discoveryLine,
   endCostLine,
   endRenewalLine,
@@ -55,6 +57,36 @@ export type EndWindowProps = {
   lastMinutes: readonly ChronicleEntry[];
   controls: EndWindowControls;
 };
+
+/**
+ * The discovery the window names (D-122): its text, „Dodaj regułę z tym” (D-313) and, while that is
+ * disabled, the reason under the button, which the button names by `aria-describedby`.
+ */
+function EndWindowDiscovery({
+  discovery,
+  onAddRule,
+}: {
+  discovery: DiscoveryLine;
+  onAddRule: () => void;
+}) {
+  const reasonId = useId();
+  return (
+    <div className="end-window-discovery">
+      <p className="end-window-discovery-text">{discovery.text}</p>
+      <ReactButton
+        text="Dodaj regułę z tym"
+        disabled={!discovery.canAdd}
+        describedBy={discovery.canAdd ? undefined : reasonId}
+        onClick={() => onAddRule()}
+      />
+      {discovery.canAdd ? null : (
+        <p id={reasonId} className="end-window-discovery-reason">
+          {ADD_RULE_REASON.endWindow}
+        </p>
+      )}
+    </div>
+  );
+}
 
 /** The window once the map run has ended; it mounts when the window appears and takes the focus then. */
 function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
@@ -132,14 +164,10 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </div>
         )}
         {discovery === null ? null : (
-          <div className="end-window-discovery">
-            <p className="end-window-discovery-text">{discovery.text}</p>
-            <ReactButton
-              text="Dodaj regułę z tym"
-              disabled={!discovery.canAdd}
-              onClick={() => controls.addRule()}
-            />
-          </div>
+          <EndWindowDiscovery
+            discovery={discovery}
+            onAddRule={() => controls.addRule()}
+          />
         )}
         {cost === null ? null : (
           <p

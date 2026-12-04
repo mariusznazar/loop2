@@ -29,6 +29,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/clock.ts`                        | copy        | —        |
 | `src/browser/view/combat-line.ts`                  | copy        | —        |
 | `src/browser/view/controls/react-button.tsx`       | copy        | —        |
+| `src/browser/view/controls/react-hint.tsx`         | copy        | —        |
 | `src/browser/view/controls/react-number-field.tsx` | copy        | —        |
 | `src/browser/view/controls/react-pick-cell.tsx`    | copy        | —        |
 | `src/browser/view/controls/react-select-list.tsx`  | copy        | —        |
@@ -50,6 +51,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/header-rows.tsx`                 | copy        | —        |
 | `src/browser/view/headquarters-entry.ts`           | do not copy | —        |
 | `src/browser/view/headquarters.tsx`                | copy        | —        |
+| `src/browser/view/hint-moments.ts`                 | copy        | —        |
+| `src/browser/view/hint-tracker.ts`                 | copy        | —        |
 | `src/browser/view/knowledge-entry.ts`              | copy        | —        |
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |
 | `src/browser/view/knowledge-screen.tsx`            | copy        | —        |
