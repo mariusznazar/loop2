@@ -318,6 +318,58 @@ test("the rows the window lies over are out of reach while it stands, those abov
   }
 });
 
+// Breaks: the grown height of the list taken away while the window stands, to be measured and set
+// again at each new drawing of the window. A browser lays the shorter page out at that reading and
+// moves a page scrolled to its end up, so the press of the mouse on a cell, which draws the window
+// anew, moves the cell from under the pointer and the click picks nothing. Also breaks: a list that
+// keeps its old height once the window ends higher.
+test("a new drawing of a window that reaches past the end of the list reads no box with the list's height taken away, and the list follows the window as it ends higher", async () => {
+  await withPage(async (page) => {
+    const windowBox = [120, 600];
+    layOut(page.window, [
+      [".rule-panel", windowBox],
+      [".rule-list", [0, 440]],
+    ]);
+    const laid = page.window.Element.prototype.getBoundingClientRect;
+    const game = await wiredPanel(page, gameWith(), "programs");
+    await openRow(game.root, 2);
+    await press(
+      windowOf(game.root).querySelector('button[aria-label^="Czynność:"]'),
+    );
+    const list = game.root.querySelector(".rule-list");
+    assert.equal(list.style.minHeight, "600px", "precondition: grown");
+    const heights = [];
+    page.window.Element.prototype.getBoundingClientRect = function box() {
+      heights.push(list.style.minHeight);
+      const given = laid.call(this);
+      if (this !== list) return given;
+      // As a browser lays the list out: as tall as its own height or its minimum, the greater.
+      const bottom = Math.max(
+        440,
+        Number.parseFloat(list.style.minHeight) || 0,
+      );
+      return { ...given, bottom, height: bottom };
+    };
+    const cellNamed = (name) =>
+      [...windowOf(game.root).querySelectorAll(".pick-cell")].find(
+        (cell) => cell.querySelector(".pick-cell-name").textContent === name,
+      );
+
+    // The press of the mouse on a cell gives it the focus, and the window is drawn anew.
+    await inAct(() => cellNamed("Wytwórz").focus());
+    assert.equal(
+      cellNamed("Wytwórz").tabIndex,
+      0,
+      "precondition: the window drawn anew",
+    );
+    assert.deepEqual([...new Set(heights)], ["600px"]);
+
+    windowBox[1] = 500;
+    await inAct(() => cellNamed("Eksploruj").focus());
+    assert.equal(list.style.minHeight, "500px");
+  });
+});
+
 // Breaks: the list watched for a change of its size, which the window itself makes as it grows the
 // list to hold it; or the boxes laid inside the watch's own callback, where the height it sets may take
 // the page's scrollbar away and widen the window in the same frame. Either way Chromium reports an
