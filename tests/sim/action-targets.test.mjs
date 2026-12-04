@@ -712,6 +712,18 @@ test("„Zjedz”, „Zasil” and „Zapal” cost one piece of their target, �
   });
 });
 
+// Catches a price read from any item given, so that a caller prices an action the check of a program
+// refuses: „Zjedz” with the moss costing a piece of moss, or „Zapal” with it costing nature energy.
+test("a verb with a target given an item it does not take is priced as the bare verb, with no piece and no nature energy", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
+  for (const verb of ["eat", "feedCampfire", "lightItem", "tend", "pressure"])
+    assert.deepEqual(
+      actionPrice(verb, {}, "moss"),
+      { pieces: [], natureEnergy: 0 },
+      verb,
+    );
+});
+
 /**
  * The map run of Las after the game minute in which `action` ends: the backpack holds `pieces` and
  * nothing else, a campfire with 30 minutes left stands on the character's tile, and the body stands

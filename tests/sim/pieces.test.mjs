@@ -508,9 +508,31 @@ test("a piece one unit more worn breaks where the unit reaches its limit: the bl
   });
 });
 
+// Catches a row whose draws miss a number of its kind, which fails at the first making with no word
+// of the item, and a draw of a number its kind does not name that is passed over.
+test("a row of a kind kept piece by piece whose draws name other numbers than those of its kind is named as a fault", () => {
+  withLaidRows(() => {
+    const { insulation, minutes } = CAP.drawn;
+    for (const [what, drawn] of [
+      ["a draw lacking", { insulation }],
+      ["a draw more", { insulation, minutes, damage: insulation }],
+      ["a draw of another number", { insulation, damage: minutes }],
+      ["no draws", undefined],
+    ]) {
+      ITEMS.cap = { ...CAP, drawn };
+      assert.throws(
+        () => drawPiece("cap", null, 1),
+        /pieces: cap is not a kind of piece with its draws/,
+        what,
+      );
+    }
+  });
+});
+
 // Catches a strike aimed at a kind of piece that is no weapon that deals a damage no number of the
 // piece gives, or that faults for want of a piece.
 test("a strike aimed at a kind of piece that is no weapon deals no damage, with a piece of it or without", () => {
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon"
   withLaidRows(() => {
     const strike = { kind: "strike", item: "targe" };
     assert.equal(combatDamage(strike, pieceOfKind("targe")), null);

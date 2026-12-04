@@ -4,6 +4,7 @@ import {
   fitsSlot,
   gearSlots,
 } from "./character.js";
+import { itemTargets } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
@@ -124,16 +125,21 @@ export type ActionPrice = {
  * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
  * of its target's row names (D-363, D-443, D-145); the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
- * (D-363). A strike has no price, whatever its target, and nor does any action of walking, gathering
- * or any other of combat. Pure.
+ * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
+ * price, whatever its target, and nor does any action of walking, gathering or any other of combat.
+ * Pure.
  */
 export function actionPrice(
   kind: Action["kind"],
   skills: CharacterSkills,
   item?: ItemId,
 ): ActionPrice {
+  const target =
+    item !== undefined && itemTargets(kind).includes(item) ? item : undefined;
   const natureEnergy =
-    kind === "lightItem" && item === undefined ? 0 : energyPrice(kind, skills);
+    kind === "lightItem" && target === undefined
+      ? 0
+      : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
   switch (kind) {
     case "craftCampfire":
@@ -146,9 +152,9 @@ export function actionPrice(
       });
       break;
     case "craft":
-      if (item !== undefined)
+      if (target !== undefined)
         pieces.push(
-          ...(ITEMS[item].recipe?.uses ?? []).map((use) => ({ ...use })),
+          ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
     case "lightItem":
@@ -156,10 +162,10 @@ export function actionPrice(
     case "eat":
     case "tend":
     case "pressure":
-      if (item !== undefined) pieces.push({ item, count: 1 });
+      if (target !== undefined) pieces.push({ item: target, count: 1 });
       break;
     case "repair": {
-      const repair = item === undefined ? undefined : ITEMS[item].repair;
+      const repair = target === undefined ? undefined : ITEMS[target].repair;
       if (repair !== undefined) pieces.push({ ...repair.uses });
       break;
     }
@@ -652,7 +658,7 @@ export function combatDamage(
     if (!keptPieceByPiece(item)) return weapon.damage;
     if (piece === null || piece.kind !== item)
       throw new Error(`combat: no piece of ${item} to strike with`);
-    return piece.numbers.damage;
+    return piece.numbers.damage!;
   }
   return null;
 }

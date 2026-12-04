@@ -330,7 +330,7 @@ export const BRANCHES = {
     description: "Krótsze jedzenie",
     costs: [1, 1, 1],
     effect: { kind: "duration", actions: ["eat"], amount: 1 },
-    preview: { base: 5, step: -1, unit: "min", minimum: 1 },
+    preview: { base: 0, step: 1, unit: "min skrócenia" },
   },
   strongerRoll: {
     skill: "tending",

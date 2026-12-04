@@ -18,10 +18,10 @@ import type {
 
 /**
  * The numbers of a piece by their names, each one a number its kind's row gives the kind (D-471). A
- * piece holds the names of its kind (`pieceNumberNames`) and no other, though the type names them
- * all, so a number is read only of a piece whose kind names it.
+ * piece holds the names of its kind (`pieceNumberNames`) and no other, so each name is optional in
+ * the type, and a reader states by `!` that the kind of its piece names the number it reads.
  */
-export type PieceNumbers = Record<PieceNumberName, number>;
+export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 
 /**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
@@ -56,11 +56,22 @@ export function keptPieceByPiece(item: ItemId): item is PieceKind {
   return ITEMS[item].keeping === "piece-by-piece";
 }
 
+/** Whether the draws of a row name the numbers given: each of them and no other. */
+function drawsExactly(
+  drawn: Partial<Record<PieceNumberName, NumberDraw>>,
+  names: readonly PieceNumberName[],
+): boolean {
+  return (
+    Object.keys(drawn).length === names.length &&
+    names.every((name) => drawn[name] !== undefined)
+  );
+}
+
 /**
  * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
  * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
- * that is counted, or whose row gives it no draws, or the numbers of none of `NUMBERED` or of more
- * than one.
+ * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
+ * draws name other numbers than those of its kind.
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
@@ -73,13 +84,18 @@ function rowOfKind(item: ItemId): {
   const given = NUMBERED_PROPERTIES.filter(
     (property) => row[property] !== undefined,
   );
-  if (!keptPieceByPiece(item) || given.length !== 1 || row.drawn === undefined)
+  const drawn = row.drawn ?? {};
+  if (
+    !keptPieceByPiece(item) ||
+    given.length !== 1 ||
+    !drawsExactly(drawn, NUMBERED[given[0]].names)
+  )
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
   return {
     kind: item,
     ...NUMBERED[given[0]],
-    centres: row[given[0]] as Partial<PieceNumbers> as PieceNumbers,
-    drawn: row.drawn,
+    centres: row[given[0]] as PieceNumbers,
+    drawn,
   };
 }
 
@@ -96,7 +112,7 @@ export function wearLimit({
   kind,
   numbers,
 }: Pick<Piece, "kind" | "numbers">): number {
-  return numbers[rowOfKind(kind).limit];
+  return numbers[rowOfKind(kind).limit]!;
 }
 
 /** The numbers of the names given, each the one `numberOf` gives for its name, asked in their order. */
@@ -104,9 +120,7 @@ function numbersOf(
   names: readonly PieceNumberName[],
   numberOf: (name: PieceNumberName) => number,
 ): PieceNumbers {
-  return Object.fromEntries(
-    names.map((name) => [name, numberOf(name)]),
-  ) as PieceNumbers;
+  return Object.fromEntries(names.map((name) => [name, numberOf(name)]));
 }
 
 /**
@@ -115,7 +129,7 @@ function numbersOf(
  */
 export function pieceOfKind(item: ItemId): Piece {
   const { kind, names, centres } = rowOfKind(item);
-  return { kind, numbers: numbersOf(names, (name) => centres[name]), wear: 0 };
+  return { kind, numbers: numbersOf(names, (name) => centres[name]!), wear: 0 };
 }
 
 /**
@@ -151,11 +165,11 @@ export function drawPiece(
     const { width, bonus } = drawn[name]!;
     const step = nextRandom(current);
     current = step.state;
-    const low = centres[name] + (level - 1) * bonus - width / 2;
+    const low = centres[name]! + (level - 1) * bonus - width / 2;
     return low + Math.floor(step.value * (width + 1));
   });
   if (maker !== null && ITEMS[kind].weapon !== undefined)
-    numbers.blows += bindingBlowsOf(maker, kind);
+    numbers.blows = numbers.blows! + bindingBlowsOf(maker, kind);
   return {
     piece: { kind, numbers, wear: 0 },
     state: current,

@@ -45,10 +45,10 @@ export function pieceWords(piece: Piece): string {
   const limit = wearLimit(piece);
   const start = `${capitalized(row.name)} — ${limit - piece.wear} z ${limit}`;
   if (row.clothing !== undefined)
-    return `${start} min, −${piece.numbers.insulation} % chłodu`;
+    return `${start} min, −${piece.numbers.insulation!} % chłodu`;
   if (row.shield !== undefined)
-    return `${start} ciosów, zdejmuje ${damageCount(piece.numbers.reduction)}`;
-  return `${start} ciosów, ${damageCount(piece.numbers.damage)}`;
+    return `${start} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
+  return `${start} ciosów, ${damageCount(piece.numbers.damage!)}`;
 }
 
 /**

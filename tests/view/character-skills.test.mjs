@@ -333,7 +333,7 @@ test("the numerical branches of the other trees read as they do today", () => {
   );
   assert.equal(
     branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
-    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz 3 min → po kupnie 2 min · cena 1",
+    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz 2 min skrócenia → po kupnie 3 min skrócenia · cena 1",
   );
 });
 

@@ -34,7 +34,7 @@ function clothingOn(pieces: GearPieces): { slot: GearSlot; piece: Piece }[] {
  */
 export function wornInsulation(worn: Worn): number {
   const sum = clothingOn(worn.gearPieces).reduce(
-    (total, { piece }) => total + piece.numbers.insulation,
+    (total, { piece }) => total + piece.numbers.insulation!,
     0,
   );
   return Math.min(BALANCE.body.insulationCap, sum);
@@ -58,7 +58,7 @@ export function shieldReduction(
 ): number {
   const piece = character.gearPieces.secondHand;
   if (piece === null || ITEMS[piece.kind].shield === undefined) return 0;
-  return piece.numbers.reduction;
+  return piece.numbers.reduction!;
 }
 
 /**

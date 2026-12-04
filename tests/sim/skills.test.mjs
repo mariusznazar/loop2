@@ -877,7 +877,7 @@ test("„Mocne wiązanie” gives the club 5 blows more for each rank and the st
   assert.equal(bindingBlowsOf({}, "club"), 0, "a character with no skill");
 });
 
-/** An item no map and no recipe of the game holds: the rope's words, a recipe of 3 minutes, the mark of binding. */
+/** A weapon no map and no recipe of the game holds: the rope's words, a recipe of 3 minutes, the mark of binding. */
 const TWIG = {
   name: "witka",
   plural: { few: "witki", many: "witek" },
@@ -885,13 +885,16 @@ const TWIG = {
   iconTitle: "Rope coil icon",
   revealedBy: { kind: "gathered", item: "fiber" },
   recipe: { uses: [{ item: "fiber", count: 1 }], minutes: 3 },
+  weapon: { damage: 1 },
   binding: true,
 };
 
-// Catches a branch that names the rope or the club in the code of the simulation: an item laid in the
+// Catches a branch that names the rope or the club in the code of the simulation: a weapon laid in the
 // data gets „Mocne wiązanie” by the mark of its row and „Sprawne ręce” by the pair of the tree, not
-// before, and the shortening stops at the floor of one minute of D-374.
-test("an item laid in the data gets „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
+// before, and the shortening stops at the floor of one minute of D-374. Catches too the blows of the
+// binding given to a marked item that is no weapon.
+test("a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
   // decision: D-379 "„Mocne wiązanie” and „Sprawne ręce” take their targets from the game's data — the mark of binding of an item and the pairs of an action and a target that grow the tree — and not from names of items in the code, so a later item of this tree gets them by a row of data"
   // decision: D-374 "An action shortened by bought branches lasts at least one game minute"
   assert.ok(!Object.hasOwn(ITEMS, "twig"), "precondition: no item twig");
@@ -907,6 +910,8 @@ test("an item laid in the data gets „Mocne wiązanie” by its mark and „Spr
       "its pair is no pair of the tree yet",
     );
     assert.equal(bindingBlowsOf(both(2), "twig"), 10, "its mark carries");
+    ITEMS.twig = { ...TWIG, weapon: undefined };
+    assert.equal(bindingBlowsOf(both(2), "twig"), 0, "no weapon, no blows");
     pairs.push({ action: "craft", item: "twig" });
     assert.equal(actionMinutes(3, "craft", both(1), "twig"), 1);
     assert.equal(
