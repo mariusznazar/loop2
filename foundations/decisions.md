@@ -7209,20 +7209,15 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   dealing 6, and 8 with a rank of „Mocniejsza iskra”, the data giving it its 6 and the rank its 2;
   „Podmuch” ending the encounter in flight at the mage's action, the wolf unbeaten and its health as
   it was; „Zawierucha” taking the wolf's next two turns; the three spells of combat among the
-  actions of the data with their status words for the record. The tests of the slice that adds the
-  three weapons hold each of them as a target of „Uderz” by its row alone, fitting the main hand,
-  with the numbers of its row: the stone knife wears longer than the club and strikes weaker, the
-  spear strikes harder and wears shorter, and the fang knife beats the stone knife in both numbers.
-  The tests of the slice that adds the shield hold its reduction in the second hand: the wolf's bite
-  of 7 dealt as 5 with a shield of 2, the bear's of 20 as 17 with one of 3, a shield in the backpack
-  lowering none, a dodge of 5
-  with a shield of 2 leaving the next bite at 0, the same with the dodge's rank of „Zwinny odskok”, a
-  shield of 9 leaving a bite of 7 at 0, and the practice of the dodge counted only where the dodge
-  itself takes damage, not where the shield does.
-  Unheld: a strike of the stone knife, the spear or the fang knife in a fight, and their breaking. For
-  the strike of those three weapons in a fight, a creature's dodge, the end of an encounter and
-  „Iskra” with the three ranks of „Mocniejsza iskra”, which no test holds yet, an agent compares a
-  change with the part no test holds:
+  actions of the data with their status words for the record; the stone knife, the spear and the fang
+  knife targets of „Uderz” beside the stick and the club; a shield in the second hand lowering the
+  wolf's bite of 7 to 5 with a reduction of 2 and the bear's of 20 to 17 with one of 3, a shield in
+  the backpack lowering none, a dodge of 5 and a shield of 2 leaving the next bite at 0, as a dodge
+  raised by ranks of „Zwinny odskok” does, a shield of 9 leaving a bite of 7 at 0, and the practice
+  of the dodge counted only where the dodge itself takes damage, not where the shield does. For the
+  strike of the stone knife, the spear and the fang knife in a fight and their breaking, for a
+  creature's dodge, the end of an encounter and „Iskra” with the three ranks of „Mocniejsza iskra”,
+  which no test holds yet, an agent compares a change with the part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first
     bite of the next; „Iskra” dealing 12 with the three ranks of „Mocniejsza iskra” bought; „Uderz —
@@ -7264,8 +7259,8 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   setting the stick's count to 0, a character with no practice included, and losing the clubs the
   character carried while the clubs of the chest keep their wear, while one that leaves the gear
   gives the map run's counts and pieces; a judging changing no count; the targets of „Napraw” the
-  items whose row carries the mark of repair, the club and not the stick, and the check of a program
-  refusing „Napraw — Patyk”; „Napraw — Tłuk” using up one rope after 10 minutes and giving back 10
+  items whose row carries the mark of repair, the club and the spear and not the stick, and the check
+  of a program refusing „Napraw — Patyk”; „Napraw — Tłuk” using up one rope after 10 minutes and giving back 10
   blows to the piece in the main hand alone, its numbers as they were and the club of the backpack
   and the counts untouched, leaving the club in the hand, refused in the minutes of an attack, below
   10 lost blows and with an empty main hand, from which it takes nothing from the backpack; „Opatrz”
@@ -7281,13 +7276,12 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   in it or a club that has lost no blow; landing with an empty hand, with another item in it or with
   a club that has lost no blow it takes no energy and gives no practice, and with another item in
   the hand changes no count and no piece; with a club worn by 1 blow or by 12 it is carried out,
-  paying 15 nature energy and giving one practice, waiting for no number of lost blows. The tests of
-  the slice that adds the spear and the knives hold the spear's mark of binding and its repair row,
-  one rope giving back 10 blows as the club's does, and the knives with neither mark, and a test of the
-  data holds that the mark of binding stands only on a kind kept piece by piece. Unheld: the refusal of „Napraw — Włócznia” at 9
-  lost blows and its giving back at 10, the wear of a stone knife in a fight, and the extra blows of
-  the binding on the spear. For the spear and the knives in those parts, which no test holds yet, an
-  agent compares a change with the part no test holds:
+  paying 15 nature energy and giving one practice, waiting for no number of lost blows; the row of
+  the spear carrying the mark of binding and the mark of repair, one rope giving back 10 blows as the
+  club's does, and the rows of the knives carrying neither mark. For the refusal of „Napraw —
+  Włócznia” at 9 lost blows and its giving back at 10, for „Odnów — Włócznia”, for the wear of a
+  stone knife in a fight and for the extra blows of the binding on the spear, which no test holds yet,
+  an agent compares a change with the part no test holds:
   - complies: „Napraw — Włócznia” refused at a spear that has lost 9 blows and giving back 10 blows
     to one that has lost 10; „Odnów — Włócznia” renewing the spear of the main hand; a stone knife
     losing one blow with each of its strikes
@@ -10824,21 +10818,20 @@ one of these causes names the first of „jeszcze nieodkryte: {name}”, „gał
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
 - **Verification:** invariants: rule-state-from-pick. tests: one reason for a rule that cannot
-  start, the world coming before the nature energy; the reason naming the thing refused in the words
-  of the game, in lower case and with no dot before the name, „tu nie leży mech”, „brakuje 4 ×
-  patyk”, „brakuje 1 × jagoda” and „brak energii natury: {ma} z {trzeba}” among them, and „gałąź
-  niewykupiona” and „jeszcze nieodkryte: {name}” for a rule outside the repertoire; „wygaszone na
-  tej mapie” for a rule whose action belongs to a skill the map of the map run suppresses, and, for
-  a rule outside the repertoire for several causes, the first of „jeszcze nieodkryte: {name}”,
-  „gałąź niewykupiona” and „wygaszone na tej mapie”, on a map that suppresses and on one that does
-  not. For the place of combat and of the backpack in the order of the reasons, an agent compares a
+  start, the world and the backpack coming before the nature energy, „Zapal” with a thing laid in a
+  test reading with no piece of it and no nature energy the lack of the thing; the reason naming the
+  thing refused in the words of the game, in lower case and with no dot before the name, „tu nie leży
+  mech”, „brakuje 4 × patyk”, „brakuje 1 × jagoda” and „brak energii natury: {ma} z {trzeba}” among
+  them, and „gałąź niewykupiona” and „jeszcze nieodkryte: {name}” for a rule outside the repertoire;
+  „wygaszone na tej mapie” for a rule whose action belongs to a skill the map of the map run
+  suppresses, and, for a rule outside the repertoire for several causes, the first of „jeszcze
+  nieodkryte: {name}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, on a map that suppresses
+  and on one that does not. For the place of combat in the order of the reasons, an agent compares a
   change with the part no invariant and no test holds:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; „Zapal — Patyk” on a
-    revealed tile with no stick and too little nature energy reading „brakuje 1 × patyk”
+    on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; „brak energii natury: 7 z 10” beside „Zapal —
-    Patyk” with no stick in the backpack
+    „Zbierz — Mech” in the minutes of an attack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the
@@ -12247,12 +12240,15 @@ przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup p
   for a turn of „Ucisk” with no refill; the entry of the loot in its three forms, with no actor, at the
   game minute the turns resolve, after the paragraph of its encounter and the entries of its turns, and
   the count before a name only above one, in real encounters with a wolf beaten with room in the
-  backpack, with room for one piece and with a full backpack, in `tests/view/chronicle-loot.test.mjs`.
-  No test holds that the paragraph of the encounter names no loot, nor the lower case of the names of
-  the items, which the data already give in lower case, so a change of either is left to review. An
-  agent compares a change with the part no test holds:
-  - complies: the paragraph of the encounter names no loot, and the loot has its own entry only
-  - violates: the loot named in the paragraph of the encounter; an entry for each piece of the loot
+  backpack, with room for one piece and with a full backpack. For the paragraph of the encounter
+  naming no loot and for the names of a list written in lower case, which no test holds, since the
+  data give the names of the loot in lower case already, an agent compares a change with the part no
+  test holds:
+  - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and
+    naming neither the skin nor the fang; a thing of the loot whose data begin its name with a
+    capital letter written in lower case in the list of the entry
+  - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written
+    with the capital letter its data give it
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
@@ -12854,10 +12850,9 @@ and a fight — the mage stays where it stands.
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
   mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
-  stands, with no walk. For the one fuel and the one food of today's data — the stick, the only
-  fuel, and the berry, the only food — the tests hold „Zasil — Patyk” to the campfire, and „Zapal —
-  Patyk” and „Zjedz — Jagoda” standing where they stand. Fuels and foods beyond these, and mushrooms
-  and herbs as targets, which no test holds yet, stay unheld; an agent compares a change with the
+  stands, with no walk. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light
+  other than the stick, „Zjedz” with a food other than the berry and „Zbierz” and „Obchód” with
+  mushrooms or herbs as the target, which no test holds yet, an agent compares a change with the
   part no test holds:
   - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zbierz — Grzyb”
     leaving it where it stands
@@ -13472,7 +13467,7 @@ The screen Postać shows every slot of the gear, a slot that no item of the game
 - **Relations:** derives from D-451
 - **Verification:** tests: each slot of the gear standing on the screen Postać with its name when
   empty. For a slot that no item of the game fits, of which the game's data have none and which no
-  test lays, an agent compares a change with the part no test holds:
+  test lays on the screen Postać, an agent compares a change with the part no test holds:
   - complies: the tile of „Nogi” standing on the screen Postać with its name, empty, in data that
     fit no item to the legs
   - violates: the tile of „Nogi” shown on the screen Postać only where the data hold an item that
@@ -13685,13 +13680,15 @@ Which items are counted and which are kept piece by piece, where the numbers of 
 
 The game's data say of each kind of item whether it is counted or kept piece by piece. A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords; a counted item, such as a stick or a berry, is a count of pieces alike. Clothing and shields are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted.
 
+The data mark for binding (D-379) only a weapon kept piece by piece.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** tests: every row of the items' data carrying the mark of its keeping; the club, the stone knife, the spear, the fang knife, each piece of clothing and the shield kept piece by piece and every other kind of the data counted; each kind kept piece by piece giving the numbers of a weapon, of a piece of clothing or of a shield, one of the three, and drawing each of them; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a piece of clothing or of the shield with the numbers of another kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece.
+- **Verification:** tests: every row of the items' data carrying the mark of its keeping; no row of the data carrying the mark of binding but that of a weapon kept piece by piece; the club, the stone knife, the spear, the fang knife, each piece of clothing and the shield kept piece by piece and every other kind of the data counted; each kind kept piece by piece giving the numbers of a weapon, of a piece of clothing or of a shield, one of the three, and drawing each of them; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a piece of clothing or of the shield with the numbers of another kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece.
 - **Origin:** none
 
-*Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, while loot is a material of making and food, fuel and poultices are a stock that is used up.
+*Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, while loot is a material of making and food, fuel and poultices are a stock that is used up. A weapon the data mark for binding is kept piece by piece, since „Mocne wiązanie” adds its blows to a piece at its making (D-473), so a weapon counted in pieces would carry the mark and get nothing from the branch.
 *Rejected:* kinds of items described by numbers in the game's data, with every piece of a kind alike — it ends in several very similar clubs that differ in details; clothing and shields counted in pieces, as sticks are — two caps are always alike, against the aim that two swords are two different swords, of middling cost to undo.
 
 ### D-470 — Where do the numbers of an item's piece come from?

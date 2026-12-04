@@ -162,7 +162,7 @@ test("the spear is bound with rope, mended with rope like the club, and the kniv
 });
 
 test("a row carrying the mark of binding is a weapon kept piece by piece, so no counted kind is bound", () => {
-  // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece"
+  // decision: D-469 "The data mark for binding (D-379) only a weapon kept piece by piece."
   for (const [id, row] of Object.entries(ITEMS)) {
     if (row.binding === true) {
       assert.equal(row.keeping, "piece-by-piece", id);
