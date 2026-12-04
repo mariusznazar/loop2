@@ -796,7 +796,11 @@ test("Las has an ambient temperature of 25 degrees in its map data", () => {
 test("the body starts at its caps, with the rates and thresholds of D-387", () => {
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   // decision: D-387 "A gathering lasts 10 game minutes and succeeds with the chance 0.7"
-  assert.deepEqual(BALANCE.body, {
+  // The cap of what worn clothing takes from the cooling is a number of the body's data (D-58)
+  // and none of D-387.
+  const numbers = { ...BALANCE.body };
+  delete numbers.insulationCap;
+  assert.deepEqual(numbers, {
     startTemperature: 37.0,
     startSatiety: 100,
     startHealth: 100,

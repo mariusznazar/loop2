@@ -53,6 +53,7 @@ import { nextRandom, streamState } from "./random.js";
 import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
+import { wornInsulation, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
 import { meetsSolving } from "./solving.js";
 import type {
@@ -591,14 +592,15 @@ function extinguishedEvents(
 
 /**
  * One game minute, in the order of D-71, up to the pick. First the body, warmed by what burns on
- * its tile and by Otulina, which passes its minute there (`wrapMinute`), and the nature energy
- * regained after satiety has fallen; where the character dies, the
- * step stops there: what burns and the tiles stay as they
- * stood, the current activity too, giving no finish, and no program rule is picked. Otherwise what
- * burns loses a minute and the tiles renew their stock; then, when the current activity ends in
- * this minute, its finish applies. Combat minutes skip the body, the nature energy and Otulina included, and
- * the ordinary action, advancing only the world and streak here. `finishMinute` must follow to resolve combat, completion,
- * attacks and the ordinary pick. Where the step takes a streak above zero to zero, its events begin
+ * its tile and by Otulina, which passes its minute there (`wrapMinute`), its cooling slowed by the
+ * clothing worn, which bears the minute in that step (`wornMinute`, D-58, D-481), and the nature
+ * energy regained after satiety has fallen; where the character dies, the step stops there: what
+ * burns and the tiles stay as they stood, the current activity too, giving no finish, and no program
+ * rule is picked. Otherwise what burns loses a minute and the tiles renew their stock; then, when the
+ * current activity ends in this minute, its finish applies. Combat minutes skip the body, the nature
+ * energy, Otulina and the wear of the clothing included, and the ordinary action, advancing only the
+ * world and streak here. `finishMinute` must follow to resolve combat, completion, attacks and the
+ * ordinary pick. Where the step takes a streak above zero to zero, its events begin
  * with the loss of the streak, in the minute of a death too, ahead of the death. A campfire whose
  * minutes of burning run out in the world's step gives its event after the loss, ahead of the
  * finished activity; the minute of a death passes no world, so it gives none. A map run that
@@ -624,7 +626,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmthAt(run, run.character.at) + warmth,
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
+    wornInsulation(run.character),
   );
+  // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
+  let character = wornMinute(run.character);
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
   const natureEnergy = regainedNatureEnergy(
     run.natureEnergy,
@@ -636,6 +641,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       run: {
         ...run,
         minute,
+        character,
         body: lived.body,
         natureEnergy,
         wrap,
@@ -662,7 +668,16 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   // instead of never; for every duration of 1 minute or more the two are the same.
   if (!run.current || minute < run.current.endMinute)
     return {
-      run: { ...run, minute, body, natureEnergy, wrap, streak, ...world },
+      run: {
+        ...run,
+        minute,
+        character,
+        body,
+        natureEnergy,
+        wrap,
+        streak,
+        ...world,
+      },
       events: [...lossEvents, ...worldEvents],
       picks: false,
     };
@@ -674,7 +689,6 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     { kind: "activityFinished", minute, activity: finished.activity },
   ];
   let tiles = world.tiles;
-  let character = run.character;
   let gatherRandom = run.gatherRandom;
   let practice = run.practice;
   let landed: Landing = {
@@ -733,7 +747,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       }
     } else if (finished.stepTo) {
       const to = finished.stepTo;
-      character = { ...run.character, at: { ...to } };
+      character = { ...character, at: { ...to } };
       events.push({
         kind: "moved",
         minute,

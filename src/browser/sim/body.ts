@@ -3,6 +3,13 @@ import type { MapDef } from "./data/maps.js";
 import { wrapLeft } from "./spells.js";
 import type { Body, DeathCause, MapRun } from "./types.js";
 import { warmthAt } from "./world.js";
+import {
+  insulatedCooling,
+  nothingWorn,
+  type Worn,
+  wornInsulation,
+  wornMinute,
+} from "./worn.js";
 
 /** Decimal places the body's numbers keep, so a threshold falls where decimal arithmetic puts it. */
 const SCALE = 1e6;
@@ -76,20 +83,22 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
 /**
  * One game minute of the body: the warmth of what burns on the character's tile less the cooling
- * of the map's ambient temperature, capped at the starting temperature; satiety falls, not below
- * 0; health falls for chilled and for starving, read from the values just computed, or rises where
- * neither, not above the starting health. Health at 0 or less stands at 0 and gives the cause of
- * death: cold where chilled, otherwise hunger. `lostHealth` says whether the character lost health
- * to cold or hunger in this minute, that is, was chilled or starving after the step; `healthLoss`
- * gives the cause of that loss from the same two readings, null where there was none. Where neither,
- * the health regained is `healthRegain`, the data's number by default (D-387), and the sum is kept at
- * the body's decimal places.
+ * of the map's ambient temperature, of which worn clothing takes `insulation` percent away, none by
+ * default, the rest kept at the body's decimal places (D-58), the temperature capped at the
+ * starting one; satiety falls, not below 0; health falls for chilled and for starving, read from
+ * the values just computed, or rises where neither, not above the starting health. Health at 0 or
+ * less stands at 0 and gives the cause of death: cold where chilled, otherwise hunger. `lostHealth`
+ * says whether the character lost health to cold or hunger in this minute, that is, was chilled or
+ * starving after the step; `healthLoss` gives the cause of that loss from the same two readings,
+ * null where there was none. Where neither, the health regained is `healthRegain`, the data's
+ * number by default (D-387), and the sum is kept at the body's decimal places.
  */
 export function bodyMinute(
   body: Body,
   warmth: number,
   map: MapDef,
   healthRegain: number = BALANCE.body.healthRegain,
+  insulation: number = 0,
 ): {
   body: Body;
   death: DeathCause | null;
@@ -97,10 +106,11 @@ export function bodyMinute(
   healthLoss: HealthLossCause | null;
 } {
   const rules = BALANCE.body;
-  const cooling = decimal(
+  const mapCooling = decimal(
     rules.coolingPerDegreeBelow *
       Math.max(0, rules.startTemperature - map.ambientTemperature),
   );
+  const cooling = decimal(insulatedCooling(mapCooling, insulation));
   const temperature = Math.min(
     rules.startTemperature,
     decimal(body.temperature + warmth - cooling),
@@ -164,18 +174,32 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
 /**
  * The game minutes `body` lasts on `map` with no warmth before the game minute in which it is first
  * chilled, counted as `bodyMinute` cools it: the minutes whose end leaves it at or above the
- * threshold of chill, so a body already below it, or at it, lasts 0. Null where the map does not
- * cool the body below the threshold at all (D-333).
+ * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
+ * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
+ * slows the cooling no more (D-481). Null where the map does not cool the body below the threshold
+ * at all (D-333).
  */
-export function minutesUntilChilled(body: Body, map: MapDef): number | null {
+export function minutesUntilChilled(
+  body: Body,
+  map: MapDef,
+  worn: Worn = nothingWorn(),
+): number | null {
   let current = body;
+  let clothed = worn;
   let minutes = 0;
   for (;;) {
-    const next = bodyMinute(current, 0, map).body;
+    const next = bodyMinute(
+      current,
+      0,
+      map,
+      BALANCE.body.healthRegain,
+      wornInsulation(clothed),
+    ).body;
     if (next.temperature < BALANCE.body.chilledBelow) return minutes;
     // Stops where the body no longer cools, also on a value that is not a number, so it cannot loop.
     if (!(next.temperature < current.temperature)) return null;
     current = next;
+    clothed = wornMinute(clothed);
     minutes += 1;
   }
 }
@@ -203,7 +227,8 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
  * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
- * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it lasts.
+ * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it lasts
+ * in the clothing the character wears.
  * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
  * are whole, rounded down by the counting.
  */
@@ -221,7 +246,7 @@ export function needNotes(
   } else if (warmthAt(run, run.character.at) > 0) {
     temperature = { kind: "fire" };
   } else {
-    const minutes = minutesUntilChilled(run.body, map);
+    const minutes = minutesUntilChilled(run.body, map, run.character);
     const wrap = wrapLeft(run);
     if (minutes === null) temperature = { kind: "not-cooling" };
     else if (wrap?.kind === "minutes")

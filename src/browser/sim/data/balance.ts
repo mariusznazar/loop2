@@ -26,6 +26,11 @@ export const BALANCE = {
     startHealth: 100,
     /** Degrees Celsius lost a minute for each degree the ambient temperature lies below the start. */
     coolingPerDegreeBelow: 0.002,
+    /**
+     * The most of that cooling, in whole percents, that worn clothing takes away, however much is
+     * worn; below 100, so a clothed body cools wherever a bare one does (D-58).
+     */
+    insulationCap: 70,
     satietyLossPerMinute: 0.6,
     /** Chilled below this temperature; starving below this satiety. */
     chilledBelow: 35.0,
