@@ -625,6 +625,11 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
       },
       { condition: { kind: "always" }, action: { kind: "strike" } },
     ],
+    // The loot a beaten wolf leaves, in pieces, in the order of its row (D-480).
+    loot: [
+      { item: "wolfHide", count: 1 },
+      { item: "wolfFang", count: 1 },
+    ],
   });
 });
 
@@ -641,6 +646,8 @@ test("the bear has its icon, 120 health, strikes for 20 and keeps one rule, a st
     health: 120,
     strikeDamage: 20,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    // The loot a beaten bear leaves: one fur (D-480).
+    loot: [{ item: "bearFur", count: 1 }],
   });
 });
 

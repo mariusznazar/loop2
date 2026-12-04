@@ -238,8 +238,14 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
   // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const attack = { creatureId: "wolf", attackMinute: 0, resolveMinute: 1 };
+  const carried = carrying(program, 1, EMPTY_GEAR);
   const fighting = {
-    ...carrying(program, 1, EMPTY_GEAR),
+    ...carried,
+    // The loot's items are keys of the backpack, as every backpack of the game holds them (D-480).
+    character: {
+      ...carried.character,
+      backpack: { ...carried.character.backpack, wolfHide: 0, wolfFang: 0 },
+    },
     current: null,
     activeCombat: attack,
     lastCombat: { ...attack, result: null },
@@ -249,7 +255,12 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
 
   assert.equal(resolved.lastCombat.result.outcome, "creatureDefeated");
   assert.deepEqual(resolved.character.gear, STICK_IN_HAND);
-  assert.deepEqual(resolved.character.backpack, NO_PIECES);
+  // The beaten wolf leaves its skin and its fang in the backpack, as its row gives (D-480).
+  assert.deepEqual(resolved.character.backpack, {
+    ...NO_PIECES,
+    wolfHide: 1,
+    wolfFang: 1,
+  });
   assert.deepEqual(fighting, before);
 
   const at = resolved.character.at;

@@ -56,6 +56,8 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
     health: 36,
     strikeDamage: 8,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    // The fox leaves no loot (D-480).
+    loot: [],
   });
 });
 

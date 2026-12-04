@@ -351,7 +351,9 @@ test("M+5 starts ordinary work immediately, counts every combat action once and 
   assert.deepEqual(result.state.ruleCounts, { 1: 8, 2: 2 }); // one move at run start, one after combat
   assert.equal(result.state.run.current.startMinute, 186);
   assert.equal(result.state.run.current.endMinute, 191);
-  assert.equal(result.events.at(-2).kind, "combatEnded");
+  // The beaten wolf's loot comes after the turns and before the next action starts (D-480, D-340).
+  assert.equal(result.events.at(-3).kind, "combatEnded");
+  assert.equal(result.events.at(-2).kind, "looted");
   assert.equal(result.events.at(-1).kind, "activityStarted");
   // D-147: „Teraz” keeps naming the fight in the resolution minute, and names the action in the next.
   assert.deepEqual(nowAndNext(result.state).now, {

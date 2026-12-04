@@ -47,6 +47,7 @@ import {
   senseRadius,
   walkTarget,
 } from "./program.js";
+import { lootBeaten, type LootEvent } from "./loot.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
 import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
@@ -117,6 +118,8 @@ export type GameEvent =
   | { kind: "attacked"; minute: number; creature: CreatureId }
   | { kind: "combatExchange"; minute: number; exchange: CombatExchange }
   | { kind: "combatEnded"; minute: number; outcome: CombatOutcome }
+  /** The loot of a beaten attack, after the events of its turns (D-480). */
+  | LootEvent
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
 
@@ -857,6 +860,11 @@ export function finishMinute(
       minute: run.minute,
       outcome: result.outcome,
     });
+    if (result.outcome === "creatureDefeated") {
+      const looting = lootBeaten(run.character, combat.creatureId, run.minute);
+      run = { ...run, character: looting.character };
+      if (looting.event) events.push(looting.event);
+    }
     if (result.outcome === "characterDied") {
       run = { ...run, death: { minute: run.minute, cause: "combat" } };
       events.push({
