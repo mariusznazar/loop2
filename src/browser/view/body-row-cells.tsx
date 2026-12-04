@@ -262,7 +262,8 @@ export function BodyRowCells({
   const map = MAPS[run.mapId];
   const cells = bodyRowCells(run, map);
   const pairs = [cells.slice(0, 2), cells.slice(2)];
-  const explanation = open === null ? null : bodyExplanation(open, map);
+  const explanation =
+    open === null ? null : bodyExplanation(open, map, run.character);
   const toggle = (id: BodyCellId) =>
     setOpen((current) => (current === id ? null : id));
   return (

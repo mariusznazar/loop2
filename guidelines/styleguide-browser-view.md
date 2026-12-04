@@ -1761,7 +1761,7 @@ design token”).
 
 ### The body row of a map run
 
-- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-125 · D-455 · D-467 · D-471
+- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-58 · D-125 · D-455 · D-467 · D-471
 - **Invariant:** none
 - **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 16 z 22 ciosów, 14 obrażeń), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska, przy dwóch tłukach w plecaku wiersz plecaka z „tłuk 2”; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok, a wiersz wyposażenia z tłukiem w ręku łamiący się między słowami na dwie linie w ramce świata.
 - **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; wiersz wyposażenia bez ciosów broni z ręki albo z ciosami broni z kieszeni lub z plecaka; wiersz wyposażenia z tłukiem w ręku bez jego obrażeń albo z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza w ręku; wiersz plecaka, który wymienia dwa tłuki osobno; wiersz wyposażenia, który wychodzi poza ramkę świata przy 360 px; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
@@ -1888,7 +1888,15 @@ Objaśnienie po kliknięciu (D-450, D-407, D-04):
   dopiski; drugie kliknięcie tej komórki go zamyka, a kliknięcie innej przełącza na jej objaśnienie,
   więc otwarte jest najwyżej jedno. Akapit jest linią przepływu, więc plecak i to, co pod nim,
   schodzą o jego wysokość. Słowa — próg, to, co dzieje się poniżej niego, i tempo zmiany —
-  składa `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry;
+  składa `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry, a dla temperatury
+  także z odzieży, którą postać ma na sobie;
+- tempo zmiany w objaśnieniu temperatury to spadek temperatury postaci w tym, co nosi (D-450,
+  D-58): chłód mapy pomniejszony o izolację noszonych sztuk odzieży, najwyżej o pułap z danych
+  ciała. Gdy postać ma na sobie choć jedną sztukę odzieży, zdanie brzmi „temperatura spada tu
+  o {y} °C na minutę w tym, co postać ma na sobie”, a bez odzieży, także z samą tarczą,
+  „temperatura spada tu o {y} °C na minutę”; na mapie, która ciała nie chłodzi, stoi w obu
+  przypadkach „ciało tu nie stygnie”. Otwarte objaśnienie idzie za wyposażeniem przejścia, więc
+  sztuka, która pęka, przestaje się w nim liczyć;
 - które objaśnienie stoi otwarte, jest stanem komponentu wiersza i nie wchodzi do stanu gry ani do
   zapisu; przycisk mówi o tym przez `aria-expanded`. Komórka zdrowia nie jest przyciskiem
   i objaśnienia nie ma.

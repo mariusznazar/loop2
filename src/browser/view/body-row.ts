@@ -12,6 +12,12 @@ import type { MapDef } from "../sim/data/maps.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
+import {
+  insulatedCooling,
+  nothingWorn,
+  type Worn,
+  wornInsulation,
+} from "../sim/worn.js";
 
 /**
  * A number cut down to tenths, with a decimal comma: 36.976 as „36,9”. The body row writes the
@@ -170,8 +176,9 @@ function zoneOf(temperature: number): TemperatureZone {
 /**
  * What acts on the character, for the frame of the temperature cell (D-337): warming while
  * something burns on the character's tile or Otulina lasts, whatever the temperature, otherwise
- * cooling where the map cools the body, as the body's own step reads it, and plain where it does
- * not. Pure.
+ * cooling where the map is colder than its body, and plain where it is not. The frame speaks of the
+ * map, so the step of the body it asks is given no warmth and nothing worn, though the step of a map
+ * run cools by what the clothing worn leaves of the map's cooling (D-58). Pure.
  */
 function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
   if (warmthAt(run, run.character.at) > 0 || wrapLeft(run) !== null)
@@ -257,25 +264,42 @@ function plain(value: number): string {
   return String(Number(value.toFixed(6))).replace(".", ",");
 }
 
+/** Whether a slot of the gear holds a piece of clothing; a shield and a weapon are none. */
+function wearsClothing(worn: Worn): boolean {
+  return Object.values(worn.gearPieces).some(
+    (piece) => piece !== null && ITEMS[piece.kind].clothing !== undefined,
+  );
+}
+
 /**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
- * data and, for temperature, of the map's. Null for health, whose cell is no button. Pure.
+ * data and, for temperature, of the map's and of the clothing in `worn`, nothing by default: the
+ * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
+ * clothing the words say so. Null for health, whose cell is no button. Pure.
  */
-export function bodyExplanation(id: BodyCellId, map: MapDef): string | null {
+export function bodyExplanation(
+  id: BodyCellId,
+  map: MapDef,
+  worn: Worn = nothingWorn(),
+): string | null {
   const rules = BALANCE.body;
   switch (id) {
     case "temperature": {
-      const cooling = Number(
+      const mapCooling = Number(
         (
           rules.coolingPerDegreeBelow *
           Math.max(0, rules.startTemperature - map.ambientTemperature)
         ).toFixed(6),
       );
+      const cooling = insulatedCooling(mapCooling, wornInsulation(worn));
+      const clothed = wearsClothing(worn)
+        ? " w tym, co postać ma na sobie"
+        : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${plain(map.ambientTemperature)} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":
