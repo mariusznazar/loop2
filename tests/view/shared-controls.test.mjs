@@ -2192,3 +2192,105 @@ test("a number field under the trip count rule commits nothing on text that is n
     );
   });
 });
+
+// --- the hint of the tutorial (D-482) ----------------------------------------------------------
+
+// The shared control of a hint's frame is loaded where a case needs it, so the cases above keep
+// running while its module is still missing, and each case of the frame fails on that module alone.
+async function hintFrame() {
+  const { ReactHints } =
+    await import("../../dist/browser/view/controls/react-hint.js");
+  return ReactHints;
+}
+
+// Made-up hints, as a screen gives them: the id and the text of each.
+const HINTS = [
+  { id: "1", text: "Pierwsza podpowiedź." },
+  { id: "2", text: "Druga podpowiedź." },
+];
+
+/** The props of the stack: the hints with handlers that do nothing and no window over them, unless given. */
+function stack(overrides) {
+  return { hints: HINTS, onClose() {}, onShown() {}, over: null, ...overrides };
+}
+
+// Breaks: a stack drawn with a place of its own for each hint, a hint whose text stands outside its
+// aside, or a close button without its label, which a reader of the screen hears as a bare „✕”.
+test("the hints stand as one stack in one place, each an aside holding its text and the shared button „✕” labelled „Zamknij podpowiedź”", async () => {
+  // decision: D-44 "The screens build every hint of the tutorial (D-482) from a shared control, the hint frame."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const place = drawnElement(
+      await drawn(document, createElement(ReactHints, stack({}))),
+    );
+    assert.equal(place.nodeName, "DIV");
+    assert.equal(place.getAttribute("class"), "hint-place");
+    assert.deepEqual(
+      [...place.children].map((child) => child.nodeName),
+      ["ASIDE", "ASIDE"],
+    );
+    for (const [index, { text }] of HINTS.entries()) {
+      const aside = place.children[index];
+      assert.equal(aside.getAttribute("class"), "hint");
+      assert.equal(aside.querySelector("p.hint-text")?.textContent, text);
+      const close = aside.querySelector("button");
+      assert.deepEqual(attributesOf(close), {
+        type: "button",
+        class: "button",
+        "aria-label": "Zamknij podpowiedź",
+      });
+      assert.equal(close.textContent, "✕");
+    }
+  });
+});
+
+// Breaks: a place given a height of its own, which pushes the page under the stack down and moves what
+// the player is about to press.
+test("the place of the stack takes no height in the stylesheets, so the stack moves nothing under it", async () => {
+  // decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const place = drawnElement(
+      await drawn(document, createElement(ReactHints, stack({}))),
+    );
+    assert.ok(
+      ["0", "0px"].includes(lastDeclared(document, place, "height")),
+      "the place is of no height",
+    );
+  });
+});
+
+// Breaks: a close button that ignores its click, one that closes every hint, or the hint beside it.
+test("a click on the close button of a hint calls the screen's handler with that hint's id, and no other", async () => {
+  // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const closed = [];
+    const place = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactHints, stack({ onClose: (id) => closed.push(id) })),
+      ),
+    );
+    await press(place.children[1].querySelector("button"));
+    assert.deepEqual(closed, ["2"]);
+  });
+});
+
+// Breaks: an empty place left in the page, which a reader of the screen or a count of frames finds
+// where no hint stands.
+test("a stack of no hints draws nothing", async () => {
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    await inAct(() =>
+      root.render(createElement(ReactHints, stack({ hints: [] }))),
+    );
+    assert.equal(container.children.length, 0, "no place is drawn");
+  });
+});
