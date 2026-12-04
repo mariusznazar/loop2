@@ -1,0 +1,8 @@
+# probe 1: src/browser/view/rule-window.tsx of 84e61445 in a worktree of 66ec8d4e; npm test -- tests/view/rule-window.test.mjs
+ℹ pass 10
+ℹ fail 1
+  Error: expected ["600px"], got ["","600px"]
+# probe 2: 66ec8d4e with ' || list.style.minHeight !== ""' removed from line 101; same command
+ℹ pass 10
+ℹ fail 1
+  Error: expected "500px", got "600px"

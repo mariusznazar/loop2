@@ -1,0 +1,99 @@
+== B1: src/browser/sim/run.ts broken; npm test -- tests/sim/hatchet-gathering.test.mjs
+diff --git a/src/browser/sim/run.ts b/src/browser/sim/run.ts
+index 63578624..99d4eef4 100644
+--- a/src/browser/sim/run.ts
++++ b/src/browser/sim/run.ts
+@@ -661,7 +661,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
+         skills,
+       );
+       // A piece moved into the backpack is the successful effect (D-66); a worn tool is no such effect.
+-      if (gathered.character.backpack !== character.backpack)
++      if (gathered.character !== character)
+         practice = practiced(practice, action.kind);
+       ({ tiles, character, gatherRandom } = gathered);
+       if (gathered.broken !== null)
+exit 1
+ℹ fail 1
+ℹ pass 14
+✖ a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile (2.083ms)
+✖ failing tests:
+✔ a toporek in the third pocket alone shortens a gathering of sticks and takes its use, whether the two pockets before it hold bandages or nothing (0.5188ms)
+✖ a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile (2.083ms)
+✔ a finished gathering with a toporek in a pocket takes one use from its piece, though no stick lies on the tile (0.1986ms)
+✔ without a toporek in a pocket a gathering takes nothing from the backpack, though a spare lies there (0.1576ms)
+✖ a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile (2.083ms)
+  AssertionError [ERR_ASSERTION]: a miss: practice
+== B2: src/browser/sim/gear.ts broken; npm test -- tests/sim/gear-acts.test.mjs
+diff --git a/src/browser/sim/gear.ts b/src/browser/sim/gear.ts
+index 4137fe54..b3a276ce 100644
+--- a/src/browser/sim/gear.ts
++++ b/src/browser/sim/gear.ts
+@@ -198,6 +198,8 @@ export function putOnPiece(
+   if ((state.team.chest.pieces[item] ?? 0) < 1)
+     return refused(state, "notInChest");
+   if (!fitsSlot(item, slot)) return refused(state, "wrongPlace");
++  if (keptPieceByPiece(item) && Object.values(character.gear).includes(item))
++    return refused(state, "wrongPlace");
+   const chestPieces = [...state.team.chestPieces];
+   let picked: Piece | null = null;
+   if (keptPieceByPiece(item)) {
+exit 1
+ℹ fail 1
+ℹ pass 27
+✖ a second toporek of the chest goes into another pocket while a pocket holds one (0.837ms)
+✖ failing tests:
+✔ taking off in an earning loop the piece the map run going on holds puts nothing into the chest at once, and needs no room in it (1.0532ms)
+  AssertionError [ERR_ASSERTION]: the second toporek
+  + actual - expected
+    actual: 'wrongPlace',
+    expected: null,
+== B4: src/browser/sim/tools.ts broken; npm test -- tests/sim/hatchet-gathering.test.mjs
+diff --git a/src/browser/sim/tools.ts b/src/browser/sim/tools.ts
+index 1ad24ff6..58ff17aa 100644
+--- a/src/browser/sim/tools.ts
++++ b/src/browser/sim/tools.ts
+@@ -30,7 +30,7 @@ export function toolPocket(
+   target: ItemId | undefined,
+ ): GearSlot | null {
+   if (target === undefined) return null;
+-  for (let index = 1; index <= POCKETS; index += 1) {
++  for (let index = 1; index < POCKETS; index += 1) {
+     const slot: GearSlot = `pocket${index}`;
+     const piece = character.gearPieces[slot];
+     if (piece !== null && servesUse(piece.kind, verb, target)) return slot;
+exit 1
+ℹ fail 1
+ℹ pass 14
+✖ a toporek in the third pocket alone shortens a gathering of sticks and takes its use, whether the two pockets before it hold bandages or nothing (1.0122ms)
+✖ failing tests:
+✖ a toporek in the third pocket alone shortens a gathering of sticks and takes its use, whether the two pockets before it hold bandages or nothing (1.0122ms)
+✔ a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile (2.0541ms)
+✔ a finished gathering with a toporek in a pocket takes one use from its piece, though no stick lies on the tile (0.237ms)
+✔ without a toporek in a pocket a gathering takes nothing from the backpack, though a spare lies there (0.1781ms)
+✖ a toporek in the third pocket alone shortens a gathering of sticks and takes its use, whether the two pockets before it hold bandages or nothing (1.0122ms)
+  AssertionError [ERR_ASSERTION]: bandages before it: the minutes
+== M2: src/browser/sim/pieces.ts broken; npm test -- tests/sim/pieces.test.mjs
+diff --git a/src/browser/sim/pieces.ts b/src/browser/sim/pieces.ts
+index 2c901334..1cab42ad 100644
+--- a/src/browser/sim/pieces.ts
++++ b/src/browser/sim/pieces.ts
+@@ -89,8 +89,7 @@ function rowOfKind(item: ItemId): {
+   if (
+     !keptPieceByPiece(item) ||
+     given.length !== 1 ||
+-    !drawsExactly(drawn, NUMBERED[given[0]].names) ||
+-    (given[0] === "tool" && row.serves === undefined)
++    !drawsExactly(drawn, NUMBERED[given[0]].names) 
+   )
+     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
+   return {
+exit 1
+ℹ fail 1
+ℹ pass 19
+✖ a row of a tool kept piece by piece that names no verb and target it serves is named as a fault (0.6782ms)
+✖ failing tests:
+✔ the ranks of „Mocne wiązanie” of the maker add 5 blows for each rank to the blows at the making and nothing else (2.0338ms)
+✔ a piece made keeps what its maker held then: the skills passed in are not changed and the piece shares nothing with them (0.2911ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+    actual: undefined,
+    expected: /pieces: axe is not a kind of piece with its draws/,

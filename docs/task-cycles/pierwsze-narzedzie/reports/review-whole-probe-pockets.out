@@ -1,0 +1,15 @@
+control, no toporek on
+first toporek put on: null
+pockets: stoneHatchet null stoneHatchet
+two toporki put on at the screen Postac
+sent
+minute 30, pockets stoneHatchet/27 stoneHatchet/0
+minute 60, pockets stoneHatchet/29 stoneHatchet/0
+minute 90, pockets null/undefined stoneHatchet/5
+minute 120, pockets null/undefined stoneHatchet/11
+minute 150, pockets null/undefined stoneHatchet/17
+minute 180, pockets null/undefined stoneHatchet/18
+minute 210, pockets null/undefined stoneHatchet/18
+minute 240, pockets null/undefined stoneHatchet/18
+break events: 1
+after Zakoncz

@@ -1,0 +1,29 @@
+items of the recipes:
+  stoneHatchet: [{"item":"stone","count":1},{"item":"stick","count":1},{"item":"rope","count":1}]
+  rope: [{"item":"fiber","count":3}]
+maps that lay fiber, stone or rope:
+  forest: fiber
+  forestDeep: fiber
+  forestPack: fiber
+  forestDeep2: fiber
+  forestDeep3: fiber
+  forestDeep4: fiber
+  slope: stone
+  forestLair: fiber
+  forestRavine: fiber
+  deadZone: fiber
+loot of the creatures:
+  wolf: wolfHide, wolfFang
+  bear: bearFur
+  fox: none
+forestEdge: best P27, share 100; rules that gather fiber or make rope: 0; bring list stick,berry,moss,fiber
+forest: best P10, share 99.4; rules that gather fiber or make rope: 0; bring list stick,berry,moss,fiber
+forestDeep: best P28, share 92.8; rules that gather fiber or make rope: 0; bring list stick,berry,moss,fiber
+list of 1 fiber from forestEdge: complete false, runs 100, fiber in the chest 0, chest {"stick":39,"berry":21}
+list of 1 fiber from forest: complete false, runs 100, fiber in the chest 0, chest {"stick":7,"berry":3}
+list of 1 fiber from forestDeep: complete false, runs 100, fiber in the chest 0, chest {"stick":0,"berry":0}
+list of 1 fiber from all: complete false, runs 100, fiber in the chest 0, chest {"stick":39,"berry":21}
+list of 1 rope from forestEdge: complete false, runs 100, rope in the chest 0, chest {"stick":39,"berry":21}
+list of 1 rope from forest: complete false, runs 100, rope in the chest 0, chest {"stick":7,"berry":3}
+list of 1 rope from forestDeep: complete false, runs 100, rope in the chest 0, chest {"stick":0,"berry":0}
+list of 1 rope from all: complete false, runs 100, rope in the chest 0, chest {"stick":39,"berry":21}
