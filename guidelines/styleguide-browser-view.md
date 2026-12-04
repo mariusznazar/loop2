@@ -1339,11 +1339,12 @@ wtedy nad „Umiejętnościami” prawego.
   telefonu kafelek i komórka wyboru trzymają cel dotyku `--touch-target-min` (reguła Everything is
   done by touch, and every control holds the touch target), a kafelek, który jest kwadratem, ma
   oba boki co najmniej tej wielkości; słowa komórki egzemplarza są dłuższe niż nazwa przedmiotu
-  liczonego w sztukach, więc łamią się między słowami w jej ramce, w dwóch wierszach przy obszarze
-  strony 360 px, a komórka nie jest przez to niższa niż ten cel; ludzik z kafelkami po obu jego stronach mieści się przy
-  obszarze strony 360 px w szerokości sekcji i nic się nie przewija w bok (reguła Nothing scrolls to
-  the side in the phone layout, and no text crosses its frame). Reguły układu telefonu sekcji sprawdza agent
-  w przeglądarce, nie test (reguła Two layouts and one threshold between them).
+  liczonego w sztukach, więc łamią się między słowami w jej ramce, przy obszarze strony 360 px w
+  dwóch wierszach dla broni i w trzech dla odzieży i tarczy, a komórka nie jest przez to niższa niż
+  ten cel; ludzik z kafelkami po obu jego stronach mieści się przy obszarze strony 360 px w
+  szerokości sekcji i nic się nie przewija w bok (reguła Nothing scrolls to the side in the phone
+  layout, and no text crosses its frame). Reguły układu telefonu sekcji sprawdza agent w
+  przeglądarce, nie test (reguła Two layouts and one threshold between them).
 - Prawy obszar: nagłówek „Umiejętności” w `text-label`; obszaru nie ma, póki gracz nie zna żadnego
   drzewa (D-199). Tylko przy postaci przejścia ręcznego, które stoi w grze niezakończone, pod
   nagłówkiem stoi w `text-secondary`, jako wyjaśnienie (D-40), zdanie D-287 o tym, od kiedy kupiony

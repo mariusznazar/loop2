@@ -15,7 +15,7 @@ import { countedName } from "./counted-name.js";
  * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n} z {limit} ciosów”, as in
  * „Patyk — 6 z 8 ciosów”, {limit} being the blows its data give (`blowLimit`) and {n} those blows less the
  * blows `wear` says its kind has lost. Pure. A kind kept piece by piece has no count here: its words are
- * `pieceWords`, and an item that is no weapon has none (`mainHandWords`).
+ * `pieceWords`, and a counted item that is no weapon has none (`mainHandWords`).
  */
 export function wearWords(item: CountedWeaponId, wear: Wear): string {
   const limit = blowLimit(item);
@@ -43,19 +43,19 @@ function damageCount(damage: number): string {
 export function pieceWords(piece: Piece): string {
   const row = ITEMS[piece.kind];
   const limit = wearLimit(piece);
-  const left = `${capitalized(row.name)} — ${limit - piece.wear} z ${limit}`;
+  const start = `${capitalized(row.name)} — ${limit - piece.wear} z ${limit}`;
   if (row.clothing !== undefined)
-    return `${left} min, −${piece.numbers.insulation} % chłodu`;
+    return `${start} min, −${piece.numbers.insulation} % chłodu`;
   if (row.shield !== undefined)
-    return `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction)}`;
-  return `${left} ciosów, ${damageCount(piece.numbers.damage)}`;
+    return `${start} ciosów, zdejmuje ${damageCount(piece.numbers.reduction)}`;
+  return `${start} ciosów, ${damageCount(piece.numbers.damage)}`;
 }
 
 /**
  * The words of the weapon in the main hand: the piece's words for a kind kept piece by piece, which the
- * piece in the hand gives (D-471), the wear words of the count for a kind counted in pieces, and null for
- * an item that is no weapon, which wears none. Throws where a kind kept piece by piece is in the hand with
- * no piece of it: the load refuses such a document.
+ * piece in the hand gives (D-471), the wear words of the count for a weapon counted in pieces, and null for
+ * a counted item that is no weapon, which wears none. Throws where a kind kept piece by piece is in the hand
+ * with no piece of it: the load refuses such a document.
  */
 export function mainHandWords(
   item: ItemId,
