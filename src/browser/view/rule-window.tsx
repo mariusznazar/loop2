@@ -22,7 +22,11 @@ import { mapRunEnded } from "../sim/run.js";
 import type { GameState, GroupId, Program } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
+import {
+  focusClearOfHints,
+  liesUnder,
+  ReactHints,
+} from "./controls/react-hint.js";
 import type { HintTracker } from "./hint-tracker.js";
 import {
   groupArrows,
@@ -59,17 +63,6 @@ export function ruleWindowHeading(
   return named
     ? `Reguła ${number} w grupie „${groupName}”`
     : `Reguła ${number}`;
-}
-
-/** The top and the bottom of a box as the page lays it out. */
-type Span = { top: number; bottom: number };
-
-/**
- * Whether a part of the list that stands after the window in the document lies under it: its box
- * meets the window's from the top to the bottom. A part that only touches an edge does not. Pure.
- */
-export function liesUnder(window: Span, part: Span): boolean {
-  return part.top < window.bottom && part.bottom > window.top;
 }
 
 /** The bit of `compareDocumentPosition` that says a node stands after the one asked (`Node.DOCUMENT_POSITION_FOLLOWING`). */

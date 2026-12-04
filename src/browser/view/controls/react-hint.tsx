@@ -15,7 +15,6 @@
  * is imported.
  */
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import { liesUnder } from "../rule-window.js";
 import { ReactButton } from "./react-button.js";
 
 /** One hint of the stack: the identifier the screen gives it and the text it shows. */
@@ -53,6 +52,17 @@ const CONTROLS = "button, input, select, textarea, a[href], [tabindex]";
 function spanOf(element: Element): Span {
   const { top, bottom, left, right } = element.getBoundingClientRect();
   return { top, bottom, left, right };
+}
+
+/**
+ * Whether the box `part` lies under the box `cover`, a frame of a hint or a window of a rule: the
+ * two meet from the top to the bottom. A part that only touches an edge does not. Pure.
+ */
+export function liesUnder(
+  cover: Pick<Span, "top" | "bottom">,
+  part: Pick<Span, "top" | "bottom">,
+): boolean {
+  return part.top < cover.bottom && part.bottom > cover.top;
 }
 
 /** Whether the box `part` lies wholly to one side of the box `frame`. Pure. */
