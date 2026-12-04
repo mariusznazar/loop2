@@ -830,7 +830,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage and the catalog's food, fire and healing, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage and the catalog's items, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -855,6 +855,12 @@ test("the items are the seven resources, the rope, the club, the bandage and the
     "stoneKnife",
     "spear",
     "fangKnife",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+    "leatherTunic",
+    "furTunic",
+    "hideShield",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
   // the row holds them, and a change of the data alone changes them.
@@ -971,14 +977,26 @@ test("the items are the seven resources, the rope, the club, the bandage and the
 // test holds that the data give a draw its whole meaning: an interval of whole numbers around the
 // number of the kind that never reaches below 1, which a bonus moves up.
 test("every kind kept piece by piece draws each number of its row from an interval of whole numbers around it, moved up by a whole bonus, and no counted item has a draw", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
+  const numbersOfKind = {
+    weapon: ["damage", "blows"],
+    clothing: ["insulation", "minutes"],
+    shield: ["reduction", "blows"],
+  };
   for (const [id, item] of Object.entries(ITEMS)) {
     if (item.keeping === "counted") {
       assert.equal(Object.hasOwn(item, "drawn"), false, `${id} is counted`);
       continue;
     }
-    assert.deepEqual(Object.keys(item.drawn), ["damage", "blows"], id);
-    for (const name of ["damage", "blows"]) {
+    const given = Object.keys(numbersOfKind).filter(
+      (property) => item[property] !== undefined,
+    );
+    assert.equal(given.length, 1, `${id} gives the numbers of one kind`);
+    const names = numbersOfKind[given[0]];
+    assert.deepEqual(Object.keys(item[given[0]]), names, id);
+    assert.deepEqual(Object.keys(item.drawn), names, id);
+    for (const name of names) {
       const { width, bonus } = item.drawn[name];
       assert.ok(
         Number.isInteger(width) && width >= 0 && width % 2 === 0,
@@ -989,10 +1007,109 @@ test("every kind kept piece by piece draws each number of its row from an interv
         `${id} ${name} bonus ${bonus}`,
       );
       assert.ok(
-        item.weapon[name] - width / 2 >= 1,
+        item[given[0]][name] - width / 2 >= 1,
         `${id} ${name}: the interval stays at 1 or above`,
       );
     }
+  }
+});
+
+// Catches a row of clothing, its width or its bonus, whose draw can give a piece an insulation that the
+// load of a saved game refuses, so that the game saves a game state it then discards whole.
+test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker at the highest level of simple tools included", () => {
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
+  // The tree of simple tools has the thresholds 5, 15 and 35 (D-379), so its highest level is the fourth,
+  // three levels above the first.
+  assert.deepEqual(SKILLS.toolmaking.thresholds, [5, 15, 35]);
+  const clothing = Object.entries(ITEMS).filter(([, item]) => item.clothing);
+  assert.equal(clothing.length, 5, "precondition: the five pieces of clothing");
+  for (const [id, item] of clothing) {
+    const { width, bonus } = item.drawn.insulation;
+    const low = item.clothing.insulation - width / 2;
+    const high = item.clothing.insulation + width / 2 + 3 * bonus;
+    assert.ok(low >= 0 && high <= 100, `${id} draws from ${low} to ${high}`);
+  }
+});
+
+test("the clothing and the shield are rows of the data with their words, their reveals, their materials and the places they fit, with no binding and no repair", () => {
+  // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-469 "Clothing and shields are kept piece by piece, as the club is"
+  const fromFibre = { kind: "gathered", item: "fiber" };
+  const fromWolf = { kind: "beaten", creature: "wolf" };
+  const rows = {
+    fiberCap: {
+      words: ["czapka z włókna", "czapki z włókna", "czapek z włókna"],
+      icon: ["winter-hat", "Winter hat icon"],
+      revealedBy: fromFibre,
+      materials: ["fiber"],
+      fits: "head",
+      numbers: "clothing",
+    },
+    fiberTunic: {
+      words: ["kaftan z włókna", "kaftany z włókna", "kaftanów z włókna"],
+      icon: ["poncho", "Poncho icon"],
+      revealedBy: fromFibre,
+      materials: ["fiber"],
+      fits: "torso",
+      numbers: "clothing",
+    },
+    fiberLeggings: {
+      words: ["nogawice z włókna", "nogawice z włókna", "nogawic z włókna"],
+      icon: ["trousers", "Trousers icon"],
+      revealedBy: fromFibre,
+      materials: ["fiber"],
+      fits: "legs",
+      numbers: "clothing",
+    },
+    leatherTunic: {
+      words: ["kaftan ze skóry", "kaftany ze skóry", "kaftanów ze skóry"],
+      icon: ["leather-vest", "Leather vest icon"],
+      revealedBy: fromWolf,
+      materials: ["wolfHide"],
+      fits: "torso",
+      numbers: "clothing",
+    },
+    furTunic: {
+      words: ["kaftan z futra", "kaftany z futra", "kaftanów z futra"],
+      icon: ["fur-shirt", "Fur shirt icon"],
+      revealedBy: { kind: "beaten", creature: "bear" },
+      materials: ["bearFur"],
+      fits: "torso",
+      numbers: "clothing",
+    },
+    hideShield: {
+      words: ["tarcza ze skóry", "tarcze ze skóry", "tarcz ze skóry"],
+      icon: ["tribal-shield", "Tribal shield icon"],
+      revealedBy: fromWolf,
+      materials: ["stick", "wolfHide"],
+      fits: "secondHand",
+      numbers: "shield",
+    },
+  };
+  for (const [id, row] of Object.entries(rows)) {
+    const item = ITEMS[id];
+    assert.deepEqual(
+      [item.name, item.plural.few, item.plural.many],
+      row.words,
+      id,
+    );
+    assert.deepEqual([item.icon, item.iconTitle], row.icon, id);
+    assert.deepEqual(item.revealedBy, row.revealedBy, id);
+    assert.deepEqual(
+      item.recipe.uses.map((use) => use.item),
+      row.materials,
+      id,
+    );
+    assert.equal(item.fits, row.fits, id);
+    assert.equal(item.keeping, "piece-by-piece", id);
+    assert.ok(
+      item[row.numbers],
+      `${id} gives the numbers of its ${row.numbers}`,
+    );
+    for (const absent of ["weapon", "binding", "repair"])
+      assert.equal(item[absent], undefined, `${id} ${absent}`);
   }
 });
 
@@ -1052,8 +1169,8 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 });
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
-  // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures and the
-  // weapons no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
+  // weapons, the clothing and the shield no map holds are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1071,6 +1188,12 @@ test("every item of a resource takes its words from the resource, and every item
         "stoneKnife",
         "spear",
         "fangKnife",
+        "fiberCap",
+        "fiberTunic",
+        "fiberLeggings",
+        "leatherTunic",
+        "furTunic",
+        "hideShield",
       ].includes(id)
     )
       continue;
@@ -1176,6 +1299,12 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "spear" },
           { action: "craft", item: "fangKnife" },
           { action: "repair", item: "spear" },
+          { action: "craft", item: "fiberCap" },
+          { action: "craft", item: "fiberTunic" },
+          { action: "craft", item: "fiberLeggings" },
+          { action: "craft", item: "leatherTunic" },
+          { action: "craft", item: "furTunic" },
+          { action: "craft", item: "hideShield" },
         ],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
@@ -1272,11 +1401,11 @@ const ROWS = [
     items: ["bandage"],
   },
   {
-    // D-121: the first gathered fibre brings the rope and the torch.
+    // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     event: { kind: "gathered", item: "fiber" },
     actions: [],
     conditions: [],
-    items: ["rope", "torch"],
+    items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
   },
   {
     // D-121: the first gathered herb brings the poultice.
@@ -1311,13 +1440,13 @@ const ROWS = [
     event: { kind: "beaten", creature: "wolf" },
     actions: [],
     conditions: [],
-    items: ["wolfHide", "wolfFang", "fangKnife"],
+    items: ["wolfHide", "wolfFang", "fangKnife", "leatherTunic", "hideShield"],
   },
   {
     event: { kind: "beaten", creature: "bear" },
     actions: [],
     conditions: [],
-    items: ["bearFur"],
+    items: ["bearFur", "furTunic"],
   },
   {
     // D-195: the action is discovered with its tree.
@@ -1364,6 +1493,8 @@ const ROWS = [
 ];
 
 test("each revealing event reveals exactly the actions, conditions and items of its row", () => {
+  // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
@@ -1457,6 +1588,12 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "stoneKnife",
     "spear",
     "fangKnife",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+    "leatherTunic",
+    "furTunic",
+    "hideShield",
   ]);
 });
 

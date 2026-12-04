@@ -34,8 +34,9 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
  * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
- * fang knife. A backpack or a chest of the saved game holds every item of the data, so a count written out
- * with the items of its version gains these twelve.
+ * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
+ * leggings, the leather tunic, the fur tunic and the hide shield. A backpack or a chest of the saved game
+ * holds every item of the data, so a count written out with the items of its version gains these eighteen.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -51,6 +52,12 @@ const withCatalogItems = (counts) => ({
   stoneKnife: 0,
   spear: 0,
   fangKnife: 0,
+  fiberCap: 0,
+  fiberTunic: 0,
+  fiberLeggings: 0,
+  leatherTunic: 0,
+  furTunic: 0,
+  hideShield: 0,
 });
 
 // The saved documents of versions 1 and 2 of the shape stay below as they were, written out by
@@ -1804,16 +1811,61 @@ const PROGRAM_VERBS = {
   nextRuleId: 4,
 };
 
+/** A piece of a kind of clothing with its insulation, its minutes and those it has borne (D-469, D-471). */
+const clothingPiece = (kind, insulation, minutes, wear) => ({
+  kind,
+  numbers: { insulation, minutes },
+  wear,
+});
+
+/** A piece of the hide shield with its reduction, its blows and those it has borne (D-469, D-471). */
+const shieldPiece = (reduction, blows, wear) => ({
+  kind: "hideShield",
+  numbers: { reduction, blows },
+  wear,
+});
+
+/** `character` of the team of version 15 with a leather tunic on its torso and a hide shield in its second hand. */
+const worn = (character) => ({
+  ...character,
+  gear: { ...character.gear, torso: "leatherTunic", secondHand: "hideShield" },
+  gearPieces: {
+    ...character.gearPieces,
+    torso: clothingPiece("leatherTunic", 27, 910, 45),
+    secondHand: shieldPiece(3, 21, 20),
+  },
+});
+
+const [ALA_V15, ...OTHERS_V15] = DOCUMENT_V15.game.team.characters;
+
 /**
  * The document of the current version, version 16: version 15 with the lighting of its copy given the
- * stick as its target, and a program of the three verbs beside its programs. No saved game state of version 16 is on any server yet, so this document may
- * change without a raise of the version (D-206).
+ * stick as its target, a program of the three verbs beside its programs, and clothing and the shield
+ * kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide shield
+ * with their pieces, and the chest a fibre cap and a hide shield. No saved game state of version 16 is
+ * on any server yet, so this document may change without a raise of the version (D-206).
  */
 const DOCUMENT = {
   ...DOCUMENT_V15,
   version: 16,
   game: {
     ...DOCUMENT_V15.game,
+    team: {
+      ...DOCUMENT_V15.game.team,
+      characters: [worn(ALA_V15), ...OTHERS_V15],
+      chest: {
+        pieces: {
+          ...DOCUMENT_V15.game.team.chest.pieces,
+          fiberCap: 1,
+          hideShield: 1,
+        },
+      },
+      chestPieces: [
+        ...DOCUMENT_V15.game.team.chestPieces,
+        clothingPiece("fiberCap", 9, 470, 12),
+        shieldPiece(2, 22, 0),
+      ],
+    },
     run: {
       ...DOCUMENT_V15.game.run,
       copy: {
@@ -4773,7 +4825,7 @@ test("a document at the edges of what the gear admits loads", () => {
       // The pieces of a gear the document gives are one object shared by its characters: a new one is put.
       ala(document).gear.mainHand = "club";
       ala(document).gearPieces = {
-        ...NO_GEAR_PIECES,
+        ...ala(document).gearPieces,
         mainHand: clubPiece(14, 23, 6),
       };
       document.game.run.character.gear.mainHand = "club";

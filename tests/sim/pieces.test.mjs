@@ -59,16 +59,28 @@ function deepFreeze(value) {
 }
 
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
-test("every row of the items carries the mark of its keeping, and the club and the three weapons of the catalog are kept piece by piece", () => {
+test("every row of the items carries the mark of its keeping, and the club and the weapons, the clothing and the shield of the catalog are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
   for (const [id, item] of Object.entries(ITEMS))
     assert.ok(
       ["counted", "piece-by-piece"].includes(item.keeping),
       `${id} carries the mark: ${item.keeping}`,
     );
+  const piecewise = [
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+    "leatherTunic",
+    "furTunic",
+    "hideShield",
+  ];
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].keeping === "piece-by-piece"),
-    ["club", "stoneKnife", "spear", "fangKnife"],
+    piecewise,
   );
   for (const id of [
     "stone",
@@ -81,11 +93,7 @@ test("every row of the items carries the mark of its keeping, and the club and t
   ])
     assert.equal(ITEMS[id].keeping, "counted", id);
   for (const id of Object.keys(ITEMS))
-    assert.equal(
-      keptPieceByPiece(id),
-      ["club", "stoneKnife", "spear", "fangKnife"].includes(id),
-      id,
-    );
+    assert.equal(keptPieceByPiece(id), piecewise.includes(id), id);
 });
 
 // Catches a kind told apart by its name: the mark of the row decides, so a later kind comes by the

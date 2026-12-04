@@ -482,7 +482,7 @@ const ROWS = [
     creatures: [],
   },
   {
-    // D-121: the rope and the club bring no action, no condition and no tree of their own.
+    // D-121: the rope, the torch and the garments bring no action, no condition and no tree of their own.
     name: "the first gathered fibre",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { fiber: 5 } }),
@@ -491,8 +491,8 @@ const ROWS = [
     }),
     actions: [],
     conditions: [],
-    // D-121: the first gathered fibre brings the rope and the torch.
-    items: ["rope", "torch"],
+    // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
+    items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
     trees: [],
     creatures: [],
   },
@@ -575,6 +575,7 @@ const ROWS = [
 
 for (const row of ROWS) {
   test(`${row.name} reveals exactly its row of the table, between the finish and the pick`, () => {
+    // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
     // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
     // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
     // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"

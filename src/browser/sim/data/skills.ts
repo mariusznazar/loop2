@@ -102,6 +102,13 @@ const skills = {
       { action: "craft", item: "spear" },
       { action: "craft", item: "fangKnife" },
       { action: "repair", item: "spear" },
+      // The making of each garment and of the shield grows it as the making of a weapon does (D-479).
+      { action: "craft", item: "fiberCap" },
+      { action: "craft", item: "fiberTunic" },
+      { action: "craft", item: "fiberLeggings" },
+      { action: "craft", item: "leatherTunic" },
+      { action: "craft", item: "furTunic" },
+      { action: "craft", item: "hideShield" },
     ],
     thresholds: [5, 15, 35],
   },

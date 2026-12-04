@@ -215,8 +215,8 @@ const TITLES = {
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
- * the catalog's six, then the loot of the beaten creatures and the three weapons, in the order of the data
- * (items.ts). The mushroom and the herb are resources, so
+ * the catalog's six, then the loot of the beaten creatures, the three weapons, the five pieces of
+ * clothing and the shield, in the order of the data (items.ts). The mushroom and the herb are resources, so
  * they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -240,6 +240,12 @@ const ITEM_ICONS = [
   { name: "kamienny nóż", icon: "plain-dagger" },
   { name: "włócznia", icon: "stone-spear" },
   { name: "nóż z kła", icon: "bone-knife" },
+  { name: "czapka z włókna", icon: "winter-hat" },
+  { name: "kaftan z włókna", icon: "poncho" },
+  { name: "nogawice z włókna", icon: "trousers" },
+  { name: "kaftan ze skóry", icon: "leather-vest" },
+  { name: "kaftan z futra", icon: "fur-shirt" },
+  { name: "tarcza ze skóry", icon: "tribal-shield" },
 ];
 
 /** Where the lines of the section after the items' stand: the two campfires' and the actions'. */

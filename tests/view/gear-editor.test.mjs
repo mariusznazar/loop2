@@ -21,6 +21,7 @@ import {
   withConditionKind,
   withConditionPlace,
 } from "../../dist/browser/view/program-editor.js";
+import { withNoItemFitting, WORN_PLACES } from "../sim/unfitted-fixture.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 const RESOURCES_NONE = [];
@@ -66,23 +67,35 @@ test("a new condition „Puste” starts with the first place an item fits, the 
   });
 });
 
-test("the targets of „Puste” are the places some item fits, the main hand and the pocket", () => {
-  // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket"
+test("the targets of „Puste” are the places some item fits, each place of the gear", () => {
+  // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
   const picks = conditionTargetPick(newKnowingGame(), {
     kind: "emptyPlace",
     place: "pocket",
   });
   assert.deepEqual(
     picks.map((cell) => cell.label),
-    ["Ręka główna", "Kieszeń"],
+    ["Ręka główna", "Druga ręka", "Głowa", "Tułów", "Nogi", "Kieszeń"],
   );
   assert.deepEqual(
     picks.map((cell) => cell.chosen),
-    [false, true],
+    [false, false, false, false, false, true],
   );
   assert.ok(picks.every((cell) => !cell.greyed && cell.reason === null));
-  // Head is no target while no item of the data fits it.
-  assert.ok(!picks.some((cell) => cell.label === "Głowa"));
+});
+
+test("a place no item of the data fits is no target of „Puste”", async () => {
+  // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
+  await withNoItemFitting(WORN_PLACES, () => {
+    const picks = conditionTargetPick(newKnowingGame(), {
+      kind: "emptyPlace",
+      place: "pocket",
+    });
+    assert.deepEqual(
+      picks.map((cell) => cell.label),
+      ["Ręka główna", "Kieszeń"],
+    );
+  });
 });
 
 test("the sentence of „Puste” names its place: „Puste — Ręka główna”, „Puste — Kieszeń”", () => {

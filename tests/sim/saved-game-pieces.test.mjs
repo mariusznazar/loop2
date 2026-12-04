@@ -7,12 +7,11 @@
 // pieces with numbers of their own), D-471 (the numbers and the wear of a piece), D-22 (a generator of
 // its own for the draw of a piece's numbers, seeded by the map run's seed), D-206 (a document of another
 // version is discarded whole) and D-213 (a crafted document is refused, and no value a document can hold
-// makes the load throw) in foundations/decisions.md. The pieces are written out by hand, those of
-// clothing and of a shield on rows laid on the data for the case.
+// makes the load throw) and D-456 (a piece is refused in a slot whose place its kind does not fit) in
+// foundations/decisions.md. The pieces are written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
-import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -433,16 +432,16 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
     assertRefused(name, changed(change), "shape");
 });
 
-/** A piece of clothing laid on the wolf's skin, with its insulation, its minutes and those it has borne. */
+/** A piece of the fibre tunic, with its insulation, its minutes and those it has borne. */
 const coat = (insulation, minutes, wear) => ({
-  kind: "wolfHide",
+  kind: "fiberTunic",
   numbers: { insulation, minutes },
   wear,
 });
 
-/** A shield laid on the bear's fur, with its reduction, its blows and those it has borne. */
+/** A piece of the hide shield, with its reduction, its blows and those it has borne. */
 const targe = (reduction, blows, wear) => ({
-  kind: "bearFur",
+  kind: "hideShield",
   numbers: { reduction, blows },
   wear,
 });
@@ -470,44 +469,9 @@ test("a club whose numbers are those of clothing or of a shield is refused whole
 });
 
 /**
- * Runs `body` with a piece of clothing laid on the row of the wolf's skin and a shield on the row of
- * the bear's fur, two kinds the data count in pieces, since no row of the data holds the numbers of
- * clothing or of a shield yet; and with the data as they were after it.
- */
-function withClothingAndShield(body) {
-  const { wolfHide, bearFur } = ITEMS;
-  ITEMS.wolfHide = {
-    ...wolfHide,
-    keeping: "piece-by-piece",
-    fits: "torso",
-    clothing: { insulation: 20, minutes: 200 },
-    drawn: {
-      insulation: { width: 4, bonus: 1 },
-      minutes: { width: 20, bonus: 5 },
-    },
-  };
-  ITEMS.bearFur = {
-    ...bearFur,
-    keeping: "piece-by-piece",
-    fits: "secondHand",
-    shield: { reduction: 3, blows: 20 },
-    drawn: {
-      reduction: { width: 2, bonus: 1 },
-      blows: { width: 6, bonus: 2 },
-    },
-  };
-  try {
-    return body();
-  } finally {
-    ITEMS.wolfHide = wolfHide;
-    ITEMS.bearFur = bearFur;
-  }
-}
-
-/**
  * The document of `documentWithPieces` with a piece of clothing and a shield in each holder beside
  * the clubs: both in the chest and in each backpack, the clothing on each torso and the shield in
- * each second hand, with their counts and slots. To be built with the two rows laid on the data.
+ * each second hand, with their counts and slots.
  */
 function documentWithWorn() {
   return changed((game) => {
@@ -517,14 +481,14 @@ function documentWithWorn() {
       [run.character.backpack, run.character.backpackPieces],
       [fought(game).backpack, fought(game).backpackPieces],
     ]) {
-      counts.wolfHide = 1;
-      counts.bearFur = 1;
+      counts.fiberTunic = 1;
+      counts.hideShield = 1;
       pieces.push(coat(18, 190, 150), targe(2, 22, 21));
     }
     for (const holder of [team.characters[0], run.character, fought(game)]) {
-      holder.gear.torso = "wolfHide";
+      holder.gear.torso = "fiberTunic";
       holder.gearPieces.torso = coat(22, 210, 209);
-      holder.gear.secondHand = "bearFur";
+      holder.gear.secondHand = "hideShield";
       holder.gearPieces.secondHand = targe(4, 19, 0);
     }
   });
@@ -568,26 +532,21 @@ test("a piece of clothing and a shield load with the numbers their kinds name, i
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
   // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  withClothingAndShield(() => {
-    const document = documentWithWorn();
-    assert.deepEqual(loadSavedGame(structuredClone(document)), {
-      ok: true,
-      state: document.game,
-    });
-    const { state } = loadSavedGame(structuredClone(document));
-    assert.deepEqual(state.team.chestPieces.slice(2), [
-      coat(18, 190, 150),
-      targe(2, 22, 21),
-    ]);
-    assert.deepEqual(
-      state.run.lastCombat.result.gearPieces.torso,
-      coat(22, 210, 209),
-    );
-    assert.deepEqual(
-      state.run.character.gearPieces.secondHand,
-      targe(4, 19, 0),
-    );
+  const document = documentWithWorn();
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
   });
+  const { state } = loadSavedGame(structuredClone(document));
+  assert.deepEqual(state.team.chestPieces.slice(2), [
+    coat(18, 190, 150),
+    targe(2, 22, 21),
+  ]);
+  assert.deepEqual(
+    state.run.lastCombat.result.gearPieces.torso,
+    coat(22, 210, 209),
+  );
+  assert.deepEqual(state.run.character.gearPieces.secondHand, targe(4, 19, 0));
 });
 
 // invariant: save-version
@@ -620,19 +579,17 @@ test("a piece of clothing and a shield load at the edges of their numbers, with 
       "a shield of the largest safe numbers",
     ],
   ];
-  withClothingAndShield(() => {
-    for (const [places, piece, name] of edges)
-      for (const [at, read] of Object.entries(places)) {
-        const document = wornChanged(read, (held) =>
-          Object.assign(held, structuredClone(piece)),
-        );
-        assert.deepEqual(
-          loadSavedGame(document),
-          { ok: true, state: document.game },
-          `${name}, at ${at}`,
-        );
-      }
-  });
+  for (const [places, piece, name] of edges)
+    for (const [at, read] of Object.entries(places)) {
+      const document = wornChanged(read, (held) =>
+        Object.assign(held, structuredClone(piece)),
+      );
+      assert.deepEqual(
+        loadSavedGame(document),
+        { ok: true, state: document.game },
+        `${name}, at ${at}`,
+      );
+    }
 });
 
 // invariant: save-version
@@ -678,24 +635,58 @@ test("a piece of clothing or a shield with the numbers of another kind, a number
     "a wear at its blows": (piece) => (piece.wear = piece.numbers.blows),
     "a wear above its blows": (piece) => (piece.wear = piece.numbers.blows + 1),
   };
-  withClothingAndShield(() => {
-    assert.equal(
-      loadSavedGame(documentWithWorn()).ok,
-      true,
-      "precondition: the document unchanged loads",
-    );
-    for (const [places, crafted] of [
-      [COAT_AT, clothing],
-      [SHIELD_AT, shield],
-    ])
-      for (const [at, read] of Object.entries(places))
-        for (const [name, change] of Object.entries(crafted))
-          assertRefused(
-            `${name}, at ${at}`,
-            wornChanged(read, change),
-            "shape",
-          );
-  });
+  assert.equal(
+    loadSavedGame(documentWithWorn()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  for (const [places, crafted] of [
+    [COAT_AT, clothing],
+    [SHIELD_AT, shield],
+  ])
+    for (const [at, read] of Object.entries(places))
+      for (const [name, change] of Object.entries(crafted))
+        assertRefused(`${name}, at ${at}`, wornChanged(read, change), "shape");
+});
+
+/** The gears of the document of `documentWithWorn`, by the character or the result that holds each. */
+const GEAR_OF = {
+  "the team's character": (game) => game.team.characters[0],
+  "the map run's character": (game) => game.run.character,
+  "the combat result": (game) => fought(game),
+};
+
+/** The piece of `from` moved to `to` in the gear of `holder`, with its slot's item, `from` left empty. */
+function moved(holder, from, to) {
+  holder.gear[to] = holder.gear[from];
+  holder.gearPieces[to] = holder.gearPieces[from];
+  holder.gear[from] = null;
+  holder.gearPieces[from] = null;
+}
+
+// invariant: save-version
+// Catches a load that admits a piece of clothing or the shield in a slot whose place its kind does not
+// fit, so that a cap is worn on the legs or the shield wields the main hand.
+test("a piece of clothing or the shield in a slot it does not fit is refused whole as shape, in each gear", () => {
+  // decision: D-456 "The data of each item name the place it fits"
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  assert.equal(
+    loadSavedGame(documentWithWorn()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  const misplaced = {
+    torso: ["mainHand", "secondHand", "head", "legs", "pocket1"],
+    secondHand: ["mainHand", "head", "torso", "legs", "pocket1"],
+  };
+  for (const [at, read] of Object.entries(GEAR_OF))
+    for (const [from, slots] of Object.entries(misplaced))
+      for (const to of slots)
+        assertRefused(
+          `the piece of ${from} in ${to}, in the gear of ${at}`,
+          wornChanged(read, (holder) => moved(holder, from, to)),
+          "shape",
+        );
 });
 
 const HOSTILE_VALUES = [

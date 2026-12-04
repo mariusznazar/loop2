@@ -949,10 +949,20 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
       },
     ],
   );
-  // The first gathered fibre brings the torch as well (D-121); with „Wytwórz” held, the torch's making
-  // grows the campfire's tree, which enters in the same minute (task point 10).
-  assert.deepEqual(gathering.revealed.items, ["rope", "torch"]);
-  assert.deepEqual(gathering.revealed.trees, ["campfireCrafting", "toolmaking"]);
+  // The first gathered fibre brings the torch and the three fibre garments as well (D-121); with
+  // „Wytwórz” held, the torch's making grows the campfire's tree, which enters in the same minute
+  // (D-479).
+  assert.deepEqual(gathering.revealed.items, [
+    "rope",
+    "torch",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+  ]);
+  assert.deepEqual(gathering.revealed.trees, [
+    "campfireCrafting",
+    "toolmaking",
+  ]);
   assert.deepEqual(gathering.revealed.actions, ["repair"]);
   const chill = discover(
     { ...nothing, actions: ["craft"] },

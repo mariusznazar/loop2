@@ -88,6 +88,12 @@ ENTRIES = (
     {"kind": "item", "id": "stoneKnife", "name": "kamienny nóż"},
     {"kind": "item", "id": "spear", "name": "włócznia"},
     {"kind": "item", "id": "fangKnife", "name": "nóż z kła"},
+    {"kind": "item", "id": "fiberCap", "name": "czapka z włókna"},
+    {"kind": "item", "id": "fiberTunic", "name": "kaftan z włókna"},
+    {"kind": "item", "id": "fiberLeggings", "name": "nogawice z włókna"},
+    {"kind": "item", "id": "leatherTunic", "name": "kaftan ze skóry"},
+    {"kind": "item", "id": "furTunic", "name": "kaftan z futra"},
+    {"kind": "item", "id": "hideShield", "name": "tarcza ze skóry"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
 

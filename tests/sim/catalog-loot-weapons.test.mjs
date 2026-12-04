@@ -20,7 +20,15 @@ import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, newKnowingGame } from "./understanding-fixture.mjs";
 
 // The items the beaten creatures reveal, and so the Understanding of a new game lacks them.
-const BEATEN_ITEMS = ["wolfHide", "wolfFang", "bearFur", "fangKnife"];
+const BEATEN_ITEMS = [
+  "wolfHide",
+  "wolfFang",
+  "bearFur",
+  "fangKnife",
+  "leatherTunic",
+  "furTunic",
+  "hideShield",
+];
 const KICK = programFromRules({
   condition: { kind: "always" },
   action: { kind: "kick" },
@@ -64,7 +72,7 @@ function discoveredItems(events) {
     .flatMap((event) => event.items);
 }
 
-test("the three items the beaten creatures reveal, and the three weapons, are rows of the data with their names and icons", () => {
+test("the loot of the beaten creatures and the three weapons are rows of the data with their names and icons", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   assert.deepEqual(
     {
@@ -190,10 +198,16 @@ test("making the three weapons and repairing the spear grow the tree of making s
     { action: "craft", item: "spear" },
     { action: "craft", item: "fangKnife" },
     { action: "repair", item: "spear" },
+    { action: "craft", item: "fiberCap" },
+    { action: "craft", item: "fiberTunic" },
+    { action: "craft", item: "fiberLeggings" },
+    { action: "craft", item: "leatherTunic" },
+    { action: "craft", item: "furTunic" },
+    { action: "craft", item: "hideShield" },
   ]);
 });
 
-test("the first beaten wolf reveals the skin, the fang and the fang knife, in the minute its turns resolve, in a manual map run", () => {
+test("the first beaten wolf reveals the skin, the fang, the fang knife, the leather tunic and the hide shield, in the minute its turns resolve, in a manual map run", () => {
   // decision: D-128 "The first beaten attack of a creature is such a kind too, read in the game minute in which the turns of its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480)"
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   const understanding = {
@@ -207,6 +221,8 @@ test("the first beaten wolf reveals the skin, the fang and the fang knife, in th
     "wolfHide",
     "wolfFang",
     "fangKnife",
+    "leatherTunic",
+    "hideShield",
   ]);
   assert.equal(result.state.run.minute, 186);
 });
@@ -219,7 +235,7 @@ test("a wolf beaten when its items are all known reveals no item", () => {
   assert.deepEqual(discoveredItems(result.events), []);
 });
 
-test("the first beaten bear reveals its fur, and no minute before the turns resolve reveals it", () => {
+test("the first beaten bear reveals its fur and the fur tunic, and no minute before the turns resolve reveals them", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // The bear's health and strike keep a fight of five minutes from beating it, so the reveal is read from
   // the minute the fight resolves beaten, as the simulation reads it.
@@ -246,7 +262,7 @@ test("the first beaten bear reveals its fur, and no minute before the turns reso
   const beaten = discover(understanding, run, resolved, [
     { kind: "combatEnded", minute: run.minute, outcome: "creatureDefeated" },
   ]);
-  assert.deepEqual(beaten.revealed.items, ["bearFur"]);
+  assert.deepEqual(beaten.revealed.items, ["bearFur", "furTunic"]);
   const unbeaten = discover(understanding, run, resolved, []);
   assert.deepEqual(unbeaten?.revealed.items ?? [], []);
 });

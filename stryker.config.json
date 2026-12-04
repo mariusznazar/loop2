@@ -21,6 +21,7 @@
       "tests/sim/catalog-food-fire.test.mjs",
       "tests/sim/catalog-loot-weapons.test.mjs",
       "tests/sim/catalog-maps.test.mjs",
+      "tests/sim/catalog-wearables.test.mjs",
       "tests/sim/catch-up.test.mjs",
       "tests/sim/combat.test.mjs",
       "tests/sim/combat-spells.test.mjs",
