@@ -32,10 +32,18 @@ export type StandingHint = {
   readonly window?: HintWindow;
 };
 
-/** What a screen draws that the game state does not hold. */
+/** A place a hint may stand at: the first place of a hint or its second. */
+export type HintPlaceKind = HintPlace["kind"] | HintSecondPlace["kind"];
+
+/** What a root of the page draws, as far as the list of the standing hints depends on it. */
 export type HintFacts = {
   /** A card of an open map with a character is drawn. */
   readonly mapCard: boolean;
+  /**
+   * The places the root draws, whose hints alone the list holds, so that a change at another place
+   * leaves it as it was and the root is not drawn anew; left out, every place.
+   */
+  readonly places?: readonly HintPlaceKind[];
 };
 
 export type HintTracker = {
@@ -134,8 +142,8 @@ export function createHintTracker(
    * still lasts.
    */
   const inWindow = new Map<HintId, { stands: boolean; window?: HintWindow }>();
-  /** The list last given for each fact of a drawn card, kept while what stands stays. */
-  const given = new Map<boolean, readonly StandingHint[]>();
+  /** The list last given for each of the facts asked with, kept while what it holds stays. */
+  const given = new Map<string, readonly StandingHint[]>();
   const { subscribe, changed } = listening();
   /** A count is under way: what a result taken inside its act brings due, it counts too. */
   let counting = false;
@@ -225,11 +233,15 @@ export function createHintTracker(
 
   return {
     subscribe,
-    standing({ mapCard }) {
-      const now = IDS.flatMap((id) => standingOf(id, { mapCard }) ?? []);
-      const before = given.get(mapCard);
+    standing(facts) {
+      const { places } = facts;
+      const now = IDS.flatMap((id) => standingOf(id, facts) ?? []).filter(
+        ({ place }) => places?.includes(place.kind) ?? true,
+      );
+      const asked = `${facts.mapCard} ${places?.join(" ") ?? "every"}`;
+      const before = given.get(asked);
       if (before !== undefined && sameStanding(before, now)) return before;
-      given.set(mapCard, now);
+      given.set(asked, now);
       return now;
     },
     stood(id) {

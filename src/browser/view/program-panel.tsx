@@ -367,10 +367,9 @@ function holdingTarget(
   return holder === undefined ? null : { ...target, groupId: holder.id };
 }
 
-/** The hints of `standing` that lie in the stack of the column of the program, in its order. Pure. */
+/** The hints of `standing`, those of the stack of the column of the program, in its order. Pure. */
 function columnHints(standing: readonly StandingHint[]): HintId[] {
   return standing
-    .filter(({ place }) => place.kind === "programColumn")
     .map(({ id }) => id)
     .sort((a, b) => COLUMN_ORDER.indexOf(a) - COLUMN_ORDER.indexOf(b));
 }
@@ -800,7 +799,10 @@ export function ProgramPanelView({
     state,
     followed !== null && followed.ruleId !== null,
   );
-  const standingHints = useStandingHints(hints, false);
+  const columnStanding = useStandingHints(hints, {
+    mapCard: false,
+    places: ["programColumn"],
+  });
 
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
@@ -832,7 +834,7 @@ export function ProgramPanelView({
           <ColumnHints
             tracker={hints}
             // The stack stands under the copy's heading, so a saved program shown has none.
-            ids={copyShown ? columnHints(standingHints) : []}
+            ids={copyShown ? columnHints(columnStanding) : []}
             over={standingWindow}
           />
         }

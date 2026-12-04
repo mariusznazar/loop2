@@ -825,3 +825,32 @@ test("the window whose pick began a hint's moment keeps it until the moment ends
     [],
   );
 });
+
+// Catches a root of the page drawn anew by a hint of another place: the screen Mapy drawn again
+// while one of its acts runs moves the focus its click is owed before the act has ended.
+test("the list of the places a root draws stays the same through a change at other places", () => {
+  let state = idle();
+  const tracker = createHintTracker({
+    get: () => state,
+    halted: () => false,
+    act: () => assert.fail("nothing is due"),
+  });
+  const card = () =>
+    tracker.standing({ mapCard: true, places: ["whoGoesProgram"] });
+  const run = () =>
+    tracker.standing({ mapCard: false, places: ["runHeader", "nowRow"] });
+  const before = card();
+  assert.deepEqual(
+    before.map((each) => each.id),
+    ["whoGoes"],
+  );
+  assert.deepEqual(run(), []);
+  state = sent(state);
+  tracker.observe();
+  assert.deepEqual(
+    run().map((each) => each.id),
+    ["streak", "noRule"],
+    "precondition: the map run brought hints at other places",
+  );
+  assert.equal(card(), before, "the card's list is the same list");
+});

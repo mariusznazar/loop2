@@ -7,7 +7,7 @@
  * module is imported.
  */
 import { useSyncExternalStore } from "react";
-import type { HintTracker, StandingHint } from "./hint-tracker.js";
+import type { HintFacts, HintTracker, StandingHint } from "./hint-tracker.js";
 
 /** What a root reads of the tracker of the hints: the subscription and the standing hints. */
 export type HintReading = Pick<HintTracker, "subscribe" | "standing">;
@@ -18,15 +18,15 @@ const NONE: readonly StandingHint[] = [];
 const nothingToHear = () => () => undefined;
 
 /**
- * The hints that stand now as `tracker` gives them, drawn again after each change of them; none
- * without a tracker. `mapCard` says that the root draws a card of an open map with a character.
- * Called at the top level of a component, as every Hook is.
+ * The hints that stand now as `tracker` gives them for `facts`, what the root draws; none without a
+ * tracker. The root is drawn again after each change of that list, and after no other change of the
+ * tracker. Called at the top level of a component, as every Hook is.
  */
 export function useStandingHints(
   tracker: HintReading | undefined,
-  mapCard: boolean,
+  facts: HintFacts,
 ): readonly StandingHint[] {
   return useSyncExternalStore(tracker?.subscribe ?? nothingToHear, () =>
-    tracker === undefined ? NONE : tracker.standing({ mapCard }),
+    tracker === undefined ? NONE : tracker.standing(facts),
   );
 }

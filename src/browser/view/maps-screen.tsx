@@ -600,10 +600,12 @@ function MapsView({
   // A map the list does not hold draws no card: sending to it is refused (D-149).
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
-  // The card of an open map is the fact the moment of hint 1 begins with (D-482).
-  const whoHints = useStandingHints(controls.hints, open !== null).filter(
-    ({ place }) => place.kind === "whoGoesProgram",
-  );
+  // The card of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
+  // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
+  const whoHints = useStandingHints(controls.hints, {
+    mapCard: open !== null,
+    places: ["whoGoesProgram"],
+  });
   return (
     <div className="screen maps-screen">
       <section className="screen-area maps-list-area">

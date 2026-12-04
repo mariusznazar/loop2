@@ -199,7 +199,10 @@ export function useWindowHint(
 ): WindowHint | undefined {
   const [panel] = useState(() => ({}));
   const runOver = run && (state.run === null || mapRunEnded(state.run));
-  const all = useStandingHints(tracker, false);
+  const inWindows = useStandingHints(tracker, {
+    mapCard: false,
+    places: ["ruleWindow"],
+  });
   useEffect(() => {
     if (!stands && tracker !== undefined)
       endHeld(tracker, (window) => window.panel === panel);
@@ -207,7 +210,7 @@ export function useWindowHint(
   if (tracker === undefined) return undefined;
   const standing = runOver
     ? []
-    : all.filter(({ window }) => window?.panel === panel);
+    : inWindows.filter(({ window }) => window?.panel === panel);
   return {
     frame: (
       <ReactHints

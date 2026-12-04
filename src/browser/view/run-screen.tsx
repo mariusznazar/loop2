@@ -218,7 +218,10 @@ function RunScreenView({
     state.run !== null &&
     mapRunEnded(state.run);
   const tracker = controls.hints;
-  const standing = useStandingHints(tracker, false);
+  const standing = useStandingHints(tracker, {
+    mapCard: false,
+    places: ["runHeader", "nowRow", "bodyCells"],
+  });
   // The screen given no map run draws no hint.
   const stacks = hintStacks(state?.run ? standing : []);
 
