@@ -12243,12 +12243,15 @@ przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup p
   a strike that broke nothing; the refill before the break in one turn, and a break before the
   refill of the next, in a real encounter with the stick and with the club too; one entry „Bierze
   opatrunek z plecaka do kieszeni” for the refill of an empty pocket by a turn of „Ucisk”, and none
-  for a turn of „Ucisk” with no refill. For the entry of the loot, which no test holds yet, an agent
-  compares a change with the part no test holds:
-  - complies: a wolf beaten by a character with room in the backpack giving „Bierze łup: skóra
-    wilka, kieł wilka” after the paragraph of the encounter, and with room for one piece „Bierze
-    łup: skóra wilka; przepada, bo plecak pełny: kieł wilka”
-  - violates: an entry for each piece of the loot; the loot named in the paragraph of the encounter
+  for a turn of „Ucisk” with no refill; the entry of the loot in its three forms, with no actor, at the
+  game minute the turns resolve, after the paragraph of its encounter and the entries of its turns, and
+  the count before a name only above one, in real encounters with a wolf beaten with room in the
+  backpack, with room for one piece and with a full backpack, in `tests/view/chronicle-loot.test.mjs`.
+  No test holds that the paragraph of the encounter names no loot, nor the lower case of the names of
+  the items, which the data already give in lower case, so a change of either is left to review. An
+  agent compares a change with the part no test holds:
+  - complies: the paragraph of the encounter names no loot, and the loot has its own entry only
+  - violates: the loot named in the paragraph of the encounter; an entry for each piece of the loot
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
