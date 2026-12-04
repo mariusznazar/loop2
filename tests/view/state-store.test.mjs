@@ -1,15 +1,18 @@
 // The store of the game state (D-04, D-207, D-323, D-247). These tests run the store on jsdom
 // through tests/view/page-document.mjs (D-264, D-268), because its saver builds a warning element and
 // listens to the page's visibility, with Node's mocked timers, a date that stands still and a
-// browser clock the case moves by hand. They prove what the store takes, when it reads the clock and
-// when it saves, never what a screen draws (D-88).
+// browser clock the case moves by hand. They prove what the store takes, when it reads the clock,
+// when it saves and what it tells its tracker of the hints of the tutorial (D-482), never what a
+// screen draws (D-88).
 import { assert, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
+  end,
   mapRunEnded,
   newGame,
+  restart,
   send,
   setPace,
   setPaused,
@@ -84,9 +87,10 @@ function loopingPair() {
  * Runs `body` with a store built on `state`, the case's callbacks counted, Node's mocked timers, a
  * date that stands at `CLOCK_MS` and a browser clock `body` moves with `pass`. The save requests the
  * store sends are kept in `sent`, each answered at once. `delays` lists the intervals the game
- * registered, in the order it registered them.
+ * registered, in the order it registered them. `drawn`, where given, stands for the screens: it is
+ * called with the store at each result taken.
  */
-async function onStore(state, body, { revision = 0 } = {}) {
+async function onStore(state, body, { revision = 0, drawn } = {}) {
   await withPage(async () => {
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
@@ -128,7 +132,10 @@ async function onStore(state, body, { revision = 0 } = {}) {
       onConflict: () => undefined,
       onOutdated: () => undefined,
       onSignedOut: () => undefined,
-      onTaken: (one) => taken.push(one),
+      onTaken(one) {
+        taken.push(one);
+        drawn?.(store);
+      },
       onReading: () => (readings.count += 1),
     });
     try {
@@ -385,5 +392,105 @@ test("after halt() no result is taken, no act changes the state, and keep makes 
       store.halt();
       assert.equal(store.halted(), true, "a second halt changes nothing");
     },
+  );
+});
+
+/** The state of a new game's map run in Las one game minute before the band of its first chill. */
+function oneMinuteBeforeTheFirstBand() {
+  let before = passing();
+  for (let round = 0; round < 400; round += 1) {
+    const next = advanceMinutes(before, 1).state;
+    if (next.discovery !== null) return before;
+    before = next;
+  }
+  return assert.fail("precondition: the map run comes to a discovery");
+}
+
+/** The screens drew the hint `id`, which stands, and its frame reported that it stood. */
+function draw(store, id, mapCard = false) {
+  assert.ok(
+    store.hints.standing({ mapCard }).some((hint) => hint.id === id),
+    `precondition: ${id} stands`,
+  );
+  store.hints.stood(id);
+}
+
+// Catches a store that does not tell its tracker of a result of a reading of the clock, so that a
+// moment the passing of time ends counts nothing, or a mark that no save carries.
+test("a reading that ends the moment of a hint that stood counts it as shown and saves it", async () => {
+  // decision: D-207 "The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown."
+  await onStore(
+    oneMinuteBeforeTheFirstBand(),
+    async ({ store, sent, pass }) => {
+      draw(store, "noRule");
+      pass(1000);
+      store.act(() => undefined);
+      await turns();
+      assert.ok(!mapRunEnded(store.get().run), "precondition: the run goes on");
+      assert.deepEqual(store.get().hints.shown, ["noRule"]);
+      assert.equal(sent.length, 1);
+      assert.deepEqual(sent[0].game.hints.shown, ["noRule"]);
+    },
+  );
+});
+
+// Catches a store that does not tell its tracker of the result of an act of the player.
+test("an act that ends the moment of a hint that stood counts it as shown, and a save carries the mark", async () => {
+  // decision: D-207 "The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown."
+  await onStore(passing(), async ({ store, sent }) => {
+    draw(store, "streak");
+    store.act((take) => take(end(store.get())));
+    await turns();
+    assert.deepEqual(store.get().hints.shown, ["streak"]);
+    assert.deepEqual(sent.at(-1).game.hints.shown, ["streak"]);
+  });
+});
+
+// Catches a send that does not end the moment of the hint at the card of a map, and an earning loop
+// start taken for „Wejdź”.
+test("a send counts the hint at the card of a map that stood, and a start of an earning loop does not", async () => {
+  // decision: D-482 "A hint stands from the start of its moment to its end"
+  await onStore(idle(), async ({ store, sent }) => {
+    draw(store, "whoGoes", true);
+    store.send({ mapId: "forest", characterId: 1 });
+    await turns();
+    assert.deepEqual(store.get().hints.shown, ["whoGoes"]);
+    assert.deepEqual(sent.at(-1).game.hints.shown, ["whoGoes"]);
+  });
+  await onStore({ ...idle(), solvedMaps: ["forest"] }, async ({ store }) => {
+    draw(store, "whoGoes", true);
+    store.startLoop({ mapId: "forest", characterId: 1 });
+    await turns();
+    assert.deepEqual(store.get().hints.shown, []);
+  });
+});
+
+// Catches a „Restart” of a run that goes on read from the state alone, which holds a run before and
+// after, so that a hint of the stopped run is not counted.
+test("a „Restart” ends the moments of the run it stops, and a hint that stood in it counts as shown", async () => {
+  // decision: D-482 "A hint stands from the start of its moment to its end"
+  await onStore(passing(), async ({ store }) => {
+    draw(store, "streak");
+    store.act((take) => take(restart(store.get())));
+    assert.deepEqual(store.get().hints.shown, ["streak"]);
+  });
+});
+
+// Catches the end of the stopped run's moments told after the screens drew the next run, so that a
+// frame of the next run is taken for one of the stopped run and counted at once.
+test("a hint that stood only on the run a „Restart” started is not counted at that „Restart”", async () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  await onStore(
+    passing(),
+    async ({ store }) => {
+      store.act((take) => take(restart(store.get())));
+      assert.deepEqual(store.get().hints.shown, []);
+      assert.ok(
+        store.hints
+          .standing({ mapCard: false })
+          .some((hint) => hint.id === "streak"),
+      );
+    },
+    { drawn: (store) => draw(store, "streak") },
   );
 });

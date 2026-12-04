@@ -2,7 +2,8 @@
  * The store of the game state, outside React (D-04, D-207, D-323): the one place that holds the
  * current game state, takes every result of the simulation, and, for an act of the player that
  * depends on the passing of time, makes the reading of the clock before the act runs. It holds the
- * clock and the saver of the game, so a moment of saving follows each change an act makes. It draws
+ * clock and the saver of the game, so a moment of saving follows each change an act makes, and the
+ * tracker of the hints of the tutorial, which it tells of each result and send (D-482). It draws
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
  * Nothing here runs when the module is imported.
  */
@@ -13,6 +14,7 @@ import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
 import type { CopyAct } from "./chronicle-entries.js";
 import { startClock } from "./clock.js";
 import { createGameSaver, type LogoutSave } from "./game-saver.js";
+import { createHintTracker, type HintTracker } from "./hint-tracker.js";
 
 /** The current game state as a saved document, with the revision the saver last saw. */
 export type KeptGame = {
@@ -63,6 +65,11 @@ export type StateStore = {
   moment(): number;
   /** Whether `halt()` was called: the store takes no result any more (D-323). */
   halted(): boolean;
+  /**
+   * The tracker of the hints of the tutorial (D-482): the screens ask it which hints stand and tell
+   * it what they drew and closed; a hint it counts as shown goes through `act`.
+   */
+  readonly hints: HintTracker;
   /**
    * An act of the player that depends on time: the clock makes one reading first, which may itself
    * take a result, and then `body` runs with the `take` of the act. Each result `take` replaces the
@@ -127,6 +134,9 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       (event) => event.kind === "loopRunEnded",
     );
     state = result.state;
+    // Before the screens draw, so that a „Restart” ends the hints' moments of the run it stopped.
+    if (result.events.some((event) => event.kind === "mapRunEnded"))
+      hints.runStopped();
     options.onTaken({ result, before, copyAct, endedRun });
     // A game minute that ends the map run in a death or a completion, and a result in which an
     // earning loop's map run ended, however many, is one moment of saving (D-207).
@@ -138,7 +148,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     {
       get: () => state,
       apply: (result) => {
-        take(result);
+        if (take(result)) hints.observe();
       },
     },
     () => options.onReading(),
@@ -163,17 +173,29 @@ export function createStateStore(options: StateStoreOptions): StateStore {
 
   /** The `take` of an act of the player: a changed state is a moment of saving (D-207). */
   const takeAsAct: Take = (result, copyAct) => {
-    if (take(result, copyAct)) saver.moment();
+    if (!take(result, copyAct)) return;
+    saver.moment();
+    // After the moment of the result itself: a hint this result brings to count as shown follows
+    // with a moment of its own.
+    hints.observe();
   };
+
+  const act: StateStore["act"] = (body) => {
+    clock.flush();
+    body(takeAsAct);
+  };
+  const hints = createHintTracker({
+    get: () => state,
+    act,
+    halted: () => halted,
+  });
 
   return {
     get: () => state,
     moment: () => clock.moment(),
     halted: () => halted,
-    act(body) {
-      clock.flush();
-      body(takeAsAct);
-    },
+    hints,
+    act,
     actWithoutCatchUp(body) {
       body(takeAsAct);
     },
@@ -181,6 +203,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       const before = state;
       clock.send(ids);
       if (state !== before) saver.moment();
+      // A „Wejdź” that sent the character; the clock's reading before it starts no map run.
+      if (before.run === null && state.run !== null) hints.sent();
     },
     startLoop(ids) {
       const before = state;

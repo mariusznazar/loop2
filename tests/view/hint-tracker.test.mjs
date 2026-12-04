@@ -9,7 +9,9 @@
 //
 // The store is stood in for by `pageOf`: it holds the game state, gives each result of an act to the
 // state and calls `observe()` after it, as the store does. It does not refuse a result after a halt,
-// so that a case sees what the tracker itself does then. The game states are made by the simulation.
+// so that a case sees what the tracker itself does then. Nor does it call `runStopped()`, which the
+// store calls at a „Restart” or „Zakończ” (tests/view/state-store.test.mjs). The game states are
+// made by the simulation.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -26,6 +28,8 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { markHintShown, restoreHints } from "../../dist/browser/sim/hints.js";
 import {
+  createProgram,
+  deleteProgram,
   discardCopyChanges,
   saveCopyIntoProgram,
 } from "../../dist/browser/sim/programs.js";
@@ -651,4 +655,75 @@ test("with the game halted, nothing is counted as shown", () => {
   page.tracker.observe();
   assert.deepEqual(page.shown(), []);
   assert.equal(page.acts(), 0);
+});
+
+// Catches hint 7 standing in a window while the moment at the band, which began before the pick, goes
+// on, or the close of that window taken for the end of the hint.
+test("hint 7, picked in a window while its band stands, stays at the band, whose end counts it", () => {
+  const page = pageOf(restoreHints(campfireBand()));
+  page.tracker.began("campfire");
+  assert.ok(page.standing().includes("campfire programColumn"));
+  assert.equal(page.standing().includes("campfire ruleWindow"), false);
+  page.draw("campfire");
+  page.tracker.ended("campfire");
+  assert.deepEqual(page.shown(), []);
+  page.tracker.began("campfire");
+  page.take(resumed(page.state()));
+  assert.deepEqual(page.shown(), ["campfire"]);
+});
+
+// Catches a window opened during the band that loses hint 7 with the band, though it never stood.
+test("hint 7 that never stood at its band stands in the window picked there once the band is gone", () => {
+  const page = pageOf(restoreHints(campfireBand()));
+  page.tracker.began("campfire");
+  page.take(resumed(page.state()));
+  assert.ok(page.standing().includes("campfire ruleWindow"));
+  assert.deepEqual(page.shown(), []);
+});
+
+// Catches the window's hint moved to a band that comes after the pick, or counted at that band's end.
+test("hint 7, begun in a window before its band, stays in the window through the band", () => {
+  const page = pageOf(restoreHints(idle()));
+  page.tracker.began("campfire");
+  page.draw("campfire");
+  page.take(restoreHints(campfireBand()));
+  assert.ok(page.standing().includes("campfire ruleWindow"));
+  assert.equal(page.standing().includes("campfire programColumn"), false);
+  page.take(resumed(page.state()));
+  assert.deepEqual(page.shown(), []);
+  page.tracker.ended("campfire");
+  assert.deepEqual(page.shown(), ["campfire"]);
+});
+
+// Catches a begun moment forgotten at „✕”, so that the hint brought back waits for a new start of a
+// moment that has not ended.
+test("a begun moment of hint 3 or 5 outlasts „✕”, and the hint brought back stands in it at once", () => {
+  // decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game"
+  const waiting = wolfRun();
+  waiting.draw("noRule");
+  waiting.walk(inFight);
+  waiting.tracker.closed("noRule");
+  waiting.take(restoreHints(waiting.state()));
+  assert.ok(waiting.stands("noRule"), "in a minute of an attack");
+
+  const ordered = pageOf(sent(withProgram(idle(), rulesOf(kick, kick))));
+  ordered.draw("ruleOrder");
+  ordered.tracker.closed("ruleOrder");
+  ordered.take(copyOf(ordered.state(), kick));
+  ordered.take(restoreHints(ordered.state()));
+  assert.ok(ordered.stands("ruleOrder"), "with one rule left");
+});
+
+// Catches the end of hint 8 read from the copy matching its program alone.
+test("hint 8 that stood is counted as shown when the program of the copy is deleted", () => {
+  const page = pageOf(copyOf(sent(idle()), explore));
+  page.draw("copyChange");
+  page.take(deleteProgram(createProgram(page.state()).state, 1).state);
+  assert.deepEqual(page.shown(), ["copyChange"]);
+});
+
+// Catches hint 1 refused, in a game never brought back, because a character has entered a map.
+test("hint 1 that never stood begins at a card also after a character has entered a map", () => {
+  const page = pageOf(end(sent(idle())).state);
+  assert.ok(page.stands("whoGoes", true));
 });
