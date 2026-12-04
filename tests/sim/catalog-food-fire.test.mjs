@@ -8,7 +8,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { newMapRun, pickActivity, stepMinute } from "../../dist/browser/sim/run.js";
+import {
+  newMapRun,
+  pickActivity,
+  stepMinute,
+} from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 
 const ids = { mapId: "forest", characterId: 1 };
@@ -18,7 +22,10 @@ const program = (action) =>
 
 /** Equal up to the rounding of binary fractions, so that 0.6 of a minute's fall is written as it is. */
 const closeTo = (actual, expected, why) =>
-  assert.ok(Math.abs(actual - expected) < 1e-9, `${why}: ${actual} is not ${expected}`);
+  assert.ok(
+    Math.abs(actual - expected) < 1e-9,
+    `${why}: ${actual} is not ${expected}`,
+  );
 
 /**
  * The game minutes an action takes when it starts in a map run at minute 0, the character holding the
@@ -45,7 +52,11 @@ function startedMinutes(action, backpack) {
  * else, the body is `body`, the nature energy stands at 50 and a campfire with 30 minutes left stands on
  * the character's tile.
  */
-function endedRun(action, pieces, body = { temperature: 36, satiety: 10, health: 50 }) {
+function endedRun(
+  action,
+  pieces,
+  body = { temperature: 36, satiety: 10, health: 50 },
+) {
   const { run } = newMapRun(forest, 3, programFromRules(), ids);
   const empty = Object.fromEntries(
     Object.keys(run.character.backpack).map((id) => [id, 0]),
@@ -96,7 +107,9 @@ test("a piece of firewood burns longer than a stick, and is made from sticks", (
 test("the torch burns longer than a stick and warms more, and is made from a stick and a fibre", () => {
   // decision: D-478 "Each of these items gives a gain over what the game gives in its role without it: the dried berry more satiety for a piece of the backpack than the berry, the mushroom fewer minutes of eating than the berry, the firewood more minutes of burning for a piece of the backpack than the stick, the torch more minutes of burning and more warmth than the stick"
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch"
-  assert.ok(ITEMS.torch.lightable.burnMinutes > ITEMS.stick.lightable.burnMinutes);
+  assert.ok(
+    ITEMS.torch.lightable.burnMinutes > ITEMS.stick.lightable.burnMinutes,
+  );
   assert.ok(ITEMS.torch.lightable.warmth > ITEMS.stick.lightable.warmth);
   assert.equal(ITEMS.stick.lightable.burnMinutes, 3);
   assert.equal(ITEMS.stick.lightable.warmth, 0.15);
@@ -141,8 +154,15 @@ test("a poultice heals more than a bandage, takes longer to make, and fits a poc
 test("a dried berry eaten raises satiety by its row's 75, less the 0.6 that falls in the minute", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks; lighting it lasts 5 game minutes, uses 2 sticks (besides the nature energy of D-63) and gives it 60 minutes of burning; feeding it with a stick lasts 5 game minutes, uses the stick and adds 20 minutes of burning; a burning campfire warms the character on its tile by 0.5 °C a game minute; lighting a stick lasts 5 game minutes and uses the stick, which burns 3 minutes and warms the character on its tile by 0.15 °C a game minute; eating a berry lasts 5 game minutes, uses the berry and gives 25 satiety"
   // decision: D-478 "Each of these items gives a gain over what the game gives in its role without it: the dried berry more satiety for a piece of the backpack than the berry"
-  const after = endedRun({ kind: "eat", item: "driedBerry" }, { driedBerry: 1 });
-  closeTo(after.body.satiety, 10 + 75 - 0.6, "satiety after eating a dried berry");
+  const after = endedRun(
+    { kind: "eat", item: "driedBerry" },
+    { driedBerry: 1 },
+  );
+  closeTo(
+    after.body.satiety,
+    10 + 75 - 0.6,
+    "satiety after eating a dried berry",
+  );
   assert.equal(after.character.backpack.driedBerry, 0);
 });
 
@@ -158,8 +178,14 @@ test("a mushroom is eaten in its row's minutes, and raises satiety by its row's 
 
 test("firewood fed adds its row's 40 minutes to a campfire that burns 29 minutes after the minute", () => {
   // decision: D-478 "Each of these items gives a gain over what the game gives in its role without it: the dried berry more satiety for a piece of the backpack than the berry, the mushroom fewer minutes of eating than the berry, the firewood more minutes of burning for a piece of the backpack than the stick"
-  const after = endedRun({ kind: "feedCampfire", item: "firewood" }, { firewood: 1 });
-  assert.equal(after.campfires[0].minutesLeft, 29 + ITEMS.firewood.fuel.burnMinutes);
+  const after = endedRun(
+    { kind: "feedCampfire", item: "firewood" },
+    { firewood: 1 },
+  );
+  assert.equal(
+    after.campfires[0].minutesLeft,
+    29 + ITEMS.firewood.fuel.burnMinutes,
+  );
   assert.equal(after.character.backpack.firewood, 0);
 });
 
@@ -179,7 +205,11 @@ test("a poultice applied heals its row's 40 health more than the same minute wit
   // The body is fed and not chilled, so the minute only adds its regain, the same with or without the
   // poultice; the difference between the two minutes is the healing the poultice gives.
   const fed = { temperature: 36, satiety: 50, health: 50 };
-  const applied = endedRun({ kind: "tend", item: "poultice" }, { poultice: 1 }, fed);
+  const applied = endedRun(
+    { kind: "tend", item: "poultice" },
+    { poultice: 1 },
+    fed,
+  );
   const untouched = endedRun({ kind: "tend", item: "poultice" }, {}, fed);
   closeTo(
     applied.body.health - untouched.body.health,

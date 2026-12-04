@@ -522,7 +522,10 @@ test("„Restart” clears the entries and the paragraph and keeps the tab and t
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   const { chronicle, state } = sentChronicle();
-  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat", item: "berry" })]);
+  recordEvents(chronicle, state, [
+    attacked(5),
+    started(9, { kind: "eat", item: "berry" }),
+  ]);
   recordEvents(chronicle, state, [waitStarted(12)]);
   chronicle.pickTab("terrain");
   chronicle.pickFilter("world");
@@ -540,7 +543,10 @@ test("„Restart” clears the entries and the paragraph and keeps the tab and t
 test("„Zakończ” clears the entries and the paragraph", () => {
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const { chronicle, state } = sentChronicle();
-  recordEvents(chronicle, state, [attacked(5), started(9, { kind: "eat", item: "berry" })]);
+  recordEvents(chronicle, state, [
+    attacked(5),
+    started(9, { kind: "eat", item: "berry" }),
+  ]);
   const version = chronicle.snapshot().version;
   chronicle.record(end(state), state);
   assert.deepEqual(rowsOf(chronicle), []);

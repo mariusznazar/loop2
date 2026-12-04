@@ -11,7 +11,8 @@ const gatheringMaps = ["forestPack", "slope", "forestRavine"];
 const gathered = ["mushroom", "herb"];
 
 /** The identifiers of the resources a map lists, in the order the list gives them. */
-const resourceIds = (mapId) => MAPS[mapId].resources.map((resource) => resource.id);
+const resourceIds = (mapId) =>
+  MAPS[mapId].resources.map((resource) => resource.id);
 
 test("each of the three maps holds a mushroom and an herb, each on tiles with a stock and a renewal", () => {
   for (const mapId of gatheringMaps)
