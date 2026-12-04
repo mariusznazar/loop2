@@ -4008,12 +4008,14 @@ shown.
   pause, the one of leaving the screen of a map run included, and a pace — and an act that changes
   nothing sending nothing; a manual map run that ends at a reading, in a death included, saved at
   once, and a reading that changes the state without ending one, and brings no hint to count as
-  shown, sending nothing; one save for a
-  catch-up whose result ended map runs of earning loops; a save every 30 real seconds only while a
-  manual map run passes, and one at the hidden page; the 30-second rhythm and the hidden page
-  sending nothing where nothing changed since the save last sent and that save did not fail, a
-  loaded paused game and a new save time included; one save request in flight, a moment of saving
-  during it sent once after its answer, except during the save before a logout that goes on; each
+  shown, sending nothing; a hint that comes to count as shown saved at once, with one save request
+  where a reading ends its moment, and carried by the save where an act of the player ends it; one
+  save for a catch-up whose result ended map runs of earning loops; a save every 30 real seconds
+  only while a manual map run passes, and one at the hidden page; the 30-second rhythm and the
+  hidden page sending nothing where nothing changed since the save last sent and that save did not
+  fail, a loaded paused game and a new save time included; one save request in flight, a moment of
+  saving during it sent once after its answer, except during the save before a logout that goes on;
+  each
   save handed to `fetch` with `keepalive`; a body of 65 536 bytes sent whole, and a larger one never
   sent and counted as refused as too large; the game state sent once more at the hidden page and at
   a tick of the 30-second rhythm after a failed save with nothing changed since, the rhythm sending
@@ -4021,11 +4023,9 @@ shown.
   test holds:
   - complies: a reading of the clock whose result ended map runs of two earning loops followed by
     one save request; a tab closed while its last save is on its way, nothing holding the page open
-    for the answer; the end of the character's chill at a reading bringing the hint at the cold,
-    which stood, to count as shown, and one save request following it
+    for the answer
   - violates: a save request for each map run of an earning loop that one reading ended; the closing
-    of a tab held back, or a question raised, until its last save is answered; a hint that comes to
-    count as shown and that no save carries until the player's next act
+    of a tab held back, or a question raised, until its last save is answered
 - **Origin:** none
 
 *Rationale:* the player saves nothing by hand, and a closed tab takes at most the last 30 real
@@ -5207,7 +5207,7 @@ The screens build every hint of the tutorial (D-482) from a shared control, the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-38 · derives from D-461 · derives from D-482
-- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet. An agent compares a change with the part no test holds:
+- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet; the health cell drawn as a button of the kind of a cell of the body row, framed in `control-border` as the cell of satiety is, through the real stylesheet, and saying by `aria-expanded` whether its explanation stands open; the shared control of the hint drawing the hints as one stack, each with its text and the shared „✕” labelled „Zamknij podpowiedź”. An agent compares a change with the part no test holds:
   - complies: the button „Wyślij” of a new screen made with the shared button; „Wróć do logowania” made with the shared secondary action; a condition of the rule panel made with the shared pick cell; the cell of satiety made with the shared button of a cell of the body row; „Zakończ”, „Restart” and „Zacznij od zera” on the background `highlight` under the pointer with their text staying in `danger`, in the computer layout and in the phone layout alike; a waiting control's text in `text-disabled`; the refusal of a form standing under the form in `warning`, and the answer to a request for a password-reset link standing there in `text` with a bar on its left in the same colour; the kitchen-sink page showing every form waiting and refused, and the form „Nie pamiętam hasła” with that answer; the tile of a slot of the gear made from the shared controls, with the icon of its piece or the pale name of its slot, and selected while its pick stands open; the health cell made with the shared button of a cell of the body row; every hint of the tutorial drawn with the shared control of the hint;
   - violates: a module that creates and styles a `<button>` of its own; the cells of the body row made as a `<button>` of the screen with a class of its own; „Porzuć zmiany” made as a plain button; a destructive button with a look of its own in the phone layout; a cell of a pick drawn as a button of its own; the answer to a request for a password-reset link written in `warning`, as if it refused something, or in `positive`, as if the message had left; the text of „Odbierz” changing its colour under the pointer; the tile of a slot of the gear made as a `<button>` of the screen with a class of its own; the closed „+ postać” made as a `<button>` of the screen with a dashed frame of its own; the health cell made as a frame or a button of the screen's own; a screen that draws a hint of the tutorial in a frame of its own.
 - **Origin:** none
@@ -13986,7 +13986,10 @@ discovery does not come a second time, once brought back also stands in the wind
 rule at an action of crafting, lighting or feeding the campfire.
 
 A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a
-part of what lies under it until its moment passes or the player closes it.
+part of what lies under it until its moment passes or the player closes it. While the frame stands,
+what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach,
+save where a window of a program rule or of a rule group lies over the frame, which takes that „✕”
+out of reach and leaves everything in the window in reach.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -14000,7 +14003,10 @@ part of what lies under it until its moment passes or the player closes it.
   none for leaving the screen of its place; the hints counted as shown held in the saved game state,
   loading back and standing no more; the hints brought back returning at their next moments, the
   campfire's also in the window of a rule at a pick of crafting, lighting or feeding the campfire;
-  the place of the frames taking no height. For what a new or changed sentence of a hint says, for
+  the place of the frames taking no height; the controls under a standing frame, those below its
+  area on the same screen too and none beside it, out of the reach of the keyboard and the mouse,
+  and its „✕” in reach, save under a window of a rule, where that „✕” is out of reach and nothing
+  in the window is. For what a new or changed sentence of a hint says, for
   the correcting of a sentence a change makes untrue and for how a frame lies over the screen in a
   real layout, an agent compares a change with the part no test holds:
   - complies: a changed sentence of a hint that says what is on the screen and how the game works
@@ -14026,12 +14032,19 @@ so one that was missed or closed unread is not lost for good, and the hint on th
 second place, at the actions whose price the rule panel gives, since the band that names the campfire
 comes once in a game. A hint lies over the screen because a map run is watched live, and a body row
 that jumps at a fast pace is worse than a part covered for a while that „✕” uncovers, in keeping with
-the one height that holds what stands below „Teraz” in its place (D-334). Accepted with it: holding
+the one height that holds what stands below „Teraz” in its place (D-334). The keyboard would reach a
+control that a frame hides, so what lies under a frame is out of reach while it stands, as the rows
+under the window of a rule are (D-288), and „✕” gives it back. The window of a rule opens at acts
+that start a hint of the column of the program, such as the adding of a rule, so it lies over the
+hints there, which would otherwise cover what the player is about to pick. Accepted with it: holding
 the hints shown changes the shape of the saved game, so saved games of the earlier shape are
 discarded (D-206); where nothing is left to discover on the open maps, the hint at the band of a
 discovery does not come back; the hint on the campfire has two places, the second of which works only
 after the hints are brought back; a hint covers a part of the screen, controls among it, until its
-moment passes or the player closes it.
+moment passes or the player closes it; hints taller than the area they stand in take out of reach
+what they lie over below it too, so in the phone layout the tabs under the program of a map run may
+wait for „✕”; while a rule is written, a part of a hint is hidden under the window and its „✕” may
+be out of reach until the window closes.
 *Rejected:* a hint that may say what the character is to do and offer a program rule to start with,
 the game writing no rule for the player — no cost at first, but the hints at an empty program, at the
 cold and at the campfire together lead the player step by step from the first rule to the campfire,
