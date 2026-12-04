@@ -157,7 +157,7 @@ test("a hint counts as shown once it stands on the screen, once for each, and no
 // reach; a control under the frame's box that is out of reach nowhere; the frame's own close button out of reach, which the
 // player could not press; reach not given back when the frame goes.
 test("while the frame stands, only the controls after it in its area and under its box are out of reach, its own close button is not, and reach comes back when it goes", async () => {
-  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it; the rows above the window and below its lower edge stay in sight and are tapped and clicked as before, and the rows it lies over are out of the reach of the keyboard and the mouse while it stands."
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
   await withPage(async ({ document, window }) => {
     layOut(window, { [FIRST]: [100, 200] });
     const { host } = screen(document);
@@ -177,6 +177,7 @@ test("while the frame stands, only the controls after it in its area and under i
 // keyboard and the mouse then reach through the window; the frame's close button out of reach after
 // the window goes.
 test("with a window over the frame, the frame's close button is out of reach and nothing inside the window is, and both are given back when the window goes", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group lies over the frame, which takes that „✕” out of reach and leaves everything in the window in reach."
   await withPage(async ({ document, window }) => {
     layOut(window, { [FIRST]: [150, 200], panel: [100, 300] });
     const { host } = screen(document);
@@ -454,6 +455,7 @@ test("the focus for a control a frame holds out of reach goes to that frame's �
 // outside the screen, such as an item of the menu bar, taken out of reach; reach below the area not
 // given back; a change below the area never read; the focus meant for such a control falling to the page.
 test("a stack taller than its area takes out of reach the controls it lies over below the area on the same screen, and none beside it or outside the screen", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
   await withPage(async ({ document, window }) => {
     const watching = new Set();
     let changed = null;
