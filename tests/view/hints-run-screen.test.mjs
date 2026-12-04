@@ -4,8 +4,7 @@
 // tests/view/page-document.mjs (D-264). The frames are the shared control ReactHints; jsdom lays
 // nothing out, and a frame counts as shown when no window covers it, so the boxes need no giving.
 // Which frame stands where, and the moment each hint lasts, is what the screen draws from the
-// tracker; these cases hold it on the real simulation. The cases of the three hints of the map run
-// fail until the screen takes the tracker (Slice 10). Every comparison is of plain data or of a
+// tracker; these cases hold it on the real simulation. Every comparison is of plain data or of a
 // handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -319,11 +318,14 @@ test("after the end of the map run no frame of the three hints stands, and while
       visibleIdsOn(element).some((id) => THREE.includes(id)),
       "precondition: a frame of the three stands before the run ends",
     );
-    const ended = advanceMinutes(freshRun(), 243).state;
+    // A span stops at each discovery, so the run is passed on until it ends.
+    let ended = freshRun();
+    while (!mapRunEnded(ended.run)) ended = advanceMinutes(ended, 243).state;
     assert.equal(mapRunEnded(ended.run), true, "precondition: the run ended");
     const mark = calls.length;
-    screenState.openWindow();
     await show(ended);
+    // The window stands once the player is on the screen of the ended map run (D-368).
+    await inAct(() => screenState.entered());
     assert.ok(
       element.querySelector(".end-window"),
       "precondition: the end-of-run window stands",
