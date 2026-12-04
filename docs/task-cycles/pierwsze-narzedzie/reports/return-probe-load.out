@@ -1,6 +1,0 @@
-streak 150 minutes loaded alike 242 completion null death {"minute":243,"cause":"cold"}
- seen {"made":2,"putOn":2,"broke":1,"worn":19}
-loop minutes loaded alike 59 completion {"minute":60}
- map run pockets {"mainHand":null,"secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":null,"pocket2":null,"pocket3":{"kind":"stoneHatchet","numbers":{"shortening":2,"uses":27},"wear":0}}
- after the merge loads alike {"mainHand":null,"secondHand":null,"head":null,"torso":null,"legs":null,"pocket1":null,"pocket2":null,"pocket3":{"kind":"stoneHatchet","numbers":{"shortening":2,"uses":27},"wear":0}}
-probe done

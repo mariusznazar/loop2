@@ -1,8 +1,0 @@
-label P30, solved 0 of 500
-stock complete false, manual runs 100, from forestEdge
-stock chest {"stick":39,"berry":21}
-P10: fibre in the bring list true, mentions of fibre in its rules 0
-P27: fibre in the bring list true, mentions of fibre in its rules 0
-P28: fibre in the bring list true, mentions of fibre in its rules 0
-rerun of the row: solved 0
-map runs that end holding a hatchet: 0
