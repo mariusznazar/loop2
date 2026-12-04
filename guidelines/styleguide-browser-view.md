@@ -22,7 +22,7 @@ bez odstępstw zgodnie z D-38.
 | `control-border`  | other      | To da się kliknąć albo wpisać.                                                                                                                                                                                                                                                                                                                                               | —          | D-40     |
 | `selected`        | other      | To jest wybrane w swojej grupie.                                                                                                                                                                                                                                                                                                                                             | —          | D-40     |
 | `condition-unmet` | other      | Warunek tej reguły programu albo grupy reguł nie jest spełniony; jest to pasek stanu, bez progu kontrastu.                                                                                                                                                                                                                                                                   | —          | D-40     |
-| `window-frame`    | other      | To jest okno, które leży nad ekranem pod nim: ramka okna reguły i okna grupy w edytorze programu, z co najmniej 3:1 wobec kolorów, których dotyka.                                                                                                                                                                                                                           | —          | D-40 · D-42 |
+| `window-frame`    | other      | To jest okno, które leży nad ekranem pod nim: ramka podpowiedzi samouczka oraz okna reguły i okna grupy w edytorze programu, z co najmniej 3:1 wobec kolorów, których dotyka.                                                                                                                                                                                                | —          | D-40 · D-42 |
 | `text-strong`     | text       | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw; stoi też na ikonie czynności nad głową postaci, na ikonie zasobu lecącej do maga, na ikonie na każdej plakietce odkrycia w scenie i na ikonach rysunku mapy, choć obok nich nie ma tekstu; stoi też jako wypełnienie paska energii natury w wierszu ciała, choć wypełnienie nie jest tekstem, z co najmniej 3:1 wobec toru w `highlight` przy pełnym kryciu, i jako nazwa wartości w przycisku komórki wiersza ciała pod kursorem i wtedy, gdy jej objaśnienie stoi otwarte; stoi też jako jasny środek kreski temperatury teraz na skali temperatury w wierszu ciała, między jej ciemnymi bokami, choć nie jest tekstem.                                                                                                                                                                      | —          | D-40 · D-43 |
 | `text`            | text       | Treść do przeczytania; stoi też jako wypełnienie paska wymagania warunku mapy w nagłówku, póki wymaganie nie jest spełnione, i jako wypełnienie paska wprawy drzewa na ekranie Postać, choć wypełnienie nie jest tekstem.                                                                                                                                                                                                              | —          | D-40     |
 | `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”.                                                                                                                                                                                                                                                    | —          | D-40     |
@@ -199,10 +199,10 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   ekranie Postać ma co najmniej 2:1 wobec `panel` — para osobna, próg własny
   produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem bloku; tekstu
   w `text-disabled` ten próg nie dotyczy (D-42, D-40);
-- `control-border`, `focus` i `window-frame`, ramka okna reguły i okna grupy, mają co
-  najmniej 3:1 na tych samych pięciu tłach: okno stoi na `panel`, dotyka wiersza otwartego na
-  `highlight` i wierszy na `rule-winning` i `rule-running` pod swoją dolną krawędzią, a w układzie
-  komputera bokiem `page` za kolumną (D-42);
+- `control-border`, `focus` i `window-frame`, ramka okna reguły i okna grupy oraz ramka
+  podpowiedzi samouczka, mają co najmniej 3:1 na tych samych pięciu tłach: okno stoi na `panel`,
+  dotyka wiersza otwartego na `highlight` i wierszy na `rule-winning` i `rule-running` pod swoją
+  dolną krawędzią, a w układzie komputera bokiem `page` za kolumną (D-42);
 - `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
   progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
   mają już próg 4,5:1 na pięciu tłach;
@@ -238,9 +238,9 @@ z jego testem.
 
 ### States of shared controls
 
-- **Decision:** D-38 · D-44 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461
+- **Decision:** D-38 · D-44 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482
 - **Invariant:** none
-- **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`.
+- **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; „✕” ramki podpowiedzi pod kursorem dostaje tło `highlight`, a ramka się nie zmienia.
 - **Bad:** Lista wyboru bez pozycji, która na stronie wszystkich stanów nie ma ani próbki stanu pustego, ani powodu, że stan nie dotyczy.
 
 Wspólne kontrolki stoją w `src/browser/view/controls/`, a ekrany budują z nich
@@ -396,8 +396,9 @@ Kontrolki odstępujące od tej listy stanów:
   rodzaju nie ma tekstu oczekiwania. Powód odstępstwa od hover: tor paska komórki stoi w `highlight`,
   w tym samym kolorze co tło przycisku pod kursorem, więc to tło zlałoby pusty albo prawie pusty pasek
   z tłem komórki; nazwa jaśnieje zamiast tła, jak nazwa otwartej komórki w starym Loopie (D-40).
-  Cel dotyku w układzie telefonu trzyma jak każdy przycisk. Komórka zdrowia, która nie jest
-  przyciskiem, nie jest kontrolką i stanów nie ma.
+  Cel dotyku w układzie telefonu trzyma jak każdy przycisk. Komórka zdrowia jest przyciskiem
+  tego rodzaju i ma te same stany, a w spoczynku ramkę w `control-border`, jak komórki sytości
+  i energii natury (D-44, D-337).
 - `src/browser/view/controls/react-button.tsx`
   — kafelek miejsca wyposażenia, rodzaj wspólnego przycisku (D-44, D-461): kwadrat, który
   zamiast tekstu niesie ikonę przedmiotu, jaki miejsce trzyma, albo bladą nazwę miejsca, gdy
@@ -416,6 +417,17 @@ Kontrolki odstępujące od tej listy stanów:
   więc jego stany stoją tu osobno, a nie wynikają z postaci zwykłego przycisku. Cel dotyku
   w układzie telefonu trzyma jak każdy przycisk, kwadratem o obu bokach co najmniej
   `--touch-target-min`.
+- ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
+  której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk. Default,
+  w spoczynku — tło `panel`, tekst w `text-secondary`, ramka w `window-frame`, a „✕” jak zwykły
+  przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
+  przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
+  „✕”; ramka fokusu nie bierze. Disabled nie dotyczy, bo stojącą podpowiedź zawsze da się zamknąć;
+  error nie dotyczy, bo ramka nie ma wpisu; empty nie dotyczy, bo ramka nie stoi bez tekstu i nie
+  ma listy; loading nie dotyczy, bo ramka nie czeka na serwer. W układzie telefonu ramka ma
+  szerokość swojego obszaru, tekst łamie się w niej, a „✕” trzyma cel dotyku `--touch-target-min`.
+  Powód odstępstwa: ramka nie jest przyciskiem ani polem, więc jej stany nie wynikają z postaci
+  żadnej z kontrolek wyżej.
 
 Kontrolka, która odstępuje od listy stanów, stoi tu ze swoją ścieżką i powodem;
 reguła nie powtarza listy kontrolek, którą trzyma kod. Przegląd porównuje stany
@@ -554,7 +566,7 @@ prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
 
-- **Decision:** D-38 · D-44 · D-45 · D-157 · D-269 · D-274 · D-276
+- **Decision:** D-38 · D-44 · D-45 · D-157 · D-269 · D-274 · D-276 · D-482
 - **Invariant:** application-build-kitchen-sink
 - **Good:** Strona zbudowana komendą `npm run kitchen-sink` i podawana tylko na komputerze dewelopera.
 - **Bad:** Strona składa ręcznie stan gry i rysuje z niego mapę gry albo trafia do wyniku `npm run build`.
@@ -567,7 +579,9 @@ w jej postaci React (D-269), w każdym stanie albo z powodem, dla którego stan
 nie dotyczy — przycisk także w głównym wyglądzie (D-274), jako zakładkę
 wybraną i niewybraną (D-276), w `positive` (D-44, D-39), przerywany (D-44), przycisk niszczący
 w spoczynku, pod kursorem, przy fokusie i wyłączony, gdy czeka na serwer
-(D-44, D-402) — formularze
+(D-44, D-402) — ramkę podpowiedzi samouczka (D-44, D-482) z tekstem zmyślonym: w spoczynku, z „✕”
+pod kursorem i przy fokusie, a przy pozostałych stanach z powodem, dla którego nie dotyczą (reguła
+States of shared controls) — formularze
 logowania i zakładania konta, „Nie pamiętam hasła” i „Ustaw nowe hasło”
 czekające na serwer i ze zdaniem odmowy pod nimi oraz formularz „Nie pamiętam
 hasła” ze zdaniem odpowiedzi na prośbę w `text` z belką (D-44),
@@ -846,7 +860,9 @@ w grupie, linia wybranej zakładki i bieżącej pozycji paska menu oraz belka
 wybranej pozycji listy programów — zostaje w `selected`; wyjątkiem jest belka
 wybranego wiersza katalogu map, która stoi w `positive` (D-279, D-39, D-331). Pasek stanu reguły
 programu i grupy reguł (reguła Program editor) nie jest taką ramką ani belką:
-mówi o stanie reguły i nie bierze koloru tekstu obok (D-39). Przegląd zmiany
+mówi o stanie reguły i nie bierze koloru tekstu obok (D-39). Nie jest nią też
+ramka podpowiedzi samouczka: obejmuje blok, który leży nad ekranem, a nie tekst
+w nim, i stoi w `window-frame` (D-40; reguła Hints of the tutorial). Przegląd zmiany
 czyta kolor każdej takiej ramki i belki wobec tekstu, przy którym stoi.
 
 ### A name typed by the player breaks in its row
@@ -896,10 +912,10 @@ ekranów.
 
 ### Menu bar, the menu „Konto” and the list of programs
 
-- **Decision:** D-280 · D-330 · D-331 · D-281 · D-277 · D-276 · D-275 · D-285 · D-157 · D-97 · D-208 · D-262 · D-44 · D-40 · D-39 · D-43 · D-47 · D-410 · D-411 · D-396
+- **Decision:** D-280 · D-330 · D-331 · D-281 · D-277 · D-276 · D-275 · D-285 · D-157 · D-97 · D-208 · D-262 · D-44 · D-40 · D-39 · D-43 · D-47 · D-410 · D-411 · D-396 · D-482
 - **Invariant:** none
-- **Good:** Pozycja „Programy” na ekranie Programy w `text-strong` z linią w `selected` u dołu, a „Wyloguj” w menu „Konto”, które po odpowiedzi serwera stoi otwarte ze zdaniem wyniku.
-- **Bad:** Pozycja paska z ikoną, zaznaczona zielenią albo tłem; „Wróć do przejścia” zaznaczone na ekranie przejścia; menu „Konto” zamykające się samo po odpowiedzi serwera.
+- **Good:** Pozycja „Programy” na ekranie Programy w `text-strong` z linią w `selected` u dołu, a „Wyloguj” w menu „Konto”, które po odpowiedzi serwera stoi otwarte ze zdaniem wyniku; po kliknięciu „Pokaż podpowiedzi od nowa” menu stoi otwarte, a pod tą pozycją, nad „Wyloguj”, stoi „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” w `text-secondary`.
+- **Bad:** Pozycja paska z ikoną, zaznaczona zielenią albo tłem; „Wróć do przejścia” zaznaczone na ekranie przejścia; menu „Konto” zamykające się samo po odpowiedzi serwera albo po kliknięciu „Pokaż podpowiedzi od nowa”; „Pokaż podpowiedzi od nowa” pod „Wyloguj” albo wyłączone po kliknięciu.
 
 Pasek menu stoi u góry każdego ekranu zalogowanego gracza. Treść pod nim ma
 najwyżej 1344 px szerokości, a tam, gdzie okno pomniejszone o boczny odstęp strony jest węższe,
@@ -939,10 +955,16 @@ Menu „Konto”:
   akcją poboczną, ani zakładką; jego stany podaje reguła States of shared
   controls;
 - otwarte menu stoi pod „Konto” jako blok na tle `panel` z tekstem w `text`
-  (D-40) i trzyma adres konta oraz „Wyloguj”; dla niepotwierdzonego adresu
-  także „Adres e-mail niepotwierdzony.” w `text-secondary` ze wspólnym
-  przyciskiem „Wyślij ponownie”, obie rzeczy znikają po potwierdzeniu adresu
-  (D-157);
+  (D-40) i trzyma adres konta, „Pokaż podpowiedzi od nowa” oraz „Wyloguj”; dla
+  niepotwierdzonego adresu także „Adres e-mail niepotwierdzony.” w `text-secondary`
+  ze wspólnym przyciskiem „Wyślij ponownie”, obie rzeczy znikają po potwierdzeniu
+  adresu (D-157);
+- „Pokaż podpowiedzi od nowa” jest u każdego konta wspólnym zwykłym przyciskiem,
+  jak „Wyloguj” (D-44); stoi po „Wyślij ponownie”, gdy ten stoi, i tuż nad
+  „Wyloguj”, które zostaje ostatnie, i przywraca wszystkie podpowiedzi samouczka
+  (D-280, D-482). Po kliknięciu menu zostaje otwarte, a pod tą pozycją staje
+  „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” w `text-secondary`, aż gracz menu
+  zamknie; pozycja nigdy nie jest wyłączona (D-285);
 - u konta z rolą właściciela (D-410) stoi w menu, po adresie i przed
   przyciskami, odnośnik „Panel właściciela” prowadzący do `#/konta` (D-281):
   zwykły odnośnik menu, nie pozycja paska; tekst w `text`, pod kursorem tło
@@ -959,7 +981,8 @@ Menu „Konto”:
   obok zostaje tam, gdzie gracz kliknął, a gdy to miejsce fokusu nie przyjmuje,
   wraca na „Konto”, nie zostaje na zamkniętym, ukrytym elemencie menu; menu
   zostaje otwarte, gdy „Wyloguj” albo „Wyślij ponownie” czeka na serwer,
-  i po odpowiedzi stoi otwarte, aż gracz je zamknie (D-285).
+  i po odpowiedzi stoi otwarte, aż gracz je zamknie, a po kliknięciu „Pokaż
+  podpowiedzi od nowa” też się nie zamyka (D-285).
 
 Lista programów na ekranie Programy: pozycja jest odnośnikiem do programu
 (D-281); wybrana ma tekst w `text-strong` i belkę w `selected` o grubości
@@ -1460,10 +1483,10 @@ Przegląd zmiany edytora czyta role każdej jego części wobec tej reguły.
 
 ### The window of a rule and of a rule group
 
-- **Decision:** D-288 · D-296 · D-306 · D-311 · D-350 · D-303 · D-302 · D-44 · D-370 · D-39 · D-40 · D-43 · D-47 · D-396
+- **Decision:** D-288 · D-296 · D-306 · D-311 · D-350 · D-303 · D-302 · D-44 · D-370 · D-39 · D-40 · D-43 · D-47 · D-396 · D-482 · D-280 · D-173
 - **Invariant:** none
-- **Good:** Dotknięcie wiersza „1.2” otwiera tuż pod nim okno „Reguła 1.2 w grupie „Ogień””, które leży na wierszach „1.3” i niżej, a wiersz „1.1” nad oknem i wiersze pod jego dolną krawędzią da się dotknąć; w układzie telefonu na dole okna, pod linią w `divider`, „↑” i „↓” z lewej i „Usuń” w `danger` z prawej, z dala od „✕” w nagłówku okna; Escape w polu liczby potwierdza wpisaną liczbę i zamyka okno, a fokus wraca na wiersz.
-- **Bad:** Okno w ramce `divider`, które czyta się jak ciąg dalszy kolumny programu; cień okna, który przyciemnia wiersze pod jego dolną krawędzią poniżej progu ich tekstu; okno z przygaszoną zasłoną albo z `aria-modal`; Tab, który trafia w przycisk wiersza pod oknem; okno na środku ekranu albo nad światem; wiersze pod oknem zepchnięte w dół; okno, które wychodzi poza obszar programu na zakładki „Kronika” i „Teren”; „✕” jako przycisk, który usuwa grupę w jej oknie; strzałki albo „Usuń” w oknie w układzie komputera.
+- **Good:** Dotknięcie wiersza „1.2” otwiera tuż pod nim okno „Reguła 1.2 w grupie „Ogień””, które leży na wierszach „1.3” i niżej, a wiersz „1.1” nad oknem i wiersze pod jego dolną krawędzią da się dotknąć; w układzie telefonu na dole okna, pod linią w `divider`, „↑” i „↓” z lewej i „Usuń” w `danger` z prawej, z dala od „✕” w nagłówku okna; Escape w polu liczby potwierdza wpisaną liczbę i zamyka okno, a fokus wraca na wiersz; po „Pokaż podpowiedzi od nowa” wybór „Zapal — ognisko” stawia pod nagłówkiem okna podpowiedź 7, która stoi w nim także po wyborze innej czynności, aż okno się zamknie.
+- **Bad:** Okno w ramce `divider`, które czyta się jak ciąg dalszy kolumny programu; cień okna, który przyciemnia wiersze pod jego dolną krawędzią poniżej progu ich tekstu; okno z przygaszoną zasłoną albo z `aria-modal`; Tab, który trafia w przycisk wiersza pod oknem; okno na środku ekranu albo nad światem; wiersze pod oknem zepchnięte w dół; okno, które wychodzi poza obszar programu na zakładki „Kronika” i „Teren”; „✕” jako przycisk, który usuwa grupę w jej oknie; strzałki albo „Usuń” w oknie w układzie komputera; podpowiedź 7 w oknie otwartym na regule, która już zapala ognisko, bez wyboru gracza, albo znikająca z okna, gdy gracz wybierze potem inną czynność.
 
 Okno reguły i okno grupy to `section.rule-panel` z `src/browser/view/rule-panel.tsx`; to, co
 czyni z niego okno — nagłówek, zdanie grupy, dolny pasek i wyłączenie wierszy pod nim — stoi
@@ -1483,7 +1506,10 @@ Gdzie stoi i co przykrywa:
   Każdy wiersz, nagłówek, „+ reguła”, „+ dodaj grupę” i zdanie pustej grupy, które leżą pod oknem,
   dostaje na czas okna atrybut `inert`, więc nie sięga do nich ani Tab, ani mysz. Gdy okno sięga
   niżej niż koniec listy, lista rośnie do jego dolnej krawędzi (`min-height`, wymiar układu, którego
-  D-43 nie liczy), więc okno nie leży na niczym poza listą.
+  D-43 nie liczy), więc okno nie leży na niczym poza listą i stosem podpowiedzi samouczka kolumny
+  programu.
+- Okno w kolumnie programu leży nad stosem podpowiedzi tej kolumny, nie pod nim; co wtedy jest
+  schowane i poza zasięgiem, mówi reguła Hints of the tutorial.
 - Okno nie ma zasłony ani `aria-modal` i nie zatrzymuje fokusu, jak okno końca przejścia (D-370),
   bo wiersze nad nim i pod nim zostają dostępne. Odchodzi od tamtego wzoru w jednym: jest warstwą
   nad częścią listy, którą D-370 odrzucił dla okna końca przejścia, bo klawiatura sięgałaby pod
@@ -1508,6 +1534,15 @@ Jak wygląda:
 - Pod nagłówkiem okna kopii zdanie „Zmiana zeruje passę tego przejścia.” w `text-secondary`
   (D-302); okno grupy ma pod swoim warunkiem zdanie „Gdy warunek grupy nie jest spełniony, program
   pomija wszystkie jej reguły.” w `text-secondary`, jako wyjaśnienie (D-40).
+- Po „Pokaż podpowiedzi od nowa” (D-280) podpowiedź 7 staje także w oknie reguły, tuż pod jego
+  nagłówkiem, a w oknie kopii pod zdaniem D-302, na polach okna (D-482; reguła Hints of the
+  tutorial). Jej drugie miejsce zaczyna się, gdy gracz wybierze wśród czynności otwartego okna
+  reguły, na ekranie przejścia albo na ekranie Programy, wytwarzanie, zapalanie albo zasilanie
+  ogniska — cokolwiek jest celem tej czynności — a podpowiedzi zostały przywrócone i podpowiedź 7
+  nie jest pokazana; okno otwarte na regule, która już ma jedną z tych czynności, wyborem nie jest.
+  Raz zaczęta, podpowiedź 7 stoi w tym oknie, aż okno się zamknie — przez jego „✕”, przez Escape,
+  przez usunięcie jego reguły albo przez pytanie D-173 — jakąkolwiek czynność gracz potem wybierze;
+  przejście okna na inną regułę i wyjście gracza z ekranu przy otwartym oknie niczego nie kończą.
 - W układzie telefonu na dole okna stoi pasek oddzielony linią w `divider`: „↑” i „↓” z lewej,
   z prawej „Usuń” w oknie reguły i „Usuń z regułami” w oknie grupy, oba przyciskami niszczącymi
   (D-44, D-296), z dala od „✕” w nagłówku, które zamyka okno. „↑” i „↓” przesuwają regułę albo
@@ -1531,6 +1566,69 @@ Klawiatura i fokus:
 Reguły układu telefonu okna nie sprawdza test (reguła Two layouts and one threshold between them);
 sprawdza je agent w przeglądarce przy obszarze strony 360 px (reguła A change is checked in both
 layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją tam w swoich stanach.
+
+### Hints of the tutorial
+
+- **Decision:** D-482 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396
+- **Invariant:** none
+- **Good:** Podpowiedź 6 w ramce w `window-frame` na `panel` tuż pod czterema komórkami wiersza ciała, z tekstem w `text-secondary` i „✕” na prawym końcu pierwszej linii; leży na plecaku, który stoi tam, gdzie stał, i po „✕” znów da się sięgnąć do tego, co pod ramką; przy obszarze strony 360 px ramka mieści się w szerokości ekranu.
+- **Bad:** Podpowiedź w przepływie strony, która spycha wiersz ciała; ramka w `divider`, w kolorze swojego tekstu albo z cieniem; dwie ramki jedna na drugiej; ramka podpowiedzi 1 na „Wejdź”; ramka, która zakrywa pasek menu albo „Pauza” w nagłówku przejścia; ekran z własną ramką podpowiedzi zamiast wspólnej kontrolki; Tab, który trafia w przycisk pod ramką; stos ramek nad oknem reguły, który zakrywa jego „✕”.
+
+Podpowiedź to tu podpowiedź samouczka (D-482), a nie napis w pustym polu. Leży w ramce nad
+ekranem, przy elemencie, którego dotyczy, i niczego nie przesuwa: zakrywa część tego, co pod nią,
+aż jej chwila minie albo gracz zamknie ją „✕” (D-482). Ramka nie jest obszarem ekranu przejścia,
+więc nie zmienia tego, co obszar świata trzyma od góry (D-311). Ramka leżąca nad górą świata nie
+jest częścią sceny, a jej tekst stoi na jej tle, nie na obrazie (D-272).
+
+Wygląd. Ekran buduje każdą podpowiedź ze wspólnej kontrolki, ramki podpowiedzi (D-44); jej wygląd
+stoi w `src/browser/styles.css` (D-265), jej stany podaje reguła States of shared controls, a jej
+próbkę reguła The kitchen-sink page.
+
+- Tło `panel`, ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst w
+  `text-secondary`, jako wyjaśnienie.
+- „✕” to wspólny zwykły przycisk z etykietą „Zamknij podpowiedź” na prawym końcu pierwszej linii
+  ramki, a tekst łamie się po jego lewej.
+- Ramka ma w obu układach szerokość obszaru, w którym leży — świata, programu, sekcji „Kto idzie”
+  albo okna reguły; to wymiar układu, którego D-43 nie liczy.
+
+Miejsca. Numery to numery ośmiu podpowiedzi samouczka; przy każdym stoi jego chwila.
+
+- 1, przed pierwszym „Wejdź”: nad listą „Program:” pierwszej postaci sekcji „Kto idzie”, na imieniu
+  tej postaci i jej wierszach, tak że „Wejdź” zostaje odsłonięte.
+- 2, w pierwszym przejściu, o passie: tuż pod nagłówkiem ekranu przejścia, na górze świata.
+- 3, przy czekaniu z kopią bez reguły: tuż pod „Teraz”, na „Potem” i wierszu ciała.
+- 6, przy marznięciu: tuż pod czterema komórkami wiersza ciała, a gdy stoi otwarte objaśnienie
+  wartości, pod nim; leży na plecaku i wierszach pod nim.
+- 4 (pierwsze odkrycie) i 7 (odkrycie ogniska), obie przy pasku odkrycia, 8 (zmiana kopii) i 5
+  (dwie reguły w kopii): w jednym stosie w kolumnie programu, tuż pod nagłówkiem kopii i jej linią
+  „Niezapisane zmiany w kopii.” z przyciskami, przed „sprawdzane od góry”, na liście reguł,
+  w kolejności 4, 7, 8, 5.
+- 7 w drugim miejscu, po przywróceniu podpowiedzi: w oknie reguły, tuż pod jego nagłówkiem,
+  a w oknie kopii pod zdaniem D-302, na polach okna; kiedy tam stoi, podaje reguła The window of a
+  rule and of a rule group.
+
+Co ramka zakrywa:
+
+- Podpowiedzi, które stoją naraz w jednym obszarze, leżą jedna pod drugą w jednym stosie w miejscu
+  najwyższej z nich, nigdy jedna na drugiej.
+- Ramka może zakryć to, co stoi pod jej miejscem w jej obszarze. Nie zakrywa paska menu ani
+  wiersza ostrzeżeń pod nim, nagłówka ekranu przejścia, innej ramki ani niczego poza swoim
+  obszarem, i nigdy nie sprawia, że strona przewija się w bok.
+- To, nad czym ramka leży, jest poza zasięgiem klawiatury i myszy, dopóki ona stoi, tak jak wiersze
+  pod oknem reguły (D-288); jej „✕” jest w zasięgu klawiatury, myszy i dotyku.
+- Póki okno reguły stoi w kolumnie programu, leży nad stosem podpowiedzi tej kolumny: części ramek
+  pod oknem są przez nie schowane; kontrolki ramek, których pudełka leżą pod pudełkiem okna, są poza
+  zasięgiem klawiatury i myszy, dopóki okno stoi, a ramka niczego wewnątrz okna nie wyłącza
+  z zasięgu; ramka liczy się jako ta, która stała na ekranie, tylko póki jakaś część jej pudełka
+  leży poza pudełkiem okna, więc ramka, którą okno zakryło całą przez jej chwilę, niczego nie
+  zużywa; gdy okno się zamyka, stos stoi znów cały.
+
+W układzie telefonu, przy obszarze strony 360 px, nic nie przewija się w bok, żaden tekst nie
+wychodzi poza ramkę, ramka mieści się w szerokości ekranu, także w oknie reguły, a „✕” trzyma cel
+dotyku (D-396; reguły Nothing scrolls to the side in the phone layout, and no text crosses its frame
+i Everything is done by touch, and every control holds the touch target). Układu telefonu nie
+sprawdza test, tylko agent w przeglądarce (reguła A change is checked in both layouts). Przegląd
+zmiany podpowiedzi czyta jej wygląd, miejsce i to, co zakrywa, wobec tej reguły.
 
 ### The scene of a map run
 
@@ -1767,10 +1865,10 @@ design token”).
 
 ### The body row of a map run
 
-- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-58 · D-125 · D-455 · D-467 · D-471
+- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-58 · D-125 · D-387 · D-455 · D-467 · D-471
 - **Invariant:** none
-- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska, przy toporku w kieszeni „Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), toporek pod ręką (Toporek — 24/30 użyć), 2 × opatrunek pod ręką”, przy dwóch tłukach w plecaku wiersz plecaka z „tłuk 2”; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok, a wiersz wyposażenia z tłukiem w ręku łamiący się między słowami na dwie linie w ramce świata.
-- **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; wiersz wyposażenia bez ciosów broni z ręki albo z ciosami broni z kieszeni lub z plecaka; toporek w kieszeni bez swoich użyć albo z minutami skrócenia w wierszu wyposażenia; dwa toporki z kieszeni liczone razem jako „2 × toporek pod ręką”; wiersz wyposażenia z tłukiem w ręku bez jego obrażeń albo z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza w ręku; wiersz plecaka, który wymienia dwa tłuki osobno; wiersz wyposażenia, który wychodzi poza ramkę świata przy 360 px; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
+- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; komórka zdrowia z ramką w `control-border`, jak komórka sytości, po której kliknięciu w tym samym miejscu stoi, co obniża zdrowie i jak szybko, i jak szybko tej postaci wraca; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska, przy toporku w kieszeni „Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), toporek pod ręką (Toporek — 24/30 użyć), 2 × opatrunek pod ręką”, przy dwóch tłukach w plecaku wiersz plecaka z „tłuk 2”; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok, a wiersz wyposażenia z tłukiem w ręku łamiący się między słowami na dwie linie w ramce świata.
+- **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; komórka zdrowia z przezroczystą ramką, która niczego nie otwiera; objaśnienie zdrowia z tempem powrotu z samych danych u postaci z „Szybkim gojeniem”; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; wiersz wyposażenia bez ciosów broni z ręki albo z ciosami broni z kieszeni lub z plecaka; toporek w kieszeni bez swoich użyć albo z minutami skrócenia w wierszu wyposażenia; dwa toporki z kieszeni liczone razem jako „2 × toporek pod ręką”; wiersz wyposażenia z tłukiem w ręku bez jego obrażeń albo z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza w ręku; wiersz plecaka, który wymienia dwa tłuki osobno; wiersz wyposażenia, który wychodzi poza ramkę świata przy 360 px; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
 
 Wiersz ciała stoi w obszarze świata ekranu przejścia, pod „Teraz” i „Potem” (D-311): cztery
 wartości ciała — temperatura, sytość, zdrowie i energia natury — każda w komórce, a pod nimi wiersz
@@ -1817,19 +1915,19 @@ Komórka (D-337, D-178, D-57):
   temperaturą stoi pierwsza z tych notek, która zachodzi, w kolejności „marznie”, „przy ogniu”,
   „nie stygnie”, notka Otuliny, „bez ognia {n} min”: notka Otuliny stoi więc w miejscu „bez
   ognia {n} min”, a nie między „marznie” a „przy ogniu”;
-- trzy komórki, temperatury, sytości i energii natury, są przyciskami zbudowanymi z rodzaju
-  `value-cell` wspólnego przycisku (D-44): nazwa, liczba, pasek i dopisek stoją w nim jako jego
-  części, które stoją też w komórce zdrowia, a ekran daje im tylko to, co jego własne — kolor
-  wypełnienia, skalę, alarm i ramkę — jako klasy, których wspólna kontrolka nie zna i którym nie
-  nadaje wyglądu. Komórka zdrowia nie jest przyciskiem: nie ma ramki, ale trzyma jej miejsce
-  przezroczystą ramką, żeby cztery komórki stały równo;
+- cztery komórki, temperatury, sytości, zdrowia i energii natury, są przyciskami zbudowanymi
+  z rodzaju `value-cell` wspólnego przycisku (D-44, D-337): nazwa, liczba, pasek i dopisek stoją
+  w nim jako jego części, a ekran daje im tylko to, co jego własne — kolor wypełnienia, skalę,
+  alarm i ramkę komórki temperatury — jako klasy, których wspólna kontrolka nie zna i którym nie
+  nadaje wyglądu. Komórka zdrowia ma ramkę w `control-border`, jak komórki sytości i energii
+  natury;
 - cztery komórki stoją w dwóch parach, temperatura z sytością i zdrowie z energią natury. Komórka
   nie jest węższa niż jej części ułożone każda w jednej linii, z całą nazwą i liczbą obok siebie, więc
   żaden napis nie wychodzi poza jej ramkę, a para nie jest węższa niż jej dwie komórki. Gdzie obie
   pary nie mieszczą się obok siebie, druga schodzi pod pierwszą i wiersz stoi jako dwa rzędy po
   dwie komórki, a gdzie mieszczą się, cztery dzielą wiersz po równo. Żaden próg szerokości o tym nie
   decyduje, więc reguła stoi w arkuszu bez bloku `@media (width < 1280px)`, a cel dotyku
-  trzech przycisków trzyma ten blok, który ma każdy `.button` w `src/browser/styles.css` (reguła
+  czterech przycisków trzyma ten blok, który ma każdy `.button` w `src/browser/styles.css` (reguła
   Everything is done by touch, and every control holds the touch target, D-396).
 
 Paski i skala (D-337, D-39, D-40, D-42):
@@ -1893,13 +1991,18 @@ Ramka komórki temperatury (D-337, D-39):
 
 Objaśnienie po kliknięciu (D-450, D-407, D-04):
 
-- kliknięcie komórki temperatury, sytości albo energii natury otwiera tuż pod czterema komórkami,
-  nad plecakiem, akapit z objaśnieniem jej wartości, w `text-secondary` w rozmiarze szczegółu, jak
-  dopiski; drugie kliknięcie tej komórki go zamyka, a kliknięcie innej przełącza na jej objaśnienie,
-  więc otwarte jest najwyżej jedno. Akapit jest linią przepływu, więc plecak i to, co pod nim,
-  schodzą o jego wysokość. Słowa — próg, to, co dzieje się poniżej niego, i tempo zmiany —
-  składa `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry, a dla temperatury
-  także z odzieży, którą postać ma na sobie;
+- kliknięcie komórki temperatury, sytości, zdrowia albo energii natury otwiera tuż pod czterema
+  komórkami, nad plecakiem, akapit z objaśnieniem jej wartości, w `text-secondary` w rozmiarze
+  szczegółu, jak dopiski; drugie kliknięcie tej komórki go zamyka, a kliknięcie innej przełącza na
+  jej objaśnienie, więc otwarte jest najwyżej jedno. Akapit jest linią przepływu, więc plecak i to,
+  co pod nim, schodzą o jego wysokość. Słowa — próg, to, co dzieje się poniżej niego, i tempo
+  zmiany, a dla zdrowia to, co je obniża i jak szybko, i jak szybko wraca — składa
+  `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry, dla temperatury także
+  z odzieży, którą postać ma na sobie, a dla zdrowia tempo powrotu także z umiejętności postaci
+  przejścia (D-450, D-387);
+- objaśnienie zdrowia mówi, że obie straty, z zimna i z głodu, się sumują, a straty i powrót
+  działają poza walką; nie nazywa progu, od którego liczba zdrowia stoi w `danger`, ani siły ciosów
+  (D-450, D-387);
 - tempo zmiany w objaśnieniu temperatury to spadek temperatury postaci w tym, co nosi (D-450,
   D-58): chłód mapy pomniejszony o izolację noszonych sztuk odzieży, najwyżej o pułap z danych
   ciała. Gdy postać ma na sobie choć jedną sztukę odzieży, zdanie brzmi „temperatura spada tu
@@ -1908,16 +2011,15 @@ Objaśnienie po kliknięciu (D-450, D-407, D-04):
   przypadkach „ciało tu nie stygnie”. Otwarte objaśnienie idzie za wyposażeniem przejścia, więc
   sztuka, która pęka, przestaje się w nim liczyć;
 - które objaśnienie stoi otwarte, jest stanem komponentu wiersza i nie wchodzi do stanu gry ani do
-  zapisu; przycisk mówi o tym przez `aria-expanded`. Komórka zdrowia nie jest przyciskiem
-  i objaśnienia nie ma.
+  zapisu; przycisk mówi o tym przez `aria-expanded`.
 
 Znacznik ciosu (D-450, D-04, D-317):
 
 - cios stworzenia wstrząsa komórką zdrowia i pokazuje gasnący napis „−{n} · {stworzenie}”, w
   `danger`, w samej komórce zdrowia, w jej prawym dolnym rogu, pod paskiem, gdzie komórka ma miejsce:
-  w rzędzie czterech komórek bierze wysokość komórek z dopiskiem, a w układzie telefonu — przycisku
-  obok, który trzyma cel dotyku. Napis stoi w tym miejscu nieruchomo i tylko gaśnie, płynnie, wolno
-  na początku, więc da się go przeczytać przez większość jego czasu, a pasek i jego koniec zostają
+  w rzędzie czterech komórek bierze wysokość komórek z dopiskiem, a w układzie telefonu — celu
+  dotyku, który trzymają przyciski komórek. Napis stoi w tym miejscu nieruchomo i tylko gaśnie,
+  płynnie, wolno na początku, więc da się go przeczytać przez większość jego czasu, a pasek i jego koniec zostają
   odsłonięte. Nie unosi się, jak napis starego Loopa: pod paskiem komórka ma miejsca tyle, ile
   zajmuje napis, więc unoszący się napis wszedłby na pasek i zasłonił jego koniec, a nad komórką
   stanąłby na wierszu „Potem” albo na ramce komórki obok. Napis nie przekracza ramki komórki, więc
@@ -2109,10 +2211,10 @@ w pliku tokenów, a kod kroniki w `src/browser/view/tabs-area.tsx`.
 
 ### The end-of-run window
 
-- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-313 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279
+- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-313 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279 · D-396
 - **Invariant:** none
-- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”.
-- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie.
+- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”; przy kopii bez grupy reguł pod wyłączonym „Dodaj regułę z tym” w `text-secondary` powód, który każe zamknąć okno i dodać grupę, a w pasku odkrycia pod jego przyciskami powód o „+ dodaj grupę”.
+- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie; wyłączony „Dodaj regułę z tym” bez powodu, z powodem w `warning` albo z powodem, który znika, gdy przycisk dalej jest wyłączony.
 
 Okno końca przejścia, `src/browser/view/end-window.tsx`, jest pierwszym oknem
 nad ekranem gry. Otwiera się samo, gdy przejście ręczne kończy się śmiercią
@@ -2192,6 +2294,15 @@ nowej roli ani wartości:
   „Dodaj regułę z tym” jest wyłączony, gdy kopia nie ma grupy reguł, a w oknie
   nie ma akcji pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym
   planie wyprawy stoi obok „Restart” w `warning` (D-188).
+- Dopóki „Dodaj regułę z tym” jest wyłączony, w pasku odkrycia nad programem
+  (D-122) i w tym oknie, w sekcji odkrycia, stoi przy nim powód (D-313): pod
+  rzędem przycisków odkrycia, w pasku pod „Dodaj regułę z tym” i „Wznów”, w oknie
+  pod „Dodaj regułę z tym”, w `text-secondary`, jak powód wyszarzonej kontrolki,
+  nie w `warning`. Przycisk nazywa powód swoim opisem (`aria-describedby`). Tekst
+  powodu stoi w danych gry, a powód nie jest podpowiedzią samouczka: nie ma „✕”
+  i nie znika, póki przycisk jest wyłączony. W oknie „+ dodaj grupę” jest zakryte,
+  a przycisk okna najpierw je zamyka, więc powód w oknie mówi o zamknięciu okna.
+  W obu układach powód stoi tak samo (D-396).
 
 Fokus:
 
