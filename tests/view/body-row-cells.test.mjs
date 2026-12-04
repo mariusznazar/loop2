@@ -268,11 +268,12 @@ test("only the number below its threshold stands in danger, health below 35 incl
 
 // Catches a cell whose name and number run together or stand in another order, a bar over the
 // numbers or under the note, a scale in place of a bar or the other way round, a bar under the
-// backpack, a cell of temperature, satiety or nature energy that is no button, and a health cell that
-// is one. The place of the frame the health cell holds is a case of tests/view/shared-controls.test.mjs.
-test("each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; three are buttons and health is none", async () => {
+// backpack, and a cell of temperature, satiety, health or nature energy that is no button. The frame
+// and the aria-expanded of the health cell are cases of tests/view/shared-controls.test.mjs.
+test("each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; all four are buttons", async () => {
   // decision: D-337 "Each of the four values — temperature, satiety, health and nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar, while the backpack stays a line with no bar"
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons"
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
+  // decision: D-44 "The health cell is of that kind too (D-337)."
   // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337)"
   // decision: D-178 "Its cell stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the number at its right, under them a white bar"
   // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values"
@@ -281,7 +282,7 @@ test("each cell holds its name and number on one line, the bar or the scale unde
     const cells = cellsOf(container);
     assert.deepEqual(
       cells.map((cell) => cell.tagName),
-      ["BUTTON", "BUTTON", "DIV", "BUTTON"],
+      ["BUTTON", "BUTTON", "BUTTON", "BUTTON"],
     );
     assert.deepEqual(
       cells.map((cell) =>

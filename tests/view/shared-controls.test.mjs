@@ -15,10 +15,7 @@ import {
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  ReactButton,
-  ValueCellParts,
-} from "../../dist/browser/view/controls/react-button.js";
+import { ReactButton } from "../../dist/browser/view/controls/react-button.js";
 import {
   ReactFormNote,
   ReactFormWarning,
@@ -893,39 +890,50 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
   });
 });
 
-// Breaks: the health cell that is no button standing in a rule of its own that drifts from the
-// button's, a frame drawn round it, or no frame place kept, so the four cells of a row stand uneven.
-test("the cell that is no button stands in the same parts as the button of a cell and keeps the place of its frame with no frame drawn", async () => {
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and the health cell, which is no button and holds the place of their frame, shows a creature's blow, as D-450 gives;"
+// Breaks: the health cell drawn as no button, one without `aria-expanded`, one whose frame is
+// transparent or in a role other than the frame of the other cells, or one whose parts or place
+// differ from theirs, so the four cells of a row stand uneven.
+test("the health cell is a button of the kind of a cell of the body row, framed in control-border like the others, and says whether its explanation stands open", async () => {
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
+  // decision: D-44 "The health cell is of that kind too (D-337)."
+  // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();
     document.head.append(style);
     const computed = (element, property) =>
       window.getComputedStyle(element).getPropertyValue(property);
-    const button = drawnElement(
+    const satiety = drawnElement(
       await drawn(
         document,
         createElement(ReactButton, { kind: "value-cell", cell: CELL }),
       ),
     );
-    const staticCell = drawnElement(
+    const health = drawnElement(
       await drawn(
         document,
-        createElement(
-          "div",
-          { className: "value-cell-static" },
-          createElement(ValueCellParts, {
-            cell: {
-              name: "Zdrowie",
-              number: "100",
-              note: null,
-              bar: { share: 1, fillRole: "positive" },
-            },
-          }),
-        ),
+        createElement(ReactButton, {
+          kind: "value-cell",
+          cell: {
+            name: "Zdrowie",
+            number: "100",
+            note: null,
+            bar: { share: 1, fillRole: "positive" },
+          },
+          expanded: false,
+        }),
       ),
     );
+    assert.equal(health.nodeName, "BUTTON");
+    assert.deepEqual(attributesOf(health), {
+      type: "button",
+      class: "button value-cell",
+      "aria-expanded": "false",
+    });
+    assert.deepEqual(childClasses(health), [
+      "value-cell-head",
+      "value-cell-bar",
+    ]);
     for (const [property, expected] of [
       ["border-width", "var(--frame-width)"],
       ["border-style", "solid"],
@@ -935,8 +943,8 @@ test("the cell that is no button stands in the same parts as the button of a cel
       ["flex-direction", "column"],
     ]) {
       for (const [place, element] of [
-        ["the button", button],
-        ["the cell that is no button", staticCell],
+        ["the satiety cell", satiety],
+        ["the health cell", health],
       ]) {
         assert.equal(
           lastDeclared(document, element, property),
@@ -945,23 +953,26 @@ test("the cell that is no button stands in the same parts as the button of a cel
         );
       }
     }
+    for (const [place, element] of [
+      ["the satiety cell", satiety],
+      ["the health cell", health],
+    ]) {
+      assert.equal(
+        lastDeclared(document, element, "border-color", "border"),
+        "var(--frame-width) solid var(--control-border)",
+        `${place}: frame`,
+      );
+    }
     assert.equal(
-      lastDeclared(document, staticCell, "border-color"),
-      "transparent",
-    );
-    assert.equal(
-      computed(staticCell.querySelector(".value-cell-name"), "color"),
+      computed(health.querySelector(".value-cell-name"), "color"),
       "var(--text-label)",
     );
     assert.equal(
-      computed(staticCell.querySelector(".value-cell-bar"), "background-color"),
+      computed(health.querySelector(".value-cell-bar"), "background-color"),
       "var(--highlight)",
     );
     assert.equal(
-      computed(
-        staticCell.querySelector(".value-cell-fill"),
-        "background-color",
-      ),
+      computed(health.querySelector(".value-cell-fill"), "background-color"),
       "var(--positive)",
     );
   });
