@@ -9,6 +9,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
+import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
@@ -274,15 +275,18 @@ function wearsClothing(worn: Worn): boolean {
 /**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
- * data and, for temperature, of the map's and of the clothing in `worn`, nothing by default: the
+ * data and, for temperature, of the map's and of the clothing `character` wears, none by default: the
  * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
- * clothing the words say so. Null for health, whose cell is no button. Pure.
+ * clothing the words say so. For health, what lowers it and how fast, outside combat and in it, and
+ * how fast it comes back: the data's regain with the ranks bought in the `skills` of `character`,
+ * none where it is given no skills (D-387). The skills count as given, so the caller leaves out those
+ * the map of the run suppresses (D-120). Pure.
  */
 export function bodyExplanation(
   id: BodyCellId,
   map: MapDef,
-  worn: Worn = nothingWorn(),
-): string | null {
+  character: Worn & Partial<Pick<RunCharacter, "skills">> = nothingWorn(),
+): string {
   const rules = BALANCE.body;
   switch (id) {
     case "temperature": {
@@ -292,8 +296,8 @@ export function bodyExplanation(
           Math.max(0, rules.startTemperature - map.ambientTemperature)
         ).toFixed(6),
       );
-      const cooling = insulatedCooling(mapCooling, wornInsulation(worn));
-      const clothed = wearsClothing(worn)
+      const cooling = insulatedCooling(mapCooling, wornInsulation(character));
+      const clothed = wearsClothing(character)
         ? " w tym, co postać ma na sobie"
         : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
@@ -308,8 +312,11 @@ export function bodyExplanation(
       const energy = BALANCE.natureEnergy;
       return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(energy.max)}.`;
     }
-    case "health":
-      return null;
+    case "health": {
+      const regain =
+        rules.healthRegain + skillBonus(character.skills ?? {}, "healthRegain");
+      return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.`;
+    }
   }
 }
 

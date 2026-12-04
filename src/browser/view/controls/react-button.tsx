@@ -43,8 +43,10 @@ export type CellBar =
  * What a screen gives a cell of the body row: the name of the value and its number, already
  * written as the screen shows them, the bar, and the note under the bar, or null where the value
  * has none. `marks` are states of the value that the screen names, such as an alarm or a frame, each
- * set as a class beside the cell's own, for the stylesheet of the screen to read; the control gives
- * them no look and knows no screen (D-395).
+ * set as a class beside the cell's own, for the stylesheet of the screen to read; `data` are such
+ * states that a class does not name, each set as a data attribute of the button; and `overlay` is
+ * what the screen lays over the cell, drawn after its parts and placed by the screen's stylesheet.
+ * The control gives none of the three a look and knows no screen (D-395).
  */
 export type CellParts = {
   name: string;
@@ -52,17 +54,19 @@ export type CellParts = {
   bar: CellBar;
   note: string | null;
   marks?: readonly string[];
+  data?: Readonly<Record<`data-${string}`, string>>;
+  overlay?: ReactNode;
 };
 
 /**
- * The parts of a cell of the body row, in the order D-337 gives: the name at the left and the number
- * at the right on one line, the bar under them and the note under the bar. The button of a cell draws
- * them, and so does the cell that is no button, health, so that the four cells stand alike
- * (`styles.css`). A space stands between the name and the number and before the note, so that the
- * text of the cell, which is the button's name for a reader of the screen, reads them apart; in the
- * flex boxes of the cell a space alone between two parts draws nothing.
+ * The parts of a cell of the body row, which the button of a cell draws, in the order D-337 gives: the
+ * name at the left and the number at the right on one line, the bar under them and the note under the
+ * bar, and after them what the screen lays over the cell. A space stands between the name and the
+ * number and before the note and what is laid over, so that the text of the cell, which is the
+ * button's name for a reader of the screen, reads them apart; in the flex boxes of the cell a space
+ * alone between two parts draws nothing.
  */
-export function ValueCellParts({ cell }: { cell: CellParts }) {
+function ValueCellParts({ cell }: { cell: CellParts }) {
   const { bar } = cell;
   return (
     <>
@@ -86,6 +90,7 @@ export function ValueCellParts({ cell }: { cell: CellParts }) {
           <span className="value-cell-note">{cell.note}</span>
         </>
       )}
+      {cell.overlay === undefined ? null : <> {cell.overlay}</>}
     </>
   );
 }
@@ -199,6 +204,7 @@ export function ReactButton(props: ReactButtonProps) {
   const marks = props.kind === "value-cell" ? (props.cell.marks ?? []) : [];
   return (
     <button
+      {...(props.kind === "value-cell" ? props.cell.data : undefined)}
       ref={buttonRef}
       type={submit ? "submit" : "button"}
       className={["button", kind, ...marks, selected ? "selected" : undefined]

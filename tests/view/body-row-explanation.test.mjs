@@ -16,6 +16,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
@@ -217,6 +218,38 @@ test("a click on the health cell opens the explanation of health under the four 
     assert.equal(explanationOf(container), null);
     assert.equal(health.getAttribute("aria-expanded"), "false");
     assert.equal(health.hasAttribute("aria-controls"), false);
+  });
+});
+
+test("the explanation of health gives the regain with the ranks the character bought, and without them on a map that suppresses their skill", async () => {
+  // decision: D-450 "The explanation of health says what lowers health and how fast, and how fast health comes back, with the numbers of the game's data, the rate at which it comes back being that of the map run's character (D-387)"
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them"
+  // Breaks: the rate read from every skill the character holds, so that a map that suppresses the tree of „Szybkie gojenie” promises a regain its body step does not give.
+  // Two ranks of 0.05 over the data's 0.05 are 0.15 a minute. No map of the data suppresses that tree,
+  // so the case lays the suppression on Las for its length.
+  await withPage(async ({ document }) => {
+    const base = sent();
+    const state = withRun(base, {
+      character: {
+        ...base.run.character,
+        skills: { tending: { practice: 0, ranks: { quickHealing: 2 } } },
+      },
+    });
+    const { container, show } = await draw(document, state);
+    await press(cellsOf(container)[2]);
+    assert.ok(
+      explanationOf(container).textContent.includes("wraca o 0,15 na minutę"),
+      explanationOf(container).textContent,
+    );
+
+    const held = MAPS.forest.suppresses;
+    MAPS.forest.suppresses = ["tending"];
+    try {
+      await show({ ...state, run: { ...state.run } });
+      assert.equal(explanationOf(container).textContent, HEALTH_EXPLANATION);
+    } finally {
+      MAPS.forest.suppresses = held;
+    }
   });
 });
 

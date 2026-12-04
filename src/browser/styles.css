@@ -475,8 +475,7 @@ header .failure-line {
  * the role it names; the length of a track is a layout dimension, which D-43 leaves out. A value that
  * stands on a scale of its own, temperature, has the scale the screen draws in place of the track.
  */
-.button.value-cell,
-.value-cell-static {
+.button.value-cell {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -488,18 +487,6 @@ header .failure-line {
   padding-left: var(--space-s);
   padding-right: var(--space-s);
   text-align: left;
-}
-
-/*
- * The cell that is no button, health (D-337): it stands in the same parts as the button of a cell and
- * holds the place of its frame, the frame transparent, so that the four cells of the row stand even.
- * This rule of a screen's element stands here, beside the kind it copies, by the exception D-421 gives
- * for what cannot be divided without changing its text: a copy of the parts in the sheet of the
- * screen would be a second rule of one look, which drifts from the first.
- */
-.value-cell-static {
-  border-color: transparent;
-  font-size: var(--font-size-detail);
 }
 
 .value-cell-head {

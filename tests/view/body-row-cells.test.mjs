@@ -479,10 +479,20 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
       document,
       withRun(base, { campfires: [{ at, minutesLeft: 40 }] }),
     );
-    assert.deepEqual(frames(container), ["var(--warming-frame)", null, null]);
+    assert.deepEqual(frames(container), [
+      "var(--warming-frame)",
+      null,
+      null,
+      null,
+    ]);
     // The fire gone, Las at 25 °C cools the body.
     await show(base);
-    assert.deepEqual(frames(container), ["var(--chill-zone)", null, null]);
+    assert.deepEqual(frames(container), [
+      "var(--chill-zone)",
+      null,
+      null,
+      null,
+    ]);
   });
 });
 

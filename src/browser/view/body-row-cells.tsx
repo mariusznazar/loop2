@@ -2,10 +2,9 @@
  * The body row of the screen of a map run (D-337, D-311, D-178, D-39, D-40, D-44): the four values of
  * the body, each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
- * satiety — and the line of the backpack under them. The cells of temperature, satiety and nature
- * energy are the shared button of a cell; health is no button and stands in the same parts. The cells
- * stand in two pairs, so that a row too narrow for four breaks into two rows of two (run-screen.css).
- * A click on one of those three buttons opens the explanation of its value right under the cells and
+ * satiety — and the line of the backpack under them. Each cell is the shared button of a cell. The
+ * cells stand in two pairs, so that a row too narrow for four breaks into two rows of two
+ * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the backpack, and at most one stands open (D-450); that one state is the component's own
  * (D-407). What the screen gives it for the place under the cells, its hints (D-482), stands right
  * under them, or under the explanation while one stands open. It draws from the map run it is given, the map's data included. The world area draws it
@@ -24,6 +23,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/game.js";
 import type { MapRun, Pace } from "../sim/types.js";
+import { skillsOn } from "../sim/understanding.js";
 import { blowMarker } from "./body-blow.js";
 import type { SceneStanding } from "./scene-picture.js";
 import {
@@ -37,7 +37,6 @@ import {
 } from "./body-row.js";
 import {
   ReactButton,
-  ValueCellParts,
   type CellBar,
   type CellFillRole,
   type CellParts,
@@ -163,48 +162,36 @@ function cellParts(cell: BodyRowCell): CellParts {
 }
 
 /**
- * The health cell, which is no button: the same parts in a block. A blow shown marks it for its shake,
- * `odd` or `even` by the number of the blow, so that a new blow changes the mark and starts the shake
- * anew in place of continuing the one before, and puts its fading text in it (D-450, run-screen.css).
+ * The parts of the health cell while a blow shows: `data-blow` marks it for its shake, `odd` or `even`
+ * by the number of the blow, so that a new blow changes the mark and starts the shake anew in place of
+ * continuing the one before, and the fading text of the blow is laid over it (D-450, run-screen.css).
  */
-function HealthCell({
-  parts,
-  blow,
-  onOver,
-}: {
-  parts: CellParts;
-  blow: ShownBlow | null;
-  onOver: (serial: number) => void;
-}) {
-  const over = () => {
-    if (blow !== null) onOver(blow.serial);
+function struckParts(
+  parts: CellParts,
+  blow: ShownBlow,
+  onOver: (serial: number) => void,
+): CellParts {
+  const over = () => onOver(blow.serial);
+  return {
+    ...parts,
+    data: { "data-blow": blow.serial % 2 === 0 ? "even" : "odd" },
+    overlay: (
+      <span
+        key={blow.serial}
+        className="body-blow-text"
+        ref={watchCancel(over)}
+        onAnimationEnd={over}
+      >
+        {blow.text}
+      </span>
+    ),
   };
-  return (
-    <div
-      className={["value-cell-static", ...(parts.marks ?? [])].join(" ")}
-      data-blow={
-        blow === null ? undefined : blow.serial % 2 === 0 ? "even" : "odd"
-      }
-    >
-      <ValueCellParts cell={parts} />
-      {blow === null ? null : (
-        <span
-          key={blow.serial}
-          className="body-blow-text"
-          ref={watchCancel(over)}
-          onAnimationEnd={over}
-        >
-          {blow.text}
-        </span>
-      )}
-    </div>
-  );
 }
 
 /**
- * One cell: the shared button of a cell, or for health, which is no button, the same parts in a block.
- * The button says whether its explanation stands open and, while it does, names it by its id, and a
- * click on it reports to the row (D-450).
+ * One cell: the shared button of a cell, with the marker of a blow where it is given one. The button
+ * says whether its explanation stands open and, while it does, names it by its id, and a click on it
+ * reports to the row (D-450).
  */
 function BodyCell({
   cell,
@@ -222,12 +209,10 @@ function BodyCell({
   onBlowOver: (serial: number) => void;
 }) {
   const parts = cellParts(cell);
-  if (cell.id === "health")
-    return <HealthCell parts={parts} blow={blow} onOver={onBlowOver} />;
   return (
     <ReactButton
       kind="value-cell"
-      cell={parts}
+      cell={blow === null ? parts : struckParts(parts, blow, onBlowOver)}
       expanded={expanded}
       controls={expanded ? explanationId : undefined}
       onClick={onToggle}
@@ -266,8 +251,14 @@ export function BodyRowCells({
   const map = MAPS[run.mapId];
   const cells = bodyRowCells(run, map);
   const pairs = [cells.slice(0, 2), cells.slice(2)];
+  // The explanation speaks of the character as the map of the run lets its skills act (D-120).
   const explanation =
-    open === null ? null : bodyExplanation(open, map, run.character);
+    open === null
+      ? null
+      : bodyExplanation(open, map, {
+          ...run.character,
+          skills: skillsOn(run.character.skills, run.mapId),
+        });
   const toggle = (id: BodyCellId) =>
     setOpen((current) => (current === id ? null : id));
   return (

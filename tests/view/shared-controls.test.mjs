@@ -978,6 +978,35 @@ test("the health cell is a button of the kind of a cell of the body row, framed 
   });
 });
 
+// Breaks: a button of a cell that drops the data attributes its screen marks it with, or what the screen
+// lays over it, so the health cell neither shakes nor shows its blow, or that draws what is laid over it
+// before its own parts.
+test("the button of a cell carries the data attributes its screen marks it with and holds what the screen lays over it after its parts", async () => {
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337)"
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "value-cell",
+          cell: {
+            ...CELL,
+            data: { "data-mark": "odd" },
+            overlay: createElement("span", { className: "laid" }, "−7"),
+          },
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(cell), {
+      type: "button",
+      class: "button value-cell",
+      "data-mark": "odd",
+    });
+    assert.equal(cell.lastElementChild.getAttribute("class"), "laid");
+    assert.equal(cell.lastElementChild.textContent, "−7");
+  });
+});
+
 // --- the tile of a slot of the gear ------------------------------------------------------------
 
 // Made-up faces, as a screen gives them: the icon of a piece with the piece's name, and the name of a

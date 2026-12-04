@@ -716,10 +716,9 @@
 /*
  * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-39, D-40, D-42, D-44): the
  * four cells, then, while one stands open, the explanation of its value (D-450), then the line of the
- * backpack under them, with no bar. Each cell is the shared button of
- * a cell, or for health the same parts with no button, whose look stands in styles.css: the name at
- * the left and the number at the right on one line, the bar under them and the note under the bar,
- * which says the minutes a need lasts, in `text-secondary`.
+ * backpack under them, with no bar. Each cell is the shared button of a cell, whose look stands in
+ * styles.css: the name at the left and the number at the right on one line, the bar under them and the
+ * note under the bar, which says the minutes a need lasts, in `text-secondary`.
  *
  * The four cells stand in two pairs, temperature with satiety and health with nature energy. A cell is
  * never narrower than its parts laid out each on one line, the whole name and the number side by
@@ -727,7 +726,7 @@
  * do not fit side by side the second drops under the first and the row stands as two rows of two,
  * and where they fit, the four cells share the row evenly. No threshold of width decides it, so it
  * holds in both layouts, and the phone layout needs no rule of its own here: the touch target of the
- * three buttons is the one every `.button` holds there (D-396).
+ * four buttons is the one every `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -911,7 +910,7 @@
  *   and its end free and never crosses the cell's frame, so no text stands over the border of another
  *   frame (D-396).
  */
-.body-cells .value-cell-static {
+.body-cells .button.value-cell[data-blow] {
   position: relative;
 }
 
@@ -940,16 +939,16 @@
     animation-iteration-count: infinite;
   }
 
-  .body-cells .value-cell-static[data-blow] {
+  .body-cells .button.value-cell[data-blow] {
     animation-duration: 340ms;
     animation-timing-function: linear;
   }
 
-  .body-cells .value-cell-static[data-blow="odd"] {
+  .body-cells .button.value-cell[data-blow="odd"] {
     animation-name: body-blow-shake-odd;
   }
 
-  .body-cells .value-cell-static[data-blow="even"] {
+  .body-cells .button.value-cell[data-blow="even"] {
     animation-name: body-blow-shake-even;
   }
 
@@ -959,7 +958,7 @@
 }
 
 .body-row:not([data-standing="going"]) .body-blow-text,
-.body-row:not([data-standing="going"]) .value-cell-static[data-blow] {
+.body-row:not([data-standing="going"]) .button.value-cell[data-blow] {
   animation-play-state: paused;
 }
 
