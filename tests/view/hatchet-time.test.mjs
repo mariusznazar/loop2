@@ -63,7 +63,7 @@ test("the time of the gathering stays at the floor of one game minute with a top
 });
 
 test("„Zbierz — Jagoda”, the bare „Zbierz” and „Obchód — Patyk” read as today with a toporek in a pocket", () => {
-  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are, as do „Obchód — Patyk” and the gathering of other resources."
+  // decision: D-387 "A hatchet leaves „Obchód — Patyk” and the gathering of other resources as they are."
   const state = withHatchet(runningGame(), 4);
   assert.equal(
     actionTime(state, "gather", berry),

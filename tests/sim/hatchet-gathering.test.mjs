@@ -154,7 +154,7 @@ test("the lowest end of the toporek's interval of minutes at the first level is 
 });
 
 test("the minutes of a patrol and of a gathering of another resource stay as they are with a toporek", () => {
-  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are, as do „Obchód — Patyk” and the gathering of other resources."
+  // decision: D-387 "A hatchet leaves „Obchód — Patyk” and the gathering of other resources as they are."
   const character = runWithPocket(hatchet(4)).character;
   assert.equal(actionMinutes(40, "patrol", {}, stick, character), 40);
   assert.equal(actionMinutes(10, "gather", {}, moss, character), 10);
@@ -419,6 +419,11 @@ test("a toporek worn by a gathering of a manual map run stands worn in the gear 
   );
   const restarted = restart(after).state;
   assert.equal(ala(restarted).gearPieces.pocket1.wear, 4, "Restart");
+  assert.equal(
+    restarted.run.character.gearPieces.pocket1.wear,
+    4,
+    "the map run „Restart” starts",
+  );
 });
 
 test("a toporek that broke in a gathering of a manual map run is gone from the gear after the end, and from the next map run", () => {

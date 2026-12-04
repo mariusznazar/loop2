@@ -196,6 +196,36 @@ test("„Załóż — opatrunek” puts the bandage into the first empty pocket,
   }
 });
 
+test("„Załóż — Toporek” puts the hatchet of the backpack into the first empty pocket, its numbers and wear going with the piece", () => {
+  // decision: D-456 "The hatchet fits a pocket of the belt too"
+  // decision: D-458 "The action „Załóż — {rzecz}”, one for all slots, takes one piece of its item from the backpack into the slot the item fits, into the first empty pocket for an item of a pocket"
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
+  const piece = {
+    kind: "stoneHatchet",
+    numbers: { shortening: 5, uses: 31 },
+    wear: 3,
+  };
+  const base = runWith({ stoneHatchet: 1 }, { pocket1: "bandage" });
+  const run = {
+    ...base,
+    character: { ...base.character, backpackPieces: [piece] },
+  };
+  assert.equal(actionRefusal(run, EQUIP_HATCHET), null);
+  const done = after(carrying(run, EQUIP_HATCHET), 1);
+  assert.deepEqual(done.character.gear, {
+    ...NO_GEAR,
+    pocket1: "bandage",
+    pocket2: "stoneHatchet",
+  });
+  assert.deepEqual(done.character.gearPieces.pocket2, {
+    kind: "stoneHatchet",
+    numbers: { shortening: 5, uses: 31 },
+    wear: 3,
+  });
+  assert.equal(done.character.backpack.stoneHatchet, 0);
+  assert.deepEqual(done.character.backpackPieces, []);
+});
+
 test("an item goes only into the slot of its own place: a bandage leaves the main hand as it was and a stick leaves the pockets", () => {
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   const hand = runWith({ bandage: 1 }, { mainHand: "stick" });
