@@ -96,6 +96,7 @@ function pickedMinutes(run) {
 }
 
 test("a gathering of sticks lasts 6 minutes with a toporek of 4 minutes in a pocket, and 10 with none", () => {
+  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23)"
   assert.equal(pickedMinutes(gatheringRun()), 10, "with no toporek");
   assert.equal(
     pickedMinutes(runWithPocket(hatchet(4))),
@@ -105,6 +106,7 @@ test("a gathering of sticks lasts 6 minutes with a toporek of 4 minutes in a poc
 });
 
 test("a gathering shortened by a toporek lasts the minutes of that toporek less, and never under one game minute", () => {
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."
   const character = runWithPocket(hatchet(4)).character;
   assert.equal(actionMinutes(10, "gather", {}, stick, character), 6);
   assert.equal(
@@ -152,6 +154,7 @@ test("the lowest end of the toporek's interval of minutes at the first level is 
 });
 
 test("the minutes of a patrol and of a gathering of another resource stay as they are with a toporek", () => {
+  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are, as do „Obchód — Patyk” and the gathering of other resources."
   const character = runWithPocket(hatchet(4)).character;
   assert.equal(actionMinutes(40, "patrol", {}, stick, character), 40);
   assert.equal(actionMinutes(10, "gather", {}, moss, character), 10);
@@ -232,6 +235,7 @@ function afterGathering(run) {
 // character whether or not a stick reaches the backpack.
 test("a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile", () => {
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
+  // decision: D-145 "Each finished „Zbierz — Patyk” with a hatchet in a pocket of the belt, a hit or a miss (D-66), takes one use from the hatchet it takes (D-23)."
   for (const [name, stock, gatherRandom, sticks, practice] of [
     ["a hit", 12, 1, 1, { smallItemGathering: 1 }],
     ["a miss", 12, 2, 0, {}],
@@ -257,6 +261,7 @@ test("a finished gathering with a toporek in a pocket takes one use from its pie
 
 test("the piece whose wear reaches its uses breaks and leaves its pocket, and the end names the item", () => {
   // decision: D-145 "The uses a hatchet has borne are a number of the piece (D-471) and last from map run to map run, and a hatchet whose borne uses reach the uses it withstands breaks and leaves its pocket."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const worn = runWithPocket(hatchet(4, 30, 28), 0);
   const once = finishGathering(endingState(worn), stick, false, {});
   assert.equal(once.broken, null, "wear 29 of 30 holds the piece");
@@ -295,6 +300,7 @@ test("the break of the toporek is one event after the end of the gathering, in t
 });
 
 test("without a toporek in a pocket a gathering takes nothing from the backpack, though a spare lies there", () => {
+  // decision: D-457 "„Zbierz — Patyk” takes no hatchet from the backpack: with no hatchet in a pocket it gathers as it does with no hatchet at all"
   const run = gatheringRun(12);
   const withSpare = {
     ...run,
@@ -385,6 +391,7 @@ const gatheringNext = (run) => ({
 // „Restart” or next send that takes the toporek out of the gear or sets its wear back.
 test("a toporek worn by a gathering of a manual map run stands worn in the gear after the completion, „Zakończ” and „Restart”, and in the next map run", () => {
   // decision: D-145 "The uses a hatchet has borne are a number of the piece (D-471) and last from map run to map run, and a hatchet whose borne uses reach the uses it withstands breaks and leaves its pocket."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const sent = send(withHatchet(game(), 3), FOREST, T0).state;
   assert.equal(
     sent.run.character.gearPieces.pocket1.wear,
@@ -452,6 +459,7 @@ function endedLoop(state) {
 
 test("a toporek worn by a gathering of a map run of an earning loop stands worn in the gear after the loop's merge", () => {
   // decision: D-460 "At the end of a map run of an earning loop the character's gear is merged slot by slot: a slot the player changed since that map run started keeps the player's choice, and the piece the map run left in it goes to the chest, or is lost where the chest has no room, as loot beyond the free room of the chest is; any other slot takes what the map run left."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const loop = loopWith(withHatchet(game(), 3), gatheringNext);
   assert.equal(
     loop.loops[ALA].run.character.gearPieces.pocket1.wear,
@@ -467,6 +475,7 @@ test("a toporek worn by a gathering of a map run of an earning loop stands worn 
 });
 
 test("a toporek that broke in a gathering of a map run of an earning loop is gone from the gear after the loop's merge", () => {
+  // decision: D-145 "The uses a hatchet has borne are a number of the piece (D-471) and last from map run to map run, and a hatchet whose borne uses reach the uses it withstands breaks and leaves its pocket."
   const loop = loopWith(withHatchet(game(), 29), gatheringNext);
   const ended = endedLoop(loop);
   assert.equal(ala(ended).gear.pocket1, null, "the merge");

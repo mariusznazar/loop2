@@ -1,5 +1,5 @@
 // Expectations: D-469, D-470, D-471, D-472, D-473 and D-476 in foundations/decisions.md, and D-22 for
-// the generator of the draw. Clothing and a shield stand on rows laid on the data for a case.
+// the generator of the draw. Clothing, a shield and a tool stand on rows laid on the data for a case.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";

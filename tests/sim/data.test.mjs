@@ -834,7 +834,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage and the catalog's items, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage, the catalog's items and the toporek, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1176,7 +1176,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing and the shield no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield and the toporek no map holds are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1218,6 +1218,7 @@ test("every item of a resource takes its words from the resource, and every item
 test("each item of the data fits the one place D-456 gives it, and every other item fits no slot", () => {
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-456 "An item whose data name no place fits no slot."
+  // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
   const placed = Object.entries(ITEMS).filter(
     ([, item]) => item.fits !== undefined,
   );
@@ -1535,6 +1536,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  // decision: D-121 "The first gathered stone brings the hatchet as well."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
     const is = (def) => JSON.stringify(def.revealedBy) === label;

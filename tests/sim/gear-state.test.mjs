@@ -80,6 +80,7 @@ function fittingItems() {
 test("the items the data give each place fit its slots, and the stone and the rope fit no slot", () => {
   // decision: D-456 "An item whose data name no place fits no slot."
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
   // The poultice fits a pocket beside the bandage (D-456); the slots come in the order of the gear.
   assert.deepEqual(fittingItems(), [
     ["stick", "mainHand"],

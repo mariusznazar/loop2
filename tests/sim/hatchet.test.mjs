@@ -144,6 +144,7 @@ test("a maker at the first level draws a toporek around 4 minutes of shortening 
 test("each level above the first of „Wytwarzanie prostych narzędzi” moves the toporek's interval up by 1 minute and 2 uses", () => {
   // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
   // decision: D-470 "The numbers of a piece come from its maker — the character skills and the branches the character holds at the moment the piece is made — and from chance at the moment it is made or won."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
   const expected = {
     2: { shortening: [3, 7], uses: [29, 35] },
     3: { shortening: [4, 8], uses: [31, 37] },

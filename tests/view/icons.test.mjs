@@ -134,7 +134,7 @@ const CHANGES_OF = {
 };
 const changesOf = (icon) => CHANGES_OF[icon] ?? CHANGES;
 
-test("each icon credit says how the file differs from its source, the one taken with no background by its colour alone", () => {
+test("each icon credit says how the file differs from its source, those taken with no background by their colour alone", () => {
   for (const [icon, credit] of Object.entries(ICON_CREDITS))
     assert.equal(credit.changes, changesOf(icon), icon);
 });

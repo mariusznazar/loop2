@@ -55,6 +55,7 @@ test("the row and the panel of „Zbierz — Patyk” read 6 min with a toporek 
 });
 
 test("the time of the gathering stays at the floor of one game minute with a toporek of 12 minutes", () => {
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."
   assert.equal(
     actionTime(withHatchet(runningGame(), 12), "gather", stick),
     "1 min",
@@ -62,6 +63,7 @@ test("the time of the gathering stays at the floor of one game minute with a top
 });
 
 test("„Zbierz — Jagoda”, the bare „Zbierz” and „Obchód — Patyk” read as today with a toporek in a pocket", () => {
+  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are, as do „Obchód — Patyk” and the gathering of other resources."
   const state = withHatchet(runningGame(), 4);
   assert.equal(
     actionTime(state, "gather", berry),

@@ -215,6 +215,7 @@ test("a character the wolf kills before its action puts nothing on", () => {
 test("the combat pick takes „Załóż” with the refusals of its reasons, none of them „trwa walka”", () => {
   // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
   // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
+  // decision: D-458 "For an item of a pocket kept piece by piece, such as the hatchet, „Załóż — {rzecz}” puts no piece on while a pocket holds a piece of that item, also with every pocket taken, and is refused „już założone: {rzecz}” (D-380), while an item of a pocket counted in pieces, such as the bandage or the poultice, fills the pockets one by one."
   const program = programFromRules(
     { condition: ALWAYS, action: EQUIP_STICK },
     { condition: ALWAYS, action: EQUIP_BANDAGE },
