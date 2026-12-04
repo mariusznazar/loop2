@@ -106,8 +106,11 @@ game of an account from another (D-441).
   none under another account or another game's moment; the marker of a creature's blow in the health
   cell of the body row read from the events of a simulation call, none at a first draw of the row,
   and the open explanation of the body row kept in the state of its component through a new drawing
-  of the map run. For whether the game runs in
-  the browser, for the shape of the simulation's functions that pass game time and for how the
+  of the map run; which hints stood on the screen without yet counting as shown and which moments,
+  once begun, still last kept in a memory of the page, none of it in the game state, so that a
+  reload starts it over, a hint that stood standing again after the player leaves the screen of its
+  place and returns, and a hint that comes to count as shown handed to the simulation. For whether
+  the game runs in the browser, for the shape of the simulation's functions that pass game time and for how the
   browser view uses the game state, an agent compares the change with the part no invariant and no
   test holds:
   - complies: a game screen that the build compiles into the page the browser loads;
@@ -127,16 +130,14 @@ game of an account from another (D-441).
     walking from the place the browser gives for it; the game view keeping whether the end-of-run
     window is open as a memory of the page; the health cell of the body row reading nothing of its
     previous health, and the body row keeping its open explanation in the state of its component, out
-    of the game state and the save; a hint that stood remembered by the page until its moment ends,
-    and standing again after the player leaves the screen of its place and returns
+    of the game state and the save
   - violates: a screen of the game written as a Godot scene; a screen of the browser view that
     replaces the game state with a value no function of the simulation returned; a screen of the
     browser view that writes a program rule straight into the game state; the clock's current
     reading written into the game state on each reading; a field added to the game state, and with
     it to the save, for what the scene's motion or the chronicle needs; the health cell finding a
     blow by comparing health with its previous reading of the game state; the open explanation of
-    the body row kept in the game state or in the save; the start of a hint's moment, or that a hint
-    stood without yet counting as shown, written into the game state or the save
+    the body row kept in the game state or in the save
 - **Origin:** none
 
 *Rationale:* text code and tests give the most leverage in work with AI agents. The simulation does
@@ -4596,19 +4597,17 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
   to `#/konta` after the address and before its buttons and closing when it is followed, that of a
   player holding no link, the items of the bar equal for both, and an account with the owner role
-  following the link to the screen of the list of accounts. For the width of the content and for
-  „Pokaż podpowiedzi od nowa”, an agent compares a change with the part no test holds:
+  following the link to the screen of the list of accounts; the menu „Konto” of every account
+  holding „Pokaż podpowiedzi od nowa”, drawn as „Wyloguj” is, after „Wyślij ponownie” where
+  that stands and right above „Wyloguj”, and a click on it in the page bringing back the hints
+  counted as shown. For the width of the content, an agent compares a change with the part no test
+  holds:
   - complies: the content of Siedziba and of Programy 1344 px wide in a window 1920 px wide, 1248 px
     wide in a window 1280 px wide, where the page's padding is 16 px at each side in the computer
     layout, and 344 px wide in a window 360 px wide, where it is 8 px at each side in the phone
-    layout, the window's width less that padding in any window between; the menu „Konto” of an account
-    with the owner role holding „Panel właściciela” after the address and, among its buttons,
-    „Pokaż podpowiedzi od nowa” right above „Wyloguj”, and a click on it bringing back the hints
-    already shown and those the player closed
+    layout, the window's width less that padding in any window between
   - violates: content wider on Programy than on Siedziba; the content of Postać narrower than the
-    window's width less the page's padding in the phone layout; „Pokaż podpowiedzi od nowa” standing
-    under „Wyloguj” or missing from the menu of an account with a confirmed address; a click on it
-    that leaves a hint the player closed gone for good
+    window's width less the page's padding in the phone layout
 - **Origin:** none
 
 *Rationale:* the player reads the game by where things stand: one page holding the program, the
@@ -4750,20 +4749,21 @@ closes the menu; the button is never disabled.
   after a second click; after a click outside it, on a document imitation given the focus the
   browser would give, focus staying on the field or the link clicked and returning to „Konto” from
   a bare background; the menu standing open while „Wyloguj” or „Wyślij ponownie” waits for the
-  server and after the answer until the player closes it. For the focus after a click outside the
+  server and after the answer until the player closes it; after a click on „Pokaż podpowiedzi od
+  nowa” the menu staying open with „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” under the button
+  until the menu closes, and the button never disabled. For the focus after a click outside the
   menu and for the keyboard in a real browser, which the tests on a document imitation do not show,
-  and for „Pokaż podpowiedzi od nowa”, an agent compares a change with the part no test holds:
+  and for the role of the sentence under „Pokaż podpowiedzi od nowa”, an agent compares a change
+  with the part no test holds:
   - complies: Enter and Space on „Konto” opening the menu in the browser, as the browser's own click
     of a native button; a click on a text field outside the open menu closing it and leaving the
-    caret in that field; a click on the bare background closing it and putting focus on „Konto”; a
-    click on „Pokaż podpowiedzi od nowa” leaving the menu open with „Podpowiedzi wrócą, gdy
-    przyjdzie ich chwila.” under the button in `text-secondary`, and a second click on that button
-    taken as the first
+    caret in that field; a click on the bare background closing it and putting focus on „Konto”; the
+    sentence under „Pokaż podpowiedzi od nowa” in `text-secondary`
   - violates: a key handler on „Konto” that stops Enter or Space, so the keyboard no longer opens
     the menu; a click on a text field outside the open menu that closes it and takes focus to
     „Konto”, so the player's first click into the field is lost; a click on the bare background that
-    leaves focus on an element of the menu, now hidden; the menu closing at a click on „Pokaż
-    podpowiedzi od nowa”; that button disabled once the hints are brought back
+    leaves focus on an element of the menu, now hidden; the sentence under „Pokaż podpowiedzi od
+    nowa” in `text`, as the address of the menu is
 - **Origin:** none
 
 *Rationale:* the player reads the outcome of what the menu sent without opening it again. A click
@@ -4848,7 +4848,7 @@ The rows of sentences are three roots, the row of the failure, the row of saving
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-03 · derives from D-323
-- **Verification:** tests: the question „Zapisać, odrzucić, wrócić?” and the end-of-run window held outside the screen Przejście, which draws each only while that state shows it and asks the game view to close the window, and outside the game state and the document it saves; the folding of the rule groups as one memory of the page given to the program panels of Programy and Przejście, a fold on one shown on the other at once, with no update of its own; an error in the drawing of the waiting screen's root or of the root of the sentences above the game, each taken down by React, leaving the sentence of the failure shown once in its row and one line written. An agent compares a change with the part no test holds:
+- **Verification:** tests: the question „Zapisać, odrzucić, wrócić?” and the end-of-run window held outside the screen Przejście, which draws each only while that state shows it and asks the game view to close the window, and outside the game state and the document it saves; the folding of the rule groups as one memory of the page given to the program panels of Programy and Przejście, a fold on one shown on the other at once, with no update of its own; the screen Mapy, the screen of a map run, the program panel and its window of a rule drawing a change of the tracker of the hints, a memory of the page, with no drawing by the page; an error in the drawing of the waiting screen's root or of the root of the sentences above the game, each taken down by React, leaving the sentence of the failure shown once in its row and one line written. An agent compares a change with the part no test holds:
   - complies: a new screen built as a root of its own, whose factory receives the game state from the store and a memory it shares with another screen, as the folding of the rule groups is given to the program panels of Programy and Przejście, as a memory of the page read through `useSyncExternalStore`; a setting only that screen reads, as the open trees of the screen Wiedza (D-416), kept in its component; a new thing the screen Przejście shows, read from the state of the screen Przejście
   - violates: one root mounted over the screens of the game; a context of React that carries the game state; a new memory two screens share held in the component of one of them; the state of the screen Przejście moved from `run-screen-state.ts` into the game view's controller, `game-view.ts`; a method of the screen Przejście or of its program panel that the game view calls to show the question or the window; the waiting screen, a row of sentences or the card drawn inside one root of the page's skeleton
 - **Origin:** none
@@ -8546,13 +8546,12 @@ the button for as long as it is disabled, its words in the game's data (D-18).
   window on the condition where the discovery holds neither; the button disabled where the copy holds
   no rule group, in the band and in the end-of-run window; the same button in the end-of-run window
   that names a discovery, closing the end-of-run window and then adding the rule with its window
-  open. For the reason at the disabled button, an agent compares a change with the part no test
-  holds:
-  - complies: in a copy with no rule group, the button of the band disabled with „Program nie ma
-    grupy reguł — dodaj ją przyciskiem „+ dodaj grupę”.” at it, and the button of the end-of-run
-    window disabled with a reason at it too, both read from the game's data
-  - violates: the button disabled with nothing at it that says why; a reason that goes while the
-    button stays disabled; the words of the reason written in the code of a screen
+  open; a reason at the disabled button, in the band under its buttons and in the end-of-run window,
+  which the button names, that of the window saying to close it, both the words of the game's data,
+  and none while the button is enabled. For where the words of the reason stand in the code, an
+  agent compares a change with the part no test holds:
+  - complies: the reason of the band and that of the end-of-run window read from the game's data
+  - violates: the words of the reason written in the code of a screen
 - **Origin:** none
 
 *Rationale:* the words „z tym” promise a rule made of what was just discovered, so the button writes
@@ -11859,15 +11858,15 @@ whose explanation stands open and the cell under the pointer show the name of th
   too, chilled, by a fire and on a map that does not cool the body, bluish away from fire on a map
   that cools the body and plain on a map that does not cool it, and bluish again once Otulina has
   ended; the cells of
-  temperature, satiety and nature energy buttons; the name of the open cell and of the cell under the pointer in `text-strong`, their
-  background unchanged. For the look of the notes, the height of the marker and the health cell as a
-  button, an agent compares a change with the part no test holds:
+  temperature, satiety, health and nature energy buttons, each opening the explanation of its value,
+  that of health framed in `control-border` as the others, through the real stylesheet; the name of
+  the open cell and of the cell under the pointer in `text-strong`, their background unchanged. For
+  the look of the notes and the height of the marker, an agent compares a change with the part no
+  test holds:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
-    above them; the marker of the scale as high as the bar; the health cell a button, framed as the
-    cell of satiety is, that opens the explanation of health
+    above them; the marker of the scale as high as the bar
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
-    standing out over or under the bar; the health cell drawn as no button, a clear frame holding its
-    place among the three others
+    standing out over or under the bar
 - **Origin:** none
 
 *Rationale:* the minutes stand under the value they concern and read at a fast pace; the words and
@@ -12184,15 +12183,12 @@ setting for reduced motion the cell does not shake and the text stands still and
   at a drawing again of the same events, a new blow replacing the marker and starting the shake anew,
   the marker gone when its animation ends; the shake and the text standing where they reached while
   game time stands, a marker that comes then standing at its first frame, and going on when time goes
-  on; under the system's setting for reduced motion no shake and the text standing still and going.
-  For the explanation of health, an agent compares a change with the part no test holds:
-  - complies: a click on the health cell closing the explanation of satiety that stood open and
-    opening under the four cells what lowers health and how fast, with the numbers of the game's
-    data, and, for a character with a bought rank of „Szybkie gojenie”, that character's own rate
-    at which health comes back
-  - violates: a health cell that opens nothing; the rate of the data alone given to a character
-    with a bought rank of „Szybkie gojenie”; the explanation of health standing open beside that
-    of satiety
+  on; under the system's setting for reduced motion no shake and the text standing still and going;
+  a click on the health cell opening under the four cells the explanation of health, with the losses
+  of chill and of hunger, the regain and the combat from the game's data, the regain that of the map
+  run's character with its bought ranks of „Szybkie gojenie” and without them on a map that
+  suppresses their skill; a second click on it closing it, and a click on another of the four cells
+  switching between its explanation and theirs.
 - **Origin:** none
 
 *Rationale:* the explanations and the blow are what loop's cells do besides their bars, and the cells
@@ -13995,22 +13991,27 @@ part of what lies under it until its moment passes or the player closes it.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** an agent compares a change with the decision:
-  - complies: a hint on the cold read from the game's data and standing in a frame over the screen
-    at the cell of temperature while the character is chilled, nothing under it moving; a hint the
-    player closed, or one whose moment ended after it stood, held in the game state as shown and
-    standing neither at another character's map run nor on another device; a hint whose moment passed
-    while the end-of-run window covered its place standing at its next moment; after the hints are
-    brought back, the hint on the campfire standing in the window of a rule at a pick of „Zapal —
-    ognisko”; a change that adds a source of warmth correcting in the same change the hint that says
-    what warms
-  - violates: a hint that reads „Dodaj pierwszą regułę: Zawsze → Eksploruj”; the words of a hint
-    written in the code of a screen; a next hint standing only once the player did what the one
-    before told; the hints shown kept in the browser's storage, so that they return on another
-    device; a hint counted as shown for each character apart; a hint counted as shown though it
-    never stood; a brought-back hint on the campfire that waits for a band of discovery that does not
-    come again; a hint set in the flow of the page, pushing down the body row; a change that makes a
-    hint's sentence untrue and leaves it
+- **Verification:** tests: the words of the eight hints written out, their places and moments in the
+  game's data and the second place of the campfire's hint with its three actions; each hint standing
+  at its place on the screen Mapy, on the screen of a map run, in the column of the program and, for
+  the campfire's, in the window of a rule, from the start of its moment to its end, and closed by
+  „✕”; a hint counted as shown at „✕”, or at the end of its moment only once it has stood on the
+  screen, none under the end-of-run window or under a window of a rule that covers it whole, and
+  none for leaving the screen of its place; the hints counted as shown held in the saved game state,
+  loading back and standing no more; the hints brought back returning at their next moments, the
+  campfire's also in the window of a rule at a pick of crafting, lighting or feeding the campfire;
+  the place of the frames taking no height. For what a new or changed sentence of a hint says, for
+  the correcting of a sentence a change makes untrue and for how a frame lies over the screen in a
+  real layout, an agent compares a change with the part no test holds:
+  - complies: a changed sentence of a hint that says what is on the screen and how the game works
+    there; a change that adds a source of warmth correcting in the same change the hint that says
+    what warms; a hint on the cold standing in a frame over the screen at the cell of temperature in
+    the browser, nothing under it moving
+  - violates: a hint that reads „Dodaj pierwszą regułę: Zawsze → Eksploruj”, its words and the test
+    that writes them out changed together; the words of a hint written in the code of a screen; a
+    next hint standing only once the player did what the one before told; a change that makes a
+    hint's sentence untrue and leaves it; a hint set in the flow of the page, pushing down the body
+    row
 - **Origin:** none
 
 *Rationale:* content stands in data, so that the setting of the game can be exchanged and its content
