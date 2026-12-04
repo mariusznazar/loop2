@@ -4328,9 +4328,9 @@ Before that check, the reader translates in a program each kind of action that a
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-399 · derives from D-400
-- **Verification:** invariants: save-version · previous-save-programs-reader. tests: the button on Programy for an account with the privilege only once the server has answered that a previous save exists, asked at each entering of the screen, standing on that screen alone and also while a manual map run goes on or has ended, and none for an account without the privilege or with no previous save; a press fetching the previous save again and appending its programs to the end of the list, a second press appending them again; a document of each version from 1 to the game's current one read and one of any other version unreadable; an item of a document of version 9 or above whose keys are not exactly `id`, `name`, `program` and the content revision, and one of an earlier version whose keys are not exactly the first three, skipped and named while the reading goes on; an item whose name is empty after trimming skipped, and an item whose program the check refuses skipped while the reading goes on; each program appended with the next number, the content revision 0 and its trimmed name, or with the name, a space and „(n)” where that name is taken, nothing else of the game state changed and the game saving at once; one sentence telling how many programs were appended and naming every program skipped, or that the previous save holds no program this version of the game can read, that there is none, or that it could not be fetched; a program of a document up to version 12 with the former „Uderz — patyk” appended with the strike with the stick as its target and exactly its content otherwise, a field of the former strike beyond its kind dropped, a program that holds beside it an action the translation does not name still skipped and named, and a program of version 13 holding the former kind skipped and named. For the translations of „Zjedz — jagoda”, „Zasil — ognisko” and „Zapal — patyk”, which no test holds yet, and for where the reader stands, an agent compares a change with the part no invariant and no test holds:
-  - complies: the reader kept in `src/browser/sim/previous-programs.ts`, the load of D-206 and D-213 calling nothing of it; a program of a document of any version up to 15 holding „Zjedz — jagoda”, „Zasil — ognisko” or „Zapal — patyk” appended with „Zjedz — Jagoda”, „Zasil — Patyk” or „Zapal — Patyk” and with exactly its content otherwise
-  - violates: the previous save loaded as a game by the load of D-206; the reading of the programs written into `src/browser/sim/saved-game.ts`; a program of a document of version 16 holding one of these three former actions appended with it translated
+- **Verification:** invariants: save-version · previous-save-programs-reader. tests: the button on Programy for an account with the privilege only once the server has answered that a previous save exists, asked at each entering of the screen, standing on that screen alone and also while a manual map run goes on or has ended, and none for an account without the privilege or with no previous save; a press fetching the previous save again and appending its programs to the end of the list, a second press appending them again; a document of each version from 1 to the game's current one read and one of any other version unreadable; an item of a document of version 9 or above whose keys are not exactly `id`, `name`, `program` and the content revision, and one of an earlier version whose keys are not exactly the first three, skipped and named while the reading goes on; an item whose name is empty after trimming skipped, and an item whose program the check refuses skipped while the reading goes on; each program appended with the next number, the content revision 0 and its trimmed name, or with the name, a space and „(n)” where that name is taken, nothing else of the game state changed and the game saving at once; one sentence telling how many programs were appended and naming every program skipped, or that the previous save holds no program this version of the game can read, that there is none, or that it could not be fetched; a program of a document up to version 12 with the former „Uderz — patyk” appended with the strike with the stick as its target and exactly its content otherwise, a field of the former strike beyond its kind dropped, a program that holds beside it an action the translation does not name still skipped and named, and a program of version 13 holding the former kind skipped and named; a program of a document up to version 15 with the former „Zjedz — jagoda”, „Zasil — ognisko” or „Zapal — patyk” appended with „Zjedz — Jagoda”, „Zasil — Patyk” or „Zapal — Patyk” and exactly its content otherwise, a field of such a former action beyond its kind dropped, and a program of version 16 holding one of the three with no target skipped and named. For where the reader stands, an agent compares a change with the part no invariant and no test holds:
+  - complies: the reader kept in `src/browser/sim/previous-programs.ts`, the load of D-206 and D-213 calling nothing of it
+  - violates: the previous save loaded as a game by the load of D-206; the reading of the programs written into `src/browser/sim/saved-game.ts`
 - **Origin:** none
 
 *Rationale:* a program is the player's work, and a raising of the version should cost the player the shape of the game, not the programs; the pull brings them back when the player asks, after playing from zero and judging whether the game reads clearly, which only a button available at any time allows. The reader stands apart from the load so that the load stays whole or nothing (D-206, D-213) and the pull is a second act that reads less: it takes programs, one by one, because a program of an older version may lack what the game has since required, such as a trip plan, or may name an action or an item that the game's data no longer holds, and one refused program must not refuse the rest. A version above the game's current one is unreadable, since its shape is unknown to this code; one from 1 up to the current is read, the current one included, because the reset puts a document of the current version in the previous save. An item is read strictly, as every version wrote it, so a document that does not look like one the game wrote gives a skip and no guess; the `id` and the content revision of an item are neither used nor checked, since the program takes a number of the present game and starts at the content revision 0, as every program made does (D-442). Each program passes the check of the editor, so none appended is one the editor would refuse or the load would discard. The names of the skipped programs come from the document and are shown as text only. A kind of action that a change rewrote into a verb with a target is translated before the check, so the program the player wrote comes back with the action that took its place; the translation reads programs alone, never the game state, and it stands in front of the check of the editor, which it does not bypass. „Zasil — ognisko” named no item, and it fed the stick, the one fuel the game had where a program wrote it, so it is translated with the stick as its target. Accepted with it: the strict reading gains its first exception, a step towards translating old content, and each later change that rewrites a former action adds a row to the translation. The button fetches the previous save again when pressed, so the pull works on what the server holds then. Accepted with it: a second press appends the programs again, as copies; a program the check refuses stays in the previous save and is not appended; two raisings of the version or a reset before the pull replace the previous save and its programs.
@@ -7198,8 +7198,9 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   weapon, and none taking a weapon from the backpack while the hand holds one or from a pocket; a
   strike with another weapon in the main hand not carried out, the hand and the backpack staying as
   they were; a weapon laid on the items' data becoming a target of „Uderz” and dealing the damage
-  its own row gives; „Załóż — patyk” in a combat turn taking that turn of the character and putting
-  the stick into the hand; „Ucisk — Opatrunek” in a combat turn using up the bandage of the first
+  its own row gives; a strike aimed at a kind kept piece by piece that is no weapon dealing no
+  damage; „Załóż — patyk” in a combat turn taking that turn of the character and putting the stick
+  into the hand; „Ucisk — Opatrunek” in a combat turn using up the bandage of the first
   pocket that holds one, and with none in a pocket taking one from the backpack through the first
   empty pocket in the same turn, an item that fits no pocket taken into none and refused, giving
   back what „Opatrz — Opatrunek” gives with the same bandage, the bought ranks of „Mocniejszy zwój”
@@ -7426,12 +7427,14 @@ an entry of its own (D-340).
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-146 · derives from D-64 · derives from D-469
-- **Verification:** an agent compares a change with the decision:
-  - complies: a wolf beaten by a character with 14 pieces in a backpack of 15 putting the skin into
-    the backpack and losing the fang, the chronicle naming both; the loot of the wolf and of the
-    bear standing in their rows of the data
-  - violates: loot taken by an action of the character; loot sent straight to the chest; loot left on
-    the tile until the backpack has room; a creature that is not beaten leaving loot
+- **Verification:** tests: the loot of the wolf and of the bear standing in their rows of the data as
+  pieces of counted items, and a fox leaving none; a beaten wolf putting its skin and its fang, and a
+  beaten bear its fur, into the backpack in the minute its turns resolve, with no action of the
+  character, in the order of the row while the backpack has room under its cap, part of the count of
+  a row where the room holds part of it, and the pieces with no room lost; no loot left by a flight,
+  by a creature that leaves at the limit of turns or by an encounter in which the character dies; the
+  skin of an earning loop reaching the chest at a completion by the trip plan; the entry of the
+  chronicle giving the loot and what of it was lost.
 - **Origin:** none
 
 *Rationale:* Loot comes by itself, so a program needs no rule to take it, and it is a material
@@ -7905,9 +7908,9 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   of clothing marked for binding, laid in the data, getting no blows from it at their making,
   „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not,
   and each piece of clothing and the shield 2 minutes sooner at its first rank,
-  „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and an item laid in the data getting
-  „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree with no change of the
-  branches; the five spell
+  „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and a weapon laid in the data getting
+  „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair
+  of the tree, with no change of the branches; the five spell
   trees standing last among the fifteen character skills with their names, thresholds and the
   actions that grow them, and the elemental mage's predispositions holding them; the nine branches
   of the spell trees with their names, prices, descriptions, units and previews and the effect each
@@ -8156,7 +8159,7 @@ character meets them, on whichever map it stands. A player with „Eksploruj” 
 something to do from the first second instead of watching a game that looks broken for 84 game
 minutes, and the first discovery comes with the first finished exploration. The condition on nature
 energy comes with the first finished lighting, the game minute in which the energy first falls, and
-in one discovery line with „Zasil — ognisko”; the only weak point is that the line is longer, and
+in one discovery line with „Zasil”; the only weak point is that the line is longer, and
 the player learns the condition at the moment the energy first falls. The bandage and „Wytwórz” come
 with the first gathered moss, the moss being what the bandage is made of, and „Opatrz” with the
 first bandage crafted, so the player is given no action to dress wounds before having a bandage; the
@@ -8164,7 +8167,7 @@ condition „Zdrowie poniżej” stays with the first wolf attack (D-143). A thi
 with the first piece of what it is made of, or of a thing akin to it, so the player sees its recipe
 before making it, and the loot and what is made of it come with the first beaten attack of the
 creature that leaves it, since no gathering and no attack before it gives the player a piece.
-Accepted with it: the first lit stick reveals „Zasil — ognisko” as a lit campfire does; the
+Accepted with it: the first lit stick reveals „Zasil” as a lit campfire does; the
 conditions on the campfire come with the first crafted campfire, later than in loop, and „Idź —
 ognisko” has no source there; the first piece of an item crafted is a kind of revealing event of its
 own, which the item that the next recipe makes uses by a change of data alone (D-128). The rope
@@ -8362,21 +8365,22 @@ its encounter resolve, whether or not the backpack had room for what the attack 
   standing in the data beside it as one kind of revealing event — the first chill, the first
   finished exploration, a revealed tile that holds the item, the first gathered stick, berry or
   moss, the first crafted campfire, the first piece of an item crafted, the first finished „Zapal”,
-  an attack of the wolf — and nothing standing there beside „Zawsze” and „Eksploruj”. For the
-  simulation reading what reveals a thing from the data, so that a thing revealed by a kind of
-  revealing event the simulation already handles is added, or what reveals it changed, by a change
-  of data alone, hold for the first beaten attack of a creature as a kind of revealing event that
-  the rows of the wolf's skin, the fang and the fang knife and of the bear's fur reveal by it in the
-  data, and that the first beaten wolf reveals them in the game minute its turns resolve, in a manual
-  map run; the first beaten bear is read through the function that reads the minute, since no
-  encounter of five minutes beats a bear, so a bear beaten in a run is not held. Unheld: the loot
-  entering the backpack, which a later slice gives, so a skin brought into a full backpack is not
-  tested. An agent compares a change with the part no test holds:
+  an attack of the wolf — and nothing standing there beside „Zawsze” and „Eksploruj”; the first
+  beaten attack of a creature standing in the data as what reveals the wolf's skin and fang, the fang
+  knife, the leather tunic and the hide shield, and the bear's fur and the fur tunic, the first beaten
+  wolf revealing its five in the game minute its turns resolve, in a manual map run, and nothing once
+  they are known, and the first beaten bear its two, read through the function that reads the minute.
+  For the simulation reading what reveals a thing from the data, so that a thing revealed by a kind
+  of revealing event the simulation already handles is added, or what reveals it changed, by a change
+  of data alone, for a wolf beaten with no room in the backpack and for the discovery of a bear
+  beaten in a map run, which no test holds yet, an agent compares a change with the part no test
+  holds:
   - complies: the simulation reading what reveals „Zasil” from the field of its entry in the data of
     the actions; a condition revealed by the first gathered stick added as an entry of the data of
     the conditions, with no change of the simulation's code; the wolf's skin revealed by `{ kind:
     "beaten"; creature: "wolf" }` standing in its row of the data, and brought by a wolf beaten by a
-    character whose backpack is full
+    character whose backpack is full; the fur tunic revealed in the game minute in which the turns of a
+    bear beaten in a map run resolve
   - violates: a list in the simulation's code naming „Wędruj” and „Temperatura poniżej” as what the
     first chill reveals; a condition revealed by the first crafted campfire that takes a change of
     the simulation's code to be revealed; the skin revealed only by a piece of it taken into the
@@ -8540,10 +8544,11 @@ Where the simulation picks among pieces of one kind, it takes the one that came 
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: program-rule-pick · action-in-progress · program-closed-lists.
-  tests: a program holding a rule group inside a rule group refused; a program rule naming the berry
-  it eats taken in without it; a strike at an empty main hand with two clubs in the backpack taking
-  into the hand the club that came first to the backpack, and a send taking from the chest the clubs
-  that came first. For a condition written as an expression, since a sentence of this decision
+  tests: a program holding a rule group inside a rule group refused; a program rule that lights a
+  campfire and names a stick beside it taken in without the stick; a strike at an empty main hand
+  with two clubs in the backpack taking into the hand the club that came first to the backpack, and a
+  send taking from the chest the clubs that came first. For a condition written as an expression,
+  since a sentence of this decision
   naming what a kind of condition may take would also bind which kinds the closed list holds, which
   this decision leaves open, for a way of the player to carry out a character's action by hand and
   for the stick of the backpack a campfire takes, an agent compares a change with the part no
@@ -8877,12 +8882,11 @@ An action is a verb with a target, and the targets a verb takes follow from the 
   previous save of version 9 holds it, read and appended with exactly its content, each such kind of
   action, „Idź — ognisko” among them, keeping the kind it has, and a program with the former „Uderz
   — patyk” read and appended with it as „Uderz — Patyk”, the verb „Uderz” with the stick as its
-  target. For a program holding the former „Zjedz — jagoda”, „Zasil — ognisko” or „Zapal — patyk”,
-  which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: a program of a previous save holding „Zjedz — jagoda”, „Zasil — ognisko” or „Zapal —
-    patyk” read and appended with that action translated into „Zjedz — Jagoda”, „Zasil — Patyk” or
-    „Zapal — Patyk”, the verb with that item as its target
-  - violates: such a program skipped and named; „Zjedz — jagoda” kept as a kind of action of its own
+  target; a program with the former „Zjedz — jagoda”, „Zasil — ognisko” or „Zapal — patyk” read and
+  appended with it as „Zjedz — Jagoda”, „Zasil — Patyk” or „Zapal — Patyk”, the verb with that item
+  as its target, and one of version 16 holding one of the three with no target skipped and named; and
+  the price of „Zjedz”, „Zasil”, „Zapal”, „Opatrz” and „Ucisk” given an item the verb does not take
+  holding no piece and no nature energy.
 - **Origin:** none
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests.
@@ -10184,7 +10188,8 @@ The cell „Wytwórz” of the pick of actions shows no time, since the recipe o
   target, the cell „Wytwórz” of the pick of actions showing no time and the cell „Opatrz” its own,
   the closed field of either showing the time of one carrying out beside it, and each target of
   „Wytwórz” in the pick of its target showing the time its recipe gives beside its price, those of
-  „Opatrz” and of a resource showing none.
+  „Opatrz” and of a resource showing none; for „Zjedz”, its cell of the pick of actions showing no
+  time and each food in the pick of its target showing the minutes its row gives.
 - **Origin:** none
 
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
@@ -10527,23 +10532,16 @@ Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej.
 - **Verification:** tests: the actions of the pick in the named groups and their order, in the data
   and in the rule panel, „Uderz” in „Żywność i walka” right after „Opatrz” and „Napraw” in
   „Wytwarzanie” right after „Wytwórz”, each one cell and not one for each target, and „Napraw” not
-  beside the strike; the targets of „Uderz”, „Patyk” and „Tłuk”, in the pick of its target; the
+  beside the strike, and „Zapal”, „Zasil” and „Zjedz” one cell each too; the targets of „Uderz”,
+  „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, in the pick of its target; the
   conditions in two columns, in the four sections and their order, with no names, parted by a line;
   „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”,
   „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
-  after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets. For
-  „Zapal”, „Zasil” and „Zjedz” as one cell each and for the stone knife, the spear and the fang
-  knife among the targets of „Uderz”, which no test holds yet, an agent compares a change with the
-  part no test holds:
-  - complies: „Zjedz” one cell, the first of „Żywność i walka”, whose pick of its target holds every
-    food of the data; the pick of the target of „Uderz” holding „Patyk”, „Tłuk”, „Kamienny nóż”,
-    „Włócznia” and „Nóż z kła”
-  - violates: a cell „Zjedz — Grzyb” in the pick of actions; the spear missing among the targets of
-    „Uderz” in the pick
+  after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets.
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288).
-„Opatrz” stands beside „Zjedz — jagoda”, since both care for the body of the character, and
+„Opatrz” stands beside „Zjedz”, since both care for the body of the character, and
 „Wytwórz”, which makes things of any kind, stands in a group of its own. „Ucisk” stands after „Odskocz”, with the actions of combat, and „Załóż” ends the group
 „Żywność i walka” and „Puste” stands among the conditions of the body, after
 „Energia natury”, so the pick gains no group of one action. „Uderz”, whose targets are the weapons, stands where the strike with the stick stood, and „Napraw”, which is carried out outside combat on a thing made, stands after „Wytwórz”. „Iskra”, „Podmuch” and „Zawierucha” stand with the actions of combat, after „Odskocz” and before „Ucisk”, so that „Załóż” still ends the group „Żywność i walka”; „Czary” holds the three spells that belong to no other group, after „Wytwarzanie”, and Płomyk stays with the fire it lights. Accepted with it: long
@@ -10552,7 +10550,7 @@ names of conditions wrap into two lines.
 React a new control as well, though one needed anyway for programs and the trip plan; a list of
 conditions of its own, as in loop — a second control and a second keyboard handling; „Wytwórz”
 and „Opatrz” together in a new group „Wytwarzanie i leczenie” — the same fifth group and the same
-two „Wytwórz”, with „Opatrz” standing far from „Zjedz — jagoda”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal — patyk” would leave „Ogień”.
+two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”.
 
 ### D-291 — Which icon stands for an action?
 
@@ -10891,7 +10889,7 @@ An action whose price its target gives, „Wytwórz” and „Opatrz” with an 
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443
-- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target. Since slice 7 of katalog-przedmiotow, the tests of `tests/view/program-editor.test.mjs` hold what the panel shows of „Zjedz”, „Zasil” and „Zapal” at their cells of the pick of actions (no price), at their targets (the price of each target in the pick of its target) and at the action chosen (the price its target gives, as the action field takes it from `actionPriceText`); the field as the panel draws it, and the row of a rule with „Zjedz”, „Zasil”, „Zapal” or „Ucisk”, stay unheld by any test, so an agent compares a change with the part no test holds:
+- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target; and for „Zjedz”, „Zasil” and „Zapal” in the editor, no price at their cells of the pick of actions, the price of each target in the pick of its target and the price its target gives for the action chosen. For the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, and for the row of a rule with „Zjedz”, „Zasil”, „Zapal” or „Ucisk”, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil” and „Zapal” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick
   - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price
 - **Origin:** none
@@ -12875,7 +12873,8 @@ as it gathers fibre. Making a thing and dressing the character's wounds happen w
 stands, as eating does, and the scene holds no picture of either; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk.
 Accepted with it: the right edge does not say which way the character really walks on the map, and
-„Zapal — patyk” departs from loop, where the mage walked to the campfire.
+„Zapal” with a thing to light as its target departs from loop, where the mage walked to the
+campfire.
 *Rejected:* the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
