@@ -203,6 +203,15 @@ test("a stick in the hand keeps its line before the cap's, and a slot with nothi
   });
 });
 
+// Catches the lines tied to the weapon in the main hand, so that a character whose hand is empty reads
+// nothing of what it wears.
+test("a character with an empty main hand and a shield in the second hand reads the shield's line under the tiles", async () => {
+  await withPage(async (page) => {
+    await mountCharacter(page, stateWith(wearing({ secondHand: SHIELD })));
+    assert.deepEqual(wearLines(page.root), [SHIELD_WORDS]);
+  });
+});
+
 // Catches a tile of a worn piece named without its numbers and wear, or a number or name written on the
 // tile, and a tile of an empty slot given the name of a piece.
 test("the tiles of the second hand, the head, the torso and the legs show the icon of their piece alone and are read as „{miejsce}: {words}”, an empty one by its place", async () => {
