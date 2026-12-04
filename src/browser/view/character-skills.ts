@@ -61,8 +61,10 @@ function previewNumber(value: number): string {
  * The value a branch with a numeric preview gives at `rank` bought steps, 0 for none, with its unit:
  * its value with no step plus its change for each step, never below its floor. A unit of one string
  * stands as the data give it; a unit of three forms stands in the form the value takes in Polish by
- * the rule of `countedName` („1 cios”, „4 ciosy”, „5 ciosów”). The screen Postać writes „teraz → po
- * kupnie” from it and the screen Wiedza the line of the branch's steps (D-199, D-416). Pure.
+ * the rule of `countedName` („1 cios”, „4 ciosy”, „5 ciosów”). A value above 0 of a preview that gives
+ * the most the branch gives stands with „do ” before it („do 3 min skrócenia”). The screen Postać
+ * writes „teraz → po kupnie” from it and the screen Wiedza the line of the branch's steps (D-199,
+ * D-416). Pure.
  */
 export function rankValue(
   preview: NonNullable<BranchDef["preview"]>,
@@ -76,7 +78,8 @@ export function rankValue(
     typeof preview.unit === "string"
       ? preview.unit
       : countedName(value, preview.unit);
-  return `${previewNumber(value)} ${unit}`;
+  const lead = preview.atMost === true && value > 0 ? "do " : "";
+  return `${lead}${previewNumber(value)} ${unit}`;
 }
 
 /** The branch's current rank and, while another is available, its preview and price. Pure. */

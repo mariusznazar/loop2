@@ -228,3 +228,17 @@ test("a branch with a number gives its value with no step bought and each step i
   ])
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
 });
+
+// Catches a line of steps of „Szybki posiłek” that gives a bare number of minutes where the screen Postać
+// writes „do ” before it, and „do” before the value with no step bought.
+test("the line of steps of „Szybki posiłek” reads „do ” before the value of each step and „0 min skrócenia” with no step bought", () => {
+  // decision: D-416 "The line of steps of „Szybki posiłek” writes „do ” before each value above 0, as the screen Postać does (D-199)."
+  assert.deepEqual(stepsOf("eating", "quickMeal"), {
+    without: "0 min skrócenia",
+    steps: [
+      { numeral: "I", value: "do 1 min skrócenia", price: "1 pkt" },
+      { numeral: "II", value: "do 2 min skrócenia", price: "1 pkt" },
+      { numeral: "III", value: "do 3 min skrócenia", price: "1 pkt" },
+    ],
+  });
+});

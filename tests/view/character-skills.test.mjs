@@ -333,7 +333,28 @@ test("the numerical branches of the other trees read as they do today", () => {
   );
   assert.equal(
     branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
-    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz 2 min skrócenia → po kupnie 3 min skrócenia · cena 1",
+    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+  );
+});
+
+// Catches a preview of „Szybki posiłek” that reads a bare number of minutes, which the eating of a food
+// of few minutes does not lose in full, and „do” written before the value of no bought rank.
+test("the preview of „Szybki posiłek” reads „do ” before each value above 0 and „0 min skrócenia” with no rank bought", () => {
+  // decision: D-199 "The preview of „Szybki posiłek” writes „do ” before a value above 0, as „do 3 min skrócenia”, and its value with no rank bought as „0 min skrócenia”."
+  const eating = (ranks) => ({
+    ...createCharacter(newGame(), "Ala").state.team.characters[0],
+    skills: { eating: { practice: 0, ranks } },
+  });
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchText(eating({ quickMeal: rank }), "quickMeal"),
+    ),
+    [
+      "Szybki posiłek 0/3 — Krótsze jedzenie · teraz 0 min skrócenia → po kupnie do 1 min skrócenia · cena 1",
+      "Szybki posiłek 1/3 — Krótsze jedzenie · teraz do 1 min skrócenia → po kupnie do 2 min skrócenia · cena 1",
+      "Szybki posiłek 2/3 — Krótsze jedzenie · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+      "Szybki posiłek 3/3 — Krótsze jedzenie · teraz do 3 min skrócenia",
+    ],
   );
 });
 

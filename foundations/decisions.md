@@ -4854,6 +4854,8 @@ Its right area has the heading „Umiejętności” with the counter „{n} drze
 
 The counter „{n} poznanych rzeczy” counts the actions, items and creatures together, with no condition and no tree. The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”, „13 poznanych rzeczy”, „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”. The unit of each value of the line of steps declines by that value as on the screen Postać (D-199).
 
+The line of steps of „Szybki posiłek” writes „do ” before each value above 0, as the screen Postać does (D-199).
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282
@@ -4872,8 +4874,10 @@ The counter „{n} poznanych rzeczy” counts the actions, items and creatures t
   the game state on the screen; the first counter counting the actions, items and creatures
   together and the counters declining by their number; the unit of each value of the line of steps
   in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and
-  „Głębsza odnowa” „4 ciosy”, „6 ciosów”. For the keyboard in a real browser, which
-  the tests on a document imitation do not show, and for the layout, an agent compares a change
+  „Głębsza odnowa” „4 ciosy”, „6 ciosów”; the line of steps of „Szybki posiłek” with „do ”
+  before the value of each step and „0 min skrócenia” with no step bought. For the keyboard
+  in a real browser, which the tests on a document imitation do not show, and for the layout,
+  an agent compares a change
   with the part no test holds:
   - complies: Enter and Space on the fold of the row of a tree opening it in the browser, as the
     browser's own click of a native button; in the phone layout the two areas of the screen
@@ -7748,6 +7752,8 @@ The screen Postać shows the section „Umiejętności” after a tree is known,
 
 Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”. A fully bought branch keeps its present value if numerical and omits the next value and price. A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch, and a unit that does not inflect, such as „min” or „energii natury”, stays one form.
 
+The preview of „Szybki posiłek” writes „do ” before a value above 0, as „do 3 min skrócenia”, and its value with no rank bought as „0 min skrócenia”.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-189
@@ -7768,7 +7774,9 @@ Below an open tree each branch gives its name, rank and maximum rank, descriptio
   12 to 14, the many form otherwise, the value taken after the floor of the data and not from the
   rank, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4
   ciosy”, „6 ciosów”, and a unit that does not inflect, „min” or „energii natury”, staying as it is;
-  the forms standing in the data, three non-empty forms and only whole numbers beside them. For the
+  the forms standing in the data, three non-empty forms and only whole numbers beside them; the
+  preview of „Szybki posiłek” with „do ” before each value above 0 and „0 min skrócenia” with no
+  rank bought. For the
   heading of the section, the keyboard on the fold of a row in a real browser and the price alone
   of „Obchód” and „Czysty płomień”, an agent compares a change with the part no test holds:
   - complies: the section headed „Umiejętności”; Enter and Space on the fold of the row of a tree
@@ -7778,8 +7786,8 @@ Below an open tree each branch gives its name, rank and maximum rank, descriptio
     stops Enter or Space; „false → true” beside „Czysty płomień”
 - **Origin:** none
 
-*Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and thirty branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; a unit that inflects needs its forms written in the data of the branch beside the one string of a unit that does not, and a branch whose value is a fraction keeps one form, since the Polish forms of a count hold for whole numbers; for a branch without a number the player reads what it gives from its description alone; and the row of a fully bought branch is shorter than the others.
-*Rejected:* the same row with the bar, the trees always open — about 45 rows at fifteen trees and thirty branches, on which the bars cannot be seen at once; the sentence „{umiejętność} — poziom {p} · wprawa {w}/{próg} · punkty {k}” kept with a bar beside it and the trees open — the least change, but the row stays a long sentence; no mark of the practice waiting in an earning loop — looking at a tree the player does not see that practice in the earning loop already gives points; the mark in green, as in loop — green would take a new meaning; no numerical preview; „false → true” for non-numerical branches; „wykupiona” in place of the full-rank row; an empty-section note, a heading „Umiejętności” with the sentence „Postać nie zna jeszcze żadnego drzewa umiejętności.”.
+*Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. „Szybki posiłek” takes its minutes off the eating of a food only down to one game minute, so a food of few minutes loses less than the ranks give, and „do” keeps the preview from promising a number the game does not give. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and thirty branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; a unit that inflects needs its forms written in the data of the branch beside the one string of a unit that does not, and a branch whose value is a fraction keeps one form, since the Polish forms of a count hold for whole numbers; for a branch without a number the player reads what it gives from its description alone; and the row of a fully bought branch is shorter than the others.
+*Rejected:* the value of „Szybki posiłek” as a bare number of minutes — at its third rank the preview reads 3 minutes where the eating of a food of 3 minutes loses 2; the same row with the bar, the trees always open — about 45 rows at fifteen trees and thirty branches, on which the bars cannot be seen at once; the sentence „{umiejętność} — poziom {p} · wprawa {w}/{próg} · punkty {k}” kept with a bar beside it and the trees open — the least change, but the row stays a long sentence; no mark of the practice waiting in an earning loop — looking at a tree the player does not see that practice in the earning loop already gives points; the mark in green, as in loop — green would take a new meaning; no numerical preview; „false → true” for non-numerical branches; „wykupiona” in place of the full-rank row; an empty-section note, a heading „Umiejętności” with the sentence „Postać nie zna jeszcze żadnego drzewa umiejętności.”.
 
 ### D-200 — Where does the player buy a branch rank, and when does it act?
 

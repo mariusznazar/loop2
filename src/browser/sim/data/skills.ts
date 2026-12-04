@@ -201,6 +201,11 @@ export type BranchDef = {
     step: number;
     unit: string | UnitForms;
     minimum?: number;
+    /**
+     * The value is the most the branch gives, not what it gives in every case, so the view writes
+     * „do ” before a value above 0. For a unit of one string alone: „do” takes the genitive.
+     */
+    atMost?: boolean;
   };
 };
 
@@ -330,7 +335,9 @@ export const BRANCHES = {
     description: "Krótsze jedzenie",
     costs: [1, 1, 1],
     effect: { kind: "duration", actions: ["eat"], amount: 1 },
-    preview: { base: 0, step: 1, unit: "min skrócenia" },
+    // A food of few minutes loses less than the ranks give, since its eating takes at least
+    // `MINIMUM_ACTION_MINUTES`.
+    preview: { base: 0, step: 1, unit: "min skrócenia", atMost: true },
   },
   strongerRoll: {
     skill: "tending",
