@@ -325,15 +325,26 @@ test("every walking action with Długi krok rank three lasts at least one minute
 test("a gathering shortened by a toporek lasts at least one game minute", () => {
   // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute"
   const gear = Object.fromEntries(
-    ["mainHand", "secondHand", "head", "torso", "legs", "pocket1", "pocket2", "pocket3"].map(
-      (slot) => [slot, null],
-    ),
+    [
+      "mainHand",
+      "secondHand",
+      "head",
+      "torso",
+      "legs",
+      "pocket1",
+      "pocket2",
+      "pocket3",
+    ].map((slot) => [slot, null]),
   );
   const character = {
     gear: { ...gear, pocket1: "stoneHatchet" },
     gearPieces: {
       ...gear,
-      pocket1: { kind: "stoneHatchet", numbers: { shortening: 12, uses: 30 }, wear: 0 },
+      pocket1: {
+        kind: "stoneHatchet",
+        numbers: { shortening: 12, uses: 30 },
+        wear: 0,
+      },
     },
   };
   assert.equal(actionMinutes(10, "gather", {}, "stick", character), 1);

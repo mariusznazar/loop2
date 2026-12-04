@@ -108,12 +108,24 @@ test("a gathering shortened by a toporek lasts the minutes of that toporek less,
   const character = runWithPocket(hatchet(4)).character;
   assert.equal(actionMinutes(10, "gather", {}, stick, character), 6);
   assert.equal(
-    actionMinutes(10, "gather", {}, stick, withPiece(character, "pocket1", hatchet(9))),
+    actionMinutes(
+      10,
+      "gather",
+      {},
+      stick,
+      withPiece(character, "pocket1", hatchet(9)),
+    ),
     1,
     "9 minutes of shortening leave the floor of one minute",
   );
   assert.equal(
-    actionMinutes(10, "gather", {}, stick, withPiece(character, "pocket1", hatchet(12))),
+    actionMinutes(
+      10,
+      "gather",
+      {},
+      stick,
+      withPiece(character, "pocket1", hatchet(12)),
+    ),
     1,
     "12 minutes of shortening leave the floor of one minute",
   );
@@ -128,8 +140,15 @@ test("the lowest end of the toporek's interval of minutes at the first level is 
     state = drawn.state;
     lowest = Math.min(lowest, drawn.piece.numbers.shortening);
   }
-  assert.equal(lowest, 2, "the centre 4 less half of the width 4, at the first level");
-  assert.ok(lowest >= 1, "no toporek of the first level shortens less than a minute");
+  assert.equal(
+    lowest,
+    2,
+    "the centre 4 less half of the width 4, at the first level",
+  );
+  assert.ok(
+    lowest >= 1,
+    "no toporek of the first level shortens less than a minute",
+  );
 });
 
 test("the minutes of a patrol and of a gathering of another resource stay as they are with a toporek", () => {
@@ -145,9 +164,17 @@ test("the first pocket holding a toporek serves, in the order of the pockets", (
   const both = {
     ...base,
     gear: { ...base.gear, pocket1: HATCHET, pocket2: HATCHET },
-    gearPieces: { ...base.gearPieces, pocket1: hatchet(2), pocket2: hatchet(6) },
+    gearPieces: {
+      ...base.gearPieces,
+      pocket1: hatchet(2),
+      pocket2: hatchet(6),
+    },
   };
-  assert.equal(actionMinutes(10, "gather", {}, stick, both), 8, "pocket 1 serves");
+  assert.equal(
+    actionMinutes(10, "gather", {}, stick, both),
+    8,
+    "pocket 1 serves",
+  );
   const secondOnly = {
     ...both,
     gear: { ...both.gear, pocket1: null },
@@ -278,7 +305,11 @@ test("without a toporek in a pocket a gathering takes nothing from the backpack,
   };
   const end = finishGathering(endingState(withSpare), stick, false, {});
   assert.equal(end.broken, null);
-  assert.equal(end.character.backpack[HATCHET], 1, "the spare stays in the backpack");
+  assert.equal(
+    end.character.backpack[HATCHET],
+    1,
+    "the spare stays in the backpack",
+  );
   assert.deepEqual(end.character.gearPieces, withSpare.character.gearPieces);
   assert.ok(ITEMS[HATCHET].tool, "precondition: the toporek is a tool");
 });
@@ -355,15 +386,30 @@ const gatheringNext = (run) => ({
 test("a toporek worn by a gathering of a manual map run stands worn in the gear after the completion, „Zakończ” and „Restart”, and in the next map run", () => {
   // decision: D-145 "The uses a hatchet has borne are a number of the piece (D-471) and last from map run to map run, and a hatchet whose borne uses reach the uses it withstands breaks and leaves its pocket."
   const sent = send(withHatchet(game(), 3), FOREST, T0).state;
-  assert.equal(sent.run.character.gearPieces.pocket1.wear, 3, "precondition: the map run starts with the piece worn 3");
-  const after = advanceMinutes({ ...sent, run: gatheringNext(sent.run) }, 1).state;
+  assert.equal(
+    sent.run.character.gearPieces.pocket1.wear,
+    3,
+    "precondition: the map run starts with the piece worn 3",
+  );
+  const after = advanceMinutes(
+    { ...sent, run: gatheringNext(sent.run) },
+    1,
+  ).state;
   assert.ok(after.run.completion, "precondition: the map run completed");
-  assert.equal(ala(after).gearPieces.pocket1.wear, 4, "the gathering wore the piece by one use");
+  assert.equal(
+    ala(after).gearPieces.pocket1.wear,
+    4,
+    "the gathering wore the piece by one use",
+  );
   assert.equal(ala(after).gear.pocket1, HATCHET);
   const ended = end(after).state;
   assert.equal(ala(ended).gearPieces.pocket1.wear, 4, "Zakończ");
   const next = send(ended, FOREST, T0 + MIN).state;
-  assert.equal(next.run.character.gearPieces.pocket1.wear, 4, "the next map run");
+  assert.equal(
+    next.run.character.gearPieces.pocket1.wear,
+    4,
+    "the next map run",
+  );
   const restarted = restart(after).state;
   assert.equal(ala(restarted).gearPieces.pocket1.wear, 4, "Restart");
 });
@@ -371,7 +417,10 @@ test("a toporek worn by a gathering of a manual map run stands worn in the gear 
 test("a toporek that broke in a gathering of a manual map run is gone from the gear after the end, and from the next map run", () => {
   // decision: D-145 "The uses a hatchet has borne are a number of the piece (D-471) and last from map run to map run, and a hatchet whose borne uses reach the uses it withstands breaks and leaves its pocket."
   const sent = send(withHatchet(game(), 29), FOREST, T0).state;
-  const after = advanceMinutes({ ...sent, run: gatheringNext(sent.run) }, 1).state;
+  const after = advanceMinutes(
+    { ...sent, run: gatheringNext(sent.run) },
+    1,
+  ).state;
   assert.ok(after.run.completion, "precondition: the map run completed");
   assert.equal(ala(after).gear.pocket1, null, "the completion");
   assert.equal(ala(after).gearPieces.pocket1, null);
@@ -404,9 +453,17 @@ function endedLoop(state) {
 test("a toporek worn by a gathering of a map run of an earning loop stands worn in the gear after the loop's merge", () => {
   // decision: D-460 "At the end of a map run of an earning loop the character's gear is merged slot by slot: a slot the player changed since that map run started keeps the player's choice, and the piece the map run left in it goes to the chest, or is lost where the chest has no room, as loot beyond the free room of the chest is; any other slot takes what the map run left."
   const loop = loopWith(withHatchet(game(), 3), gatheringNext);
-  assert.equal(loop.loops[ALA].run.character.gearPieces.pocket1.wear, 3, "precondition: the run starts with the piece worn 3");
+  assert.equal(
+    loop.loops[ALA].run.character.gearPieces.pocket1.wear,
+    3,
+    "precondition: the run starts with the piece worn 3",
+  );
   const ended = endedLoop(loop);
-  assert.equal(ala(ended).gearPieces.pocket1.wear, 4, "the merge takes what the map run left");
+  assert.equal(
+    ala(ended).gearPieces.pocket1.wear,
+    4,
+    "the merge takes what the map run left",
+  );
 });
 
 test("a toporek that broke in a gathering of a map run of an earning loop is gone from the gear after the loop's merge", () => {

@@ -10,7 +10,11 @@ import type { Action, GearSlot, RunCharacter } from "./types.js";
 export type ToolGear = Pick<RunCharacter, "gear" | "gearPieces">;
 
 /** Whether the item is a tool whose row names the verb and the target of the use (`serves`, D-469). */
-function servesUse(item: ItemId, verb: Action["kind"], target: ItemId): boolean {
+function servesUse(
+  item: ItemId,
+  verb: Action["kind"],
+  target: ItemId,
+): boolean {
   const row = ITEMS[item];
   return (
     row.tool !== undefined &&
