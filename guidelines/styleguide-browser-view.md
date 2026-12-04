@@ -1282,8 +1282,8 @@ wtedy nad „Umiejętnościami” prawego.
     broni (`wearWords`); rangi „Mocne wiązanie” niczego do tego nie dokładają;
   - egzemplarz broni: „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, „Tłuk — 16/22 ciosów, 14
     obrażeń”: {limit} to ciosy tego egzemplarza, a {d} to jego obrażenia;
-  - egzemplarz odzieży: „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, „Czapka z włókna — 480 z
-    500 min, −9 % chłodu”: {limit} to minuty noszenia tego egzemplarza, a {p} to jego izolacja,
+  - egzemplarz odzieży: „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, „Czapka z włókna —
+    480/500 min, −9 % chłodu”: {limit} to minuty noszenia tego egzemplarza, a {p} to jego izolacja,
     procent chłodu, który odejmuje (D-58);
   - egzemplarz tarczy: „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, „Tarcza ze skóry
     — 14/20 ciosów, zdejmuje 2 obrażenia”: {limit} to ciosy tego egzemplarza, a {r} to obrażenia,
