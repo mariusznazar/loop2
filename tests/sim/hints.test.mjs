@@ -79,8 +79,12 @@ test("each hint stands in its place at its moment, and the closed kinds are all 
     assert.deepEqual(HINTS[id].place, { kind: PLACE_OF[id] }, `place of ${id}`);
     assert.deepEqual(HINTS[id].moment, MOMENT_OF[id], `moment of ${id}`);
   }
-  const usedPlaces = new Set(Object.values(HINTS).map((hint) => hint.place.kind));
-  const usedMoments = new Set(Object.values(HINTS).map((hint) => hint.moment.kind));
+  const usedPlaces = new Set(
+    Object.values(HINTS).map((hint) => hint.place.kind),
+  );
+  const usedMoments = new Set(
+    Object.values(HINTS).map((hint) => hint.moment.kind),
+  );
   assert.deepEqual([...usedPlaces].sort(), [...PLACE_KINDS].sort());
   assert.deepEqual([...usedMoments].sort(), [...MOMENT_KINDS].sort());
 });
@@ -92,7 +96,11 @@ test("hint 7 names the campfire and brings the three actions of the campfire bac
   });
   for (const id of Object.keys(HINTS)) {
     if (id !== "campfire") {
-      assert.equal(HINTS[id].secondPlace, undefined, `no second place of ${id}`);
+      assert.equal(
+        HINTS[id].secondPlace,
+        undefined,
+        `no second place of ${id}`,
+      );
     }
   }
 });
