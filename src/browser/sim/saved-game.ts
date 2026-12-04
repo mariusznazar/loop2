@@ -20,6 +20,7 @@ import {
   gearSlots,
 } from "./character.js";
 import { GEAR_SLOTS } from "./data/gear.js";
+import { HINTS } from "./data/hints.js";
 import { actsFirst, isCombatSpell } from "./combat-spells.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
@@ -120,9 +121,10 @@ import type {
  * D-195). Version 16 holds the three verbs that took a target, „Zjedz”, „Zasil” and „Zapal”, each with
  * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
  * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
- * (D-469, D-471, D-206).
+ * (D-469, D-471, D-206). Version 18 holds the hints of the tutorial: those counted as shown and whether
+ * the player has brought the hints back (D-482, D-206).
  */
-export const SAVED_GAME_VERSION = 17;
+export const SAVED_GAME_VERSION = 18;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1830,7 +1832,18 @@ const GAME_KEYS = [
   "awayReport",
   "saveTimeMs",
   "madeAtMs",
+  "hints",
 ] as const;
+
+/**
+ * The hints of the tutorial of a game (D-482): those counted as shown, identifiers of the data's
+ * hints, each at most once, in the order they were counted, and whether the player has brought the
+ * hints back.
+ */
+function hints(value: unknown): GameState["hints"] {
+  const read = fields(value, ["shown", "restored"]);
+  return { shown: uniqueOf(read.shown, HINTS), restored: flag(read.restored) };
+}
 
 /**
  * The game state of a document, every key read and checked. The counts stand beside the rules of
@@ -1940,6 +1953,7 @@ function game(value: unknown): GameState {
     // Any safe integer, like the save time: the browser's clock when the game was made, compared with
     // no clock here (D-386).
     madeAtMs: integer(read.madeAtMs),
+    hints: hints(read.hints),
   };
 }
 

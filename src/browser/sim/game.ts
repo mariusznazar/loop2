@@ -447,6 +447,7 @@ export function newGame(madeAtMs = 0): GameState {
     awayReport: [],
     saveTimeMs: null,
     madeAtMs,
+    hints: { shown: [], restored: false },
   };
 }
 
