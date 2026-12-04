@@ -153,7 +153,7 @@ test("a hint counts as shown once it stands on the screen, once for each, and no
 // frame's box that is out of reach nowhere; the frame's own close button out of reach, which the
 // player could not press; reach not given back when the frame goes.
 test("while the frame stands, only the controls after it in its area and under its box are out of reach, its own close button is not, and reach comes back when it goes", async () => {
-  // decision: D-288 "the rows it lies over are out of the reach of the keyboard and the mouse while it stands."
+  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it; the rows above the window and below its lower edge stay in sight and are tapped and clicked as before, and the rows it lies over are out of the reach of the keyboard and the mouse while it stands."
   await withPage(async ({ document, window }) => {
     layOut(window, { [FIRST]: [100, 200] });
     const { host } = screen(document);
