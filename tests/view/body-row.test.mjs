@@ -549,7 +549,53 @@ test("the explanation of nature energy gives what empty energy does, how fast it
   );
 });
 
-test("health has no explanation: its cell is no button", () => {
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and the health cell, which is no button and holds the place of their frame"
-  assert.equal(bodyExplanation("health", LAS), null);
+test("the explanation of health gives the losses of chill and of hunger, the regain and the combat, from the data", () => {
+  // decision: D-450 "The explanation of health says what lowers health and how fast, and how fast health comes back, with the numbers of the game's data, the rate at which it comes back being that of the map run's character (D-387)"
+  // Breaks: the explanation absent, or the losses or the regain typed in rather than read from the data, or a threshold of 35 or the strength of a blow put into the words.
+  const healthy = runOf({
+    temperature: 37,
+    satiety: 80,
+    health: 100,
+  }).character;
+  assert.equal(
+    bodyExplanation("health", LAS, healthy),
+    "Poza walką zdrowie spada o 0,35 na minutę, gdy postać marznie, i o kolejne 0,35, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o 0,05 na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.",
+  );
+  // The numbers are the data's: with the chill loss 0.5 and the hunger loss 0.2 the words follow.
+  withData(
+    [
+      [BALANCE.body, "healthLossChilled", 0.5],
+      [BALANCE.body, "healthLossStarving", 0.2],
+    ],
+    () => {
+      const changed = bodyExplanation("health", LAS, healthy);
+      assert.ok(
+        changed.startsWith(
+          "Poza walką zdrowie spada o 0,5 na minutę, gdy postać marznie, i o kolejne 0,2, gdy głoduje,",
+        ),
+        changed,
+      );
+    },
+  );
+});
+
+test("each bought rank of „Szybkie gojenie” adds 0,05 to the regain of health the explanation gives", () => {
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.002 °C for each degree its map's ambient temperature lies below 37.0, loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it."
+  // Breaks: the regain read from the data alone, so that a character with ranks gets the rate of a character with none, or a rank adding nothing, or two adding 0,05 together with the data's rate once.
+  const healthy = runOf({
+    temperature: 37,
+    satiety: 80,
+    health: 100,
+  }).character;
+  const withRanks = (ranks) => ({
+    ...healthy,
+    skills: { tending: { practice: 0, ranks: { quickHealing: ranks } } },
+  });
+  const regain = (character) =>
+    bodyExplanation("health", LAS, character)
+      .split("wraca o ")[1]
+      .split(" na")[0];
+  assert.equal(regain(withRanks(0)), "0,05");
+  assert.equal(regain(withRanks(1)), "0,1");
+  assert.equal(regain(withRanks(2)), "0,15");
 });
