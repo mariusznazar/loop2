@@ -201,8 +201,8 @@ const TITLES = {
 };
 
 /**
- * The icons of the items, one line each, the first lines of the section: the five resources', the
- * rope's and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
+ * The icons of the items, one line each, the first lines of the section: the resources', the rope's
+ * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, in the order of the data (items.ts). The mushroom and the herb are resources, so
  * they take their words from their resource row.
  */
