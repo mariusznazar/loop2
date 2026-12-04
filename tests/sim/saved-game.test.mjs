@@ -35,8 +35,9 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield. A backpack or a chest of the saved game
- * holds every item of the data, so a count written out with the items of its version gains these eighteen.
+ * leggings, the leather tunic, the fur tunic and the hide shield. A backpack of the saved game holds
+ * every item of the data, so the counts of a backpack written out with the items of its version gain
+ * these eighteen; the chest may hold any subset of the items.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
