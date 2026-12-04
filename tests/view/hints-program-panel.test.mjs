@@ -1,0 +1,764 @@
+// The hints of the tutorial on the program panel (D-482, D-288, D-302, D-04): the panel is built as
+// tests/view/program-panel.test.mjs builds it, with `hints`, the tracker of the hints (createHintTracker,
+// hint-tracker.ts), among its controls (Choice C6), on the document imitation of
+// tests/view/page-document.mjs (D-264). The frames are the shared control ReactHints; jsdom lays
+// nothing out, so a case that needs a frame under a window gives the boxes itself. A case holds which
+// frames the panel draws and where, and which calls it makes to the tracker. These cases stand failing
+// until the panel takes the tracker (Slice 12). Every comparison is of plain data or of a handful of
+// words (D-268).
+import { assert, inAct, withPage } from "./page-document.mjs";
+import { test } from "node:test";
+import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
+import { HINTS } from "../../dist/browser/sim/data/hints.js";
+import {
+  advanceMinutes,
+  createCharacter,
+  end,
+  newGame,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
+import { restoreHints } from "../../dist/browser/sim/hints.js";
+import {
+  createProgram,
+  deleteProgram,
+  discardCopyChanges,
+  editProgram,
+  renameProgram,
+  saveCopyAsNewProgram,
+  saveCopyIntoProgram,
+  switchProgram,
+} from "../../dist/browser/sim/programs.js";
+import { createHintTracker } from "../../dist/browser/view/hint-tracker.js";
+import {
+  createFolding,
+  createProgramPanel,
+} from "../../dist/browser/view/program-panel.js";
+import { programFromRules } from "../sim/program-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
+
+const SENT = { mapId: "forest", characterId: 1, programId: 1 };
+const REAL_MS = 1760000000000;
+const ALWAYS_EXPLORE = {
+  condition: { kind: "always" },
+  action: { kind: "explore" },
+};
+const ALWAYS_LIGHT = {
+  condition: { kind: "always" },
+  action: { kind: "lightCampfire" },
+};
+const LIGHT = "Zapal — ognisko";
+const EXPLORE = "Eksploruj";
+// The text of the window's sentence the copy's panel gives (D-302).
+const NOTE = "Zmiana zeruje passę tego przejścia.";
+
+/** The controls of the panel as the game view wires them: each a real simulation call. */
+function controlsOver(game) {
+  const { acts, apply } = game;
+  return {
+    editCopy(program) {
+      acts.push(["editCopy"]);
+      apply(setProgram(game.state, program));
+    },
+    editProgram(programId, program) {
+      acts.push(["editProgram", programId]);
+      apply(editProgram(game.state, programId, program));
+    },
+    createProgram() {
+      acts.push(["createProgram"]);
+      apply(createProgram(game.state));
+    },
+    renameProgram(programId, name) {
+      acts.push(["renameProgram", programId, name]);
+      apply(renameProgram(game.state, programId, name));
+    },
+    deleteProgram(programId) {
+      acts.push(["deleteProgram", programId]);
+      apply(deleteProgram(game.state, programId));
+    },
+    saveCopy() {
+      acts.push(["saveCopy"]);
+      apply(saveCopyIntoProgram(game.state));
+    },
+    saveCopyAsNew(name) {
+      acts.push(["saveCopyAsNew", name]);
+      apply(saveCopyAsNewProgram(game.state, name));
+    },
+    discardCopy() {
+      acts.push(["discardCopy"]);
+      apply(discardCopyChanges(game.state));
+    },
+    switchProgram(programId) {
+      acts.push(["switchProgram", programId]);
+      apply(switchProgram(game.state, programId));
+    },
+  };
+}
+
+/**
+ * The panel of `mode` (the screen of a map run or Programy) built in the page, with the tracker of
+ * the hints among its controls. `calls` records each call the panel makes to the tracker, by name and
+ * with its arguments. `change` runs a result of the simulation as a store does, in an act of its own.
+ */
+async function wiredPanel({ root }, start, mode = "run") {
+  const game = {
+    acts: [],
+    calls: [],
+    state: start,
+    panel: null,
+    apply(result) {
+      game.state = result.state;
+      game.panel.update(game.state, result.events);
+    },
+    change: (result) => inAct(() => game.apply(result)),
+  };
+  const store = {
+    get: () => game.state,
+    halted: () => false,
+    act(body) {
+      body((result) => {
+        game.state = result.state;
+      });
+    },
+  };
+  const tracker = createHintTracker(store);
+  const hints = Object.fromEntries(
+    Object.entries(tracker).map(([name, method]) => [
+      name,
+      (...args) => {
+        game.calls.push([name, ...args]);
+        return method(...args);
+      },
+    ]),
+  );
+  game.panel = createProgramPanel(
+    { ...controlsOver(game), hints },
+    mode,
+    createFolding(),
+  );
+  game.root = game.panel.element;
+  root.append(game.panel.element);
+  await inAct(() => game.panel.update(game.state, []));
+  return game;
+}
+
+/** Clicks inside act, as a browser clicks it. */
+function click(target) {
+  assert.ok(target, "what the case clicks stands");
+  return inAct(() => {
+    target.click();
+  });
+}
+
+/** Sends a key to `target` inside act, as the keyboard does. */
+function key(target, name) {
+  const { KeyboardEvent } = target.ownerDocument.defaultView;
+  return inAct(() =>
+    target.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  );
+}
+
+/** The elements of `root` in document order. */
+const inOrder = (root) => [root, ...root.querySelectorAll("*")];
+
+const buttonNamed = (root, text) =>
+  [...root.querySelectorAll("button")].find(
+    (button) => button.textContent === text,
+  );
+/**
+ * Whether the name of a pick cell is `text`, or `text` with the price of the action in brackets after
+ * it, as an action of the campfire names its cost.
+ */
+const isCellNamed = (name, text) =>
+  name === text || name?.startsWith(`${text} (`) === true;
+/** A pick cell of the rule window, which holds its name in `.pick-cell-name`. */
+const cellNamed = (root, text) =>
+  [...root.querySelectorAll("button")].find((button) =>
+    isCellNamed(button.querySelector(".pick-cell-name")?.textContent, text),
+  );
+const rowOf = (root, id) => root.querySelector(`[data-rule="${id}"]`);
+
+/** The frames of the hints on `root`. */
+const framesOn = (root) => [...root.querySelectorAll(".hint")];
+/** The id of the hint a frame shows, read from its words in the data; undefined for other words. */
+const idOf = (frame) =>
+  Object.keys(HINTS).find(
+    (id) => HINTS[id].text === frame.querySelector(".hint-text")?.textContent,
+  );
+/** The ids of the frames on `root`, sorted. */
+const idsOn = (root) => framesOn(root).map(idOf).sort();
+/** The frame of hint `id` on `root`, or null while it stands nowhere there. */
+const frameOf = (root, id) =>
+  framesOn(root).find((frame) => idOf(frame) === id) ?? null;
+/** The „✕” of a frame. */
+const closeOf = (frame) => buttonNamed(frame, "✕");
+
+/** Whether the tracker was told `name` of the hint `id`, from index `from` of the calls on. */
+const told = (game, name, id, from = 0) =>
+  game.calls
+    .slice(from)
+    .some(([called, hint]) => called === name && hint === id);
+
+/** Gives the boxes a layout would: a frame of a hint near the top, a window of a rule over it. */
+function layOut(window) {
+  window.Element.prototype.getBoundingClientRect = function box() {
+    const [top, bottom] = this.closest(".rule-panel")
+      ? [0, 200]
+      : this.closest(".hint")
+        ? [10, 30]
+        : [0, 0];
+    return {
+      top,
+      bottom,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: bottom - top,
+    };
+  };
+}
+
+/** A game whose program 1 holds „Zawsze → Eksploruj”, with the character Ala in the team. */
+function gameWithRule() {
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    programFromRules(ALWAYS_EXPLORE),
+  ).state;
+  return createCharacter(programmed, "Ala").state;
+}
+
+/** A game whose program 1 holds „Zawsze → Zapal — ognisko”, with the character Ala in the team. */
+function gameWithLightRule() {
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    programFromRules(ALWAYS_LIGHT),
+  ).state;
+  return createCharacter(programmed, "Ala").state;
+}
+
+/** A game whose program 1 holds two rules „Zawsze → Eksploruj”, with the character Ala in the team. */
+function gameWithTwoRules() {
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    programFromRules(ALWAYS_EXPLORE, ALWAYS_EXPLORE),
+  ).state;
+  return createCharacter(programmed, "Ala").state;
+}
+
+/**
+ * A game whose program 1 holds two rule groups, each with one rule „Zawsze → Eksploruj”, with the
+ * character Ala in the team: two rules of the copy, one in each group.
+ */
+function gameWithTwoGroups() {
+  const rule = (id) => ({
+    id,
+    condition: { kind: "always" },
+    action: { kind: "explore" },
+  });
+  const program = {
+    groups: [
+      {
+        id: 1,
+        name: "Program",
+        condition: { kind: "always" },
+        rules: [rule(1)],
+      },
+      {
+        id: 2,
+        name: "Druga grupa",
+        condition: { kind: "always" },
+        rules: [rule(2)],
+      },
+    ],
+    tripPlan: { take: [], bring: [] },
+    nextGroupId: 3,
+    nextRuleId: 3,
+  };
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    program,
+  ).state;
+  return createCharacter(programmed, "Ala").state;
+}
+
+/** A manual map run of Ala's copy of program 1, running, with an empty copy: the character waits. */
+const freshRun = () =>
+  send(createCharacter(withEdgeSolved(newGame()), "Ala").state, SENT, REAL_MS)
+    .state;
+
+/** The state with the discovery of the campfire's band, as the game makes it at its first discovery. */
+const withCampfireBand = (state) => ({
+  ...state,
+  discovery: {
+    actions: [],
+    conditions: [],
+    items: [CAMPFIRE.id],
+    trees: [],
+    creatures: [],
+  },
+});
+
+/** The rule the window of a rule is open on: the row of the rule with that identifier, its condition. */
+const openRule = (game, id) =>
+  click(rowOf(game.root, id).querySelector(".rule-condition"));
+
+/** The window of a rule, or null while none stands. */
+const windowOf = (root) => root.querySelector(".rule-panel");
+
+/**
+ * Picks `label` as the action of the open window of a rule. The window shows the action's cells once
+ * its condition is picked, so the condition „Zawsze” is picked first where they do not stand yet.
+ */
+async function pickAction(game, label) {
+  if (cellNamed(windowOf(game.root), label) === undefined)
+    await click(cellNamed(windowOf(game.root), "Zawsze"));
+  await click(cellNamed(windowOf(game.root), label));
+}
+
+// decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+// Catches the stack of the copy's hints drawn anywhere else than under the copy's heading and its line,
+// or drawn after „sprawdzane od góry”, or the hints of the band drawn one by one, not as one stack, and
+// a hint whose words are not those of the data.
+test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      withCampfireBand(send(gameWithRule(), SENT, REAL_MS).state),
+      "run",
+    );
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.deepEqual(
+      idsOn(game.root),
+      ["campfire", "copyChange", "discovery", "ruleOrder"],
+      "the four hints stand",
+    );
+    const frames = framesOn(game.root);
+    const stack = frames[0].parentElement;
+    assert.equal(
+      frames.every((frame) => frame.parentElement === stack),
+      true,
+      "one stack",
+    );
+    assert.equal(
+      stack.previousElementSibling,
+      game.root.querySelector(".copy-section"),
+      "right under the copy's heading and its line with its buttons",
+    );
+    const order = inOrder(game.root);
+    assert.ok(
+      order.indexOf(stack) <
+        order.indexOf(game.root.querySelector(".rule-list-heading")),
+      "before „sprawdzane od góry”",
+    );
+
+    await game.change({
+      state: { ...game.state, discovery: null },
+      events: [],
+    });
+    assert.deepEqual(
+      idsOn(game.root),
+      ["copyChange", "ruleOrder"],
+      "hints 4 and 7 go with the band",
+    );
+  });
+});
+
+// decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+// Catches hint 8 left standing after the copy is saved, discarded or undone, and hint 8 that stands while
+// the copy equals its program, the same measure the „Niezapisane zmiany w kopii.” line uses.
+test("hint 8 stands while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      send(gameWithRule(), SENT, REAL_MS).state,
+      "run",
+    );
+    assert.deepEqual(
+      idsOn(game.root),
+      [],
+      "precondition: the copy is its program",
+    );
+
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.deepEqual(idsOn(game.root), ["copyChange"], "the copy differs");
+
+    await click(buttonNamed(game.root, "Zapisz w programie"));
+    assert.deepEqual(idsOn(game.root), [], "gone after „Zapisz w programie”");
+
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.deepEqual(
+      idsOn(game.root),
+      ["copyChange"],
+      "the copy differs again",
+    );
+    await click(buttonNamed(game.root, "Porzuć zmiany"));
+    assert.deepEqual(idsOn(game.root), [], "gone after „Porzuć zmiany”");
+
+    await click(buttonNamed(game.root, "+ reguła"));
+    const added = [...game.root.querySelectorAll("[data-rule]")].at(-1);
+    assert.deepEqual(
+      idsOn(game.root),
+      ["copyChange"],
+      "the copy differs again",
+    );
+    await click(buttonNamed(added, "Usuń"));
+    assert.deepEqual(
+      idsOn(game.root),
+      [],
+      "gone once an edit undoes the change",
+    );
+  });
+});
+
+// decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+// Catches hint 5 counting the copy's rules per group only, leaving out the rule the game wrote at the first
+// chill, standing from the second rule the player adds but not from a copy that starts with two, and
+// standing on after the map run has ended.
+test("hint 5 stands from the copy's second rule, counted in all groups and with the rule the game wrote, to the end of the run", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      send(gameWithRule(), SENT, REAL_MS).state,
+      "run",
+    );
+    assert.deepEqual(
+      idsOn(game.root),
+      [],
+      "precondition: one rule in the copy",
+    );
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.ok(
+      idsOn(game.root).includes("ruleOrder"),
+      "hint 5 stands at the copy's second rule",
+    );
+    await game.change(end(game.state));
+    assert.deepEqual(idsOn(game.root), [], "gone at the end of the run");
+  });
+
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      send(gameWithTwoGroups(), SENT, REAL_MS).state,
+      "run",
+    );
+    assert.ok(
+      idsOn(game.root).includes("ruleOrder"),
+      "hint 5 stands for a copy with one rule in each of two groups",
+    );
+  });
+
+  await withPage(async (page) => {
+    const first = advanceMinutes(freshRun(), 1).state;
+    const chill = advanceMinutes(first, 83).state;
+    assert.equal(
+      chill.run.copy.program.groups[0].rules.length,
+      1,
+      "precondition: the game wrote the copy's first rule",
+    );
+    const game = await wiredPanel(page, chill, "run");
+    assert.deepEqual(
+      idsOn(game.root).includes("ruleOrder"),
+      false,
+      "precondition: the game's rule alone is no second rule",
+    );
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.ok(
+      idsOn(game.root).includes("ruleOrder"),
+      "the rule the game wrote counts: hint 5 stands at the player's rule",
+    );
+  });
+});
+
+// decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+// Catches a window of a rule drawn under the stack, or the stack not given to the frames as the window
+// over it, so that the „✕” of a frame covers the window's header and its cells, and the controls of the
+// window out of reach with them.
+test("a window of a rule opened under a new first rule while hint 8 begins lies over the stack: the frame's „✕” under it is out of reach, the window's controls are not, and the frame's „✕” is back once the window closes", async () => {
+  await withPage(async (page) => {
+    layOut(page.window);
+    const game = await wiredPanel(page, freshRun(), "run");
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.deepEqual(
+      idsOn(game.root),
+      ["copyChange"],
+      "precondition: hint 8 begins with the new rule",
+    );
+    const panel = windowOf(game.root);
+    assert.ok(panel, "precondition: the window of the new rule stands");
+    assert.equal(
+      closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
+      true,
+      "the frame's „✕” under the window is out of reach",
+    );
+    assert.equal(
+      [...panel.querySelectorAll("button")].some((button) =>
+        button.hasAttribute("inert"),
+      ),
+      false,
+      "no control of the window is out of reach",
+    );
+
+    await click(buttonNamed(panel, "✕"));
+    assert.equal(windowOf(game.root), null, "precondition: the window closed");
+    assert.equal(
+      closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
+      false,
+      "the frame's „✕” is in reach once the window closes",
+    );
+  });
+});
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches hint 7 standing in a window before the player brings the hints back.
+test("hint 7 does not stand in a window of a rule before the hints are brought back", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      send(gameWithRule(), SENT, REAL_MS).state,
+      "run",
+    );
+    await openRule(game, 1);
+    await pickAction(game, LIGHT);
+    assert.equal(
+      frameOf(game.root, "campfire"),
+      null,
+      "no frame of hint 7 before the hints are brought back",
+    );
+    // A control: once the hints are brought back, a pick in the same window begins hint 7 there.
+    await game.change({ state: restoreHints(game.state), events: [] });
+    await pickAction(game, EXPLORE);
+    await pickAction(game, LIGHT);
+    assert.ok(
+      frameOf(game.root, "campfire"),
+      "brought back, the pick in that window begins hint 7",
+    );
+  });
+});
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, and it says nothing of the firing counts"
+// Catches hint 7's frame in the window standing elsewhere than under the window's header and its sentence,
+// and the frame standing with no window.
+test("once brought back, the pick of „Zapal — ognisko” in a window of the copy shows hint 7 under the window's header and the sentence of D-302", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      restoreHints(send(gameWithRule(), SENT, REAL_MS).state),
+      "run",
+    );
+    await openRule(game, 1);
+    await pickAction(game, LIGHT);
+    const frame = frameOf(game.root, "campfire");
+    assert.ok(frame, "hint 7 stands in the window");
+    assert.ok(
+      windowOf(game.root).contains(frame),
+      "the frame stands inside the window",
+    );
+    assert.equal(
+      frame.parentElement.previousElementSibling,
+      game.root.querySelector(".rule-panel-note"),
+      "right under the sentence of D-302",
+    );
+    assert.equal(game.root.querySelector(".rule-panel-note").textContent, NOTE);
+    assert.ok(
+      told(game, "began", "campfire"),
+      "the tracker is told of the pick",
+    );
+  });
+});
+
+// decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches, on Programy, the frame of hint 7 in the window standing under the window's heading with no
+// sentence of the copy in the way, and hint 7 not standing where the window is on Programy.
+test("on Programy, once brought back, the pick of „Zapal — ognisko” in a window shows hint 7 right under the window's header", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      restoreHints(gameWithRule()),
+      "programs",
+    );
+    await openRule(game, 1);
+    await pickAction(game, LIGHT);
+    const frame = frameOf(game.root, "campfire");
+    assert.ok(frame, "hint 7 stands in the window on Programy");
+    assert.equal(
+      frame.parentElement.previousElementSibling,
+      game.root.querySelector(".rule-panel-heading"),
+      "right under the window's header",
+    );
+    assert.equal(game.root.querySelector(".rule-panel-note"), null);
+  });
+});
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches hint 7 dropped at the next action picked in the same window, and the tracker told `ended` at
+// that pick, which would end the moment one action too early.
+for (const mode of ["run", "programs"]) {
+  test(`hint 7 stands in the window after another action is picked in it (${mode})`, async () => {
+    await withPage(async (page) => {
+      const start = restoreHints(
+        mode === "run"
+          ? send(gameWithRule(), SENT, REAL_MS).state
+          : gameWithRule(),
+      );
+      const game = await wiredPanel(page, start, mode);
+      await openRule(game, 1);
+      await pickAction(game, LIGHT);
+      assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
+      const from = game.calls.length;
+      await pickAction(game, EXPLORE);
+      assert.ok(
+        frameOf(game.root, "campfire"),
+        "hint 7 still stands after another action",
+      );
+      assert.equal(
+        told(game, "ended", "campfire", from),
+        false,
+        "the tracker is not told of an end at that pick",
+      );
+    });
+  });
+}
+
+// decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches hint 7 in the window standing on after „✕”, after Escape and after the deletion of its rule, and the
+// tracker not told of the end in each of them, on the screen of a map run and on Programy.
+for (const mode of ["run", "programs"]) {
+  for (const close of ["✕", "Escape", "deletion"]) {
+    test(`hint 7 in a window ends by ${close} and the tracker is told of it (${mode})`, async () => {
+      await withPage(async (page) => {
+        const start = restoreHints(
+          mode === "run"
+            ? send(gameWithRule(), SENT, REAL_MS).state
+            : gameWithRule(),
+        );
+        const game = await wiredPanel(page, start, mode);
+        await openRule(game, 1);
+        await pickAction(game, LIGHT);
+        assert.ok(
+          frameOf(game.root, "campfire"),
+          "precondition: hint 7 stands",
+        );
+        await pickAction(game, EXPLORE);
+        assert.ok(
+          frameOf(game.root, "campfire"),
+          "precondition: still standing",
+        );
+
+        const from = game.calls.length;
+        const panel = windowOf(game.root);
+        if (close === "✕") await click(buttonNamed(panel, "✕"));
+        else if (close === "Escape")
+          await key(panel.querySelector("button"), "Escape");
+        else await click(buttonNamed(panel, "Usuń"));
+        assert.equal(
+          frameOf(game.root, "campfire"),
+          null,
+          `hint 7 gone by ${close}`,
+        );
+        assert.equal(
+          told(game, "ended", "campfire", from),
+          true,
+          `the tracker is told of the end by ${close}`,
+        );
+      });
+    });
+  }
+}
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches the moment ended by a window that moves to another rule, a hint that goes with the old window
+// when the next window opens, and a tracker told of an end at that move.
+for (const mode of ["run", "programs"]) {
+  test(`a window moving to another rule ends nothing of hint 7 (${mode})`, async () => {
+    await withPage(async (page) => {
+      const start = restoreHints(
+        mode === "run"
+          ? send(gameWithTwoRules(), SENT, REAL_MS).state
+          : gameWithTwoRules(),
+      );
+      const game = await wiredPanel(page, start, mode);
+      await openRule(game, 1);
+      await pickAction(game, LIGHT);
+      assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
+
+      const from = game.calls.length;
+      await openRule(game, 2);
+      assert.ok(
+        frameOf(game.root, "campfire"),
+        "hint 7 stands in the window of the other rule",
+      );
+      assert.equal(
+        told(game, "ended", "campfire", from),
+        false,
+        "the tracker is not told of an end at the move",
+      );
+    });
+  });
+}
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches a window opened on a rule that already holds „Zapal — ognisko” counted as a pick, which would
+// begin the moment with no pick of the player.
+test("a window opened on a rule that already holds „Zapal — ognisko” is no pick: no frame of hint 7 and no beginning told", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      restoreHints(send(gameWithLightRule(), SENT, REAL_MS).state),
+      "run",
+    );
+    await openRule(game, 1);
+    assert.ok(windowOf(game.root), "precondition: the window stands");
+    assert.equal(
+      frameOf(game.root, "campfire"),
+      null,
+      "no frame of hint 7 for a window opened on that rule",
+    );
+    assert.equal(
+      told(game, "began", "campfire"),
+      false,
+      "no beginning told for an opened window",
+    );
+    // A control: a pick of the action, the window's rule then holding it by the player's own pick, begins hint 7.
+    await pickAction(game, EXPLORE);
+    await pickAction(game, LIGHT);
+    assert.ok(
+      frameOf(game.root, "campfire"),
+      "the player's pick of the action in that window does begin hint 7",
+    );
+  });
+});
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+// Catches hint 7 begun in the window of a rule on the screen of a map run that stands on after the map
+// run has ended, as every hint of a map run ends at the latest then.
+test("hint 7 begun in a window of a rule on the screen of a map run ends when the map run ends", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      restoreHints(send(gameWithRule(), SENT, REAL_MS).state),
+      "run",
+    );
+    await openRule(game, 1);
+    await pickAction(game, LIGHT);
+    assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
+    await game.change(end(game.state));
+    assert.equal(
+      frameOf(game.root, "campfire"),
+      null,
+      "hint 7 gone at the end of the map run",
+    );
+  });
+});
