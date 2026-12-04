@@ -70,7 +70,13 @@ export function itemTargetTime(
   if (base === undefined) return null;
   const run = state.run;
   const taken = run
-    ? actionMinutes(base, kind, skillsOn(run.character.skills, run.mapId), item)
+    ? actionMinutes(
+        base,
+        kind,
+        skillsOn(run.character.skills, run.mapId),
+        item,
+        run.character,
+      )
     : base;
   return `${taken} min`;
 }
