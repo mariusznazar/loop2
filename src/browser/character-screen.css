@@ -125,9 +125,11 @@
 }
 
 /*
- * The blows left of the weapon in the main hand (D-467), „Tłuk — 14 z 20 ciosów”: one line right under the
- * tiles, in `text` as the line of what the character does is (a value to read, D-40); the pick under it
- * stands a step lower. Its words wrap between words where the left area is narrow.
+ * A line of wear under the tiles (D-467, D-471): one for the weapon in the main hand and one for each other
+ * slot that holds a piece, with the words of its kind, as „Tłuk — 14 z 20 ciosów, 12 obrażeń” or „Czapka z
+ * włókna — 480 z 500 min, −9 % chłodu”. The lines stand right under the tiles, a step apart, in `text` as
+ * the line of what the character does is (values to read, D-40); the pick under them stands a step lower.
+ * Their words wrap between words where the left area is narrow.
  */
 .character-gear-wear {
   margin: var(--space-s) 0 0;

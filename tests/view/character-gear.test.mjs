@@ -254,10 +254,10 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
   });
 });
 
-// Catches the blows left of the weapon in the main hand missing from the line under the tiles, from the
-// header of the pick or from the name the tile has for a reader, standing in another place than right under
-// the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the limit less
-// the blows the character has lost with that kind of weapon.
+// Catches the blows left of the weapon in the main hand missing from its line under the tiles, from the
+// header of the pick or from the name the tile has for a reader, that line standing in another place than
+// right under the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the
+// limit less the blows the character has lost with that kind of weapon.
 test("the club in the main hand gives „Tłuk — 14 z 20 ciosów, 12 obrażeń” in a line right under the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone", async () => {
   // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line right under the tiles of the gear and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
   await withPage(async (page) => {
@@ -350,9 +350,10 @@ test("the blows left of a club are its piece's own limit and wear at each readin
   });
 });
 
-// Catches the count standing for a hand that holds no weapon: an empty hand of a character whose club is
-// worn, and a hand of a character with a bandage in a pocket, and a count on the tile of a pocket.
-test("a character whose main hand holds no weapon has no line of blows, whatever its weapons have lost", async () => {
+// Catches the count standing for a hand that holds no weapon: an empty hand of a character whose weapons
+// have lost blows and whose other slots hold no piece, with a bandage in a pocket, and a count on the tile
+// of a pocket. A piece in another slot has a line of its own, which this case does not lay.
+test("a character with no weapon in its main hand and no piece in another slot has no line of wear, whatever its weapons have lost", async () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   await withPage(async (page) => {
     const state = stateWith({
@@ -386,9 +387,9 @@ test("a character whose main hand holds no weapon has no line of blows, whatever
   });
 });
 
-// Catches a line of blows in a role other than the text of the screen: a value to read, not an explanation
-// (text-secondary), a warning or a name (text-strong).
-test("the line of the blows left stands in text", async () => {
+// Catches a line of wear in a role other than the text of the screen: a value to read, not an explanation
+// (text-secondary), a warning or a name (text-strong). The case reads the line of a club in the main hand.
+test("a line of wear under the tiles stands in text", async () => {
   await withPage(async (page) => {
     await mount(
       page,
