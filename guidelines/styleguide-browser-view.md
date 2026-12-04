@@ -1593,18 +1593,20 @@ próbkę reguła The kitchen-sink page.
 - Ramka ma w obu układach szerokość obszaru, w którym leży — świata, programu, sekcji „Kto idzie”
   albo okna reguły; to wymiar układu, którego D-43 nie liczy.
 
-Miejsca. Numery to numery ośmiu podpowiedzi samouczka; przy każdym stoi jego chwila.
+Miejsca. Numery to numery ośmiu podpowiedzi samouczka; przy każdym stoi jego chwila. Podpowiedź
+staje przy takiej chwili, dopóki nie liczy się jako pokazana, więc po „Pokaż podpowiedzi od nowa”
+przy następnej, nie tylko przy pierwszej w grze (D-482).
 
-- 1, przed pierwszym „Wejdź”: nad listą „Program:” pierwszej postaci sekcji „Kto idzie”, na imieniu
-  tej postaci i jej wierszach, tak że „Wejdź” zostaje odsłonięte.
-- 2, w pierwszym przejściu, o passie: tuż pod nagłówkiem ekranu przejścia, na górze świata.
+- 1, od otwarcia karty mapy z postacią do „Wejdź”: nad listą „Program:” pierwszej postaci sekcji
+  „Kto idzie”, na imieniu tej postaci i jej wierszach, tak że „Wejdź” zostaje odsłonięte.
+- 2, w przejściu, o passie: tuż pod nagłówkiem ekranu przejścia, na górze świata.
 - 3, przy czekaniu z kopią bez reguły: tuż pod „Teraz”, na „Potem” i wierszu ciała.
 - 6, przy marznięciu: tuż pod czterema komórkami wiersza ciała, a gdy stoi otwarte objaśnienie
   wartości, pod nim; leży na plecaku i wierszach pod nim.
-- 4 (pierwsze odkrycie) i 7 (odkrycie ogniska), obie przy pasku odkrycia, 8 (zmiana kopii) i 5
-  (dwie reguły w kopii): w jednym stosie w kolumnie programu, tuż pod nagłówkiem kopii i jej linią
-  „Niezapisane zmiany w kopii.” z przyciskami, przed „sprawdzane od góry”, na liście reguł,
-  w kolejności 4, 7, 8, 5.
+- 4 (pasek odkrycia) i 7 (pasek odkrycia, który nazywa ognisko), obie przy pasku odkrycia,
+  8 (zmiana kopii) i 5 (dwie reguły w kopii): w jednym stosie w kolumnie programu, tuż pod
+  nagłówkiem kopii i jej linią „Niezapisane zmiany w kopii.” z przyciskami, przed „sprawdzane od
+  góry”, na liście reguł, w kolejności 4, 7, 8, 5.
 - 7 w drugim miejscu, po przywróceniu podpowiedzi: w oknie reguły, tuż pod jego nagłówkiem,
   a w oknie kopii pod zdaniem D-302, na polach okna; kiedy tam stoi, podaje reguła The window of a
   rule and of a rule group.
