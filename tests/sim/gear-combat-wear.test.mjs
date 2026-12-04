@@ -28,6 +28,7 @@ const EMPTY_HAND = { kind: "emptyPlace", place: "mainHand" };
 const EMPTY_POCKET = { kind: "emptyPlace", place: "pocket" };
 const EQUIP_STICK = { kind: "equip", item: "stick" };
 const EQUIP_BANDAGE = { kind: "equip", item: "bandage" };
+const EQUIP_HATCHET = { kind: "equip", item: "stoneHatchet" };
 const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 const T0 = 1_760_000_000_000;
@@ -212,7 +213,7 @@ test("a character the wolf kills before its action puts nothing on", () => {
 });
 
 test("the combat pick takes „Załóż” with the refusals of its reasons, none of them „trwa walka”", () => {
-  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the slot it fits already holds the thing „już założone: {rzecz}”, and for an item of a pocket with every pocket taken „kieszenie pełne” in place of „już założone”, each reason about the state of things standing before „brakuje …”."
+  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
   // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
   const program = programFromRules(
     { condition: ALWAYS, action: EQUIP_STICK },
@@ -275,6 +276,46 @@ test("the combat pick takes „Załóż” with the refusals of its reasons, non
     { bar: "blocked", reason: "brakuje 1 × opatrunek" },
     "a free pocket and no bandage in the backpack",
   );
+  const hatchetProgram = programFromRules(
+    { condition: ALWAYS, action: EQUIP_HATCHET },
+    { condition: ALWAYS, action: KICK },
+  );
+  const hatchetCases = [
+    [
+      "a toporek in a pocket and another in the backpack",
+      { stoneHatchet: 1 },
+      { ...EMPTY_GEAR, pocket1: "stoneHatchet" },
+      ["blocked", "już założone: toporek"],
+    ],
+    [
+      "a toporek in a pocket, the others taken by bandages, another in the backpack",
+      { stoneHatchet: 1 },
+      { ...full, pocket1: "stoneHatchet", pocket2: "bandage" },
+      ["blocked", "już założone: toporek"],
+    ],
+    [
+      "every pocket taken by bandages and a toporek in the backpack",
+      { stoneHatchet: 1 },
+      full,
+      ["blocked", "kieszenie pełne"],
+    ],
+    [
+      "a free pocket and a toporek in the backpack",
+      { stoneHatchet: 1 },
+      EMPTY_GEAR,
+      ["go", null],
+    ],
+  ];
+  for (const [name, pieces, gear, [bar, reason]] of hatchetCases)
+    assert.deepEqual(
+      judgeProgram(
+        carrying(hatchetProgram, pieces, gear),
+        hatchetProgram,
+        FIGHT,
+      ).rules[1],
+      { bar, reason },
+      name,
+    );
 });
 
 test("a rule the combat pick passes over for its refusal gives way to the next rule in the same turn", () => {
@@ -396,7 +437,7 @@ test("in the minutes of an attack a rule of „Załóż” is no amber „trwa w
 
 test("in the minutes of an attack a rule of „Załóż” that cannot be carried out names its own reason, and the rule below it wins", () => {
   // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, is amber with neither reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
-  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the slot it fits already holds the thing „już założone: {rzecz}”, and for an item of a pocket with every pocket taken „kieszenie pełne” in place of „już założone”, each reason about the state of things standing before „brakuje …”."
+  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
   const state = attacked(
     sentWith(
       [
