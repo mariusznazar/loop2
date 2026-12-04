@@ -160,6 +160,64 @@ test("the first pocket holding a toporek serves, in the order of the pockets", (
   );
 });
 
+// Catches a search of the pockets that stops before the last one, so that a toporek of the third pocket,
+// where „Załóż — Toporek” puts it past two taken pockets, neither shortens a gathering nor wears.
+test("a toporek in the third pocket alone shortens a gathering of sticks and takes its use, whether the two pockets before it hold bandages or nothing", () => {
+  // decision: D-387 "„Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23)"
+  // decision: D-145 "Each finished „Zbierz — Patyk” with a hatchet in a pocket of the belt, a hit or a miss (D-66), takes one use from the hatchet it takes (D-23)."
+  for (const [name, before] of [
+    ["bandages", "bandage"],
+    ["nothing", null],
+  ]) {
+    const empty = gatheringRun();
+    const character = withPiece(
+      {
+        ...empty.character,
+        gear: { ...empty.character.gear, pocket1: before, pocket2: before },
+      },
+      "pocket3",
+      hatchet(4),
+    );
+    const run = { ...empty, character };
+    assert.equal(pickedMinutes(run), 6, `${name} before it: the minutes`);
+    const end = finishGathering(endingState(run), stick, false, {});
+    assert.equal(end.character.gearPieces.pocket3.wear, 1, `${name}: the use`);
+  }
+});
+
+/** The map run one game minute after a gathering of sticks of `run` ends in that minute. */
+function afterGathering(run) {
+  const ending = {
+    ...run,
+    current: {
+      activity: ruleActivity(gather(stick)),
+      startMinute: run.minute - 6,
+      endMinute: run.minute + 1,
+      stepTo: null,
+    },
+  };
+  return stepMinute(ending, forest, IDLE).run;
+}
+
+// The gathering's one draw from the state 1 lies below the chance 0.7, a hit, and from the state 2
+// above it, a miss; the piece moved or not moved into the backpack shows which one was drawn.
+// Catches a practice added for a toporek that only wore, since a gathering with a toporek changes the
+// character whether or not a stick reaches the backpack.
+test("a gathering of sticks with a toporek adds one practice where a stick reaches the backpack, and none where it misses or no stick lies on the tile", () => {
+  // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
+  for (const [name, stock, gatherRandom, sticks, practice] of [
+    ["a hit", 12, 1, 1, { smallItemGathering: 1 }],
+    ["a miss", 12, 2, 0, {}],
+    ["no stick on the tile", 0, 1, 0, {}],
+  ]) {
+    const run = { ...runWithPocket(hatchet(4), stock), gatherRandom };
+    const after = afterGathering(run);
+    assert.equal(after.character.backpack[stick], sticks, `${name}: sticks`);
+    assert.equal(after.character.gearPieces.pocket1.wear, 1, `${name}: a use`);
+    assert.deepEqual(after.practice, practice, `${name}: practice`);
+  }
+});
+
 test("a finished gathering with a toporek in a pocket takes one use from its piece, though no stick lies on the tile", () => {
   // decision: D-145 "Each finished „Zbierz — Patyk” with a hatchet in a pocket of the belt, a hit or a miss (D-66), takes one use from the hatchet it takes (D-23)."
   const run = runWithPocket(hatchet(4, 30, 0), 0);

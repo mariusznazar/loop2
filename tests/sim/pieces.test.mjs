@@ -60,7 +60,7 @@ function deepFreeze(value) {
 }
 
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
-test("every row of the items carries the mark of its keeping, and the club and the weapons, the clothing and the shield of the catalog are kept piece by piece", () => {
+test("every row of the items carries the mark of its keeping, and the club, the weapons, the clothing and the shield of the catalog and the toporek are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
   // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   for (const [id, item] of Object.entries(ITEMS))
@@ -79,7 +79,6 @@ test("every row of the items carries the mark of its keeping, and the club and t
     "leatherTunic",
     "furTunic",
     "hideShield",
-    // The hatchet, a tool, is kept piece by piece too (D-469, quoted above).
     "stoneHatchet",
   ];
   assert.deepEqual(
@@ -388,6 +387,21 @@ test("a tool kept piece by piece is drawn with its two numbers from its row, and
       );
       assert.equal(wearLimit(piece), piece.numbers.uses);
     }
+  } finally {
+    delete ITEMS.axe;
+  }
+});
+
+// Catches a row of a tool that names no verb and target taken for a kind of piece, so that its pieces
+// are made and serve no use.
+test("a row of a tool kept piece by piece that names no verb and target it serves is named as a fault", () => {
+  assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");
+  ITEMS.axe = { ...AXE, serves: undefined };
+  try {
+    assert.throws(
+      () => pieceOfKind("axe"),
+      /pieces: axe is not a kind of piece with its draws/,
+    );
   } finally {
     delete ITEMS.axe;
   }
