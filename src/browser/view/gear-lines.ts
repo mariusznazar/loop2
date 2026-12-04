@@ -1,9 +1,11 @@
 // The line of the gear under the backpack line on the screen of a map run (D-311, D-455): the main
 // hand first, with the blows its weapon has left (D-467), then the pockets, each piece named with the
-// words of its place and of its item. The same words of the wear serve the screen Postać (D-467).
+// words of its place and of its item. The same words of the wear serve the screen Postać (D-467), and
+// the words of a piece, which follow its kind, serve its other slots and the chest list of Siedziba
+// (D-461, D-475).
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
-import { keptPieceByPiece, type Piece } from "../sim/pieces.js";
+import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
 import type { Gear, GearPieces, Wear } from "../sim/types.js";
 import { blowLimit, isCountedWeapon } from "../sim/wear.js";
 import { capitalized } from "./capitalized.js";
@@ -21,20 +23,32 @@ export function wearWords(item: CountedWeaponId, wear: Wear): string {
   return `${capitalized(ITEMS[item].name)} — ${left} z ${limit} ciosów`;
 }
 
-/**
- * The words of a piece kept piece by piece (D-467, D-471): „{Przedmiot} — {n} z {limit} ciosów, {d}
- * obrażeń”, as in „Tłuk — 16 z 22 ciosów, 14 obrażeń”, {n} the blows the piece has left out of its own
- * blows, {limit} those blows, and {d} its damage as one number, the noun declined by its count. Pure.
- */
-export function pieceWords(piece: Piece): string {
-  const { blows, damage } = piece.numbers;
-  const left = blows - piece.wear;
+/** A number of damage with its noun declined by it: „1 obrażenie”, „2 obrażenia”, „14 obrażeń”. */
+function damageCount(damage: number): string {
   const noun = countedName(damage, {
     one: "obrażenie",
     few: "obrażenia",
     many: "obrażeń",
   });
-  return `${capitalized(ITEMS[piece.kind].name)} — ${left} z ${blows} ciosów, ${damage} ${noun}`;
+  return `${damage} ${noun}`;
+}
+
+/**
+ * The words of a piece kept piece by piece, which follow its kind (D-467, D-471): of a weapon „{Przedmiot}
+ * — {n} z {limit} ciosów, {d} obrażeń”, as in „Tłuk — 16 z 22 ciosów, 14 obrażeń”, {d} its damage; of a
+ * piece of clothing „{Przedmiot} — {n} z {limit} min, −{p} % chłodu”, {p} its insulation; of a shield
+ * „{Przedmiot} — {n} z {limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow. {limit}
+ * is the piece's own blows or minutes (`wearLimit`) and {n} that limit less its wear. Pure.
+ */
+export function pieceWords(piece: Piece): string {
+  const row = ITEMS[piece.kind];
+  const limit = wearLimit(piece);
+  const left = `${capitalized(row.name)} — ${limit - piece.wear} z ${limit}`;
+  if (row.clothing !== undefined)
+    return `${left} min, −${piece.numbers.insulation} % chłodu`;
+  if (row.shield !== undefined)
+    return `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction)}`;
+  return `${left} ciosów, ${damageCount(piece.numbers.damage)}`;
 }
 
 /**

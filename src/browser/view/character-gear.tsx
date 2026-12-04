@@ -5,10 +5,11 @@
  * its right „Ręka główna” and „Druga ręka”, under it a row of the three pockets. Each tile is a tile of
  * the shared button (D-44): the icon of the piece its slot holds, or the pale name of its place where
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
- * as the heading of its pick is, the pockets by their numbers; every slot stands, a slot no item of the
- * data fits yet too (D-454). Where the main hand holds a weapon, the blows it has left stand in a line
- * right under the tiles, in the heading of the pick of the main hand and in the name of its tile, and
- * never on the tile, which keeps its icon alone (D-467).
+ * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
+ * Where the main hand holds a weapon, or another slot a piece kept piece by piece, the words of its wear
+ * stand in a line right under the tiles, one line for each such slot — „Ręka główna”, „Druga ręka”,
+ * „Głowa”, „Tułów”, „Nogi” in this order —, in the heading of the pick of the slot and in the name of its
+ * tile, and never on the tile, which keeps its icon alone (D-461, D-467).
  *
  * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
  * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
@@ -67,6 +68,11 @@ export type CharacterGearProps = {
 /** The places whose tiles stand on the left of the figure, top to bottom, and on its right (D-461). */
 const LEFT_PLACES: readonly GearPlace[] = ["head", "torso", "legs"];
 const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand"];
+/** The places that can give a line of wear under the tiles, in the order of the lines: the hands first. */
+const WEAR_LINE_PLACES: readonly GearPlace[] = [
+  ...RIGHT_PLACES,
+  ...LEFT_PLACES,
+];
 /** The place whose tiles stand in a row under the figure. */
 const POCKETS_PLACE: GearPlace = "pocket";
 
@@ -94,32 +100,37 @@ function slotName(slot: GearSlot): string {
 }
 
 /**
- * The words of the weapon in the main hand of a character with the blows it has left, „Tłuk — 14 z 20
- * ciosów” (D-467), or null where the main hand holds no weapon: the counts and the pieces are the
- * character's, which the tiles' gear is kept with outside a map run (D-452).
+ * The words of what a slot of a character holds with its wear: in the main hand the words of its weapon
+ * (D-467), in another slot the words of the piece kept piece by piece it holds (D-471). Null where the
+ * slot holds nothing with words of wear: no item, or an item counted in pieces that is no weapon in the
+ * main hand. The counts and the pieces are the character's, which the tiles' gear is kept with outside a
+ * map run (D-452).
  */
-function handWear(character: Character): string | null {
-  const item = character.gear.mainHand;
-  return item === null
-    ? null
-    : mainHandWords(item, character.gearPieces.mainHand, character.wear);
+function wearOf(character: Character, slot: GearSlot): string | null {
+  if (slot === "mainHand") {
+    const item = character.gear.mainHand;
+    return item === null
+      ? null
+      : mainHandWords(item, character.gearPieces.mainHand, character.wear);
+  }
+  const piece = character.gearPieces[slot];
+  return piece === null ? null : pieceWords(piece);
 }
 
 /**
- * What a slot holds and what it holds it as: „{miejsce}: {rzecz}” or „{miejsce}: nic”; the weapon in the
- * main hand is named by its words of wear, „Ręka główna: Tłuk — 14 z 20 ciosów” (D-467).
+ * What a slot holds and what it holds it as: „{miejsce}: {rzecz}” or „{miejsce}: nic”; what has words of
+ * wear is named by them, „Ręka główna: Tłuk — 14 z 20 ciosów, 12 obrażeń” (D-461, D-467).
  */
 function slotLine(character: Character, slot: GearSlot): string {
-  const piece = character.gear[slot];
-  if (piece === null) return `${slotName(slot)}: nic`;
-  const worn = slot === "mainHand" ? handWear(character) : null;
-  return `${slotName(slot)}: ${worn ?? ITEMS[piece].name}`;
+  const item = character.gear[slot];
+  if (item === null) return `${slotName(slot)}: nic`;
+  return `${slotName(slot)}: ${wearOf(character, slot) ?? ITEMS[item].name}`;
 }
 
 /**
  * What the tile of a slot shows: the icon of its piece, named for a reader of the screen by the slot
  * and the piece, as the heading of the pick reads, or the name of its place, which names the tile. The
- * blows left of a weapon stand in that name and not on the tile, which keeps its icon alone (D-467).
+ * wear of what it holds stands in that name and not on the tile, which keeps its icon alone (D-467).
  */
 function faceOf(character: Character, slot: GearSlot): TileFace {
   const piece = character.gear[slot];
@@ -201,9 +212,9 @@ function GearPickCells({
 
 /**
  * The body of the section: the figure with the tiles around it, which tile is chosen, under the tiles the
- * line of the blows left of the weapon in the main hand where the hand holds one (D-467), and under it the
- * pick of the chosen tile. A pick or „Zdejmij” sends its act and closes the pick, and the focus goes to the
- * tile of the slot, since the cell that held it has left the screen with the pick.
+ * lines of the wear of what the character holds (`wearOf`), and under them the pick of the chosen tile. A
+ * pick or „Zdejmij” sends its act and closes the pick, and the focus goes to the tile of the slot, since
+ * the cell that held it has left the screen with the pick.
  */
 function GearBody({
   character,
@@ -245,7 +256,16 @@ function GearBody({
     />
   );
   const pick = chosen === null ? null : gearPick(state, character.id, chosen);
-  const worn = handWear(character);
+  const wearLines = slotsOf(WEAR_LINE_PLACES).flatMap((slot) => {
+    const words = wearOf(character, slot);
+    return words === null
+      ? []
+      : [
+          <p key={slot} className="character-gear-wear">
+            {words}
+          </p>,
+        ];
+  });
   return (
     <>
       <div className="character-gear-body">
@@ -260,7 +280,7 @@ function GearBody({
           {slotsOf([POCKETS_PLACE]).map(tile)}
         </div>
       </div>
-      {worn === null ? null : <p className="character-gear-wear">{worn}</p>}
+      {wearLines}
       {chosen === null || pick === null ? null : (
         <GearPickCells
           character={character}
