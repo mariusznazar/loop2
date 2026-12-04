@@ -1,0 +1,232 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/program-editor.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ groups append with monotonic numbers through rename and deletion, including the last group (3.0732ms)
+✔ group conditions offer the same kinds and editable fields while preserving rules and counts (2.5287ms)
+✔ native drop targets place a rule before the target after removal, or append to a group (2.1596ms)
+✔ importing the editor touches no DOM: Node has no document and the import succeeded (0.148ms)
+✔ the number field: empty or not a number keeps the previous value and commits nothing (0.2062ms)
+✔ the number field: a number is rounded to a whole number and committed when it differs (0.1645ms)
+✔ the number field: a number is clamped to the data's range 0–50 (0.1469ms)
+✔ the number field: the same value after rounding or clamping is written back but not committed (0.0813ms)
+✔ the number field: a temperature is rounded to the step of 0.1 and kept as the decimal the check keeps (0.1831ms)
+✔ the number field: a temperature is clamped to 30.0–37.0 (0.1777ms)
+✔ „Dodaj regułę” appends a fresh „Zawsze → Eksploruj” to the named group (0.2776ms)
+✔ „Usuń” removes the rule at its position without reassigning identities (0.1624ms)
+✔ „↑” and „↓” swap a rule with its neighbour; past either end nothing is committed (0.1757ms)
+✔ switching the condition to „Tu leży mniej niż” takes the map's first resource and the data's default N (0.1184ms)
+✔ switching the condition to a new kind puts in the kind's default number, and Patyk for „Zapas poniżej” (0.1624ms)
+✔ „Zapas poniżej” offers every item of the data, and its item and number can be chosen (0.1506ms)
+✔ the number of the body's and the campfire's conditions can be chosen; „Z dala od” takes none (0.1139ms)
+✔ switching the condition to „Zawsze” drops its resource and number; the same kind commits nothing (0.0552ms)
+✔ switching the action to „Idź” takes the map's first resource; other kinds carry none (0.1366ms)
+✔ switching the action to „Zbierz” takes the map's first resource, and its resource can be chosen (0.1232ms)
+✖ „Idź — ognisko” and the actions on the campfire and the backpack are offered without a target (0.4918ms)
+✔ choosing a resource or a number changes only that rule; the same choice commits nothing (0.1942ms)
+✔ the resource lists offer the resources of every map before sending and the run's map's during a run, in order (4.311ms)
+✔ the offer is the repertoire: a new game offers „Eksploruj” and no resource and no item, the first chill adds „Wędruj” (0.9581ms)
+✔ target lists follow the Understanding's items: resources of the shown map in the map's order, backpack items in the data's order, the campfire in neither (0.1573ms)
+✔ a condition switching to „Zapas poniżej” takes the first of the offered items where Patyk is not among them; with none offered nothing is committed (0.1002ms)
+✔ „Zapas poniżej” starts with Patyk wherever Patyk stands among the offered items, and with the first offered item where Patyk is not offered (0.0746ms)
+✔ every program the editor builds passes setProgram, before sending and during a run (841.7055ms)
+✔ rule edits preserve other groups, group boundaries and identities (0.4344ms)
+✖ the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat (2.9356ms)
+✔ the conditions of the pick stand in four sections with no names, in the order of D-290 (0.5089ms)
+✔ a section holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone (0.1728ms)
+✔ every action names a group and every condition a section of the data, with its own place in it (0.1309ms)
+✔ a branch action known and not bought stands greyed: „gałąź niewykupiona” in a map run, „wybierzesz w przejściu…” with none (2.5368ms)
+✖ „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „Zapas poniżej” with no target to name stand greyed: „nie znasz jeszcze celu” (0.9892ms)
+✔ „Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” until the Understanding holds an item each takes as its target (6.7877ms)
+✔ a known resource the map of the map run lacks stands greyed: „nie ma go na tej mapie”; with no map run every known resource may be picked (0.8528ms)
+✔ a target is picked from the resources of the Understanding alone, and an action with no target has no target field (0.1931ms)
+✔ the pick of the target of „Wytwórz” and „Opatrz” holds the bandage by its name with its price in brackets, and no resource (0.9502ms)
+✖ the time of one making comes from the recipe of its target, the minutes of „Opatrz” are its own, and neither verb has a price or a time of the bare verb (0.7789ms)
+✔ during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage (0.4357ms)
+✔ the sentence of a rule's row names the verb and its target, with no price and no time (0.2177ms)
+✔ the action field shows the verb, its target and its price; an action with no target shows its cell (0.1758ms)
+✔ the rule of a verb with an item target has a field of its target; picking the verb takes the first known target, picking a target changes the rule (0.2715ms)
+✔ a second item with a recipe and a healing property becomes a target of both verbs in the editor, and moss of neither, by a change of the data alone (1.2801ms)
+✔ a value the rule holds outside the pick stands chosen and greyed: with its reason where one fits, with none where none does (1.0348ms)
+✔ the offer follows the character of the map run: a bought branch opens its action in the pick (1.4854ms)
+✔ a „Obchód” with no target to name and its branch bought stands greyed „nie znasz jeszcze celu” (0.7854ms)
+✔ the fields of a rule: the number only where the condition takes one, a target only where one is named (0.1555ms)
+✔ the field after a pick follows the order condition, number, target, action, target, and none follows the last (0.0836ms)
+✔ the time of one execution: minutes from the data, „tura” in combat, a movement's step in a map run and nothing outside one (0.5894ms)
+✖ the price of an action: the pieces it uses up, then nature energy, each name in the form its count takes (0.2028ms)
+✔ an action that uses up nothing has no price: a strike leaves its stick in the backpack, and walking, gathering and combat take nothing (0.085ms)
+✖ the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's (0.3401ms)
+✔ every resource of the data has the forms of its name that its count takes in a price (0.1071ms)
+✔ a cell of the action pick carries its price in brackets after its name, a greyed cell too, and the sentence of a rule's row never does (1.407ms)
+✔ a rule is numbered by its group and its place in it, a group by its place in the program (0.0916ms)
+✔ a row reads as a sentence: the condition with its number and target, then the action with its target (0.1051ms)
+✔ a number with a fraction stands in the sentence of a rule and of a group with a decimal comma, a whole one without it (0.1462ms)
+✔ a group's summary: its name, condition, number of rules and the sum of their counts where counts stand (0.0946ms)
+✔ the arrows are off only where no group stands before (after) the rule's group, a group's edge being no end (0.1396ms)
+✔ „↓” on the last rule of a group makes it the first of the next, „↑” on the first the last of the previous; an empty group takes it too (0.2712ms)
+✔ a rule group is dropped before another group or at the end, and a drop that changes nothing commits nothing (0.2419ms)
+✔ a rule dropped on a folded group, which shows no rule to go before, lands at the group's end (0.0995ms)
+ℹ tests 64
+ℹ suites 0
+ℹ pass 58
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1031.6081
+
+✖ failing tests:
+
+test at tests\view\program-editor.test.mjs:649:1
+✖ „Idź — ognisko” and the actions on the campfire and the backpack are offered without a target (0.4918ms)
+  TypeError: Cannot read properties of undefined (reading 'includes')
+      at file:///dist/browser/view/program-editor.js:313:59
+      at Array.find (<anonymous>)
+      at withActionKind (file:///dist/browser/view/program-editor.js:313:40)
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:651:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-editor.test.mjs:1120:1
+✖ the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat (2.9356ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'Ruch',
+        [
+          'Eksploruj',
+  ...
+          'Zapal — ognisko (2 patyki, 10 energii natury)',
+  +       'Zapal',
+  +       'Zasil'
+  -       'Zapal — patyk (1 patyk, 10 energii natury)',
+  -       'Zasil — ognisko (1 patyk)'
+        ]
+      ],
+      [
+        'Żywność i walka',
+        [
+  +       'Zjedz',
+  -       'Zjedz — jagoda (1 jagoda)',
+          'Opatrz',
+          'Uderz',
+          'Kopnij',
+          'Odskocz',
+          'Iskra (10 energii natury)',
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1127:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Ruch', [Array] ], [ 'Zbieranie', [Array] ], [ 'Ogień', [Array] ], [ 'Żywność i walka', [Array] ], [ 'Wytwarzanie', [Array] ], [ 'Czary', [Array] ] ],
+    expected: [ [ 'Ruch', [Array] ], [ 'Zbieranie', [Array] ], [ 'Ogień', [Array] ], [ 'Żywność i walka', [Array] ], [ 'Wytwarzanie', [Array] ], [ 'Czary', [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1277:1
+✖ „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „Zapas poniżej” with no target to name stand greyed: „nie znasz jeszcze celu” (0.9892ms)
+  AssertionError [ERR_ASSERTION]: eat
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1286:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1502:1
+✖ the time of one making comes from the recipe of its target, the minutes of „Opatrz” are its own, and neither verb has a price or a time of the bare verb (0.7789ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '1 opatrunek'
+  - '1 jagoda'
+       ^
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1525:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '1 opatrunek',
+    expected: '1 jagoda',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1892:1
+✖ the price of an action: the pieces it uses up, then nature energy, each name in the form its count takes (0.2028ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - '1 patyk, 10 energii natury'
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1900:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '1 patyk, 10 energii natury',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\program-editor.test.mjs:1925:1
+✖ the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's (0.3401ms)
+  AssertionError [ERR_ASSERTION]: lighting a stick is no part of the branch
+  + actual - expected
+  
+  + null
+  - '1 patyk, 10 energii natury'
+  
+      at TestContext.<anonymous> (file:///tests/view/program-editor.test.mjs:1935:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '1 patyk, 10 energii natury',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

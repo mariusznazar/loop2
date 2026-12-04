@@ -1,0 +1,34 @@
+SAVED_GAME_VERSION 16
+ok   v16 {"kind":"eat"}: got skipped, wanted skipped
+ok   v16 {"kind":"feedCampfire"}: got skipped, wanted skipped
+ok   v16 {"kind":"lightItem"}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":"stick"}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":"nothing"}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":5}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":"__proto__"}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":"constructor"}: got skipped, wanted skipped
+ok   v16 {"kind":"feedCampfire","item":"berry"}: got skipped, wanted skipped
+ok   v16 {"kind":"lightItem","item":"berry"}: got skipped, wanted skipped
+ok   v16 {"kind":"strikeWithStick"}: got skipped, wanted skipped
+ok   v16 {"kind":"eat","item":"berry"}: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   v16 {"kind":"feedCampfire","item":"stick"}: got read {"kind":"feedCampfire","item":"stick"}, wanted read {"kind":"feedCampfire","item":"stick"}
+ok   v16 {"kind":"lightItem","item":"stick"}: got read {"kind":"lightItem","item":"stick"}, wanted read {"kind":"lightItem","item":"stick"}
+ok   v15 {"kind":"eat"}: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   v15 {"kind":"eat","item":"stick"}: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   v15 {"kind":"eat","item":{"toString":1}}: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   v15 {"kind":"feedCampfire","item":null}: got read {"kind":"feedCampfire","item":"stick"}, wanted read {"kind":"feedCampfire","item":"stick"}
+ok   v15 {"kind":"lightItem","extra":[1,2]}: got read {"kind":"lightItem","item":"stick"}, wanted read {"kind":"lightItem","item":"stick"}
+ok   v15 inherited kind eat: got skipped, wanted skipped
+ok   v15 accessor kind eat: got skipped, wanted skipped
+ok   v15 null-prototype kind eat: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   v15 kind EAT: got skipped, wanted skipped
+ok   v15 kind array: got skipped, wanted skipped
+ok   v17 eat: got unreadable, wanted unreadable
+ok   table not shared: got read {"kind":"eat","item":"berry"}, wanted read {"kind":"eat","item":"berry"}
+ok   pull appends three: got [{"kind":"eat","item":"berry"},{"kind":"feedCampfire","item":"stick"},{"kind":"lightItem","item":"stick"}], wanted [{"kind":"eat","item":"berry"},{"kind":"feedCampfire","item":"stick"},{"kind":"lightItem","item":"stick"}]
+ok   pulled game loads back: got true, wanted true
+ok   load v15: got version, wanted version
+ok   load v16 eat no target: got shape, wanted shape
+ok   load v16 eat eat stick: got shape, wanted shape
+ok   load v16 eat unknown item: got shape, wanted shape
+unexpected 0

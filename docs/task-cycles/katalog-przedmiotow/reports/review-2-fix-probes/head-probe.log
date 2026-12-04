@@ -1,0 +1,11 @@
+PROBE V15 {"kind":"lightItem"}
+PROBE DOCUMENT {"kind":"eat","item":"berry"} {"kind":"feedCampfire","item":"stick"} {"kind":"lightItem","item":"stick"} {"kind":"lightItem","item":"stick"}
+✔ REVIEW PROBE verbs of the three kinds in V15 and DOCUMENT (2.238ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 112.5164

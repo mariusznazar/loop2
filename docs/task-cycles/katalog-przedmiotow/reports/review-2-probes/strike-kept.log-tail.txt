@@ -1,0 +1,12 @@
+﻿✔ the saved document of a state never stamped is refused as shape (0.1721ms)
+✔ the saved document of a state is the current version beside a copy of the state, shared nowhere (1.2259ms)
+✔ a game state the simulation made loads back from its saved document (107.8585ms)
+✔ the largest trip count the game accepts loads back, and one beyond the safe integers the game refuses (0.5124ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31134.4411

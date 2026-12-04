@@ -1,0 +1,7 @@
+# Handoff 3 — executor of slice 17 of the task katalog-przedmiotow
+
+Your earlier handoffs hold, with this addition. Your slice is `5e4c8a71`.
+
+Your report names places outside your *Change* that your slice made stale, and no later slice's *Change* holds their file: the *Verification* of D-121, D-128, D-144, D-145 and D-456 in `foundations/decisions.md`, where they say no test holds something your tests hold since your slice. Change them now: say what the tests hold and what stays unheld (clothing, the shield, and the loot into the backpack, which later slices make, stay unheld; so does a bear beaten in a run, which your test reaches only through the function). Change no binding sentence. A decision is written by following `.the-way/elements/decisions/skill/SKILL.md`; add `// decision:` lines to your tests where the entry's rules ask for one; run `python -B .the-way/elements/common/foundation_check.py` after, and the test files you change; run `npx prettier --check` on them. Commit on the task branch, files by path.
+
+Name the files in your report as changed outside your *Change*. Write the report to `.runs/task-cycles/katalog-przedmiotow/reports/executor-17-report-3.md` (an input of the cycle's scripts, so a file), with your checks, **Unread material** and **Searches not found or unclear**. Your working directory is `.runs/executor-17/`, by the same rule; remove it before you return. The limits of your first handoff hold.

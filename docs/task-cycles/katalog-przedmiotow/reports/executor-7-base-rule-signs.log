@@ -1,0 +1,80 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/rule-signs.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ the copy stands with the winner, a bar at each row and header, and the reason of the rule that cannot start (9.2037ms)
+✔ the rule whose action goes on stands as running while another rule wins, and an edit of the copy shows at once (58.4311ms)
+✖ an open row keeps its bar and its classes of state, which the stylesheet lets give way (6.7966ms)
+✖ a saved program picked during a map run and the screen Programy show no signs (6.549ms)
+✖ the signs stand on the screen after a death and go with „Zakończ” (5.6641ms)
+✔ the stylesheet puts the background under the pointer before the states, and the open row after them (2.4748ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 2
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 888.6677
+
+✖ failing tests:
+
+test at tests\view\rule-signs.test.mjs:103:1
+✖ the copy stands with the winner, a bar at each row and header, and the reason of the rule that cannot start (9.2037ms)
+  Error: program: item undefined is not a target of the action kind eat
+      at checkTarget (file:///dist/browser/sim/programs.js:45:15)
+      at checkAction (file:///dist/browser/sim/programs.js:155:46)
+      at file:///dist/browser/sim/programs.js:234:25
+      at Array.map (<anonymous>)
+      at file:///dist/browser/sim/programs.js:228:35
+      at Array.map (<anonymous>)
+      at checkProgram (file:///dist/browser/sim/programs.js:220:33)
+      at setProgram (file:///dist/browser/sim/game.js:305:21)
+      at sentWith (file:///tests/view/rule-signs.test.mjs:85:15)
+      at file:///tests/view/rule-signs.test.mjs:110:7
+
+test at tests\view\rule-signs.test.mjs:166:1
+✖ an open row keeps its bar and its classes of state, which the stylesheet lets give way (6.7966ms)
+  Error: program: item undefined is not a target of the action kind eat
+      at checkTarget (file:///dist/browser/sim/programs.js:45:15)
+      at checkAction (file:///dist/browser/sim/programs.js:155:46)
+      at file:///dist/browser/sim/programs.js:234:25
+      at Array.map (<anonymous>)
+      at file:///dist/browser/sim/programs.js:228:35
+      at Array.map (<anonymous>)
+      at checkProgram (file:///dist/browser/sim/programs.js:220:33)
+      at setProgram (file:///dist/browser/sim/game.js:305:21)
+      at sentWith (file:///tests/view/rule-signs.test.mjs:85:15)
+      at file:///tests/view/rule-signs.test.mjs:171:7
+
+test at tests\view\rule-signs.test.mjs:188:1
+✖ a saved program picked during a map run and the screen Programy show no signs (6.549ms)
+  Error: program: item undefined is not a target of the action kind eat
+      at checkTarget (file:///dist/browser/sim/programs.js:45:15)
+      at checkAction (file:///dist/browser/sim/programs.js:155:46)
+      at file:///dist/browser/sim/programs.js:234:25
+      at Array.map (<anonymous>)
+      at file:///dist/browser/sim/programs.js:228:35
+      at Array.map (<anonymous>)
+      at checkProgram (file:///dist/browser/sim/programs.js:220:33)
+      at setProgram (file:///dist/browser/sim/game.js:305:21)
+      at sentWith (file:///tests/view/rule-signs.test.mjs:85:15)
+      at file:///tests/view/rule-signs.test.mjs:192:17
+
+test at tests\view\rule-signs.test.mjs:221:1
+✖ the signs stand on the screen after a death and go with „Zakończ” (5.6641ms)
+  Error: program: item undefined is not a target of the action kind eat
+      at checkTarget (file:///dist/browser/sim/programs.js:45:15)
+      at checkAction (file:///dist/browser/sim/programs.js:155:46)
+      at file:///dist/browser/sim/programs.js:234:25
+      at Array.map (<anonymous>)
+      at file:///dist/browser/sim/programs.js:228:35
+      at Array.map (<anonymous>)
+      at checkProgram (file:///dist/browser/sim/programs.js:220:33)
+      at setProgram (file:///dist/browser/sim/game.js:305:21)
+      at sentWith (file:///tests/view/rule-signs.test.mjs:85:15)
+      at file:///tests/view/rule-signs.test.mjs:224:36
