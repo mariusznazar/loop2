@@ -517,7 +517,8 @@ const ITEM_ROWS = {
     },
     fits: "pocket",
     // A tool, not a weapon: no target of „Uderz”, and the strike keeps its weapons alone.
-    // The shortening and the uses of a piece are the centres of its draw, the club's (D-472, D-18).
+    // The shortening and the uses are the centres of the draw of a piece (D-472, D-18); the widths
+    // and bonuses of the draw below are the club's.
     tool: { shortening: 4, uses: 30 },
     // The verb and the target of the action the tool shortens (D-469).
     serves: { verb: "gather", target: "stick" },

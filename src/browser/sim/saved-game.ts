@@ -738,8 +738,8 @@ const PIECE_NUMBER_BOUNDS: Record<
 
 /**
  * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, with exactly the numbers its
- * kind names, each a safe integer within the bounds of that number, and its wear, the blows or the
- * minutes it has borne, from 0 and below the number it breaks at (`wearLimit`).
+ * kind names, each a safe integer within the bounds of that number, and its wear, the blows, the
+ * minutes or the uses it has borne, from 0 and below the number it breaks at (`wearLimit`).
  */
 function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);

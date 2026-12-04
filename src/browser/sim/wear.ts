@@ -122,8 +122,8 @@ export function blowLimit(weapon: CountedWeaponId): number {
 }
 
 /**
- * The piece one unit more worn, a blow or a minute (D-145, D-471), or null where that unit reaches
- * the limit of its kind (`wearLimit`) and the piece breaks. The piece passed is not changed.
+ * The piece one unit more worn, a blow, a minute or a use (D-145, D-471), or null where that unit
+ * reaches the limit of its kind (`wearLimit`) and the piece breaks. The piece passed is not changed.
  */
 export function wornOnce(piece: Piece): Piece | null {
   const wear = piece.wear + 1;

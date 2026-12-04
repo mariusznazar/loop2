@@ -333,7 +333,7 @@ D-429).
 
 ## Timing
 
-A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with the 30 reference
+A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with 29 reference
 programs took 284 seconds in one run on this computer, with other node processes running beside it, and
 two narrowed rows about 6 seconds. Each call also builds the game, so a short measurement costs about
 two seconds more.
