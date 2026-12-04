@@ -172,8 +172,9 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
+type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
   revealedBy: { kind: string; item?: string; creature?: string };
+  serves?: { verb: string; target: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -498,6 +499,34 @@ const ITEM_ROWS = {
       reduction: { width: 2, bonus: 1 },
       blows: { width: 6, bonus: 2 },
     },
+  },
+  hatchet: {
+    name: "toporek",
+    plural: { few: "toporki", many: "toporków" },
+    icon: "hatchet",
+    iconTitle: "Hatchet icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "pocket",
+    // A tool, not a weapon: no target of „Uderz”, and the strike keeps its weapons alone.
+    // The shortening and the uses of a piece are the centres of its draw, the club's (D-472, D-18).
+    tool: { shortening: 4, uses: 30 },
+    // The verb and the target of the action the tool shortens (D-469).
+    serves: { verb: "gather", target: "stick" },
+    drawn: {
+      shortening: { width: 4, bonus: 1 },
+      uses: { width: 6, bonus: 2 },
+    },
+    // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
+    // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
   },
 } as const satisfies Record<ResourceId, ItemRow> & Record<string, ItemRow>;
 
