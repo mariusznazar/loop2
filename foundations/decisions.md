@@ -6460,13 +6460,11 @@ While Otulina lasts, the body gains 0.1 °C in each game minute, wherever the ch
   „Druga skóra” the Otulina holding 3 blows and warming through any number of minutes, none of which
   passes, and breaking at the third blow of the creature; no map run begun anew holding an Otulina,
   and the saved game loading back the Otulina „Otul” casts and refusing one of more minutes or blows
-  than the character's skills give. For worn clothing, which no test holds yet, an agent compares a
-  change with the part no test holds:
-  - complies: on a map that cools the body, a character in a cap whose piece insulates by 10 and
-    leggings whose piece insulates by 15 cooling by three quarters of what it cools with nothing
-    worn; worn pieces whose percents add up past the cap taking away the cap and no more
-  - violates: each worn piece taking its percent from what the piece before it left; a piece of
-    clothing carried in the backpack slowing the cooling
+  than the character's skills give; on Las, the percents of the pieces of clothing worn on the head,
+  the torso and the legs adding, and the body cooling by the cooling of its map times 100 less their
+  sum, divided by 100; pieces whose percents add up past the cap of the body's data taking away the
+  cap and no more; and a piece of clothing carried in the backpack and a shield held in the second
+  hand leaving the body cooling as with nothing worn.
 - **Origin:** none
 
 *Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps.
@@ -11148,9 +11146,9 @@ The numbers of the card of a map that follow a rule of the game are computed by 
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-142 · derives from D-327
 - **Verification:** tests: the minutes without fire as the game minutes a body goes through from
-  its starting temperature with no warmth before the minute in which it is first chilled, 83 on Las
-  and 33 on Las — głębiej, and none given, the item left out, where the map does not cool the body
-  below the threshold of chill; the tiles that hold a resource as its density times the tiles of
+  its starting temperature with no warmth and nothing worn before the minute in which it is first
+  chilled, 83 on Las and 33 on Las — głębiej, and none given, the item left out, where the map does
+  not cool the body below the threshold of chill; the tiles that hold a resource as its density times the tiles of
   the grid, rounded to the nearest whole; the mean gap between attacks as the cooldown plus the
   reciprocal of the chance, rounded to a whole minute; the usual step as the step most maps give,
   the first of the data's order on a tie. For where these numbers are counted, an agent compares a
@@ -11769,9 +11767,11 @@ pointer show the name of their value in `text-strong`, their background unchange
   the character's tile, „nie stygnie” on a map that does not cool the body, „otulina {n} min” under
   Otulina, „otulina, {n} ciosów” with „Druga skóra” and „bez ognia {n} min”; under satiety „głoduje” in `danger` below 30 and „bez jedzenia {n} min” otherwise; {n} the whole
   game minutes, rounded down, left until the body is chilled or starves, 0 at the threshold, for
-  Otulina the minutes left after the game minute just ended, 60 right after „Otul” has landed and 1 in
-  the last but one; the notes standing from game minute zero and after a death and a completion, on the state of the
-  stopped game minute; the bars of satiety, health and nature energy empty at 0 and full at 100, at
+  Otulina the minutes left after the game minute just ended, 60 right after „Otul” has landed and 1
+  in the last but one; the minutes under temperature counted in the clothing the character wears, a
+  piece that breaks on the way counted only for the minutes it has left, and the note of a clothed
+  body reading „nie stygnie” on a map that does not cool the body; the notes standing from game
+  minute zero and after a death and a completion, on the state of the stopped game minute; the bars of satiety, health and nature energy empty at 0 and full at 100, at
   the starting health and at the cap of the energy, from the game's data, each in the colour of its
   value, also below its threshold; temperature on a scale of three zones from 30 to 41 °C, as wide as
   5 : 4 : 2, with 37.0 °C inside the safe zone and the marker at the temperature now, at the left end
@@ -13633,14 +13633,24 @@ chronicle, and the record of a turn of an encounter holds nothing of a shield's 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-471 · derives from D-452 · derives from D-144
-- **Verification:** an agent compares a change with the decision:
-  - complies: a cap worn through 60 game minutes outside combat and the 5 minutes of an encounter
-    having borne 60 minutes of wear, on a map that does not cool the body too; a shield bearing no
-    wear from a blow a dodge brought to 0; a cap with one minute left breaking in that minute, the
-    head empty and no entry of it
-  - violates: clothing wearing between map runs; a shield wearing by the minutes it is held; the wear
-    of a worn cap set back to nothing as it is taken off; an entry of the chronicle at the break of
-    a shield
+- **Verification:** tests: each piece of clothing worn in a map run wearing one minute in each game
+  minute outside combat in which the step of the body runs, on a map that does not cool the body
+  too, the minute of a death and a minute in which a walk ends included, and none in the five
+  minutes of an encounter; in the minute in which „Załóż” changes a tunic, the one taken off bearing
+  that minute and the one put on none; a piece carried in the backpack and a shield held bearing no
+  wear by those minutes; a cap breaking in the minute that reaches the minutes of its own piece,
+  insulating through it, its slot left empty and the cap in no backpack, the step of that minute
+  giving no event of the break; a cap that breaks in the map run of an earning loop gone from the
+  character and kept out of the chest; the wear of a cap lasting from one manual map run into the
+  next and into the chest as it is taken off, and reaching the character from the map run of an
+  earning loop. For the wear of a shield by the blows it takes and its break, and for the chronicle
+  at a break, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: a shield bearing no wear from a blow a dodge brought to 0; a shield with one blow left
+    breaking at the blow that reaches it, the second hand empty and the record of that turn holding
+    nothing of the break; a cap that breaks in a manual map run, the chronicle of that map run
+    holding no entry of it
+  - violates: a shield that enters its next map run with the blows it took set back to nothing; an
+    entry of the chronicle at the break of a piece of clothing or of a shield
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by
@@ -13694,10 +13704,10 @@ Every number the game's data give a kind kept piece by piece is a number of the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-470
-- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's or a shield's, and no wear before it is drawn; the numbers of a piece of clothing and of a shield drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow or minute more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield or the minutes of a piece of clothing; the load keeping the numbers of a weapon, a piece of clothing and a shield at the edges of what a piece admits, and the wear of each below its blows or its minutes. For the counting of the minutes a piece of clothing is worn and of the blows a shield takes in a map run, and their staying with the piece as it moves, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: the minutes a cap has been worn counted at that cap, which keeps them as it is taken
-    off into the backpack and put into the chest
-  - violates: a count of minutes of wear that a character keeps for a kind of clothing
+- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's or a shield's, and no wear before it is drawn; the numbers of a piece of clothing and of a shield drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow or minute more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield or the minutes of a piece of clothing; the load keeping the numbers of a weapon, a piece of clothing and a shield at the edges of what a piece admits, and the wear of each below its blows or its minutes; the minutes a piece of clothing is worn in a map run counted at that piece, a piece of its kind carried beside it keeping its own wear, and staying with the piece as „Załóż” takes it off into the backpack, from one manual map run into the next and as it is taken off into the chest. For the counting of the blows a shield takes in a map run, and their staying with the shield as it moves, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: the blows a shield has taken counted at that shield, which keeps them as it is taken
+    off into the chest
+  - violates: a count of blows that a character keeps for a kind of shield
 - **Origin:** none
 
 *Rationale:* Every number the data give a kind kept piece by piece is the piece's, so two pieces of a kind differ in all of them and not in one, and the wear, the blows a piece has borne, is its own as its blows to bear are. Accepted with it: two numbers and the wear stand at a piece on the screen; every number the data give a kind kept piece by piece later is a number of the piece too; the spread of both numbers moves the result of a fight with the club more than the spread of one would; cheap to undo.
@@ -13802,14 +13812,14 @@ Beyond these comparisons the numbers of these items are no requirement of the ga
   the stone knife withstanding more blows than the club, the spear dealing more damage than the
   club, and the fang knife more damage and more blows than the stone knife; each piece of clothing
   insulating more than nothing, the leather tunic more than the fibre one and the fur tunic more
-  than the leather one, and the shield taking more than nothing off a blow. For the cooling of the
-  body in worn clothing and the damage of a blow taken with the shield held, which no test holds
-  yet, an agent compares a change with the part no test holds:
-  - complies: a character in a fibre cap on a map that cools the body cooling more slowly than with
-    nothing worn; a bite of the wolf taken with the hide shield in the second hand dealing less than
+  than the leather one, and the shield taking more than nothing off a blow; and in a map run on Las
+  the body cooling less in each piece of clothing of the catalog than with nothing worn, less in the
+  leather tunic than in the fibre one and less in the fur tunic than in the leather one. For the
+  damage of a blow taken with the shield held, which no test holds yet, an agent compares a change
+  with the part no test holds:
+  - complies: a bite of the wolf taken with the hide shield in the second hand dealing less than
     with the second hand empty
-  - violates: a fur tunic worn that leaves the body cooling as fast as with nothing worn; a bite
-    that deals as much with the shield held as without it
+  - violates: a bite that deals as much with the shield held as without it
 - **Origin:** none
 
 *Rationale:* Getting an item is to give an advantage that is worth the gathering and still asks for
