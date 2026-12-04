@@ -499,7 +499,20 @@
  * that width and cuts a long name of a program, as styles.css draws it, in place of widening the page.
  */
 .maps-who-program {
+  position: relative;
+  width: 100%;
   max-width: 100%;
+}
+
+/* Hint 1 of the tutorial (D-482, Choice C12): its place sits in the list „Program:”, takes no height there, and
+ * the frame stands on the lines above that list, so its bottom edge meets the list's top edge and „Wejdź” below
+ * stays uncovered. The place is out of the flow of the list, as a frame in a stack is (styles.css `.hint-place`). */
+.maps-who-program > .hint-place {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: auto;
 }
 
 .maps-who-loop-line {
