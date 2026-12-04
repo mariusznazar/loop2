@@ -1,16 +1,29 @@
 /**
  * What makes the rule panel a window of a rule or of a rule group (D-288, D-296, D-306, D-44): the
  * heading that names the rule or the group with the name of its group, the sentence of what the
- * condition of a group does, the bar of the phone layout with „↑”, „↓” and the deletion, and the Hook
+ * condition of a group does, the bar of the phone layout with „↑”, „↓” and the deletion, the Hook
  * that keeps the rows the window lies over out of the reach of the keyboard and the mouse while it
- * stands. The window stands directly under the row or the header that opened it and lies over the
- * rows below (`program-panel.css`); the rows above it and below its lower edge stay as they are. The
- * rule panel (`rule-panel.tsx`) draws these parts. Nothing runs when the module is imported.
+ * stands, and the hint of the tutorial the window of a rule holds in its second place (D-482). The
+ * window stands directly under the row or the header that opened it and lies over the rows below
+ * (`program-panel.css`); the rows above it and below its lower edge stay as they are. The rule panel
+ * (`rule-panel.tsx`) draws these parts, and the program panel holds the Hook of the hint. Nothing
+ * runs when the module is imported.
  */
-import { type RefObject, useLayoutEffect, useRef } from "react";
-import type { GroupId, Program } from "../sim/types.js";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { HINTS, type HintDef, type HintId } from "../sim/data/hints.js";
+import { mapRunEnded } from "../sim/run.js";
+import type { GameState, GroupId, Program } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
+import type { HintTracker } from "./hint-tracker.js";
 import {
   groupArrows,
   groupNumber,
@@ -66,6 +79,12 @@ const FOLLOWING = 4;
 const REACHABLE =
   ".rule-list-row, .rule-list-header, .rule-list-actions, .rule-list-empty";
 
+/** Gives back the reach of the parts the window took out of it. */
+function reachAgain(taken: Set<Element>): void {
+  for (const part of taken) part.removeAttribute("inert");
+  taken.clear();
+}
+
 /** Gives the list back its own height. */
 function release(list: HTMLElement | null): void {
   if (list !== null) list.style.minHeight = "";
@@ -80,8 +99,10 @@ function release(list: HTMLElement | null): void {
  * the list without it would shorten the page for that moment, and the browser would move a page
  * scrolled to its end up, taking a cell of the window from under the pointer that presses it. It reads
  * the boxes after every commit and, in the next frame, whenever the window changes its size, a change
- * of the page's width among the causes, and gives every part back its reach when the window goes. A
- * page laid out by no browser gives every box at zero, and then nothing lies under the window.
+ * of the page's width among the causes, and gives each part it took out of reach back its reach when
+ * the window goes or leaves it; a part another holds out of reach, such as one under a frame of a hint,
+ * stays so. A page laid out by no browser gives every box at zero, and then nothing lies under the
+ * window.
  */
 export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
   /** The list the window stands in, whose height it may hold grown. */
@@ -93,6 +114,7 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
     if (held.current !== list) release(held.current);
     held.current = list;
     if (window === null || list === null) return;
+    const taken = new Set<Element>();
     const lay = (): void => {
       const box = window.getBoundingClientRect();
       const listBox = list.getBoundingClientRect();
@@ -100,12 +122,15 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
       // followed with no need to know that height.
       if (box.bottom > listBox.bottom || list.style.minHeight !== "")
         list.style.minHeight = `${box.bottom - listBox.top}px`;
+      // Only the reach the window took is given back: a part a frame of a hint holds out of reach
+      // stays so.
       for (const part of list.querySelectorAll<HTMLElement>(REACHABLE)) {
         const after = (window.compareDocumentPosition(part) & FOLLOWING) !== 0;
-        part.toggleAttribute(
-          "inert",
-          after && liesUnder(box, part.getBoundingClientRect()),
-        );
+        if (after && liesUnder(box, part.getBoundingClientRect())) {
+          if (part.hasAttribute("inert")) continue;
+          part.setAttribute("inert", "");
+          taken.add(part);
+        } else if (taken.delete(part)) part.removeAttribute("inert");
       }
     };
     lay();
@@ -131,10 +156,112 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
     return () => {
       observer?.disconnect();
       if (frame !== null) view?.cancelAnimationFrame(frame);
-      for (const part of list.querySelectorAll(REACHABLE))
-        part.removeAttribute("inert");
+      reachAgain(taken);
     };
   });
+}
+
+/** What a window of a rule asks of the tracker of the hints. */
+export type WindowHintTracker = Pick<
+  HintTracker,
+  "standing" | "stood" | "closed" | "began" | "ended"
+>;
+
+/** What a window of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
+export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
+
+/** The window whose pick began a hint's moment: its panel, and whether that panel is a map run's. */
+type Holder = { panel: object; run: boolean };
+
+/**
+ * Which panel's window began the moment of each hint, one memory for each tracker, which both panels
+ * share: the tracker holds one moment of a window for each hint, not one for each window.
+ */
+const HOLDERS = new WeakMap<WindowHintTracker, Map<HintId, Holder>>();
+
+function holdersOf(tracker: WindowHintTracker): Map<HintId, Holder> {
+  const held = HOLDERS.get(tracker) ?? new Map<HintId, Holder>();
+  HOLDERS.set(tracker, held);
+  return held;
+}
+
+/**
+ * Ends each moment whose holder `which` takes, in a microtask, so outside any drawing, since the
+ * tracker draws anew as it counts the hint; nothing where it takes none.
+ */
+function endHeld(
+  tracker: WindowHintTracker,
+  which: (holder: Holder) => boolean,
+): void {
+  if (![...holdersOf(tracker).values()].some(which)) return;
+  queueMicrotask(() => {
+    const held = holdersOf(tracker);
+    for (const [id, holder] of [...held]) {
+      if (!which(holder)) continue;
+      held.delete(id);
+      tracker.ended(id);
+    }
+  });
+}
+
+/** Ends the moments begun in a window on the screen of a map run, at the end of that map run. */
+export function endRunWindowHints(tracker: WindowHintTracker): void {
+  endHeld(tracker, (holder) => holder.run);
+}
+
+const IDS = Object.keys(HINTS) as HintId[];
+
+/**
+ * The hint of the window of a rule of one panel (D-482): the pick of an action the data name begins
+ * it, and it ends once no window of a rule stands in the panel. On the screen of a map run it
+ * neither begins nor stands once the map run has ended.
+ */
+export function useWindowHint(
+  tracker: WindowHintTracker | undefined,
+  run: boolean,
+  state: GameState,
+  stands: boolean,
+): WindowHint | undefined {
+  const [panel] = useState(() => ({}));
+  const runOver = run && (state.run === null || mapRunEnded(state.run));
+  useEffect(() => {
+    if (!stands && tracker !== undefined)
+      endHeld(tracker, (holder) => holder.panel === panel);
+  });
+  const [, setPicks] = useState(0);
+  if (tracker === undefined) return undefined;
+  const held = holdersOf(tracker);
+  const standing = runOver
+    ? []
+    : tracker
+        .standing({ mapCard: false })
+        .filter(
+          ({ id, place }) =>
+            place.kind === "ruleWindow" && held.get(id)?.panel === panel,
+        );
+  return {
+    frame: (
+      <ReactHints
+        hints={standing.map(({ id }) => ({ id, text: HINTS[id].text }))}
+        onClose={(id) => tracker.closed(id as HintId)}
+        onShown={(id) => tracker.stood(id as HintId)}
+        over={null}
+      />
+    ),
+    picked(action) {
+      if (runOver) return;
+      for (const id of IDS) {
+        const { secondPlace }: HintDef = HINTS[id];
+        if (!secondPlace?.actions.some((each) => each === action)) continue;
+        if ((held.get(id)?.panel ?? panel) !== panel) continue;
+        tracker.began(id);
+        if (state.hints.restored && !state.hints.shown.includes(id))
+          held.set(id, { panel, run });
+      }
+      // A pick of the action held changes no program, so the window draws anew for it.
+      setPicks((count) => count + 1);
+    },
+  };
 }
 
 /** What the bar of the window changes: the program shown and the rule or group the window is open on. */
@@ -191,7 +318,7 @@ function focusAfterDeletion(
  * as the arrows of its row or header do (D-297, D-288), and the destructive „Usuń” of a rule or
  * „Usuń z regułami” of a group, which deletes it at once (D-303, D-44). An arrow keeps the focus, or
  * gives it to the other arrow where it is off now; a deletion closes the window and gives the focus to
- * the list (`focusAfterDeletion`).
+ * the list (`focusAfterDeletion`), or to the „✕” of a frame of a hint lying over that element.
  */
 export function RuleWindowBar({
   program,
@@ -234,8 +361,10 @@ export function RuleWindowBar({
       : removeGroup(program, groupId);
     if (next === null) return;
     onCommit(next);
-    if (list !== null)
-      focusAfterDeletion(list, next, groupId, ruleAt, groupAt, isRule)?.focus();
+    if (list === null) return;
+    const to = focusAfterDeletion(list, next, groupId, ruleAt, groupAt, isRule);
+    // The row may have come to lie under a frame of a hint, which holds it out of reach.
+    if (to !== null) focusClearOfHints(to);
   }
 
   return (

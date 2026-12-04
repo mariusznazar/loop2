@@ -1561,8 +1561,9 @@ Klawiatura i fokus:
   swój korzeń, bo gracz zaczyna pisać od razu (D-306) — drugie odejście od wzoru okna końca
   przejścia.
 - „✕” i Escape zamykają okno i oddają fokus wierszowi reguły, a przy zwiniętej grupie nagłówkowi
-  grupy (reguła Focus does not fall to the page). Zamknięcie potwierdza liczbę i nazwę grupy
-  wpisane w pole, które ma fokus, tak jak wyjście z pola (D-306).
+  grupy (reguła Focus does not fall to the page); gdy ten wiersz albo nagłówek leży pod ramką
+  podpowiedzi, fokus dostaje jej „✕” (reguła Hints of the tutorial). Zamknięcie potwierdza liczbę
+  i nazwę grupy wpisane w pole, które ma fokus, tak jak wyjście z pola (D-306).
 
 Reguły układu telefonu okna nie sprawdza test (reguła Two layouts and one threshold between them);
 sprawdza je agent w przeglądarce przy obszarze strony 360 px (reguła A change is checked in both
@@ -1616,7 +1617,10 @@ Co ramka zakrywa:
   wiersza ostrzeżeń pod nim, nagłówka ekranu przejścia, innej ramki ani niczego poza swoim
   obszarem, i nigdy nie sprawia, że strona przewija się w bok.
 - To, nad czym ramka leży, jest poza zasięgiem klawiatury i myszy, dopóki ona stoi, tak jak wiersze
-  pod oknem reguły (D-288); jej „✕” jest w zasięgu klawiatury, myszy i dotyku.
+  pod oknem reguły (D-288); jej „✕” jest w zasięgu klawiatury, myszy i dotyku. Gdy po zamknięciu
+  okna reguły albo grupy — przez „✕”, przez Escape albo przez usunięcie z dolnego paska okna —
+  fokus ma dostać wiersz albo nagłówek, który leży pod ramką, dostaje go „✕” tej ramki, żeby nie
+  spadł na stronę (reguła Focus does not fall to the page); ten wiersz zostaje poza zasięgiem.
 - Póki okno reguły stoi w kolumnie programu, leży nad stosem podpowiedzi tej kolumny: części ramek
   pod oknem są przez nie schowane; kontrolki ramek, których pudełka leżą pod pudełkiem okna, są poza
   zasięgiem klawiatury i myszy, dopóki okno stoi, a ramka niczego wewnątrz okna nie wyłącza

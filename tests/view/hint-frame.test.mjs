@@ -386,3 +386,65 @@ test("a stack that goes while its close button has the focus gives it to the con
     assert.equal(focused(), "before", "nothing under the place");
   });
 });
+
+// Breaks: a stack under which a window opens within the act that draws it reporting its frames at
+// once, before the window covers them, and one that never reports them.
+test("a stack that counts in the next frame reports nothing as it is drawn, and in that frame the frames the window then covering it does not hide", async () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  await withPage(async ({ document, window }) => {
+    const frames = [];
+    window.requestAnimationFrame = (callback) => frames.push(callback);
+    window.cancelAnimationFrame = () => {};
+    layOut(window, {
+      [FIRST]: [150, 200],
+      [SECOND]: [400, 440],
+      panel: [100, 300],
+    });
+    const { host } = screen(document);
+    const shown = [];
+    const onShown = (id) => shown.push(id);
+    const drawn = { onShown, countsNextFrame: true };
+    const render = await mountHints(host, propsOf(drawn));
+    assert.deepEqual(shown, [], "nothing reported as drawn");
+    assert.deepEqual(
+      inertProbes(document),
+      ["under", "elsewhere"],
+      "the reach is set at once",
+    );
+
+    const panel = windowOver(document, host);
+    await render(propsOf({ ...drawn, over: panel }));
+    assert.deepEqual(shown, [], "nothing reported before the frame");
+    await inAct(() => {
+      for (const callback of frames.splice(0)) callback();
+    });
+    assert.deepEqual(
+      shown,
+      ["2"],
+      "the frame the window covers whole has not stood",
+    );
+  });
+});
+
+// Breaks: the focus given to a control a frame holds out of reach, which takes none, so that it falls
+// to the page; the focus taken from a control in reach to a frame.
+test("the focus for a control a frame holds out of reach goes to that frame's „✕”, and for a control in reach to the control", async () => {
+  await withPage(async ({ document, window }) => {
+    layOut(window, { [FIRST]: [100, 200] });
+    const { host } = screen(document);
+    await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
+    const { focusClearOfHints } =
+      await import("../../dist/browser/view/controls/react-hint.js");
+    const probeNamed = (name) =>
+      document.querySelector(`[data-probe="${name}"]`);
+
+    await inAct(() => focusClearOfHints(probeNamed("elsewhere")));
+    assert.equal(document.activeElement.dataset.probe, "elsewhere");
+    await inAct(() => focusClearOfHints(probeNamed("under")));
+    assert.equal(
+      document.activeElement === closeButton(document),
+      true,
+      "the „✕” of the frame over the control",
+    );
+  });
+});

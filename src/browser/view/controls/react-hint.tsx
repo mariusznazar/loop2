@@ -6,9 +6,12 @@
  * of the reach of the keyboard and the mouse; a stack in a hidden part of the page, or not in the
  * page, does neither. A window of a rule that lies over the stack (`over`) hides the frames under it,
  * takes their „✕” out of reach while it stands and counts no frame it covers whole (Choice C18,
- * D-288, D-482). Where a frame that holds the focus goes, the focus goes to a control at its place,
- * never to the page. The control knows no game: it takes texts and identifiers. Its look stands in
- * `styles.css`. Nothing runs when the module is imported.
+ * D-288, D-482). A stack under which such a window may open in the very act that draws it counts its
+ * frames in the next frame of the page. Where a frame that holds the focus goes, the focus goes to a
+ * control at its place, and where a screen gives the focus to a control a frame holds out of reach,
+ * `focusClearOfHints` gives it to the „✕” of that frame, never to the page. The control knows no
+ * game: it takes texts and identifiers. Its look stands in `styles.css`. Nothing runs when the module
+ * is imported.
  */
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { liesUnder } from "../rule-window.js";
@@ -26,6 +29,12 @@ export type ReactHintsProps = {
   onShown: (id: string) => void;
   /** The window of a rule lying over the stack while it stands, or null. */
   over: HTMLElement | null;
+  /**
+   * Whether `onShown` waits for the next frame of the page and reads the boxes there, once the act
+   * that drew the stack is over: for a stack under which a window may open within that act, so that
+   * a frame the window covers whole from its start is not reported (Choice C18).
+   */
+  countsNextFrame?: boolean;
 };
 
 /** The edges of a box as the page lays it out. */
@@ -65,6 +74,31 @@ function coveredBy(outer: Span, inner: Span): boolean {
 }
 
 /**
+ * The „✕” of the frame of a hint lying over `target`, a control a stack holds out of reach; null for
+ * a control in reach, or one no frame lies over.
+ */
+function closeOver(target: Element): HTMLElement | null {
+  if (target.closest("[inert]") === null) return null;
+  const box = spanOf(target);
+  for (const frame of areaOf(target).querySelectorAll(".hint-place > .hint")) {
+    const over = spanOf(frame);
+    if (liesUnder(over, box) && !beside(over, box))
+      return frame.querySelector("button");
+  }
+  return null;
+}
+
+/**
+ * Gives the focus to `target`, or, where a frame of a hint lies over it and holds it out of reach, to
+ * the „✕” of that frame, since a control out of reach takes no focus and the focus would fall to the
+ * page (styleguide rules „Hints of the tutorial” and „Focus does not fall to the page”). Called after
+ * the stack has read the boxes of the drawing that put `target` where it stands.
+ */
+export function focusClearOfHints(target: HTMLElement): void {
+  (closeOver(target) ?? target).focus();
+}
+
+/**
  * Gives back the reach of every element the stack took out of it, when it lets go of them all.
  */
 function release(inerted: Set<Element>): void {
@@ -78,7 +112,8 @@ function release(inerted: Set<Element>): void {
  * made `inert`; the „✕” of a frame that lies under the window is made `inert` too. Nothing inside the
  * window or inside a stack is taken out of reach otherwise: a later stack is painted over this one.
  * A stack not drawn, in a hidden part of the page or not in the page gives every element back its
- * reach and counts nothing. A hint no longer in the stack is forgotten as counted.
+ * reach and counts nothing, and a reading given no `onShown` counts nothing either. A hint no longer
+ * in the stack is forgotten as counted.
  */
 function lay(
   host: HTMLElement | null,
@@ -86,7 +121,7 @@ function lay(
   hints: readonly HintText[],
   counted: Set<string>,
   inerted: Set<Element>,
-  onShown: (id: string) => void,
+  onShown: ((id: string) => void) | null,
 ): void {
   for (const id of counted)
     if (!hints.some((hint) => hint.id === id)) counted.delete(id);
@@ -107,7 +142,7 @@ function lay(
       if (close !== null) want.add(close);
     }
     const coveredWhole = panel !== null && coveredBy(panel, box);
-    if (!coveredWhole && !counted.has(id)) {
+    if (onShown !== null && !coveredWhole && !counted.has(id)) {
       counted.add(id);
       onShown(id);
     }
@@ -233,29 +268,64 @@ function useWatchedSizes(
 }
 
 /**
+ * Gives the call that runs `count` in the next frame of the page, the latest `count` once however
+ * often it is called before that frame; a page that draws no frames runs it at once. A frame still
+ * waited for when the stack goes is given up.
+ */
+function useNextFrame(
+  place: RefObject<HTMLDivElement | null>,
+  count: RefObject<() => void>,
+): () => void {
+  const waiting = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => () => waiting.current?.(), []);
+  return () => {
+    const view = place.current?.ownerDocument.defaultView;
+    if (view?.requestAnimationFrame === undefined) {
+      count.current();
+      return;
+    }
+    if (waiting.current !== null) return;
+    const frame = view.requestAnimationFrame(() => {
+      waiting.current = null;
+      count.current();
+    });
+    waiting.current = () => view.cancelAnimationFrame(frame);
+  };
+}
+
+/**
  * The stack of the hints of the tutorial (D-44, D-482). Each hint is an `aside` holding its text in
  * a paragraph and its „✕”. The stack takes no height in the page. „✕” of a hint moves the focus to
  * the „✕” of the hint next to it, or before it, and then calls `onClose` with the identifier; where
  * no other hint stands, the focus goes to a control at the place of the stack once it is gone.
  */
-export function ReactHints({ hints, onClose, onShown, over }: ReactHintsProps) {
+export function ReactHints({
+  hints,
+  onClose,
+  onShown,
+  over,
+  countsNextFrame = false,
+}: ReactHintsProps) {
   const place = useRef<HTMLDivElement>(null);
   const counted = useRef<Set<string>>(new Set());
   const inerted = useRef<Set<Element>>(new Set());
   const measure = useRef<() => void>(() => {});
+  const count = useRef<() => void>(() => {});
+  const countLater = useNextFrame(place, count);
 
   // Each drawing reads the boxes again, since a page may move under the stack without a change of its
   // hints.
   useLayoutEffect(() => {
-    measure.current = () =>
-      lay(
-        place.current,
-        over,
-        hints,
-        counted.current,
-        inerted.current,
-        onShown,
-      );
+    const read = (report: ((id: string) => void) | null): void =>
+      lay(place.current, over, hints, counted.current, inerted.current, report);
+    count.current = () => read(onShown);
+    measure.current = () => {
+      if (!countsNextFrame) read(onShown);
+      else {
+        read(null);
+        countLater();
+      }
+    };
     measure.current();
   });
 

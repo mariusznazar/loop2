@@ -12,8 +12,10 @@
  * or header it changes, the open rule a state of the panel. Where its controls carry the tracker of
  * the hints of the tutorial (D-482), the screen of a map run draws the stack of the hints of the
  * column of the program right under the copy's section, under a window of a rule or of a rule group
- * where one stands, and tells the tracker which stood and which the player closed. It asks the game for every change
- * through `ProgramPanelControls` and never writes the game state. Which program it shows is the
+ * where one stands, and tells the tracker which stood and which the player closed; on either screen
+ * the window of a rule holds the hint of its second place (`rule-window.tsx`), and a window closed
+ * onto a row under a frame gives the focus to the frame's „✕”. The panel asks the game for every
+ * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
  * panels. Nothing runs when the module is imported.
@@ -47,7 +49,7 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { ReactHints } from "./controls/react-hint.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import {
   ReactSelectList,
   type SelectOption,
@@ -59,11 +61,16 @@ import {
   EndQuestion,
   type EndQuestionControls,
 } from "./end-question.js";
-import type { HintTracker, StandingHint } from "./hint-tracker.js";
+import type { StandingHint } from "./hint-tracker.js";
 import { offeredItems } from "./program-editor.js";
 import { type Naming, useNaming } from "./program-naming.js";
 import { RuleListView, type RuleListTarget } from "./rule-list.js";
 import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
+import {
+  endRunWindowHints,
+  useWindowHint,
+  type WindowHintTracker,
+} from "./rule-window.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
@@ -106,7 +113,7 @@ export type ProgramPanelControls = {
 };
 
 /** What the panel asks of the tracker of the hints. */
-type PanelHints = Pick<HintTracker, "standing" | "stood" | "closed">;
+type PanelHints = WindowHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
@@ -404,6 +411,9 @@ function ColumnHints({
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
       over={over}
+      // „+ reguła” and „Dodaj regułę z tym” open a window over the stack within the act whose edit
+      // draws it.
+      countsNextFrame
     />
   );
 }
@@ -713,7 +723,8 @@ export function ProgramPanelView({
         editing.current?.querySelector(
           `[data-group="${closed.groupId}"] .rule-list-header`,
         );
-      if (target instanceof HTMLElement) target.focus();
+      // The row may lie under a frame of a hint, which holds it out of reach.
+      if (target instanceof HTMLElement) focusClearOfHints(target);
     }
   });
 
@@ -782,6 +793,13 @@ export function ProgramPanelView({
     setOpen(null);
   }
 
+  const windowHint = useWindowHint(
+    hints,
+    mode === "run",
+    state,
+    followed !== null && followed.ruleId !== null,
+  );
+
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
       ? shown.programId
@@ -795,6 +813,7 @@ export function ProgramPanelView({
         copy={copyShown}
         onCommit={actions.edit}
         onClose={closePanel}
+        hint={windowHint}
       />
     ) : null;
 
@@ -973,6 +992,14 @@ export function createProgramPanel(
           ? nextShown(shown, previous, next, events)
           : savedShown(next, shown);
       draw();
+      // A map run stopped or ended ends a hint begun in a window on its screen; either panel may
+      // be the one given the result that says so.
+      if (
+        controls.hints !== undefined &&
+        (events.some((event) => event.kind === "mapRunEnded") ||
+          (next.run !== null && mapRunEnded(next.run)))
+      )
+        endRunWindowHints(controls.hints);
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };
