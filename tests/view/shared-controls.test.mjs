@@ -308,6 +308,43 @@ test("a click on a tab reaches the screen's handler, and the screen's selection 
   });
 });
 
+// Breaks: a disabled button that does not name the element giving its reason by aria-describedby, so
+// that a reader of the screen hears no reason, or one that names an element where it is given none.
+test("a button given the id of the element with its reason carries it as aria-describedby, and one given none carries none", async () => {
+  await withPage(async ({ document }) => {
+    const reasoned = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Dodaj regułę z tym",
+          disabled: true,
+          describedBy: "reason-1",
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(reasoned), {
+      type: "button",
+      class: "button",
+      disabled: "",
+      "aria-describedby": "reason-1",
+    });
+    const unreasoned = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Dodaj regułę z tym",
+          disabled: true,
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(unreasoned), {
+      type: "button",
+      class: "button",
+      disabled: "",
+    });
+  });
+});
+
 test("a button given aria-expanded carries it as given, and one given none carries none", async () => {
   await withPage(async ({ document }) => {
     const opened = drawnElement(

@@ -368,6 +368,11 @@ test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, bef
         order.indexOf(game.root.querySelector(".rule-list-heading")),
       "before „sprawdzane od góry”",
     );
+    assert.deepEqual(
+      frames.map(idOf),
+      ["discovery", "campfire", "copyChange", "ruleOrder"],
+      "one under another in the order 4, 7, 8, 5",
+    );
 
     await game.change({
       state: { ...game.state, discovery: null },
@@ -633,6 +638,36 @@ test("on Programy, once brought back, the pick of „Zapal — ognisko” in a w
     assert.equal(game.root.querySelector(".rule-panel-note"), null);
   });
 });
+
+// decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
+// Catches hint 7 in the window begun by the pick of lighting alone, and not by the pick of crafting
+// the campfire or of „Zasil”, whatever its target.
+for (const [label, kind] of [
+  ["Wytwórz — ognisko", "craftCampfire"],
+  ["Zasil", "feedCampfire"],
+]) {
+  test(`once brought back, the pick of „${label}” in a window shows hint 7 there`, async () => {
+    await withPage(async (page) => {
+      const game = await wiredPanel(
+        page,
+        restoreHints(send(gameWithRule(), SENT, REAL_MS).state),
+        "run",
+      );
+      await openRule(game, 1);
+      await pickAction(game, label);
+      const { action } = game.state.run.copy.program.groups[0].rules[0];
+      assert.equal(action.kind, kind, "precondition: the rule holds the pick");
+      assert.equal(
+        action.item !== undefined,
+        kind === "feedCampfire",
+        "precondition: „Zasil” stands with a target",
+      );
+      const frame = frameOf(game.root, "campfire");
+      assert.ok(frame, "hint 7 stands");
+      assert.ok(windowOf(game.root).contains(frame), "inside the window");
+    });
+  });
+}
 
 // decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
 // Catches hint 7 dropped at the next action picked in the same window, and the tracker told `ended` at

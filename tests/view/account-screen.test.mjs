@@ -1954,6 +1954,27 @@ async function expiredPage(held) {
   return kept;
 }
 
+// Catches a click on „Pokaż podpowiedzi od nowa” that does not reach the standing game, through the
+// page's call or the game view's act: the hints counted as shown stay so, and nothing is saved.
+test("„Pokaż podpowiedzi od nowa” in the page brings every hint of the standing game back, and the game saves it", async () => {
+  // decision: D-280 "The menu „Konto” of every account holds the button „Pokaż podpowiedzi od nowa” too, after „Wyślij ponownie” where that button stands and right above „Wyloguj”, which stays last, and the button brings back every hint of the tutorial (D-482)."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const shownSome = {
+      ...withCharacter(),
+      hints: { shown: ["whoGoes", "streak"], restored: false },
+    };
+    await startPage(held);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(shownSome, 4));
+    await openMenu(root);
+    await press(buttonNamed(root, "Pokaż podpowiedzi od nowa"));
+    await settle();
+    const broughtBack = { ...shownSome, hints: { shown: [], restored: true } };
+    assert.deepEqual(argsOf(held, "saveGame"), [submission(broughtBack, 4)]);
+  });
+});
+
 // invariant: expired-session-unsaved-progress
 // D-203, D-211. Catches the state lost at the 401, the game left running beside the forms, the save
 // asked for again instead of the kept state sent, and the kept state sent on another basis than the
