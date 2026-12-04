@@ -7,7 +7,8 @@
  * stand in two pairs, so that a row too narrow for four breaks into two rows of two (run-screen.css).
  * A click on one of those three buttons opens the explanation of its value right under the cells and
  * above the backpack, and at most one stands open (D-450); that one state is the component's own
- * (D-407). It draws from the map run it is given, the map's data included. The world area draws it
+ * (D-407). What the screen gives it for the place under the cells, its hints (D-482), stands right
+ * under them, or under the explanation while one stands open. It draws from the map run it is given, the map's data included. The world area draws it
  * between „Potem” and the lines below the backpack.
  *
  * The row moves by CSS alone (run-screen.css): a value below its threshold pulses, which goes on while
@@ -19,7 +20,7 @@
  * it, as it does when the screen is hidden. How game time stands comes as the scene's standing, marked on
  * the row for the stylesheet. Nothing runs when the module is imported.
  */
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/game.js";
 import type { MapRun, Pace } from "../sim/types.js";
@@ -52,6 +53,8 @@ export type BodyRowCellsProps = {
   pace: Pace;
   /** How the scene stands, so how game time stands: the row's motion that stands with it reads it. */
   standing: SceneStanding;
+  /** What stands right under the four cells, or under the open explanation. */
+  underCells?: ReactNode;
 };
 
 /** The marker of the last blow the row shows: its words and the number of the blow, which a new blow raises. */
@@ -242,6 +245,7 @@ export function BodyRowCells({
   events,
   pace,
   standing,
+  underCells,
 }: BodyRowCellsProps) {
   const [open, setOpen] = useState<BodyCellId | null>(null);
   const explanationId = useId();
@@ -290,6 +294,7 @@ export function BodyRowCells({
           {explanation}
         </p>
       )}
+      {underCells}
       <p className="backpack-text">{backpackText(run.character)}</p>
     </div>
   );

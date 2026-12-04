@@ -94,6 +94,26 @@
 }
 
 /*
+ * The stack of hints right under the header (D-482; styleguide rule "Hints of the tutorial"): its place
+ * has no height but takes a gap of the screen's grid, which the areas after it take back, so that nothing
+ * moves and the frames start at the top of the world. It is as wide as the column of the world.
+ */
+.run-screen > .hint-place {
+  max-width: 706px;
+}
+
+.run-screen > .hint-place + .run-screen-areas {
+  margin-top: calc(-1 * var(--space-xl));
+}
+
+/* The phone layout (D-396): the world is as wide as the screen, and so is the stack under the header. */
+@media (width < 1280px) {
+  .run-screen > .hint-place {
+    max-width: none;
+  }
+}
+
+/*
  * The area under the drawing (D-311, D-346): the tabs „Kronika” and „Teren” over the chronicle or
  * the table of revealed tiles. The class `tabs` draws the thin line under the group; the space under
  * it separates the tabs from their content.
@@ -717,6 +737,15 @@
 .body-cell-pair > * {
   flex: 1 1 0;
   min-width: max-content;
+}
+
+/*
+ * The stack of hints under the cells of the body row, or under the open explanation (D-482): its place has
+ * no height but takes a gap of the row, which it takes back, so that nothing moves and the frames start
+ * right under what stands above them.
+ */
+.body-row > .hint-place {
+  margin-top: calc(-1 * var(--space-xs));
 }
 
 /*

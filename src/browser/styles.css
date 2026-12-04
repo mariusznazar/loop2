@@ -241,6 +241,8 @@ header .failure-line {
   grid-template-columns: 1fr;
   gap: var(--space-xl);
   align-items: start;
+  /* The layers inside a screen, the frames of its hints among them, stay under the menu „Konto”. */
+  isolation: isolate;
 }
 
 /* The columns of Programy, Mapy and Wiedza, one selector list of three screens, stand here by the exception of D-421. */
@@ -1071,8 +1073,10 @@ header .failure-line {
  * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
  * frame in `window-frame` laid over the screen as a layer, on `panel`, with its text in `text-secondary`
  * and its „✕” at the right end of its first line, and no shadow; it is as wide as the area it lies in. The
- * hints of the stack stand one under another, and a frame lies over what stands under it, which the window
- * of a rule over the stack covers in turn (z-index 1 of `.rule-panel`).
+ * hints of the stack stand one under another, and a frame lies over what stands under it, the positioned
+ * parts drawn after it, such as the scene, included (z-index 1), which the window of a rule over the stack,
+ * drawn later in the same layer, covers in turn (z-index 1 of `.rule-panel`). The layer stays inside the
+ * screen (`isolation` of `.screen`), so no frame lies over the menu bar or its menu „Konto”.
  */
 .hint-place {
   height: 0;
@@ -1080,6 +1084,7 @@ header .failure-line {
 
 .hint {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: var(--space-s);

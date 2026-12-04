@@ -3,10 +3,11 @@
  * the screen of a manual map run with its program panel, built once and hidden while another screen
  * shows. The entry carries out the acts of the screen against the store and gives the screen and
  * its panel the state of the screen (`run-screen-state.ts`), from which each reads the question
- * „Zapisać, odrzucić, wrócić?” and the end-of-run window itself (D-407); it moves the focus after a
- * change, to the question, to the window and to a button of the header, and carries out the focus
- * owed to the window. The screen takes its map run as a parameter and reads none by itself (D-281).
- * Nothing here runs when the module is imported.
+ * „Zapisać, odrzucić, wrócić?” and the end-of-run window itself (D-407), and gives the screen the
+ * store's tracker of the hints of the tutorial (D-482). It moves the focus after a change, to the
+ * question, to the window and to a button of the header, and carries out the focus owed to the
+ * window. The screen takes its map run as a parameter and reads none by itself (D-281). Nothing
+ * here runs when the module is imported.
  */
 import {
   end,
@@ -36,7 +37,7 @@ import type { Screen, ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
 
 export type RunEntryOptions = {
-  readonly store: Pick<StateStore, "get" | "act" | "halted">;
+  readonly store: Pick<StateStore, "get" | "act" | "halted" | "hints">;
   /** The state of the screen: the question, the window and the focus owed to it. */
   readonly screenState: RunScreenState;
   /** The acts of the program panel, shared with Programy. */
@@ -117,6 +118,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
       }
 
       const controls: RunScreenControls = {
+        hints: store.hints,
         togglePause() {
           store.act((take) => {
             closeQuestion();

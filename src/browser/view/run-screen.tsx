@@ -26,17 +26,23 @@
  * tapped one, which the drawing, the line under it and the table share as one marked tile, and takes
  * the tapped tile's mark off at a tap with a finger anywhere but on the drawing (D-19), and hands the events of each update to the world
  * area for its scene (D-04). A click on „Teraz” or „Potem” in the world area asks the program panel
- * to scroll to the rule the row names (D-336). Nothing runs when the module is imported.
+ * to scroll to the rule the row names (D-336). The screen also draws the hints of the tutorial that
+ * stand at its places, where its controls carry the tracker of the hints (D-482): under the header,
+ * under „Teraz” and under the cells of the body row, and tells the tracker which stood and which
+ * the player closed. Nothing runs when the module is imported.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { HINTS, type HintId, type HintPlace } from "../sim/data/hints.js";
 import type { MapId } from "../sim/data/maps.js";
 import { mapRunEnded, type GameEvent } from "../sim/game.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
 import type { Chronicle } from "./chronicle.js";
+import { ReactHints } from "./controls/react-hint.js";
 import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
+import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import type { ProgramPanel } from "./program-panel.js";
 import { RunHeader, type RunHeaderControls } from "./run-header.js";
 import type { EndQuestionControls } from "./end-question.js";
@@ -77,7 +83,15 @@ export type RunScreenControls = RunHeaderControls &
      * the game view then opens the window that waited for it (D-322, D-311).
      */
     effectEnded(): void;
+    /**
+     * The tracker of the hints of the tutorial, as far as the screen asks it: which hints stand, and
+     * which stood and were closed (D-482). A screen given none draws no hint.
+     */
+    readonly hints?: ScreenHints;
   };
+
+/** What the screen asks of the tracker of the hints. */
+type ScreenHints = Pick<HintTracker, "standing" | "stood" | "closed">;
 
 export type RunScreen = {
   /** The screen, for the game view to show and hide. */
@@ -107,6 +121,49 @@ export type RunScreenPanel = Pick<
   ProgramPanel,
   "element" | "update" | "addDiscoveredRule" | "scrollToRule"
 >;
+
+/**
+ * The hints of `standing` that the screen of a map run draws, by the stack each lies in: under the
+ * header, under „Teraz”, and under the cells of the body row or the open explanation. Hints of the
+ * world area that stand at once lie in one stack at the place of the topmost, never one over another
+ * (styleguide rule „Hints of the tutorial”): while one stands under „Teraz”, those of the body row
+ * stand in its stack; the one under the header keeps its own place. A hint of another place is in
+ * none. Pure.
+ */
+function hintStacks(standing: readonly StandingHint[]) {
+  const at = (kind: HintPlace["kind"]) =>
+    standing.filter(({ place }) => place.kind === kind);
+  const now = at("nowRow");
+  const cells = at("bodyCells");
+  return {
+    header: at("runHeader"),
+    underNow: now.length === 0 ? [] : [...now, ...cells],
+    underCells: now.length === 0 ? cells : [],
+  };
+}
+
+/**
+ * One stack of hints of the screen, with their words from the data; nothing without a tracker. The
+ * stack stays drawn while it holds no hint, so that it can give the focus its place as its last
+ * hint goes.
+ */
+function HintStack({
+  tracker,
+  hints,
+}: {
+  tracker: ScreenHints | undefined;
+  hints: readonly StandingHint[];
+}) {
+  if (tracker === undefined) return null;
+  return (
+    <ReactHints
+      hints={hints.map(({ id }) => ({ id, text: HINTS[id].text }))}
+      onClose={(id) => tracker.closed(id as HintId)}
+      onShown={(id) => tracker.stood(id as HintId)}
+      over={null}
+    />
+  );
+}
 
 type RunScreenViewProps = {
   /** The game state with the map run the screen was given; null until the first `update`. */
@@ -156,6 +213,11 @@ function RunScreenView({
     state !== null &&
     state.run !== null &&
     mapRunEnded(state.run);
+  const tracker = controls.hints;
+  // Asked as the screen draws, which changes no game state; the screen gives no map run, no hint.
+  const stacks = hintStacks(
+    state?.run ? (tracker?.standing({ mapCard: false }) ?? []) : [],
+  );
 
   // The window takes the focus as it appears, which scrolls the page to its top edge, past the menu
   // bar of the page where the player had scrolled down the screen it covers now; the page goes to
@@ -192,6 +254,7 @@ function RunScreenView({
       {state === null ? null : (
         <RunHeader state={state} controls={controls} windowOpen={covering} />
       )}
+      <HintStack tracker={tracker} hints={covering ? [] : stacks.header} />
       <div className="run-screen-areas">
         <section className="screen-area run-world" hidden={covering}>
           {state === null ? null : (
@@ -203,6 +266,10 @@ function RunScreenView({
               onTap={setTapped}
               onShowRule={onShowRule}
               onEffectEnd={() => controls.effectEnded()}
+              underNow={<HintStack tracker={tracker} hints={stacks.underNow} />}
+              underCells={
+                <HintStack tracker={tracker} hints={stacks.underCells} />
+              }
             />
           )}
         </section>
