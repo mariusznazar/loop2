@@ -159,7 +159,7 @@ test("„Wytwórz” lasts the minutes of its target's recipe and „Opatrz” t
 });
 
 test("a bought duration branch shortens both verbs as it does every action, down to the floor of one game minute", () => {
-  // decision: D-374 "An action shortened by bought branches lasts at least one game minute."
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."
   const branches = {
     testShorter: {
       skill: "campfireCrafting",

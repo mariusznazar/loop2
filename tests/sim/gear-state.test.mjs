@@ -80,6 +80,7 @@ function fittingItems() {
 test("the items the data give each place fit its slots, and the stone and the rope fit no slot", () => {
   // decision: D-456 "An item whose data name no place fits no slot."
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The hatchet fits a pocket of the belt too"
   // The poultice fits a pocket beside the bandage (D-456); the slots come in the order of the gear.
   assert.deepEqual(fittingItems(), [
     ["stick", "mainHand"],
@@ -95,10 +96,13 @@ test("the items the data give each place fit its slots, and the stone and the ro
     ["fiberLeggings", "legs"],
     ["bandage", "pocket1"],
     ["poultice", "pocket1"],
+    ["stoneHatchet", "pocket1"],
     ["bandage", "pocket2"],
     ["poultice", "pocket2"],
+    ["stoneHatchet", "pocket2"],
     ["bandage", "pocket3"],
     ["poultice", "pocket3"],
+    ["stoneHatchet", "pocket3"],
   ]);
   assert.equal(ITEMS.stone.fits, undefined);
   assert.equal(ITEMS.rope.fits, undefined);
@@ -115,10 +119,13 @@ test("with no item fitting the second hand, the head, the torso or the legs, tho
       ["fangKnife", "mainHand"],
       ["bandage", "pocket1"],
       ["poultice", "pocket1"],
+      ["stoneHatchet", "pocket1"],
       ["bandage", "pocket2"],
       ["poultice", "pocket2"],
+      ["stoneHatchet", "pocket2"],
       ["bandage", "pocket3"],
       ["poultice", "pocket3"],
+      ["stoneHatchet", "pocket3"],
     ]);
   });
 });

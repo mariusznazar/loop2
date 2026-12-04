@@ -102,6 +102,8 @@ const skills = {
       { action: "craft", item: "spear" },
       { action: "craft", item: "fangKnife" },
       { action: "repair", item: "spear" },
+      // The making of the hatchet, a tool, grows it as the making of a weapon does (D-479).
+      { action: "craft", item: "stoneHatchet" },
       // The making of each garment and of the shield grows it as the making of a weapon does (D-479).
       { action: "craft", item: "fiberCap" },
       { action: "craft", item: "fiberTunic" },

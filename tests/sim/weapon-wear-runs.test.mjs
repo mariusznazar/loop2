@@ -219,7 +219,7 @@ test("a completion of a manual map run gives the character the counts the map ru
 // a program that strikes with the club leaves it.
 test("a completion of a manual map run in which the stick alone wore gives the character its new count, and one in which the club alone wore leaves the count and carries the piece's wear", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs, manual and in the earning loop, and through „Restart” and „Zakończ” as it stood at the end of the map run, a weapon in the hand wearing on from where the last piece of its kind left off"
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const going = sentAla(game(), (run) =>
     completingNext(worn(run, { stick: 6 })),
   );

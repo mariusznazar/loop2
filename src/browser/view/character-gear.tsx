@@ -8,8 +8,8 @@
  * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
  * Where the main hand holds a weapon, or another slot a piece kept piece by piece, the words of its wear
  * stand in a line right under the tiles, one line for each such slot — „Ręka główna”, „Druga ręka”,
- * „Głowa”, „Tułów”, „Nogi” in this order —, in the heading of the pick of the slot and in the name of its
- * tile, and never on the tile, which keeps its icon alone (D-461, D-467).
+ * „Głowa”, „Tułów”, „Nogi”, then the pockets in their order —, in the heading of the pick of the slot and
+ * in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
  *
  * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
  * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
@@ -68,13 +68,14 @@ export type CharacterGearProps = {
 /** The places whose tiles stand on the left of the figure, top to bottom, and on its right (D-461). */
 const LEFT_PLACES: readonly GearPlace[] = ["head", "torso", "legs"];
 const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand"];
-/** The places that can give a line of wear under the tiles, in the order of the lines: the hands first. */
+/** The place whose tiles stand in a row under the figure. */
+const POCKETS_PLACE: GearPlace = "pocket";
+/** The places that can give a line of wear under the tiles, in the order of the lines: the hands first, the pockets last. */
 const WEAR_LINE_PLACES: readonly GearPlace[] = [
   ...RIGHT_PLACES,
   ...LEFT_PLACES,
+  POCKETS_PLACE,
 ];
-/** The place whose tiles stand in a row under the figure. */
-const POCKETS_PLACE: GearPlace = "pocket";
 
 /** The slots of the places given, in the order of the data. */
 function slotsOf(places: readonly GearPlace[]): GearSlot[] {

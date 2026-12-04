@@ -834,7 +834,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage and the catalog's items, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage, the catalog's items and the toporek, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -865,6 +865,7 @@ test("the items are the seven resources, the rope, the club, the bandage and the
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "stoneHatchet",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
   // the row holds them, and a change of the data alone changes them.
@@ -987,6 +988,7 @@ test("every kind kept piece by piece draws each number of its row from an interv
     weapon: ["damage", "blows"],
     clothing: ["insulation", "minutes"],
     shield: ["reduction", "blows"],
+    tool: ["shortening", "uses"],
   };
   for (const [id, item] of Object.entries(ITEMS)) {
     if (item.keeping === "counted") {
@@ -1039,7 +1041,7 @@ test("the clothing and the shield are rows of the data with their words, their r
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
-  // decision: D-469 "Clothing and shields are kept piece by piece, as the club is"
+  // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   const fromFibre = { kind: "gathered", item: "fiber" };
   const fromWolf = { kind: "beaten", creature: "wolf" };
   const rows = {
@@ -1174,7 +1176,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing and the shield no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield and the toporek no map holds are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1198,6 +1200,7 @@ test("every item of a resource takes its words from the resource, and every item
         "leatherTunic",
         "furTunic",
         "hideShield",
+        "stoneHatchet",
       ].includes(id)
     )
       continue;
@@ -1215,6 +1218,7 @@ test("every item of a resource takes its words from the resource, and every item
 test("each item of the data fits the one place D-456 gives it, and every other item fits no slot", () => {
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-456 "An item whose data name no place fits no slot."
+  // decision: D-456 "The hatchet fits a pocket of the belt too"
   const placed = Object.entries(ITEMS).filter(
     ([, item]) => item.fits !== undefined,
   );
@@ -1234,6 +1238,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       furTunic: "torso",
       fiberLeggings: "legs",
       hideShield: "secondHand",
+      stoneHatchet: "pocket",
     },
   );
 });
@@ -1325,6 +1330,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "spear" },
           { action: "craft", item: "fangKnife" },
           { action: "repair", item: "spear" },
+          { action: "craft", item: "stoneHatchet" },
           { action: "craft", item: "fiberCap" },
           { action: "craft", item: "fiberTunic" },
           { action: "craft", item: "fiberLeggings" },
@@ -1445,7 +1451,7 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club", "stoneKnife", "spear"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -1530,6 +1536,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
+  // decision: D-121 "The first gathered stone brings the hatchet as well."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
     const is = (def) => JSON.stringify(def.revealedBy) === label;
@@ -1620,6 +1627,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "stoneHatchet",
   ]);
 });
 

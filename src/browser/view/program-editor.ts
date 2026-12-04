@@ -869,22 +869,29 @@ export function fieldAfter<Field>(
  * during a map run as the simulation gives them for the character of the map run, without the
  * branches the map suppresses (D-120); „tura” for an action of combat; for a movement the step of
  * the map of the map run, and nothing outside one. An action whose time its target gives has it from
- * `item`, the target, and none of the bare action.
+ * `target`, the item, and none of the bare action. A gathering takes its resource as `target`, and the
+ * toporek of the map run's character shortens it (D-387); the bare verb has no target, so none.
  */
 export function actionTime(
   state: GameState,
   kind: ActionKind,
-  item?: ItemId,
+  target?: ItemId,
 ): string | null {
   const def: ActionDef = ACTIONS[kind];
   if (def.combat) return "tura";
   if (def.minutes !== null && typeof def.minutes === "object")
-    return item === undefined ? null : itemTargetTime(state, kind, item);
+    return target === undefined ? null : itemTargetTime(state, kind, target);
   const run = state.run;
   const base = def.minutes ?? (run ? MAPS[run.mapId].stepMinutes : null);
   if (base === null) return null;
   const minutes = run
-    ? actionMinutes(base, kind, skillsOn(run.character.skills, run.mapId))
+    ? actionMinutes(
+        base,
+        kind,
+        skillsOn(run.character.skills, run.mapId),
+        target,
+        run.character,
+      )
     : base;
   return `${minutes} min`;
 }

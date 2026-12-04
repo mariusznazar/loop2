@@ -66,25 +66,39 @@ const FOLLOWING = 4;
 const REACHABLE =
   ".rule-list-row, .rule-list-header, .rule-list-actions, .rule-list-empty";
 
+/** Gives the list back its own height. */
+function release(list: HTMLElement | null): void {
+  if (list !== null) list.style.minHeight = "";
+}
+
 /**
  * Keeps the rows the window `own` lies over out of the reach of the keyboard and the mouse while it
  * stands (`inert`): each part of the rule list after the window in the document whose box lies under
  * the window's. Where the window reaches below the end of the list, the list grows to hold it, so
- * nothing outside the list stands under the window. It reads the boxes after every commit and, in the
- * next frame, whenever the window changes its size, a change of the page's width among the causes,
- * and gives every part back its reach when the window goes. A page laid out by no browser gives every box at
- * zero, and then nothing lies under the window.
+ * nothing outside the list stands under the window. Once grown, the list follows the lower edge of the
+ * window and gets its own height back only when the window leaves it: a height taken away to measure
+ * the list without it would shorten the page for that moment, and the browser would move a page
+ * scrolled to its end up, taking a cell of the window from under the pointer that presses it. It reads
+ * the boxes after every commit and, in the next frame, whenever the window changes its size, a change
+ * of the page's width among the causes, and gives every part back its reach when the window goes. A
+ * page laid out by no browser gives every box at zero, and then nothing lies under the window.
  */
 export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
+  /** The list the window stands in, whose height it may hold grown. */
+  const held = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => () => release(held.current), []);
   useLayoutEffect(() => {
     const window = own.current;
-    const list = window?.closest<HTMLElement>(".rule-list");
-    if (window == null || list == null) return;
+    const list = window?.closest<HTMLElement>(".rule-list") ?? null;
+    if (held.current !== list) release(held.current);
+    held.current = list;
+    if (window === null || list === null) return;
     const lay = (): void => {
-      list.style.minHeight = "";
       const box = window.getBoundingClientRect();
       const listBox = list.getBoundingClientRect();
-      if (box.bottom > listBox.bottom)
+      // A minimum below the list's own height changes nothing, so a window that ends higher is
+      // followed with no need to know that height.
+      if (box.bottom > listBox.bottom || list.style.minHeight !== "")
         list.style.minHeight = `${box.bottom - listBox.top}px`;
       for (const part of list.querySelectorAll<HTMLElement>(REACHABLE)) {
         const after = (window.compareDocumentPosition(part) & FOLLOWING) !== 0;
@@ -117,7 +131,6 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
     return () => {
       observer?.disconnect();
       if (frame !== null) view?.cancelAnimationFrame(frame);
-      list.style.minHeight = "";
       for (const part of list.querySelectorAll(REACHABLE))
         part.removeAttribute("inert");
     };

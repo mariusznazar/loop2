@@ -32,10 +32,10 @@ import type {
 import { createPortal } from "react-dom";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { RuleSigns } from "../sim/game.js";
+import { actionTarget } from "../sim/skills.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { namesItem } from "./item-target-pick.js";
 import {
   actionTime,
   addGroup,
@@ -276,11 +276,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
   const each = group.rules[index];
   const sentence = ruleSentence(each);
   // The time of an action whose target gives it is that of the target, and no price stands in the row.
-  const time = actionTime(
-    state,
-    each.action.kind,
-    namesItem(each.action) ? each.action.item : undefined,
-  );
+  const time = actionTime(state, each.action.kind, actionTarget(each.action));
   const arrows = ruleArrows(program, group.id, index);
   const isOpen = open?.groupId === group.id && open.ruleId === each.id;
   const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });

@@ -91,6 +91,38 @@ test("putting a stick on a main hand that holds one returns the held piece to th
   assert.equal(character(second.state, ANNA).gearChanges, 2);
 });
 
+// Catches the screen Postać taking over the refusal „już założone” of the action „Załóż”, so that the
+// player could not put a second toporek of the chest into another pocket.
+test("a second toporek of the chest goes into another pocket while a pocket holds one", () => {
+  // decision: D-458 "This holds for the action alone: on the screen Postać the player can put a further piece of such an item from the chest into another pocket (D-461)."
+  const older = {
+    kind: "stoneHatchet",
+    numbers: { shortening: 4, uses: 30 },
+    wear: 2,
+  };
+  const newer = {
+    kind: "stoneHatchet",
+    numbers: { shortening: 5, uses: 33 },
+    wear: 0,
+  };
+  const base = twoCharacters({ stoneHatchet: 2 });
+  const state = {
+    ...base,
+    team: { ...base.team, chestPieces: [older, newer] },
+  };
+  const first = putOnPiece(state, ANNA, "pocket1", "stoneHatchet");
+  assert.equal(first.refusal, null, "the first toporek");
+  const second = putOnPiece(first.state, ANNA, "pocket3", "stoneHatchet");
+  assert.equal(second.refusal, null, "the second toporek");
+  const anna = character(second.state, ANNA);
+  assert.equal(anna.gear.pocket1, "stoneHatchet");
+  assert.equal(anna.gear.pocket3, "stoneHatchet");
+  assert.deepEqual(anna.gearPieces.pocket1, older);
+  assert.deepEqual(anna.gearPieces.pocket3, newer);
+  assert.deepEqual(second.state.team.chest.pieces, {});
+  assert.deepEqual(second.state.team.chestPieces, []);
+});
+
 test("a put on refused where the chest lacks the item leaves the state as it was", () => {
   const state = twoCharacters({ berry: 1 });
   const before = structuredClone(state);

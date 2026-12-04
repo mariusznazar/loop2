@@ -35,8 +35,9 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield. A backpack or a chest of the saved game
- * holds every item of the data, so a count written out with the items of its version gains these eighteen.
+ * leggings, the leather tunic, the fur tunic and the hide shield. A backpack of the saved game holds
+ * every item of the data, so the counts of a backpack written out with the items of its version gain
+ * these eighteen; the chest may hold any subset of the items.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -1729,7 +1730,7 @@ const OLA_FLIGHT = {
 };
 
 /**
- * The document of version 15, the one before the current version 16: version 14 with what the spells of the mage leave
+ * The document of version 15: version 14 with what the spells of the mage leave
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
@@ -1839,13 +1840,13 @@ const worn = (character) => ({
 const [ALA_V15, ...OTHERS_V15] = DOCUMENT_V15.game.team.characters;
 
 /**
- * The document of the current version, version 16: version 15 with the lighting of its copy given the
- * stick as its target, a program of the three verbs beside its programs, and clothing and the shield
- * kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide shield
- * with their pieces, and the chest a fibre cap and a hide shield. No saved game state of version 16 is
- * on any server yet, so this document may change without a raise of the version (D-206).
+ * The document of version 16, the one before the current version 17: version 15 with the lighting of its
+ * copy given the stick as its target, a program of the three verbs beside its programs, and clothing and
+ * the shield kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide
+ * shield with their pieces, and the chest a fibre cap and a hide shield. It is refused as another version
+ * since version 17, which the toporek raises (D-206).
  */
-const DOCUMENT = {
+const DOCUMENT_V16 = {
   ...DOCUMENT_V15,
   version: 16,
   game: {
@@ -1887,8 +1888,53 @@ const DOCUMENT = {
   },
 };
 
+/** A piece of the toporek with its shortening, its uses and the wear it has borne (D-469, D-471). */
+const toporekPiece = (shortening, uses, wear) => ({
+  kind: "stoneHatchet",
+  numbers: { shortening, uses },
+  wear,
+});
+
 /**
- * A document of the current version with no manual map run, its counts beside program 1, Ala in an
+ * `value` with the counts of the current version: `stoneHatchet` at none in each backpack and in the
+ * team's chest: a backpack holds every item of the data and the toporek is one of them from version 17
+ * (D-478, D-479), and the chest, which may hold any subset of the items, gets the count too. The change
+ * of the chest in an away report holds no such count and is left as it is. It copies each object it
+ * walks, so the document it is given stays as it was.
+ */
+function withHatchetCounts(value, key) {
+  if (typeof value !== "object" || value === null) return value;
+  if (Array.isArray(value)) return value.map((item) => withHatchetCounts(item));
+  const copy = {};
+  for (const [name, child] of Object.entries(value))
+    copy[name] = withHatchetCounts(child, name);
+  if (key === "backpack") copy.stoneHatchet = 0;
+  if (key === "team")
+    copy.chest = {
+      ...copy.chest,
+      pieces: { ...copy.chest.pieces, stoneHatchet: 0 },
+    };
+  return copy;
+}
+
+/**
+ * The document of the current version, version 17: version 16 with the toporek, the item of the first
+ * tool (D-469, D-471). One toporek lies in the backpack of Ala's manual map run, as a piece with 4 minutes
+ * of shortening, 30 uses and 9 borne, and its count there is 1.
+ */
+const DOCUMENT = (() => {
+  const document = withHatchetCounts({ ...DOCUMENT_V16, version: 17 });
+  const { character } = document.game.run;
+  character.backpack.stoneHatchet = 1;
+  character.backpackPieces = [
+    ...character.backpackPieces,
+    toporekPiece(4, 30, 9),
+  ];
+  return document;
+})();
+
+/**
+ * A document of version 16 with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
  * Its one program is of content revision 1, and its game was made at the moment 0 the new game takes where
@@ -1907,7 +1953,7 @@ const HEADQUARTERS_LOOP_RUN = {
   ),
   wrap: null,
 };
-const HEADQUARTERS = {
+const HEADQUARTERS_V16 = {
   version: 16,
   game: {
     programs: [
@@ -1976,6 +2022,9 @@ const HEADQUARTERS = {
   },
 };
 
+/** The document of `HEADQUARTERS_V16` as the current version 17, with the counts of the toporek at none. */
+const HEADQUARTERS = withHatchetCounts({ ...HEADQUARTERS_V16, version: 17 });
+
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
@@ -1998,12 +2047,16 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 16,
+    version: 17,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 16 is the current version since the raise, so 15 is another one.
+  // D-206: 17 is the current version since the raise, so 16 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 16 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 14 }), {
     ok: false,
     reason: "version",
@@ -2236,8 +2289,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 16 is the current version since the raise, so 15 and 17 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 17, -1]) {
+  // D-206: 17 is the current version since the raise, so 16 and 18 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 18, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2245,14 +2298,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 17 of another shape",
-    { version: 17, game: "Las" },
+    "version 16 of another shape",
+    { version: 16, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 17 with an archetype absent from the data",
+    "version 16 with an archetype absent from the data",
     changed((document) => {
-      document.version = 17;
+      document.version = 16;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -2509,8 +2562,31 @@ test("the document of version 13 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 15 is the one before the current version: its verbs of a program had no
-// target (D-443), so the load refuses it as another version before it reads any of its game (D-206).
+// The document of version 16 is the one before the current version 17: the toporek is not in its
+// backpacks, so the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 16 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V16.version, 16);
+  assertRefused(
+    "the document of version 16",
+    structuredClone(DOCUMENT_V16),
+    "version",
+  );
+  assertRefused(
+    "the document of version 16 with no manual map run",
+    structuredClone(HEADQUARTERS_V16),
+    "version",
+  );
+  assertRefused(
+    "the game of version 16 held under the current version",
+    { ...structuredClone(DOCUMENT_V16), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// The verbs of a program of the document of version 15 had no target (D-443), and the load refuses it
+// as another version before it reads any of its game (D-206).
 // invariant: save-version
 test("the document of version 15 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -4151,7 +4227,16 @@ Object.assign(CRAFTED, {
   "a combat result whose backpack holds 16 pieces, over the carrying capacity":
     (document) =>
       (fought(document).backpack = withNewItems(
-        withCatalogItems({ stick: 8, berry: 3, moss: 1, fiber: 1, bandage: 1 }),
+        {
+          ...withCatalogItems({
+            stick: 8,
+            berry: 3,
+            moss: 1,
+            fiber: 1,
+            bandage: 1,
+          }),
+          stoneHatchet: 0,
+        },
         1,
         1,
         0,
@@ -4856,7 +4941,16 @@ test("a document at the edges of what the gear admits loads", () => {
       document,
     ) =>
       (fought(document).backpack = withNewItems(
-        withCatalogItems({ stick: 9, berry: 2, moss: 1, fiber: 0, bandage: 0 }),
+        {
+          ...withCatalogItems({
+            stick: 9,
+            berry: 2,
+            moss: 1,
+            fiber: 0,
+            bandage: 0,
+          }),
+          stoneHatchet: 0,
+        },
         1,
         1,
         1,

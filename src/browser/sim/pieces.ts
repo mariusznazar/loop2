@@ -25,7 +25,7 @@ export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 
 /**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
- * the blows or the minutes it has already borne, which counts at the piece (D-471).
+ * the blows, the minutes or the uses it has already borne, which counts at the piece (D-471).
  */
 export type Piece = {
   kind: PieceKind;
@@ -44,6 +44,7 @@ const NUMBERED = {
   weapon: { names: ["damage", "blows"], limit: "blows" },
   clothing: { names: ["insulation", "minutes"], limit: "minutes" },
   shield: { names: ["reduction", "blows"], limit: "blows" },
+  tool: { names: ["shortening", "uses"], limit: "uses" },
 } as const satisfies Record<
   string,
   { names: readonly PieceNumberName[]; limit: PieceNumberName }
@@ -71,7 +72,7 @@ function drawsExactly(
  * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
  * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
  * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
- * draws name other numbers than those of its kind.
+ * draws name other numbers than those of its kind, or a tool with no verb and target (`serves`).
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
@@ -88,7 +89,8 @@ function rowOfKind(item: ItemId): {
   if (
     !keptPieceByPiece(item) ||
     given.length !== 1 ||
-    !drawsExactly(drawn, NUMBERED[given[0]].names)
+    !drawsExactly(drawn, NUMBERED[given[0]].names) ||
+    (given[0] === "tool" && row.serves === undefined)
   )
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
   return {
@@ -106,7 +108,7 @@ export function pieceNumberNames(item: ItemId): readonly PieceNumberName[] {
 
 /**
  * The number of a piece that its wear reaches when it breaks (D-145, D-471): the blows of a weapon
- * and of a shield, the minutes of a piece of clothing.
+ * and of a shield, the minutes of a piece of clothing, the uses of a tool.
  */
 export function wearLimit({
   kind,

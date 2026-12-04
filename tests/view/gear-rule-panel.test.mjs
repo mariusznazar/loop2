@@ -180,7 +180,8 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
     const cells = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
     // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
     // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
-    // place, in the order of the data: the weapons, the pocket items, then the clothing and the shield.
+    // place, in the order of the data: the weapons, the pocket items, then the clothing and the shield,
+    // and the hatchet, the last row of the data, a pocket item too (D-456, D-458).
     assert.deepEqual(cells.map(nameOf), [
       "Patyk",
       "Tłuk",
@@ -195,6 +196,7 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       "Kaftan ze skóry",
       "Kaftan z futra",
       "Tarcza ze skóry",
+      "Toporek",
     ]);
     assert.equal(cells[0].getAttribute("aria-pressed"), "true");
     assert.equal(cells[1].getAttribute("aria-pressed"), "false");

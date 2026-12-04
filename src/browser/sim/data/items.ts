@@ -1,3 +1,4 @@
+import type { ActionId } from "./actions.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
 import { RESOURCES, type ResourceId } from "./resources.js";
@@ -16,10 +17,17 @@ export type NumberDraw = {
 
 /**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
- * `clothing` and of `shield`. A piece of a kind carries each number its own row names (D-471).
+ * `clothing`, of `shield` and of `tool`. A piece of a kind carries each number its own row names
+ * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` stays the clothing's.
  */
 export type PieceNumberName =
-  "damage" | "blows" | "insulation" | "minutes" | "reduction";
+  | "damage"
+  | "blows"
+  | "insulation"
+  | "minutes"
+  | "reduction"
+  | "shortening"
+  | "uses";
 
 export type ItemDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
@@ -40,8 +48,8 @@ export type ItemDef = {
   keeping: "counted" | "piece-by-piece";
   /**
    * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
-   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`
-   * or `shield` is the centre of the draw.
+   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`,
+   * `shield` or `tool` is the centre of the draw.
    */
   drawn?: Partial<Record<PieceNumberName, NumberDraw>>;
   /** Present for an item that can be fed to a burning campfire. */
@@ -106,6 +114,23 @@ export type ItemDef = {
     blows: number;
   };
   /**
+   * Present for a tool kept piece by piece (D-469): the minutes by which one piece of it shortens the
+   * action it serves, and the uses it withstands before it breaks, which the wear of the piece reaches
+   * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`.
+   */
+  tool?: {
+    shortening: number;
+    uses: number;
+  };
+  /**
+   * Present for a tool: the verb of the action its `tool` shortens and the item that action takes as
+   * its target, named apart from the two numbers of the tool (D-469).
+   */
+  serves?: {
+    verb: ActionId;
+    target: ItemId;
+  };
+  /**
    * Present for an item held together by binding: the blows a weapon so marked withstands rise with
    * the bought ranks of „Mocne wiązanie” (D-379), and no other item's do.
    */
@@ -147,8 +172,9 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
+type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
   revealedBy: { kind: string; item?: string; creature?: string };
+  serves?: { verb: string; target: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -473,6 +499,35 @@ const ITEM_ROWS = {
       reduction: { width: 2, bonus: 1 },
       blows: { width: 6, bonus: 2 },
     },
+  },
+  stoneHatchet: {
+    name: "toporek",
+    plural: { few: "toporki", many: "toporków" },
+    icon: "hatchet",
+    iconTitle: "Hatchet icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "pocket",
+    // A tool, not a weapon: no target of „Uderz”, and the strike keeps its weapons alone.
+    // The shortening and the uses are the centres of the draw of a piece (D-472, D-18); the widths
+    // and bonuses of the draw below are the club's.
+    tool: { shortening: 4, uses: 30 },
+    // The verb and the target of the action the tool shortens (D-469).
+    serves: { verb: "gather", target: "stick" },
+    drawn: {
+      shortening: { width: 4, bonus: 1 },
+      uses: { width: 6, bonus: 2 },
+    },
+    // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
+    // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
   },
 } as const satisfies Record<ResourceId, ItemRow> & Record<string, ItemRow>;
 

@@ -20,6 +20,7 @@ wytyczne kodowania.
 | `src/browser/sim/character.ts`         | copy        | —        |
 | `src/browser/sim/combat-spells.ts`     | copy        | —        |
 | `src/browser/sim/combat.ts`            | copy        | —        |
+| `src/browser/sim/gathering.ts`         | copy        | —        |
 | `src/browser/sim/gear.ts`              | copy        | —        |
 | `src/browser/sim/hex.ts`               | copy        | —        |
 | `src/browser/sim/judging-record.ts`    | copy        | —        |
@@ -38,6 +39,7 @@ wytyczne kodowania.
 | `src/browser/sim/skills.ts`            | do not copy | —        |
 | `src/browser/sim/solving.ts`           | copy        | —        |
 | `src/browser/sim/spells.ts`            | copy        | —        |
+| `src/browser/sim/tools.ts`             | copy        | —        |
 | `src/browser/sim/trip.ts`              | copy        | —        |
 | `src/browser/sim/types.ts`             | copy        | —        |
 | `src/browser/sim/understanding.ts`     | copy        | —        |

@@ -476,12 +476,20 @@ function renewRefusal(
 
 /**
  * Why „Załóż — {rzecz}” cannot put a piece of `item` on (D-380, D-458), in the player's words: null
- * where it can. A reason about the state of a slot stands before the lack in the backpack.
+ * where it can. A reason about the state of a slot stands before the lack in the backpack. An item kept
+ * piece by piece that a slot it fits already holds is refused „już założone” in any case, also with
+ * every pocket taken; a counted item of a pocket fills the pockets one by one.
  */
 function equipRefusal(
   character: Pick<RunCharacter, "gear" | "backpack">,
   item: ItemId,
 ): string | null {
+  const held =
+    keptPieceByPiece(item) &&
+    gearSlots().some(
+      (slot) => fitsSlot(item, slot) && character.gear[slot] === item,
+    );
+  if (held) return `już założone: ${itemName(item)}`;
   const slot = equipSlot(character.gear, item);
   if (slot === null) return "kieszenie pełne";
   if (character.gear[slot] === item) return `już założone: ${itemName(item)}`;
@@ -707,12 +715,36 @@ export function healsInCombat(kind: Action["kind"]): boolean {
 }
 
 /**
+ * The reason a combat action that uses `item` finds no piece of it in its slots, beside the one of a
+ * strike with another weapon in the hand: „kieszenie pełne” for a healing action from the pockets, of an
+ * item that fits a pocket, where the backpack holds the item, since no pocket is empty or holds it
+ * (D-380); „brakuje 1 × {rzecz}” otherwise, the item lacking in the backpack as well.
+ */
+function missingInCombat(
+  character: Pick<RunCharacter, "backpack">,
+  action: Action,
+  item: ItemId,
+): string {
+  const fitsPocket = pieceSlots(action.kind).some((slot) =>
+    fitsSlot(item, slot),
+  );
+  if (
+    healsInCombat(action.kind) &&
+    fitsPocket &&
+    shortOfOne(character.backpack, item) === null
+  )
+    return "kieszenie pełne";
+  return `brakuje 1 × ${itemName(item)}`;
+}
+
+/**
  * Why a rule's action cannot be carried out in a combat turn at `health`, the health of the side that
  * picks in that turn: null where it can. Only an action of combat can, and one the data mark as also
  * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-380, D-458); one that
  * heals is refused at full health first (D-144, D-380); an action of combat that uses an item needs a
  * piece of it in one of its slots or, where one of them is empty, in the backpack (D-380, D-457), and a
- * strike with another weapon in the hand names that weapon before it names its own lack; a spell of
+ * strike with another weapon in the hand names that weapon before it names its own lack; a healing one
+ * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); a spell of
  * combat needs the nature energy of its price as the turns before left it (D-141, D-177).
  */
 function combatRefusal(
@@ -728,7 +760,8 @@ function combatRefusal(
   const item = combatItem(action);
   if (item !== null && combatPiece(run.character, action) === null)
     return (
-      otherInHand(run.character, action) ?? `brakuje 1 × ${itemName(item)}`
+      otherInHand(run.character, action) ??
+      missingInCombat(run.character, action, item)
     );
   return energyRefusal(run, action);
 }

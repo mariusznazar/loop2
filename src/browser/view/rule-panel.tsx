@@ -24,6 +24,7 @@ import type { MoveHint } from "./chronicle-entries.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { conditionNumber } from "../sim/program.js";
+import { actionTarget } from "../sim/skills.js";
 import type {
   Action,
   Condition,
@@ -219,11 +220,6 @@ function chosenLabel(pick: FieldPick | null): string {
   for (const section of pick ?? [])
     for (const cell of section.cells) if (cell.chosen) return cell.label;
   return "";
-}
-
-/** The item an action names as its target, undefined for an action that names none. */
-function itemOf(action: Action | null): ItemId | undefined {
-  return action !== null && namesItem(action) ? action.item : undefined;
 }
 
 /**
@@ -589,7 +585,9 @@ function FieldRow({
   const value = shown
     ? actionFieldValue(state, action)
     : chosenLabel(fieldPick);
-  const time = shown ? actionTime(state, action.kind, itemOf(action)) : null;
+  const time = shown
+    ? actionTime(state, action.kind, actionTarget(action))
+    : null;
   return (
     <div className="rule-panel-field">
       <span className="rule-panel-label">{label}</span>

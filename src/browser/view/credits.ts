@@ -1,4 +1,4 @@
-/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg` from its page. */
+/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg` and `hatchet.svg` from their pages. */
 export type IconCredit = {
   /** Author, as the source repository's licence file names the contributor of the icon's folder. */
   author: string;
@@ -12,12 +12,12 @@ export type IconCredit = {
 const CHANGES = "zmienione (bez tła, jasny kolor)";
 
 /**
- * The change made to `wood-pile.svg`, which was taken from its page as the download with no
- * background: only its colour was changed.
+ * The change made to `wood-pile.svg` and `hatchet.svg`, which were taken from their pages as the
+ * download with no background: only their colour was changed.
  */
 const COLOUR_CHANGED = "zmienione (zmieniony kolor)";
 
-/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg` excepted: it was taken from its page on game-icons.net. */
+/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg` and `hatchet.svg` excepted: they were taken from their pages on game-icons.net. */
 export const ICON_SOURCE_COMMIT = "82d948812bfe3f269ef8f731dcdb07b08160edc4";
 
 export const ICON_LICENCE = {
@@ -353,6 +353,11 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/tribal-shield.html",
     changes: CHANGES,
+  },
+  hatchet: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/hatchet.html",
+    changes: COLOUR_CHANGED,
   },
 };
 

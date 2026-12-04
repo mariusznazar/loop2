@@ -32,6 +32,7 @@ import {
   itemBelow,
   program,
   ravineClub,
+  slopeToporekKeeper,
   walkTo,
 } from "../sim/reference-programs.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
@@ -621,4 +622,28 @@ test("on Las — jar with two pieces of the chest, one of them worn, taken by th
   );
   for (const { gearPieces } of worn)
     assert.deepEqual(gearPieces.mainHand.numbers, WORN_PIECE.numbers);
+});
+
+// The toporek (D-456, D-458, D-467): the program of Zbocze makes a toporek from a stone, a stick and a
+// rope, puts it on with „Załóż — Toporek” and gathers sticks with it. Where a map run ends with a toporek
+// in a pocket that has worn, the game and the instrument agree on it, alike.
+// invariant: instrument-game-agreement
+test("on Zbocze with the program that makes a toporek and gathers sticks with it the instrument ends each seed as the game does, the pockets with it", () => {
+  const minutes = agrees({
+    mapId: "slope",
+    program: slopeToporekKeeper,
+    chest: { fiber: 3, stick: 8, berry: 4 },
+    solvedMaps: prerequisitesOf("slope"),
+  });
+  assert.ok(minutes.size > 1);
+  const toporki = ({ gearPieces }) =>
+    Object.values(gearPieces).filter((piece) => piece?.kind === "stoneHatchet");
+  assert.ok(
+    minutes.ended.some((game) => toporki(game).length > 0),
+    "precondition: some map run made a toporek and put it on",
+  );
+  assert.ok(
+    minutes.ended.some((game) => toporki(game).some(({ wear }) => wear > 0)),
+    "precondition: some map run gathered sticks with the toporek, so that it stands worn in a pocket",
+  );
 });

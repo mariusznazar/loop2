@@ -220,8 +220,8 @@ test("outside combat „Ucisk” is refused with „tylko w walce”, a bandage 
   assert.equal(chooseActivity(run, program).ruleId, 2);
 });
 
-test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie pełne” before „brakuje 1 × opatrunek”, and a bandage in a pocket or in the backpack is enough", () => {
-  // decision: D-380 "„Ucisk — {rzecz}” is refused with the same words and in the same order as „Opatrz — {rzecz}”, „zdrowie pełne” before „brakuje {ile} × {rzecz}”, the lack counted in the pockets together with the backpack that refills a pocket."
+test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie pełne” before „kieszenie pełne” and „brakuje 1 × opatrunek”, and a bandage in the backpack is enough only where a pocket is empty", () => {
+  // decision: D-380 "„Ucisk — {rzecz}” is refused with the words and in the order of „Opatrz — {rzecz}”, the lack counted in the pockets and the backpack together, and reads „kieszenie pełne”, after „zdrowie pełne”, where the thing lies in the backpack and no pocket is empty or holds it."
   // decision: D-144 "In one combat turn it gives back what „Opatrz” gives back with the same item, the bought ranks of „Mocniejszy zwój” included, never above full health, and at full health it is not carried out."
   const program = programFromRules(rule(ALWAYS, PRESSURE), rule(ALWAYS, KICK));
   const cases = [
@@ -270,7 +270,34 @@ test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie peł
       "blocked",
       "brakuje 1 × opatrunek",
     ],
+    [
+      "hurt, every pocket taken by other items, a bandage in the backpack",
+      100,
+      40,
+      { bandage: 1 },
+      { pocket1: "stoneHatchet", pocket2: "poultice", pocket3: "poultice" },
+      "blocked",
+      "kieszenie pełne",
+    ],
+    [
+      "hurt, every pocket taken by other items, no bandage anywhere",
+      100,
+      40,
+      {},
+      { pocket1: "stoneHatchet", pocket2: "poultice", pocket3: "poultice" },
+      "blocked",
+      "brakuje 1 × opatrunek",
+    ],
     ["full, no bandage anywhere", 100, 100, {}, {}, "blocked", "zdrowie pełne"],
+    [
+      "full, every pocket taken by other items, a bandage in the backpack",
+      100,
+      100,
+      { bandage: 1 },
+      { pocket1: "stoneHatchet", pocket2: "poultice", pocket3: "poultice" },
+      "blocked",
+      "zdrowie pełne",
+    ],
   ];
   for (const [
     name,

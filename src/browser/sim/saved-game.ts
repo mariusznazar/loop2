@@ -118,9 +118,11 @@ import type {
  * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
  * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
  * D-195). Version 16 holds the three verbs that took a target, „Zjedz”, „Zasil” and „Zapal”, each with
- * its item in every program and every action where it stands (D-443, D-401).
+ * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
+ * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
+ * (D-469, D-471, D-206).
  */
-export const SAVED_GAME_VERSION = 16;
+export const SAVED_GAME_VERSION = 17;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -717,8 +719,9 @@ function gear(value: unknown): Gear {
 /**
  * The least and the most of each number of a piece (D-471): the damage of a blow and the reduction of
  * a shield from 0, the blows and the minutes a piece withstands from 1, since a piece breaks at the
- * blow or the minute that reaches them, and the insulation of clothing, a whole percent (D-58), from
- * 0 to 100.
+ * blow or the minute that reaches them, the insulation of clothing, a whole percent (D-58), from 0 to
+ * 100, and the shortening and the uses of a tool from 1, since a tool shortens by a whole minute at
+ * least and breaks at the use that reaches its uses (D-469, D-471).
  */
 const PIECE_NUMBER_BOUNDS: Record<
   PieceNumberName,
@@ -729,12 +732,14 @@ const PIECE_NUMBER_BOUNDS: Record<
   insulation: { least: 0, most: 100 },
   minutes: { least: 1, most: Number.MAX_SAFE_INTEGER },
   reduction: { least: 0, most: Number.MAX_SAFE_INTEGER },
+  shortening: { least: 1, most: Number.MAX_SAFE_INTEGER },
+  uses: { least: 1, most: Number.MAX_SAFE_INTEGER },
 };
 
 /**
  * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, with exactly the numbers its
- * kind names, each a safe integer within the bounds of that number, and its wear, the blows or the
- * minutes it has borne, from 0 and below the number it breaks at (`wearLimit`).
+ * kind names, each a safe integer within the bounds of that number, and its wear, the blows, the
+ * minutes or the uses it has borne, from 0 and below the number it breaks at (`wearLimit`).
  */
 function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);

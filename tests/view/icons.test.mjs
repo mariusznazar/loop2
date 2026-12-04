@@ -126,12 +126,15 @@ const CHANGES = "zmienione (bez tła, jasny kolor)";
 /**
  * How each icon file differs from its source. The files copied from the source repository had a
  * black background removed and the shape drawn light; `wood-pile.svg` was taken from its page as
- * the download with no background, so only its colour was changed.
+ * the download with no background, so only its colour was changed; `hatchet.svg` the same way.
  */
-const CHANGES_OF = { "wood-pile": "zmienione (zmieniony kolor)" };
+const CHANGES_OF = {
+  "wood-pile": "zmienione (zmieniony kolor)",
+  hatchet: "zmienione (zmieniony kolor)",
+};
 const changesOf = (icon) => CHANGES_OF[icon] ?? CHANGES;
 
-test("each icon credit says how the file differs from its source, the one taken with no background by its colour alone", () => {
+test("each icon credit says how the file differs from its source, those taken with no background by their colour alone", () => {
   for (const [icon, credit] of Object.entries(ICON_CREDITS))
     assert.equal(credit.changes, changesOf(icon), icon);
 });
@@ -210,13 +213,14 @@ const TITLES = {
   "leather-vest": "Leather vest icon",
   "fur-shirt": "Fur shirt icon",
   "tribal-shield": "Tribal shield icon",
+  hatchet: "Hatchet icon",
 };
 
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the three weapons, the five pieces of
- * clothing and the shield, in the order of the data (items.ts). The mushroom and the herb are resources, so
+ * clothing, the shield and the hatchet, in the order of the data (items.ts). The mushroom and the herb are resources, so
  * they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -246,6 +250,7 @@ const ITEM_ICONS = [
   { name: "kaftan ze skóry", icon: "leather-vest" },
   { name: "kaftan z futra", icon: "fur-shirt" },
   { name: "tarcza ze skóry", icon: "tribal-shield" },
+  { name: "toporek", icon: "hatchet" },
 ];
 
 /** Where the lines of the section after the items' stand: the two campfires' and the actions'. */

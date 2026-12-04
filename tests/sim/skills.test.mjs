@@ -320,6 +320,36 @@ test("every walking action with Długi krok rank three lasts at least one minute
   }
 });
 
+// invariant: action-duration-minimum
+// D-374: a gathering shortened by a toporek of 12 minutes lasts one minute, not 10 - 12.
+test("a gathering shortened by a toporek lasts at least one game minute", () => {
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute"
+  const gear = Object.fromEntries(
+    [
+      "mainHand",
+      "secondHand",
+      "head",
+      "torso",
+      "legs",
+      "pocket1",
+      "pocket2",
+      "pocket3",
+    ].map((slot) => [slot, null]),
+  );
+  const character = {
+    gear: { ...gear, pocket1: "stoneHatchet" },
+    gearPieces: {
+      ...gear,
+      pocket1: {
+        kind: "stoneHatchet",
+        numbers: { shortening: 12, uses: 30 },
+        wear: 0,
+      },
+    },
+  };
+  assert.equal(actionMinutes(10, "gather", {}, "stick", character), 1);
+});
+
 test("numeric branches shorten exploration, crafting, both spells and eating at action start", () => {
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   for (const [action, skill, purchased, expected] of [
@@ -896,7 +926,7 @@ const TWIG = {
 test("a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
   // decision: D-379 "„Mocne wiązanie” and „Sprawne ręce” take their targets from the game's data — the mark of binding of an item and the pairs of an action and a target that grow the tree — and not from names of items in the code, so a later item of this tree gets them by a row of data"
-  // decision: D-374 "An action shortened by bought branches lasts at least one game minute"
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute"
   assert.ok(!Object.hasOwn(ITEMS, "twig"), "precondition: no item twig");
   const pairs = SKILLS.toolmaking.grownBy;
   const pairCount = pairs.length;

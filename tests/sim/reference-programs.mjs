@@ -963,6 +963,80 @@ export const deadZoneClubAndBandages = program({
   ],
 });
 
+/**
+ * For Zbocze, which lays stone: the program of `slopeStoneKeeper` that makes a toporek and gathers
+ * sticks with it. Its group "Pas", under the group of combat, puts the toporek on with „Załóż —
+ * Toporek”: into the first empty pocket while no pocket holds one, and refused otherwise, so a spare
+ * waits in the backpack. The group "Narzędzia" makes the rope from the fibre the chest holds, since
+ * Zbocze lays none, and then the toporek from a stone, a stick and the rope. It takes three fibres,
+ * eight sticks and four berries from the chest; the backpack holds fifteen pieces, so the fibres and
+ * the sticks come first and the berries give way. Its thresholds are those of `slopeStoneKeeper`,
+ * written once and not tuned to a result.
+ */
+export const slopeToporekKeeper = program({
+  take: [
+    ["fiber", 3],
+    ["stick", 8],
+    ["berry", 4],
+  ],
+  bring: [["stone", 15], ...STICKS_AND_BERRIES_OUT],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    FIGHT,
+    { name: "Pas", rules: [[always, equip("stoneHatchet")]] },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36),
+      rules: [
+        [always, lightFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [always, walkToFire],
+        [always, feedFire],
+        [always, explore],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Głód",
+      when: satietyBelow(50),
+      rules: [
+        [itemBelow("berry", 1), gather("berry")],
+        [itemBelow("berry", 1), walkTo("berry")],
+      ],
+    },
+    {
+      name: "Narzędzia",
+      rules: [
+        [itemBelow("rope", 1), craft("rope")],
+        [itemBelow("stoneHatchet", 1), craft("stoneHatchet")],
+      ],
+    },
+    {
+      name: "Z dala od ogniska",
+      when: awayFromFire,
+      rules: [
+        [itemBelow("stone", 10), gather("stone")],
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stick", 3), gather("stick")],
+        [always, explore],
+        [always, walkToFire],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 2), gather("berry")],
+        [itemBelow("stick", 3), gather("stick")],
+        [itemBelow("stone", 10), walkTo("stone")],
+        [itemBelow("stick", 3), walkTo("stick")],
+        [itemBelow("berry", 2), walkTo("berry")],
+        [itemBelow("stone", 10), wander],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -994,4 +1068,5 @@ export const REFERENCE_PROGRAMS = {
   forestSettledWrap,
   forestDeepSparkBest,
   deadZoneClubAndBandages,
+  slopeToporekKeeper,
 };

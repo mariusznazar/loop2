@@ -1,8 +1,8 @@
 // The line of the gear under the backpack line on the screen of a map run (D-311, D-455): the main
-// hand first, with the blows its weapon has left (D-467), then the pockets, each piece named with the
-// words of its place and of its item. The same words of the wear serve the screen Postać (D-467), and
-// the words of a piece, which follow its kind, serve its other slots and the chest list of Siedziba
-// (D-461, D-475).
+// hand first, with the blows its weapon has left (D-467), then the pockets, each named with the words
+// of its place and of its item, and a tool of a pocket with the uses it has left (D-467). The same
+// words of the wear of the weapon serve the screen Postać (D-467), and the words of a piece, which
+// follow its kind, serve its other slots and the chest list of Siedziba (D-461, D-475).
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
@@ -33,17 +33,35 @@ function damageCount(damage: number): string {
   return `${damage} ${noun}`;
 }
 
+/** „{Przedmiot} — {n}/{limit}”, the start of the words of a piece: {limit} its own limit (`wearLimit`) and {n} that limit less its wear. */
+function nameAndLeft(piece: Piece): string {
+  const limit = wearLimit(piece);
+  return `${capitalized(ITEMS[piece.kind].name)} — ${limit - piece.wear}/${limit}`;
+}
+
+/**
+ * The words of the wear of a tool (D-467): „{Przedmiot} — {n}/{limit} użyć”, as in „Toporek — 24/30
+ * użyć”. The line of the gear of a map run gives these alone, and `pieceWords` the shortening after
+ * them. Pure.
+ */
+function usesWords(piece: Piece): string {
+  return `${nameAndLeft(piece)} użyć`;
+}
+
 /**
  * The words of a piece kept piece by piece, which follow its kind (D-467, D-471): of a weapon „{Przedmiot}
  * — {n}/{limit} ciosów, {d} obrażeń”, as in „Tłuk — 16/22 ciosów, 14 obrażeń”, {d} its damage; of a
  * piece of clothing „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, {p} its insulation; of a shield
- * „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow. {limit}
- * is the piece's own blows or minutes (`wearLimit`) and {n} that limit less its wear. Pure.
+ * „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow; of a tool
+ * „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”, as in „Toporek — 24/30 użyć, 4 min szybciej”, {m}
+ * the minutes by which it shortens. {limit} is the piece's own blows, minutes or uses (`wearLimit`) and
+ * {n} that limit less its wear. Pure.
  */
 export function pieceWords(piece: Piece): string {
   const row = ITEMS[piece.kind];
-  const limit = wearLimit(piece);
-  const start = `${capitalized(row.name)} — ${limit - piece.wear}/${limit}`;
+  if (row.tool !== undefined)
+    return `${usesWords(piece)}, ${piece.numbers.shortening!} min szybciej`;
+  const start = nameAndLeft(piece);
   if (row.clothing !== undefined)
     return `${start} min, −${piece.numbers.insulation!} % chłodu`;
   if (row.shield !== undefined)
@@ -70,12 +88,36 @@ export function mainHandWords(
 }
 
 /**
+ * The parts of the line of the gear for the pockets, in the order of the pockets (D-467): each tool on
+ * its own with the uses it has left, as in „toporek pod ręką (Toporek — 24/30 użyć)”, and each item
+ * counted in pieces once, with its count, where a pocket first holds it, as in „2 × opatrunek pod
+ * ręką”, the count left out for one. Of the kinds kept piece by piece the data fit tools alone into a
+ * pocket.
+ */
+function pocketParts(gear: Gear, gearPieces: GearPieces): string[] {
+  const held: { item: ItemId; piece: Piece | null; count: number }[] = [];
+  for (const slot of Object.keys(GEAR_SLOTS) as GearSlot[]) {
+    const item = gear[slot];
+    if (GEAR_SLOTS[slot] !== "pocket" || item === null) continue;
+    const piece = gearPieces[slot];
+    const counted =
+      piece === null ? held.find((other) => other.item === item) : undefined;
+    if (counted === undefined) held.push({ item, piece, count: 1 });
+    else counted.count += 1;
+  }
+  return held.map(({ item, piece, count }) => {
+    const many = count === 1 ? "" : `${count} × `;
+    const worn = piece === null ? "" : ` (${usesWords(piece)})`;
+    return `${many}${ITEMS[item].name} ${GEAR_PLACES.pocket.line}${worn}`;
+  });
+}
+
+/**
  * The line of the gear of a character of a map run: „Wyposażenie: ” and the main hand's piece with the
  * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
- * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then each item
- * the pockets hold with its count, in the order the pockets first hold it (for instance „2 × opatrunek
- * pod ręką”, the count left out for one piece); „nic” where the character holds nothing. Pure: it reads
- * the character and changes nothing.
+ * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then what the
+ * pockets hold (`pocketParts`); „nic” where the character holds nothing. Pure: it reads the character
+ * and changes nothing.
  */
 export function gearLine(character: {
   gear: Gear;
@@ -90,16 +132,7 @@ export function gearLine(character: {
       `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${worn === null ? "" : ` (${worn})`}`,
     );
   }
-  const pockets = new Map<ItemId, number>();
-  for (const slot of Object.keys(GEAR_SLOTS) as GearSlot[]) {
-    const item = gear[slot];
-    if (GEAR_SLOTS[slot] !== "pocket" || item === null) continue;
-    pockets.set(item, (pockets.get(item) ?? 0) + 1);
-  }
-  for (const [item, count] of pockets) {
-    const piece = count === 1 ? "" : `${count} × `;
-    parts.push(`${piece}${ITEMS[item].name} ${GEAR_PLACES.pocket.line}`);
-  }
+  parts.push(...pocketParts(gear, gearPieces));
   return parts.length === 0
     ? "Wyposażenie: nic"
     : `Wyposażenie: ${parts.join(", ")}`;

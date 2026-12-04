@@ -121,3 +121,23 @@ test("a chest of two clubs alone counts them as two in its heading, and no count
     ]);
   });
 });
+
+// Catches a toporek of the chest that stands as one counted line, and one with the words of a weapon,
+// with damage a tool has none of.
+test("a toporek of the chest stands on its own line with the uses it has left and the minutes by which it shortens", async () => {
+  // decision: D-475 "The chest list of Siedziba under the heading of D-184 names each piece of a kind kept piece by piece on a line of its own, with its numbers, in the order the pieces came into the chest, and a counted item as one kind with its count."
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  await withPage(async (page) => {
+    const state = withChest(
+      createCharacter(newGame(), "Ala").state,
+      { stick: 1, stoneHatchet: 1 },
+      [{ kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 6 }],
+    );
+    await mount(page, propsOf(state));
+
+    assert.deepEqual(chestItems(page.root), [
+      "patyk: 1",
+      "Toporek — 24/30 użyć, 4 min szybciej",
+    ]);
+  });
+});

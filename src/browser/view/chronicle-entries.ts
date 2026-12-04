@@ -349,14 +349,15 @@ function revealed(
  * The entry one event of the simulation gives (D-340, D-341, D-344, D-345): the start of a program
  * rule's action in the words of its row, the start of a wait in the words of „Teraz”, a discovery as
  * the band's text for the state returned with it, a loss of the streak, a campfire going out, a
- * death in the words of „Teraz”, a completion in the map's text, the refill of an empty slot in a
- * turn of an encounter, in the words the paragraph writes it in, with no actor (D-340, D-457), and the
- * loot of a beaten attack (D-340, D-480). Null for every other event, a turn of an encounter with no
- * refill among them; the break of a
- * weapon in a turn is no entry of this function, since a turn can give both, and `eventEntries`
- * gives it (D-340). An attack gives no entry here, since the chronicle places the paragraph of the
- * encounter itself (D-147), and whether a wait's start gives an entry is the chronicle's to decide.
- * `after` is the game state of the result the event came with. Pure.
+ * death in the words of „Teraz”, a completion in the map's text, the break of a piece a gathering
+ * wore out, „{Przedmiot} pękł” with no actor, at the minute the gathering ends (D-340, D-145), the
+ * refill of an empty slot in a turn of an encounter, in the words the paragraph writes it in, with no
+ * actor (D-340, D-457), and the loot of a beaten attack (D-340, D-480). Null for every other event, a
+ * turn of an encounter with no refill among them; the break of a weapon in a turn is no entry of this
+ * function, since a turn can give both it and a refill, and `eventEntries` gives it (D-340). An attack
+ * gives no entry here, since the chronicle places the paragraph of the encounter itself (D-147), and
+ * whether a wait's start gives an entry is the chronicle's to decide. `after` is the game state of the
+ * result the event came with. Pure.
  */
 export function eventEntry(
   event: GameEvent,
@@ -410,6 +411,13 @@ export function eventEntry(
             role: "positive",
           }
         : null;
+    case "pieceBroke":
+      return {
+        kind: "action",
+        minute: event.minute,
+        text: `${capitalized(ITEMS[event.item].name)} pękł`,
+        role: "text",
+      };
     case "combatExchange":
       return refillEntry(event);
     case "looted":
@@ -474,8 +482,9 @@ function refillEntry(turn: CombatTurn): ChronicleEntry | null {
 
 /**
  * The entry of the break of the weapon a turn's strike broke, „{Przedmiot} pękł” with no actor, at
- * the game minute the turns of the encounter resolve (D-340, D-145). Read from the turn itself, never
- * from a comparison of readings. Null for a turn whose strike broke nothing.
+ * the game minute the turns of the encounter resolve (D-340, D-145); the break of a toporek outside
+ * combat is the entry `eventEntry` gives its own event. Read from the turn itself, never from a
+ * comparison of readings. Null for a turn whose strike broke nothing.
  */
 function breakEntry(turn: CombatTurn): ChronicleEntry | null {
   const action = turn.exchange.characterAction;

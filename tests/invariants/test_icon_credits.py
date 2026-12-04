@@ -118,6 +118,7 @@ AUTHORS = {
     "leather-vest.svg": "Lorc",
     "fur-shirt.svg": "Delapouite",
     "tribal-shield.svg": "Delapouite",
+    "hatchet.svg": "Delapouite",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
@@ -137,7 +138,8 @@ AUTHORS = {
 # game-icons-animal-hide-title, game-icons-saber-tooth-title, game-icons-plain-dagger-title,
 # game-icons-stone-spear-title, game-icons-bone-knife-title, game-icons-paw-title,
 # game-icons-winter-hat-title, game-icons-poncho-title, game-icons-trousers-title,
-# game-icons-leather-vest-title, game-icons-fur-shirt-title and game-icons-tribal-shield-title).
+# game-icons-leather-vest-title, game-icons-fur-shirt-title, game-icons-tribal-shield-title and
+# game-icons-hatchet-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -192,6 +194,7 @@ TITLES = {
     "leather-vest.svg": "Leather vest icon",
     "fur-shirt.svg": "Fur shirt icon",
     "tribal-shield.svg": "Tribal shield icon",
+    "hatchet.svg": "Hatchet icon",
 }
 
 REACT_DRIVER = r"""
