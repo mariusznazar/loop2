@@ -20,6 +20,7 @@ wytyczne kodowania.
 | `src/browser/sim/character.ts`         | copy        | —        |
 | `src/browser/sim/combat-spells.ts`     | copy        | —        |
 | `src/browser/sim/combat.ts`            | copy        | —        |
+| `src/browser/sim/gathering.ts`         | copy        | —        |
 | `src/browser/sim/gear.ts`              | copy        | —        |
 | `src/browser/sim/hex.ts`               | copy        | —        |
 | `src/browser/sim/judging-record.ts`    | copy        | —        |
