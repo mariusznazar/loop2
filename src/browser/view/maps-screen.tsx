@@ -229,12 +229,6 @@ function WhoHint({
   tracker: MapsScreenHints | undefined;
   hints: readonly StandingHint[];
 }) {
-  // The first draw comes before the page places the screen, and a frame outside the page counts no
-  // stood (react-hint.tsx); the frame is read again once the effect runs, when it stands in the page.
-  const [, redraw] = useState(0);
-  useEffect(() => {
-    redraw((count) => count + 1);
-  }, []);
   if (tracker === undefined) return null;
   return (
     <ReactHints

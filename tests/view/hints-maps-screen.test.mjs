@@ -36,7 +36,10 @@ const propsOf = (state) => ({
 
 /**
  * The screen Mapy built over the state of `state` with a tracker of the hints among its controls,
- * mounted in `root`. `calls` records each call the screen makes to the tracker.
+ * mounted in `root` and drawn again there, as the page draws it at its next reading of the clock: its
+ * first draw comes before the page places it, and jsdom has no watch of sizes, by which a browser
+ * reads the frames of a screen once it stands in the page. `calls` records each call the screen makes
+ * to the tracker.
  */
 async function mapsScreen(root, tracker, state, calls) {
   const recorded = Object.fromEntries(
@@ -62,6 +65,7 @@ async function mapsScreen(root, tracker, state, calls) {
     screen = createMapsScreen({ controls, props: propsOf(state) });
     root.append(screen.element);
   });
+  await inAct(() => screen.update(propsOf(state)));
   return screen;
 }
 
