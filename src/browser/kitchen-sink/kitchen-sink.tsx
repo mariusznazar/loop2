@@ -15,6 +15,7 @@
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FormsSection, MenuSection } from "./account-samples.js";
+import { HintsSection } from "./hint-samples.js";
 import { ControlsSection, emptyNumberInput } from "./control-samples.js";
 import { RolesSection } from "./role-samples.js";
 import { TilesSection } from "./tile-samples.js";
@@ -33,6 +34,7 @@ function Page() {
       <MenuSection />
       <RolesSection />
       <TilesSection />
+      <HintsSection />
     </>
   );
 }

@@ -257,3 +257,34 @@
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
+
+/*
+ * The samples of the hint frame (D-482): the three samples side by side, each with its name under it,
+ * and a line of made-up text under each stack that the frame covers in part, as it covers the screen.
+ */
+.hint-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.hint-figure {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hint-figure figcaption,
+.hint-reasons {
+  color: var(--text-label);
+}
+
+.hint-reasons {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.hint-sample-under {
+  margin: 0;
+}

@@ -1065,3 +1065,47 @@ header .failure-line {
     translate: -100%;
   }
 }
+
+/*
+ * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
+ * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
+ * frame in `window-frame` laid over the screen as a layer, on `panel`, with its text in `text-secondary`
+ * and its „✕” at the right end of its first line, and no shadow; it is as wide as the area it lies in. The
+ * hints of the stack stand one under another, and a frame lies over what stands under it, which the window
+ * of a rule over the stack covers in turn (z-index 1 of `.rule-panel`).
+ */
+.hint-place {
+  height: 0;
+}
+
+.hint {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-m);
+  background: var(--panel);
+  color: var(--text-secondary);
+  border: var(--frame-width) solid var(--window-frame);
+}
+
+.hint-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The frame in the phone layout (D-396): the frame keeps the width of its area, the text breaks inside it,
+ * and „✕” holds the touch target's minimum; the rule of every `.button` above gives the minimum already, and
+ * this block names the frame's own button as well.
+ */
+@media (width < 1280px) {
+  .hint .button {
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+}
