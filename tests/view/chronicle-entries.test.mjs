@@ -5,10 +5,15 @@
 // is the rule's row, „{condition} → {action}”, in the words of the data's labels.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { sameHex } from "../../dist/browser/sim/hex.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {
   copyChangeTexts,
+  eventEntries,
   eventEntry,
 } from "../../dist/browser/view/chronicle-entries.js";
+import { programFromRules, ruleActivity } from "../sim/program-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const rule = (id, action, condition = ALWAYS) => ({ id, condition, action });
@@ -279,4 +284,62 @@ test("the start of „Wytwórz” and of „Opatrz” gives its entry in the wor
     role: "text",
   });
   assert.equal(entryOf(TEND_BANDAGE).text, "Opatrz — Opatrunek");
+});
+
+/**
+ * A map run of Las at minute 40, one minute before the end of a „Zbierz — Patyk” of 6 minutes that
+ * started at minute 35, its character holding in the first pocket a toporek of 4 minutes with one use
+ * left of its 30.
+ */
+function lastUseOfToporek() {
+  const forest = MAPS.forest;
+  const stick = forest.resources[0].id;
+  const idle = programFromRules();
+  const { run } = newMapRun(forest, 3, idle, {
+    mapId: "forest",
+    characterId: 1,
+  });
+  const gathering = {
+    ...run,
+    minute: 40,
+    tiles: run.tiles.map((tile) =>
+      sameHex(tile.at, run.character.at)
+        ? { ...tile, revealed: true, stock: { [stick]: 12 } }
+        : tile,
+    ),
+    character: {
+      ...run.character,
+      gear: { ...run.character.gear, pocket1: "stoneHatchet" },
+      gearPieces: {
+        ...run.character.gearPieces,
+        pocket1: {
+          kind: "stoneHatchet",
+          numbers: { shortening: 4, uses: 30 },
+          wear: 29,
+        },
+      },
+    },
+    current: {
+      activity: ruleActivity({ kind: "gather", resource: stick }),
+      startMinute: 35,
+      endMinute: 41,
+      stepTo: null,
+    },
+  };
+  return { gathering, forest, idle };
+}
+
+// Catches a break with no entry of the chronicle, an entry with an actor or other words, one given twice,
+// and one at the minute the gathering started instead of the one in which it ends.
+test("the gathering that takes the last use of a toporek gives one entry „Toporek pękł” with no actor, at the game minute in which the gathering ends", () => {
+  // decision: D-340 "The break of a hatchet (D-145) gives one entry of its own, „Toporek pękł”, with no name of an actor, at the game minute in which the „Zbierz — Patyk” that took its last use ends."
+  const { gathering, forest, idle } = lastUseOfToporek();
+  const stepped = stepMinute(gathering, forest, idle);
+  const entries = stepped.events.flatMap((event) =>
+    eventEntries(event, { run: stepped.run }),
+  );
+  assert.deepEqual(
+    entries.filter((entry) => entry.text.includes("pękł")),
+    [{ kind: "action", minute: 41, text: "Toporek pękł", role: "text" }],
+  );
 });

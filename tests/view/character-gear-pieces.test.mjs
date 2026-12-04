@@ -48,6 +48,24 @@ const SECOND_CLUB = {
 };
 /** The club the hand holds: 12 damage and 20 blows, 6 of them worn. */
 const HELD_CLUB = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 6 };
+/** A toporek of 4 minutes of shortening and 30 uses, 6 of them worn. */
+const WORN_TOPOREK = {
+  kind: "stoneHatchet",
+  numbers: { shortening: 4, uses: 30 },
+  wear: 6,
+};
+/** A toporek of 5 minutes of shortening and 33 uses, none worn. */
+const NEW_TOPOREK = {
+  kind: "stoneHatchet",
+  numbers: { shortening: 5, uses: 33 },
+  wear: 0,
+};
+/** A pair of leggings of fibre: 12 % of insulation and 600 minutes, 100 of them worn. */
+const LEGGINGS = {
+  kind: "fiberLeggings",
+  numbers: { insulation: 12, minutes: 600 },
+  wear: 100,
+};
 
 /**
  * The new game's state with its one character, whose gear, gear pieces and chest are given: the chest's
@@ -225,5 +243,77 @@ test("a stick of the chest keeps one cell with its count, and a touch on it send
     ]);
     await press(cellsOf(page.root)[0]);
     assert.deepEqual(sent, [["putOn", "mainHand", "stick"]]);
+  });
+});
+
+/** The state of a character with the club in its hand, leggings on, a toporek in the first and the third pocket and a bandage in the second. */
+const withToporeks = () =>
+  stateWith({
+    gear: {
+      ...NOTHING,
+      mainHand: "club",
+      legs: "fiberLeggings",
+      pocket1: "stoneHatchet",
+      pocket2: "bandage",
+      pocket3: "stoneHatchet",
+    },
+    gearPieces: {
+      ...NO_PIECES,
+      mainHand: HELD_CLUB,
+      legs: LEGGINGS,
+      pocket1: WORN_TOPOREK,
+      pocket3: NEW_TOPOREK,
+    },
+  });
+
+// Catches the line of a toporek missing under the tiles, one standing before that of „Nogi” or out of the
+// order of the pockets, and a line of a pocket whose item is counted.
+test("each pocket that holds a toporek gives a line under the tiles after that of „Nogi”, in the order of the pockets, and a pocket with a bandage none", async () => {
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  await withPage(async (page) => {
+    await mount(page, propsOf(withToporeks()));
+    assert.deepEqual(
+      all(page.root, ".character-gear-wear").map((line) => line.textContent),
+      [
+        "Tłuk — 14/20 ciosów, 12 obrażeń",
+        "Nogawice z włókna — 500/600 min, −12 % chłodu",
+        "Toporek — 24/30 użyć, 4 min szybciej",
+        "Toporek — 33/33 użyć, 5 min szybciej",
+      ],
+    );
+  });
+});
+
+// Catches a tile of a pocket that shows the words beside the icon, one whose name for a reader of the
+// screen has no numbers, and a header of the pick or a cell of the chest without them.
+test("the tile of a pocket with a toporek keeps its icon alone and names the toporek by its words, as the header of its pick and a cell of the chest do", async () => {
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  await withPage(async (page) => {
+    const state = withToporeks();
+    await mount(page, {
+      ...propsOf({
+        ...state,
+        team: {
+          ...state.team,
+          chest: { pieces: { stoneHatchet: 1 } },
+          chestPieces: [NEW_TOPOREK],
+        },
+      }),
+    });
+    const pocket = tile(page.root, "pocket1");
+    assert.equal(
+      pocket.getAttribute("aria-label"),
+      "Kieszeń 1: Toporek — 24/30 użyć, 4 min szybciej",
+    );
+    assert.equal(pocket.textContent, "", "the tile keeps its icon alone");
+    await press(pocket);
+    assert.equal(
+      headingOf(page.root),
+      "Kieszeń 1: Toporek — 24/30 użyć, 4 min szybciej",
+    );
+    assert.deepEqual(
+      facesOf(page.root).map((face) => face.name),
+      ["Toporek — 33/33 użyć, 5 min szybciej", "Zdejmij"],
+    );
   });
 });

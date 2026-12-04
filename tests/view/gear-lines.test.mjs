@@ -1,14 +1,16 @@
 // The line of the gear under the backpack line on the screen of a map run and the words of the wear of the
 // weapon in the main hand (D-311, D-467, D-471): pure functions of the gear, the pieces of the kinds kept
 // piece by piece, the counts of blows lost and the skills of a character, naming the main hand first, its
-// blows left right after its piece, and the pockets after it, with the words of the data. The expected
-// values are written out here, not read back from the data: the club of the data withstands 20 blows and
-// strikes for 12, and the stick withstands 8 (D-145, D-379).
+// blows left right after its piece, and the pockets after it, each toporek with its uses left, with the
+// words of the data. The expected values are written out here, not read back from the data: the club of
+// the data withstands 20 blows and strikes for 12, and the stick withstands 8 (D-145, D-379); the
+// toporeks of these cases carry numbers of their own (D-471).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   gearLine,
   mainHandWords,
+  pieceWords,
   wearWords,
 } from "../../dist/browser/view/gear-lines.js";
 
@@ -181,6 +183,88 @@ test("the function changes neither the gear, the pieces nor the counts it is giv
   const before = structuredClone(character);
   gearLine(character);
   assert.deepEqual(character, before);
+});
+
+/** A toporek of 4 minutes of shortening, worn by `worn` of its `uses`, as the simulation holds it. */
+const toporekPiece = (worn, uses = 30) => ({
+  kind: "stoneHatchet",
+  numbers: { shortening: 4, uses },
+  wear: worn,
+});
+
+// Catches the words of a tool built as those of a weapon, with damage it has none of, and a count that
+// is not its uses less its wear.
+test("the words of a toporek give the uses it has left out of its own and the minutes by which it shortens", () => {
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  assert.equal(
+    pieceWords(toporekPiece(6)),
+    "Toporek — 24/30 użyć, 4 min szybciej",
+  );
+});
+
+// Catches a line that names a toporek of a pocket with no wear, one that gives its minutes, and one that
+// puts it after the counted items against the order of the pockets.
+test("a toporek in a pocket stands in the line of the gear with the uses it has left and no minutes", () => {
+  // decision: D-467 "Of a hatchet in a pocket of the belt the player reads how many uses it has left out of the uses its piece withstands (D-471), in the form „{Przedmiot} — {n}/{limit} użyć”."
+  assert.equal(
+    gearLine(
+      holding(
+        {
+          ...EMPTY,
+          mainHand: "stick",
+          pocket1: "stoneHatchet",
+          pocket2: "bandage",
+          pocket3: "bandage",
+        },
+        NEW,
+        {},
+        { ...NO_PIECES, pocket1: toporekPiece(6) },
+      ),
+    ),
+    "Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), toporek pod ręką (Toporek — 24/30 użyć), 2 × opatrunek pod ręką",
+  );
+});
+
+// Catches two toporeks counted together as „2 × toporek pod ręką”, which hides that they differ in wear,
+// and an order of the line that is not that of the pockets.
+test("each toporek of the pockets stands on its own in the order of the pockets, the counted items staying grouped", () => {
+  // decision: D-467 "On the screen of a map run each such hatchet stands on its own in the line of the gear, in the order of the pockets, as „{rzecz} pod ręką ({Przedmiot} — {n}/{limit} użyć)”, such as „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes."
+  assert.equal(
+    gearLine(
+      holding(
+        {
+          ...EMPTY,
+          pocket1: "stoneHatchet",
+          pocket2: "bandage",
+          pocket3: "stoneHatchet",
+        },
+        NEW,
+        {},
+        {
+          ...NO_PIECES,
+          pocket1: toporekPiece(6),
+          pocket3: toporekPiece(0, 33),
+        },
+      ),
+    ),
+    "Wyposażenie: toporek pod ręką (Toporek — 24/30 użyć), opatrunek pod ręką, toporek pod ręką (Toporek — 33/33 użyć)",
+  );
+  assert.equal(
+    gearLine(
+      holding(
+        {
+          ...EMPTY,
+          pocket1: "bandage",
+          pocket2: "stoneHatchet",
+          pocket3: "bandage",
+        },
+        NEW,
+        {},
+        { ...NO_PIECES, pocket2: toporekPiece(29) },
+      ),
+    ),
+    "Wyposażenie: 2 × opatrunek pod ręką, toporek pod ręką (Toporek — 1/30 użyć)",
+  );
 });
 
 // Catches the words of the count built for an item that is no weapon, and a count that is not the limit
