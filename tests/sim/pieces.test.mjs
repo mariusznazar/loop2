@@ -1,5 +1,5 @@
 // Expectations: D-469, D-470, D-471, D-472, D-473 and D-476 in foundations/decisions.md, and D-22 for
-// the generator of the draw.
+// the generator of the draw. Clothing and a shield stand on rows laid on the data for a case.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -8,9 +8,12 @@ import {
   drawPiece,
   keptPieceByPiece,
   pieceOfKind,
+  samePiece,
 } from "../../dist/browser/sim/pieces.js";
+import { combatDamage } from "../../dist/browser/sim/program.js";
 import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
 import { skillProgress } from "../../dist/browser/sim/skills.js";
+import { wornOnce } from "../../dist/browser/sim/wear.js";
 
 /** The generator states of 600 map runs of seeds 1 to 600, each at the start of its stream of pieces. */
 const STATES = Array.from({ length: 600 }, (_, index) =>
@@ -325,4 +328,181 @@ test("a kind laid in the data with the mark and its numbers is drawn by its row,
     pairCount,
     "the pairs of the tree are as they were",
   );
+});
+
+/** Rows of a piece of clothing, of a shield and of a weapon, laid on the data for a case. */
+const CAP = {
+  name: "czapka",
+  keeping: "piece-by-piece",
+  fits: "head",
+  clothing: { insulation: 50, minutes: 500 },
+  drawn: {
+    insulation: { width: 40, bonus: 2 },
+    minutes: { width: 200, bonus: 7 },
+  },
+};
+const TARGE = {
+  name: "puklerz",
+  keeping: "piece-by-piece",
+  fits: "secondHand",
+  shield: { reduction: 50, blows: 500 },
+  drawn: {
+    reduction: { width: 40, bonus: 3 },
+    blows: { width: 200, bonus: 4 },
+  },
+};
+/** A weapon with the centres and the widths of the two rows above. */
+const BLADE = {
+  ...ITEMS.club,
+  weapon: { damage: 50, blows: 500 },
+  drawn: { damage: { width: 40, bonus: 1 }, blows: { width: 200, bonus: 2 } },
+};
+
+/**
+ * Runs `body` with the rows above laid on the data as the items cap, targe and blade, the making of
+ * each grown by the tree of simple tools, and with the data as they were after it.
+ */
+function withLaidRows(body) {
+  const rows = { cap: CAP, targe: TARGE, blade: BLADE };
+  const pairs = SKILLS.toolmaking.grownBy;
+  const pairCount = pairs.length;
+  for (const [id, row] of Object.entries(rows)) {
+    assert.ok(!Object.hasOwn(ITEMS, id), `precondition: no item ${id}`);
+    ITEMS[id] = row;
+    pairs.push({ action: "craft", item: id });
+  }
+  try {
+    return body();
+  } finally {
+    pairs.length = pairCount;
+    for (const id of Object.keys(rows)) delete ITEMS[id];
+  }
+}
+
+// Catches a piece of clothing or of a shield that is given the numbers of a weapon, or none, and a
+// row that names the numbers of two kinds, or of none, taken for a kind of piece.
+test("the piece of a kind of clothing or of a shield carries the numbers its row names, no other, and no wear", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  withLaidRows(() => {
+    assert.deepEqual(pieceOfKind("cap"), {
+      kind: "cap",
+      numbers: { insulation: 50, minutes: 500 },
+      wear: 0,
+    });
+    assert.deepEqual(pieceOfKind("targe"), {
+      kind: "targe",
+      numbers: { reduction: 50, blows: 500 },
+      wear: 0,
+    });
+    ITEMS.cap = { ...CAP, shield: TARGE.shield };
+    assert.throws(() => pieceOfKind("cap"), "a row naming two");
+    ITEMS.cap = { ...CAP, clothing: undefined };
+    assert.throws(() => pieceOfKind("cap"), "a row naming none");
+  });
+});
+
+// Catches numbers of clothing or of a shield drawn in another order than the one their names stand
+// in, a number drawn from another number's row, and a draw that takes more or fewer steps. The
+// weapon of the same centres and widths gives the first step to its damage and the second to its
+// blows, so the same state gives each first number and each second number alike.
+test("a piece of clothing and a shield take one step of the generator for each number, in the order insulation and minutes, reduction and blows, as a weapon takes damage and blows", () => {
+  // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
+  // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind."
+  withLaidRows(() => {
+    for (const state of STATES.slice(0, 60)) {
+      const twoSteps = nextRandom(nextRandom(state).state).state;
+      const { damage, blows } = drawPiece("blade", null, state).piece.numbers;
+      assert.deepEqual(drawPiece("cap", null, state), {
+        piece: {
+          kind: "cap",
+          numbers: { insulation: damage, minutes: blows },
+          wear: 0,
+        },
+        state: twoSteps,
+      });
+      assert.deepEqual(drawPiece("targe", null, state), {
+        piece: {
+          kind: "targe",
+          numbers: { reduction: damage, blows },
+          wear: 0,
+        },
+        state: twoSteps,
+      });
+    }
+  });
+});
+
+// Catches the blows of the binding added to a piece that has no blows, which gives clothing a number
+// its kind does not name, the binding lost for a shield, and a bonus of a level given to the wrong
+// number of a piece of clothing or of a shield.
+test("a maker's level moves each number of clothing and of a shield by its own bonus, and „Mocne wiązanie” adds blows to a bound shield and nothing to bound clothing", () => {
+  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
+  withLaidRows(() => {
+    ITEMS.cap = { ...CAP, binding: true };
+    ITEMS.targe = { ...TARGE, binding: true };
+    const bound = maker(3, { strongBinding: 2 });
+    for (const state of STATES.slice(0, 20)) {
+      const cap = drawPiece("cap", maker(1), state).piece.numbers;
+      assert.deepEqual(drawPiece("cap", bound, state).piece.numbers, {
+        insulation: cap.insulation + 2 * 2,
+        minutes: cap.minutes + 2 * 7,
+      });
+      const targe = drawPiece("targe", maker(1), state).piece.numbers;
+      assert.deepEqual(drawPiece("targe", bound, state).piece.numbers, {
+        reduction: targe.reduction + 2 * 3,
+        blows: targe.blows + 2 * 4 + 2 * 5,
+      });
+    }
+  });
+});
+
+// Catches two pieces of clothing or two shields told alike by the numbers of a weapon, which neither
+// has, so that the pick of the chest takes another piece than the one the player chose.
+test("two pieces of clothing or two shields are the same only with the same numbers and wear", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
+  withLaidRows(() => {
+    for (const [kind, numbers] of [
+      ["cap", { insulation: 20, minutes: 9 }],
+      ["targe", { reduction: 2, blows: 9 }],
+    ]) {
+      const piece = deepFreeze({ kind, numbers, wear: 1 });
+      assert.equal(samePiece(piece, structuredClone(piece)), true);
+      assert.equal(samePiece(piece, { ...piece, wear: 2 }), false);
+      for (const name of Object.keys(numbers)) {
+        const other = structuredClone(piece);
+        other.numbers[name] += 1;
+        assert.equal(samePiece(piece, other), false, `${kind} ${name}`);
+      }
+    }
+  });
+});
+
+// Catches a piece that breaks at another of its numbers than its limit: clothing at its insulation,
+// a shield at its reduction, or either never, for want of blows.
+test("a piece one unit more worn breaks where the unit reaches its limit: the blows of a weapon and of a shield, the minutes of clothing", () => {
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  withLaidRows(() => {
+    for (const [kind, numbers] of [
+      ["blade", { damage: 90, blows: 3 }],
+      ["cap", { insulation: 90, minutes: 3 }],
+      ["targe", { reduction: 90, blows: 3 }],
+    ]) {
+      const piece = deepFreeze({ kind, numbers, wear: 1 });
+      const worn = wornOnce(piece);
+      assert.deepEqual(worn, { kind, numbers, wear: 2 }, kind);
+      assert.equal(wornOnce(worn), null, `${kind} breaks`);
+    }
+  });
+});
+
+// Catches a strike aimed at a kind of piece that is no weapon that deals a damage no number of the
+// piece gives, or that faults for want of a piece.
+test("a strike aimed at a kind of piece that is no weapon deals no damage, with a piece of it or without", () => {
+  withLaidRows(() => {
+    const strike = { kind: "strike", item: "targe" };
+    assert.equal(combatDamage(strike, pieceOfKind("targe")), null);
+    assert.equal(combatDamage(strike, null), null);
+  });
 });

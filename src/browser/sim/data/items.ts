@@ -14,8 +14,12 @@ export type NumberDraw = {
   bonus: number;
 };
 
-/** The numbers the row of a weapon gives its kind, and a piece of the kind carries each of (D-471). */
-export type PieceNumberName = "damage" | "blows";
+/**
+ * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
+ * `clothing` and of `shield`. A piece of a kind carries each number its own row names (D-471).
+ */
+export type PieceNumberName =
+  "damage" | "blows" | "insulation" | "minutes" | "reduction";
 
 export type ItemDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
@@ -36,10 +40,10 @@ export type ItemDef = {
   keeping: "counted" | "piece-by-piece";
   /**
    * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
-   * piece (D-472, D-18). The number the row gives, here the damage and the blows of `weapon`, is
-   * the centre of the draw.
+   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`
+   * or `shield` is the centre of the draw.
    */
-  drawn?: Record<PieceNumberName, NumberDraw>;
+  drawn?: Partial<Record<PieceNumberName, NumberDraw>>;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
@@ -83,6 +87,22 @@ export type ItemDef = {
    */
   weapon?: {
     damage: number;
+    blows: number;
+  };
+  /**
+   * Present for a piece of clothing: its insulation, a whole percent from 0 to 100 (D-58), and the
+   * minutes of wearing it withstands before it breaks.
+   */
+  clothing?: {
+    insulation: number;
+    minutes: number;
+  };
+  /**
+   * Present for a shield: by how much it lowers the damage of each blow of a creature (D-144), and
+   * the blows it withstands before it breaks.
+   */
+  shield?: {
+    reduction: number;
     blows: number;
   };
   /**

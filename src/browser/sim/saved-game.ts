@@ -25,7 +25,7 @@ import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import { combatDamage, combatItem, healsInCombat } from "./program.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
-import { keptPieceByPiece } from "./pieces.js";
+import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { branchActionAvailable, skillProgress, targetItem } from "./skills.js";
@@ -715,31 +715,42 @@ function gear(value: unknown): Gear {
 }
 
 /**
- * The numbers of a piece and the least of each (D-471): the damage of a blow from 0, and the blows the
- * piece withstands from 1, since a piece breaks at the blow that reaches them.
+ * The least and the most of each number of a piece (D-471): the damage of a blow and the reduction of
+ * a shield from 0, the blows and the minutes a piece withstands from 1, since a piece breaks at the
+ * blow or the minute that reaches them, and the insulation of clothing, a whole percent (D-58), from
+ * 0 to 100.
  */
-const PIECE_NUMBER_LEAST: Record<PieceNumberName, number> = {
-  damage: 0,
-  blows: 1,
+const PIECE_NUMBER_BOUNDS: Record<
+  PieceNumberName,
+  { least: number; most: number }
+> = {
+  damage: { least: 0, most: Number.MAX_SAFE_INTEGER },
+  blows: { least: 1, most: Number.MAX_SAFE_INTEGER },
+  insulation: { least: 0, most: 100 },
+  minutes: { least: 1, most: Number.MAX_SAFE_INTEGER },
+  reduction: { least: 0, most: Number.MAX_SAFE_INTEGER },
 };
 
-const PIECE_NUMBERS = Object.keys(PIECE_NUMBER_LEAST) as PieceNumberName[];
-
 /**
- * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, each of its numbers a safe
- * integer from the least of that number, and its wear, the blows it has borne, from 0 and below the
- * blows it withstands.
+ * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, with exactly the numbers its
+ * kind names, each a safe integer within the bounds of that number, and its wear, the blows or the
+ * minutes it has borne, from 0 and below the number it breaks at (`wearLimit`).
  */
 function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);
   const kind = oneOf(read.kind, ITEMS);
   if (!keptPieceByPiece(kind)) refuse();
-  const given = fields(read.numbers, PIECE_NUMBERS);
+  const names = pieceNumberNames(kind);
+  const given = fields(read.numbers, names);
   const numbers = {} as Piece["numbers"];
-  for (const name of PIECE_NUMBERS)
-    numbers[name] = integer(given[name], PIECE_NUMBER_LEAST[name]);
+  for (const name of names) {
+    const { least, most } = PIECE_NUMBER_BOUNDS[name];
+    const number = integer(given[name], least);
+    if (number > most) refuse();
+    numbers[name] = number;
+  }
   const wear = count(read.wear);
-  if (wear >= numbers.blows) refuse();
+  if (wear >= wearLimit({ kind, numbers })) refuse();
   return { kind, numbers, wear };
 }
 

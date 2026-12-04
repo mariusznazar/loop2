@@ -1,5 +1,5 @@
 import { ITEMS } from "./data/items.js";
-import { keptPieceByPiece, type Piece } from "./pieces.js";
+import { keptPieceByPiece, wearLimit, type Piece } from "./pieces.js";
 import type {
   CountedWeaponId,
   GearSlot,
@@ -122,6 +122,15 @@ export function blowLimit(weapon: CountedWeaponId): number {
 }
 
 /**
+ * The piece one unit more worn, a blow or a minute (D-145, D-471), or null where that unit reaches
+ * the limit of its kind (`wearLimit`) and the piece breaks. The piece passed is not changed.
+ */
+export function wornOnce(piece: Piece): Piece | null {
+  const wear = piece.wear + 1;
+  return wear < wearLimit(piece) ? { ...piece, wear } : null;
+}
+
+/**
  * The character after it struck with the `weapon` that `slot` holds (D-145, D-471). A weapon kept piece
  * by piece wears the piece the slot holds by one blow, and where that blow reaches the blows of the
  * piece, the piece breaks, leaving the slot and the game. A weapon counted in pieces has lost one blow
@@ -162,15 +171,12 @@ function struckPiece(
   const piece = character.gearPieces[slot];
   if (piece === null)
     throw new Error(`wear: ${slot} holds no piece to strike with`);
-  const worn = piece.wear + 1;
-  if (worn < piece.numbers.blows)
+  const worn = wornOnce(piece);
+  if (worn !== null)
     return {
       character: {
         ...character,
-        gearPieces: {
-          ...character.gearPieces,
-          [slot]: { ...piece, wear: worn },
-        },
+        gearPieces: { ...character.gearPieces, [slot]: worn },
       },
       broke: false,
     };

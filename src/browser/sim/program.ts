@@ -647,7 +647,9 @@ export function combatDamage(
   if ("strikes" in effect) {
     const item = targetItem(action);
     if (item === undefined) return null;
-    if (!keptPieceByPiece(item)) return ITEMS[item].weapon?.damage ?? null;
+    const weapon = ITEMS[item].weapon;
+    if (weapon === undefined) return null;
+    if (!keptPieceByPiece(item)) return weapon.damage;
     if (piece === null || piece.kind !== item)
       throw new Error(`combat: no piece of ${item} to strike with`);
     return piece.numbers.damage;
