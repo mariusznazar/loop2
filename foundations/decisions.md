@@ -8124,13 +8124,14 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
   minute before, the first finished exploration „Wyczuj” with its tree, and not again the chill's
   „Otul”, the first club crafted „Odnów” with its tree in the minute the craft ends, and the first
   wolf attack bringing „Zawierucha” with the tree of „Podmuch” in its minute and not „Odnów”; each
-  spell standing in the data with the event that reveals it. For what reveals the mushroom, the
-  herb, the dried berry, the firewood, the torch, the poultice, the knives, the spear, the clothing,
-  the shield and the loot, which no test holds yet, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: the first gathered fibre bringing the rope, the torch and the three fibre garments in
-    its game minute; a wolf beaten by a character with a full backpack bringing the skin, the fang,
-    the fang knife, the leather tunic and the shield
+  spell standing in the data with the event that reveals it; the first gathered berry, stick, fibre and
+  herb bringing the dried berry, the firewood, the torch and the poultice, in the data and in the
+  game minute of each discovery. For what reveals the mushroom and the herb by a tile that holds
+  them, and what reveals the knives, the spear, the clothing, the shield and the loot, which no test
+  holds yet, an agent compares a change with the part no invariant and no test holds:
+  - complies: the first gathered fibre bringing the rope and the three fibre garments in its game
+    minute; a wolf beaten by a character with a full backpack bringing the skin, the fang, the fang
+    knife, the leather tunic and the shield
   - violates: the stone knife brought by the first knife made; the fur tunic brought by the first
     attack of the bear, before it is beaten
 - **Origin:** none
@@ -13471,10 +13472,8 @@ An item whose data name no place fits no slot.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club. For the places of the other items, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Załóż — Kaftan z futra” putting the tunic on „Tułów” and „Załóż — Okład z ziół” the
-    poultice into a pocket
-  - violates: a torch or a mushroom put on a slot of the gear
+- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the poultice fitting a pocket beside the bandage, and the whole list of the places of the items the data hold now, the dried berry, the mushroom, the firewood, the torch and the herb fitting no slot. For the places of the items of later slices, the knives, the spear, the clothing and the shield, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: „Załóż — Kaftan z futra” putting the tunic on „Tułów”
 - **Origin:** none
 
 *Rationale:* the gear has from the start the places of a character in a game of roles, so items of later kinds find their place with no change of its shape. The head, the torso and the legs are what the character has on, the hands what it wields and the pockets what it has at hand. A slot holds one piece, so that a piece with numbers of its own needs no stack to split. Food, fuel, the torch, herbs and the loot are what the character carries and uses from the backpack, neither worn nor wielded, so they fit no slot. Accepted with it: three pockets is a number set before the numbers of the maps that need them are; and the split into the main hand and the second settles the weapon held in two hands before there are items. The club is wielded as the stick is, so it fits the main hand, and the rope stays out of the pockets, which keep the bandages at hand, since the repair is not carried out in combat.
