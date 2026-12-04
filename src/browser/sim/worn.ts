@@ -49,6 +49,44 @@ export function insulatedCooling(cooling: number, insulation: number): number {
 }
 
 /**
+ * The reduction of the damage of each blow of a creature that the shield in the second hand gives
+ * (D-144): the reduction of its piece, and 0 where the hand holds no shield. A shield in the backpack
+ * gives none.
+ */
+export function shieldReduction(
+  character: Pick<RunCharacter, "gearPieces">,
+): number {
+  const piece = character.gearPieces.secondHand;
+  if (piece === null || ITEMS[piece.kind].shield === undefined) return 0;
+  return piece.numbers.reduction;
+}
+
+/**
+ * The character after a blow of a creature reached the shield in its second hand with damage above 0
+ * after the dodge (D-481): the shield one blow more worn at its piece, and broken out of its slot and
+ * the game where that blow reaches its blows, with no event and no mark of the break (D-481). The very
+ * character where the hand holds no shield. The character passed is not changed.
+ */
+export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
+  character: C,
+): C {
+  const piece = character.gearPieces.secondHand;
+  if (piece === null || ITEMS[piece.kind].shield === undefined)
+    return character;
+  const worn = wornOnce(piece);
+  if (worn === null)
+    return {
+      ...character,
+      gear: { ...character.gear, secondHand: null },
+      gearPieces: { ...character.gearPieces, secondHand: null },
+    };
+  return {
+    ...character,
+    gearPieces: { ...character.gearPieces, secondHand: worn },
+  };
+}
+
+/**
  * What is worn after a game minute in which the step of the body runs: each piece of clothing on is
  * one minute more worn at the piece, and one whose minutes that reaches breaks, leaving its slot and
  * the game (D-481). The very value given where no clothing is on, and every other field of it as it

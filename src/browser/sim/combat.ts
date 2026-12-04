@@ -38,6 +38,7 @@ import type {
   RunCharacter,
 } from "./types.js";
 import { isWeapon, struck } from "./wear.js";
+import { shieldBlow, shieldReduction } from "./worn.js";
 
 function chooseCreatureAction(
   run: RunView,
@@ -126,9 +127,11 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 
 /**
  * The creature's part of a turn: its action lost to „Zawierucha” where one waits (D-140); otherwise
- * its rule's action, a strike taking the pending reduction, its damage floored at zero, one practice
- * of the dodge where the reduction took some of it (D-193) and one blow of Otulina with „Druga skóra”
- * whatever damage it dealt (D-141), and a dodge leaving the reduction pending (D-144).
+ * its rule's action, a strike taking the pending reduction and then the shield's reduction, its damage
+ * floored at zero, one practice of the dodge where the pending reduction took some of it (D-193), the
+ * shield one blow more worn where the blow reached it with damage above 0 after the dodge (D-481), and
+ * one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
+ * reduction pending (D-144).
  */
 function creatureTurn(
   run: MapRun,
@@ -145,18 +148,21 @@ function creatureTurn(
     fight.characterHealth,
   );
   if (action.kind !== "strike") return { fight, record: { kind: "dodge" } };
-  const damage = Math.max(0, creature.strikeDamage - fight.pendingReduction);
+  const afterDodge = Math.max(
+    0,
+    creature.strikeDamage - fight.pendingReduction,
+  );
+  const damage = Math.max(0, afterDodge - shieldReduction(fight.character));
   const characterHealth = Math.max(0, fight.characterHealth - damage);
+  const dodged = Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
   return {
     fight: {
       ...fight,
+      character: afterDodge > 0 ? shieldBlow(fight.character) : fight.character,
       characterHealth,
       pendingReduction: 0,
       wrap: struckWrap(fight.wrap),
-      practice:
-        damage < creature.strikeDamage
-          ? practiced(fight.practice, "dodge")
-          : fight.practice,
+      practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
     record: { kind: "strike", damage, characterHealth },
   };

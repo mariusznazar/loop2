@@ -82,6 +82,7 @@
       "tests/sim/saved-game-spells-cast.test.mjs",
       "tests/sim/saved-game-suppression.test.mjs",
       "tests/sim/sense-renew.test.mjs",
+      "tests/sim/shield.test.mjs",
       "tests/sim/skills.test.mjs",
       "tests/sim/spells-actions.test.mjs",
       "tests/sim/spells-data.test.mjs",
