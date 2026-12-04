@@ -1,0 +1,7 @@
+# Handoff 2 — executor of slice 9 of the task katalog-przedmiotow
+
+Your first handoff (`executor-9-handoff.md`) holds, with this addition. Your slice is `5d0f680f`.
+
+Your report names places outside your *Change* that your slice made stale, and no later slice's *Change* holds their file: the *Verification* of D-318 in `foundations/decisions.md` — its „Zjedz” written with no target, and the sentence that says no test holds fuels and foods as targets. Change it now: write the example as the test holds it and say what the tests hold since your slice and what stays unheld (a test holds one fuel and one food of today's data; mushrooms and herbs stay unheld). Change no binding sentence. A decision is written by following `.the-way/elements/decisions/skill/SKILL.md`; add a `// decision:` line to the test where the entry's rules ask for one; run `python -B .the-way/elements/common/foundation_check.py` after. Commit on the task branch, files by path. The failures of `tests/view/chronicle.test.mjs` belong to the next slice; leave them.
+
+Name the files in your report as changed outside your *Change*. Write the report to `.runs/task-cycles/katalog-przedmiotow/reports/executor-9-report-2.md` (an input of the cycle's scripts, so a file), with your checks, **Unread material** and **Searches not found or unclear**. Your working directory is `.runs/executor-9/`, by the same rule; remove it before you return. The limits of your first handoff hold.

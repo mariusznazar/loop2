@@ -1,0 +1,2044 @@
+PROBE verbs in mutated V15 {"kind":"lightItem","item":"stick"}
+✖ the document of version 15 is refused as version, whatever its game holds (31.4871ms)
+✔ REVIEW PROBE verbs of the three kinds in V15 (0.9038ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.2823
+
+✖ failing tests:
+
+test at .runs\review-2\sim\mutated.test.mjs:2422:1
+✖ the document of version 15 is refused as version, whatever its game holds (31.4871ms)
+  AssertionError [ERR_ASSERTION]: the game of version 15 held under the current version
+  + actual - expected
+  
+    {
+  +   ok: true,
+  +   state: {
+  +     awayReport: [
+  +       {
+  +         characterId: 3,
+  +         chest: {},
+  +         minutes: 57,
+  +         resurrectionUsed: false,
+  +         stop: {
+  +           away: true,
+  +           generation: 3
+  +         }
+  +       },
+  +       {
+  +         characterId: 1,
+  +         chest: {},
+  +         minutes: 0,
+  +         resurrectionUsed: false,
+  +         stop: {
+  +           away: false,
+  +           generation: 2
+  +         }
+  +       },
+  +       {
+  +         characterId: 2,
+  +         chest: {
+  +           bandage: 2,
+  +           berry: -2,
+  +           stick: 7
+  +         },
+  +         minutes: 120,
+  +         resurrectionUsed: true,
+  +         stop: null
+  +       }
+  +     ],
+  +     countsProgram: null,
+  +     discovery: {
+  +       actions: [
+  +         'feedCampfire'
+  +       ],
+  +       conditions: [
+  +         'natureEnergyBelow'
+  +       ],
+  +       creatures: [],
+  +       items: [],
+  +       trees: []
+  +     },
+  +     lastEnteredProgram: 2,
+  +     lastSeed: 204219582,
+  +     lastUsedPrograms: {
+  +       '1': 2
+  +     },
+  +     loops: {
+  +       '2': {
+  +         completed: 3,
+  +         inARow: 2,
+  +         loopRecord: 3,
+  +         practice: {
+  +           exploration: 12,
+  +           smallItemGathering: 30
+  +         },
+  +         program: {
+  +           groups: [
+  +             {
+  +               condition: {
+  +                 kind: 'always'
+  +               },
+  +               id: 1,
+  +               name: 'Program',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'walkTo',
+  +                     resource: 'berry'
+  +                   },
+  +                   condition: {
+  +                     kind: 'hereBelow',
+  +                     resource: 'berry',
+  +                     value: 1
+  +                   },
+  +                   id: 1
+  +                 },
+  +                 {
+  +                   action: {
+  +                     kind: 'patrol',
+  +                     resource: 'berry'
+  +                   },
+  +                   condition: {
+  +                     item: 'berry',
+  +                     kind: 'itemBelow',
+  +                     value: 12
+  +                   },
+  +                   id: 3
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'craft'
+  +                   },
+  +                   condition: {
+  +                     item: 'bandage',
+  +                     kind: 'itemBelow',
+  +                     value: 2
+  +                   },
+  +                   id: 4
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'tend'
+  +                   },
+  +                   condition: {
+  +                     kind: 'healthBelow',
+  +                     value: 40
+  +                   },
+  +                   id: 5
+  +                 }
+  +               ]
+  +             },
+  +             {
+  +               condition: {
+  +                 kind: 'temperatureBelow',
+  +                 value: 35.5
+  +               },
+  +               id: 2,
+  +               name: 'Noc',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'walkToCampfire'
+  +                   },
+  +                   condition: {
+  +                     kind: 'awayFromCampfire'
+  +                   },
+  +                   id: 2
+  +                 }
+  +               ]
+  +             }
+  +           ],
+  +           nextGroupId: 3,
+  +           nextRuleId: 6,
+  +           tripPlan: {
+  +             bring: [
+  +               {
+  +                 count: 12,
+  +                 item: 'stick'
+  +               }
+  +             ],
+  +             take: [
+  +               {
+  +                 count: 2,
+  +                 item: 'berry'
+  +               },
+  +               {
+  +                 count: 1,
+  +                 item: 'bandage'
+  +               }
+  +             ]
+  +           }
+  +         },
+  +         run: {
+  +           activeCombat: null,
+  +           attackCooldownStart: 25,
+  +           attackRandom: 11,
+  +           body: {
+  +             health: 100,
+  +             satiety: 90.5,
+  +             temperature: 36.6
+  +           },
+  +           burningItems: [],
+  +           campfires: [],
+  +           character: {
+  +             at: {
+  +               q: 1,
+  +               r: 1
+  +             },
+  +             backpack: {
+  +               bandage: 0,
+  +               berry: 0,
+  +               club: 0,
+  +               fiber: 0,
+  +               moss: 0,
+  +               rope: 0,
+  +               stick: 3,
+  +               stone: 0
+  +             },
+  +             backpackPieces: [],
+  +             gear: {
+  +               head: null,
+  +               legs: null,
+  +               mainHand: 'club',
+  +               pocket1: null,
+  +               pocket2: null,
+  +               pocket3: null,
+  +               secondHand: null,
+  +               torso: null
+  +             },
+  +             gearPieces: {
+  +               head: null,
+  +               legs: null,
+  +               mainHand: {
+  +                 kind: 'club',
+  +                 numbers: {
+  +                   blows: 23,
+  +                   damage: 14
+  +                 },
+  +                 wear: 9
+  +               },
+  +               pocket1: null,
+  +               pocket2: null,
+  +               pocket3: null,
+  +               secondHand: null,
+  +               torso: null
+  +             },
+  +             id: 2,
+  +             skills: {
+  +               campfireCrafting: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               dodging: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               eating: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               exploration: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               flameSpell: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               gustSpell: {
+  +                 practice: 30,
+  +                 ranks: {
+  +                   galeOpening: 1
+  +                 }
+  +               },
+  +               kicking: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               oneHandedCombat: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               smallItemGathering: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               sparkSpell: {
+  +                 practice: 70,
+  +                 ranks: {
+  +                   firstBlow: 1
+  +                 }
+  +               },
+  +               tending: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               toolmaking: {
+  +                 practice: 0,
+  +                 ranks: {}
+  +               },
+  +               wrapSpell: {
+  +                 practice: 35,
+  +                 ranks: {
+  +                   secondSkin: 1
+  +                 }
+  +               }
+  +             },
+  +             traits: {
+  +               carryingCapacity: 15
+  +             },
+  +             wear: {
+  +               stick: 3
+  +             }
+  +           },
+  +           completion: null,
+  +           current: {
+  +             activity: {
+  +               action: {
+  +                 item: 'bandage',
+  +                 kind: 'tend'
+  +               },
+  +               kind: 'rule',
+  +               ruleId: 5
+  +             },
+  +             endMinute: 50,
+  +             startMinute: 40,
+  +             stepTo: null
+  +           },
+  +           death: null,
+  +           defeatedAttacks: 0,
+  +           gatherRandom: 33,
+  +           lastCombat: {
+  +             attackMinute: 20,
+  +             creatureId: 'wolf',
+  +             resolveMinute: 25,
+  +             result: {
+  +               backpack: {
+  +                 bandage: 0,
+  +                 berry: 0,
+  +                 club: 0,
+  +                 fiber: 0,
+  +                 moss: 0,
+  +                 rope: 0,
+  +                 stick: 3,
+  +                 stone: 0
+  +               },
+  +               backpackPieces: [],
+  +               characterFirst: true,
+  +               characterHealth: 93,
+  +               creatureHealth: 24,
+  +               exchanges: [
+  +                 {
+  +                   characterAction: null,
+  +                   creatureAction: {
+  +                     characterHealth: 93,
+  +                     damage: 7,
+  +                     kind: 'strike'
+  +                   }
+  +                 },
+  +                 {
+  +                   characterAction: {
+  +                     action: {
+  +                       kind: 'gale'
+  +                     },
+  +                     broke: false,
+  +                     characterHealth: 93,
+  +                     creatureHealth: 24,
+  +                     damage: 0,
+  +                     refill: false,
+  +                     ruleId: 1
+  +                   },
+  +                   creatureAction: {
+  +                     kind: 'lost'
+  +                   }
+  +                 },
+  +                 {
+  +                   characterAction: {
+  +                     action: {
+  +                       kind: 'gust'
+  +                     },
+  +                     broke: false,
+  +                     characterHealth: 93,
+  +                     creatureHealth: 24,
+  +                     damage: 0,
+  +                     refill: false,
+  +                     ruleId: 1
+  +                   },
+  +                   creatureAction: null
+  +                 }
+  +               ],
+  +               gear: {
+  +                 head: null,
+  +                 legs: null,
+  +                 mainHand: 'club',
+  +                 pocket1: null,
+  +                 pocket2: null,
+  +                 pocket3: null,
+  +                 secondHand: null,
+  +                 torso: null
+  +               },
+  +               gearPieces: {
+  +                 head: null,
+  +                 legs: null,
+  +                 mainHand: {
+  +                   kind: 'club',
+  +                   numbers: {
+  +                     blows: 23,
+  +                     damage: 14
+  +                   },
+  +                   wear: 9
+  +                 },
+  +                 pocket1: null,
+  +                 pocket2: null,
+  +                 pocket3: null,
+  +                 secondHand: null,
+  +                 torso: null
+  +               },
+  +               natureEnergy: 70,
+  +               outcome: 'characterFled',
+  +               practice: {},
+  +               ruleStarts: {
+  +                 '1': 1
+  +               },
+  +               wear: {
+  +                 stick: 3
+  +               },
+  +               wrap: {
+  +                 blowsLeft: 2,
+  +                 kind: 'lasting'
+  +               }
+  +             }
+  +           },
+  +           mapId: 'forest',
+  +           minute: 42,
+  +           natureEnergy: 100,
+  +           pieceRandom: 44,
+  +           practice: {
+  +             exploration: 2
+  +           },
+  +           seed: 77,
+  +           streak: 42,
+  +           tiles: [
+  +             {
+  +               at: {
+  +                 q: 0,
+  +                 r: 0
+  +               },
+  +               col: 0,
+  +               revealed: false,
+  +               row: 0,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 stick: 12
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 1,
+  +                 r: 0
+  +               },
+  +               col: 1,
+  +               revealed: true,
+  +               row: 0,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 berry: 8
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 2,
+  +                 r: 0
+  +               },
+  +               col: 2,
+  +               revealed: false,
+  +               row: 0,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: 3,
+  +                 r: 0
+  +               },
+  +               col: 3,
+  +               revealed: false,
+  +               row: 0,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 moss: 6
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 0,
+  +                 r: 1
+  +               },
+  +               col: 0,
+  +               revealed: true,
+  +               row: 1,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: 1,
+  +                 r: 1
+  +               },
+  +               col: 1,
+  +               revealed: true,
+  +               row: 1,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 stick: 3
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 2,
+  +                 r: 1
+  +               },
+  +               col: 2,
+  +               revealed: true,
+  +               row: 1,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 fiber: 6
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 3,
+  +                 r: 1
+  +               },
+  +               col: 3,
+  +               revealed: false,
+  +               row: 1,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: -1,
+  +                 r: 2
+  +               },
+  +               col: 0,
+  +               revealed: false,
+  +               row: 2,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 stick: 12
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 0,
+  +                 r: 2
+  +               },
+  +               col: 1,
+  +               revealed: true,
+  +               row: 2,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: 1,
+  +                 r: 2
+  +               },
+  +               col: 2,
+  +               revealed: false,
+  +               row: 2,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 berry: 8
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 2,
+  +                 r: 2
+  +               },
+  +               col: 3,
+  +               revealed: false,
+  +               row: 2,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: -1,
+  +                 r: 3
+  +               },
+  +               col: 0,
+  +               revealed: false,
+  +               row: 3,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: 0,
+  +                 r: 3
+  +               },
+  +               col: 1,
+  +               revealed: false,
+  +               row: 3,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 moss: 6
+  +               }
+  +             },
+  +             {
+  +               at: {
+  +                 q: 1,
+  +                 r: 3
+  +               },
+  +               col: 2,
+  +               revealed: false,
+  +               row: 3,
+  +               stepMinutes: 5,
+  +               stock: {}
+  +             },
+  +             {
+  +               at: {
+  +                 q: 2,
+  +                 r: 3
+  +               },
+  +               col: 3,
+  +               revealed: false,
+  +               row: 3,
+  +               stepMinutes: 5,
+  +               stock: {
+  +                 stick: 12
+  +               }
+  +             }
+  +           ],
+  +           wanderRandom: 22,
+  +           wrap: {
+  +             blowsLeft: 2,
+  +             kind: 'lasting'
+  +           }
+  +         },
+  +         runNumber: 4
+  +       }
+  +     },
+  +     madeAtMs: 1759900000000,
+  +     nextCharacterId: 4,
+  +     nextProgramId: 4,
+  +     pace: 8,
+  +     paused: true,
+  +     pickedPrograms: {
+  +       '2': 3
+  +     },
+  +     programs: [
+  +       {
+  +         contentRevision: 0,
+  +         id: 1,
+  +         name: 'Program',
+  +         program: {
+  +           groups: [
+  +             {
+  +               condition: {
+  +                 kind: 'always'
+  +               },
+  +               id: 1,
+  +               name: 'Program',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'explore'
+  +                   },
+  +                   condition: {
+  +                     kind: 'always'
+  +                   },
+  +                   id: 1
+  +                 }
+  +               ]
+  +             }
+  +           ],
+  +           nextGroupId: 2,
+  +           nextRuleId: 2,
+  +           tripPlan: {
+  +             bring: [],
+  +             take: []
+  +           }
+  +         }
+  +       },
+  +       {
+  +         contentRevision: 4,
+  +         id: 3,
+  +         name: 'Las nocą',
+  +         program: {
+  +           groups: [
+  +             {
+  +               condition: {
+  +                 kind: 'always'
+  +               },
+  +               id: 1,
+  +               name: 'Program',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'walkTo',
+  +                     resource: 'berry'
+  +                   },
+  +                   condition: {
+  +                     kind: 'hereBelow',
+  +                     resource: 'berry',
+  +                     value: 1
+  +                   },
+  +                   id: 1
+  +                 },
+  +                 {
+  +                   action: {
+  +                     kind: 'patrol',
+  +                     resource: 'berry'
+  +                   },
+  +                   condition: {
+  +                     item: 'berry',
+  +                     kind: 'itemBelow',
+  +                     value: 12
+  +                   },
+  +                   id: 3
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'craft'
+  +                   },
+  +                   condition: {
+  +                     item: 'bandage',
+  +                     kind: 'itemBelow',
+  +                     value: 2
+  +                   },
+  +                   id: 4
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'tend'
+  +                   },
+  +                   condition: {
+  +                     kind: 'healthBelow',
+  +                     value: 40
+  +                   },
+  +                   id: 5
+  +                 }
+  +               ]
+  +             },
+  +             {
+  +               condition: {
+  +                 kind: 'temperatureBelow',
+  +                 value: 35.5
+  +               },
+  +               id: 2,
+  +               name: 'Noc',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'walkToCampfire'
+  +                   },
+  +                   condition: {
+  +                     kind: 'awayFromCampfire'
+  +                   },
+  +                   id: 2
+  +                 }
+  +               ]
+  +             }
+  +           ],
+  +           nextGroupId: 3,
+  +           nextRuleId: 6,
+  +           tripPlan: {
+  +             bring: [
+  +               {
+  +                 count: 12,
+  +                 item: 'stick'
+  +               }
+  +             ],
+  +             take: [
+  +               {
+  +                 count: 2,
+  +                 item: 'berry'
+  +               },
+  +               {
+  +                 count: 1,
+  +                 item: 'bandage'
+  +               }
+  +             ]
+  +           }
+  +         }
+  +       }
+  +     ],
+  +     realMsCarry: 437.5,
+  +     ruleCounts: {
+  +       '1': 3,
+  +       '2': 9,
+  +       '3': 4,
+  +       '4': 0,
+  +       '5': 0,
+  +       '6': 0
+  +     },
+  +     run: {
+  +       activeCombat: null,
+  +       attackCooldownStart: 195,
+  +       attackRandom: 2654435769,
+  +       body: {
+  +         health: 65.85,
+  +         satiety: 71.2,
+  +         temperature: 36.4
+  +       },
+  +       bringPlan: [
+  +         {
+  +           count: 5,
+  +           item: 'berry'
+  +         },
+  +         {
+  +           count: 20,
+  +           item: 'stick'
+  +         }
+  +       ],
+  +       burningItems: [
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 1
+  +           },
+  +           item: 'stick',
+  +           minutesLeft: 2
+  +         }
+  +       ],
+  +       campfires: [
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 1
+  +           },
+  +           minutesLeft: 41
+  +         }
+  +       ],
+  +       character: {
+  +         at: {
+  +           q: 1,
+  +           r: 1
+  +         },
+  +         backpack: {
+  +           bandage: 1,
+  +           berry: 2,
+  +           club: 1,
+  +           fiber: 0,
+  +           moss: 1,
+  +           rope: 1,
+  +           stick: 4,
+  +           stone: 1
+  +         },
+  +         backpackPieces: [
+  +           {
+  +             kind: 'club',
+  +             numbers: {
+  +               blows: 24,
+  +               damage: 13
+  +             },
+  +             wear: 0
+  +           }
+  +         ],
+  +         gear: {
+  +           head: null,
+  +           legs: null,
+  +           mainHand: 'stick',
+  +           pocket1: 'bandage',
+  +           pocket2: 'bandage',
+  +           pocket3: null,
+  +           secondHand: null,
+  +           torso: null
+  +         },
+  +         gearPieces: {
+  +           head: null,
+  +           legs: null,
+  +           mainHand: null,
+  +           pocket1: null,
+  +           pocket2: null,
+  +           pocket3: null,
+  +           secondHand: null,
+  +           torso: null
+  +         },
+  +         id: 1,
+  +         skills: {
+  +           campfireCrafting: {
+  +             practice: 12,
+  +             ranks: {}
+  +           },
+  +           dodging: {
+  +             practice: 0,
+  +             ranks: {}
+  +           },
+  +           eating: {
+  +             practice: 0,
+  +             ranks: {}
+  +           },
+  +           exploration: {
+  +             practice: 50,
+  +             ranks: {
+  +               practicedStep: 2
+  +             }
+  +           },
+  +           flameSpell: {
+  +             practice: 6,
+  +             ranks: {
+  +               quickHand: 1
+  +             }
+  +           },
+  +           kicking: {
+  +             practice: 0,
+  +             ranks: {}
+  +           },
+  +           oneHandedCombat: {
+  +             practice: 31,
+  +             ranks: {}
+  +           },
+  +           smallItemGathering: {
+  +             practice: 85,
+  +             ranks: {
+  +               keenEye: 1
+  +             }
+  +           },
+  +           tending: {
+  +             practice: 110,
+  +             ranks: {
+  +               pressure: 1,
+  +               strongerRoll: 1
+  +             }
+  +           },
+  +           toolmaking: {
+  +             practice: 5,
+  +             ranks: {
+  +               strongBinding: 1
+  +             }
+  +           }
+  +         },
+  +         traits: {
+  +           carryingCapacity: 15
+  +         },
+  +         wear: {
+  +           stick: 1
+  +         }
+  +       },
+  +       completion: null,
+  +       completionSettlement: null,
+  +       copy: {
+  +         base: {
+  +           groups: [
+  +             {
+  +               condition: {
+  +                 kind: 'always'
+  +               },
+  +               id: 1,
+  +               name: 'Program',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'explore'
+  +                   },
+  +                   condition: {
+  +                     kind: 'always'
+  +                   },
+  +                   id: 1
+  +                 },
+  +                 {
+  +                   action: {
+  +                     kind: 'gather',
+  +                     resource: 'stick'
+  +                   },
+  +                   condition: {
+  +                     item: 'stick',
+  +                     kind: 'itemBelow',
+  +                     value: 8
+  +                   },
+  +                   id: 2
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'stick',
+  +                     kind: 'strike'
+  +                   },
+  +                   condition: {
+  +                     kind: 'opponentHealthBelow',
+  +                     value: 30
+  +                   },
+  +                   id: 3
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'craft'
+  +                   },
+  +                   condition: {
+  +                     item: 'bandage',
+  +                     kind: 'itemBelow',
+  +                     value: 2
+  +                   },
+  +                   id: 4
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'tend'
+  +                   },
+  +                   condition: {
+  +                     kind: 'healthBelow',
+  +                     value: 40
+  +                   },
+  +                   id: 5
+  +                 }
+  +               ]
+  +             }
+  +           ],
+  +           nextGroupId: 2,
+  +           nextRuleId: 6,
+  +           tripPlan: {
+  +             bring: [
+  +               {
+  +                 count: 5,
+  +                 item: 'berry'
+  +               },
+  +               {
+  +                 count: 20,
+  +                 item: 'stick'
+  +               }
+  +             ],
+  +             take: [
+  +               {
+  +                 count: 4,
+  +                 item: 'stick'
+  +               }
+  +             ]
+  +           }
+  +         },
+  +         deletedName: 'Program 2',
+  +         program: {
+  +           groups: [
+  +             {
+  +               condition: {
+  +                 kind: 'always'
+  +               },
+  +               id: 1,
+  +               name: 'Program',
+  +               rules: [
+  +                 {
+  +                   action: {
+  +                     kind: 'explore'
+  +                   },
+  +                   condition: {
+  +                     kind: 'always'
+  +                   },
+  +                   id: 1
+  +                 },
+  +                 {
+  +                   action: {
+  +                     kind: 'gather',
+  +                     resource: 'stick'
+  +                   },
+  +                   condition: {
+  +                     item: 'stick',
+  +                     kind: 'itemBelow',
+  +                     value: 8
+  +                   },
+  +                   id: 2
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'stick',
+  +                     kind: 'strike'
+  +                   },
+  +                   condition: {
+  +                     kind: 'opponentHealthBelow',
+  +                     value: 30
+  +                   },
+  +                   id: 3
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'craft'
+  +                   },
+  +                   condition: {
+  +                     item: 'bandage',
+  +                     kind: 'itemBelow',
+  +                     value: 2
+  +                   },
+  +                   id: 4
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'bandage',
+  +                     kind: 'tend'
+  +                   },
+  +                   condition: {
+  +                     kind: 'healthBelow',
+  +                     value: 40
+  +                   },
+  +                   id: 5
+  +                 },
+  +                 {
+  +                   action: {
+  +                     item: 'stick',
+  +                     kind: 'lightItem'
+  +                   },
+  +                   condition: {
+  +                     kind: 'temperatureBelow',
+  +                     value: 36.5
+  +                   },
+  +                   id: 6
+  +                 }
+  +               ]
+  +             }
+  +           ],
+  +           nextGroupId: 2,
+  +           nextRuleId: 7,
+  +           tripPlan: {
+  +             bring: [
+  +               {
+  +                 count: 5,
+  +                 item: 'berry'
+  +               },
+  +               {
+  +                 count: 20,
+  +                 item: 'stick'
+  +               }
+  +             ],
+  +             take: [
+  +               {
+  +                 count: 4,
+  +                 item: 'stick'
+  +               }
+  +             ]
+  +           }
+  +         },
+  +         programId: null
+  +       },
+  +       current: {
+  +         activity: {
+  +           action: {
+  +             item: 'bandage',
+  +             kind: 'craft'
+  +           },
+  +           kind: 'rule',
+  +           ruleId: 4
+  +         },
+  +         endMinute: 220,
+  +         startMinute: 210,
+  +         stepTo: null
+  +       },
+  +       death: null,
+  +       deathSettlement: null,
+  +       defeatedAttacks: 0,
+  +       deposited: null,
+  +       enteredWith: [
+  +         {
+  +           count: 4,
+  +           item: 'stick'
+  +         },
+  +         {
+  +           count: 1,
+  +           item: 'rope'
+  +         }
+  +       ],
+  +       gatherRandom: 3141592653,
+  +       lastCombat: {
+  +         attackMinute: 190,
+  +         creatureId: 'wolf',
+  +         resolveMinute: 195,
+  +         result: {
+  +           backpack: {
+  +             bandage: 1,
+  +             berry: 2,
+  +             club: 1,
+  +             fiber: 0,
+  +             moss: 1,
+  +             rope: 1,
+  +             stick: 2,
+  +             stone: 1
+  +           },
+  +           backpackPieces: [
+  +             {
+  +               kind: 'club',
+  +               numbers: {
+  +                 blows: 24,
+  +                 damage: 13
+  +               },
+  +               wear: 0
+  +             }
+  +           ],
+  +           characterFirst: false,
+  +           characterHealth: 100,
+  +           creatureHealth: 12,
+  +           exchanges: [
+  +             {
+  +               characterAction: {
+  +                 action: {
+  +                   item: 'stick',
+  +                   kind: 'strike'
+  +                 },
+  +                 broke: true,
+  +                 characterHealth: 86,
+  +                 creatureHealth: 18,
+  +                 damage: 6,
+  +                 refill: true,
+  +                 ruleId: 3
+  +               },
+  +               creatureAction: {
+  +                 characterHealth: 86,
+  +                 damage: 7,
+  +                 kind: 'strike'
+  +               }
+  +             },
+  +             {
+  +               characterAction: {
+  +                 action: {
+  +                   item: 'bandage',
+  +                   kind: 'equip'
+  +                 },
+  +                 broke: false,
+  +                 characterHealth: 79,
+  +                 creatureHealth: 18,
+  +                 damage: 0,
+  +                 refill: false,
+  +                 ruleId: 7
+  +               },
+  +               creatureAction: {
+  +                 characterHealth: 79,
+  +                 damage: 7,
+  +                 kind: 'strike'
+  +               }
+  +             },
+  +             {
+  +               characterAction: {
+  +                 action: {
+  +                   item: 'stick',
+  +                   kind: 'strike'
+  +                 },
+  +                 broke: false,
+  +                 characterHealth: 72,
+  +                 creatureHealth: 12,
+  +                 damage: 6,
+  +                 refill: true,
+  +                 ruleId: 3
+  +               },
+  +               creatureAction: {
+  +                 characterHealth: 72,
+  +                 damage: 7,
+  +                 kind: 'strike'
+  +               }
+  +             },
+  +             {
+  +               characterAction: {
+  +                 action: {
+  +                   item: 'bandage',
+  +                   kind: 'pressure'
+  +                 },
+  +                 broke: false,
+  +                 characterHealth: 95,
+  +                 creatureHealth: 12,
+  +                 damage: 0,
+  +                 refill: false,
+  +                 ruleId: 8
+  +               },
+  +               creatureAction: {
+  +                 characterHealth: 65,
+  +                 damage: 7,
+  +                 kind: 'strike'
+  +               }
+  +             },
+  +             {
+  +               characterAction: {
+  +                 action: {
+  +                   item: 'bandage',
+  +                   kind: 'pressure'
+  +                 },
+  +                 broke: false,
+  +                 characterHealth: 100,
+  +                 creatureHealth: 12,
+  +                 damage: 0,
+  +                 refill: true,
+  +                 ruleId: 8
+  +               },
+  +               creatureAction: {
+  +                 characterHealth: 88,
+  +                 damage: 7,
+  +                 kind: 'strike'
+  +               }
+  +             }
+  +           ],
+  +           gear: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: 'club',
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           gearPieces: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: {
+  +               kind: 'club',
+  +               numbers: {
+  +                 blows: 20,
+  +                 damage: 12
+  +               },
+  +               wear: 3
+  +             },
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           natureEnergy: 72,
+  +           outcome: 'creatureDeparted',
+  +           practice: {
+  +             oneHandedCombat: 2,
+  +             tending: 2
+  +           },
+  +           ruleStarts: {
+  +             '3': 2,
+  +             '7': 1,
+  +             '8': 2
+  +           },
+  +           wear: {
+  +             stick: 1
+  +           },
+  +           wrap: {
+  +             kind: 'timed',
+  +             minutesLeft: 57
+  +           }
+  +         }
+  +       },
+  +       longestStreak: 40,
+  +       mapId: 'forestDeep',
+  +       minute: 212,
+  +       minutesByAction: {
+  +         combat: 5,
+  +         craft: 10,
+  +         craftCampfire: 20,
+  +         eat: 5,
+  +         equip: 4,
+  +         explore: 40,
+  +         feedCampfire: 5,
+  +         gather: 45,
+  +         lightCampfire: 5,
+  +         lightItem: 0,
+  +         patrol: 0,
+  +         renew: 0,
+  +         repair: 0,
+  +         sense: 0,
+  +         tend: 10,
+  +         wait: 2,
+  +         walkTo: 20,
+  +         walkToCampfire: 6,
+  +         wander: 30,
+  +         wrap: 5
+  +       },
+  +       natureEnergy: 80.5,
+  +       pieceRandom: 2718281828,
+  +       practice: {
+  +         exploration: 3,
+  +         oneHandedCombat: 2,
+  +         smallItemGathering: 5,
+  +         tending: 3
+  +       },
+  +       seed: 204219582,
+  +       solvedMapRun: false,
+  +       streak: 16,
+  +       tiles: [
+  +         {
+  +           at: {
+  +             q: 0,
+  +             r: 0
+  +           },
+  +           col: 0,
+  +           revealed: false,
+  +           row: 0,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 0
+  +           },
+  +           col: 1,
+  +           revealed: true,
+  +           row: 0,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 8,
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 2,
+  +             r: 0
+  +           },
+  +           col: 2,
+  +           revealed: false,
+  +           row: 0,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: 3,
+  +             r: 0
+  +           },
+  +           col: 3,
+  +           revealed: false,
+  +           row: 0,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             moss: 6
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 4,
+  +             r: 0
+  +           },
+  +           col: 4,
+  +           revealed: false,
+  +           row: 0,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             fiber: 6,
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 0,
+  +             r: 1
+  +           },
+  +           col: 0,
+  +           revealed: true,
+  +           row: 1,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 3
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 1
+  +           },
+  +           col: 1,
+  +           revealed: true,
+  +           row: 1,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             moss: 6,
+  +             stick: 0
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 2,
+  +             r: 1
+  +           },
+  +           col: 2,
+  +           revealed: true,
+  +           row: 1,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 11
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 3,
+  +             r: 1
+  +           },
+  +           col: 3,
+  +           revealed: false,
+  +           row: 1,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 8
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 4,
+  +             r: 1
+  +           },
+  +           col: 4,
+  +           revealed: false,
+  +           row: 1,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: -1,
+  +             r: 2
+  +           },
+  +           col: 0,
+  +           revealed: false,
+  +           row: 2,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             fiber: 6
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 0,
+  +             r: 2
+  +           },
+  +           col: 1,
+  +           revealed: true,
+  +           row: 2,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 2
+  +           },
+  +           col: 2,
+  +           revealed: false,
+  +           row: 2,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 2,
+  +             r: 2
+  +           },
+  +           col: 3,
+  +           revealed: false,
+  +           row: 2,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 8,
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 3,
+  +             r: 2
+  +           },
+  +           col: 4,
+  +           revealed: false,
+  +           row: 2,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: -1,
+  +             r: 3
+  +           },
+  +           col: 0,
+  +           revealed: false,
+  +           row: 3,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 0,
+  +             r: 3
+  +           },
+  +           col: 1,
+  +           revealed: false,
+  +           row: 3,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 8,
+  +             moss: 6
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 3
+  +           },
+  +           col: 2,
+  +           revealed: false,
+  +           row: 3,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: 2,
+  +             r: 3
+  +           },
+  +           col: 3,
+  +           revealed: false,
+  +           row: 3,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 3,
+  +             r: 3
+  +           },
+  +           col: 4,
+  +           revealed: false,
+  +           row: 3,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             fiber: 6
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: -2,
+  +             r: 4
+  +           },
+  +           col: 0,
+  +           revealed: false,
+  +           row: 4,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: -1,
+  +             r: 4
+  +           },
+  +           col: 1,
+  +           revealed: false,
+  +           row: 4,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             stick: 12
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 0,
+  +             r: 4
+  +           },
+  +           col: 2,
+  +           revealed: false,
+  +           row: 4,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             berry: 8
+  +           }
+  +         },
+  +         {
+  +           at: {
+  +             q: 1,
+  +             r: 4
+  +           },
+  +           col: 3,
+  +           revealed: false,
+  +           row: 4,
+  +           stepMinutes: 5,
+  +           stock: {}
+  +         },
+  +         {
+  +           at: {
+  +             q: 2,
+  +             r: 4
+  +           },
+  +           col: 4,
+  +           revealed: false,
+  +           row: 4,
+  +           stepMinutes: 5,
+  +           stock: {
+  +             moss: 6,
+  +             stick: 12
+  +           }
+  +         }
+  +       ],
+  +       wanderRandom: 1013904223,
+  +       wrap: {
+  +         kind: 'timed',
+  +         minutesLeft: 40
+  +       }
+  +     },
+  +     saveTimeMs: 1760000000000,
+  +     solvedMaps: [
+  +       'forestEdge',
+  +       'forest'
+  +     ],
+  +     stoppedLoops: {
+  +       '3': {
+  +         exploration: 9,
+  +         smallItemGathering: 1
+  +       }
+  +     },
+  +     team: {
+  +       characters: [
+  +         {
+  +           archetypeId: 'elementalMage',
+  +           changedSlots: [],
+  +           gear: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: 'stick',
+  +             pocket1: null,
+  +             pocket2: 'bandage',
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           gearChanges: 3,
+  +           gearPieces: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: null,
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           generation: 2,
+  +           id: 1,
+  +           name: 'Ala',
+  +           skills: {
+  +             campfireCrafting: {
+  +               practice: 12,
+  +               ranks: {}
+  +             },
+  +             dodging: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             eating: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             exploration: {
+  +               practice: 50,
+  +               ranks: {
+  +                 practicedStep: 2
+  +               }
+  +             },
+  +             flameSpell: {
+  +               practice: 6,
+  +               ranks: {
+  +                 quickHand: 1
+  +               }
+  +             },
+  +             kicking: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             oneHandedCombat: {
+  +               practice: 31,
+  +               ranks: {}
+  +             },
+  +             smallItemGathering: {
+  +               practice: 85,
+  +               ranks: {
+  +                 keenEye: 1
+  +               }
+  +             },
+  +             tending: {
+  +               practice: 110,
+  +               ranks: {
+  +                 pressure: 1,
+  +                 strongerRoll: 1
+  +               }
+  +             },
+  +             toolmaking: {
+  +               practice: 5,
+  +               ranks: {
+  +                 strongBinding: 1
+  +               }
+  +             }
+  +           },
+  +           traits: {
+  +             carryingCapacity: 15
+  +           },
+  +           wear: {
+  +             stick: 7
+  +           }
+  +         },
+  +         {
+  +           archetypeId: 'elementalMage',
+  +           changedSlots: [
+  +             'mainHand'
+  +           ],
+  +           gear: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: 'stick',
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           gearChanges: 1,
+  +           gearPieces: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: null,
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           generation: 1,
+  +           id: 2,
+  +           name: 'Ola',
+  +           skills: {
+  +             campfireCrafting: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             dodging: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             eating: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             exploration: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             flameSpell: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             kicking: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             oneHandedCombat: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             smallItemGathering: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             tending: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             toolmaking: {
+  +               practice: 0,
+  +               ranks: {}
+  +             }
+  +           },
+  +           traits: {
+  +             carryingCapacity: 15
+  +           },
+  +           wear: {
+  +             stick: 2
+  +           }
+  +         },
+  +         {
+  +           archetypeId: 'elementalMage',
+  +           changedSlots: [],
+  +           gear: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: null,
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           gearChanges: 0,
+  +           gearPieces: {
+  +             head: null,
+  +             legs: null,
+  +             mainHand: null,
+  +             pocket1: null,
+  +             pocket2: null,
+  +             pocket3: null,
+  +             secondHand: null,
+  +             torso: null
+  +           },
+  +           generation: 3,
+  +           id: 3,
+  +           name: 'Ewa',
+  +           skills: {
+  +             campfireCrafting: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             dodging: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             eating: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             exploration: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             flameSpell: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             kicking: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             oneHandedCombat: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             smallItemGathering: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             tending: {
+  +               practice: 0,
+  +               ranks: {}
+  +             },
+  +             toolmaking: {
+  +               practice: 0,
+  +               ranks: {}
+  +             }
+  +           },
+  +           traits: {
+  +             carryingCapacity: 15
+  +           },
+  +           wear: {
+  +             stick: 0
+  +           }
+  +         }
+  +       ],
+  +       chest: {
+  +         pieces: {
+  +           bandage: 1,
+  +           berry: 0,
+  +           club: 1,
+  +           rope: 2,
+  +           stick: 2,
+  +           stone: 3
+  +         }
+  +       },
+  +       chestPieces: [
+  +         {
+  +           kind: 'club',
+  +           numbers: {
+  +             blows: 19,
+  +             damage: 11
+  +           },
+  +           wear: 4
+  +         }
+  +       ],
+  +       resurrectionNextReturnAtMs: 1760000028800000,
+  +       resurrectionUsesSpent: 2
+  +     },
+  +     understanding: {
+  +       actions: [
+  +         'explore',
+  +         'wander',
+  +         'walkTo',
+  +         'gather',
+  +         'patrol',
+  +         'craftCampfire',
+  +         'lightCampfire',
+  +         'lightItem',
+  +         'strike',
+  +         'kick',
+  +         'dodge',
+  +         'feedCampfire',
+  +         'tend',
+  +         'craft',
+  +         'equip',
+  +         'pressure',
+  +         'repair',
+  +         'wrap'
+  +       ],
+  +       conditions: [
+  +         'always',
+  +         'temperatureBelow',
+  +         'hereBelow',
+  +         'itemBelow',
+  +         'satietyBelow',
+  +         'healthBelow',
+  +         'opponentHealthBelow',
+  +         'natureEnergyBelow',
+  +         'emptyPlace'
+  +       ],
+  +       creatures: [
+  +         'wolf'
+  +       ],
+  +       items: [
+  +         'stick',
+  +         'berry',
+  +         'campfire',
+  +         'moss',
+  +         'bandage',
+  +         'stone',
+  +         'rope',
+  +         'club'
+  +       ],
+  +       trees: [
+  +         'exploration',
+  +         'smallItemGathering',
+  +         'campfireCrafting',
+  +         'flameSpell',
+  +         'oneHandedCombat',
+  +         'kicking',
+  +         'dodging',
+  +         'tending',
+  +         'toolmaking',
+  +         'wrapSpell',
+  +         'sparkSpell',
+  +         'gustSpell'
+  +       ]
+  +     }
+  +   }
+  -   ok: false,
+  -   reason: 'shape'
+    }
+  
+      at assertRefused (file:///.runs/review-2/sim/mutated.test.mjs:1982:10)
+      at TestContext.<anonymous> (file:///.runs/review-2/sim/mutated.test.mjs:2435:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, state: { programs: [Array], nextProgramId: 4, pickedPrograms: [Object], lastUsedPrograms: [Object], lastEnteredProgram: 2, understanding: [Object], ruleCounts: [Object], countsProgram: null, team: [Object], nextCharacterId: 4, run: [Object], lastSeed: 204219582, paused: true, solvedMaps: [Array], pace: 8, discovery: [Object], realMsCarry: 437.5, loops: [Object], stoppedLoops: [Object], awayReport: [Array], saveTimeMs: 1760000000000, madeAtMs: 1759900000000 } },
+    expected: { ok: false, reason: 'shape' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
