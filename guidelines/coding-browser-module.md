@@ -52,6 +52,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/headquarters-entry.ts`           | do not copy | —        |
 | `src/browser/view/headquarters.tsx`                | copy        | —        |
 | `src/browser/view/hint-moments.ts`                 | copy        | —        |
+| `src/browser/view/hint-reading.ts`                 | copy        | —        |
 | `src/browser/view/hint-tracker.ts`                 | copy        | —        |
 | `src/browser/view/knowledge-entry.ts`              | copy        | —        |
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |

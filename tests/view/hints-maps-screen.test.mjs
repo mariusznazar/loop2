@@ -187,6 +187,21 @@ test("after the next Wejdź of a character, once hint 1 stood, the card draws no
   });
 });
 
+// Catches a screen that reads the tracker only as the page draws it, so that a change of the
+// tracker with no new game state leaves a frame on the card until something else draws the screen.
+test("the screen draws a change of the tracker made with no drawing by the page", async () => {
+  // decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
+  await withPage(async ({ root }) => {
+    const box = { state: teamOf("Ala") };
+    const tracker = trackerOver(box);
+    const screen = await mapsScreen(root, tracker, box.state, []);
+    assert.deepEqual(idsOn(root), ["whoGoes"], "precondition: hint 1 stands");
+    await inAct(() => tracker.closed("whoGoes"));
+    assert.deepEqual(framesOn(root), [], "the frame is gone");
+    await inAct(() => screen.dispose());
+  });
+});
+
 // Catches a moment ended by the player's leaving the screen, which would count hint 1 as shown: on
 // return before any „Wejdź” the hint stands again, as the moment of hint 1 lasts until a „Wejdź”.
 test("the player leaves Mapy and comes back before any Wejdź: hint 1 stands on the card again", async () => {

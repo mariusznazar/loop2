@@ -61,6 +61,7 @@ import {
   EndQuestion,
   type EndQuestionControls,
 } from "./end-question.js";
+import { useStandingHints } from "./hint-reading.js";
 import type { StandingHint } from "./hint-tracker.js";
 import { offeredItems } from "./program-editor.js";
 import { type Naming, useNaming } from "./program-naming.js";
@@ -799,6 +800,7 @@ export function ProgramPanelView({
     state,
     followed !== null && followed.ruleId !== null,
   );
+  const standingHints = useStandingHints(hints, false);
 
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
@@ -829,13 +831,8 @@ export function ProgramPanelView({
         hintStack={
           <ColumnHints
             tracker={hints}
-            // Asked as the panel draws, which changes no game state. The stack stands under the
-            // copy's heading, so a saved program shown has none.
-            ids={
-              copyShown
-                ? columnHints(hints?.standing({ mapCard: false }) ?? [])
-                : []
-            }
+            // The stack stands under the copy's heading, so a saved program shown has none.
+            ids={copyShown ? columnHints(standingHints) : []}
             over={standingWindow}
           />
         }

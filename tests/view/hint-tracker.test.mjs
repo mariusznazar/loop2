@@ -727,3 +727,101 @@ test("hint 1 that never stood begins at a card also after a character has entere
   const page = pageOf(end(sent(idle())).state);
   assert.ok(page.stands("whoGoes", true));
 });
+
+// Catches a list of the standing hints made anew at each asking, which a screen reading it through
+// `useSyncExternalStore` would draw without end, and a listener not told of a change that comes with
+// no new game state, or still told after it left.
+test("standing gives the same list until what stands changes, and a listener hears each change", () => {
+  // decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
+  let state = restoreHints(sent(idle()));
+  const tracker = createHintTracker({
+    get: () => state,
+    halted: () => true,
+    act: () => assert.fail("a halted game takes no act"),
+  });
+  let heard = 0;
+  const stop = tracker.subscribe(() => {
+    heard += 1;
+  });
+  const listed = () => tracker.standing({ mapCard: false });
+  const withCard = () => tracker.standing({ mapCard: true });
+  const first = listed();
+  const card = withCard();
+  assert.equal(listed(), first, "the same list while nothing changes");
+  assert.equal(withCard(), card, "also beside the list asked with a card");
+  const changes = [
+    ["a pick in a window", () => tracker.began("campfire"), "campfire", true],
+    ["its close", () => tracker.ended("campfire"), "campfire", false],
+    ["„✕”", () => tracker.closed("streak"), "streak", false],
+    [
+      "„Wejdź”",
+      () => {
+        tracker.stood("whoGoes");
+        tracker.sent();
+      },
+      "whoGoes",
+      false,
+    ],
+  ];
+  for (const [name, change, hint, there] of changes) {
+    const before = heard;
+    change();
+    assert.ok(heard > before, `${name}: the listener hears it`);
+    assert.equal(
+      withCard().some((each) => each.id === hint),
+      there,
+      `${name}: what stands changed`,
+    );
+  }
+  const before = heard;
+  state = { ...state, run: null };
+  tracker.observe();
+  assert.ok(heard > before, "a result taken: the listener hears it");
+  stop();
+  const left = heard;
+  tracker.closed("noRule");
+  assert.equal(heard, left, "a listener that left hears nothing");
+});
+
+// Catches an asking that changes the tracker's memory: a screen asks while it draws, so a moment
+// would begin or end by what happened to be drawn and not by a result of the simulation.
+test("asking which hints stand begins no moment", () => {
+  const fighting = wolfRun();
+  fighting.walk(inFight);
+  let state = idle();
+  const tracker = createHintTracker({
+    get: () => state,
+    halted: () => false,
+    act: () => assert.fail("nothing is due"),
+  });
+  const stands = () =>
+    tracker.standing({ mapCard: false }).some((each) => each.id === "noRule");
+  state = wolfRun().state();
+  assert.ok(stands(), "precondition: hint 3 stands while the character waits");
+  state = fighting.state();
+  assert.equal(stands(), false, "no result brought the moment of the wait");
+});
+
+// Catches the window that began a moment forgotten, or replaced by the window of a later pick.
+test("the window whose pick began a hint's moment keeps it until the moment ends", () => {
+  const page = pageOf(restoreHints(idle()));
+  const first = { run: true };
+  const second = { run: false };
+  page.tracker.began("campfire", first);
+  page.tracker.began("campfire", second);
+  const [standing] = page.tracker.standing({ mapCard: false });
+  assert.equal(standing.window, first);
+  assert.deepEqual(
+    page.tracker.begunIn((window) => window === second),
+    [],
+  );
+  assert.deepEqual(
+    page.tracker.begunIn((window) => window.run),
+    ["campfire"],
+  );
+  page.tracker.ended("campfire");
+  assert.deepEqual(
+    page.tracker.begunIn(() => true),
+    [],
+  );
+});

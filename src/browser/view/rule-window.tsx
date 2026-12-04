@@ -27,7 +27,8 @@ import {
   liesUnder,
   ReactHints,
 } from "./controls/react-hint.js";
-import type { HintTracker } from "./hint-tracker.js";
+import { useStandingHints } from "./hint-reading.js";
+import type { HintTracker, HintWindow } from "./hint-tracker.js";
 import {
   groupArrows,
   groupNumber,
@@ -157,49 +158,30 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
 /** What a window of a rule asks of the tracker of the hints. */
 export type WindowHintTracker = Pick<
   HintTracker,
-  "standing" | "stood" | "closed" | "began" | "ended"
+  "subscribe" | "standing" | "stood" | "closed" | "began" | "begunIn" | "ended"
 >;
 
 /** What a window of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
 export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
 
-/** The window whose pick began a hint's moment: its panel, and whether that panel is a map run's. */
-type Holder = { panel: object; run: boolean };
-
 /**
- * Which panel's window began the moment of each hint, one memory for each tracker, which both panels
- * share: the tracker holds one moment of a window for each hint, not one for each window.
- */
-const HOLDERS = new WeakMap<WindowHintTracker, Map<HintId, Holder>>();
-
-function holdersOf(tracker: WindowHintTracker): Map<HintId, Holder> {
-  const held = HOLDERS.get(tracker) ?? new Map<HintId, Holder>();
-  HOLDERS.set(tracker, held);
-  return held;
-}
-
-/**
- * Ends each moment whose holder `which` takes, in a microtask, so outside any drawing, since the
- * tracker draws anew as it counts the hint; nothing where it takes none.
+ * Ends each moment that lasts in a window `which` takes, in a microtask, so outside any drawing,
+ * since the tracker draws anew as it counts the hint; nothing where it takes none. The tracker, one
+ * memory of the page for both panels, holds the window each moment began in.
  */
 function endHeld(
   tracker: WindowHintTracker,
-  which: (holder: Holder) => boolean,
+  which: (window: HintWindow) => boolean,
 ): void {
-  if (![...holdersOf(tracker).values()].some(which)) return;
+  if (tracker.begunIn(which).length === 0) return;
   queueMicrotask(() => {
-    const held = holdersOf(tracker);
-    for (const [id, holder] of [...held]) {
-      if (!which(holder)) continue;
-      held.delete(id);
-      tracker.ended(id);
-    }
+    for (const id of tracker.begunIn(which)) tracker.ended(id);
   });
 }
 
 /** Ends the moments begun in a window on the screen of a map run, at the end of that map run. */
 export function endRunWindowHints(tracker: WindowHintTracker): void {
-  endHeld(tracker, (holder) => holder.run);
+  endHeld(tracker, (window) => window.run);
 }
 
 const IDS = Object.keys(HINTS) as HintId[];
@@ -217,21 +199,15 @@ export function useWindowHint(
 ): WindowHint | undefined {
   const [panel] = useState(() => ({}));
   const runOver = run && (state.run === null || mapRunEnded(state.run));
+  const all = useStandingHints(tracker, false);
   useEffect(() => {
     if (!stands && tracker !== undefined)
-      endHeld(tracker, (holder) => holder.panel === panel);
+      endHeld(tracker, (window) => window.panel === panel);
   });
-  const [, setPicks] = useState(0);
   if (tracker === undefined) return undefined;
-  const held = holdersOf(tracker);
   const standing = runOver
     ? []
-    : tracker
-        .standing({ mapCard: false })
-        .filter(
-          ({ id, place }) =>
-            place.kind === "ruleWindow" && held.get(id)?.panel === panel,
-        );
+    : all.filter(({ window }) => window?.panel === panel);
   return {
     frame: (
       <ReactHints
@@ -245,14 +221,9 @@ export function useWindowHint(
       if (runOver) return;
       for (const id of IDS) {
         const { secondPlace }: HintDef = HINTS[id];
-        if (!secondPlace?.actions.some((each) => each === action)) continue;
-        if ((held.get(id)?.panel ?? panel) !== panel) continue;
-        tracker.began(id);
-        if (state.hints.restored && !state.hints.shown.includes(id))
-          held.set(id, { panel, run });
+        if (secondPlace?.actions.some((each) => each === action))
+          tracker.began(id, { panel, run });
       }
-      // A pick of the action held changes no program, so the window draws anew for it.
-      setPicks((count) => count + 1);
     },
   };
 }

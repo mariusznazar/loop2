@@ -42,6 +42,7 @@ import type { Chronicle } from "./chronicle.js";
 import { ReactHints } from "./controls/react-hint.js";
 import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
+import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import type { ProgramPanel } from "./program-panel.js";
 import { RunHeader, type RunHeaderControls } from "./run-header.js";
@@ -91,7 +92,10 @@ export type RunScreenControls = RunHeaderControls &
   };
 
 /** What the screen asks of the tracker of the hints. */
-type ScreenHints = Pick<HintTracker, "standing" | "stood" | "closed">;
+type ScreenHints = Pick<
+  HintTracker,
+  "subscribe" | "standing" | "stood" | "closed"
+>;
 
 export type RunScreen = {
   /** The screen, for the game view to show and hide. */
@@ -214,10 +218,9 @@ function RunScreenView({
     state.run !== null &&
     mapRunEnded(state.run);
   const tracker = controls.hints;
-  // Asked as the screen draws, which changes no game state; the screen gives no map run, no hint.
-  const stacks = hintStacks(
-    state?.run ? (tracker?.standing({ mapCard: false }) ?? []) : [],
-  );
+  const standing = useStandingHints(tracker, false);
+  // The screen given no map run draws no hint.
+  const stacks = hintStacks(state?.run ? standing : []);
 
   // The window takes the focus as it appears, which scrolls the page to its top edge, past the menu
   // bar of the page where the player had scrolled down the screen it covers now; the page goes to

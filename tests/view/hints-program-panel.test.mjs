@@ -142,6 +142,7 @@ async function wiredPanel({ root }, start, mode = "run") {
     change: (result) => inAct(() => game.apply(result)),
   };
   const hints = recordedTracker(game);
+  game.hints = hints;
   game.panel = createProgramPanel(
     { ...controlsOver(game), hints },
     mode,
@@ -377,6 +378,27 @@ test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, bef
       ["copyChange", "ruleOrder"],
       "hints 4 and 7 go with the band",
     );
+  });
+});
+
+// decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
+// Catches a panel, or its window of a rule, that reads the tracker only as the page draws it, so that
+// a change of the tracker with no new game state leaves a frame standing.
+test("the panel and its window of a rule draw a change of the tracker made with no drawing by the page", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      restoreHints(send(gameWithTwoRules(), SENT, REAL_MS).state),
+      "run",
+    );
+    assert.deepEqual(idsOn(game.root), ["ruleOrder"], "precondition");
+    await inAct(() => game.hints.closed("ruleOrder"));
+    assert.deepEqual(idsOn(game.root), [], "the stack of the column");
+    await openRule(game, 1);
+    await pickAction(game, LIGHT);
+    assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
+    await inAct(() => game.hints.ended("campfire"));
+    assert.equal(frameOf(game.root, "campfire"), null, "the window");
   });
 });
 

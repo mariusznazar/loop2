@@ -170,6 +170,7 @@ async function harness(root, start, { withHints = true } = {}) {
   const harnessed = {
     screen,
     screenState,
+    tracker,
     calls,
     element: screen.element,
     state: () => game.state,
@@ -361,6 +362,21 @@ test("the close button of a frame tells the tracker the hint is closed", async (
       [["closed", "streak"]],
       "closed, once, for hint 2",
     );
+  });
+});
+
+// Catches a screen that reads the tracker only as the page draws it, so that a change of the
+// tracker with no new game state leaves a frame standing until something else draws the screen.
+test("the screen draws a change of the tracker made with no drawing by the page", async () => {
+  // decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
+  await withPage(async ({ root }) => {
+    const { element, tracker } = await harness(
+      root,
+      advanceMinutes(freshRun(), 1).state,
+    );
+    assert.deepEqual(idsOn(element), ["noRule", "streak"], "precondition");
+    await inAct(() => tracker.closed("streak"));
+    assert.deepEqual(idsOn(element), ["noRule"], "the frame of hint 2 is gone");
   });
 });
 

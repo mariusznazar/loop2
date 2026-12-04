@@ -41,6 +41,7 @@ import type {
 import { ReactButton } from "./controls/react-button.js";
 import { ReactHints } from "./controls/react-hint.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
+import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import { JudgingMarkLine, JudgingResult } from "./judging-result.js";
 import {
@@ -112,7 +113,7 @@ export type MapsScreenControls = {
 /** What the screen asks of the tracker of the hints. */
 export type MapsScreenHints = Pick<
   HintTracker,
-  "standing" | "stood" | "closed"
+  "subscribe" | "standing" | "stood" | "closed"
 >;
 
 export type MapsScreenOptions = {
@@ -605,12 +606,10 @@ function MapsView({
   // A map the list does not hold draws no card: sending to it is refused (D-149).
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
-  // Asked as the screen draws, which changes no game state: the card of an open map is the fact the
-  // moment of hint 1 begins with (D-482).
-  const whoHints =
-    controls.hints
-      ?.standing({ mapCard: open !== null })
-      .filter(({ place }) => place.kind === "whoGoesProgram") ?? [];
+  // The card of an open map is the fact the moment of hint 1 begins with (D-482).
+  const whoHints = useStandingHints(controls.hints, open !== null).filter(
+    ({ place }) => place.kind === "whoGoesProgram",
+  );
   return (
     <div className="screen maps-screen">
       <section className="screen-area maps-list-area">
