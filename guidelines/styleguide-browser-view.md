@@ -202,7 +202,8 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
 - `control-border`, `focus` i `window-frame`, ramka okna reguły i okna grupy oraz ramka
   podpowiedzi samouczka, mają co najmniej 3:1 na tych samych pięciu tłach: okno stoi na `panel`,
   dotyka wiersza otwartego na `highlight` i wierszy na `rule-winning` i `rule-running` pod swoją
-  dolną krawędzią, a w układzie komputera bokiem `page` za kolumną (D-42);
+  dolną krawędzią, a w układzie komputera bokiem `page` za kolumną; ramka podpowiedzi stoi
+  wewnątrz swojego bloku i z obu stron dotyka jego `panel` (D-42; reguła Hints of the tutorial);
 - `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
   progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
   mają już próg 4,5:1 na pięciu tłach;
@@ -1588,6 +1589,10 @@ próbkę reguła The kitchen-sink page.
 
 - Tło `panel`, ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst w
   `text-secondary`, jako wyjaśnienie.
+- Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `panel` i
+  trzyma ona próg kontrastu także tam, gdzie blok leży na obrazie sceny, jak podpowiedź 2 na górze
+  świata; ramka wprost na krawędzi bloku dotykałaby tam kolorów obrazu, wobec których progu nie
+  trzyma (D-42).
 - „✕” to wspólny zwykły przycisk z etykietą „Zamknij podpowiedź” na prawym końcu pierwszej linii
   ramki, a tekst łamie się po jego lewej.
 - Ramka ma w obu układach szerokość obszaru, w którym leży — świata, programu, sekcji „Kto idzie”
