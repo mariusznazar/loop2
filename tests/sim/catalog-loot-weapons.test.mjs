@@ -199,6 +199,7 @@ test("making the three weapons and repairing the spear grow the tree of making s
     { action: "craft", item: "spear" },
     { action: "craft", item: "fangKnife" },
     { action: "repair", item: "spear" },
+    { action: "craft", item: "stoneHatchet" },
     { action: "craft", item: "fiberCap" },
     { action: "craft", item: "fiberTunic" },
     { action: "craft", item: "fiberLeggings" },

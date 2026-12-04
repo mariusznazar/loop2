@@ -94,6 +94,7 @@ ENTRIES = (
     {"kind": "item", "id": "leatherTunic", "name": "kaftan ze skóry"},
     {"kind": "item", "id": "furTunic", "name": "kaftan z futra"},
     {"kind": "item", "id": "hideShield", "name": "tarcza ze skóry"},
+    {"kind": "item", "id": "stoneHatchet", "name": "toporek"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
 

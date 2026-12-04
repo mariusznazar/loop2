@@ -80,7 +80,7 @@ test("every row of the items carries the mark of its keeping, and the club and t
     "furTunic",
     "hideShield",
     // The hatchet, a tool, is kept piece by piece too (D-469, quoted above).
-    "hatchet",
+    "stoneHatchet",
   ];
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].keeping === "piece-by-piece"),

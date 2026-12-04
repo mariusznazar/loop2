@@ -500,7 +500,7 @@ const ITEM_ROWS = {
       blows: { width: 6, bonus: 2 },
     },
   },
-  hatchet: {
+  stoneHatchet: {
     name: "toporek",
     plural: { few: "toporki", many: "toporków" },
     icon: "hatchet",
