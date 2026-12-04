@@ -717,8 +717,9 @@ function gear(value: unknown): Gear {
 /**
  * The least and the most of each number of a piece (D-471): the damage of a blow and the reduction of
  * a shield from 0, the blows and the minutes a piece withstands from 1, since a piece breaks at the
- * blow or the minute that reaches them, and the insulation of clothing, a whole percent (D-58), from
- * 0 to 100.
+ * blow or the minute that reaches them, the insulation of clothing, a whole percent (D-58), from 0 to
+ * 100, and the shortening and the uses of a tool from 1, since a tool shortens by a whole minute at
+ * least and breaks at the use that reaches its uses (D-469, D-471).
  */
 const PIECE_NUMBER_BOUNDS: Record<
   PieceNumberName,
@@ -729,6 +730,8 @@ const PIECE_NUMBER_BOUNDS: Record<
   insulation: { least: 0, most: 100 },
   minutes: { least: 1, most: Number.MAX_SAFE_INTEGER },
   reduction: { least: 0, most: Number.MAX_SAFE_INTEGER },
+  shortening: { least: 1, most: Number.MAX_SAFE_INTEGER },
+  uses: { least: 1, most: Number.MAX_SAFE_INTEGER },
 };
 
 /**

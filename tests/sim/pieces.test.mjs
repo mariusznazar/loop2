@@ -9,6 +9,7 @@ import {
   keptPieceByPiece,
   pieceOfKind,
   samePiece,
+  wearLimit,
 } from "../../dist/browser/sim/pieces.js";
 import { combatDamage } from "../../dist/browser/sim/program.js";
 import { nextRandom, streamState } from "../../dist/browser/sim/random.js";
@@ -61,7 +62,7 @@ function deepFreeze(value) {
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
 test("every row of the items carries the mark of its keeping, and the club and the weapons, the clothing and the shield of the catalog are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
-  // decision: D-469 "Clothing and shields are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
+  // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   for (const [id, item] of Object.entries(ITEMS))
     assert.ok(
       ["counted", "piece-by-piece"].includes(item.keeping),
@@ -339,6 +340,57 @@ test("a kind laid in the data with the mark and its numbers is drawn by its row,
   );
 });
 
+/** A row of a tool kept piece by piece that no map, recipe or tree of the game holds. */
+const AXE = {
+  name: "siekiera",
+  plural: { few: "siekiery", many: "siekier" },
+  icon: "axe",
+  iconTitle: "Axe icon",
+  revealedBy: { kind: "gathered", item: "stone" },
+  keeping: "piece-by-piece",
+  fits: "mainHand",
+  tool: { shortening: 4, uses: 30 },
+  serves: { verb: "gather", target: "stick" },
+  drawn: {
+    shortening: { width: 2, bonus: 1 },
+    uses: { width: 6, bonus: 2 },
+  },
+};
+
+// Catches a tool kept piece by piece drawn from the numbers of another kind, or with its uses taken for
+// its minutes, so that its wear breaks it at the wrong number of uses.
+test("a tool kept piece by piece is drawn with its two numbers from its row, and its uses are the wear it breaks at", () => {
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
+  assert.ok(!Object.hasOwn(ITEMS, "axe"), "precondition: no item axe");
+  ITEMS.axe = AXE;
+  try {
+    assert.equal(keptPieceByPiece("axe"), true);
+    assert.deepEqual(pieceOfKind("axe"), {
+      kind: "axe",
+      numbers: { shortening: 4, uses: 30 },
+      wear: 0,
+    });
+    assert.equal(wearLimit(pieceOfKind("axe")), 30);
+    for (const state of STATES.slice(0, 60)) {
+      const { piece } = drawPiece("axe", null, state);
+      assert.deepEqual(Object.keys(piece.numbers), ["shortening", "uses"]);
+      assert.ok(
+        [3, 4, 5].includes(piece.numbers.shortening),
+        `shortening ${piece.numbers.shortening}`,
+      );
+      assert.ok(
+        piece.numbers.uses >= 27 && piece.numbers.uses <= 33,
+        `uses ${piece.numbers.uses}`,
+      );
+      assert.equal(wearLimit(piece), piece.numbers.uses);
+    }
+  } finally {
+    delete ITEMS.axe;
+  }
+});
+
 /** Rows of a piece of clothing, of a shield and of a weapon, laid on the data for a case. */
 const CAP = {
   name: "czapka",
@@ -493,7 +545,7 @@ test("two pieces of clothing or two shields are the same only with the same numb
 // Catches a piece that breaks at another of its numbers than its limit: clothing at its insulation,
 // a shield at its reduction, or either never, for want of blows.
 test("a piece one unit more worn breaks where the unit reaches its limit: the blows of a weapon and of a shield, the minutes of clothing", () => {
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   withLaidRows(() => {
     for (const [kind, numbers] of [
       ["blade", { damage: 90, blows: 3 }],
