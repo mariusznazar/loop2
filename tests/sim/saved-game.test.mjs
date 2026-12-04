@@ -1729,7 +1729,7 @@ const OLA_FLIGHT = {
 };
 
 /**
- * The document of version 15, the one before the current version 16: version 14 with what the spells of the mage leave
+ * The document of version 15: version 14 with what the spells of the mage leave
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
@@ -1896,9 +1896,10 @@ const toporekPiece = (shortening, uses, wear) => ({
 
 /**
  * `value` with the counts of the current version: `stoneHatchet` at none in each backpack and in the
- * team's chest, since a backpack or a chest holds every item of the data and the toporek is one of them
- * from version 17 (D-478, D-479). The change of the chest in an away report holds no such count and is
- * left as it is. It copies each object it walks, so the document it is given stays as it was.
+ * team's chest: a backpack holds every item of the data and the toporek is one of them from version 17
+ * (D-478, D-479), and the chest, which may hold any subset of the items, gets the count too. The change
+ * of the chest in an away report holds no such count and is left as it is. It copies each object it
+ * walks, so the document it is given stays as it was.
  */
 function withHatchetCounts(value, key) {
   if (typeof value !== "object" || value === null) return value;
@@ -2583,8 +2584,8 @@ test("the document of version 16 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 15 is the one before the current version: its verbs of a program had no
-// target (D-443), so the load refuses it as another version before it reads any of its game (D-206).
+// The verbs of a program of the document of version 15 had no target (D-443), and the load refuses it
+// as another version before it reads any of its game (D-206).
 // invariant: save-version
 test("the document of version 15 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
