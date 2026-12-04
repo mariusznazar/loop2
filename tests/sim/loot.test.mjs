@@ -121,6 +121,30 @@ test("a beaten wolf with room for one piece takes the skin and loses the fang, i
   );
 });
 
+test("a row that leaves more pieces of an item than the backpack has room for takes what fits and loses the rest", () => {
+  // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
+  // No row of the data leaves more than one piece of an item, so a row of three skins is laid on the wolf.
+  const row = CREATURES.wolf.loot;
+  CREATURES.wolf.loot = [entry("wolfHide", 3)];
+  try {
+    const { run, events } = resolve({ program: KICK, backpack: { stone: 14 } });
+
+    assert.equal(run.character.backpack.wolfHide, 1);
+    assert.deepEqual(
+      events.find((event) => event.kind === "looted"),
+      {
+        kind: "looted",
+        minute: 1,
+        creature: "wolf",
+        taken: [entry("wolfHide", 1)],
+        lost: [entry("wolfHide", 2)],
+      },
+    );
+  } finally {
+    CREATURES.wolf.loot = row;
+  }
+});
+
 test("a beaten wolf with a full backpack takes nothing and loses both pieces", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity."
   const { run, events } = resolve({ program: KICK, backpack: { stone: 15 } });

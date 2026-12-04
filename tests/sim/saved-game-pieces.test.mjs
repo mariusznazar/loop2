@@ -729,7 +729,7 @@ function editedAt(document, path, edit) {
 // than its own refusal, and the player gets „Spróbuj ponownie” for a damaged save for good.
 test("no value a document can hold, at any place of its pieces, throws out of the load", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  const document = documentWithPieces();
+  const document = documentWithWorn();
   const game = ["game"];
   const roots = [
     [...game, "team", "chestPieces"],

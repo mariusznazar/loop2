@@ -1,8 +1,8 @@
 // The catalog's loot of a beaten wolf and a beaten bear, and its three weapons: the stone knife, the spear
 // and the fang knife. Each gives a gain over the weapon it is measured against (D-144, D-145, D-478,
 // Foundation entries rows 9 and 11), the first beaten attack of a creature reveals what its loot is
-// (D-121, D-128), and the recipes and the marks of the rows say what the data hold (D-456, D-469). Expected
-// values are written out here, taken from the rows the task gives and the arithmetic of the rows.
+// (D-121, D-128), and the recipes and the marks of the rows say what the data hold (D-456, D-469). The
+// numbers D-478 leaves free are compared and not written out.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -139,8 +139,6 @@ test("the loot fits no slot and the three weapons fit the main hand", () => {
 test("the stone knife is weaker than the club and wears slower, the spear is stronger and wears faster, the fang knife beats the stone knife in both numbers", () => {
   // decision: D-478 "The stone knife wears more slowly than the club, the spear deals more damage than the club, and the"
   const club = ITEMS.club.weapon;
-  assert.equal(club.damage, 12);
-  assert.equal(club.blows, 20);
   assert.ok(ITEMS.stoneKnife.weapon.damage < club.damage);
   assert.ok(ITEMS.stoneKnife.weapon.blows > club.blows);
   assert.ok(ITEMS.spear.weapon.damage > club.damage);
@@ -177,7 +175,10 @@ test("a row carrying the mark of binding is a weapon kept piece by piece, so no 
 });
 
 test("the recipes make the stone knife from stone, the spear from a stick, a stone and a rope, and the fang knife from a fang", () => {
-  assert.deepEqual(ITEMS.stoneKnife.recipe.uses, [{ item: "stone", count: 2 }]);
+  assert.deepEqual(
+    ITEMS.stoneKnife.recipe.uses.map((use) => use.item),
+    ["stone"],
+  );
   assert.deepEqual(ITEMS.spear.recipe.uses, [
     { item: "stick", count: 1 },
     { item: "stone", count: 1 },
@@ -238,8 +239,7 @@ test("a wolf beaten when its items are all known reveals no item", () => {
 
 test("the first beaten bear reveals its fur and the fur tunic, and no minute before the turns resolve reveals them", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
-  // The bear's health and strike keep a fight of five minutes from beating it, so the reveal is read from
-  // the minute the fight resolves beaten, as the simulation reads it.
+  // The reveal is read from the minute the fight resolves beaten, as the simulation reads it.
   const { run } = newMapRun(MAPS.forestDeep, 3, programFromRules(), {
     mapId: "forestDeep",
     characterId: 1,

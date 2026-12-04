@@ -1775,7 +1775,10 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["splint", true, false],
       ],
     );
-    assert.equal(craft[16].label, "Szyna (3 patyki)");
+    assert.equal(
+      craft.find((cell) => cell.value === "splint").label,
+      "Szyna (3 patyki)",
+    );
     const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),

@@ -4559,7 +4559,7 @@ Object.assign(CRAFTED, {
 });
 
 /**
- * The places an action of „Wytwórz”, „Opatrz” or „Załóż” stands in a document: a rule of a program, of a copy,
+ * The places an action of a verb with a target stands in a document: a rule of a program, of a copy,
  * of a base and of an earning loop's program, and the activity going on of the map run and of an
  * earning loop. Each sets the action `action` of `kind` where the document has one of that kind.
  */
@@ -4593,6 +4593,9 @@ const VERB_NAMES = {
   pressure: "„Ucisk”",
   strike: "„Uderz”",
   repair: "„Napraw”",
+  eat: "„Zjedz”",
+  feedCampfire: "„Zasil”",
+  lightItem: "„Zapal”",
 };
 
 /** The targets no verb takes: the items without its property, an identifier the data lack, a value no identifier. */
@@ -4603,6 +4606,9 @@ const NOT_TARGETS = {
   pressure: ["moss", "stick", "fiber", "berry", "stone", "rope", "club"],
   strike: ["moss", "fiber", "berry", "stone", "rope", "bandage"],
   repair: ["moss", "stick", "fiber", "berry", "stone", "rope", "bandage"],
+  eat: ["moss", "stick", "fiber", "stone", "rope", "club", "bandage"],
+  feedCampfire: ["moss", "fiber", "berry", "stone", "rope", "club", "bandage"],
+  lightItem: ["moss", "fiber", "berry", "stone", "rope", "club", "bandage"],
 };
 
 /** What the data give an item that a verb takes as its target: the property its targets are the items of. */
@@ -4613,9 +4619,15 @@ const TARGET_PROPERTY = {
   pressure: "healing",
   strike: "weapon",
   repair: "mark of repair",
+  eat: "food",
+  feedCampfire: "fuel",
+  lightItem: "property of a thing to light",
 };
 
-/** A target each verb takes, by the data: the bandage, the stick for „Uderz” and the club for „Napraw”. */
+/**
+ * A target each verb takes, by the data: the bandage, the stick for „Uderz”, „Zasil” and „Zapal”, the
+ * club for „Napraw” and the berry for „Zjedz”.
+ */
 const A_TARGET = {
   craft: "bandage",
   tend: "bandage",
@@ -4623,10 +4635,23 @@ const A_TARGET = {
   pressure: "bandage",
   strike: "stick",
   repair: "club",
+  eat: "berry",
+  feedCampfire: "stick",
+  lightItem: "stick",
 };
 
 /** The verbs whose places the cases below fill. */
-const VERBS = ["craft", "tend", "equip", "pressure", "strike", "repair"];
+const VERBS = [
+  "craft",
+  "tend",
+  "equip",
+  "pressure",
+  "strike",
+  "repair",
+  "eat",
+  "feedCampfire",
+  "lightItem",
+];
 
 /** The verbs of combat alone (D-140): they stand in a rule, and no activity of a map run is one. */
 const COMBAT_ONLY = ["pressure", "strike"];
@@ -4691,6 +4716,23 @@ for (const [place, set] of Object.entries(VERB_PLACES)) {
     CRAFTED[`„Uderz” with the ${item} as ${place}`] = (document) =>
       set(document, "strike", { kind: "strike", item });
 }
+
+// invariant: save-version
+// The ground of the refusals above: at each place the load takes the verb with a target it takes.
+test("each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
+  for (const [place, set] of Object.entries(VERB_PLACES)) {
+    for (const kind of ["eat", "feedCampfire", "lightItem"]) {
+      const item = A_TARGET[kind];
+      const document = changed((copy) => set(copy, kind, { kind, item }));
+      assert.deepEqual(
+        loadSavedGame(document),
+        { ok: true, state: document.game },
+        `${VERB_NAMES[kind]} with the ${item} in ${place}`,
+      );
+    }
+  }
+});
 
 // invariant: save-version
 test("each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads", () => {

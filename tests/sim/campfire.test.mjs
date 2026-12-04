@@ -565,13 +565,14 @@ test("the program check takes the six actions before sending and during a map ru
     const input = programFromRules(...rules);
     assert.deepEqual(heldProgram(setProgram(state, input).state), input);
   }
+  // A lighting of a campfire takes no item, so the stick named beside it is dropped.
   const withField = setProgram(
     newGame(),
-    programFromRules(rule(ALWAYS, { kind: "eat", item: berry })),
+    programFromRules(rule(ALWAYS, { ...LIGHT_CAMPFIRE, item: stick })),
   );
   assert.deepEqual(
     heldProgram(withField.state),
-    programFromRules(rule(ALWAYS, EAT)),
+    programFromRules(rule(ALWAYS, LIGHT_CAMPFIRE)),
   );
 });
 
