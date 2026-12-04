@@ -417,7 +417,8 @@ Kontrolki odstępujące od tej listy stanów:
   więc jego stany stoją tu osobno, a nie wynikają z postaci zwykłego przycisku. Cel dotyku
   w układzie telefonu trzyma jak każdy przycisk, kwadratem o obu bokach co najmniej
   `--touch-target-min`.
-- ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
+- `src/browser/view/controls/react-hint.tsx`
+  — ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
   której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk. Default,
   w spoczynku — tło `panel`, tekst w `text-secondary`, ramka w `window-frame`, a „✕” jak zwykły
   przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
