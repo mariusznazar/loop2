@@ -304,7 +304,7 @@ function renewRun(
 // Catches another number of blows given back, a rank of „Głębsza odnowa” not counted, a wear below 0,
 // the club of the backpack renewed in place of the one in the hand, or a number of the piece changed.
 test("„Odnów — Tłuk” takes 4 blows off the wear of the club in the hand, 6 with a rank of „Głębsza odnowa”, never below 0, and the club of the backpack stays as it was", () => {
-  // decision: D-145 "The spell „Odnów — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and not the stick, works outside combat on the piece in the main hand and gives back 4 blows of its wear."
+  // decision: D-145 "The spell „Odnów — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife, works outside combat on the piece in the main hand and gives back 4 blows of its wear."
   // decision: D-451 "„Odnów — {rzecz}” renews the piece the main hand holds, and no club that lies in the backpack or the chest."
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order:"
   const packed = [club(10, 18, 9)];
@@ -334,7 +334,7 @@ test("„Odnów — Tłuk” takes 15 nature energy at its landing and gives one
 // Catches a stick renewed by the spell through the count of its kind, which only a target of the mark of
 // repair may be.
 test("„Odnów — Patyk” landing with a worn stick in the hand renews nothing and takes nothing", () => {
-  // decision: D-145 "The spell „Odnów — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and not the stick, works outside combat on the piece in the main hand and gives back 4 blows of its wear."
+  // decision: D-145 "The spell „Odnów — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife, works outside combat on the piece in the main hand and gives back 4 blows of its wear."
   const { run } = landed(
     renewRun("stick", { wear: { stick: 6 }, action: RENEW_STICK }),
   );

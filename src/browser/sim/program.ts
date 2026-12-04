@@ -4,6 +4,7 @@ import {
   fitsSlot,
   gearSlots,
 } from "./character.js";
+import { itemTargets } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
@@ -117,22 +118,28 @@ export type ActionPrice = {
 };
 
 /**
- * The price of an action for a character of `skills`, as the data gives it: what crafting, lighting,
- * feeding and eating use up of the piece the data marks for that use (the same first piece the
- * reason of a rule names, D-310), and the nature energy of a spell (D-175) with the ranks of „Tańsza
+ * The price of an action for a character of `skills`, as the data gives it: what crafting and
+ * lighting a campfire use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
- * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Opatrz” and
- * „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair of its target's row names
- * (D-363, D-443, D-145); the bare verb, with no target, uses up nothing. A strike
- * has no price, whatever its target, and nor does any action of walking, gathering or any other of
- * combat. Pure.
+ * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Zjedz”,
+ * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
+ * of its target's row names (D-363, D-443, D-145); the bare verb, with no target, uses up no piece,
+ * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
+ * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
+ * price, whatever its target, and nor does any action of walking, gathering or any other of combat.
+ * Pure.
  */
 export function actionPrice(
   kind: Action["kind"],
   skills: CharacterSkills,
   item?: ItemId,
 ): ActionPrice {
-  const natureEnergy = energyPrice(kind, skills);
+  const target =
+    item !== undefined && itemTargets(kind).includes(item) ? item : undefined;
+  const natureEnergy =
+    kind === "lightItem" && target === undefined
+      ? 0
+      : energyPrice(kind, skills);
   const pieces: ActionPrice["pieces"] = [];
   switch (kind) {
     case "craftCampfire":
@@ -144,27 +151,21 @@ export function actionPrice(
         count: campfireLightCount(skills),
       });
       break;
-    case "lightItem":
-      pieces.push({ item: firstItemFor("lightable"), count: 1 });
-      break;
-    case "feedCampfire":
-      pieces.push({ item: firstItemFor("fuel"), count: 1 });
-      break;
-    case "eat":
-      pieces.push({ item: firstItemFor("food"), count: 1 });
-      break;
     case "craft":
-      if (item !== undefined)
+      if (target !== undefined)
         pieces.push(
-          ...(ITEMS[item].recipe?.uses ?? []).map((use) => ({ ...use })),
+          ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
+    case "lightItem":
+    case "feedCampfire":
+    case "eat":
     case "tend":
     case "pressure":
-      if (item !== undefined) pieces.push({ item, count: 1 });
+      if (target !== undefined) pieces.push({ item: target, count: 1 });
       break;
     case "repair": {
-      const repair = item === undefined ? undefined : ITEMS[item].repair;
+      const repair = target === undefined ? undefined : ITEMS[target].repair;
       if (repair !== undefined) pieces.push({ ...repair.uses });
       break;
     }
@@ -218,21 +219,6 @@ export function onStep(value: number, number: ConditionNumber): number {
     Number(
       (number.min + steps * number.step).toFixed(stepPlaces(number.step)),
     ) + 0
-  );
-}
-
-/** What an item can be used for, as items.ts marks it. */
-export type ItemUse = "fuel" | "food" | "lightable";
-
-/**
- * The item a use takes its piece from: the first item of the data, in the data's order, that the
- * data marks for that use and of which the backpack holds a piece; null where there is none. The
- * simulation chooses the piece, never the program.
- */
-export function itemFor(backpack: Backpack, use: ItemUse): ItemId | null {
-  const ids = Object.keys(ITEMS) as ItemId[];
-  return (
-    ids.find((id) => backpack[id] > 0 && ITEMS[id][use] !== undefined) ?? null
   );
 }
 
@@ -383,10 +369,10 @@ function lacking(backpack: Backpack, need: { item: ItemId; count: number }) {
   return `brakuje ${need.count - backpack[need.item]} × ${itemName(need.item)}`;
 }
 
-/** The first item of the data's order that the data marks for a use. */
-function firstItemFor(use: ItemUse): ItemId {
-  const ids = Object.keys(ITEMS) as ItemId[];
-  return ids.find((id) => ITEMS[id][use] !== undefined)!;
+/** „brakuje 1 × {item}” where the backpack holds no piece of `item`; null where it holds one. */
+function shortOfOne(backpack: Backpack, item: ItemId): string | null {
+  const need = { item, count: 1 };
+  return holds(backpack, need) ? null : lacking(backpack, need);
 }
 
 /**
@@ -499,9 +485,7 @@ function equipRefusal(
   const slot = equipSlot(character.gear, item);
   if (slot === null) return "kieszenie pełne";
   if (character.gear[slot] === item) return `już założone: ${itemName(item)}`;
-  return holds(character.backpack, { item, count: 1 })
-    ? null
-    : lacking(character.backpack, { item, count: 1 });
+  return shortOfOne(character.backpack, item);
 }
 
 /**
@@ -600,19 +584,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
     }
     case "lightItem":
       if (!revealedHere(run)) return "kafelek nieodkryty";
-      return itemFor(backpack, "lightable") !== null
-        ? null
-        : lacking(backpack, { item: firstItemFor("lightable"), count: 1 });
+      return shortOfOne(backpack, action.item);
     case "feedCampfire":
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";
-      return itemFor(backpack, "fuel") !== null
-        ? null
-        : `brak opału: ${itemName(firstItemFor("fuel"))}`;
+      return shortOfOne(backpack, action.item);
     case "eat":
-      return itemFor(backpack, "food") !== null
-        ? null
-        : lacking(backpack, { item: firstItemFor("food"), count: 1 });
+      return shortOfOne(backpack, action.item);
     case "craft": {
       const piece = ITEMS[action.item].recipe!.uses.find(
         (use) => !holds(backpack, use),
@@ -621,9 +599,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
     }
     case "tend":
       if (run.body.health >= BALANCE.body.startHealth) return "zdrowie pełne";
-      return holds(backpack, { item: action.item, count: 1 })
-        ? null
-        : lacking(backpack, { item: action.item, count: 1 });
+      return shortOfOne(backpack, action.item);
     case "equip":
       return equipRefusal(run.character, action.item);
     case "repair":
@@ -677,10 +653,12 @@ export function combatDamage(
   if ("strikes" in effect) {
     const item = targetItem(action);
     if (item === undefined) return null;
-    if (!keptPieceByPiece(item)) return ITEMS[item].weapon?.damage ?? null;
+    const weapon = ITEMS[item].weapon;
+    if (weapon === undefined) return null;
+    if (!keptPieceByPiece(item)) return weapon.damage;
     if (piece === null || piece.kind !== item)
       throw new Error(`combat: no piece of ${item} to strike with`);
-    return piece.numbers.damage;
+    return piece.numbers.damage!;
   }
   return null;
 }

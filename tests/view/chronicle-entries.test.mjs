@@ -20,12 +20,12 @@ const group = (id, name, rules, condition = ALWAYS) => ({
 });
 
 // Group 1 „Ogień”: 1.1 „Zawsze → Eksploruj”, 1.2 „Zawsze → Zbierz — Patyk”,
-// 1.3 „Zawsze → Wytwórz — ognisko”. Group 2 „Głód”: 2.1 „Zawsze → Zjedz — jagoda”,
+// 1.3 „Zawsze → Wytwórz — ognisko”. Group 2 „Głód”: 2.1 „Zawsze → Zjedz — Jagoda”,
 // 2.2 „Zawsze → Wędruj”. Rule ids do not follow the places, so a number counted from an id shows.
 const R_EXPLORE = rule(11, { kind: "explore" });
 const R_STICK = rule(7, { kind: "gather", resource: "stick" });
 const R_CRAFT = rule(3, { kind: "craftCampfire" });
-const R_EAT = rule(20, { kind: "eat" });
+const R_EAT = rule(20, { kind: "eat", item: "berry" });
 const R_WANDER = rule(5, { kind: "wander" });
 
 /** A program of the given groups, its trip plan empty unless given. */
@@ -76,12 +76,16 @@ test("a rule whose action or condition changed gives the whole sentence before a
   const condition = program([
     fire(),
     hunger([
-      rule(20, { kind: "eat" }, { kind: "satietyBelow", value: 40 }),
+      rule(
+        20,
+        { kind: "eat", item: "berry" },
+        { kind: "satietyBelow", value: 40 },
+      ),
       R_WANDER,
     ]),
   ]);
   assert.deepEqual(copyChangeTexts(BEFORE, condition, null), [
-    "Zmieniono regułę 2.1: „Zawsze → Zjedz — jagoda” na „Sytość poniżej 40 % → Zjedz — jagoda”",
+    "Zmieniono regułę 2.1: „Zawsze → Zjedz — Jagoda” na „Sytość poniżej 40 % → Zjedz — Jagoda”",
   ]);
 });
 

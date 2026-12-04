@@ -16,12 +16,16 @@ import type {
   TripEntry,
 } from "./types.js";
 
-/** The numbers of a piece, each one a number its kind's row gives the kind (D-471). */
-export type PieceNumbers = Record<PieceNumberName, number>;
+/**
+ * The numbers of a piece by their names, each one a number its kind's row gives the kind (D-471). A
+ * piece holds the names of its kind (`pieceNumberNames`) and no other, so each name is optional in
+ * the type, and a reader states by `!` that the kind of its piece names the number it reads.
+ */
+export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 
 /**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
- * the blows it has already borne, which counts at the piece (D-471).
+ * the blows or the minutes it has already borne, which counts at the piece (D-471).
  */
 export type Piece = {
   kind: PieceKind;
@@ -30,27 +34,93 @@ export type Piece = {
 };
 
 /**
- * The numbers of a piece in the order they are drawn: one step of the generator for each, so the
- * count of steps a piece takes does not depend on its maker. The order is a contract: it fixes which
- * step gives which number, and so the pieces of a seed.
+ * The properties of a row that give a kind kept piece by piece its numbers, of which its row holds
+ * one: the names of those numbers in the order they are drawn, and the one among them that the wear
+ * of a piece of the kind reaches when the piece breaks. One step of the generator draws each number,
+ * so the count of steps a piece takes does not depend on its maker. The order is a contract: it
+ * fixes which step gives which number, and so the pieces of a seed.
  */
-const NUMBER_ORDER: readonly PieceNumberName[] = ["damage", "blows"];
+const NUMBERED = {
+  weapon: { names: ["damage", "blows"], limit: "blows" },
+  clothing: { names: ["insulation", "minutes"], limit: "minutes" },
+  shield: { names: ["reduction", "blows"], limit: "blows" },
+} as const satisfies Record<
+  string,
+  { names: readonly PieceNumberName[]; limit: PieceNumberName }
+>;
+
+const NUMBERED_PROPERTIES = Object.keys(NUMBERED) as (keyof typeof NUMBERED)[];
 
 /** Whether an item is kept piece by piece: its row carries the mark (D-469), read from nothing else. */
 export function keptPieceByPiece(item: ItemId): item is PieceKind {
   return ITEMS[item].keeping === "piece-by-piece";
 }
 
-/** The centres of a kind's numbers, which its row gives, and how it draws each; a fault for a kind that has none. */
+/** Whether the draws of a row name the numbers given: each of them and no other. */
+function drawsExactly(
+  drawn: Partial<Record<PieceNumberName, NumberDraw>>,
+  names: readonly PieceNumberName[],
+): boolean {
+  return (
+    Object.keys(drawn).length === names.length &&
+    names.every((name) => drawn[name] !== undefined)
+  );
+}
+
+/**
+ * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
+ * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
+ * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
+ * draws name other numbers than those of its kind.
+ */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
+  names: readonly PieceNumberName[];
+  limit: PieceNumberName;
   centres: PieceNumbers;
-  drawn: Record<PieceNumberName, NumberDraw>;
+  drawn: Partial<Record<PieceNumberName, NumberDraw>>;
 } {
-  const { weapon, drawn } = ITEMS[item];
-  if (!keptPieceByPiece(item) || weapon === undefined || drawn === undefined)
+  const row = ITEMS[item];
+  const given = NUMBERED_PROPERTIES.filter(
+    (property) => row[property] !== undefined,
+  );
+  const drawn = row.drawn ?? {};
+  if (
+    !keptPieceByPiece(item) ||
+    given.length !== 1 ||
+    !drawsExactly(drawn, NUMBERED[given[0]].names)
+  )
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
-  return { kind: item, centres: weapon, drawn };
+  return {
+    kind: item,
+    ...NUMBERED[given[0]],
+    centres: row[given[0]] as PieceNumbers,
+    drawn,
+  };
+}
+
+/** The names of the numbers a piece of a kind carries, in the order they are drawn (D-471). */
+export function pieceNumberNames(item: ItemId): readonly PieceNumberName[] {
+  return rowOfKind(item).names;
+}
+
+/**
+ * The number of a piece that its wear reaches when it breaks (D-145, D-471): the blows of a weapon
+ * and of a shield, the minutes of a piece of clothing.
+ */
+export function wearLimit({
+  kind,
+  numbers,
+}: Pick<Piece, "kind" | "numbers">): number {
+  return numbers[rowOfKind(kind).limit]!;
+}
+
+/** The numbers of the names given, each the one `numberOf` gives for its name, asked in their order. */
+function numbersOf(
+  names: readonly PieceNumberName[],
+  numberOf: (name: PieceNumberName) => number,
+): PieceNumbers {
+  return Object.fromEntries(names.map((name) => [name, numberOf(name)]));
 }
 
 /**
@@ -58,12 +128,8 @@ function rowOfKind(item: ItemId): {
  * stands for (the flags of the balance instrument name a piece so).
  */
 export function pieceOfKind(item: ItemId): Piece {
-  const { kind, centres } = rowOfKind(item);
-  return {
-    kind,
-    numbers: { damage: centres.damage, blows: centres.blows },
-    wear: 0,
-  };
+  const { kind, names, centres } = rowOfKind(item);
+  return { kind, numbers: numbersOf(names, (name) => centres[name]!), wear: 0 };
 }
 
 /**
@@ -82,27 +148,28 @@ function makerLevel(kind: PieceKind, maker: CharacterSkills | null): number {
  * the draw (D-470, D-472, D-473). Each number is a whole number of the interval around the number of
  * the kind that the row's width gives, moved up by the row's bonus for each level of the maker above
  * the first; the blows more of the ranks of the maker that raise them (`bindingBlowsOf`) are added at
- * the making. `maker` holds the skills of the maker at the moment of the making, and is `null` for a
- * piece won, which has chance alone: the numbers of a maker at the first level with no rank. The one
- * function serves both (D-476). The skills and the state passed are not changed.
+ * the making of a weapon, and of no other kind (D-379). `maker` holds the skills of the maker at the
+ * moment of the making, and is `null` for a piece won, which has chance alone: the numbers of a maker
+ * at the first level with no rank. The one function serves both (D-476). The skills and the state
+ * passed are not changed.
  */
 export function drawPiece(
   item: ItemId,
   maker: CharacterSkills | null,
   state: number,
 ): { piece: Piece; state: number } {
-  const { kind, centres, drawn } = rowOfKind(item);
+  const { kind, names, centres, drawn } = rowOfKind(item);
   const level = makerLevel(kind, maker);
-  const numbers: PieceNumbers = { damage: 0, blows: 0 };
   let current = state;
-  for (const name of NUMBER_ORDER) {
-    const { width, bonus } = drawn[name];
+  const numbers = numbersOf(names, (name) => {
+    const { width, bonus } = drawn[name]!;
     const step = nextRandom(current);
     current = step.state;
-    const low = centres[name] + (level - 1) * bonus - width / 2;
-    numbers[name] = low + Math.floor(step.value * (width + 1));
-  }
-  numbers.blows += maker === null ? 0 : bindingBlowsOf(maker, kind);
+    const low = centres[name]! + (level - 1) * bonus - width / 2;
+    return low + Math.floor(step.value * (width + 1));
+  });
+  if (maker !== null && ITEMS[kind].weapon !== undefined)
+    numbers.blows = numbers.blows! + bindingBlowsOf(maker, kind);
   return {
     piece: { kind, numbers, wear: 0 },
     state: current,
@@ -154,7 +221,9 @@ export function samePiece(left: Piece | null, right: Piece | null): boolean {
   return (
     left.kind === right.kind &&
     left.wear === right.wear &&
-    NUMBER_ORDER.every((name) => left.numbers[name] === right.numbers[name])
+    pieceNumberNames(left.kind).every(
+      (name) => left.numbers[name] === right.numbers[name],
+    )
   );
 }
 

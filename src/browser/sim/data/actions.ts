@@ -5,9 +5,10 @@ import type { TargetProperty } from "./items.js";
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
  * the tile the character moves onto, for the movements alone; `{ fromTarget }` is the property of
- * the action's item target that holds them, as the recipe of the item does for „Wytwórz”.
+ * the action's item target that holds them, as the recipe of the item does for „Wytwórz” and the food
+ * row of the item does for „Zjedz” (D-387).
  */
-export type ActionMinutes = number | null | { fromTarget: "recipe" };
+export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
 
 /**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
@@ -106,7 +107,7 @@ export type ActionGroupId = keyof typeof ACTION_GROUPS;
 /**
  * The closed list of actions of the character. What an action uses and gives — which item is
  * fuel, food or can be lit, how many pieces crafting and lighting a campfire use — stands in
- * items.ts and campfire.ts; the simulation picks the pieces from the backpack.
+ * items.ts and campfire.ts; the program names the item as the target of an action that takes one.
  */
 export const ACTIONS = {
   explore: {
@@ -171,8 +172,8 @@ export const ACTIONS = {
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
   },
-  // „Zapal — ognisko” and „Zapal — patyk” are the spell Płomyk, paid with nature energy besides
-  // their sticks.
+  // „Zapal — ognisko” and „Zapal” with a thing as its target are the spell Płomyk, paid with nature
+  // energy besides their pieces.
   lightCampfire: {
     label: "Zapal — ognisko",
     group: "fire",
@@ -183,30 +184,37 @@ export const ACTIONS = {
     icon: "match-tip",
     iconTitle: "Match tip icon",
   },
+  // „Zapal” takes the targets of the items that can be lit, and uses up a piece of its target.
   lightItem: {
-    label: "Zapal — patyk",
+    label: "Zapal",
     group: "fire",
-    status: "Zapala patyk",
+    status: "Zapala",
     minutes: 5,
+    itemTargets: { property: "lightable" },
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
     icon: "match-tip",
     iconTitle: "Match tip icon",
   },
+  // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
-    label: "Zasil — ognisko",
+    label: "Zasil",
     group: "fire",
-    status: "Zasila ognisko",
+    status: "Zasila",
     minutes: 5,
+    itemTargets: { property: "fuel" },
     revealedBy: { kind: "lit" },
     icon: "logging",
     iconTitle: "Logging icon",
   },
+  // „Zjedz” takes the targets of the items that are food, uses up a piece of its target, and takes its
+  // minutes from the food row of that target (D-387).
   eat: {
-    label: "Zjedz — jagoda",
+    label: "Zjedz",
     group: "foodAndCombat",
-    status: "Je jagodę",
-    minutes: 5,
+    status: "Je",
+    minutes: { fromTarget: "food" },
+    itemTargets: { property: "food" },
     revealedBy: { kind: "gathered", item: "berry" },
     icon: "meal",
     iconTitle: "Meal icon",

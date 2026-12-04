@@ -42,17 +42,18 @@ import {
   campfireTarget,
   chooseActivity,
   equipped,
-  itemFor,
   natureEnergyCost,
   repaired,
   senseRadius,
   walkTarget,
 } from "./program.js";
+import { lootBeaten, type LootEvent } from "./loot.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom, streamState } from "./random.js";
 import { castWrap, renewed, sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
+import { wornInsulation, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
 import { meetsSolving } from "./solving.js";
 import type {
@@ -118,6 +119,8 @@ export type GameEvent =
   | { kind: "attacked"; minute: number; creature: CreatureId }
   | { kind: "combatExchange"; minute: number; exchange: CombatExchange }
   | { kind: "combatEnded"; minute: number; outcome: CombatOutcome }
+  /** The loot of a beaten attack, after the events of its turns (D-480). */
+  | LootEvent
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
 
@@ -171,7 +174,6 @@ function startActivity(
       case "lightCampfire":
       case "lightItem":
       case "feedCampfire":
-      case "eat":
       case "tend":
       case "equip":
       case "repair":
@@ -183,6 +185,10 @@ function startActivity(
       case "craft":
         // The minutes of the verb come from the property of its target that its row names.
         minutes = ITEMS[action.item][ACTIONS.craft.minutes.fromTarget]!.minutes;
+        break;
+      case "eat":
+        // The minutes of eating come from the food row of its target (D-387).
+        minutes = ITEMS[action.item][ACTIONS.eat.minutes.fromTarget]!.minutes;
         break;
     }
     minutes = actionMinutes(minutes, action.kind, skills, targetItem(action));
@@ -281,11 +287,11 @@ type Landing = Pick<
 
 /**
  * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
- * pieces it uses leave the backpack, together. The pieces are those the data marks for the use,
- * chosen by `itemFor`. Crafting puts an unlit campfire on the character's tile; lighting gives the
- * campfire there its minutes of burning; lighting an item puts one piece of it burning on the
- * tile; feeding adds the fuel's minutes to the campfire there, whatever its minutes left, 0
- * included (D-69, D-71); eating adds the food's satiety, not above the starting satiety (D-59);
+ * pieces it uses leave the backpack, together. Crafting puts an unlit campfire on the character's
+ * tile; lighting gives the campfire there its minutes of burning; „Zapal” puts one piece of its
+ * target burning on the tile; „Zasil” adds the minutes of its target's fuel to the campfire there,
+ * whatever its minutes left, 0 included (D-69, D-71); „Zjedz” adds the satiety of its target's food,
+ * not above the starting satiety (D-59);
  * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
  * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
  * piece by piece draws its numbers from the generator of pieces with the skills the map run started
@@ -338,9 +344,9 @@ function landUse(
       };
     }
     case "lightItem": {
-      const item = itemFor(backpack, "lightable");
-      const lightable = item && ITEMS[item].lightable;
-      if (!item || !lightable) return state;
+      const { item } = action;
+      const lightable = ITEMS[item].lightable;
+      if (!lightable || backpack[item] < 1) return state;
       return {
         ...state,
         character: using(item, 1),
@@ -351,12 +357,11 @@ function landUse(
       };
     }
     case "feedCampfire": {
-      const item = itemFor(backpack, "fuel");
-      const fuel = item && ITEMS[item].fuel;
-      if (!here || !item || !fuel) return state;
+      const fuel = ITEMS[action.item].fuel;
+      if (!here || !fuel || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: using(action.item, 1),
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? {
@@ -371,12 +376,11 @@ function landUse(
       };
     }
     case "eat": {
-      const item = itemFor(backpack, "food");
-      const food = item && ITEMS[item].food;
-      if (!item || !food) return state;
+      const food = ITEMS[action.item].food;
+      if (!food || backpack[action.item] < 1) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: using(action.item, 1),
         body: eatenBody(state.body, food.satiety),
       };
     }
@@ -588,14 +592,15 @@ function extinguishedEvents(
 
 /**
  * One game minute, in the order of D-71, up to the pick. First the body, warmed by what burns on
- * its tile and by Otulina, which passes its minute there (`wrapMinute`), and the nature energy
- * regained after satiety has fallen; where the character dies, the
- * step stops there: what burns and the tiles stay as they
- * stood, the current activity too, giving no finish, and no program rule is picked. Otherwise what
- * burns loses a minute and the tiles renew their stock; then, when the current activity ends in
- * this minute, its finish applies. Combat minutes skip the body, the nature energy and Otulina included, and
- * the ordinary action, advancing only the world and streak here. `finishMinute` must follow to resolve combat, completion,
- * attacks and the ordinary pick. Where the step takes a streak above zero to zero, its events begin
+ * its tile and by Otulina, which passes its minute there (`wrapMinute`), its cooling slowed by the
+ * clothing worn, which bears the minute in that step (`wornMinute`, D-58, D-481), and the nature
+ * energy regained after satiety has fallen; where the character dies, the step stops there: what
+ * burns and the tiles stay as they stood, the current activity too, giving no finish, and no program
+ * rule is picked. Otherwise what burns loses a minute and the tiles renew their stock; then, when the
+ * current activity ends in this minute, its finish applies. Combat minutes skip the body, the nature
+ * energy, Otulina and the wear of the clothing included, and the ordinary action, advancing only the
+ * world and streak here. `finishMinute` must follow to resolve combat, completion, attacks and the
+ * ordinary pick. Where the step takes a streak above zero to zero, its events begin
  * with the loss of the streak, in the minute of a death too, ahead of the death. A campfire whose
  * minutes of burning run out in the world's step gives its event after the loss, ahead of the
  * finished activity; the minute of a death passes no world, so it gives none. A map run that
@@ -621,7 +626,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmthAt(run, run.character.at) + warmth,
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
+    wornInsulation(run.character),
   );
+  // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
+  let character = wornMinute(run.character);
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
   const natureEnergy = regainedNatureEnergy(
     run.natureEnergy,
@@ -633,6 +641,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       run: {
         ...run,
         minute,
+        character,
         body: lived.body,
         natureEnergy,
         wrap,
@@ -659,7 +668,16 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   // instead of never; for every duration of 1 minute or more the two are the same.
   if (!run.current || minute < run.current.endMinute)
     return {
-      run: { ...run, minute, body, natureEnergy, wrap, streak, ...world },
+      run: {
+        ...run,
+        minute,
+        character,
+        body,
+        natureEnergy,
+        wrap,
+        streak,
+        ...world,
+      },
       events: [...lossEvents, ...worldEvents],
       picks: false,
     };
@@ -671,7 +689,6 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     { kind: "activityFinished", minute, activity: finished.activity },
   ];
   let tiles = world.tiles;
-  let character = run.character;
   let gatherRandom = run.gatherRandom;
   let practice = run.practice;
   let landed: Landing = {
@@ -730,7 +747,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       }
     } else if (finished.stepTo) {
       const to = finished.stepTo;
-      character = { ...run.character, at: { ...to } };
+      character = { ...character, at: { ...to } };
       events.push({
         kind: "moved",
         minute,
@@ -857,6 +874,11 @@ export function finishMinute(
       minute: run.minute,
       outcome: result.outcome,
     });
+    if (result.outcome === "creatureDefeated") {
+      const looting = lootBeaten(run.character, combat.creatureId, run.minute);
+      run = { ...run, character: looting.character };
+      if (looting.event) events.push(looting.event);
+    }
     if (result.outcome === "characterDied") {
       run = { ...run, death: { minute: run.minute, cause: "combat" } };
       events.push({

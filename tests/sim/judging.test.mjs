@@ -45,7 +45,7 @@ const condition = (kind, value) => ({ kind, value });
 const EATER = {
   ...programFromRules({
     condition: condition("satietyBelow", 90),
-    action: { kind: "eat" },
+    action: { kind: "eat", item: "berry" },
   }),
   tripPlan: { take: [entry("berry", 10)], bring: [] },
 };

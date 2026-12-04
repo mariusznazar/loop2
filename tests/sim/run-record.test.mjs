@@ -347,7 +347,7 @@ test("what the character entered with stays to the end, though the backpack empt
   const state = sentWithChest(
     taking([{ item: "berry", count: 3 }], {
       condition: ALWAYS,
-      action: { kind: "eat" },
+      action: { kind: "eat", item: "berry" },
     }),
     { berry: 10 },
   );

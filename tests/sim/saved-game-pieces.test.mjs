@@ -7,7 +7,8 @@
 // pieces with numbers of their own), D-471 (the numbers and the wear of a piece), D-22 (a generator of
 // its own for the draw of a piece's numbers, seeded by the map run's seed), D-206 (a document of another
 // version is discarded whole) and D-213 (a crafted document is refused, and no value a document can hold
-// makes the load throw) in foundations/decisions.md. The pieces are written out by hand.
+// makes the load throw) and D-456 (a piece is refused in a slot whose place its kind does not fit) in
+// foundations/decisions.md. The pieces are written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -166,7 +167,7 @@ function assertRefused(name, document, reason) {
 // Catches a field of pieces the save writes and the load does not read, reads loosely or drops, so
 // that the pieces are lost at the first reload, or a game the game writes that its own load refuses.
 test("a document of the current version holding pieces in the chest, the backpack, the gear and a combat result loads into the state it describes", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const document = documentWithPieces();
   assert.equal(document.version, SAVED_GAME_VERSION);
@@ -269,12 +270,12 @@ test("pieces load at the edges of what a piece admits", () => {
 // invariant: save-version
 // D-206: the document of version 13 is discarded whole, whatever it holds: its holders keep counts
 // alone, with no pieces, and its map runs no generator state of pieces; version 14 is the one after it,
-// and version 15, which holds what the spells leave, is the current one, so the pieces of the game of the
-// current version held under version 14 are discarded with it too.
+// and version 15, which holds what the spells leave, is one before the current version 16, so the pieces
+// of the game of the current version held under version 14 or 15 are discarded with them too.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 15);
-  for (const version of [13, 14])
+  assert.equal(SAVED_GAME_VERSION, 16);
+  for (const version of [13, 14, 15])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithPieces(), version },
@@ -307,7 +308,7 @@ test("a document of version 13 is refused as version, whatever its game holds", 
 // missing or one more.
 test("a crafted piece, or a holder of pieces with a key missing or one more, is refused whole as shape", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   assert.equal(
     loadSavedGame(documentWithPieces()).ok,
@@ -431,6 +432,263 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
     assertRefused(name, changed(change), "shape");
 });
 
+/** A piece of the fibre tunic, with its insulation, its minutes and those it has borne. */
+const coat = (insulation, minutes, wear) => ({
+  kind: "fiberTunic",
+  numbers: { insulation, minutes },
+  wear,
+});
+
+/** A piece of the hide shield, with its reduction, its blows and those it has borne. */
+const targe = (reduction, blows, wear) => ({
+  kind: "hideShield",
+  numbers: { reduction, blows },
+  wear,
+});
+
+// invariant: save-version
+// Catches a load that reads the numbers of a piece by the keys the document holds, or by the names of
+// any kind, so that a club of insulation and minutes loads and the first strike with it deals no damage.
+test("a club whose numbers are those of clothing or of a shield is refused whole as shape, at each place", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const others = {
+    "the numbers of clothing": { insulation: 20, minutes: 200 },
+    "the numbers of a shield": { reduction: 3, blows: 20 },
+  };
+  for (const at of Object.keys(PIECE_AT))
+    for (const [name, numbers] of Object.entries(others))
+      assertRefused(
+        `a club with ${name}, at ${at}`,
+        pieceChanged(at, (piece) => {
+          piece.numbers = { ...numbers };
+          piece.wear = 0;
+        }),
+        "shape",
+      );
+});
+
+/**
+ * The document of `documentWithPieces` with a piece of clothing and a shield in each holder beside
+ * the clubs: both in the chest and in each backpack, the clothing on each torso and the shield in
+ * each second hand, with their counts and slots.
+ */
+function documentWithWorn() {
+  return changed((game) => {
+    const { team, run } = game;
+    for (const [counts, pieces] of [
+      [team.chest.pieces, team.chestPieces],
+      [run.character.backpack, run.character.backpackPieces],
+      [fought(game).backpack, fought(game).backpackPieces],
+    ]) {
+      counts.fiberTunic = 1;
+      counts.hideShield = 1;
+      pieces.push(coat(18, 190, 150), targe(2, 22, 21));
+    }
+    for (const holder of [team.characters[0], run.character, fought(game)]) {
+      holder.gear.torso = "fiberTunic";
+      holder.gearPieces.torso = coat(22, 210, 209);
+      holder.gear.secondHand = "hideShield";
+      holder.gearPieces.secondHand = targe(4, 19, 0);
+    }
+  });
+}
+
+/** Each piece of clothing of the document of `documentWithWorn`, by its place. */
+const COAT_AT = {
+  "the chest": (game) => game.team.chestPieces[2],
+  "the team's character's torso": (game) =>
+    game.team.characters[0].gearPieces.torso,
+  "the map run's backpack": (game) => game.run.character.backpackPieces[1],
+  "the map run's torso": (game) => game.run.character.gearPieces.torso,
+  "the combat result's backpack": (game) => fought(game).backpackPieces[1],
+  "the combat result's torso": (game) => fought(game).gearPieces.torso,
+};
+
+/** Each shield of the document of `documentWithWorn`, by its place. */
+const SHIELD_AT = {
+  "the chest": (game) => game.team.chestPieces[3],
+  "the team's character's second hand": (game) =>
+    game.team.characters[0].gearPieces.secondHand,
+  "the map run's backpack": (game) => game.run.character.backpackPieces[2],
+  "the map run's second hand": (game) =>
+    game.run.character.gearPieces.secondHand,
+  "the combat result's backpack": (game) => fought(game).backpackPieces[2],
+  "the combat result's second hand": (game) =>
+    fought(game).gearPieces.secondHand,
+};
+
+/** The document of `documentWithWorn` with `change` made to the piece `read` gives. */
+function wornChanged(read, change) {
+  const document = documentWithWorn();
+  change(read(document.game));
+  return document;
+}
+
+// invariant: save-version
+// Catches a load that reads the numbers of a weapon alone, so that the first save of a character
+// holding clothing or a shield is discarded whole at the next load.
+test("a piece of clothing and a shield load with the numbers their kinds name, in the chest, the backpack, the gear and a combat result", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const document = documentWithWorn();
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
+  });
+  const { state } = loadSavedGame(structuredClone(document));
+  assert.deepEqual(state.team.chestPieces.slice(2), [
+    coat(18, 190, 150),
+    targe(2, 22, 21),
+  ]);
+  assert.deepEqual(
+    state.run.lastCombat.result.gearPieces.torso,
+    coat(22, 210, 209),
+  );
+  assert.deepEqual(state.run.character.gearPieces.secondHand, targe(4, 19, 0));
+});
+
+// invariant: save-version
+// Catches a bound of a number set one off, an insulation with no most, a wear compared with another
+// number than the minutes of clothing or the blows of a shield, and a load that asks every piece for
+// the blows of a weapon.
+test("a piece of clothing and a shield load at the edges of their numbers, with a wear below the minutes of the clothing and the blows of the shield", () => {
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
+  const edges = [
+    [COAT_AT, coat(0, 200, 0), "clothing of no insulation"],
+    [COAT_AT, coat(100, 200, 0), "clothing of insulation 100"],
+    [COAT_AT, coat(20, 1, 0), "clothing that withstands one minute"],
+    [COAT_AT, coat(1, 200, 199), "clothing one minute from its end"],
+    [
+      COAT_AT,
+      coat(0, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER - 1),
+      "clothing of the largest safe minutes",
+    ],
+    [SHIELD_AT, targe(0, 20, 0), "a shield of no reduction"],
+    [SHIELD_AT, targe(3, 1, 0), "a shield that withstands one blow"],
+    [SHIELD_AT, targe(1, 20, 19), "a shield one blow from its end"],
+    [
+      SHIELD_AT,
+      targe(
+        Number.MAX_SAFE_INTEGER,
+        Number.MAX_SAFE_INTEGER,
+        Number.MAX_SAFE_INTEGER - 1,
+      ),
+      "a shield of the largest safe numbers",
+    ],
+  ];
+  for (const [places, piece, name] of edges)
+    for (const [at, read] of Object.entries(places)) {
+      const document = wornChanged(read, (held) =>
+        Object.assign(held, structuredClone(piece)),
+      );
+      assert.deepEqual(
+        loadSavedGame(document),
+        { ok: true, state: document.game },
+        `${name}, at ${at}`,
+      );
+    }
+});
+
+// invariant: save-version
+// Catches a load that admits on a piece of clothing or a shield the numbers of another kind, a number
+// outside its range, or a wear that has reached the number its kind breaks at.
+test("a piece of clothing or a shield with the numbers of another kind, a number outside its range or a wear at its limit is refused whole as shape, at each place", () => {
+  // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const numbers = (given) => (piece) => {
+    piece.numbers = given;
+    piece.wear = 0;
+  };
+  const clothing = {
+    "the numbers of a weapon": numbers({ damage: 12, blows: 20 }),
+    "the numbers of a shield": numbers({ reduction: 3, blows: 20 }),
+    "blows beside its numbers": (piece) => (piece.numbers.blows = 20),
+    "no insulation": (piece) => delete piece.numbers.insulation,
+    "no minutes": (piece) => delete piece.numbers.minutes,
+    "an insulation below 0": numbers({ insulation: -1, minutes: 200 }),
+    "an insulation above 100": numbers({ insulation: 101, minutes: 200 }),
+    "a fractional insulation": numbers({ insulation: 20.5, minutes: 200 }),
+    "an insulation as text": numbers({ insulation: "20", minutes: 200 }),
+    "minutes of 0": numbers({ insulation: 20, minutes: 0 }),
+    "fractional minutes": numbers({ insulation: 20, minutes: 200.5 }),
+    "minutes beyond the safe integers": numbers({
+      insulation: 20,
+      minutes: 2 ** 53,
+    }),
+    "a wear at its minutes": (piece) => (piece.wear = piece.numbers.minutes),
+    "a wear above its minutes": (piece) =>
+      (piece.wear = piece.numbers.minutes + 1),
+  };
+  const shield = {
+    "the numbers of a weapon": numbers({ damage: 3, blows: 20 }),
+    "the numbers of clothing": numbers({ insulation: 3, minutes: 20 }),
+    "minutes beside its numbers": (piece) => (piece.numbers.minutes = 20),
+    "no reduction": (piece) => delete piece.numbers.reduction,
+    "no blows": (piece) => delete piece.numbers.blows,
+    "a reduction below 0": numbers({ reduction: -1, blows: 20 }),
+    "a fractional reduction": numbers({ reduction: 1.5, blows: 20 }),
+    "blows of 0": numbers({ reduction: 3, blows: 0 }),
+    "a wear at its blows": (piece) => (piece.wear = piece.numbers.blows),
+    "a wear above its blows": (piece) => (piece.wear = piece.numbers.blows + 1),
+  };
+  assert.equal(
+    loadSavedGame(documentWithWorn()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  for (const [places, crafted] of [
+    [COAT_AT, clothing],
+    [SHIELD_AT, shield],
+  ])
+    for (const [at, read] of Object.entries(places))
+      for (const [name, change] of Object.entries(crafted))
+        assertRefused(`${name}, at ${at}`, wornChanged(read, change), "shape");
+});
+
+/** The gears of the document of `documentWithWorn`, by the character or the result that holds each. */
+const GEAR_OF = {
+  "the team's character": (game) => game.team.characters[0],
+  "the map run's character": (game) => game.run.character,
+  "the combat result": (game) => fought(game),
+};
+
+/** The piece of `from` moved to `to` in the gear of `holder`, with its slot's item, `from` left empty. */
+function moved(holder, from, to) {
+  holder.gear[to] = holder.gear[from];
+  holder.gearPieces[to] = holder.gearPieces[from];
+  holder.gear[from] = null;
+  holder.gearPieces[from] = null;
+}
+
+// invariant: save-version
+// Catches a load that admits a piece of clothing or the shield in a slot whose place its kind does not
+// fit, so that a cap is worn on the legs or the shield wields the main hand.
+test("a piece of clothing or the shield in a slot it does not fit is refused whole as shape, in each gear", () => {
+  // decision: D-456 "The data of each item name the place it fits"
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  assert.equal(
+    loadSavedGame(documentWithWorn()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  const misplaced = {
+    torso: ["mainHand", "secondHand", "head", "legs", "pocket1"],
+    secondHand: ["mainHand", "head", "torso", "legs", "pocket1"],
+  };
+  for (const [at, read] of Object.entries(GEAR_OF))
+    for (const [from, slots] of Object.entries(misplaced))
+      for (const to of slots)
+        assertRefused(
+          `the piece of ${from} in ${to}, in the gear of ${at}`,
+          wornChanged(read, (holder) => moved(holder, from, to)),
+          "shape",
+        );
+});
+
 const HOSTILE_VALUES = [
   null,
   true,
@@ -471,7 +729,7 @@ function editedAt(document, path, edit) {
 // than its own refusal, and the player gets „Spróbuj ponownie” for a damaged save for good.
 test("no value a document can hold, at any place of its pieces, throws out of the load", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  const document = documentWithPieces();
+  const document = documentWithWorn();
   const game = ["game"];
   const roots = [
     [...game, "team", "chestPieces"],
@@ -574,7 +832,7 @@ test("a sent map run holds the pieces of the gear of its character and none in i
 // Catches a fight whose result drops the pieces of the backpack or of the gear, and a map run that loses
 // its pieces when the turns resolve.
 test("the result of a fight carries the pieces of the backpack and the gear as its turns left them, and the map run holds them after the fight", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   const { run } = newMapRun(MAPS.forest, 1, KICKING, {
     mapId: "forest",
     characterId: 1,
@@ -721,7 +979,7 @@ const WEAR_AT = {
 // Catches a load that still reads a count of blows of the club, which wears at its pieces (D-471) and
 // whose count the game no longer holds, or one that no longer reads the stick's.
 test("the counts of blows hold the stick alone: a count of the club among them, or none of the stick, is refused whole as shape, at each place", () => {
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   const game = documentWithPieces().game;
   for (const [place, wearOf] of Object.entries(WEAR_AT))
@@ -823,7 +1081,7 @@ function withShortForest(streak, body) {
 // out, and each game minute of it is saved and loaded back.
 test("every game minute of a map run that made, put on, struck with to its break, repaired and brought out a club saves and loads back alike", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-471 "The wear of a piece, the blows it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
   withShortForest(40, () => {
     const worn = club(12, 20, 18);
     const older = club(13, 22, 12);

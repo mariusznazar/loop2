@@ -331,8 +331,8 @@ test("numeric branches shorten exploration, crafting, both spells and eating at 
       10,
     ],
     [{ kind: "lightCampfire" }, "flameSpell", { quickHand: 3 }, 2],
-    [{ kind: "lightItem" }, "flameSpell", { quickHand: 3 }, 2],
-    [{ kind: "eat" }, "eating", { quickMeal: 3 }, 2],
+    [{ kind: "lightItem", item: "stick" }, "flameSpell", { quickHand: 3 }, 2],
+    [{ kind: "eat", item: "berry" }, "eating", { quickMeal: 3 }, 2],
   ]) {
     const run = ready(action, ranks(skill, purchased));
     const fixture = {
@@ -372,12 +372,12 @@ test("meal and walking bonuses apply to their own actions when both are bought",
     },
   };
   const before = structuredClone(fixture);
-  for (const [kind, minutes] of [
-    ["eat", 4],
-    ["wander", 3],
+  for (const [action, minutes] of [
+    [{ kind: "eat", item: "berry" }, 4],
+    [{ kind: "wander" }, 3],
   ]) {
-    const started = pickActivity(fixture, program({ kind })).run;
-    assert.equal(started.current.activity.action.kind, kind);
+    const started = pickActivity(fixture, program(action)).run;
+    assert.equal(started.current.activity.action.kind, action.kind);
     assert.equal(
       started.current.endMinute - started.current.startMinute,
       minutes,
@@ -530,25 +530,26 @@ test("clean flame needs no stick but still costs ten energy; item lighting still
   assert.equal(result.campfires[0].minutesLeft, 60);
   assert.equal(result.character.backpack.stick, 0);
   assert.deepEqual(result.practice, { flameSpell: 1 });
-  assert.equal(actionFeasible(fixture, { kind: "lightItem" }), false);
+  assert.equal(
+    actionFeasible(fixture, { kind: "lightItem", item: "stick" }),
+    false,
+  );
   assert.deepEqual(landed({ ...fixture, natureEnergy: 9 }).practice, {});
 });
 
 test("crafting, feeding, item lighting and eating grant one only when their effect lands, even eating at full satiety", () => {
   // decision: D-191 "A character skill grows by practice, which counts only its actions that ended in effect"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
-  // decision: D-193 "Eating has its effect when the berry is eaten, even at full satiety"
+  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
-  for (const [kind, skill, pieces] of [
-    ["craftCampfire", "campfireCrafting", 6],
-    ["feedCampfire", "campfireCrafting", 1],
-    ["lightItem", "flameSpell", 1],
-    ["eat", "eating", 1],
+  for (const [action, skill, pieces] of [
+    [{ kind: "craftCampfire" }, "campfireCrafting", 6],
+    [{ kind: "feedCampfire", item: "stick" }, "campfireCrafting", 1],
+    [{ kind: "lightItem", item: "stick" }, "flameSpell", 1],
+    [{ kind: "eat", item: "berry" }, "eating", 1],
   ]) {
-    const run = ready(
-      { kind },
-      ranks("campfireCrafting", { carefulFeeding: 2 }),
-    );
+    const { kind } = action;
+    const run = ready(action, ranks("campfireCrafting", { carefulFeeding: 2 }));
     const fixture = {
       ...run,
       body: { ...run.body, satiety: 101 },
@@ -577,11 +578,11 @@ test("crafting, feeding, item lighting and eating grant one only when their effe
 });
 
 test("combat practice counts damaging effects and effective dodges, not last or unused dodge requests", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero"
   // decision: D-191 "A character skill grows by practice, which counts only its actions that ended in effect"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
-  // decision: D-193 "Eating has its effect when the berry is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
+  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const stick = {
     ...base(ranks("oneHandedCombat", { strongerStrike: 4 })),
@@ -619,7 +620,7 @@ test("combat practice counts damaging effects and effective dodges, not last or 
 });
 
 test("the combat resolution minute adds its successful strikes to the run's earlier practice", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   // D-379: 6 + 4*2 = 14 damage, so two strikes defeat the 24-health wolf.
@@ -671,7 +672,7 @@ test("completion pays this minute's practice once to the runner of a run begun b
       ...sent.run,
       streak: 479,
       practice: { smallItemGathering: 7 },
-      current: ready({ kind: "eat" }).current,
+      current: ready({ kind: "eat", item: "berry" }).current,
       character: {
         ...sent.run.character,
         backpack: { ...sent.run.character.backpack, berry: 1 },
@@ -876,7 +877,7 @@ test("„Mocne wiązanie” gives the club 5 blows more for each rank and the st
   assert.equal(bindingBlowsOf({}, "club"), 0, "a character with no skill");
 });
 
-/** An item no map and no recipe of the game holds: the rope's words, a recipe of 3 minutes, the mark of binding. */
+/** A weapon no map and no recipe of the game holds: the rope's words, a recipe of 3 minutes, the mark of binding. */
 const TWIG = {
   name: "witka",
   plural: { few: "witki", many: "witek" },
@@ -884,13 +885,16 @@ const TWIG = {
   iconTitle: "Rope coil icon",
   revealedBy: { kind: "gathered", item: "fiber" },
   recipe: { uses: [{ item: "fiber", count: 1 }], minutes: 3 },
+  weapon: { damage: 1 },
   binding: true,
 };
 
-// Catches a branch that names the rope or the club in the code of the simulation: an item laid in the
+// Catches a branch that names the rope or the club in the code of the simulation: a weapon laid in the
 // data gets „Mocne wiązanie” by the mark of its row and „Sprawne ręce” by the pair of the tree, not
-// before, and the shortening stops at the floor of one minute of D-374.
-test("an item laid in the data gets „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
+// before, and the shortening stops at the floor of one minute of D-374. Catches too the blows of the
+// binding given to a marked item that is no weapon.
+test("a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
   // decision: D-379 "„Mocne wiązanie” and „Sprawne ręce” take their targets from the game's data — the mark of binding of an item and the pairs of an action and a target that grow the tree — and not from names of items in the code, so a later item of this tree gets them by a row of data"
   // decision: D-374 "An action shortened by bought branches lasts at least one game minute"
   assert.ok(!Object.hasOwn(ITEMS, "twig"), "precondition: no item twig");
@@ -906,6 +910,8 @@ test("an item laid in the data gets „Mocne wiązanie” by its mark and „Spr
       "its pair is no pair of the tree yet",
     );
     assert.equal(bindingBlowsOf(both(2), "twig"), 10, "its mark carries");
+    ITEMS.twig = { ...TWIG, weapon: undefined };
+    assert.equal(bindingBlowsOf(both(2), "twig"), 0, "no weapon, no blows");
     pairs.push({ action: "craft", item: "twig" });
     assert.equal(actionMinutes(3, "craft", both(1), "twig"), 1);
     assert.equal(

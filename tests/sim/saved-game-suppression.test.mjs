@@ -68,7 +68,10 @@ const LIVING = programFromRules(
   always({ kind: "spark" }),
   always({ kind: "strike", item: "stick" }),
   always({ kind: "kick" }),
-  { condition: { kind: "satietyBelow", value: 60 }, action: { kind: "eat" } },
+  {
+    condition: { kind: "satietyBelow", value: 60 },
+    action: { kind: "eat", item: "berry" },
+  },
   fewer("berry", 5, { kind: "gather", resource: "berry" }),
   fewer("berry", 1, { kind: "walkTo", resource: "berry" }),
   fewer("stick", 4, { kind: "gather", resource: "stick" }),
@@ -324,8 +327,8 @@ const SPELL_LEAVES = {
       { kind: "sense", resource: "moss" },
       { kind: "renew", item: "club" },
       { kind: "lightCampfire" },
-      { kind: "lightItem" },
-      { kind: "feedCampfire" },
+      { kind: "lightItem", item: "stick" },
+      { kind: "feedCampfire", item: "stick" },
     ].map((action) => [
       `the activity „${action.kind}” going on`,
       (run) => (run.current = doing(run, action)),

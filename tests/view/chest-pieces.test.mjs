@@ -12,7 +12,7 @@ const NOW = 1_800_000_000_000;
 
 // Two clubs of the kind kept piece by piece, made apart. The first has borne 6 of its 22 blows and
 // deals 14 damage; the second is whole, 18 blows, 9 damage. The words of a piece give its blows left
-// out of its own blows, then its damage (D-467, D-471): „Tłuk — 16 z 22 ciosów, 14 obrażeń”.
+// out of its own blows, then its damage (D-467, D-471): „Tłuk — 16/22 ciosów, 14 obrażeń”.
 const FIRST_CLUB = {
   kind: "club",
   numbers: { damage: 14, blows: 22 },
@@ -78,8 +78,8 @@ test("a chest with sticks and two clubs lists the sticks by count and each club 
     assert.equal(chestHeading(page.root), "Skrzynka 7/60");
     assert.deepEqual(chestItems(page.root), [
       "patyk: 5",
-      "Tłuk — 16 z 22 ciosów, 14 obrażeń",
-      "Tłuk — 18 z 18 ciosów, 9 obrażeń",
+      "Tłuk — 16/22 ciosów, 14 obrażeń",
+      "Tłuk — 18/18 ciosów, 9 obrażeń",
     ]);
   });
 });
@@ -96,8 +96,8 @@ test("the pieces of a kind stand in the order they came into the chest, not by t
     await mount(page, propsOf(state));
 
     assert.deepEqual(chestItems(page.root), [
-      "Tłuk — 18 z 18 ciosów, 9 obrażeń",
-      "Tłuk — 16 z 22 ciosów, 14 obrażeń",
+      "Tłuk — 18/18 ciosów, 9 obrażeń",
+      "Tłuk — 16/22 ciosów, 14 obrażeń",
     ]);
   });
 });
@@ -116,8 +116,8 @@ test("a chest of two clubs alone counts them as two in its heading, and no count
 
     assert.equal(chestHeading(page.root), "Skrzynka 2/60");
     assert.deepEqual(chestItems(page.root), [
-      "Tłuk — 16 z 22 ciosów, 14 obrażeń",
-      "Tłuk — 18 z 18 ciosów, 9 obrażeń",
+      "Tłuk — 16/22 ciosów, 14 obrażeń",
+      "Tłuk — 18/18 ciosów, 9 obrażeń",
     ]);
   });
 });

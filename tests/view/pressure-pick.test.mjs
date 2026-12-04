@@ -65,7 +65,7 @@ function withPressureBought(state) {
 }
 
 test("„Ucisk” stands in „Żywność i walka” after the spells of combat and before „Załóż”, with the icon of „Opatrz”", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zasil — ognisko”; Żywność i walka — „Zjedz — jagoda”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”"
+  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”"
   const sections = actionPick(newKnowingGame(), EXPLORE);
   const food = sections.find((section) => section.name === "Żywność i walka");
   assert.ok(food, "the group „Żywność i walka” is in the pick");

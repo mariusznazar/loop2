@@ -1,0 +1,48 @@
+import { backpackCap, backpackCount } from "./character.js";
+import { CREATURES, type CreatureId } from "./data/creatures.js";
+import type { Backpack, RunCharacter, TripEntry } from "./types.js";
+
+/**
+ * The loot of a beaten attack, in the game minute its turns resolve: the pieces taken into the backpack
+ * and the pieces lost, each list in the order of the creature's row. Not kept in the game state (D-340).
+ */
+export type LootEvent = {
+  kind: "looted";
+  minute: number;
+  creature: CreatureId;
+  taken: TripEntry[];
+  lost: TripEntry[];
+};
+
+/** The character after its loot, and the event of the loot, which is null where the creature leaves none. */
+export type Looting = { character: RunCharacter; event: LootEvent | null };
+
+/**
+ * The loot of a beaten `creature` in `minute` into the backpack of `character` (D-480): each piece goes in
+ * in the order of the creature's row while the backpack, all its items together, has room under the
+ * carrying capacity (D-64); the pieces with no room are lost (D-460). No action and no time is spent.
+ * The character and the creature's data are not changed.
+ */
+export function lootBeaten(
+  character: RunCharacter,
+  creature: CreatureId,
+  minute: number,
+): Looting {
+  const row = CREATURES[creature].loot;
+  if (row.length === 0) return { character, event: null };
+  const backpack: Backpack = { ...character.backpack };
+  let room = backpackCap(character) - backpackCount(character.backpack);
+  const taken: TripEntry[] = [];
+  const lost: TripEntry[] = [];
+  for (const { item, count } of row) {
+    const kept = Math.min(count, Math.max(room, 0));
+    room -= kept;
+    backpack[item] += kept;
+    if (kept > 0) taken.push({ item, count: kept });
+    if (count > kept) lost.push({ item, count: count - kept });
+  }
+  return {
+    character: { ...character, backpack },
+    event: { kind: "looted", minute, creature, taken, lost },
+  };
+}

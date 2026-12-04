@@ -195,7 +195,7 @@ test("the layer stands in the pause, at a discovery, at a death and at a complet
 // D-318. Catches a mage that walks at „Otul”, „Wyczuj — {rzecz}” or „Odnów — {rzecz}” as it walks for
 // an action that names a place: the mage stays where the previous reading left it, with no walk.
 test("the mage stays where it stands at „Otul”, „Wyczuj — stick” and „Odnów — club”, with no walk", async () => {
-  // decision: D-318 "Where its action leads nowhere — „Zbierz” and „Obchód” with fibre as the target, „Zapal — patyk”, „Zjedz — jagoda”, „Wytwórz” and „Opatrz” with an item as the target, „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”, and a fight — the mage stays where it stands."
+  // decision: D-318 "Where its action leads nowhere — „Zbierz” and „Obchód” with fibre, mushrooms or herbs as the target, „Zapal” and „Zjedz” with an item as the target, „Wytwórz” and „Opatrz” with an item as the target, „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”, and a fight — the mage stays where it stands."
   for (const action of [WRAP, SENSE_STICK, RENEW_CLUB]) {
     await withPage(async (page) => {
       const before = await mounted(page, doing(GATHER_STICK));

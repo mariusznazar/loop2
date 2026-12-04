@@ -630,7 +630,7 @@ test("where the activity leaves the mage standing, it keeps the place of the pre
     const { draw, mage } = await mounted(page, doingFrom(berry, 0));
     near(mage().style.left, 66.6667, "precondition: at the berry bush 224");
     const states = {
-      eating: doingFrom({ kind: "eat" }, 10),
+      eating: doingFrom({ kind: "eat", item: "berry" }, 10),
       combat: withRun(sent(), { current: null, minute: 20 }),
       dead: withRun(doingFrom(berry, 30), {
         death: { minute: 31, cause: "cold" },
@@ -666,8 +666,8 @@ test("a walk cut by an action that leads nowhere stops the mage where it has rea
     };
     try {
       const states = {
-        eating: doingFrom({ kind: "eat" }, 10),
-        "lighting a stick": doingFrom({ kind: "lightItem" }, 10),
+        eating: doingFrom({ kind: "eat", item: "berry" }, 10),
+        "lighting a stick": doingFrom({ kind: "lightItem", item: "stick" }, 10),
         combat: withRun(sent(), { current: null, minute: 10 }),
         "gathering fibre": doingFrom(GATHER_FIBER, 10),
         "patrolling for fibre": doingFrom(
@@ -918,7 +918,7 @@ test("the mage bends while it gathers, „Zbierz” and „Obchód”, fibre inc
     }
     for (const state of [
       doing({ kind: "explore" }),
-      doing({ kind: "eat" }),
+      doing({ kind: "eat", item: "berry" }),
       withRun(sent(), { current: WAITING }),
       withRun(doing(GATHER_STICK), { death: { minute: 3, cause: "cold" } }),
       withRun(doing(GATHER_STICK), { completion: { minute: 3 } }),
@@ -1164,7 +1164,7 @@ test("no effect without exactly one end of a gathering in a reading that has a p
     const eating = await reading(page, GATHER_STICK, {
       before: 0,
       after: 1,
-      events: [ended({ kind: "eat" })],
+      events: [ended({ kind: "eat", item: "berry" })],
     });
     assert.equal(effectsOf(eating.scene()).length, 0);
 

@@ -83,8 +83,9 @@ GAME_MODULE = "dist/browser/sim/game.js"
 SENT = {"mapId": "forest", "characterId": 1}
 T = 1760000000000
 RESOURCE_IDS = ("stick", "berry", "moss", "fiber")
-# The identifiers of the items of the data (`items.ts`): those of the resources and the bandage, which
-# lies on no map.
+# The identifiers written out for the checks below: a subset of the items of the data (`items.ts`), the
+# stick, the berry, the moss, the fiber and the bandage, which lies on no map. The items the data add
+# are in no check until this list names them.
 ITEM_IDS = ("stick", "berry", "moss", "fiber", "bandage")
 # The kinds of condition whose `value` is a number compared with a quantity: a stock on the tile,
 # the character's temperature, the pieces of an item in the backpack.

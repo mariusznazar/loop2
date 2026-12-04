@@ -1202,10 +1202,10 @@ between them).
 
 ### The screen Postać
 
-- **Decision:** D-445 · D-446 · D-447 · D-454 · D-461 · D-462 · D-467 · D-471 · D-474 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
+- **Decision:** D-445 · D-446 · D-447 · D-454 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
 - **Invariant:** none
-- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku ośmiu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna” i „Druga ręka”, pod nim trzy kieszenie — z samą ikoną tłuka w `text-strong` na kafelku ręki głównej i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` „Tłuk — 16 z 22 ciosów, 14 obrażeń”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszem ciosów, „Ręka główna: Tłuk — 16 z 22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19 z 19 ciosów, 11 obrażeń” i „Tłuk — 25 z 27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
-- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
+- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku ośmiu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna” i „Druga ręka”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki i czapki z włókna na kafelku „Głowa” — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` trzy wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia” i „Czapka z włókna — 480/500 min, −9 % chłodu”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
+- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej albo minuty czapki na kafelku „Głowa”; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”; odzież albo tarcza ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
 
 Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282), i każdy stoi w bloku
 `screen-area`, jak kolumny ekranów Siedziba, Mapy, Wiedza i Przejście: na tle `panel` z cienką ramką
@@ -1260,9 +1260,11 @@ wtedy nad „Umiejętnościami” prawego.
     ma tekstu (D-43, jak ikona nad głową maga); nazwy przedmiotu ani liczby na nim nie ma, a czytnik
     ekranu czyta miejsce i przedmiot razem, „{miejsce}: {rzecz}” („Kieszeń 1: opatrunek”), tak jak
     brzmi nagłówek wyboru, z kieszeniami po numerach, więc trzy opatrunki w trzech kieszeniach nie
-    brzmią jednakowo; dla broni w ręce głównej {rzecz} to jej słowa z wiersza niżej, „Ręka główna: Tłuk
-    — 16 z 22 ciosów, 14 obrażeń” dla egzemplarza i „Ręka główna: Patyk — 8 z 8 ciosów” dla
-    broni liczonej w sztukach (D-467).
+    brzmią jednakowo; dla broni w ręce głównej i dla egzemplarza w innym miejscu {rzecz} to słowa z
+    wierszy niżej: „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” dla egzemplarza broni, „Ręka
+    główna: Patyk — 8/8 ciosów” dla broni liczonej w sztukach, „Głowa: Czapka z włókna — 480/500
+    min, −9 % chłodu” dla odzieży i „Druga ręka: Tarcza ze skóry — 14/20 ciosów, zdejmuje 2
+    obrażenia” dla tarczy (D-461, D-467).
   - Kafelek miejsca, które nic nie trzyma, pokazuje bladą nazwę miejsca w `text-label`: bladość daje
     rola, nie przezroczystość ani nowy kolor. Nie jest w `text-disabled`, bo `text-disabled` mówi,
     że tego nie da się teraz użyć, a puste miejsce da się wybrać.
@@ -1270,42 +1272,55 @@ wtedy nad „Umiejętnościami” prawego.
     jego treść zostaje w swojej roli, więc wybrane puste miejsce dalej ma bladą nazwę. Wybrany jest
     najwyżej jeden z ośmiu. Kafelek wyłączony, przy niezakończonym przejściu ręcznym, ma treść
     w `text-disabled`.
-- Zużycie broni w ręce głównej (D-467, D-471): gdy ręka główna trzyma broń, tuż pod kafelkami, nad
-  wyborem, stoi jeden wiersz w `text`, bo to wartość do przeczytania, nie wyjaśnienie; wiersz łamie
-  się między słowami, gdy obszar jest wąski. Dla broni liczonej w sztukach, patyka, to „{Przedmiot} —
-  {n} z {limit} ciosów”, „Patyk — 8 z 8 ciosów”: {limit} to ciosy broni z danych, a {n} to {limit}
-  bez ciosów, które postać straciła tym rodzajem broni (`wearWords`); rangi „Mocne wiązanie”
-  niczego do tego nie dokładają. Dla broni trzymanej egzemplarzami, tłuka, to słowa egzemplarza z
-  ręki, „{Przedmiot} — {n} z {limit} ciosów, {d} obrażeń”, „Tłuk — 16 z 22 ciosów, 14 obrażeń”:
-  {limit} to ciosy tego egzemplarza, {n} to {limit} bez jego zużycia, a {d} to jego obrażenia, jedną
-  liczbą, z rzeczownikiem odmienionym przez tę liczbę (`pieceWords`); egzemplarz niesie swoje ciosy
-  od wytworzenia, więc rangi kupione przez postać niczego do nich ani do obrażeń nie dokładają.
-  Liczby podaje symulacja; kod widoku żadnej z nich nie wpisuje (`wearWords` i `pieceWords` w
+- Zużycie broni, odzieży i tarczy (D-467, D-471, D-481): tuż pod kafelkami, nad wyborem, stoi po
+  jednym wierszu dla ręki głównej, gdy trzyma broń, i dla każdego innego miejsca, które trzyma
+  egzemplarz, w kolejności „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”. Wiersze są w
+  `text`, bo to wartości do przeczytania, nie wyjaśnienia; każdy łamie się między słowami, gdy
+  obszar jest wąski. Słowa wiersza idą za rodzajem:
+  - broń liczona w sztukach, patyk: „{Przedmiot} — {n}/{limit} ciosów”, „Patyk — 8/8 ciosów”:
+    {limit} to ciosy broni z danych, a {n} to {limit} bez ciosów, które postać straciła tym rodzajem
+    broni (`wearWords`); rangi „Mocne wiązanie” niczego do tego nie dokładają;
+  - egzemplarz broni: „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, „Tłuk — 16/22 ciosów, 14
+    obrażeń”: {limit} to ciosy tego egzemplarza, a {d} to jego obrażenia;
+  - egzemplarz odzieży: „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, „Czapka z włókna —
+    480/500 min, −9 % chłodu”: {limit} to minuty noszenia tego egzemplarza, a {p} to jego izolacja,
+    procent chłodu, który odejmuje (D-58);
+  - egzemplarz tarczy: „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, „Tarcza ze skóry
+    — 14/20 ciosów, zdejmuje 2 obrażenia”: {limit} to ciosy tego egzemplarza, a {r} to obrażenia,
+    które zdejmuje z ciosu stworzenia (D-144).
+
+  W słowach egzemplarza {n} to {limit} bez jego zużycia, {d} i {r} stoją jedną liczbą, z
+  rzeczownikiem odmienionym przez tę liczbę (`pieceWords`), a egzemplarz niesie swoje liczby od
+  wytworzenia albo zdobycia, więc rangi kupione przez postać niczego do nich nie dokładają. Liczby
+  podaje symulacja; kod widoku żadnej z nich nie wpisuje (`wearWords` i `pieceWords` w
   `src/browser/view/gear-lines.ts`, te same słowa co wiersz wyposażenia ekranu przejścia i lista
-  skrzynki w Siedzibie). Wiersza nie ma, gdy ręka nic nie trzyma albo trzyma rzecz, która nie
-  jest bronią, choćby inna broń leżała w plecaku. Wiersz mówi o broni, którą pokazuje kafelek ręki, także
-  przy postaci w pętli i przy postaci z przejściem ręcznym, i czyta liczby, które gra trzyma przy
-  postaci poza przejściem, a dla egzemplarza liczby egzemplarza, który ręka trzyma. Liczby broni z ręki stoją tylko tu, w nagłówku wyboru
-  i w nazwie kafelka dla czytnika ekranu, nigdy na kafelku; liczby egzemplarzy ze skrzynki stoją w ich komórkach
-  wyboru. Wiersz nie wnosi nowej roli ani wartości tokenu.
+  skrzynki w Siedzibie). Miejsce, które nic nie trzyma, wiersza nie ma; nie ma go też kieszeń ani
+  ręka z rzeczą, która nie jest bronią, choćby inna broń leżała w plecaku. Wiersz mówi o tym, co
+  pokazuje kafelek miejsca, także przy postaci w pętli i przy postaci z przejściem ręcznym, i czyta
+  liczby, które gra trzyma przy postaci poza przejściem, a dla egzemplarza liczby egzemplarza, który
+  miejsce trzyma. Te liczby stoją tylko tu, w nagłówku wyboru miejsca i w nazwie jego kafelka dla
+  czytnika ekranu, nigdy na kafelku; liczby egzemplarzy ze skrzynki stoją w ich komórkach wyboru.
+  Zużycie noszonej odzieży i tarczy gracz widzi tylko na ekranie Postać: wiersz wyposażenia ekranu
+  przejścia wymienia rękę i kieszenie (reguła The body row of a map run). Wiersze nie wnoszą nowej
+  roli ani wartości tokenu.
 - Wybór pod kafelkami (D-461): dotknięcie kafelka wybiera go i otwiera pod kafelkami wybór, dotknięcie
   innego kafelka przenosi wybór na niego, a drugie dotknięcie wybranego go zamyka; wybór przedmiotu
   albo „Zdejmij” też zamyka wybór. Każde wejście na ekran zaczyna bez wybranego kafelka, jak drzewa
   zaczynają zwinięte.
   - Nad komórkami stoi nagłówek „{miejsce}: {rzecz}”, a przy pustym miejscu „{miejsce}: nic”,
     z kieszeniami po numerach — „Kieszeń 1: opatrunek”, „Kieszeń 2: nic” — w `text-strong`, bo to
-    nazwa, na którą patrzy się najpierw (D-40); przy broni w ręce głównej {rzecz} to jej słowa z
-    wiersza wyżej, „Ręka główna: Tłuk — 16 z 22 ciosów, 14 obrażeń” dla egzemplarza (D-467). Nad
-    wyborem zajętego miejsca stoją więc liczby egzemplarza, który miejsce trzyma, i gracz czyta je,
-    zanim zmieni to, co miejsce trzyma (D-461); dziś egzemplarzem jest tylko tłuk, a miejscem, które
-    go trzyma, ręka główna.
+    nazwa, na którą patrzy się najpierw (D-40); przy broni w ręce głównej i przy egzemplarzu w innym
+    miejscu {rzecz} to słowa z wierszy wyżej, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń”,
+    „Tułów: Kaftan z włókna — 610/610 min, −17 % chłodu” (D-461, D-467). Nad wyborem zajętego
+    miejsca stoją więc liczby egzemplarza, który miejsce trzyma, i gracz czyta je, zanim zmieni to,
+    co miejsce trzyma (D-461).
   - Komórki to komórki wyboru wspólnej kontrolki, te same, których używa wybór czynności w edytorze
     programu (reguła States of shared controls, D-288): jedna na każdy przedmiot liczony w sztukach,
     który jest w skrzynce i pasuje do miejsca, z ikoną przedmiotu rysowaną maską w kolorze nazwy obok
     (D-291, D-43), nazwą i liczbą sztuk w skrzynce — „4 × patyk” — obie w roli nazwy, oraz jedna na
     każdy egzemplarz rodzaju trzymanego egzemplarzami, który jest w skrzynce i pasuje do miejsca, z
-    tą samą ikoną i z jego słowami, nazwą i liczbami egzemplarza — „Tłuk — 19 z 19 ciosów, 11
-    obrażeń” — w roli nazwy; komórek jest tyle, ile egzemplarzy, więc dwa tłuki to dwie komórki, a
+    tą samą ikoną i ze słowami jego rodzaju, jak w wierszach pod kafelkami, czyli z nazwą i liczbami
+    egzemplarza — „Tłuk — 19/19 ciosów, 11 obrażeń” — w roli nazwy; komórek jest tyle, ile egzemplarzy, więc dwa tłuki to dwie komórki, a
     nie „2 × tłuk”. Komórki stoją w kolejności rodzajów z danych gry, a komórki egzemplarzy jednego
     rodzaju w kolejności, w jakiej egzemplarze przybyły do skrzynki, nie w kolejności ich obrażeń ani
     zużycia (D-474). Wybór komórki egzemplarza przenosi do miejsca ten egzemplarz, nie pierwszy z jego
@@ -1324,11 +1339,12 @@ wtedy nad „Umiejętnościami” prawego.
   telefonu kafelek i komórka wyboru trzymają cel dotyku `--touch-target-min` (reguła Everything is
   done by touch, and every control holds the touch target), a kafelek, który jest kwadratem, ma
   oba boki co najmniej tej wielkości; słowa komórki egzemplarza są dłuższe niż nazwa przedmiotu
-  liczonego w sztukach, więc łamią się między słowami w jej ramce, w dwóch wierszach przy obszarze
-  strony 360 px, a komórka nie jest przez to niższa niż ten cel; ludzik z kafelkami po obu jego stronach mieści się przy
-  obszarze strony 360 px w szerokości sekcji i nic się nie przewija w bok (reguła Nothing scrolls to
-  the side in the phone layout, and no text crosses its frame). Reguły układu telefonu sekcji sprawdza agent
-  w przeglądarce, nie test (reguła Two layouts and one threshold between them).
+  liczonego w sztukach, więc łamią się między słowami w jej ramce, przy obszarze strony 360 px w
+  dwóch wierszach dla broni i w trzech dla odzieży i tarczy, a komórka nie jest przez to niższa niż
+  ten cel; ludzik z kafelkami po obu jego stronach mieści się przy obszarze strony 360 px w
+  szerokości sekcji i nic się nie przewija w bok (reguła Nothing scrolls to the side in the phone
+  layout, and no text crosses its frame). Reguły układu telefonu sekcji sprawdza agent w
+  przeglądarce, nie test (reguła Two layouts and one threshold between them).
 - Prawy obszar: nagłówek „Umiejętności” w `text-label`; obszaru nie ma, póki gracz nie zna żadnego
   drzewa (D-199). Tylko przy postaci przejścia ręcznego, które stoi w grze niezakończone, pod
   nagłówkiem stoi w `text-secondary`, jako wyjaśnienie (D-40), zdanie D-287 o tym, od kiedy kupiony
@@ -1745,24 +1761,24 @@ design token”).
 
 ### The body row of a map run
 
-- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-125 · D-455 · D-467 · D-471
+- **Decision:** D-337 · D-450 · D-311 · D-178 · D-39 · D-40 · D-42 · D-44 · D-04 · D-396 · D-407 · D-317 · D-322 · D-57 · D-58 · D-125 · D-455 · D-467 · D-471
 - **Invariant:** none
-- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 16 z 22 ciosów, 14 obrażeń), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska, przy dwóch tłukach w plecaku wiersz plecaka z „tłuk 2”; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok, a wiersz wyposażenia z tłukiem w ręku łamiący się między słowami na dwie linie w ramce świata.
+- **Good:** Komórka sytości poniżej progu: „Sytość” po lewej i „14 %” po prawej w `danger`, pod nimi pasek w `satiety-fill` na torze w `highlight`, pulsujący w swoim kolorze, a pod paskiem „głoduje” w `danger`; komórka temperatury ze skalą w trzech strefach, z kreską o jasnym środku w `text-strong` i ciemnych bokach w `scale-marker` i z ramką w `warming-frame` przy ognisku; po kliknięciu „Sytość” jej objaśnienie stoi tuż pod czterema komórkami, nad plecakiem, a drugie kliknięcie je zamyka; „−21 · wilk” w komórce zdrowia, pod jej paskiem, po starciu z wilkiem przy tempie 4×; pod wierszem plecaka wiersz „Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń), 2 × opatrunek pod ręką”, tym samym tekstem i bez paska, przy dwóch tłukach w plecaku wiersz plecaka z „tłuk 2”; przy obszarze strony 360 px cztery komórki w dwóch rzędach po dwie, bez przewijania w bok, a wiersz wyposażenia z tłukiem w ręku łamiący się między słowami na dwie linie w ramce świata.
 - **Bad:** Wypełnienie paska sytości zmieniające kolor na `danger` przy alarmie; pasek pod plecakiem; skala temperatury bez strefy przegrzania albo ze strefami, które się stykają bez przerwy; kreska cała ciemna, której w środku strefy nie odróżnić od przerwy; pulsująca albo przesuwająca się ramka komórki temperatury; pulsowanie, które staje w pauzie gracza; cios znaleziony porównaniem zdrowia z poprzednim odczytem; dwa objaśnienia otwarte naraz albo objaśnienie pod plecakiem; tło `highlight` pod kursorem na przycisku komórki; „Energia natury 0” w `danger`; wiersz wyposażenia nad wierszem plecaka, z paskiem albo z kieszeniami przed ręką; wiersz wyposażenia bez ciosów broni z ręki albo z ciosami broni z kieszeni lub z plecaka; wiersz wyposażenia z tłukiem w ręku bez jego obrażeń albo z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza w ręku; wiersz plecaka, który wymienia dwa tłuki osobno; wiersz wyposażenia, który wychodzi poza ramkę świata przy 360 px; czas, odstęp albo kolor wiersza ciała wpisany w jego arkusz zamiast tokenu.
 
 Wiersz ciała stoi w obszarze świata ekranu przejścia, pod „Teraz” i „Potem” (D-311): cztery
 wartości ciała — temperatura, sytość, zdrowie i energia natury — każda w komórce, a pod nimi wiersz
 plecaka, który jest samym tekstem i nie ma paska, a pod wierszem plecaka wiersz wyposażenia (D-311):
 tym samym tekstem co wiersz plecaka, w tej samej roli i wielkości, bez paska, z ręką przed kieszeniami
-— „Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów), 2 × opatrunek pod ręką”, „Wyposażenie: 2 × opatrunek
-pod ręką”, „Wyposażenie: tłuk w ręku (Tłuk — 16 z 22 ciosów, 14 obrażeń)” i, gdy postać nic nie trzyma,
+— „Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), 2 × opatrunek pod ręką”, „Wyposażenie: 2 × opatrunek
+pod ręką”, „Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)” i, gdy postać nic nie trzyma,
 „Wyposażenie: nic”. Wyposażenie nie wchodzi do wiersza plecaka (D-455), a wiersz plecaka liczy
 egzemplarze po rodzaju, jak inne przedmioty, więc dwa tłuki to „tłuk 2”, nie dwa wiersze ani dwa
 zapisy z liczbami (D-311). Zaraz po sztuce ręki głównej,
 gdy jest bronią, stoją w nawiasie jej słowa, te same co na ekranie Postać (D-467): dla broni
-liczonej w sztukach „{Przedmiot} — {n} z {limit} ciosów”, czytane z liczb przejścia, czyli z ciosów,
+liczonej w sztukach „{Przedmiot} — {n}/{limit} ciosów”, czytane z liczb przejścia, czyli z ciosów,
 które postać w tym przejściu straciła tym rodzajem broni, i z ciosów broni z danych;
-dla egzemplarza „{Przedmiot} — {n} z {limit} ciosów, {d} obrażeń”, czytane z egzemplarza, który
+dla egzemplarza „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, czytane z egzemplarza, który
 stoi w ręce postaci w tym przejściu — z jego własnych ciosów, jego zużycia i jego obrażeń, jedną
 liczbą — nie z danych rodzaju ani z liczników postaci (D-471). Wiersz wyposażenia łamie się między
 słowami, więc przy obszarze strony 360 px stoi w dwóch liniach w ramce świata i niczego nie
@@ -1872,7 +1888,15 @@ Objaśnienie po kliknięciu (D-450, D-407, D-04):
   dopiski; drugie kliknięcie tej komórki go zamyka, a kliknięcie innej przełącza na jej objaśnienie,
   więc otwarte jest najwyżej jedno. Akapit jest linią przepływu, więc plecak i to, co pod nim,
   schodzą o jego wysokość. Słowa — próg, to, co dzieje się poniżej niego, i tempo zmiany —
-  składa `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry;
+  składa `bodyExplanation` w `src/browser/view/body-row.ts` z liczb danych gry, a dla temperatury
+  także z odzieży, którą postać ma na sobie;
+- tempo zmiany w objaśnieniu temperatury to spadek temperatury postaci w tym, co nosi (D-450,
+  D-58): chłód mapy pomniejszony o izolację noszonych sztuk odzieży, najwyżej o pułap z danych
+  ciała. Gdy postać ma na sobie choć jedną sztukę odzieży, zdanie brzmi „temperatura spada tu
+  o {y} °C na minutę w tym, co postać ma na sobie”, a bez odzieży, także z samą tarczą,
+  „temperatura spada tu o {y} °C na minutę”; na mapie, która ciała nie chłodzi, stoi w obu
+  przypadkach „ciało tu nie stygnie”. Otwarte objaśnienie idzie za wyposażeniem przejścia, więc
+  sztuka, która pęka, przestaje się w nim liczyć;
 - które objaśnienie stoi otwarte, jest stanem komponentu wiersza i nie wchodzi do stanu gry ani do
   zapisu; przycisk mówi o tym przez `aria-expanded`. Komórka zdrowia nie jest przyciskiem
   i objaśnienia nie ma.
@@ -2010,8 +2034,8 @@ kafelki `src/browser/view/team-cards.tsx`, a ich wygląd stoi w `src/browser/hea
 
 - **Decision:** D-184 · D-475 · D-474 · D-471 · D-50 · D-40 · D-396
 - **Invariant:** none
-- **Good:** Nagłówek „Skrzynka 22/60” w `text-label` nad listą bez znaczników w `text`: „patyk: 4”, „jagoda: 6”, „mech: 3”, „włókno: 5”, „sznur: 2”, a po nich dwa tłuki jako dwa osobne wiersze, „Tłuk — 19 z 19 ciosów, 11 obrażeń” i „Tłuk — 25 z 27 ciosów, 17 obrażeń”, w kolejności, w jakiej przybyły do skrzynki, każdy w jednej linii przy obszarze strony 360 px; pusta skrzynka jako „Skrzynka 0/60” z „Skrzynka jest pusta.” pod nagłówkiem w `text-secondary`.
-- **Bad:** Dwa tłuki jako jeden wiersz „tłuk: 2”; wiersze tłuków w kolejności ich obrażeń albo zużycia; liczby tłuka z danych rodzaju zamiast z egzemplarza; wiersz egzemplarza z przyciskiem albo odnośnikiem; nagłówek, który liczy tłuki raz, jako rodzaj, zamiast każdy jako sztukę; wiersz listy, który wychodzi poza ramkę sekcji albo przewija się w bok przy 360 px.
+- **Good:** Nagłówek „Skrzynka 22/60” w `text-label` nad listą bez znaczników w `text`: „patyk: 4”, „jagoda: 6”, „mech: 3”, „włókno: 5”, „sznur: 2”, a po nich dwa tłuki jako dwa osobne wiersze, „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń”, w kolejności, w jakiej przybyły do skrzynki, każdy w jednej linii przy obszarze strony 360 px, a za nimi „Czapka z włókna — 480/500 min, −9 % chłodu” i „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”; pusta skrzynka jako „Skrzynka 0/60” z „Skrzynka jest pusta.” pod nagłówkiem w `text-secondary`.
+- **Bad:** Dwa tłuki jako jeden wiersz „tłuk: 2”; czapka albo tarcza ze słowami broni; wiersze tłuków w kolejności ich obrażeń albo zużycia; liczby tłuka z danych rodzaju zamiast z egzemplarza; wiersz egzemplarza z przyciskiem albo odnośnikiem; nagłówek, który liczy tłuki raz, jako rodzaj, zamiast każdy jako sztukę; wiersz listy, który wychodzi poza ramkę sekcji albo przewija się w bok przy 360 px.
 
 Sekcja „Skrzynka” Siedziby (D-184) stoi w bloku `screen-area` ekranu, pod sekcją „Drużyna” i nad
 złożoną sekcją autorów grafiki. Pisze ją `src/browser/view/headquarters.tsx`, słowa jej wierszy składa
@@ -2024,9 +2048,10 @@ złożoną sekcją autorów grafiki. Pisze ją `src/browser/view/headquarters.ts
   wiersze nie są kontrolkami, nie mają przycisku ani odnośnika, a egzemplarz wybiera się na ekranie
   Postać (reguła The screen Postać). Przedmiot liczony w sztukach stoi jako jeden wiersz „{nazwa}:
   {liczba}” z nazwą z danych gry, w kolejności danych. Każdy egzemplarz rodzaju trzymanego
-  egzemplarzami stoi jako wiersz osobny, ze słowami egzemplarza z reguły The screen Postać, „{Przedmiot}
-  — {n} z {limit} ciosów, {d} obrażeń”: dwa egzemplarze o tych samych liczbach to dwa wiersze, nie
-  jeden z liczbą (D-475). Wiersze egzemplarzy jednego rodzaju stoją w kolejności, w jakiej przybyły
+  egzemplarzami stoi jako wiersz osobny, ze słowami jego rodzaju z reguły The screen Postać — broni
+  „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, odzieży „{Przedmiot} — {n}/{limit} min, −{p} %
+  chłodu”, tarczy „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”: dwa egzemplarze o tych
+  samych liczbach to dwa wiersze, nie jeden z liczbą (D-475). Wiersze egzemplarzy jednego rodzaju stoją w kolejności, w jakiej przybyły
   do skrzynki, więc pierwszy z nich stoi pierwszy, a nie ten o większych obrażeniach ani o mniejszym
   zużyciu (D-474); sam rodzaj stoi na swoim miejscu w kolejności danych gry. Słowa wiersza składa
   funkcja widoku z liczb egzemplarza, nie z danych rodzaju (D-471).

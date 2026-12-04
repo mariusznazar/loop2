@@ -48,6 +48,18 @@ export const RESOURCES = {
     icon: "rock",
     iconTitle: "Rock icon",
   },
+  mushroom: {
+    name: "grzyb",
+    plural: { few: "grzyby", many: "grzybów" },
+    icon: "mushrooms",
+    iconTitle: "Mushrooms icon",
+  },
+  herb: {
+    name: "zioło",
+    plural: { few: "zioła", many: "ziół" },
+    icon: "herbs-bundle",
+    iconTitle: "Herbs bundle icon",
+  },
 } as const satisfies Record<string, ResourceDef>;
 
 export type ResourceId = keyof typeof RESOURCES;

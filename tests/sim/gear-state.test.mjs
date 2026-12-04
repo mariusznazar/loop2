@@ -14,6 +14,7 @@ import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import { minuteBeforePick, newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+import { withNoItemFitting, WORN_PLACES } from "./unfitted-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const ALWAYS = { kind: "always" };
@@ -67,21 +68,59 @@ test("the line of gear names the main hand „w ręku” and the pockets „pod 
   assert.equal(GEAR_PLACES.pocket.line, "pod ręką");
 });
 
-test("the stick and the club fit the main hand and the bandage each pocket, and nothing fits the other slots, the stone and the rope no slot at all", () => {
-  // decision: D-456 "An item whose data name no place fits no slot."
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket, the club fits the main hand, and the stone and the rope fit no slot"
-  const fitting = Object.entries(GEAR_SLOTS).flatMap(([slot, place]) =>
+/** The items that fit each slot of the gear, as the data give them, the slots in the order of the gear. */
+function fittingItems() {
+  return Object.entries(GEAR_SLOTS).flatMap(([slot, place]) =>
     Object.entries(ITEMS)
       .filter(([, row]) => row.fits === place)
       .map(([item]) => [item, slot]),
   );
-  assert.deepEqual(fitting, [
+}
+
+test("the items the data give each place fit its slots, and the stone and the rope fit no slot", () => {
+  // decision: D-456 "An item whose data name no place fits no slot."
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // The poultice fits a pocket beside the bandage (D-456); the slots come in the order of the gear.
+  assert.deepEqual(fittingItems(), [
     ["stick", "mainHand"],
     ["club", "mainHand"],
+    ["stoneKnife", "mainHand"],
+    ["spear", "mainHand"],
+    ["fangKnife", "mainHand"],
+    ["hideShield", "secondHand"],
+    ["fiberCap", "head"],
+    ["fiberTunic", "torso"],
+    ["leatherTunic", "torso"],
+    ["furTunic", "torso"],
+    ["fiberLeggings", "legs"],
     ["bandage", "pocket1"],
+    ["poultice", "pocket1"],
     ["bandage", "pocket2"],
+    ["poultice", "pocket2"],
     ["bandage", "pocket3"],
+    ["poultice", "pocket3"],
   ]);
+  assert.equal(ITEMS.stone.fits, undefined);
+  assert.equal(ITEMS.rope.fits, undefined);
+});
+
+test("with no item fitting the second hand, the head, the torso or the legs, those slots take none, and the main hand and the pockets keep theirs", async () => {
+  // Data made for the case: the rows that fit the worn places are laid with no place (unfitted-fixture.mjs).
+  await withNoItemFitting(WORN_PLACES, () => {
+    assert.deepEqual(fittingItems(), [
+      ["stick", "mainHand"],
+      ["club", "mainHand"],
+      ["stoneKnife", "mainHand"],
+      ["spear", "mainHand"],
+      ["fangKnife", "mainHand"],
+      ["bandage", "pocket1"],
+      ["poultice", "pocket1"],
+      ["bandage", "pocket2"],
+      ["poultice", "pocket2"],
+      ["bandage", "pocket3"],
+      ["poultice", "pocket3"],
+    ]);
+  });
 });
 
 test("a new character has an empty gear, no changed slot and no gear change counted", () => {
@@ -151,7 +190,7 @@ test("a manual map run takes its trip plan from the chest and its gear from the 
 });
 
 test("a stick in the main hand takes no room of the backpack's cap", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil — ognisko”, „Zapal — patyk”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz — jagoda” and „Opatrz”."
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
   const before = holding({ ...EMPTY_GEAR, mainHand: "stick" }, { stick: 20 }, [
     { item: "stick", count: 15 },
   ]);
@@ -161,7 +200,7 @@ test("a stick in the main hand takes no room of the backpack's cap", () => {
 });
 
 test("„Zapas poniżej 1 szt. · Patyk” holds for a character whose only stick lies in its main hand", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil — ognisko”, „Zapal — patyk”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz — jagoda” and „Opatrz”."
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
   const program = programFromRules(
     {
       condition: { kind: "itemBelow", item: "stick", value: 1 },
@@ -216,9 +255,9 @@ function endingWithStickInHand(action, sticks) {
   };
 }
 
-test("„Zasil — ognisko” burns no stick of the main hand", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil — ognisko”, „Zapal — patyk”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz — jagoda” and „Opatrz”."
-  const feed = { kind: "feedCampfire" };
+test("„Zasil — Patyk” burns no stick of the main hand", () => {
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
+  const feed = { kind: "feedCampfire", item: "stick" };
   const unfed = minuteBeforePick(
     endingWithStickInHand(feed, 0),
     MAPS.forest,
@@ -232,9 +271,9 @@ test("„Zasil — ognisko” burns no stick of the main hand", () => {
   assert.equal(fed.character.gear.mainHand, "stick");
 });
 
-test("„Zapal — patyk” lights no stick of the main hand", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil — ognisko”, „Zapal — patyk”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz — jagoda” and „Opatrz”."
-  const light = { kind: "lightItem" };
+test("„Zapal — Patyk” lights no stick of the main hand", () => {
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run, and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
+  const light = { kind: "lightItem", item: "stick" };
   const unlit = minuteBeforePick(
     endingWithStickInHand(light, 0),
     MAPS.forest,

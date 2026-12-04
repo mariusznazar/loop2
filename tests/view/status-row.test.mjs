@@ -102,7 +102,7 @@ test("the clock names no activity, resource, creature or streak, whatever the ch
     { kind: "explore" },
     { kind: "wander" },
     { kind: "walkToCampfire" },
-    { kind: "eat" },
+    { kind: "eat", item: "berry" },
     ...Object.keys(RESOURCES).flatMap((resource) => [
       { kind: "walkTo", resource },
       { kind: "gather", resource },
@@ -262,7 +262,7 @@ test("a discovery of an action alone has no second sentence, and the campfire is
       trees: [],
       creatures: [],
     }),
-    "Odkryto: Zapal — patyk, Ognisko.",
+    "Odkryto: Zapal, Ognisko.",
   );
 });
 

@@ -738,7 +738,7 @@ test("the price of an action with a target is read from the target: the recipe's
       { item: "splint", count: 1 },
     ]);
   });
-  assert.deepEqual(actionPrice("eat", {}, "bandage").pieces, [
+  assert.deepEqual(actionPrice("eat", {}, "berry").pieces, [
     { item: "berry", count: 1 },
   ]);
 });
@@ -807,7 +807,7 @@ function withPieces(run, pieces) {
 }
 
 test("the first gathered moss reveals the bandage and „Wytwórz”, and „Opatrz” and the condition „Zdrowie poniżej” stay hidden", () => {
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
   const state = prepared(START, (run) => ({
     tiles: run.tiles.map((tile) =>
       sameHex(tile.at, run.character.at)
@@ -835,7 +835,7 @@ test("the first gathered moss reveals the bandage and „Wytwórz”, and „Opa
 });
 
 test("the first „Wytwórz” that ends with its effect on the bandage reveals „Opatrz” in that minute and nothing before it", () => {
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
   const knowing = {
     ...START,
     actions: ["explore", "craft"],
@@ -872,7 +872,7 @@ test("the first „Wytwórz” that ends with its effect on the bandage reveals 
 });
 
 test("a „Wytwórz” that ends with no effect for want of its pieces reveals nothing, and a bandage crafted again reveals nothing new", () => {
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
   const knowing = {
     ...START,
     actions: ["explore", "craft"],
@@ -918,7 +918,7 @@ test("the first crafted piece of any item reveals what its row names as revealed
 });
 
 test("a „Wytwórz” ending in the minute of the character's death reveals nothing", () => {
-  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a stick, brings „Zasil — ognisko” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz — jagoda” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
+  // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”."
   const knowing = {
     ...START,
     actions: ["explore", "craft"],

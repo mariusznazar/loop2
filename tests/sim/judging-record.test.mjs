@@ -416,7 +416,12 @@ const grouped = (id, name, condition, rules) => ({
   condition,
   rules,
 });
-const ruled = (id, condition, kind) => ({ id, condition, action: { kind } });
+/** A rule whose action is `kind`; „Zjedz” takes its target, the berry. */
+const ruled = (id, condition, kind) => ({
+  id,
+  condition,
+  action: kind === "eat" ? { kind, item: "berry" } : { kind },
+});
 const PLAN = { take: [entry("stick", 2), entry("berry", 1)], bring: [] };
 const FIRST = grouped(1, "Najpierw", { kind: "healthBelow", value: 8 }, [
   ruled(1, ALWAYS, "explore"),
@@ -636,7 +641,7 @@ test("five thousand contents that differ in a number, in the order of their rule
             {
               id: 1,
               condition: { kind: "healthBelow", value },
-              action: { kind: "eat" },
+              action: { kind: "eat", item: "berry" },
             },
           ]),
         ],

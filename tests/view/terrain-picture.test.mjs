@@ -236,7 +236,7 @@ test("the step target is outlined only while a move runs", () => {
 const FIRE_PROGRAM = [
   { condition: ALWAYS, action: { kind: "craftCampfire" } },
   { condition: ALWAYS, action: { kind: "lightCampfire" } },
-  { condition: ALWAYS, action: { kind: "lightItem" } },
+  { condition: ALWAYS, action: { kind: "lightItem", item: "stick" } },
   { condition: ALWAYS, action: { kind: "explore" } },
 ];
 const [STICK] = MAPS[SENT.mapId].resources.map(({ id }) => id);

@@ -119,9 +119,9 @@ def walk_to(resource):
 # The acceptance program: eats when hungry, keeps a campfire, keeps a berry and 8 sticks at hand.
 ACCEPTANCE = program_from_rules(
     [
-        rule(below("satietyBelow", 35), {"kind": "eat"}),
+        rule(below("satietyBelow", 35), {"kind": "eat", "item": "berry"}),
         rule(below("temperatureBelow", 36), {"kind": "lightCampfire"}),
-        rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire"}),
+        rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire", "item": "stick"}),
         rule(below("temperatureBelow", 35.2), {"kind": "walkToCampfire"}),
         rule(below("campfireLeftBelow", 1), {"kind": "craftCampfire"}),
         rule(item_below("berry", 1), gather("berry")),
@@ -130,7 +130,7 @@ ACCEPTANCE = program_from_rules(
         rule(item_below("berry", 1), {"kind": "wander"}),
         rule(item_below("stick", 8), gather("stick")),
         rule(item_below("stick", 8), walk_to("stick")),
-        rule(below("temperatureBelow", 36), {"kind": "lightItem"}),
+        rule(below("temperatureBelow", 36), {"kind": "lightItem", "item": "stick"}),
         rule(ALWAYS, {"kind": "explore"}),
         rule(AWAY, {"kind": "walkToCampfire"}),
         rule(ALWAYS, gather("stick")),

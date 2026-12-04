@@ -456,7 +456,7 @@ class ProgramRulePick(unittest.TestCase):
         activity["ruleId"] = 4 if activity["ruleId"] != 4 else 3
         self.assertTrue(long_violations(other, "berry"), "another rule started goes unseen")
         wrong_action = copying.deepcopy(runs)
-        wrong_action[index]["current"]["activity"]["action"] = {"kind": "eat"}
+        wrong_action[index]["current"]["activity"]["action"] = {"kind": "eat", "item": "berry"}
         self.assertTrue(
             long_violations(wrong_action, "berry"),
             "a matching identity with the wrong action goes unseen",

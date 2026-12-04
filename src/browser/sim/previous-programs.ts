@@ -99,6 +99,27 @@ const FORMER_ACTIONS: ReadonlyMap<string, FormerAction> = new Map([
       becomes: { kind: "strike", item: FORMER_ACTION_ITEMS.strikeWithStick },
     },
   ],
+  [
+    "eat",
+    {
+      lastVersion: 15,
+      becomes: { kind: "eat", item: FORMER_ACTION_ITEMS.eat },
+    },
+  ],
+  [
+    "feedCampfire",
+    {
+      lastVersion: 15,
+      becomes: { kind: "feedCampfire", item: FORMER_ACTION_ITEMS.feedCampfire },
+    },
+  ],
+  [
+    "lightItem",
+    {
+      lastVersion: 15,
+      becomes: { kind: "lightItem", item: FORMER_ACTION_ITEMS.lightItem },
+    },
+  ],
 ]);
 
 /**

@@ -3,6 +3,7 @@
 // D-380 and D-309, the bars those of D-308.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { sameHex } from "../../dist/browser/sim/hex.js";
 import {
@@ -38,6 +39,9 @@ const SENT = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const NEVER = { kind: "hereBelow", resource: "stick", value: 0 };
 const act = (kind) => ({ kind });
+const EAT = { kind: "eat", item: "berry" };
+const LIGHT_STICK = { kind: "lightItem", item: "stick" };
+const FEED_STICK = { kind: "feedCampfire", item: "stick" };
 const resourceAction = (kind, resource) => ({ kind, resource });
 const rule = (id, condition, action) => ({ id, condition, action });
 const group = (id, condition, rules) => ({
@@ -95,8 +99,8 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
   // decision: D-380 "A program rule whose condition holds and whose action the game's check refuses names the reason of its row"
-  // decision: D-380 "„Wytwórz — ognisko” and „Zapal — patyk” on a tile not revealed, „kafelek nieodkryty”"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko” and „Zapal — {rzecz}” on a tile not revealed, „kafelek nieodkryty”"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 4 × patyk”, and „Zjedz — {rzecz}”, „Zasil — {rzecz}” and „Zapal — {rzecz}” short of their target there, „brakuje 1 × {rzecz}”"
   // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name"
   // decision: D-309 "Outside those minutes a combat rule whose condition holds is amber with the reason „tylko w walce”"
   const here = revealedHere(freshRun(), { stick: 3 });
@@ -190,28 +194,28 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
     [
       "light a stick on an unrevealed tile",
       carrying(freshRun(), { stick: 1 }),
-      act("lightItem"),
+      LIGHT_STICK,
       "kafelek nieodkryty",
     ],
     [
       "light a stick with none in the backpack",
       bare,
-      act("lightItem"),
+      LIGHT_STICK,
       "brakuje 1 × patyk",
     ],
     [
       "feed a campfire that does not burn",
       carrying(campfireHere(bare, 0), { stick: 1 }),
-      act("feedCampfire"),
+      FEED_STICK,
       "tu nie płonie ognisko",
     ],
     [
-      "feed a campfire with no fuel",
+      "feed a campfire with no stick",
       campfireHere(bare, 12),
-      act("feedCampfire"),
-      "brak opału: patyk",
+      FEED_STICK,
+      "brakuje 1 × patyk",
     ],
-    ["eat with no berry", bare, act("eat"), "brakuje 1 × jagoda"],
+    ["eat with no berry", bare, EAT, "brakuje 1 × jagoda"],
     ["a combat action outside combat", bare, act("kick"), "tylko w walce"],
     [
       "a combat action with a stick outside combat",
@@ -226,40 +230,117 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
   }
 });
 
+/**
+ * Runs `body` with a second food, fuel and thing to light laid on the built `ITEMS`, one the data of
+ * the game never hold, and takes it off again after it.
+ */
+function withSecondUse(body) {
+  assert.ok(!Object.hasOwn(ITEMS, "probe"), "precondition: no item probe");
+  ITEMS.probe = {
+    name: "próbka",
+    plural: { few: "próbki", many: "próbek" },
+    icon: "meal",
+    iconTitle: "Meal icon",
+    revealedBy: { kind: "gathered", item: "moss" },
+    keeping: "counted",
+    food: { satiety: 10 },
+    fuel: { burnMinutes: 10 },
+    lightable: { burnMinutes: 10, warmth: 0.1 },
+  };
+  try {
+    return body();
+  } finally {
+    delete ITEMS.probe;
+  }
+}
+
+test("„Zjedz”, „Zasil” and „Zapal” short of their target name it, though another thing of the same use is carried, after the reason of the tile or the campfire and before the nature energy", () => {
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 4 × patyk”, and „Zjedz — {rzecz}”, „Zasil — {rzecz}” and „Zapal — {rzecz}” short of their target there, „brakuje 1 × {rzecz}”, after a reason of the tile or of the campfire"
+  // decision: D-380 "„Wytwórz — ognisko” and „Zapal — {rzecz}” on a tile not revealed, „kafelek nieodkryty”"
+  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason"
+  // decision: D-72 "Every thing to light is lit on a revealed tile alone, as the stick is"
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price in the game's data"
+  withSecondUse(() => {
+    const others = { stick: 3, berry: 3, probe: 0 };
+    const bare = carrying(revealedHere(freshRun()), others);
+    const burning = campfireHere(bare, 12);
+    const eat = { kind: "eat", item: "probe" };
+    const feed = { kind: "feedCampfire", item: "probe" };
+    const light = { kind: "lightItem", item: "probe" };
+    const cases = [
+      ["eat", bare, eat, "brakuje 1 × próbka"],
+      ["feed", burning, feed, "brakuje 1 × próbka"],
+      ["light", bare, light, "brakuje 1 × próbka"],
+      ["feed with no campfire", bare, feed, "tu nie płonie ognisko"],
+      [
+        "feed a campfire burnt out",
+        campfireHere(bare, 0),
+        feed,
+        "tu nie płonie ognisko",
+      ],
+      [
+        "light on an unrevealed tile",
+        carrying(freshRun(), others),
+        light,
+        "kafelek nieodkryty",
+      ],
+      [
+        "light short of the target and of energy",
+        { ...bare, natureEnergy: 0 },
+        light,
+        "brakuje 1 × próbka",
+      ],
+      [
+        "light with the target and no energy",
+        carrying({ ...bare, natureEnergy: 0 }, { probe: 1 }),
+        light,
+        "brak energii natury: 0 z 10",
+      ],
+    ];
+    for (const [name, run, action, reason] of cases)
+      assert.equal(refusalOf(run, action), reason, name);
+    for (const [run, action] of [
+      [bare, eat],
+      [burning, feed],
+      [bare, light],
+    ])
+      assert.equal(
+        refusalOf(carrying(run, { probe: 1 }), action),
+        null,
+        action.kind,
+      );
+  });
+});
+
 test("an action that can start gives no reason", () => {
   const run = carrying(revealedHere(freshRun(), { stick: 3 }), {
     stick: 6,
     berry: 1,
   });
-  for (const action of [
-    act("wander"),
-    resourceAction("gather", "stick"),
-    act("craftCampfire"),
-    act("lightItem"),
-    act("eat"),
+  for (const [state, action] of [
+    [run, act("wander")],
+    [run, resourceAction("gather", "stick")],
+    [run, act("craftCampfire")],
+    [run, LIGHT_STICK],
+    [campfireHere(run, 12), FEED_STICK],
+    [run, EAT],
   ])
-    assert.equal(refusalOf(run, action), null, action.kind);
+    assert.equal(refusalOf(state, action), null, action.kind);
   assert.equal(refusalOf(freshRun(), act("explore")), null);
 });
 
 test("a spell short of nature energy gives the energy the character has, rounded down, of what it costs", () => {
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 4 × patyk”, and „Zjedz — {rzecz}”, „Zasil — {rzecz}” and „Zapal — {rzecz}” short of their target there, „brakuje 1 × {rzecz}”"
   // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name"
   const ready = carrying(revealedHere(freshRun()), { stick: 1 });
   const tired = { ...ready, natureEnergy: 9.5 };
-  assert.equal(
-    refusalOf(tired, act("lightItem")),
-    "brak energii natury: 9 z 10",
-  );
-  assert.equal(
-    refusalOf({ ...ready, natureEnergy: 10 }, act("lightItem")),
-    null,
-  );
+  assert.equal(refusalOf(tired, LIGHT_STICK), "brak energii natury: 9 z 10");
+  assert.equal(refusalOf({ ...ready, natureEnergy: 10 }, LIGHT_STICK), null);
 });
 
 test("the reason of the world comes before the nature energy, which is the reason where the world and the backpack allow", () => {
   // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 4 × patyk”, and „Zjedz — {rzecz}”, „Zasil — {rzecz}” and „Zapal — {rzecz}” short of their target there, „brakuje 1 × {rzecz}”"
   const drained = { ...revealedHere(freshRun()), natureEnergy: 0 };
   assert.equal(
     refusalOf(drained, act("lightCampfire")),
@@ -267,7 +348,7 @@ test("the reason of the world comes before the nature energy, which is the reaso
     "the energy is not the reason while the world refuses",
   );
   assert.equal(
-    refusalOf(carrying(drained, { stick: 1 }), act("lightItem")),
+    refusalOf(carrying(drained, { stick: 1 }), LIGHT_STICK),
     "brak energii natury: 0 z 10",
   );
 });
@@ -281,7 +362,7 @@ test("the bar of every rule is judged, below the winning rule too", () => {
         rule(11, ALWAYS, act("explore")),
         rule(12, ALWAYS, act("wander")),
         rule(13, NEVER, act("wander")),
-        rule(14, ALWAYS, act("eat")),
+        rule(14, ALWAYS, EAT),
       ]),
     ),
   );
@@ -305,7 +386,7 @@ test("the winner is the first green rule of the first group that holds", () => {
     program(
       group(1, NEVER, [rule(11, ALWAYS, act("explore"))]),
       group(2, ALWAYS, [
-        rule(21, ALWAYS, act("eat")),
+        rule(21, ALWAYS, EAT),
         rule(22, ALWAYS, act("wander")),
         rule(23, ALWAYS, act("explore")),
       ]),
@@ -317,7 +398,7 @@ test("the winner is the first green rule of the first group that holds", () => {
 test("no rule goes: no winner", () => {
   const judged = judgeProgram(
     freshRun(),
-    program(group(1, ALWAYS, [rule(11, ALWAYS, act("eat"))])),
+    program(group(1, ALWAYS, [rule(11, ALWAYS, EAT)])),
   );
   assert.equal(judged.winner, null);
 });
@@ -330,7 +411,7 @@ test("every rule of a group whose condition does not hold shows dark with no rea
     program(
       group(1, NEVER, [
         rule(11, ALWAYS, act("explore")),
-        rule(12, ALWAYS, act("eat")),
+        rule(12, ALWAYS, EAT),
       ]),
     ),
   );
@@ -345,12 +426,12 @@ test("the bar of a group is green when one of its rules can start, amber when no
     freshRun(),
     program(
       group(1, ALWAYS, [
-        rule(11, ALWAYS, act("eat")),
+        rule(11, ALWAYS, EAT),
         rule(12, NEVER, act("explore")),
       ]),
       group(2, ALWAYS, []),
       group(3, ALWAYS, [
-        rule(31, ALWAYS, act("eat")),
+        rule(31, ALWAYS, EAT),
         rule(32, ALWAYS, act("explore")),
       ]),
       group(4, NEVER, [rule(41, ALWAYS, act("explore"))]),
@@ -387,10 +468,10 @@ test("a combat rule outside combat is amber with „tylko w walce” when its co
 
 test("in combat the rule the first turn would choose wins, an ordinary rule is amber with „trwa walka”, and a combat action short of its stick says what it lacks", () => {
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now"
   // decision: D-308 "A rule whose condition holds and whose action cannot be carried out names the reason, such as „tu nie leży mech”, and a bar at each program rule and rule group of the copy, below the winning rule too"
-  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk”, „Zjedz — jagoda” and „Uderz — {rzecz}” short of a thing in the backpack"
+  // decision: D-380 "„Wytwórz — ognisko”, „Zapal — ognisko” and „Uderz — {rzecz}” short of a thing in the backpack"
   const judged = judgeProgram(
     freshRun(),
     program(
@@ -514,7 +595,7 @@ test("an undiscovered condition or action is named by its label", () => {
     [
       group(1, ALWAYS, [
         rule(11, { kind: "satietyBelow", value: 50 }, act("explore")),
-        rule(12, ALWAYS, act("eat")),
+        rule(12, ALWAYS, EAT),
       ]),
     ],
     {
@@ -528,10 +609,7 @@ test("an undiscovered condition or action is named by its label", () => {
     judgement.rules[11].reason,
     "jeszcze nieodkryte: Sytość poniżej",
   );
-  assert.equal(
-    judgement.rules[12].reason,
-    "jeszcze nieodkryte: Zjedz — jagoda",
-  );
+  assert.equal(judgement.rules[12].reason, "jeszcze nieodkryte: Zjedz");
 });
 
 test("a group whose condition lies outside the repertoire shows dark with its rules, which give no reason though they lie outside it", () => {
@@ -595,7 +673,7 @@ test("the winner the signs show is the rule the pick takes, minute after minute,
     [
       group(1, ALWAYS, [
         rule(11, ALWAYS, resourceAction("patrol", "stick")),
-        rule(12, { kind: "satietyBelow", value: 95 }, act("eat")),
+        rule(12, { kind: "satietyBelow", value: 95 }, EAT),
         rule(13, ALWAYS, resourceAction("gather", "stick")),
         rule(14, ALWAYS, act("explore")),
         rule(15, ALWAYS, act("wander")),
@@ -652,7 +730,7 @@ test("a fix of the copy shows at once: a rule that could not start turns green",
   const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
   const before = setProgram(
     started,
-    program(group(1, ALWAYS, [rule(9, ALWAYS, act("eat")), EXPLORE_RULE])),
+    program(group(1, ALWAYS, [rule(9, ALWAYS, EAT), EXPLORE_RULE])),
   ).state;
   assert.equal(ruleSigns(before).judgement.rules[9].bar, "blocked");
   const fixed = {

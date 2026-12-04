@@ -251,19 +251,19 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
   });
   assert.equal(
     branchText(tended({}), "strongerRoll"),
-    "Mocniejszy zwój 0/3 — Opatrunek leczy więcej. · teraz 25 zdrowia → po kupnie 30 zdrowia · cena 1",
+    "Mocniejszy zwój 0/3 — Leczenie przedmiotem leczy więcej. · teraz 0 dodatkowego zdrowia → po kupnie 5 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 1 }), "strongerRoll"),
-    "Mocniejszy zwój 1/3 — Opatrunek leczy więcej. · teraz 30 zdrowia → po kupnie 35 zdrowia · cena 1",
+    "Mocniejszy zwój 1/3 — Leczenie przedmiotem leczy więcej. · teraz 5 dodatkowego zdrowia → po kupnie 10 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 2 }), "strongerRoll"),
-    "Mocniejszy zwój 2/3 — Opatrunek leczy więcej. · teraz 35 zdrowia → po kupnie 40 zdrowia · cena 2",
+    "Mocniejszy zwój 2/3 — Leczenie przedmiotem leczy więcej. · teraz 10 dodatkowego zdrowia → po kupnie 15 dodatkowego zdrowia · cena 2",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 3 }), "strongerRoll"),
-    "Mocniejszy zwój 3/3 — Opatrunek leczy więcej. · teraz 40 zdrowia",
+    "Mocniejszy zwój 3/3 — Leczenie przedmiotem leczy więcej. · teraz 15 dodatkowego zdrowia",
   );
   assert.equal(
     branchText(tended({}), "deftHand"),
@@ -325,7 +325,7 @@ test("the numerical branches of the other trees read as they do today", () => {
       skilled("campfireCrafting", 0, { carefulFeeding: 1 }),
       "carefulFeeding",
     ),
-    "Oszczędne dorzucanie 1/3 — Dłuższe palenie po dorzuceniu patyka · teraz 25 min → po kupnie 30 min · cena 1",
+    "Oszczędne dorzucanie 1/3 — Dłuższe palenie każdego dorzuconego opału · teraz 5 min dodatkowego palenia → po kupnie 10 min dodatkowego palenia · cena 1",
   );
   assert.equal(
     branchText(skilled("dodging", 0, {}), "agileDodge"),
@@ -333,7 +333,28 @@ test("the numerical branches of the other trees read as they do today", () => {
   );
   assert.equal(
     branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
-    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz 3 min → po kupnie 2 min · cena 1",
+    "Szybki posiłek 2/3 — Krótsze jedzenie · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+  );
+});
+
+// Catches a preview of „Szybki posiłek” that reads a bare number of minutes, which the eating of a food
+// of few minutes does not lose in full, and „do” written before the value of no bought rank.
+test("the preview of „Szybki posiłek” reads „do ” before each value above 0 and „0 min skrócenia” with no rank bought", () => {
+  // decision: D-199 "The preview of „Szybki posiłek” writes „do ” before a value above 0, as „do 3 min skrócenia”, and its value with no rank bought as „0 min skrócenia”."
+  const eating = (ranks) => ({
+    ...createCharacter(newGame(), "Ala").state.team.characters[0],
+    skills: { eating: { practice: 0, ranks } },
+  });
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchText(eating({ quickMeal: rank }), "quickMeal"),
+    ),
+    [
+      "Szybki posiłek 0/3 — Krótsze jedzenie · teraz 0 min skrócenia → po kupnie do 1 min skrócenia · cena 1",
+      "Szybki posiłek 1/3 — Krótsze jedzenie · teraz do 1 min skrócenia → po kupnie do 2 min skrócenia · cena 1",
+      "Szybki posiłek 2/3 — Krótsze jedzenie · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+      "Szybki posiłek 3/3 — Krótsze jedzenie · teraz do 3 min skrócenia",
+    ],
   );
 });
 

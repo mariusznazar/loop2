@@ -15,6 +15,7 @@ import {
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { ProgramCheckError } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { withNoItemFitting, WORN_PLACES } from "./unfitted-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const mapId = "forest";
@@ -84,32 +85,45 @@ test("the condition on the pocket holds while one of its three pockets is empty 
   );
 });
 
-test("the check takes a condition on the main hand and on the pocket, and refuses a place no item fits or a pocket named by its number", () => {
+const GEAR_PLACES = [
+  "mainHand",
+  "secondHand",
+  "head",
+  "torso",
+  "legs",
+  "pocket",
+];
+
+/** The check of a program whose one rule asks for the empty place `place`. */
+const checkedPlace = (place) => () =>
+  setProgram(
+    newKnowingGame(),
+    programFromRules(rule(emptyPlace(place), EXPLORE)),
+  );
+
+test("the check takes a condition on each place some item fits, and refuses a pocket named by its number or a name that is no place", () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
-  const game = newKnowingGame();
-  for (const place of ["mainHand", "pocket"]) {
-    assert.doesNotThrow(() =>
-      setProgram(game, programFromRules(rule(emptyPlace(place), EXPLORE))),
-    );
-  }
-  for (const place of [
-    "secondHand",
-    "head",
-    "torso",
-    "legs",
-    "pocket1",
-    "pocket2",
-    "Kieszeń",
-    "",
-    undefined,
-  ]) {
+  for (const place of GEAR_PLACES) assert.doesNotThrow(checkedPlace(place));
+  for (const place of ["pocket1", "pocket2", "Kieszeń", "", undefined])
     assert.throws(
-      () =>
-        setProgram(game, programFromRules(rule(emptyPlace(place), EXPLORE))),
+      checkedPlace(place),
       ProgramCheckError,
       `place ${JSON.stringify(place)}`,
     );
-  }
+});
+
+test("the check refuses a place no item of the data fits, and takes the places some item fits", async () => {
+  // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
+  await withNoItemFitting(WORN_PLACES, () => {
+    for (const place of ["mainHand", "pocket"])
+      assert.doesNotThrow(checkedPlace(place));
+    for (const place of WORN_PLACES)
+      assert.throws(
+        checkedPlace(place),
+        ProgramCheckError,
+        `place ${JSON.stringify(place)}`,
+      );
+  });
 });
 
 test("in combat the condition reads the gear the turns before left, so a stick the hand holds leaves the strike's rule unmet", () => {

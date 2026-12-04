@@ -30,6 +30,36 @@ import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
+/**
+ * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
+ * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
+ * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
+ * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
+ * leggings, the leather tunic, the fur tunic and the hide shield. A backpack or a chest of the saved game
+ * holds every item of the data, so a count written out with the items of its version gains these eighteen.
+ */
+const withCatalogItems = (counts) => ({
+  ...counts,
+  driedBerry: 0,
+  mushroom: 0,
+  firewood: 0,
+  torch: 0,
+  herb: 0,
+  poultice: 0,
+  wolfHide: 0,
+  wolfFang: 0,
+  bearFur: 0,
+  stoneKnife: 0,
+  spear: 0,
+  fangKnife: 0,
+  fiberCap: 0,
+  fiberTunic: 0,
+  fiberLeggings: 0,
+  leatherTunic: 0,
+  furTunic: 0,
+  hideShield: 0,
+});
+
 // The saved documents of versions 1 and 2 of the shape stay below as they were, written out by
 // hand; the game refuses each as another version. The document of version 2 is that of version 1
 // with the mark `solvedMapRun` added to its map run; its map run is on forestDeep, which
@@ -128,7 +158,7 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 // game minutes by action no kind of „Otul”, „Wyczuj” or „Odnów”; the game refuses it as another version
 // since version 15.
 //
-// The document of the current version, version 15, is that of version 14 with what the spells of the
+// The document of version 15 is that of version 14 with what the spells of the
 // mage leave in the game state (D-58, D-141, D-146, D-140, D-379, D-206): the manual map run holds an
 // Otulina of minutes, and so does the result of its last encounter, which holds the nature energy its
 // turns left too; the earning loop's map run holds an Otulina of the blows of „Druga skóra” and a last
@@ -430,7 +460,7 @@ const DOCUMENT_V1 = {
         id: 1,
         at: { q: 1, r: 1 },
         traits: { carryingCapacity: 15 },
-        backpack: { stick: 4, berry: 2, moss: 1, fiber: 0 },
+        backpack: withCatalogItems({ stick: 4, berry: 2, moss: 1, fiber: 0 }),
       },
       body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
@@ -623,7 +653,7 @@ function loopRun(id) {
       id,
       at: { q: 1, r: 1 },
       traits: { carryingCapacity: 15 },
-      backpack: { stick: 3, berry: 0, moss: 0, fiber: 0 },
+      backpack: withCatalogItems({ stick: 3, berry: 0, moss: 0, fiber: 0 }),
     },
     body: { temperature: 36.6, satiety: 90.5, health: 100 },
     natureEnergy: 100,
@@ -977,7 +1007,13 @@ const DOCUMENT_V10 = {
       ...RUN_RECORD,
       character: {
         ...DOCUMENT_V9.game.run.character,
-        backpack: { stick: 4, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+        backpack: withCatalogItems({
+          stick: 4,
+          berry: 2,
+          moss: 1,
+          fiber: 0,
+          bandage: 1,
+        }),
       },
       current: {
         ...activityOf(4, { kind: "craft", item: "bandage" }),
@@ -1065,7 +1101,13 @@ const LAST_COMBAT_V11 = {
       pocket1: "bandage",
       pocket2: "bandage",
     },
-    backpack: { stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 0 },
+    backpack: withCatalogItems({
+      stick: 3,
+      berry: 2,
+      moss: 1,
+      fiber: 0,
+      bandage: 0,
+    }),
   },
 };
 
@@ -1179,7 +1221,13 @@ const LAST_COMBAT = {
     ],
     ruleStarts: { 3: 2, 7: 1, 8: 2 },
     gear: { ...EMPTY_GEAR, mainHand: "stick" },
-    backpack: { stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+    backpack: withCatalogItems({
+      stick: 3,
+      berry: 2,
+      moss: 1,
+      fiber: 0,
+      bandage: 1,
+    }),
   },
 };
 
@@ -1272,6 +1320,21 @@ function struckWithStick(program) {
   };
 }
 
+/** `program` with each rule lighting an item given the stick as its target, „Zapal — Patyk” (D-443). */
+function lightedWithStick(program) {
+  return {
+    ...program,
+    groups: program.groups.map((group) => ({
+      ...group,
+      rules: group.rules.map((rule) =>
+        rule.action.kind === "lightItem"
+          ? { ...rule, action: { kind: "lightItem", item: "stick" } }
+          : rule,
+      ),
+    })),
+  };
+}
+
 /** `backpack` holding the three items of the current version beside its own: the stone, the rope and the club. */
 const withNewItems = (backpack, stone = 0, rope = 0, club = 0) => ({
   ...backpack,
@@ -1340,7 +1403,7 @@ const LAST_COMBAT_13 = {
       })),
     ],
     backpack: withNewItems(
-      { stick: 2, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+      withCatalogItems({ stick: 2, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
       1,
       1,
       1,
@@ -1666,7 +1729,7 @@ const OLA_FLIGHT = {
 };
 
 /**
- * The document of the current version, version 15: version 14 with what the spells of the mage leave
+ * The document of version 15, the one before the current version 16: version 14 with what the spells of the mage leave
  * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
  * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
  * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
@@ -1674,10 +1737,9 @@ const OLA_FLIGHT = {
  * after it, in which Ola's map run character bought „Rozbłysk” and „Zawierucha”, ranks the load admits
  * only in a tree the Understanding holds; Ola's earning loop's map run holds 2 blows of an Otulina of
  * „Druga skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of
- * it. No saved game state of version 15 is on any server yet, so this document may change without a
- * raise of the version.
+ * it. It is refused as another version since version 16, which the verbs with a target raise (D-443).
  */
-const DOCUMENT = {
+const DOCUMENT_V15 = {
   version: 15,
   game: {
     ...DOCUMENT_V14.game,
@@ -1716,6 +1778,116 @@ const DOCUMENT = {
 };
 
 /**
+ * A program of the three verbs that took a target, „Zjedz — Jagoda”, „Zasil — Patyk” and „Zapal — Patyk”
+ * (D-443), with the trip plan of `PROGRAM_1`.
+ */
+const PROGRAM_VERBS = {
+  ...PROGRAM_1,
+  groups: [
+    {
+      id: 1,
+      name: "Program",
+      condition: { kind: "always" },
+      rules: [
+        {
+          id: 1,
+          condition: { kind: "always" },
+          action: { kind: "eat", item: "berry" },
+        },
+        {
+          id: 2,
+          condition: { kind: "always" },
+          action: { kind: "feedCampfire", item: "stick" },
+        },
+        {
+          id: 3,
+          condition: { kind: "always" },
+          action: { kind: "lightItem", item: "stick" },
+        },
+      ],
+    },
+  ],
+  nextGroupId: 2,
+  nextRuleId: 4,
+};
+
+/** A piece of a kind of clothing with its insulation, its minutes and those it has borne (D-469, D-471). */
+const clothingPiece = (kind, insulation, minutes, wear) => ({
+  kind,
+  numbers: { insulation, minutes },
+  wear,
+});
+
+/** A piece of the hide shield with its reduction, its blows and those it has borne (D-469, D-471). */
+const shieldPiece = (reduction, blows, wear) => ({
+  kind: "hideShield",
+  numbers: { reduction, blows },
+  wear,
+});
+
+/** `character` of the team of version 15 with a leather tunic on its torso and a hide shield in its second hand. */
+const worn = (character) => ({
+  ...character,
+  gear: { ...character.gear, torso: "leatherTunic", secondHand: "hideShield" },
+  gearPieces: {
+    ...character.gearPieces,
+    torso: clothingPiece("leatherTunic", 27, 910, 45),
+    secondHand: shieldPiece(3, 21, 20),
+  },
+});
+
+const [ALA_V15, ...OTHERS_V15] = DOCUMENT_V15.game.team.characters;
+
+/**
+ * The document of the current version, version 16: version 15 with the lighting of its copy given the
+ * stick as its target, a program of the three verbs beside its programs, and clothing and the shield
+ * kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide shield
+ * with their pieces, and the chest a fibre cap and a hide shield. No saved game state of version 16 is
+ * on any server yet, so this document may change without a raise of the version (D-206).
+ */
+const DOCUMENT = {
+  ...DOCUMENT_V15,
+  version: 16,
+  game: {
+    ...DOCUMENT_V15.game,
+    team: {
+      ...DOCUMENT_V15.game.team,
+      characters: [worn(ALA_V15), ...OTHERS_V15],
+      chest: {
+        pieces: {
+          ...DOCUMENT_V15.game.team.chest.pieces,
+          fiberCap: 1,
+          hideShield: 1,
+        },
+      },
+      chestPieces: [
+        ...DOCUMENT_V15.game.team.chestPieces,
+        clothingPiece("fiberCap", 9, 470, 12),
+        shieldPiece(2, 22, 0),
+      ],
+    },
+    run: {
+      ...DOCUMENT_V15.game.run,
+      copy: {
+        ...DOCUMENT_V15.game.run.copy,
+        program: lightedWithStick(DOCUMENT_V15.game.run.copy.program),
+        base: lightedWithStick(DOCUMENT_V15.game.run.copy.base),
+      },
+    },
+    programs: [
+      ...DOCUMENT_V15.game.programs,
+      {
+        id: DOCUMENT_V15.game.nextProgramId,
+        name: "Trzy czasowniki",
+        program: PROGRAM_VERBS,
+        contentRevision: 1,
+      },
+    ],
+    nextProgramId: DOCUMENT_V15.game.nextProgramId + 1,
+  },
+};
+
+/**
  * A document of the current version with no manual map run, its counts beside program 1, Ala in an
  * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
  * no moment of the next return. The earning loop's run in a row equals its record.
@@ -1736,7 +1908,7 @@ const HEADQUARTERS_LOOP_RUN = {
   wrap: null,
 };
 const HEADQUARTERS = {
-  version: 15,
+  version: 16,
   game: {
     programs: [
       { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
@@ -1826,12 +1998,12 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 15,
+    version: 16,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 15 is the current version since the raise, so 14 is another one.
+  // D-206: 16 is the current version since the raise, so 15 is another one.
   assert.deepEqual(loadSavedGame({ ...save, version: 14 }), {
     ok: false,
     reason: "version",
@@ -2064,8 +2236,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 15 is the current version since the raise, so 14 and 16 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 16, -1]) {
+  // D-206: 16 is the current version since the raise, so 15 and 17 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 17, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2073,14 +2245,14 @@ test("a document of another version is refused as version, whatever its game hol
     );
   }
   assertRefused(
-    "version 16 of another shape",
-    { version: 16, game: "Las" },
+    "version 17 of another shape",
+    { version: 17, game: "Las" },
     "version",
   );
   assertRefused(
-    "version 16 with an archetype absent from the data",
+    "version 17 with an archetype absent from the data",
     changed((document) => {
-      document.version = 16;
+      document.version = 17;
       document.game.team.characters[1].archetypeId = "fireMage";
     }),
     "version",
@@ -2337,16 +2509,39 @@ test("the document of version 13 is refused as version, whatever its game holds"
   );
 });
 
+// The document of version 15 is the one before the current version: its verbs of a program had no
+// target (D-443), so the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 15 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V15.version, 15);
+  assertRefused(
+    "the document of version 15",
+    structuredClone(DOCUMENT_V15),
+    "version",
+  );
+  assertRefused(
+    "the document of version 15 with the verbs of the current version",
+    { ...structuredClone(DOCUMENT), version: 15 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 15 held under the current version",
+    { ...structuredClone(DOCUMENT_V15), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
 // invariant: save-version
 // D-206: the document of version 14 is discarded whole, whatever it holds. Its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy, and its game minutes by action
 // no kind of „Otul”, „Wyczuj” or „Odnów” (D-58, D-141, D-379); a game of it whose first chill is past
-// would never get „Otul” and its tree (D-121, D-195). The current version is the one after it. The same
+// would never get „Otul” and its tree (D-121, D-195). Versions 15 and 16 are not documents of it. The same
 // game under the current version is no document of it, and is refused as shape.
 test("the document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(DOCUMENT_V14.version, 14);
-  assert.equal(SAVED_GAME_VERSION, DOCUMENT_V14.version + 1);
+  assert.ok(DOCUMENT_V14.version < SAVED_GAME_VERSION);
   assertRefused(
     "the document of version 14",
     structuredClone(DOCUMENT_V14),
@@ -2772,7 +2967,7 @@ const CRAFTED = {
   "a pick for a character not in the team": (document) =>
     (document.game.pickedPrograms = { 9: 3 }),
   "a pick of a program number never given": (document) =>
-    (document.game.pickedPrograms = { 2: 4 }),
+    (document.game.pickedPrograms = { 2: 5 }),
   "a pick by a key that is no number": (document) =>
     (document.game.pickedPrograms = { Ola: 3 }),
   "counts beside a program during a map run": (document) =>
@@ -3956,7 +4151,7 @@ Object.assign(CRAFTED, {
   "a combat result whose backpack holds 16 pieces, over the carrying capacity":
     (document) =>
       (fought(document).backpack = withNewItems(
-        { stick: 8, berry: 3, moss: 1, fiber: 1, bandage: 1 },
+        withCatalogItems({ stick: 8, berry: 3, moss: 1, fiber: 1, bandage: 1 }),
         1,
         1,
         0,
@@ -4364,7 +4559,7 @@ Object.assign(CRAFTED, {
 });
 
 /**
- * The places an action of „Wytwórz”, „Opatrz” or „Załóż” stands in a document: a rule of a program, of a copy,
+ * The places an action of a verb with a target stands in a document: a rule of a program, of a copy,
  * of a base and of an earning loop's program, and the activity going on of the map run and of an
  * earning loop. Each sets the action `action` of `kind` where the document has one of that kind.
  */
@@ -4398,6 +4593,9 @@ const VERB_NAMES = {
   pressure: "„Ucisk”",
   strike: "„Uderz”",
   repair: "„Napraw”",
+  eat: "„Zjedz”",
+  feedCampfire: "„Zasil”",
+  lightItem: "„Zapal”",
 };
 
 /** The targets no verb takes: the items without its property, an identifier the data lack, a value no identifier. */
@@ -4408,6 +4606,9 @@ const NOT_TARGETS = {
   pressure: ["moss", "stick", "fiber", "berry", "stone", "rope", "club"],
   strike: ["moss", "fiber", "berry", "stone", "rope", "bandage"],
   repair: ["moss", "stick", "fiber", "berry", "stone", "rope", "bandage"],
+  eat: ["moss", "stick", "fiber", "stone", "rope", "club", "bandage"],
+  feedCampfire: ["moss", "fiber", "berry", "stone", "rope", "club", "bandage"],
+  lightItem: ["moss", "fiber", "berry", "stone", "rope", "club", "bandage"],
 };
 
 /** What the data give an item that a verb takes as its target: the property its targets are the items of. */
@@ -4418,9 +4619,15 @@ const TARGET_PROPERTY = {
   pressure: "healing",
   strike: "weapon",
   repair: "mark of repair",
+  eat: "food",
+  feedCampfire: "fuel",
+  lightItem: "property of a thing to light",
 };
 
-/** A target each verb takes, by the data: the bandage, the stick for „Uderz” and the club for „Napraw”. */
+/**
+ * A target each verb takes, by the data: the bandage, the stick for „Uderz”, „Zasil” and „Zapal”, the
+ * club for „Napraw” and the berry for „Zjedz”.
+ */
 const A_TARGET = {
   craft: "bandage",
   tend: "bandage",
@@ -4428,10 +4635,23 @@ const A_TARGET = {
   pressure: "bandage",
   strike: "stick",
   repair: "club",
+  eat: "berry",
+  feedCampfire: "stick",
+  lightItem: "stick",
 };
 
 /** The verbs whose places the cases below fill. */
-const VERBS = ["craft", "tend", "equip", "pressure", "strike", "repair"];
+const VERBS = [
+  "craft",
+  "tend",
+  "equip",
+  "pressure",
+  "strike",
+  "repair",
+  "eat",
+  "feedCampfire",
+  "lightItem",
+];
 
 /** The verbs of combat alone (D-140): they stand in a rule, and no activity of a map run is one. */
 const COMBAT_ONLY = ["pressure", "strike"];
@@ -4496,6 +4716,23 @@ for (const [place, set] of Object.entries(VERB_PLACES)) {
     CRAFTED[`„Uderz” with the ${item} as ${place}`] = (document) =>
       set(document, "strike", { kind: "strike", item });
 }
+
+// invariant: save-version
+// The ground of the refusals above: at each place the load takes the verb with a target it takes.
+test("each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
+  for (const [place, set] of Object.entries(VERB_PLACES)) {
+    for (const kind of ["eat", "feedCampfire", "lightItem"]) {
+      const item = A_TARGET[kind];
+      const document = changed((copy) => set(copy, kind, { kind, item }));
+      assert.deepEqual(
+        loadSavedGame(document),
+        { ok: true, state: document.game },
+        `${VERB_NAMES[kind]} with the ${item} in ${place}`,
+      );
+    }
+  }
+});
 
 // invariant: save-version
 test("each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads", () => {
@@ -4575,9 +4812,9 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-442 "The copy of a map run and the program of an earning loop hold content alone and carry no content revision"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included"
   // decision: D-456 "The gear has eight slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” and three pockets of the belt, each slot being of one place, the three pockets of the place „Kieszeń”."
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
@@ -4588,7 +4825,7 @@ test("a crafted document of the current version is refused whole as shape", () =
 // invariant: save-version
 test("a document at the edges of what the gear admits loads", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-456 "The data of each item name the place it fits: the stick fits the main hand and the bandage a pocket"
+  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   const edges = {
     "a bandage in each of the three pockets": (document) =>
       Object.assign(ala(document).gear, {
@@ -4619,7 +4856,7 @@ test("a document at the edges of what the gear admits loads", () => {
       document,
     ) =>
       (fought(document).backpack = withNewItems(
-        { stick: 9, berry: 2, moss: 1, fiber: 0, bandage: 0 },
+        withCatalogItems({ stick: 9, berry: 2, moss: 1, fiber: 0, bandage: 0 }),
         1,
         1,
         1,
@@ -4630,7 +4867,7 @@ test("a document at the edges of what the gear admits loads", () => {
       // The pieces of a gear the document gives are one object shared by its characters: a new one is put.
       ala(document).gear.mainHand = "club";
       ala(document).gearPieces = {
-        ...NO_GEAR_PIECES,
+        ...ala(document).gearPieces,
         mainHand: clubPiece(14, 23, 6),
       };
       document.game.run.character.gear.mainHand = "club";
@@ -4662,7 +4899,7 @@ test("a document at the edges of what the gear admits loads", () => {
 // the blow that breaks the weapon reaches (D-145).
 test("the counts of blows load at their edges: the stick one below its limit, and none lost", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-145 "The stick and the club lose one blow of wear with each strike they deal"
+  // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   const edges = {
     "the stick one blow below its 8 at each place": (document) => {
@@ -5524,7 +5761,10 @@ function equipped(solved = false) {
   };
   state = buyBranch(state, 1, "quickMeal").state;
   state = setProgram(state, {
-    ...programFromRules({ condition: ALWAYS, action: { kind: "eat" } }),
+    ...programFromRules({
+      condition: ALWAYS,
+      action: { kind: "eat", item: "berry" },
+    }),
     tripPlan: {
       take: [BERRY_3],
       bring: [BERRY_3, { item: "stick", count: 2 }],

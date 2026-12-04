@@ -346,6 +346,7 @@ test("the shares of time join the walk kinds, wait and fight, keep at most five 
       { label: "reszta", percent: 2 },
     ],
   );
+  // The bar counts minutes by kind of action, not by target, so „Zjedz” stands with no item beside it.
   assert.deepEqual(
     timeShares(
       runOf({
@@ -362,7 +363,7 @@ test("the shares of time join the walk kinds, wait and fight, keep at most five 
     [
       { label: "Zbierz", percent: 22 },
       { label: "Eksploruj", percent: 18 },
-      { label: "Zjedz — jagoda", percent: 17 },
+      { label: "Zjedz", percent: 17 },
       { label: "Wytwórz — ognisko", percent: 16 },
       { label: "Zapal — ognisko", percent: 14 },
       { label: "reszta", percent: 13 },

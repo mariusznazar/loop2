@@ -56,7 +56,7 @@ function runWithProgram(program, backpack = {}) {
 test("four stick strikes defeat the wolf after three bites, leaving 79 health", () => {
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
@@ -86,7 +86,7 @@ test("four stick strikes defeat the wolf after three bites, leaving 79 health", 
 test("eight kicks defeat the wolf after six bites, leaving 58 health", () => {
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   const { run, program } = encounter("kick");
@@ -132,7 +132,7 @@ test("a lethal opening strike ends the exchange before the character can act", (
 
 test("forty dodges use one refreshed reduction and leave the wolf at 15 health", () => {
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "Another dodge refreshes that reduction"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten"
@@ -153,7 +153,7 @@ test("forty dodges use one refreshed reduction and leave the wolf at 15 health",
 
 test("a stick strike without a stick is skipped in favor of the next combat rule", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   const program = programFromRules(
     { condition: { kind: "always" }, action: STICK_STRIKE },
     { condition: { kind: "always" }, action: { kind: "kick" } },
@@ -335,7 +335,7 @@ function judgedInCombat(run, program) {
 }
 
 test("a club strike deals 12, so two strikes defeat the wolf after two bites, leaving 86 health", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   const program = programFromRules({ condition: ALWAYS, action: CLUB_STRIKE });
   const run = armed(program, { gear: { mainHand: "club" } });
@@ -364,7 +364,7 @@ test("a club strike deals 12, so two strikes defeat the wolf after two bites, le
 
 test("each bought rank of „Mocniejszy cios” adds 2 damage to a strike with any weapon", () => {
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   for (const [weapon, ranks, damage] of [
     ["club", 1, 14],
     ["club", 2, 16],
@@ -405,7 +405,7 @@ test("a strike grows „Walka bronią jednoręczną” with every target, one pr
 });
 
 test("a strike with another weapon in the main hand is not carried out, and its reason names the weapon in the hand", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-380 "„Uderz — {rzecz}” is short of a thing where the weapon it names lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × {rzecz}”, and with another weapon in the main hand it reads „w ręku: {rzecz}”, {rzecz} being the weapon in the hand."
   // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns, and a program swaps the weapon in the main hand by it, the strike swapping none."
   const pieces = { stick: 1, club: 1 };
@@ -471,7 +471,7 @@ test("a strike names the lack of its weapon only where it lies neither in the ma
 
 test("a strike at an empty main hand takes the weapon it names from the backpack into the hand and strikes in the same turn, leaving the other weapon", () => {
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   for (const [named, damage, wolf, taken, left] of [
     [CLUB_STRIKE, 12, 12, "club", "stick"],
     [STICK_STRIKE, 6, 18, "stick", "club"],
@@ -508,7 +508,7 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
 
 test("a weapon laid on the data is a target of the strike and deals the damage its own row gives", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   assert.ok(!Object.hasOwn(ITEMS, "mace"), "precondition: no mace in the data");
   ITEMS.mace = {
     name: "maczuga",
@@ -521,7 +521,14 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
   };
   try {
     const mace = { kind: "strike", item: "mace" };
-    assert.deepEqual(itemTargets("strike"), ["stick", "club", "mace"]);
+    assert.deepEqual(itemTargets("strike"), [
+      "stick",
+      "club",
+      "stoneKnife",
+      "spear",
+      "fangKnife",
+      "mace",
+    ]);
     const program = programFromRules({ condition: ALWAYS, action: mace });
     assert.deepEqual(
       checkProgram(program, null).groups[0].rules[0].action,
@@ -544,8 +551,14 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
 
 test("the program check accepts the strike with a weapon of the data and refuses it with any other target or none", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  assert.deepEqual(itemTargets("strike"), ["stick", "club"]);
-  for (const item of ["stick", "club"]) {
+  assert.deepEqual(itemTargets("strike"), [
+    "stick",
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+  ]);
+  for (const item of ["stick", "club", "stoneKnife", "spear", "fangKnife"]) {
     const accepted = checkProgram(
       programFromRules({
         condition: ALWAYS,

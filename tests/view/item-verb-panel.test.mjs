@@ -1,8 +1,9 @@
 // The rule panel and the rule list with „Wytwórz” and „Opatrz” (D-443, D-293, D-306, D-363) on jsdom
 // through tests/view/page-document.mjs (D-264): the closed action field with its target, its price and
 // its time, the times at the cells of the pick of a target, a pick of a target changing the rule, and
-// the row of the rule. The editor's functions have their cases in program-editor.test.mjs; here the
-// panel and the list draw them. The real focus ring and the look are the browser check's (D-88).
+// the row of the rule; and the times of „Zjedz”, which its target gives too. The editor's functions
+// have their cases in program-editor.test.mjs; here the panel and the list draw them. The real focus
+// ring and the look are the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -285,6 +286,38 @@ test("the cells of the pick of a target of „Wytwórz” show the time of each 
     });
     for (const cell of cellsIn(panelOf(page.root)))
       assert.equal(timeAt(cell), null, nameOf(cell));
+  });
+});
+
+// Catches a time at the cell of „Zjedz” in the pick of actions, no time beside a food in the pick of
+// its target, or one time beside every food.
+test("the cell „Zjedz” of the pick of actions shows no time, and each food in the pick of its target shows the minutes of its row", async () => {
+  // decision: D-293 "The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time, and the cell „Opatrz” shows its own; an action whose time its target gives shows that time at each target of the pick of its target"
+  await withPage(async (page) => {
+    await mountPanel(page, programOf({ kind: "explore" }), {
+      groupId: 1,
+      ruleId: 1,
+      field: "action",
+    });
+    const eat = cellNamed(panelOf(page.root), "Zjedz");
+    assert.ok(eat, "the cell of „Zjedz”");
+    assert.equal(timeAt(eat), null);
+  });
+  await withPage(async (page) => {
+    await mountPanel(page, programOf({ kind: "eat", item: "berry" }), {
+      groupId: 1,
+      ruleId: 1,
+      field: "actionTarget",
+    });
+    for (const [item, name] of [
+      ["berry", "Jagoda (1 jagoda)"],
+      ["driedBerry", "Suszona jagoda (1 suszona jagoda)"],
+      ["mushroom", "Grzyb (1 grzyb)"],
+    ]) {
+      const cell = cellNamed(panelOf(page.root), name);
+      assert.ok(cell, name);
+      assert.equal(timeAt(cell), `${ITEMS[item].food.minutes} min`, name);
+    }
   });
 });
 

@@ -261,7 +261,7 @@ test("nature energy stands through the five combat minutes and comes back after 
 
 test("a lighting interrupted by an attack takes neither its sticks nor its nature energy", () => {
   // decision: D-20 "An attack interrupts the character's action still in progress, and that action is lost"
-  // decision: D-63 "The sticks and the nature energy leave together when the lighting finishes, and a lighting an attack interrupts takes neither"
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes, and a lighting an attack interrupts takes neither"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
   // D-63. Satiety 50 falls below 60, so no energy comes back meanwhile and the energy shows only
@@ -351,7 +351,9 @@ test("M+5 starts ordinary work immediately, counts every combat action once and 
   assert.deepEqual(result.state.ruleCounts, { 1: 8, 2: 2 }); // one move at run start, one after combat
   assert.equal(result.state.run.current.startMinute, 186);
   assert.equal(result.state.run.current.endMinute, 191);
-  assert.equal(result.events.at(-2).kind, "combatEnded");
+  // The beaten wolf's loot comes after the turns and before the next action starts (D-480, D-340).
+  assert.equal(result.events.at(-3).kind, "combatEnded");
+  assert.equal(result.events.at(-2).kind, "looted");
   assert.equal(result.events.at(-1).kind, "activityStarted");
   // D-147: „Teraz” keeps naming the fight in the resolution minute, and names the action in the next.
   assert.deepEqual(nowAndNext(result.state).now, {
@@ -645,7 +647,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
 test("a departed creature starts cooldown but adds no defeated attack", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-144 "Another dodge refreshes that reduction"
   // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
@@ -836,7 +838,7 @@ for (const scenario of COMBAT_SPLITS) {
   test(`combat time splitting preserves every state and ordered event: ${scenario.name}`, () => {
     // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
     // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
-    // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick and the club, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
+    // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
     // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
     // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
     // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"

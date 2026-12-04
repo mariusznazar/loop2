@@ -315,10 +315,15 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     creatures: [],
   };
   const predispositions = ARCHETYPES.elementalMage.predispositions;
-  // „Wytwórz” is grown by the tree of tending with the bandage and by „Wytwarzanie prostych
-  // narzędzi” with the rope and the club, so it leaves with both trees.
+  // „Wytwórz” is grown by the tree of tending with the bandage, by „Wytwarzanie prostych
+  // narzędzi” with the rope and the club, by „Wytwarzanie ogniska” with the firewood and the torch, and
+  // by „Jedzenie” with the dried berry (task point 10), so it leaves with all four trees.
   const without = predispositions.filter(
-    (skill) => skill !== "tending" && skill !== "toolmaking",
+    (skill) =>
+      skill !== "tending" &&
+      skill !== "toolmaking" &&
+      skill !== "campfireCrafting" &&
+      skill !== "eating",
   );
   assert.deepEqual(repertoireOf(understanding, without), {
     actions: ["explore"],

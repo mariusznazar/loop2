@@ -33,8 +33,8 @@ Inputs (written out below, or reached by driving `game.js` from them):
   wander, go to and gather each resource, every action on the campfire and the backpack), and the
   programs below;
 - for the functions of the body, the backpack, the world and the program's helpers: the bodies,
-  backpacks, characters and campfires of those map runs, warmths, satieties, minutes, the uses of
-  an item and the kinds of condition;
+  backpacks, characters and campfires of those map runs, warmths, satieties, minutes and the kinds
+  of condition;
 - for the hex functions: the tiles of the runs, their coordinates, predicates, sizes;
 - for the random functions: seeds, real times and every stream: layout, wander and gathering;
 - every exported function the table below does not name (a later one, for one) is called with
@@ -99,7 +99,6 @@ TABLE = {
         "chooseCombatRule",
         "conditionNumber",
         "onStep",
-        "itemFor",
         "campfireTarget",
     ],
     "random.js": ["nextRandom", "streamState", "mixSeed"],
@@ -141,15 +140,12 @@ def walk_to(resource):
 
 
 CAMPFIRE_ACTIONS = [
-    {"kind": kind}
-    for kind in (
-        "walkToCampfire",
-        "craftCampfire",
-        "lightCampfire",
-        "lightItem",
-        "feedCampfire",
-        "eat",
-    )
+    {"kind": "walkToCampfire"},
+    {"kind": "craftCampfire"},
+    {"kind": "lightCampfire"},
+    {"kind": "lightItem", "item": "stick"},
+    {"kind": "feedCampfire", "item": "stick"},
+    {"kind": "eat", "item": "berry"},
 ]
 ACTIONS = (
     [{"kind": "explore"}, {"kind": "wander"}]
@@ -183,9 +179,9 @@ PROGRAMS = [
     # tests/sim/acceptance.test.mjs.
     program_from_rules(
         [
-            rule(below("satietyBelow", 35), {"kind": "eat"}),
+            rule(below("satietyBelow", 35), {"kind": "eat", "item": "berry"}),
             rule(below("temperatureBelow", 36), {"kind": "lightCampfire"}),
-            rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire"}),
+            rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire", "item": "stick"}),
             rule(below("temperatureBelow", 35.2), {"kind": "walkToCampfire"}),
             rule(below("campfireLeftBelow", 1), {"kind": "craftCampfire"}),
             rule(item_below("berry", 1), gather("berry")),
@@ -194,7 +190,7 @@ PROGRAMS = [
             rule(item_below("berry", 1), {"kind": "wander"}),
             rule(item_below("stick", 8), gather("stick")),
             rule(item_below("stick", 8), walk_to("stick")),
-            rule(below("temperatureBelow", 36), {"kind": "lightItem"}),
+            rule(below("temperatureBelow", 36), {"kind": "lightItem", "item": "stick"}),
             rule(ALWAYS, {"kind": "explore"}),
             rule(AWAY, {"kind": "walkToCampfire"}),
             rule(ALWAYS, gather("stick")),
@@ -232,7 +228,6 @@ INPUTS = {
     "sizes": [1, 24],
     "offsets": [[0, 0], [1, 1], [3, 2], [-1, 5]],
     "conditionKinds": CONDITION_KINDS,
-    "uses": ["fuel", "food", "lightable"],
     "warmths": [0, 0.15, 0.5, 0.65],
     "satieties": [0, 25],
     "renewalMinutes": [1, 119, 120],
@@ -458,7 +453,6 @@ for (const run of sample(runs, 60).concat(runs.slice(-6))) {
   for (const minute of I.renewalMinutes) call('world.js', 'worldMinute', [run, MAP, minute]);
   call('world.js', 'worldMinute', [run, MAP, run.minute + 1]);
   call('program.js', 'campfireTarget', [run]);
-  for (const use of I.uses) call('program.js', 'itemFor', [run.character.backpack, use]);
 }
 for (const kind of I.conditionKinds) {
   call('program.js', 'conditionNumber', [kind]);

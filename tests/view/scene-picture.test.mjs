@@ -144,17 +144,26 @@ test("a target with no prop, the fibre, leaves the mage where it stands", () => 
   assert.deepEqual(goalOf(doing({ kind: "patrol", resource: "fiber" })), STAYS);
 });
 
-test("Wytwórz, Zapal and Zasil — ognisko walk the mage to the place of the fire", () => {
+test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage to the place of the fire", () => {
   // decision: D-318 "The mage walks to the place its current action leads it to"
-  for (const kind of ["craftCampfire", "lightCampfire", "feedCampfire"]) {
-    assert.deepEqual(goalOf(doing({ kind })), at(MAGE_AT_FIRE), kind);
+  const actions = [
+    { kind: "craftCampfire" },
+    { kind: "lightCampfire" },
+    { kind: "feedCampfire", item: "stick" },
+  ];
+  for (const action of actions) {
+    assert.deepEqual(goalOf(doing(action)), at(MAGE_AT_FIRE), action.kind);
   }
 });
 
-test("Zapal — patyk and Zjedz leave the mage where it stands", () => {
+test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () => {
   // decision: D-318 "Where its action leads nowhere"
-  for (const kind of ["lightItem", "eat"]) {
-    assert.deepEqual(goalOf(doing({ kind })), STAYS, kind);
+  const actions = [
+    { kind: "lightItem", item: "stick" },
+    { kind: "eat", item: "berry" },
+  ];
+  for (const action of actions) {
+    assert.deepEqual(goalOf(doing(action)), STAYS, action.kind);
   }
 });
 
@@ -364,10 +373,21 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   const ordinary = Object.keys(ACTIONS).filter(
     (kind) => !COMBAT_KINDS.includes(kind),
   );
+  // The verbs with a target get one of their own: the stick for „Zapal” and „Zasil”, the berry for „Zjedz”,
+  // the bandage for „Wytwórz” and „Opatrz”.
+  const TARGETS = {
+    lightItem: "stick",
+    feedCampfire: "stick",
+    eat: "berry",
+    craft: "bandage",
+    tend: "bandage",
+  };
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol"].includes(kind)
       ? { kind, resource: "stick" }
-      : { kind };
+      : TARGETS[kind]
+        ? { kind, item: TARGETS[kind] }
+        : { kind };
     const badge = sceneDrawing(doing(action)).badge;
     assert.equal(badge.href, `/icons/${ACTIONS[kind].icon}.svg`, kind);
   }
@@ -380,7 +400,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     "/icons/grab.svg",
   );
   assert.equal(
-    sceneDrawing(doing({ kind: "lightItem" })).badge.href,
+    sceneDrawing(doing({ kind: "lightItem", item: "stick" })).badge.href,
     "/icons/match-tip.svg",
   );
 });
@@ -729,7 +749,10 @@ test("no effect without exactly one end of a gathering, in a reading that has a 
   // decision: D-367 "Any other reading starts none"
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   assert.equal(effectOf("stick", 0, 1, []), null, "no end");
-  assert.equal(effectOf("stick", 0, 1, [finished({ kind: "eat" })]), null);
+  assert.equal(
+    effectOf("stick", 0, 1, [finished({ kind: "eat", item: "berry" })]),
+    null,
+  );
   assert.equal(
     effectOf("stick", 0, 2, [finished(STICK), finished(STICK)]),
     null,

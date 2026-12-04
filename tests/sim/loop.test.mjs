@@ -63,9 +63,12 @@ const walkTo = (resource) => ({ kind: "walkTo", resource });
 const EMPTY = programFromRules();
 /** A program that lives through the first 480 game minutes of Las on the seed above. */
 const SURVIVING = programFromRules(
-  rule(below("satietyBelow", 35), { kind: "eat" }),
+  rule(below("satietyBelow", 35), { kind: "eat", item: "berry" }),
   rule(below("temperatureBelow", 36), { kind: "lightCampfire" }),
-  rule(below("temperatureBelow", 36.5), { kind: "feedCampfire" }),
+  rule(below("temperatureBelow", 36.5), {
+    kind: "feedCampfire",
+    item: "stick",
+  }),
   rule(below("temperatureBelow", 35.2), { kind: "walkToCampfire" }),
   rule(below("campfireLeftBelow", 1), { kind: "craftCampfire" }),
   rule(itemBelow("berry", 1), gather("berry")),
@@ -74,7 +77,7 @@ const SURVIVING = programFromRules(
   rule(itemBelow("berry", 1), { kind: "wander" }),
   rule(itemBelow("stick", 8), gather("stick")),
   rule(itemBelow("stick", 8), walkTo("stick")),
-  rule(below("temperatureBelow", 36), { kind: "lightItem" }),
+  rule(below("temperatureBelow", 36), { kind: "lightItem", item: "stick" }),
   rule(ALWAYS, EXPLORE),
   rule({ kind: "awayFromCampfire" }, { kind: "walkToCampfire" }),
   rule(ALWAYS, gather("stick")),

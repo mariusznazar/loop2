@@ -310,13 +310,14 @@ test("each rank of „Tańsza otulina” lowers what „Otul” asks by 5 nature
     true,
   );
   assert.equal(actionFeasible(mage({ skills: {}, energy: 20 }), WRAP), false);
-  const price = (kind, skills) => actionPrice(kind, skills).natureEnergy;
+  const price = (kind, skills, item) =>
+    actionPrice(kind, skills, item).natureEnergy;
   assert.equal(price("wrap", {}), 25);
   assert.equal(price("wrap", CHEAPER_ONCE), 20);
   assert.equal(price("wrap", CHEAPER_TWICE), 15);
   // The other spells ask their data's price whatever „Tańsza otulina” was bought.
   assert.equal(price("lightCampfire", CHEAPER_TWICE), 10);
-  assert.equal(price("lightItem", CHEAPER_TWICE), 10);
+  assert.equal(price("lightItem", CHEAPER_TWICE, "stick"), 10);
   assert.equal(price("sense", CHEAPER_TWICE), 10);
   assert.equal(price("renew", CHEAPER_TWICE), 15);
   assert.equal(price("spark", CHEAPER_TWICE), 10);

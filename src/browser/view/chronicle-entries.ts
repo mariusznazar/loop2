@@ -6,7 +6,9 @@
  * recorded, and nothing here keeps state or draws. Nothing runs when the module is imported.
  */
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
+import type { LootEvent } from "../sim/loot.js";
 import { sameData } from "../sim/programs.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
 import type {
@@ -16,6 +18,7 @@ import type {
   ProgramRule,
   RuleGroup,
   RuleId,
+  TripEntry,
   Understanding,
 } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
@@ -346,9 +349,10 @@ function revealed(
  * The entry one event of the simulation gives (D-340, D-341, D-344, D-345): the start of a program
  * rule's action in the words of its row, the start of a wait in the words of „Teraz”, a discovery as
  * the band's text for the state returned with it, a loss of the streak, a campfire going out, a
- * death in the words of „Teraz”, a completion in the map's text and the refill of an empty slot in a
- * turn of an encounter, in the words the paragraph writes it in, with no actor (D-340, D-457).
- * Null for every other event, a turn of an encounter with no refill among them; the break of a
+ * death in the words of „Teraz”, a completion in the map's text, the refill of an empty slot in a
+ * turn of an encounter, in the words the paragraph writes it in, with no actor (D-340, D-457), and the
+ * loot of a beaten attack (D-340, D-480). Null for every other event, a turn of an encounter with no
+ * refill among them; the break of a
  * weapon in a turn is no entry of this function, since a turn can give both, and `eventEntries`
  * gives it (D-340). An attack gives no entry here, since the chronicle places the paragraph of the
  * encounter itself (D-147), and whether a wait's start gives an entry is the chronicle's to decide.
@@ -408,9 +412,43 @@ export function eventEntry(
         : null;
     case "combatExchange":
       return refillEntry(event);
+    case "looted":
+      return lootEntry(event);
     default:
       return null;
   }
+}
+
+/**
+ * The names of the pieces of a loot's list, each in lower case, with „{n} × ” before a name only where
+ * {n} is above 1, joined by „, ” (D-340). Pure.
+ */
+function lootList(pieces: TripEntry[]): string {
+  return pieces
+    .map(({ item, count }) => {
+      const name = ITEMS[item].name.toLowerCase();
+      return count > 1 ? `${count} × ${name}` : name;
+    })
+    .join(", ");
+}
+
+/**
+ * The entry of the loot of a beaten attack (D-340, D-480), with no actor, at the game minute the turns
+ * of its encounter resolve: „Bierze łup: {lista}” where all of it goes into the backpack, „Bierze łup:
+ * {wzięte}; przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup przepada, bo plecak
+ * pełny: {lista}” where none does. It is an action's entry, as the refill of the hand is. Null for a
+ * loot with nothing taken and nothing lost. Pure.
+ */
+function lootEntry(loot: LootEvent): ChronicleEntry | null {
+  if (loot.taken.length === 0 && loot.lost.length === 0) return null;
+  const taken = lootList(loot.taken);
+  const lost = lootList(loot.lost);
+  let text: string;
+  if (loot.lost.length === 0) text = `Bierze łup: ${taken}`;
+  else if (loot.taken.length === 0)
+    text = `Łup przepada, bo plecak pełny: ${lost}`;
+  else text = `Bierze łup: ${taken}; przepada, bo plecak pełny: ${lost}`;
+  return { kind: "action", minute: loot.minute, text, role: "text" };
 }
 
 /** A turn of an encounter, as the simulation tells it. */

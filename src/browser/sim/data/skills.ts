@@ -44,12 +44,19 @@ const skills = {
   },
   campfireCrafting: {
     name: "Wytwarzanie ogniska",
-    grownBy: [{ action: "craftCampfire" }, { action: "feedCampfire" }],
+    // The making of firewood and of the torch grows it as the campfire does (D-479).
+    grownBy: [
+      { action: "craftCampfire" },
+      { action: "feedCampfire" },
+      { action: "craft", item: "firewood" },
+      { action: "craft", item: "torch" },
+    ],
     thresholds: [20, 55, 110, 190],
   },
   eating: {
     name: "Jedzenie",
-    grownBy: [{ action: "eat" }],
+    // „Zjedz” with every food, and the making of dried berries (D-479).
+    grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
     thresholds: [15, 40, 80],
   },
   flameSpell: {
@@ -78,6 +85,8 @@ const skills = {
     grownBy: [
       { action: "craft", item: "bandage" },
       { action: "tend", item: "bandage" },
+      { action: "craft", item: "poultice" },
+      { action: "tend", item: "poultice" },
       // „Ucisk” with every target of healing.
       { action: "pressure" },
     ],
@@ -89,6 +98,17 @@ const skills = {
       { action: "craft", item: "rope" },
       { action: "craft", item: "club" },
       { action: "repair", item: "club" },
+      { action: "craft", item: "stoneKnife" },
+      { action: "craft", item: "spear" },
+      { action: "craft", item: "fangKnife" },
+      { action: "repair", item: "spear" },
+      // The making of each garment and of the shield grows it as the making of a weapon does (D-479).
+      { action: "craft", item: "fiberCap" },
+      { action: "craft", item: "fiberTunic" },
+      { action: "craft", item: "fiberLeggings" },
+      { action: "craft", item: "leatherTunic" },
+      { action: "craft", item: "furTunic" },
+      { action: "craft", item: "hideShield" },
     ],
     thresholds: [5, 15, 35],
   },
@@ -181,6 +201,11 @@ export type BranchDef = {
     step: number;
     unit: string | UnitForms;
     minimum?: number;
+    /**
+     * The value is the most the branch gives, not what it gives in every case, so the view writes
+     * „do ” before a value above 0. For a unit of one string alone: „do” takes the genitive.
+     */
+    atMost?: boolean;
   };
 };
 
@@ -221,10 +246,10 @@ export const BRANCHES = {
   carefulFeeding: {
     skill: "campfireCrafting",
     name: "Oszczędne dorzucanie",
-    description: "Dłuższe palenie po dorzuceniu patyka",
+    description: "Dłuższe palenie każdego dorzuconego opału",
     costs: [1, 1, 2],
     effect: { kind: "fuel", amount: 5 },
-    preview: { base: 20, step: 5, unit: "min" },
+    preview: { base: 0, step: 5, unit: "min dodatkowego palenia" },
   },
   neatConstruction: {
     skill: "campfireCrafting",
@@ -310,15 +335,17 @@ export const BRANCHES = {
     description: "Krótsze jedzenie",
     costs: [1, 1, 1],
     effect: { kind: "duration", actions: ["eat"], amount: 1 },
-    preview: { base: 5, step: -1, unit: "min", minimum: 1 },
+    // A food of few minutes loses less than the ranks give, since its eating takes at least
+    // `MINIMUM_ACTION_MINUTES`.
+    preview: { base: 0, step: 1, unit: "min skrócenia", atMost: true },
   },
   strongerRoll: {
     skill: "tending",
     name: "Mocniejszy zwój",
-    description: "Opatrunek leczy więcej.",
+    description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
     effect: { kind: "healing", amount: 5 },
-    preview: { base: 25, step: 5, unit: "zdrowia" },
+    preview: { base: 0, step: 5, unit: "dodatkowego zdrowia" },
   },
   deftHand: {
     skill: "tending",
@@ -350,7 +377,7 @@ export const BRANCHES = {
     description:
       "Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
     costs: [1, 1, 2],
-    // The blows more go to each item whose row carries the mark of binding (items.ts), added to a
+    // The blows more go to each weapon whose row carries the mark of binding (items.ts), added to a
     // piece of it at its making, from the ranks its maker holds then (D-473).
     effect: { kind: "bindingBlows", amount: 5 },
     preview: {

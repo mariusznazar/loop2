@@ -45,8 +45,8 @@ test("a kind kept piece by piece shows a line of words per piece, in the order t
     ]),
     [
       "patyk: 1",
-      "Tłuk — 18 z 18 ciosów, 9 obrażeń",
-      "Tłuk — 16 z 22 ciosów, 14 obrażeń",
+      "Tłuk — 18/18 ciosów, 9 obrażeń",
+      "Tłuk — 16/22 ciosów, 14 obrażeń",
     ],
   );
 });

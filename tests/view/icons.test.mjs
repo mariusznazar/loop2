@@ -192,12 +192,32 @@ const TITLES = {
   whirlwind: "Whirlwind icon",
   "radar-sweep": "Radar sweep icon",
   "glowing-hands": "Glowing hands icon",
+  "berries-bowl": "Berries bowl icon",
+  mushrooms: "Mushrooms icon",
+  log: "Log icon",
+  "primitive-torch": "Primitive torch icon",
+  "herbs-bundle": "Herbs bundle icon",
+  "arm-bandage": "Arm bandage icon",
+  "animal-hide": "Animal hide icon",
+  "saber-tooth": "Saber tooth icon",
+  paw: "Paw icon",
+  "plain-dagger": "Plain dagger icon",
+  "stone-spear": "Stone spear icon",
+  "bone-knife": "Bone knife icon",
+  "winter-hat": "Winter hat icon",
+  poncho: "Poncho icon",
+  trousers: "Trousers icon",
+  "leather-vest": "Leather vest icon",
+  "fur-shirt": "Fur shirt icon",
+  "tribal-shield": "Tribal shield icon",
 };
 
 /**
- * The icons of the items, one line each, the first lines of the section: the five resources', the
- * rope's and the club's, and the bandage's, whose icon is the first aid kit's and which no map holds,
- * in the order of the data (items.ts).
+ * The icons of the items, one line each, the first lines of the section: the resources', the rope's
+ * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
+ * the catalog's six, then the loot of the beaten creatures, the three weapons, the five pieces of
+ * clothing and the shield, in the order of the data (items.ts). The mushroom and the herb are resources, so
+ * they take their words from their resource row.
  */
 const ITEM_ICONS = [
   { name: "patyk", icon: "wood-stick" },
@@ -208,6 +228,24 @@ const ITEM_ICONS = [
   { name: "sznur", icon: "rope-coil" },
   { name: "tłuk", icon: "wood-club" },
   { name: "opatrunek", icon: "first-aid-kit" },
+  { name: "suszona jagoda", icon: "berries-bowl" },
+  { name: "grzyb", icon: "mushrooms" },
+  { name: "szczapa", icon: "log" },
+  { name: "pochodnia", icon: "primitive-torch" },
+  { name: "zioło", icon: "herbs-bundle" },
+  { name: "okład z ziół", icon: "arm-bandage" },
+  { name: "skóra wilka", icon: "animal-hide" },
+  { name: "kieł wilka", icon: "saber-tooth" },
+  { name: "futro niedźwiedzia", icon: "paw" },
+  { name: "kamienny nóż", icon: "plain-dagger" },
+  { name: "włócznia", icon: "stone-spear" },
+  { name: "nóż z kła", icon: "bone-knife" },
+  { name: "czapka z włókna", icon: "winter-hat" },
+  { name: "kaftan z włókna", icon: "poncho" },
+  { name: "nogawice z włókna", icon: "trousers" },
+  { name: "kaftan ze skóry", icon: "leather-vest" },
+  { name: "kaftan z futra", icon: "fur-shirt" },
+  { name: "tarcza ze skóry", icon: "tribal-shield" },
 ];
 
 /** Where the lines of the section after the items' stand: the two campfires' and the actions'. */
@@ -225,9 +263,9 @@ const ACTION_ICONS = [
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
-  { name: "Zapal — ognisko, Zapal — patyk", icon: "match-tip" },
-  { name: "Zasil — ognisko", icon: "logging" },
-  { name: "Zjedz — jagoda", icon: "meal" },
+  { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
+  { name: "Zasil", icon: "logging" },
+  { name: "Zjedz", icon: "meal" },
   { name: "Opatrz, Ucisk", icon: "bandage-roll" },
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Kopnij", icon: "boot-kick" },
@@ -321,20 +359,24 @@ test("the section credits the extinguished campfire's icon, by Delapouite, right
   );
 });
 
-test("the section credits the bandage's icon, the first aid kit by Delapouite, as the last line of the items, before the campfire's", () => {
+test("the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
+  const bandageAt = ITEM_ICONS.findIndex(
+    (item) => item.icon === "first-aid-kit",
+  );
+  assert.equal(bandageAt, 7);
   assert.equal(
-    textOfMarkup(items[CAMPFIRE_AT - 1]),
+    textOfMarkup(items[bandageAt]),
     "opatrunek: „First aid kit icon”, Delapouite, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
   );
   assert.match(
-    linksOf(items[CAMPFIRE_AT - 1])[0].attributes,
+    linksOf(items[bandageAt])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/delapouite\/first-aid-kit\.html"/,
   );
 });
 
-test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz — jagoda”", () => {
+test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz”", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
@@ -347,7 +389,7 @@ test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/bandage-roll\.html"/,
   );
-  assert.match(textOfMarkup(items[at - 1]), /^Zjedz — jagoda: /);
+  assert.match(textOfMarkup(items[at - 1]), /^Zjedz: /);
   assert.equal(
     items.filter((item) => item.includes("bandage-roll.html")).length,
     1,

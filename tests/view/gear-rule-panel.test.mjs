@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { withNoItemFitting, WORN_PLACES } from "../sim/unfitted-fixture.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
 
@@ -110,52 +111,58 @@ function key(target, name) {
 
 test("„Puste” takes its place from a pick of the places some item fits, the held one chosen", async () => {
   // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty. A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
-  await withPage(async (page) => {
-    await mountPanel(
-      page,
-      withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
-      {
-        groupId: 1,
-        ruleId: 1,
-        field: "conditionTarget",
-      },
-    );
-    const pick = pickOfField(panelOf(page.root), "Cel warunku");
-    assert.ok(pick, "the target of „Puste” is a pick of cells");
-    const cells = cellsIn(pick);
-    assert.deepEqual(cells.map(nameOf), ["Ręka główna", "Kieszeń"]);
-    assert.equal(cells[0].getAttribute("aria-pressed"), "true");
-    assert.equal(cells[1].getAttribute("aria-pressed"), "false");
-    assert.equal(reasonOf(cells[1]), null);
-  });
+  // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.
+  await withNoItemFitting(WORN_PLACES, () =>
+    withPage(async (page) => {
+      await mountPanel(
+        page,
+        withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
+        {
+          groupId: 1,
+          ruleId: 1,
+          field: "conditionTarget",
+        },
+      );
+      const pick = pickOfField(panelOf(page.root), "Cel warunku");
+      assert.ok(pick, "the target of „Puste” is a pick of cells");
+      const cells = cellsIn(pick);
+      assert.deepEqual(cells.map(nameOf), ["Ręka główna", "Kieszeń"]);
+      assert.equal(cells[0].getAttribute("aria-pressed"), "true");
+      assert.equal(cells[1].getAttribute("aria-pressed"), "false");
+      assert.equal(reasonOf(cells[1]), null);
+    }),
+  );
 });
 
 test("a pick of „Kieszeń” under „Puste” commits the place by its kind, and the arrow keys move between the two places", async () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket"
   // decision: D-288 "A rule's row reads as a sentence and the window of the rule changes it, as the window of a rule group changes the group, and where another entry names the rule panel, it is this window: in the window each pick moves on to the next field, conditions, actions and targets stand as cells in groups that the keyboard can reach, the conditions in two columns, and what the player may not pick stands greyed with its reason"
-  await withPage(async (page) => {
-    const { calls } = await mountPanel(
-      page,
-      withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
-      { groupId: 1, ruleId: 1, field: "conditionTarget" },
-    );
-    const pick = pickOfField(panelOf(page.root), "Cel warunku");
-    const cells = cellsIn(pick);
-    assert.equal(
-      page.document.activeElement,
-      cells[0],
-      "the focus stands on the held place",
-    );
-    await key(page.document.activeElement, "ArrowRight");
-    assert.equal(page.document.activeElement, cells[1]);
-    await key(page.document.activeElement, "Enter");
-    assert.equal(calls.length, 1);
-    const next = calls[0][1];
-    assert.deepEqual(next.groups[0].rules[0].condition, {
-      kind: "emptyPlace",
-      place: "pocket",
-    });
-  });
+  // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.
+  await withNoItemFitting(WORN_PLACES, () =>
+    withPage(async (page) => {
+      const { calls } = await mountPanel(
+        page,
+        withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
+        { groupId: 1, ruleId: 1, field: "conditionTarget" },
+      );
+      const pick = pickOfField(panelOf(page.root), "Cel warunku");
+      const cells = cellsIn(pick);
+      assert.equal(
+        page.document.activeElement,
+        cells[0],
+        "the focus stands on the held place",
+      );
+      await key(page.document.activeElement, "ArrowRight");
+      assert.equal(page.document.activeElement, cells[1]);
+      await key(page.document.activeElement, "Enter");
+      assert.equal(calls.length, 1);
+      const next = calls[0][1];
+      assert.deepEqual(next.groups[0].rules[0].condition, {
+        kind: "emptyPlace",
+        place: "pocket",
+      });
+    }),
+  );
 });
 
 test("„Załóż” takes its item from a pick of the items that fit a place, each with no price and no time", async () => {
@@ -171,8 +178,24 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
       },
     );
     const cells = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
-    // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row).
-    assert.deepEqual(cells.map(nameOf), ["Patyk", "Tłuk", "Opatrunek"]);
+    // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
+    // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
+    // place, in the order of the data: the weapons, the pocket items, then the clothing and the shield.
+    assert.deepEqual(cells.map(nameOf), [
+      "Patyk",
+      "Tłuk",
+      "Opatrunek",
+      "Okład z ziół",
+      "Kamienny nóż",
+      "Włócznia",
+      "Nóż z kła",
+      "Czapka z włókna",
+      "Kaftan z włókna",
+      "Nogawice z włókna",
+      "Kaftan ze skóry",
+      "Kaftan z futra",
+      "Tarcza ze skóry",
+    ]);
     assert.equal(cells[0].getAttribute("aria-pressed"), "true");
     assert.equal(cells[1].getAttribute("aria-pressed"), "false");
     for (const cell of cells) {

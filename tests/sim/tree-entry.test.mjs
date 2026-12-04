@@ -161,21 +161,44 @@ test("the tree „Wytwarzanie prostych narzędzi” enters with the rope, its fi
     after,
     events,
   );
-  assert.deepEqual(knowingVerb.revealed.items, ["rope"]);
-  assert.deepEqual(knowingVerb.revealed.trees, ["toolmaking"]);
+  assert.deepEqual(knowingVerb.revealed.items, [
+    "rope",
+    "torch",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+  ]);
+  // The making of the torch grows „Wytwarzanie ogniska” (task point 10), so with „Wytwórz” held the
+  // tree of the campfire enters in the same minute as the tree of the tools.
+  assert.deepEqual(knowingVerb.revealed.trees, [
+    "campfireCrafting",
+    "toolmaking",
+  ]);
   const withoutVerb = discover(
     { ...NOTHING, actions: [], items: [] },
     before,
     after,
     events,
   );
-  assert.deepEqual(withoutVerb.revealed.items, ["rope"]);
+  assert.deepEqual(withoutVerb.revealed.items, [
+    "rope",
+    "torch",
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+  ]);
   assert.deepEqual(withoutVerb.revealed.trees, []);
   const knowingBoth = discover(
-    { ...NOTHING, actions: ["craft"], items: ["rope"] },
+    {
+      ...NOTHING,
+      actions: ["craft"],
+      items: ["rope", "fiberCap", "fiberTunic", "fiberLeggings"],
+    },
     before,
     after,
     events,
   );
-  assert.deepEqual(knowingBoth?.revealed.trees ?? [], []);
+  // The rope and the garments, whose making grows the tools' tree, are already known, so that tree does
+  // not enter; the torch is new, and its making grows the campfire's tree, which enters alone (D-479).
+  assert.deepEqual(knowingBoth?.revealed.trees ?? [], ["campfireCrafting"]);
 });

@@ -1,4 +1,4 @@
-import type { Condition } from "../types.js";
+import type { Condition, TripEntry } from "../types.js";
 
 export type CreatureAction = { kind: "strike" } | { kind: "dodge" };
 
@@ -20,6 +20,8 @@ export type CreatureDef = {
   health: number;
   strikeDamage: number;
   rules: readonly CreatureRule[];
+  /** The loot a beaten attack leaves, in pieces, in the order of the row (D-480). */
+  loot: readonly TripEntry[];
 };
 
 /** The creatures that can attack the character, with their ordered combat rules. */
@@ -39,6 +41,10 @@ export const CREATURES = {
       },
       { condition: { kind: "always" }, action: { kind: "strike" } },
     ],
+    loot: [
+      { item: "wolfHide", count: 1 },
+      { item: "wolfFang", count: 1 },
+    ],
   },
   bear: {
     name: "niedźwiedź",
@@ -50,6 +56,7 @@ export const CREATURES = {
     strikeDamage: 20,
     // The bear has one rule, a strike: its only lever against the character is its numbers.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    loot: [{ item: "bearFur", count: 1 }],
   },
   fox: {
     name: "lis",
@@ -61,6 +68,7 @@ export const CREATURES = {
     strikeDamage: 8,
     // The fox has one rule, a strike, as the bear has.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    loot: [],
   },
 } as const satisfies Record<string, CreatureDef>;
 

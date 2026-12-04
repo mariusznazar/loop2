@@ -14,8 +14,12 @@ export type NumberDraw = {
   bonus: number;
 };
 
-/** The numbers the row of a weapon gives its kind, and a piece of the kind carries each of (D-471). */
-export type PieceNumberName = "damage" | "blows";
+/**
+ * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
+ * `clothing` and of `shield`. A piece of a kind carries each number its own row names (D-471).
+ */
+export type PieceNumberName =
+  "damage" | "blows" | "insulation" | "minutes" | "reduction";
 
 export type ItemDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
@@ -36,10 +40,10 @@ export type ItemDef = {
   keeping: "counted" | "piece-by-piece";
   /**
    * Present for a kind kept piece by piece: how each number its row gives the kind is drawn for a
-   * piece (D-472, D-18). The number the row gives, here the damage and the blows of `weapon`, is
-   * the centre of the draw.
+   * piece, by the name of the number (D-472, D-18). The number the row gives in `weapon`, `clothing`
+   * or `shield` is the centre of the draw.
    */
-  drawn?: Record<PieceNumberName, NumberDraw>;
+  drawn?: Partial<Record<PieceNumberName, NumberDraw>>;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
@@ -49,6 +53,8 @@ export type ItemDef = {
   food?: {
     /** Satiety one piece gives. */
     satiety: number;
+    /** Game minutes eating one piece takes, before bought branches (D-387). */
+    minutes: number;
   };
   /** Present for an item that can be lit and held to burn on its own. */
   lightable?: {
@@ -84,8 +90,24 @@ export type ItemDef = {
     blows: number;
   };
   /**
-   * Present for an item held together by binding: the blows it withstands rise with the bought
-   * ranks of „Mocne wiązanie” (D-379), and with no other item's.
+   * Present for a piece of clothing: its insulation, a whole percent from 0 to 100 (D-58), and the
+   * minutes of wearing it withstands before it breaks.
+   */
+  clothing?: {
+    insulation: number;
+    minutes: number;
+  };
+  /**
+   * Present for a shield: by how much it lowers the damage of each blow of a creature (D-144), and
+   * the blows it withstands before it breaks.
+   */
+  shield?: {
+    reduction: number;
+    blows: number;
+  };
+  /**
+   * Present for an item held together by binding: the blows a weapon so marked withstands rise with
+   * the bought ranks of „Mocne wiązanie” (D-379), and no other item's do.
    */
   binding?: true;
   /**
@@ -102,10 +124,18 @@ export type ItemDef = {
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
- * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets (D-145).
+ * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
+ * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443).
  */
 export type TargetProperty =
-  "recipe" | "healing" | "fits" | "weapon" | "repair";
+  | "recipe"
+  | "healing"
+  | "fits"
+  | "weapon"
+  | "repair"
+  | "food"
+  | "fuel"
+  | "lightable";
 
 /** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
 function wordsOf(resource: ResourceId) {
@@ -118,7 +148,7 @@ function wordsOf(resource: ResourceId) {
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
 type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
-  revealedBy: { kind: string; item: string };
+  revealedBy: { kind: string; item?: string; creature?: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -147,7 +177,7 @@ const ITEM_ROWS = {
     ...wordsOf("berry"),
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
-    food: { satiety: 25 },
+    food: { satiety: 25, minutes: 5 },
   },
   moss: {
     ...wordsOf("moss"),
@@ -209,6 +239,241 @@ const ITEM_ROWS = {
     healing: { health: 25 },
     fits: "pocket",
   },
+  driedBerry: {
+    name: "suszona jagoda",
+    plural: { few: "suszone jagody", many: "suszonych jagód" },
+    icon: "berries-bowl",
+    iconTitle: "Berries bowl icon",
+    revealedBy: { kind: "gathered", item: "berry" },
+    keeping: "counted",
+    food: { satiety: 75, minutes: 5 },
+    recipe: { uses: [{ item: "berry", count: 3 }], minutes: 5 },
+  },
+  mushroom: {
+    ...wordsOf("mushroom"),
+    revealedBy: { kind: "tileHolds", item: "mushroom" },
+    keeping: "counted",
+    food: { satiety: 15, minutes: 3 },
+  },
+  firewood: {
+    name: "szczapa",
+    plural: { few: "szczapy", many: "szczap" },
+    icon: "log",
+    iconTitle: "Log icon",
+    revealedBy: { kind: "gathered", item: "stick" },
+    keeping: "counted",
+    fuel: { burnMinutes: 40 },
+    recipe: { uses: [{ item: "stick", count: 2 }], minutes: 5 },
+  },
+  torch: {
+    name: "pochodnia",
+    plural: { few: "pochodnie", many: "pochodni" },
+    icon: "primitive-torch",
+    iconTitle: "Primitive torch icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "counted",
+    lightable: { burnMinutes: 6, warmth: 0.2 },
+    recipe: {
+      uses: [
+        { item: "stick", count: 1 },
+        { item: "fiber", count: 1 },
+      ],
+      minutes: 5,
+    },
+  },
+  herb: {
+    ...wordsOf("herb"),
+    revealedBy: { kind: "tileHolds", item: "herb" },
+    keeping: "counted",
+  },
+  poultice: {
+    name: "okład z ziół",
+    plural: { few: "okłady z ziół", many: "okładów z ziół" },
+    icon: "arm-bandage",
+    iconTitle: "Arm bandage icon",
+    revealedBy: { kind: "gathered", item: "herb" },
+    keeping: "counted",
+    recipe: { uses: [{ item: "herb", count: 2 }], minutes: 15 },
+    healing: { health: 40 },
+    fits: "pocket",
+  },
+  wolfHide: {
+    name: "skóra wilka",
+    plural: { few: "skóry wilka", many: "skór wilka" },
+    icon: "animal-hide",
+    iconTitle: "Animal hide icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "counted",
+  },
+  wolfFang: {
+    name: "kieł wilka",
+    plural: { few: "kły wilka", many: "kłów wilka" },
+    icon: "saber-tooth",
+    iconTitle: "Saber tooth icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "counted",
+  },
+  bearFur: {
+    name: "futro niedźwiedzia",
+    plural: { few: "futra niedźwiedzia", many: "futer niedźwiedzia" },
+    icon: "paw",
+    iconTitle: "Paw icon",
+    revealedBy: { kind: "beaten", creature: "bear" },
+    keeping: "counted",
+  },
+  stoneKnife: {
+    name: "kamienny nóż",
+    plural: { few: "kamienne noże", many: "kamiennych noży" },
+    icon: "plain-dagger",
+    iconTitle: "Plain dagger icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "stone", count: 2 }], minutes: 10 },
+    fits: "mainHand",
+    weapon: { damage: 8, blows: 30 },
+    // The widths and the bonuses of the draw, as those of the club (D-472, D-18).
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+  },
+  spear: {
+    name: "włócznia",
+    plural: { few: "włócznie", many: "włóczni" },
+    icon: "stone-spear",
+    iconTitle: "Stone spear icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stick", count: 1 },
+        { item: "stone", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "mainHand",
+    weapon: { damage: 14, blows: 16 },
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+    binding: true,
+    repair: { uses: { item: "rope", count: 1 }, blows: 10 },
+  },
+  fangKnife: {
+    name: "nóż z kła",
+    plural: { few: "noże z kła", many: "noży z kła" },
+    icon: "bone-knife",
+    iconTitle: "Bone knife icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "wolfFang", count: 1 }], minutes: 10 },
+    fits: "mainHand",
+    weapon: { damage: 10, blows: 36 },
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+  },
+  fiberCap: {
+    name: "czapka z włókna",
+    plural: { few: "czapki z włókna", many: "czapek z włókna" },
+    icon: "winter-hat",
+    iconTitle: "Winter hat icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "fiber", count: 4 }], minutes: 10 },
+    fits: "head",
+    clothing: { insulation: 8, minutes: 480 },
+    // The widths and the bonuses of the draw, the same for each piece of clothing (D-472, D-18).
+    drawn: {
+      insulation: { width: 4, bonus: 1 },
+      minutes: { width: 120, bonus: 40 },
+    },
+  },
+  fiberTunic: {
+    name: "kaftan z włókna",
+    plural: { few: "kaftany z włókna", many: "kaftanów z włókna" },
+    icon: "poncho",
+    iconTitle: "Poncho icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "fiber", count: 8 }], minutes: 20 },
+    fits: "torso",
+    clothing: { insulation: 16, minutes: 600 },
+    drawn: {
+      insulation: { width: 4, bonus: 1 },
+      minutes: { width: 120, bonus: 40 },
+    },
+  },
+  fiberLeggings: {
+    name: "nogawice z włókna",
+    plural: { few: "nogawice z włókna", many: "nogawic z włókna" },
+    icon: "trousers",
+    iconTitle: "Trousers icon",
+    revealedBy: { kind: "gathered", item: "fiber" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "fiber", count: 6 }], minutes: 15 },
+    fits: "legs",
+    clothing: { insulation: 12, minutes: 600 },
+    drawn: {
+      insulation: { width: 4, bonus: 1 },
+      minutes: { width: 120, bonus: 40 },
+    },
+  },
+  leatherTunic: {
+    name: "kaftan ze skóry",
+    plural: { few: "kaftany ze skóry", many: "kaftanów ze skóry" },
+    icon: "leather-vest",
+    iconTitle: "Leather vest icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "wolfHide", count: 2 }], minutes: 20 },
+    fits: "torso",
+    clothing: { insulation: 26, minutes: 900 },
+    drawn: {
+      insulation: { width: 4, bonus: 1 },
+      minutes: { width: 120, bonus: 40 },
+    },
+  },
+  furTunic: {
+    name: "kaftan z futra",
+    plural: { few: "kaftany z futra", many: "kaftanów z futra" },
+    icon: "fur-shirt",
+    iconTitle: "Fur shirt icon",
+    revealedBy: { kind: "beaten", creature: "bear" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "bearFur", count: 1 }], minutes: 25 },
+    fits: "torso",
+    clothing: { insulation: 40, minutes: 1200 },
+    drawn: {
+      insulation: { width: 4, bonus: 1 },
+      minutes: { width: 120, bonus: 40 },
+    },
+  },
+  hideShield: {
+    name: "tarcza ze skóry",
+    plural: { few: "tarcze ze skóry", many: "tarcz ze skóry" },
+    icon: "tribal-shield",
+    iconTitle: "Tribal shield icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stick", count: 3 },
+        { item: "wolfHide", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "secondHand",
+    shield: { reduction: 2, blows: 20 },
+    // The widths and the bonuses of the draw, which a change of data tunes (D-472, D-18).
+    drawn: {
+      reduction: { width: 2, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+  },
 } as const satisfies Record<ResourceId, ItemRow> & Record<string, ItemRow>;
 
 /** The identifier of an item: a key of `ITEMS`. */
@@ -237,10 +502,14 @@ export type CountedWeaponId = Exclude<WeaponId, PieceKind>;
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
 
 /**
- * The item each former kind of action named in its own kind, by that kind: the target the action that
- * took its place has, where the reader of a previous save's programs translates it (D-401). A change
- * that rewrites a kind of action adds its entry here.
+ * The item each former kind of action stood for by its kind alone, by that kind: the target of the
+ * verb that took its place, where the reader of a previous save's programs translates it (D-401). A
+ * kind whose name the verb keeps, such as `eat`, stands here too. A change that rewrites a kind of
+ * action adds its entry here.
  */
 export const FORMER_ACTION_ITEMS = {
   strikeWithStick: "stick",
+  eat: "berry",
+  feedCampfire: "stick",
+  lightItem: "stick",
 } as const satisfies Record<string, ItemId>;

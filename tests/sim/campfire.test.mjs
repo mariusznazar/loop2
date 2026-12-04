@@ -39,9 +39,9 @@ const ALWAYS = { kind: "always" };
 const WANDER = { kind: "wander" };
 const CRAFT = { kind: "craftCampfire" };
 const LIGHT_CAMPFIRE = { kind: "lightCampfire" };
-const LIGHT_ITEM = { kind: "lightItem" };
-const FEED = { kind: "feedCampfire" };
-const EAT = { kind: "eat" };
+const LIGHT_ITEM = { kind: "lightItem", item: stick };
+const FEED = { kind: "feedCampfire", item: stick };
+const EAT = { kind: "eat", item: berry };
 const TO_CAMPFIRE = { kind: "walkToCampfire" };
 const NEW_ACTIONS = [CRAFT, LIGHT_CAMPFIRE, LIGHT_ITEM, FEED, EAT, TO_CAMPFIRE];
 const rule = (condition, action) => ({ condition, action });
@@ -149,7 +149,7 @@ const burning = (minutesLeft) => [{ at: entrance, minutesLeft }];
 
 test("the six actions are on the closed list with their labels and minutes", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  // decision: D-63 "A mage lights a campfire and a stick with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — patyk”"
+  // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”"
   const listed = Object.fromEntries(
     NEW_ACTIONS.map(({ kind }) => [
       kind,
@@ -159,9 +159,9 @@ test("the six actions are on the closed list with their labels and minutes", () 
   assert.deepEqual(listed, {
     craftCampfire: ["Wytwórz — ognisko", 20],
     lightCampfire: ["Zapal — ognisko", 5],
-    lightItem: ["Zapal — patyk", 5],
-    feedCampfire: ["Zasil — ognisko", 5],
-    eat: ["Zjedz — jagoda", 5],
+    lightItem: ["Zapal", 5],
+    feedCampfire: ["Zasil", 5],
+    eat: ["Zjedz", { fromTarget: "food" }],
     walkToCampfire: ["Idź — ognisko", null],
   });
   for (const { kind } of NEW_ACTIONS)
@@ -234,7 +234,7 @@ test("„Zapal — ognisko” is feasible at a campfire here that is not burning
   );
 });
 
-test("„Zapal — patyk” is feasible on a revealed tile with a stick, and nowhere else", () => {
+test("„Zapal — Patyk” is feasible on a revealed tile with a stick, and nowhere else", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-72 "A character crafts a campfire and lights a stick on a revealed tile"
@@ -256,7 +256,7 @@ test("„Zapal — patyk” is feasible on a revealed tile with a stick, and now
   );
 });
 
-test("„Zasil — ognisko” is feasible at a burning campfire here, with a piece of fuel", () => {
+test("„Zasil — Patyk” is feasible at a burning campfire here, with a piece of fuel", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-69 "Each feeding of a campfire burning at the feeding's start adds, at the feeding's end, its minutes of burning"
@@ -280,7 +280,7 @@ test("„Zasil — ognisko” is feasible at a burning campfire here, with a pie
   );
 });
 
-test("„Zjedz — jagoda” is feasible with a piece of food, and not without", () => {
+test("„Zjedz — Jagoda” is feasible with a piece of food, and not without", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   assert.equal(actionFeasible(at({ [berry]: 1 }), EAT), true);
@@ -554,7 +554,7 @@ function heldProgram(state) {
 }
 
 test("the program check takes the six actions before sending and during a map run", () => {
-  // decision: D-23 "Which piece of an item an action uses — which fuel goes into a campfire — the simulation chooses, not the program"
+  // decision: D-23 "Which piece of an item an action uses — which of the sticks of the backpack goes into a campfire — the simulation chooses, not the program"
   const rules = NEW_ACTIONS.map((action) => rule(ALWAYS, action));
   const during = send(
     createCharacter(withEdgeSolved(newGame()), "Ala").state,
@@ -565,17 +565,18 @@ test("the program check takes the six actions before sending and during a map ru
     const input = programFromRules(...rules);
     assert.deepEqual(heldProgram(setProgram(state, input).state), input);
   }
+  // A lighting of a campfire takes no item, so the stick named beside it is dropped.
   const withField = setProgram(
     newGame(),
-    programFromRules(rule(ALWAYS, { kind: "eat", item: berry })),
+    programFromRules(rule(ALWAYS, { ...LIGHT_CAMPFIRE, item: stick })),
   );
   assert.deepEqual(
     heldProgram(withField.state),
-    programFromRules(rule(ALWAYS, EAT)),
+    programFromRules(rule(ALWAYS, LIGHT_CAMPFIRE)),
   );
 });
 
-// The spell Płomyk: „Zapal — ognisko” and „Zapal — patyk” paid with nature energy besides their
+// The spell Płomyk: „Zapal — ognisko” and „Zapal — Patyk” paid with nature energy besides their
 // sticks (D-63, D-71, D-175, D-176, D-177, D-377). Every number is written out by hand: each
 // lighting costs 10 nature energy, a campfire and a stick alike; energy equal to the price is
 // enough; the energy is taken when the lighting finishes, together with its sticks; a game minute
@@ -647,8 +648,8 @@ test("with too little nature energy the program passes over a „Zapal” rule t
 });
 
 test("a finished lighting takes its sticks and 10 nature energy together, a campfire and a stick alike", () => {
-  // decision: D-63 "A mage lights a campfire and a stick with the spell Płomyk"
-  // decision: D-63 "The sticks and the nature energy leave together when the lighting finishes"
+  // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk"
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
   // decision: D-175 "Each spell costs the mage nature energy"
   // Satiety 50 falls to 49.4, below 60: no energy comes back in the minute.
   const campfire = after(
@@ -674,7 +675,7 @@ test("a finished lighting takes its sticks and 10 nature energy together, a camp
 });
 
 test("the energy of a lighting is taken when it finishes, not while it goes on", () => {
-  // decision: D-63 "The sticks and the nature energy leave together when the lighting finishes"
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
   const program = programFromRules(rule(ALWAYS, LIGHT_ITEM));
   let run = freeNextMinute(withEnergy(at({ [stick]: 1 }), 50, 50));
   const energies = [];
@@ -703,7 +704,7 @@ test("a mage with full nature energy who finishes a lighting has 90 after that m
 });
 
 test("a lighting that takes no hold takes no nature energy", () => {
-  // decision: D-63 "The sticks and the nature energy leave together when the lighting finishes"
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
   const noStick = after(endingNext(withEnergy(at(), 50, 50), LIGHT_ITEM), 1);
   assert.equal(noStick.burningItems.length, 0);
   assert.equal(noStick.natureEnergy, 50);
@@ -737,7 +738,7 @@ const CLEAN_FLAME = { flameSpell: { practice: 0, ranks: { cleanFlame: 1 } } };
 
 test("the price of an action names the pieces it uses up and the nature energy it takes, nothing for what takes none", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  // decision: D-63 "A mage lights a campfire and a stick with the spell Płomyk"
+  // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk"
   // decision: D-63 "With the bought branch „Czysty płomień”, „Zapal — ognisko” requires and consumes no sticks and costs the nature energy of ordinary lighting"
   // decision: D-175 "Each spell costs the mage nature energy"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
@@ -751,15 +752,15 @@ test("the price of an action names the pieces it uses up and the nature energy i
     pieces: [{ item: "stick", count: 2 }],
     natureEnergy: 10,
   });
-  assert.deepEqual(price("lightItem"), {
+  assert.deepEqual(price("lightItem", {}, "stick"), {
     pieces: [{ item: "stick", count: 1 }],
     natureEnergy: 10,
   });
-  assert.deepEqual(price("feedCampfire"), {
+  assert.deepEqual(price("feedCampfire", {}, "stick"), {
     pieces: [{ item: "stick", count: 1 }],
     natureEnergy: 0,
   });
-  assert.deepEqual(price("eat"), {
+  assert.deepEqual(price("eat", {}, "berry"), {
     pieces: [{ item: "berry", count: 1 }],
     natureEnergy: 0,
   });
@@ -781,7 +782,7 @@ test("the price of an action names the pieces it uses up and the nature energy i
 });
 
 test("a finished action takes from the backpack and from the nature energy exactly its price, with and without „Czysty płomień”", () => {
-  // decision: D-63 "The sticks and the nature energy leave together when the lighting finishes"
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
   // decision: D-63 "With the bought branch „Czysty płomień”, „Zapal — ognisko” requires and consumes no sticks"
   const rich = { [stick]: 10, [berry]: 5 };
   const cases = [
@@ -799,7 +800,7 @@ test("a finished action takes from the backpack and from the nature energy exact
       50,
     );
     const done = after(endingNext(before, action), 1);
-    const price = actionPrice(action.kind, skills);
+    const price = actionPrice(action.kind, skills, action.item);
     const expected = { ...before.character.backpack };
     for (const { item, count } of price.pieces) expected[item] -= count;
     const label = `${action.kind} ${JSON.stringify(skills)}`;

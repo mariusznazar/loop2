@@ -50,7 +50,7 @@ const BASE = {
       id: 2,
       name: "Potem",
       condition: ALWAYS,
-      rules: [rule(3, ALWAYS, { kind: "eat" })],
+      rules: [rule(3, ALWAYS, { kind: "eat", item: "berry" })],
     },
   ],
   nextGroupId: 3,

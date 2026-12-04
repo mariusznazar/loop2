@@ -134,11 +134,15 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
   });
 });
 
-test("the targets of „Ucisk” are the items the data give a healing: the bandage, and a second such item laid in the data", () => {
+test("the targets of „Ucisk” are the items the data give a healing: the bandage and the poultice, and a third such item laid in the data", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  assert.deepEqual(itemTargets("pressure"), ["bandage"]);
+  assert.deepEqual(itemTargets("pressure"), ["bandage", "poultice"]);
   withRows(ITEMS, { splint: SPLINT }, () => {
-    assert.deepEqual(itemTargets("pressure"), ["bandage", "splint"]);
+    assert.deepEqual(itemTargets("pressure"), [
+      "bandage",
+      "poultice",
+      "splint",
+    ]);
   });
 });
 
@@ -159,7 +163,7 @@ test("the program check takes „Ucisk” with a target of healing and refuses i
 });
 
 test("the branch „Ucisk” of „Opatrywanie małych ran” costs 3 points and opens the action to the character that bought it alone", () => {
-  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from a bandage, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 3."
+  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 3."
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.deepEqual(BRANCHES.pressure, {
     skill: "tending",
@@ -525,7 +529,7 @@ function attacked(skills) {
 
 test("without the bought branch a rule with „Ucisk” is passed over in the fight and reads „gałąź niewykupiona”; with it the rule acts and grows the tree", () => {
   // decision: D-126 "The simulation passes over a program rule whose condition, action or the target of either lies outside the character's repertoire to the next program rule"
-  // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”, „brak opału: patyk” and „brak energii natury: 7 z 10”, and the reason of a rule outside the repertoire is „gałąź niewykupiona”, as of a greyed cell of the rule panel, or „jeszcze nieodkryte: {name}”"
+  // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”, „brakuje 1 × jagoda” and „brak energii natury: 7 z 10”, and the reason of a rule outside the repertoire is „gałąź niewykupiona”, as of a greyed cell of the rule panel, or „jeszcze nieodkryte: {name}”"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
   const unbought = attacked({ tending: { practice: 60, ranks: {} } });
   assert.deepEqual(ruleSigns(unbought).judgement.rules[1], {

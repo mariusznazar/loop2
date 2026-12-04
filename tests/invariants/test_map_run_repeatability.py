@@ -93,9 +93,9 @@ def gather(resource):
 # tests/sim/acceptance.test.mjs).
 P1 = program_from_rules(
     [
-        rule(below("satietyBelow", 35), {"kind": "eat"}),
+        rule(below("satietyBelow", 35), {"kind": "eat", "item": "berry"}),
         rule(below("temperatureBelow", 36), {"kind": "lightCampfire"}),
-        rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire"}),
+        rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire", "item": "stick"}),
         rule(below("temperatureBelow", 35.2), {"kind": "walkToCampfire"}),
         rule(below("campfireLeftBelow", 1), {"kind": "craftCampfire"}),
         rule(item_below("berry", 1), gather("berry")),
@@ -104,7 +104,7 @@ P1 = program_from_rules(
         rule(item_below("berry", 1), WANDER),
         rule(item_below("stick", 8), gather("stick")),
         rule(item_below("stick", 8), walk_to("stick")),
-        rule(below("temperatureBelow", 36), {"kind": "lightItem"}),
+        rule(below("temperatureBelow", 36), {"kind": "lightItem", "item": "stick"}),
         rule(ALWAYS, EXPLORE),
         rule(AWAY, {"kind": "walkToCampfire"}),
         rule(ALWAYS, gather("stick")),
@@ -115,7 +115,7 @@ P1 = program_from_rules(
 # The program set in the middle of the scenario.
 P2 = program_from_rules(
     [
-        rule(below("satietyBelow", 50), {"kind": "eat"}),
+        rule(below("satietyBelow", 50), {"kind": "eat", "item": "berry"}),
         rule(item_below("stick", 3), gather("stick")),
         rule(here_below("fiber", 2), walk_to("stick")),
         rule(ALWAYS, WANDER),

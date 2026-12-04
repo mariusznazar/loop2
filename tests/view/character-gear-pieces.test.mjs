@@ -141,12 +141,12 @@ test("two clubs of different numbers in the chest give two cells in the order th
     assert.equal(headingOf(page.root), "Ręka główna: nic");
     assert.deepEqual(facesOf(page.root), [
       {
-        name: "Tłuk — 22 z 22 ciosów, 14 obrażeń",
+        name: "Tłuk — 22/22 ciosów, 14 obrażeń",
         icon: iconOf("wood-club"),
         greyed: false,
       },
       {
-        name: "Tłuk — 15 z 18 ciosów, 10 obrażeń",
+        name: "Tłuk — 15/18 ciosów, 10 obrażeń",
         icon: iconOf("wood-club"),
         greyed: false,
       },
@@ -197,13 +197,13 @@ test("the numbers of the club the hand holds stand over its pick, with the club'
     await press(tile(page.root, "mainHand"));
     assert.equal(
       headingOf(page.root),
-      "Ręka główna: Tłuk — 14 z 20 ciosów, 12 obrażeń",
+      "Ręka główna: Tłuk — 14/20 ciosów, 12 obrażeń",
     );
     assert.deepEqual(
       facesOf(page.root).map((face) => face.name),
       [
-        "Tłuk — 22 z 22 ciosów, 14 obrażeń",
-        "Tłuk — 15 z 18 ciosów, 10 obrażeń",
+        "Tłuk — 22/22 ciosów, 14 obrażeń",
+        "Tłuk — 15/18 ciosów, 10 obrażeń",
         "Zdejmij",
       ],
     );

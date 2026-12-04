@@ -432,12 +432,14 @@ test("the paragraph of the last encounter stands at its minute among the entries
     await record(chronicle, fighting, [
       { kind: "attacked", minute: 212, creature: "wolf" },
     ]);
-    await record(chronicle, fighting, [started(230, { kind: "eat" })]);
+    await record(chronicle, fighting, [
+      started(230, { kind: "eat", item: "berry" }),
+    ]);
     await show(fighting);
     assert.deepEqual(
       rowsOf(container).map((row) => [row.minute, row.text, row.textClass]),
       [
-        ["230", "Zjedz — jagoda", "chronicle-text"],
+        ["230", "Zjedz — Jagoda", "chronicle-text"],
         ["212", WOLF_BEFORE_TEXT, "chronicle-text"],
         ["200", "Eksploruj", "chronicle-text"],
         ["0", "Czeka — żadna reguła nie pasuje", "chronicle-text"],
@@ -628,7 +630,9 @@ test("the paragraph is composed once for an encounter however often the list dra
     const afterFirst = reads;
     assert.ok(afterFirst >= 1, "precondition: the encounter is read");
 
-    await record(chronicle, fighting, [started(230, { kind: "eat" })]);
+    await record(chronicle, fighting, [
+      started(230, { kind: "eat", item: "berry" }),
+    ]);
     await record(chronicle, fighting, [started(240, { kind: "explore" })]);
     assert.equal(rowsOf(container).length, 4, "the entries arrived");
     assert.equal(reads, afterFirst, "two entries recorded, none composed");
@@ -736,7 +740,9 @@ test("an entry recorded above the rows drawn draws its own row alone", async () 
         "precondition: the watch sees the paragraph's row drawn again, its encounter changed",
       );
 
-      await record(chronicle, fighting, [started(230, { kind: "eat" })]);
+      await record(chronicle, fighting, [
+        started(230, { kind: "eat", item: "berry" }),
+      ]);
       assert.deepEqual(
         rowsOf(container).map((row) => row.minute),
         ["230", "212", "200", "0"],

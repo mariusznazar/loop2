@@ -264,6 +264,96 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/glowing-hands.html",
     changes: CHANGES,
   },
+  "berries-bowl": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/berries-bowl.html",
+    changes: CHANGES,
+  },
+  mushrooms: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/mushrooms.html",
+    changes: CHANGES,
+  },
+  log: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/log.html",
+    changes: CHANGES,
+  },
+  "primitive-torch": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/primitive-torch.html",
+    changes: CHANGES,
+  },
+  "herbs-bundle": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/herbs-bundle.html",
+    changes: CHANGES,
+  },
+  "arm-bandage": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/arm-bandage.html",
+    changes: CHANGES,
+  },
+  "animal-hide": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/animal-hide.html",
+    changes: CHANGES,
+  },
+  "saber-tooth": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/saber-tooth.html",
+    changes: CHANGES,
+  },
+  paw: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/paw.html",
+    changes: CHANGES,
+  },
+  "plain-dagger": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/plain-dagger.html",
+    changes: CHANGES,
+  },
+  "stone-spear": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/stone-spear.html",
+    changes: CHANGES,
+  },
+  "bone-knife": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/bone-knife.html",
+    changes: CHANGES,
+  },
+  "winter-hat": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/winter-hat.html",
+    changes: CHANGES,
+  },
+  poncho: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/poncho.html",
+    changes: CHANGES,
+  },
+  trousers: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/trousers.html",
+    changes: CHANGES,
+  },
+  "leather-vest": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/leather-vest.html",
+    changes: CHANGES,
+  },
+  "fur-shirt": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/fur-shirt.html",
+    changes: CHANGES,
+  },
+  "tribal-shield": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/tribal-shield.html",
+    changes: CHANGES,
+  },
 };
 
 /**
