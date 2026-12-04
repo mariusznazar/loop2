@@ -13690,9 +13690,9 @@ Every number the game's data give a kind kept piece by piece is a number of the 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-470
-- **Verification:** tests: the piece of a kind carrying the kind's numbers and no wear before it is drawn; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; the load keeping the numbers of a piece at the edges of what a piece admits and its wear below its blows. For the minutes of a piece of clothing, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: the minutes a cap has been worn standing at that cap in the head, the backpack and the
-    chest
+- **Verification:** tests: the piece of a kind carrying the numbers its row names, a weapon's, a piece of clothing's or a shield's, and no wear before it is drawn; the numbers of a piece of clothing and of a shield drawn from chance and from the level of its maker; two clubs of different numbers dealing their own damage and breaking at their own blows, whatever the other club of the character holds; the limit of a club read in the line of the gear its piece's own, whatever ranks a character bought; the wear of a club staying with the piece wherever it stands and counted in no count of the character, a new character holding a count for the stick alone; one blow or minute more of wear counted at the piece, which breaks where it reaches the blows of a weapon or a shield or the minutes of a piece of clothing; the load keeping the numbers of a weapon, a piece of clothing and a shield at the edges of what a piece admits, and the wear of each below its blows or its minutes. For the counting of the minutes a piece of clothing is worn and of the blows a shield takes in a map run, and their staying with the piece as it moves, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: the minutes a cap has been worn counted at that cap, which keeps them as it is taken
+    off into the backpack and put into the chest
   - violates: a count of minutes of wear that a character keeps for a kind of clothing
 - **Origin:** none
 

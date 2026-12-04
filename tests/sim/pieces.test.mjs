@@ -407,6 +407,7 @@ test("the piece of a kind of clothing or of a shield carries the numbers its row
 // weapon of the same centres and widths gives the first step to its damage and the second to its
 // blows, so the same state gives each first number and each second number alike.
 test("a piece of clothing and a shield take one step of the generator for each number, in the order insulation and minutes, reduction and blows, as a weapon takes damage and blows", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
   // decision: D-22 "The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind."
   withLaidRows(() => {
@@ -437,6 +438,7 @@ test("a piece of clothing and a shield take one step of the generator for each n
 // its kind does not name, the binding lost for a shield, and a bonus of a level given to the wrong
 // number of a piece of clothing or of a shield.
 test("a maker's level moves each number of clothing and of a shield by its own bonus, and „Mocne wiązanie” adds blows to a bound shield and nothing to bound clothing", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
   // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
   withLaidRows(() => {
