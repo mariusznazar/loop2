@@ -7210,10 +7210,14 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   dealing 6, and 8 with a rank of „Mocniejsza iskra”, the data giving it its 6 and the rank its 2;
   „Podmuch” ending the encounter in flight at the mage's action, the wolf unbeaten and its health as
   it was; „Zawierucha” taking the wolf's next two turns; the three spells of combat among the
-  actions of the data with their status words for the record. For the stone knife, the spear and the
-  fang knife as weapons, a shield in the second hand, a creature's dodge, the end of an encounter
-  and „Iskra” with the three ranks of „Mocniejsza iskra”, which no test holds yet, an agent compares
-  a change with the part no test holds:
+  actions of the data with their status words for the record. The tests of the slice that adds the
+  three weapons hold each of them as a target of „Uderz” by its row alone, fitting the main hand,
+  with the numbers of its row: the stone knife wears longer than the club and strikes weaker, the
+  spear strikes harder and wears shorter, and the fang knife beats the stone knife in both numbers.
+  Unheld: a strike of the stone knife, the spear or the fang knife in a fight, and their breaking. For
+  the strike of those three weapons in a fight, a shield in the second hand, a creature's dodge, the
+  end of an encounter and „Iskra” with the three ranks of „Mocniejsza iskra”, which no test holds yet,
+  an agent compares a change with the part no test holds:
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first
     bite of the next; „Iskra” dealing 12 with the three ranks of „Mocniejsza iskra” bought; „Uderz —
@@ -7275,14 +7279,17 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   in it or a club that has lost no blow; landing with an empty hand, with another item in it or with
   a club that has lost no blow it takes no energy and gives no practice, and with another item in
   the hand changes no count and no piece; with a club worn by 1 blow or by 12 it is carried out,
-  paying 15 nature energy and giving one practice, waiting for no number of lost blows. For the
-  spear and the knives, which no test holds yet, an agent compares a change with the part no test
-  holds:
+  paying 15 nature energy and giving one practice, waiting for no number of lost blows. The tests of
+  the slice that adds the spear and the knives hold the spear's mark of binding and its repair row,
+  one rope giving back 10 blows as the club's does, and the knives with neither mark, and a test of the
+  data holds that the mark of binding stands only on a kind kept piece by piece. Unheld: the refusal of „Napraw — Włócznia” at 9
+  lost blows and its giving back at 10, the wear of a stone knife in a fight, and the extra blows of
+  the binding on the spear. For the spear and the knives in those parts, which no test holds yet, an
+  agent compares a change with the part no test holds:
   - complies: „Napraw — Włócznia” refused at a spear that has lost 9 blows and giving back 10 blows
     to one that has lost 10; „Odnów — Włócznia” renewing the spear of the main hand; a stone knife
     losing one blow with each of its strikes
-  - violates: a mark of repair on a knife; „Napraw — Włócznia” waiting for another number of lost
-    blows than „Napraw — Tłuk”
+  - violates: „Napraw — Włócznia” waiting for another number of lost blows than „Napraw — Tłuk”
 - **Origin:** none
 
 *Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The wear of a weapon kept piece by piece counts at the piece, since a piece differs from another in its numbers and its wear is one of them (D-471), so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; the stick, counted in pieces, keeps the count of the character for its kind, as the predecessor game counted wear for a kind of item, and a death that takes the gear leaves no piece that was wearing, so it sets the count of the stick to zero and takes the pieces the character carried, while the pieces of the chest keep their wear. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. The spear is bound with rope as the club is, and one rope costs less than a new spear of a stick, a stone and a rope, so it carries the mark and waits for as many lost blows as the club; the knives have no binding and no mark. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear takes the pieces the character carried, worn or not, and sets the count of the stick to zero, though taking a worn piece off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). „Odnów — {rzecz}” renews the piece in the main hand as the repair with rope does, and it needs no threshold of lost blows, since the spell uses up no rope that a renewal of a few blows would waste. A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first wolf attack (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero.
@@ -8126,14 +8133,19 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
   wolf attack bringing „Zawierucha” with the tree of „Podmuch” in its minute and not „Odnów”; each
   spell standing in the data with the event that reveals it; the first gathered berry, stick, fibre and
   herb bringing the dried berry, the firewood, the torch and the poultice, in the data and in the
-  game minute of each discovery. For what reveals the mushroom and the herb by a tile that holds
-  them, and what reveals the knives, the spear, the clothing, the shield and the loot, which no test
-  holds yet, an agent compares a change with the part no invariant and no test holds:
+  game minute of each discovery. The tests of the slice that adds the three weapons and the loot hold
+  the first gathered stone bringing the stone knife and the spear with the club, in the data and in
+  the game minute of the gathering; the first beaten wolf bringing the skin, the fang and the fang
+  knife, and nothing again once they are known, in the game minute its turns resolve, in a manual map
+  run; and the first beaten bear bringing its fur, read through the function that reads the minute,
+  since no encounter of five minutes beats a bear, so a bear beaten in a run is not held. Unheld: the
+  clothing and the shield, which later slices reveal, and the loot entering the backpack, which a
+  later slice gives. For what reveals the mushroom and the herb by a tile that holds them, and what
+  reveals the clothing, the shield and the loot, which no test holds yet, an agent compares a change
+  with the part no invariant and no test holds:
   - complies: the first gathered fibre bringing the rope and the three fibre garments in its game
-    minute; a wolf beaten by a character with a full backpack bringing the skin, the fang, the fang
-    knife, the leather tunic and the shield
-  - violates: the stone knife brought by the first knife made; the fur tunic brought by the first
-    attack of the bear, before it is beaten
+    minute; a wolf beaten by a character with a full backpack bringing the leather tunic and the shield
+  - violates: the fur tunic brought by the first attack of the bear, before it is beaten
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -8351,8 +8363,13 @@ its encounter resolve, whether or not the backpack had room for what the attack 
   an attack of the wolf — and nothing standing there beside „Zawsze” and „Eksploruj”. For the
   simulation reading what reveals a thing from the data, so that a thing revealed by a kind of
   revealing event the simulation already handles is added, or what reveals it changed, by a change
-  of data alone, and for the first beaten attack of a creature as a kind of revealing event, which
-  no test holds yet, an agent compares a change with the part no test holds:
+  of data alone, hold for the first beaten attack of a creature as a kind of revealing event that
+  the rows of the wolf's skin, the fang and the fang knife and of the bear's fur reveal by it in the
+  data, and that the first beaten wolf reveals them in the game minute its turns resolve, in a manual
+  map run; the first beaten bear is read through the function that reads the minute, since no
+  encounter of five minutes beats a bear, so a bear beaten in a run is not held. Unheld: the loot
+  entering the backpack, which a later slice gives, so a skin brought into a full backpack is not
+  tested. An agent compares a change with the part no test holds:
   - complies: the simulation reading what reveals „Zasil” from the field of its entry in the data of
     the actions; a condition revealed by the first gathered stick added as an entry of the data of
     the conditions, with no change of the simulation's code; the wolf's skin revealed by `{ kind:
@@ -13472,7 +13489,7 @@ An item whose data name no place fits no slot.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the poultice fitting a pocket beside the bandage, and the whole list of the places of the items the data hold now, the dried berry, the mushroom, the firewood, the torch and the herb fitting no slot. For the places of the items of later slices, the knives, the spear, the clothing and the shield, which no test holds yet, an agent compares a change with the part no test holds:
+- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the poultice fitting a pocket beside the bandage, and the whole list of the places of the items the data hold now, the dried berry, the mushroom, the firewood, the torch and the herb fitting no slot. The places of the stone knife, the spear and the fang knife, the main hand, and of the wolf's skin, the wolf's fang and the bear's fur, no place, are held by the tests of the slice that adds them. For the places of the items of later slices, the clothing and the shield, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: „Załóż — Kaftan z futra” putting the tunic on „Tułów”
 - **Origin:** none
 

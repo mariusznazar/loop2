@@ -117,6 +117,7 @@ test("the three items the beaten creatures reveal, and the three weapons, are ro
 });
 
 test("the loot fits no slot and the three weapons fit the main hand", () => {
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   for (const id of ["wolfHide", "wolfFang", "bearFur"]) {
     assert.equal(ITEMS[id].fits, undefined, id);
@@ -141,7 +142,7 @@ test("the stone knife is weaker than the club and wears slower, the spear is str
 });
 
 test("the spear is bound with rope, mended with rope like the club, and the knives have neither mark", () => {
-  // decision: D-145 "The spear is bound with rope as the club is, and one rope costs less than a new spear of a stick, a stone and a rope, so it carries the mark and waits for as many lost blows as the club; the knives have no binding and no mark"
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife."
   assert.equal(ITEMS.spear.binding, true);
   assert.deepEqual(ITEMS.spear.repair, ITEMS.club.repair);
   assert.deepEqual(ITEMS.spear.repair, {
@@ -219,7 +220,7 @@ test("a wolf beaten when its items are all known reveals no item", () => {
 });
 
 test("the first beaten bear reveals its fur, and no minute before the turns resolve reveals it", () => {
-  // decision: D-121 "the first beaten attack of a bear the bear's fur and the fur tunic"
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // The bear's health and strike keep a fight of five minutes from beating it, so the reveal is read from
   // the minute the fight resolves beaten, as the simulation reads it.
   const { run } = newMapRun(MAPS.forestDeep, 3, programFromRules(), {
