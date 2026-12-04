@@ -145,7 +145,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
   // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
   // poultice takes a pocket beside the bandage (D-456). Every item whose row names a place is a target,
   // in the order of the data: the stone knife, the spear, the fang knife, the clothing and the shield
-  // of the catalog among them.
+  // of the catalog among them, and the hatchet, the last row of the data, after the shield.
   assert.deepEqual(
     picks.map((cell) => cell.label),
     [
@@ -162,6 +162,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       "Kaftan ze skóry",
       "Kaftan z futra",
       "Tarcza ze skóry",
+      "Toporek",
     ],
   );
   assert.deepEqual(
@@ -170,6 +171,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       false,
       false,
       true,
+      false,
       false,
       false,
       false,

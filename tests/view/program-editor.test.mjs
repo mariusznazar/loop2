@@ -1460,6 +1460,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kaftan ze skóry", false, null],
         ["Kaftan z futra", false, null],
         ["Tarcza ze skóry", false, null],
+        ["Toporek", false, null],
       ],
     );
     const outside = actionTargetPick(newKnowingGame(), {
@@ -1539,6 +1540,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["leatherTunic", false, false, null],
       ["furTunic", false, false, null],
       ["hideShield", false, false, null],
+      ["stoneHatchet", false, false, null],
     ],
   );
   const bandageCell = crafting.find((cell) => cell.value === "bandage");
@@ -1772,6 +1774,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["leatherTunic", false, false],
         ["furTunic", false, false],
         ["hideShield", false, false],
+        ["stoneHatchet", false, false],
         ["splint", true, false],
       ],
     );
@@ -1860,6 +1863,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "leatherTunic",
       "furTunic",
       "hideShield",
+      "stoneHatchet",
     ],
   );
 });
