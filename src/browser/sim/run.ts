@@ -25,6 +25,7 @@ import { ITEMS } from "./data/items.js";
 import type { MapDef } from "./data/maps.js";
 import {
   actionMinutes,
+  actionTarget,
   copySkills,
   healingOf,
   practiced,
@@ -100,6 +101,8 @@ export type GameEvent =
       stepTo: Hex | null;
     }
   | { kind: "activityFinished"; minute: number; activity: Activity }
+  /** The toporek a gathering wore out, in the minute the gathering ends, after its activity (D-145). */
+  | { kind: "pieceBroke"; minute: number; item: ItemId }
   | { kind: "tileRevealed"; minute: number; at: Hex }
   | { kind: "moved"; minute: number; from: Hex; to: Hex }
   | { kind: "characterDied"; minute: number; cause: DeathCause }
@@ -188,7 +191,13 @@ function startActivity(
         minutes = ITEMS[action.item][ACTIONS.eat.minutes.fromTarget]!.minutes;
         break;
     }
-    minutes = actionMinutes(minutes, action.kind, skills, targetItem(action));
+    minutes = actionMinutes(
+      minutes,
+      action.kind,
+      skills,
+      actionTarget(action),
+      run.character,
+    );
   }
 
   const current: CurrentActivity = {
@@ -651,9 +660,12 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         action.kind === "patrol",
         skills,
       );
-      if (gathered.character !== character)
+      // A piece moved into the backpack is the successful effect (D-66); a worn tool is no such effect.
+      if (gathered.character.backpack !== character.backpack)
         practice = practiced(practice, action.kind);
       ({ tiles, character, gatherRandom } = gathered);
+      if (gathered.broken !== null)
+        events.push({ kind: "pieceBroke", minute, item: gathered.broken });
     } else if (action.kind === "explore") {
       const at = run.character.at;
       const here = tileAt(world.tiles, at);

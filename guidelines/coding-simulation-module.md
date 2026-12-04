@@ -39,6 +39,7 @@ wytyczne kodowania.
 | `src/browser/sim/skills.ts`            | do not copy | —        |
 | `src/browser/sim/solving.ts`           | copy        | —        |
 | `src/browser/sim/spells.ts`            | copy        | —        |
+| `src/browser/sim/tools.ts`             | copy        | —        |
 | `src/browser/sim/trip.ts`              | copy        | —        |
 | `src/browser/sim/types.ts`             | copy        | —        |
 | `src/browser/sim/understanding.ts`     | copy        | —        |

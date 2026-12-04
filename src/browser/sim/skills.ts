@@ -1,5 +1,6 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
 import { ITEMS } from "./data/items.js";
+import { toolShortening, type ToolGear } from "./tools.js";
 import {
   BRANCHES,
   SKILLS,
@@ -138,21 +139,32 @@ export function bindingBlowsOf(skills: CharacterSkills, item: ItemId): number {
 }
 
 /**
- * Applies the run's duration bonuses and the one-game-minute floor (D-374). `item` is the target of
- * an action that takes one: a branch that shortens the pairs its skill grows reaches the action only
- * for a target among them.
+ * The target an action names for the minutes read here: the resource of „Zbierz”, which a tool may
+ * serve, and otherwise the item of `targetItem`.
+ */
+export function actionTarget(action: Action): ItemId | undefined {
+  return action.kind === "gather" ? action.resource : targetItem(action);
+}
+
+/**
+ * Applies the run's duration bonuses, the minutes of a tool the gear holds for the action (D-387), and
+ * the one-game-minute floor (D-374). `item` is the target of the action: a branch that shortens the
+ * pairs its skill grows reaches the action only for a target among them, and a tool reaches it by its
+ * verb and target. `gear` is the character's gear; without it no tool shortens the action.
  */
 export function actionMinutes(
   base: number,
   action: Action["kind"],
   skills: CharacterSkills,
   item?: ItemId,
+  gear?: ToolGear,
 ): number {
   return Math.max(
     MINIMUM_ACTION_MINUTES,
     base -
       skillBonus(skills, "duration", action) -
-      skillBonus(skills, "grownDuration", action, item),
+      skillBonus(skills, "grownDuration", action, item) -
+      toolShortening(gear, action, item),
   );
 }
 
