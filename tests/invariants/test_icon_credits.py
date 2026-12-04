@@ -112,6 +112,12 @@ AUTHORS = {
     "plain-dagger.svg": "Lorc",
     "stone-spear.svg": "Lorc",
     "bone-knife.svg": "Lorc",
+    "winter-hat.svg": "Delapouite",
+    "poncho.svg": "Delapouite",
+    "trousers.svg": "Lorc",
+    "leather-vest.svg": "Lorc",
+    "fur-shirt.svg": "Delapouite",
+    "tribal-shield.svg": "Delapouite",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
@@ -129,7 +135,9 @@ AUTHORS = {
 # game-icons-berries-bowl-title, game-icons-mushrooms-title, game-icons-log-title,
 # game-icons-primitive-torch-title, game-icons-herbs-bundle-title, game-icons-arm-bandage-title,
 # game-icons-animal-hide-title, game-icons-saber-tooth-title, game-icons-plain-dagger-title,
-# game-icons-stone-spear-title, game-icons-bone-knife-title and game-icons-paw-title).
+# game-icons-stone-spear-title, game-icons-bone-knife-title, game-icons-paw-title,
+# game-icons-winter-hat-title, game-icons-poncho-title, game-icons-trousers-title,
+# game-icons-leather-vest-title, game-icons-fur-shirt-title and game-icons-tribal-shield-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -178,6 +186,12 @@ TITLES = {
     "plain-dagger.svg": "Plain dagger icon",
     "stone-spear.svg": "Stone spear icon",
     "bone-knife.svg": "Bone knife icon",
+    "winter-hat.svg": "Winter hat icon",
+    "poncho.svg": "Poncho icon",
+    "trousers.svg": "Trousers icon",
+    "leather-vest.svg": "Leather vest icon",
+    "fur-shirt.svg": "Fur shirt icon",
+    "tribal-shield.svg": "Tribal shield icon",
 }
 
 REACT_DRIVER = r"""

@@ -324,6 +324,36 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/bone-knife.html",
     changes: CHANGES,
   },
+  "winter-hat": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/winter-hat.html",
+    changes: CHANGES,
+  },
+  poncho: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/poncho.html",
+    changes: CHANGES,
+  },
+  trousers: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/trousers.html",
+    changes: CHANGES,
+  },
+  "leather-vest": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/leather-vest.html",
+    changes: CHANGES,
+  },
+  "fur-shirt": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/fur-shirt.html",
+    changes: CHANGES,
+  },
+  "tribal-shield": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/tribal-shield.html",
+    changes: CHANGES,
+  },
 };
 
 /**

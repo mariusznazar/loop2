@@ -204,6 +204,12 @@ const TITLES = {
   "plain-dagger": "Plain dagger icon",
   "stone-spear": "Stone spear icon",
   "bone-knife": "Bone knife icon",
+  "winter-hat": "Winter hat icon",
+  poncho: "Poncho icon",
+  trousers: "Trousers icon",
+  "leather-vest": "Leather vest icon",
+  "fur-shirt": "Fur shirt icon",
+  "tribal-shield": "Tribal shield icon",
 };
 
 /**
