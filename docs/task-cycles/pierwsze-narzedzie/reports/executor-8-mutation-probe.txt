@@ -1,0 +1,66 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/skills.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ new characters own independent zero practice and empty ranks, with level one and no points (2.5046ms)
+✔ all cumulative thresholds of D-379 grant exactly one point and level each, then stop (0.9881ms)
+✔ purchases charge successive costs in one skill, cannot overspend or exceed rank, and never affect another character (0.9711ms)
+✔ Mocniejszy cios has four ranks at one point each, and its fifth purchase is refused (0.2755ms)
+✔ unknown trees, unknown characters, no skill and a manual map run that goes on refuse purchase (2.072ms)
+✔ a purchase is taken while a manual map run waits in a pause or has ended in a death or a completion (0.5886ms)
+✔ a rank bought while the map run waits leaves its skills as they were; „Restart” starts without it, and the next map run after „Zakończ” starts with it (1.8083ms)
+✔ every walking action with Długi krok rank three lasts at least one minute (1.6898ms)
+✖ a gathering shortened by a toporek lasts at least one game minute (1.0257ms)
+✔ numeric branches shorten exploration, crafting, both spells and eating at action start (0.9171ms)
+✔ meal and walking bonuses apply to their own actions when both are bought (0.4866ms)
+✔ send and restart take independent rank snapshots and a restart discards run practice (0.7051ms)
+✔ practice appears at the effect minute, once for all tiles of Zwiad, and never on an already revealed tile (1.3824ms)
+✔ gather miss grants none, an improved chance hits, and full hand respects stock and backpack limits (0.8526ms)
+✔ Obchód is guaranteed, lasts 40 minutes, takes at most 12, available stock and free space, and leaves random stream alone (0.541ms)
+✔ clean flame needs no stick but still costs ten energy; item lighting still needs its piece (0.4919ms)
+✔ crafting, feeding, item lighting and eating grant one only when their effect lands, even eating at full satiety (0.6494ms)
+✔ combat practice counts damaging effects and effective dodges, not last or unused dodge requests (1.5435ms)
+✔ the combat resolution minute adds its successful strikes to the run's earlier practice (0.7377ms)
+✔ completion pays this minute's practice once to the runner of a run begun before its map was solved; death and early exits pay nothing (2.4597ms)
+✔ Obchód is known with its tree but offered only in its owner's run; an unavailable rule stays and is skipped (1.2416ms)
+✔ scout discovers neighboring resources and the gathering tree with Obchód in the same paused minute (0.7715ms)
+✔ the tree „Wytwarzanie prostych narzędzi” stands before the five spell trees in the skills and in the mage's predispositions and grows „Wytwórz” with the rope and with the club alone (0.0802ms)
+✔ „Mocne wiązanie” costs 1, 1 and 2 and „Sprawne ręce” 1 and 2 of the three points of the tree, and a rank that costs more than the points left is refused (0.1557ms)
+✔ „Sprawne ręce” makes the rope and the club 2 minutes sooner for each rank and leaves the bandage as it was (0.5202ms)
+✔ „Mocne wiązanie” gives the club 5 blows more for each rank and the stick, the rope and the bandage none (0.1545ms)
+✔ a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute (0.1561ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 26
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.275
+
+✖ failing tests:
+
+test at tests\sim\skills.test.mjs:325:1
+✖ a gathering shortened by a toporek lasts at least one game minute (1.0257ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (tests/sim/skills.test.mjs:339:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

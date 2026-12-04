@@ -1,0 +1,3 @@
+pairs compared: 432, differing: 0
+effect of nimbleHands: {"kind":"grownDuration","actions":["craft"],"amount":2}
+repair spear, base 10, with nimbleHands rank 2: without target 10, with target 10
