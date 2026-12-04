@@ -119,7 +119,7 @@ function wearOf(character: Character, slot: GearSlot): string | null {
 
 /**
  * What a slot holds and what it holds it as: „{miejsce}: {rzecz}” or „{miejsce}: nic”; what has words of
- * wear is named by them, „Ręka główna: Tłuk — 14 z 20 ciosów, 12 obrażeń” (D-461, D-467).
+ * wear is named by them, „Ręka główna: Tłuk — 14/20 ciosów, 12 obrażeń” (D-461, D-467).
  */
 function slotLine(character: Character, slot: GearSlot): string {
   const item = character.gear[slot];

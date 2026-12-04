@@ -51,7 +51,7 @@ test("a club of 14 damage worn by 6 of its 22 blows in the hand reads its blows 
   // decision: D-311 "The line gives the damage of a piece kept piece by piece beside its wear"
   assert.equal(
     pieceWords(piece("club", 14, 22, 6)),
-    "Tłuk — 16 z 22 ciosów, 14 obrażeń",
+    "Tłuk — 16/22 ciosów, 14 obrażeń",
   );
   assert.equal(
     gearLine(
@@ -60,7 +60,7 @@ test("a club of 14 damage worn by 6 of its 22 blows in the hand reads its blows 
         { ...NO_PIECES, mainHand: piece("club", 14, 22, 6) },
       ),
     ),
-    "Wyposażenie: tłuk w ręku (Tłuk — 16 z 22 ciosów, 14 obrażeń)",
+    "Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
   );
 });
 
@@ -73,7 +73,7 @@ test("the blows of a club in the hand are its piece's, whatever counts the chara
     gearLine(
       holding({ ...EMPTY, mainHand: "club" }, club, { stick: 3, club: 19 }),
     ),
-    "Wyposażenie: tłuk w ręku (Tłuk — 16 z 22 ciosów, 14 obrażeń)",
+    "Wyposażenie: tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
   );
 });
 
@@ -82,23 +82,23 @@ test("the blows of a club in the hand are its piece's, whatever counts the chara
 test("the damage takes the noun its count asks for", () => {
   assert.equal(
     pieceWords(piece("club", 1, 20, 0)),
-    "Tłuk — 20 z 20 ciosów, 1 obrażenie",
+    "Tłuk — 20/20 ciosów, 1 obrażenie",
   );
   assert.equal(
     pieceWords(piece("club", 3, 20, 0)),
-    "Tłuk — 20 z 20 ciosów, 3 obrażenia",
+    "Tłuk — 20/20 ciosów, 3 obrażenia",
   );
   assert.equal(
     pieceWords(piece("club", 22, 20, 0)),
-    "Tłuk — 20 z 20 ciosów, 22 obrażenia",
+    "Tłuk — 20/20 ciosów, 22 obrażenia",
   );
   assert.equal(
     pieceWords(piece("club", 13, 20, 0)),
-    "Tłuk — 20 z 20 ciosów, 13 obrażeń",
+    "Tłuk — 20/20 ciosów, 13 obrażeń",
   );
   assert.equal(
     pieceWords(piece("club", 5, 20, 0)),
-    "Tłuk — 20 z 20 ciosów, 5 obrażeń",
+    "Tłuk — 20/20 ciosów, 5 obrażeń",
   );
 });
 
@@ -108,7 +108,7 @@ test("a stick in the hand gives its words as today, with no damage", () => {
   // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give"
   assert.equal(
     gearLine(holding({ ...EMPTY, mainHand: "stick" }, NO_PIECES, { stick: 3 })),
-    "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
+    "Wyposażenie: patyk w ręku (Patyk — 5/8 ciosów)",
   );
 });
 

@@ -53,12 +53,12 @@ const SHIELD = {
   wear: 6,
 };
 
-const CLUB_WORDS = "Tłuk — 16 z 22 ciosów, 14 obrażeń";
-const CAP_WORDS = "Czapka z włókna — 480 z 500 min, −9 % chłodu";
-const TUNIC_WORDS = "Kaftan z włókna — 610 z 610 min, −17 % chłodu";
-const SECOND_TUNIC_WORDS = "Kaftan z włókna — 460 z 560 min, −15 % chłodu";
-const LEGGINGS_WORDS = "Nogawice z włókna — 1 z 590 min, −11 % chłodu";
-const SHIELD_WORDS = "Tarcza ze skóry — 14 z 20 ciosów, zdejmuje 2 obrażenia";
+const CLUB_WORDS = "Tłuk — 16/22 ciosów, 14 obrażeń";
+const CAP_WORDS = "Czapka z włókna — 480/500 min, −9 % chłodu";
+const TUNIC_WORDS = "Kaftan z włókna — 610/610 min, −17 % chłodu";
+const SECOND_TUNIC_WORDS = "Kaftan z włókna — 460/560 min, −15 % chłodu";
+const LEGGINGS_WORDS = "Nogawice z włókna — 1/590 min, −11 % chłodu";
+const SHIELD_WORDS = "Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia";
 
 /** The gear and its pieces with each piece given in its slot, the other slots empty. */
 function wearing(pieces) {
@@ -150,7 +150,7 @@ test("the noun of the damage a shield takes off is declined by its number", () =
       numbers: { reduction, blows: 20 },
       wear: 0,
     });
-  const words = (reduction) => `Tarcza ze skóry — 20 z 20 ciosów, ${reduction}`;
+  const words = (reduction) => `Tarcza ze skóry — 20/20 ciosów, ${reduction}`;
   assert.equal(taking(0), words("zdejmuje 0 obrażeń"));
   assert.equal(taking(1), words("zdejmuje 1 obrażenie"));
   assert.equal(taking(3), words("zdejmuje 3 obrażenia"));
@@ -199,7 +199,7 @@ test("a stick in the hand keeps its line before the cap's, and a slot with nothi
         wear: { stick: 3 },
       }),
     );
-    assert.deepEqual(wearLines(page.root), ["Patyk — 5 z 8 ciosów", CAP_WORDS]);
+    assert.deepEqual(wearLines(page.root), ["Patyk — 5/8 ciosów", CAP_WORDS]);
   });
 });
 
@@ -279,7 +279,7 @@ test("the header of the pick of a held slot reads „{miejsce}: {words}”, and 
     await press(tile(page.root, "secondHand"));
     assert.equal(headingOf(page.root), `Druga ręka: ${SHIELD_WORDS}`);
     assert.deepEqual(cellNames(page.root), [
-      "Tarcza ze skóry — 19 z 19 ciosów, zdejmuje 1 obrażenie",
+      "Tarcza ze skóry — 19/19 ciosów, zdejmuje 1 obrażenie",
       "Zdejmij",
     ]);
   });

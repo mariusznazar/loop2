@@ -54,16 +54,16 @@ test("a character holding nothing reads „Wyposażenie: nic”", () => {
   assert.equal(gearLine(holding(EMPTY)), "Wyposażenie: nic");
 });
 
-test("a new stick in the main hand reads „Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów)”", () => {
+test("a new stick in the main hand reads „Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów)”", () => {
   assert.equal(
     gearLine(holding({ ...EMPTY, mainHand: "stick" })),
-    "Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów)",
+    "Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów)",
   );
 });
 
 // Catches a count that is not the limit less the blows lost, a limit written into the view, and the count
 // of the other kind of weapon taken for the one in the hand.
-test("a club worn by 6 blows reads „Tłuk — 14 z 20 ciosów, 12 obrażeń” right after its piece, the stick's blows lost not counted", () => {
+test("a club worn by 6 blows reads „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece, the stick's blows lost not counted", () => {
   // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand"
   assert.equal(
     gearLine(
@@ -74,18 +74,18 @@ test("a club worn by 6 blows reads „Tłuk — 14 z 20 ciosów, 12 obrażeń”
         { ...NO_PIECES, mainHand: clubPiece(6) },
       ),
     ),
-    "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
+    "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
   );
   assert.equal(
     gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3 })),
-    "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
+    "Wyposażenie: patyk w ręku (Patyk — 5/8 ciosów)",
   );
 });
 
 // Catches a limit of a club taken from the character's bought ranks: a piece's blows are its own, given at
 // its making (D-473), so a rank bought after the making does not raise the piece in the hand. The stick,
 // which carries no mark of binding, keeps its 8 whatever the ranks.
-test("a club's limit is its piece's own blows, whatever ranks of binding the character bought; a stick of the same skills reads „5 z 8”", () => {
+test("a club's limit is its piece's own blows, whatever ranks of binding the character bought; a stick of the same skills reads „5/8”", () => {
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece"
   const skills = toolmaking({ strongBinding: 1 });
   assert.equal(
@@ -95,11 +95,11 @@ test("a club's limit is its piece's own blows, whatever ranks of binding the cha
         mainHand: clubPiece(6),
       }),
     ),
-    "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
+    "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
   );
   assert.equal(
     gearLine(holding({ ...EMPTY, mainHand: "stick" }, { stick: 3 }, skills)),
-    "Wyposażenie: patyk w ręku (Patyk — 5 z 8 ciosów)",
+    "Wyposażenie: patyk w ręku (Patyk — 5/8 ciosów)",
   );
 });
 
@@ -160,7 +160,7 @@ test("the main hand comes first with its blows left, then the pockets, whatever 
         { ...NO_PIECES, mainHand: clubPiece(6) },
       ),
     ),
-    "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń), 2 × opatrunek pod ręką",
+    "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń), 2 × opatrunek pod ręką",
   );
 });
 
@@ -185,12 +185,12 @@ test("the function changes neither the gear, the pieces nor the counts it is giv
 
 // Catches the words of the count built for an item that is no weapon, and a count that is not the limit
 // less the blows lost of the item's own kind.
-test("the words of the wear of a weapon counted in pieces are „{Przedmiot} — {n} z {limit} ciosów” with the item's name capitalised, and an item that is no weapon in the main hand has none", () => {
-  // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give, in the form „{Przedmiot} — {n} z {limit} ciosów”, such as „Tłuk — 14 z 20 ciosów”"
-  assert.equal(wearWords("stick", { stick: 7 }), "Patyk — 1 z 8 ciosów");
+test("the words of the wear of a weapon counted in pieces are „{Przedmiot} — {n}/{limit} ciosów” with the item's name capitalised, and an item that is no weapon in the main hand has none", () => {
+  // decision: D-467 "The player reads how many blows the weapon in the main hand of a character has left out of the limit its data give, in the form „{Przedmiot} — {n}/{limit} ciosów”, such as „Tłuk — 14/20 ciosów”"
+  assert.equal(wearWords("stick", { stick: 7 }), "Patyk — 1/8 ciosów");
   assert.equal(
     mainHandWords("stick", null, { stick: 7 }),
-    "Patyk — 1 z 8 ciosów",
+    "Patyk — 1/8 ciosów",
   );
   assert.equal(mainHandWords("bandage", null, { stick: 7 }), null);
   assert.equal(mainHandWords("rope", null, { stick: 7 }), null);

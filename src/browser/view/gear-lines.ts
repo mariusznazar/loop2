@@ -12,15 +12,15 @@ import { capitalized } from "./capitalized.js";
 import { countedName } from "./counted-name.js";
 
 /**
- * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n} z {limit} ciosów”, as in
- * „Patyk — 6 z 8 ciosów”, {limit} being the blows its data give (`blowLimit`) and {n} those blows less the
+ * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n}/{limit} ciosów”, as in
+ * „Patyk — 6/8 ciosów”, {limit} being the blows its data give (`blowLimit`) and {n} those blows less the
  * blows `wear` says its kind has lost. Pure. A kind kept piece by piece has no count here: its words are
  * `pieceWords`, and a counted item that is no weapon has none (`mainHandWords`).
  */
 export function wearWords(item: CountedWeaponId, wear: Wear): string {
   const limit = blowLimit(item);
   const left = limit - wear[item];
-  return `${capitalized(ITEMS[item].name)} — ${left} z ${limit} ciosów`;
+  return `${capitalized(ITEMS[item].name)} — ${left}/${limit} ciosów`;
 }
 
 /** A number of damage with its noun declined by it: „1 obrażenie”, „2 obrażenia”, „14 obrażeń”. */
@@ -35,15 +35,15 @@ function damageCount(damage: number): string {
 
 /**
  * The words of a piece kept piece by piece, which follow its kind (D-467, D-471): of a weapon „{Przedmiot}
- * — {n} z {limit} ciosów, {d} obrażeń”, as in „Tłuk — 16 z 22 ciosów, 14 obrażeń”, {d} its damage; of a
- * piece of clothing „{Przedmiot} — {n} z {limit} min, −{p} % chłodu”, {p} its insulation; of a shield
- * „{Przedmiot} — {n} z {limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow. {limit}
+ * — {n}/{limit} ciosów, {d} obrażeń”, as in „Tłuk — 16/22 ciosów, 14 obrażeń”, {d} its damage; of a
+ * piece of clothing „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, {p} its insulation; of a shield
+ * „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow. {limit}
  * is the piece's own blows or minutes (`wearLimit`) and {n} that limit less its wear. Pure.
  */
 export function pieceWords(piece: Piece): string {
   const row = ITEMS[piece.kind];
   const limit = wearLimit(piece);
-  const start = `${capitalized(row.name)} — ${limit - piece.wear} z ${limit}`;
+  const start = `${capitalized(row.name)} — ${limit - piece.wear}/${limit}`;
   if (row.clothing !== undefined)
     return `${start} min, −${piece.numbers.insulation!} % chłodu`;
   if (row.shield !== undefined)
@@ -72,7 +72,7 @@ export function mainHandWords(
 /**
  * The line of the gear of a character of a map run: „Wyposażenie: ” and the main hand's piece with the
  * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
- * brackets right after (for instance „tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)”), then each item
+ * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then each item
  * the pockets hold with its count, in the order the pockets first hold it (for instance „2 × opatrunek
  * pod ręką”, the count left out for one piece); „nic” where the character holds nothing. Pure: it reads
  * the character and changes nothing.

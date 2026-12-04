@@ -342,7 +342,7 @@ test("the line of gear stands right under the backpack line, in its class and te
     const line = partsOf(container)[names.indexOf("backpack-text")];
     assert.equal(
       line[1],
-      "Wyposażenie: patyk w ręku (Patyk — 8 z 8 ciosów), 2 × opatrunek pod ręką",
+      "Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), 2 × opatrunek pod ręką",
     );
     assert.equal(
       worldOf(container).querySelector(".body-row .backpack-text").textContent,
@@ -370,7 +370,7 @@ test("the line of gear stands right under the backpack line, in its class and te
     );
     assert.equal(
       partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: tłuk w ręku (Tłuk — 14 z 20 ciosów, 12 obrażeń)",
+      "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
     );
 
     // A character holding nothing, on the same screen.

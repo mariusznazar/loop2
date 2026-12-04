@@ -126,8 +126,8 @@
 
 /*
  * A line of wear under the tiles (D-467, D-471): one for the weapon in the main hand and one for each other
- * slot that holds a piece, with the words of its kind, as „Tłuk — 14 z 20 ciosów, 12 obrażeń” or „Czapka z
- * włókna — 480 z 500 min, −9 % chłodu”. The lines stand right under the tiles, a step apart, in `text` as
+ * slot that holds a piece, with the words of its kind, as „Tłuk — 14/20 ciosów, 12 obrażeń” or „Czapka z
+ * włókna — 480/500 min, −9 % chłodu”. The lines stand right under the tiles, a step apart, in `text` as
  * the line of what the character does is (values to read, D-40); the pick under them stands a step lower.
  * Their words wrap between words where the left area is narrow.
  */
