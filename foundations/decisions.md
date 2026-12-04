@@ -12096,8 +12096,11 @@ setting for reduced motion the cell does not shake and the text stands still and
   down, the explanation of its value, with its threshold, what
   happens below it and how fast the value changes, from the game's data, a second click on that cell
   closing it, a click on another of those cells switching to its explanation, never two open at once,
-  and the health cell opening none; for a combat the one marker „−{n} · {stworzenie}” in the health
-  cell, with the sum of the creature's blows where it is at least 2, a killing blow included, at 1×,
+  and the health cell opening none; the fall of temperature in its explanation that of the character
+  in what it wears, the words saying so where it wears a piece of clothing, the percents of its pieces
+  counted up to the cap of the body's data, the words of the map's cooling alone with nothing worn and
+  with a shield and no clothing, and an open explanation following a piece that leaves the character;
+  for a combat the one marker „−{n} · {stworzenie}” in the health cell, with the sum of the creature's blows where it is at least 2, a killing blow included, at 1×,
   2× and 4× and none at 8× and 16×, none for a call with no blow, none at a first draw of the row or
   at a drawing again of the same events, a new blow replacing the marker and starting the shake anew,
   the marker gone when its animation ends; the shake and the text standing where they reached while
