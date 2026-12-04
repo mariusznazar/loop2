@@ -220,7 +220,7 @@ test("a shield with its last blow left breaks at that blow, leaves its slot and 
 
 test("the wear of a shield stays with its piece from one encounter to the next", () => {
   // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   // The first encounter leaves 6 blows borne; the second, from the gear and pieces the first left, adds 6 more.
   const start = fighting(KICK, { worn: shield(20) });
   const first = resolveCombat(start, "wolf", KICK);

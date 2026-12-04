@@ -159,7 +159,7 @@ function withAla(change = {}) {
 
 test("a new character has lost no blow of the stick, and holds a count for no other item, the club, kept piece by piece, included", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const [ala] = createCharacter(newKnowingGame(), "Ala").state.team.characters;
   assert.deepEqual(ala.wear, { stick: 0 });
 });

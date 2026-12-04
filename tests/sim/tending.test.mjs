@@ -232,7 +232,7 @@ function hittingGatherRandom() {
 }
 
 test("a bought Wprawna dłoń shortens Opatrz by two minutes a rank, and leaves Wytwórz as it is", () => {
-  // decision: D-374 "An action shortened by bought branches lasts at least one game minute."
+  // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."
   // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2"
   assert.ok(ACTIONS.tend.minutes > 4 + MINIMUM_ACTION_MINUTES, "precondition");
   const skills = { tending: { practice: 0, ranks: { deftHand: 2 } } };

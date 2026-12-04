@@ -162,7 +162,7 @@ test("each piece of clothing of the catalog cools the body less than none, the l
 // that wears by the minutes it is held, and a piece that wears while it is carried.
 test("in a map run each worn piece of clothing wears one minute in each game minute, and neither a shield held nor a piece carried does", () => {
   // decision: D-481 "A piece of clothing wears by the game minutes it is worn in a map run, one minute for each worn piece in each game minute outside combat in which the step of the body runs, on every map."
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
   const shield = { ...pieceOfKind("hideShield"), wear: 4 };
   const carried = clothing("fiberCap", 10, 2);
@@ -283,7 +283,7 @@ test("the minute in which a walk ends keeps the wear of that minute", () => {
 // in, and the one taken off would lose the minute it was.
 test("in the minute in which „Załóż” changes the tunic, the tunic taken off bears the minute and the one put on does not", () => {
   // decision: D-481 "A piece of clothing wears by the game minutes it is worn in a map run, one minute for each worn piece in each game minute outside combat in which the step of the body runs, on every map."
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const old = clothing("fiberTunic", 16, 3);
   const fresh = clothing("leatherTunic", 26);
   const start = wearing({ torso: old }, { carried: [fresh] });
@@ -327,7 +327,7 @@ const headOf = (state) => state.team.characters[0].gearPieces.head;
 // piece that comes back to the chest as new.
 test("the wear of a cap lasts from one manual map run to the next and goes with it into the chest", () => {
   // decision: D-481 "Each breaks at the limit of minutes or of blows of its piece, a number the data give its kind (D-471), and leaves its slot, and its wear lasts from map run to map run, as a weapon's does, and is a number of the piece."
-  // decision: D-471 "The wear of a piece, the blows or the minutes it has already borne, counts at the piece."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const sent = (state) => send(state, ids, T0).state;
   const first = end(
     advanceMinutes(sent(capped(clothing("fiberCap", 10), EXPLORING)), 25).state,
