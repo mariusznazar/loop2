@@ -63,9 +63,13 @@ export function HintsSection() {
           <figcaption>„✕” pod kursorem</figcaption>
         </figure>
         <p className="hint-reasons">
-          {reason("Wyłączony: nie dotyczy, stojącą podpowiedź zawsze da się zamknąć (D-482).")}{" "}
+          {reason(
+            "Wyłączony: nie dotyczy, stojącą podpowiedź zawsze da się zamknąć (D-482).",
+          )}{" "}
           {reason("Błąd: nie dotyczy, ramka nie ma wpisu.")}{" "}
-          {reason("Pusty: nie dotyczy, ramka nie stoi bez tekstu i nie ma listy.")}{" "}
+          {reason(
+            "Pusty: nie dotyczy, ramka nie stoi bez tekstu i nie ma listy.",
+          )}{" "}
           {reason("Ładowanie: nie dotyczy, ramka nie czeka na serwer.")}
         </p>
       </div>
