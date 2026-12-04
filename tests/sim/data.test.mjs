@@ -842,6 +842,12 @@ test("the items are the seven resources, the rope, the club, the bandage and the
     "torch",
     "herb",
     "poultice",
+    "wolfHide",
+    "wolfFang",
+    "bearFur",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
   // the row holds them, and a change of the data alone changes them.
@@ -1039,11 +1045,26 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 });
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
-  // The bandage, the rope, the club and the four made items of the catalog are no resource, as no map holds
-  // them (D-444); the other items take their words from their resource row.
+  // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures and the
+  // weapons no map holds are no resource, as no map holds them (D-444); the other items take their words from
+  // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
-      ["bandage", "rope", "club", "driedBerry", "firewood", "torch", "poultice"].includes(id)
+      [
+        "bandage",
+        "rope",
+        "club",
+        "driedBerry",
+        "firewood",
+        "torch",
+        "poultice",
+        "wolfHide",
+        "wolfFang",
+        "bearFur",
+        "stoneKnife",
+        "spear",
+        "fangKnife",
+      ].includes(id)
     )
       continue;
     assert.ok(id in RESOURCES, `item ${id} is a resource of the data`);
@@ -1144,6 +1165,10 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "rope" },
           { action: "craft", item: "club" },
           { action: "repair", item: "club" },
+          { action: "craft", item: "stoneKnife" },
+          { action: "craft", item: "spear" },
+          { action: "craft", item: "fangKnife" },
+          { action: "repair", item: "spear" },
         ],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
@@ -1258,7 +1283,7 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club"],
+    items: ["club", "stoneKnife", "spear"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -1274,6 +1299,18 @@ const ROWS = [
     actions: ["strike", "kick", "dodge", "spark", "gust", "equip"],
     conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
     items: [],
+  },
+  {
+    event: { kind: "beaten", creature: "wolf" },
+    actions: [],
+    conditions: [],
+    items: ["wolfHide", "wolfFang", "fangKnife"],
+  },
+  {
+    event: { kind: "beaten", creature: "bear" },
+    actions: [],
+    conditions: [],
+    items: ["bearFur"],
   },
   {
     // D-195: the action is discovered with its tree.
@@ -1407,6 +1444,12 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "torch",
     "herb",
     "poultice",
+    "wolfHide",
+    "wolfFang",
+    "bearFur",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
   ]);
 });
 

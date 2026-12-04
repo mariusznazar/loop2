@@ -24,4 +24,9 @@ export type Revelation =
   /** A skill tree revealed with its first discovered action. */
   | { kind: "treeDiscovered"; skill: SkillId }
   /** A creature attack, which reveals combat conditions and actions. */
-  | { kind: "attacked"; creature: CreatureId };
+  | { kind: "attacked"; creature: CreatureId }
+  /**
+   * The first beaten attack of the creature, read in the game minute its turns resolve, whether or not
+   * the backpack had room for what it leaves (D-128, D-480).
+   */
+  | { kind: "beaten"; creature: CreatureId };

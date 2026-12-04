@@ -128,7 +128,7 @@ function wordsOf(resource: ResourceId) {
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
 type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair"> & {
-  revealedBy: { kind: string; item: string };
+  revealedBy: { kind: string; item?: string; creature?: string };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -276,6 +276,85 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "herb", count: 2 }], minutes: 15 },
     healing: { health: 40 },
     fits: "pocket",
+  },
+  wolfHide: {
+    name: "skóra wilka",
+    plural: { few: "skóry wilka", many: "skór wilka" },
+    icon: "animal-hide",
+    iconTitle: "Animal hide icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "counted",
+  },
+  wolfFang: {
+    name: "kieł wilka",
+    plural: { few: "kły wilka", many: "kłów wilka" },
+    icon: "saber-tooth",
+    iconTitle: "Saber tooth icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "counted",
+  },
+  bearFur: {
+    name: "futro niedźwiedzia",
+    plural: { few: "futra niedźwiedzia", many: "futer niedźwiedzia" },
+    icon: "paw",
+    iconTitle: "Paw icon",
+    revealedBy: { kind: "beaten", creature: "bear" },
+    keeping: "counted",
+  },
+  stoneKnife: {
+    name: "kamienny nóż",
+    plural: { few: "kamienne noże", many: "kamiennych noży" },
+    icon: "plain-dagger",
+    iconTitle: "Plain dagger icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "stone", count: 2 }], minutes: 10 },
+    fits: "mainHand",
+    weapon: { damage: 8, blows: 30 },
+    // The widths and the bonuses of the draw, as those of the club (D-472, D-18).
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+  },
+  spear: {
+    name: "włócznia",
+    plural: { few: "włócznie", many: "włóczni" },
+    icon: "stone-spear",
+    iconTitle: "Stone spear icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stick", count: 1 },
+        { item: "stone", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 15,
+    },
+    fits: "mainHand",
+    weapon: { damage: 14, blows: 16 },
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
+    binding: true,
+    repair: { uses: { item: "rope", count: 1 }, blows: 10 },
+  },
+  fangKnife: {
+    name: "nóż z kła",
+    plural: { few: "noże z kła", many: "noży z kła" },
+    icon: "bone-knife",
+    iconTitle: "Bone knife icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "piece-by-piece",
+    recipe: { uses: [{ item: "wolfFang", count: 1 }], minutes: 10 },
+    fits: "mainHand",
+    weapon: { damage: 10, blows: 36 },
+    drawn: {
+      damage: { width: 4, bonus: 1 },
+      blows: { width: 6, bonus: 2 },
+    },
   },
 } as const satisfies Record<ResourceId, ItemRow> & Record<string, ItemRow>;
 

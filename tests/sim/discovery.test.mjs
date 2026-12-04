@@ -519,7 +519,8 @@ const ROWS = [
     }),
     actions: [],
     conditions: [],
-    items: ["club"],
+    // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it.
+    items: ["club", "stoneKnife", "spear"],
     trees: [],
     creatures: [],
   },

@@ -963,7 +963,11 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     const finished = finishMinute(stepped, map, program);
     // Collect the entire minute once in catalog order, including its attack, after the
     // earlier discovery has already informed the program used by this final phase.
-    const together = finished.events.some((event) => event.kind === "attacked")
+    const together = finished.events.some(
+      (event) =>
+        event.kind === "attacked" ||
+        (event.kind === "combatEnded" && event.outcome === "creatureDefeated"),
+    )
       ? discover(beforeUnderstanding, run, finished.run, [
           ...stepped.events,
           ...finished.events,

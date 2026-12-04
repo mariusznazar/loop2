@@ -32,8 +32,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
 /**
  * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
- * the firewood, the torch, the herb and the poultice. A backpack or a chest of the saved game holds
- * every item of the data, so a count written out with the items of its version gains these six.
+ * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
+ * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
+ * fang knife. A backpack or a chest of the saved game holds every item of the data, so a count written out
+ * with the items of its version gains these twelve.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -43,6 +45,12 @@ const withCatalogItems = (counts) => ({
   torch: 0,
   herb: 0,
   poultice: 0,
+  wolfHide: 0,
+  wolfFang: 0,
+  bearFur: 0,
+  stoneKnife: 0,
+  spear: 0,
+  fangKnife: 0,
 });
 
 // The saved documents of versions 1 and 2 of the shape stay below as they were, written out by
@@ -992,7 +1000,13 @@ const DOCUMENT_V10 = {
       ...RUN_RECORD,
       character: {
         ...DOCUMENT_V9.game.run.character,
-        backpack: withCatalogItems({ stick: 4, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
+        backpack: withCatalogItems({
+          stick: 4,
+          berry: 2,
+          moss: 1,
+          fiber: 0,
+          bandage: 1,
+        }),
       },
       current: {
         ...activityOf(4, { kind: "craft", item: "bandage" }),
@@ -1080,7 +1094,13 @@ const LAST_COMBAT_V11 = {
       pocket1: "bandage",
       pocket2: "bandage",
     },
-    backpack: withCatalogItems({ stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 0 }),
+    backpack: withCatalogItems({
+      stick: 3,
+      berry: 2,
+      moss: 1,
+      fiber: 0,
+      bandage: 0,
+    }),
   },
 };
 
@@ -1194,7 +1214,13 @@ const LAST_COMBAT = {
     ],
     ruleStarts: { 3: 2, 7: 1, 8: 2 },
     gear: { ...EMPTY_GEAR, mainHand: "stick" },
-    backpack: withCatalogItems({ stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
+    backpack: withCatalogItems({
+      stick: 3,
+      berry: 2,
+      moss: 1,
+      fiber: 0,
+      bandage: 1,
+    }),
   },
 };
 

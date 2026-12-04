@@ -435,6 +435,10 @@ function happened(
 
   const attacked = eventOf(events, "attacked");
   if (attacked) found.push({ kind: "attacked", creature: attacked.creature });
+  // The turns of an encounter resolve beaten in this minute: the creature of the encounter is beaten (D-128).
+  const resolved = eventOf(events, "combatEnded");
+  if (resolved?.outcome === "creatureDefeated" && after.lastCombat)
+    found.push({ kind: "beaten", creature: after.lastCombat.creatureId });
 
   const finished = eventOf(events, "activityFinished");
   if (finished?.activity.kind !== "rule") return found;

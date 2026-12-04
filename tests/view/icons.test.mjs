@@ -209,7 +209,8 @@ const TITLES = {
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
- * the catalog's six, in the order of the data (items.ts). The mushroom and the herb are resources, so
+ * the catalog's six, then the loot of the beaten creatures and the three weapons, in the order of the data
+ * (items.ts). The mushroom and the herb are resources, so
  * they take their words from their resource row.
  */
 const ITEM_ICONS = [
@@ -227,6 +228,12 @@ const ITEM_ICONS = [
   { name: "pochodnia", icon: "primitive-torch" },
   { name: "zioło", icon: "herbs-bundle" },
   { name: "okład z ziół", icon: "arm-bandage" },
+  { name: "skóra wilka", icon: "animal-hide" },
+  { name: "kieł wilka", icon: "saber-tooth" },
+  { name: "futro niedźwiedzia", icon: "paw" },
+  { name: "kamienny nóż", icon: "plain-dagger" },
+  { name: "włócznia", icon: "stone-spear" },
+  { name: "nóż z kła", icon: "bone-knife" },
 ];
 
 /** Where the lines of the section after the items' stand: the two campfires' and the actions'. */
@@ -343,7 +350,9 @@ test("the section credits the extinguished campfire's icon, by Delapouite, right
 test("the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
-  const bandageAt = ITEM_ICONS.findIndex((item) => item.icon === "first-aid-kit");
+  const bandageAt = ITEM_ICONS.findIndex(
+    (item) => item.icon === "first-aid-kit",
+  );
   assert.equal(bandageAt, 7);
   assert.equal(
     textOfMarkup(items[bandageAt]),

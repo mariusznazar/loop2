@@ -56,7 +56,7 @@ function deepFreeze(value) {
 }
 
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
-test("every row of the items carries the mark of its keeping, and only the club is kept piece by piece", () => {
+test("every row of the items carries the mark of its keeping, and the club and the three weapons of the catalog are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
   for (const [id, item] of Object.entries(ITEMS))
     assert.ok(
@@ -65,7 +65,7 @@ test("every row of the items carries the mark of its keeping, and only the club 
     );
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].keeping === "piece-by-piece"),
-    ["club"],
+    ["club", "stoneKnife", "spear", "fangKnife"],
   );
   for (const id of [
     "stone",
@@ -78,7 +78,11 @@ test("every row of the items carries the mark of its keeping, and only the club 
   ])
     assert.equal(ITEMS[id].keeping, "counted", id);
   for (const id of Object.keys(ITEMS))
-    assert.equal(keptPieceByPiece(id), id === "club", id);
+    assert.equal(
+      keptPieceByPiece(id),
+      ["club", "stoneKnife", "spear", "fangKnife"].includes(id),
+      id,
+    );
 });
 
 // Catches a kind told apart by its name: the mark of the row decides, so a later kind comes by the
@@ -265,39 +269,39 @@ test("a won piece, with no maker, is drawn by the same function as a made one, f
 });
 
 /** A row of a kind kept piece by piece that no map, recipe or tree of the game holds. */
-const SPEAR = {
+const PIKE = {
   ...ITEMS.club,
-  name: "włócznia",
+  name: "dzida",
   keeping: "piece-by-piece",
   weapon: { damage: 30, blows: 10 },
   drawn: { damage: { width: 2, bonus: 3 }, blows: { width: 0, bonus: 1 } },
 };
 /** The same, whose making no skill of the game grows. */
-const SLING = { ...SPEAR, name: "proca" };
+const SLING = { ...PIKE, name: "proca" };
 
 // Catches a kind named in the code of the simulation: a kind laid in the data by a row alone is kept
 // piece by piece, gets its numbers from its row and its skill from the pairs of the data.
 test("a kind laid in the data with the mark and its numbers is drawn by its row, and its skill is the one whose pair names its making", () => {
   // decision: D-469 "A piece of a kind kept piece by piece carries numbers of its own, so that two swords are two different swords"
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
-  assert.ok(!Object.hasOwn(ITEMS, "spear"), "precondition: no item spear");
+  assert.ok(!Object.hasOwn(ITEMS, "pike"), "precondition: no item pike");
   assert.ok(!Object.hasOwn(ITEMS, "sling"), "precondition: no item sling");
   const pairs = SKILLS.toolmaking.grownBy;
   const pairCount = pairs.length;
-  ITEMS.spear = SPEAR;
+  ITEMS.pike = PIKE;
   ITEMS.sling = SLING;
-  pairs.push({ action: "craft", item: "spear" });
+  pairs.push({ action: "craft", item: "pike" });
   try {
-    assert.equal(keptPieceByPiece("spear"), true);
-    assert.deepEqual(pieceOfKind("spear").numbers, { damage: 30, blows: 10 });
+    assert.equal(keptPieceByPiece("pike"), true);
+    assert.deepEqual(pieceOfKind("pike").numbers, { damage: 30, blows: 10 });
     for (const state of STATES.slice(0, 60)) {
-      const third = drawPiece("spear", maker(3, { strongBinding: 2 }), state);
+      const third = drawPiece("pike", maker(3, { strongBinding: 2 }), state);
       assert.ok(
         [35, 36, 37].includes(third.piece.numbers.damage),
         `damage ${third.piece.numbers.damage}`,
       );
       assert.equal(third.piece.numbers.blows, 10 + 2 * 1 + 2 * 5, "blows");
-      const first = drawPiece("spear", maker(1), state);
+      const first = drawPiece("pike", maker(1), state);
       assert.equal(first.piece.numbers.blows, 10);
       assert.ok([29, 30, 31].includes(first.piece.numbers.damage));
       // No tree grows the making of the sling: its maker's level moves nothing.
@@ -313,7 +317,7 @@ test("a kind laid in the data with the mark and its numbers is drawn by its row,
     }
   } finally {
     pairs.pop();
-    delete ITEMS.spear;
+    delete ITEMS.pike;
     delete ITEMS.sling;
   }
   assert.equal(

@@ -82,6 +82,12 @@ ENTRIES = (
     {"kind": "item", "id": "torch", "name": "pochodnia"},
     {"kind": "item", "id": "herb", "name": "zioło"},
     {"kind": "item", "id": "poultice", "name": "okład z ziół"},
+    {"kind": "item", "id": "wolfHide", "name": "skóra wilka"},
+    {"kind": "item", "id": "wolfFang", "name": "kieł wilka"},
+    {"kind": "item", "id": "bearFur", "name": "futro niedźwiedzia"},
+    {"kind": "item", "id": "stoneKnife", "name": "kamienny nóż"},
+    {"kind": "item", "id": "spear", "name": "włócznia"},
+    {"kind": "item", "id": "fangKnife", "name": "nóż z kła"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
 
