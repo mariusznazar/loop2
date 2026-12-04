@@ -18,10 +18,15 @@ wytyczne kodowania.
 | `src/browser/sim/action-targets.ts`    | copy        | —        |
 | `src/browser/sim/body.ts`              | copy        | —        |
 | `src/browser/sim/character.ts`         | copy        | —        |
+| `src/browser/sim/combat-spells.ts`     | copy        | —        |
 | `src/browser/sim/combat.ts`            | copy        | —        |
+| `src/browser/sim/gear.ts`              | copy        | —        |
 | `src/browser/sim/hex.ts`               | copy        | —        |
+| `src/browser/sim/judging-record.ts`    | copy        | —        |
+| `src/browser/sim/judging.ts`           | copy        | —        |
 | `src/browser/sim/layout.ts`            | copy        | —        |
 | `src/browser/sim/loop.ts`              | do not copy | —        |
+| `src/browser/sim/loot.ts`              | copy        | —        |
 | `src/browser/sim/map-card.ts`          | copy        | —        |
 | `src/browser/sim/pieces.ts`            | copy        | —        |
 | `src/browser/sim/previous-programs.ts` | copy        | —        |
@@ -31,10 +36,14 @@ wytyczne kodowania.
 | `src/browser/sim/run-record.ts`        | copy        | —        |
 | `src/browser/sim/run.ts`               | copy        | —        |
 | `src/browser/sim/skills.ts`            | do not copy | —        |
+| `src/browser/sim/solving.ts`           | copy        | —        |
+| `src/browser/sim/spells.ts`            | copy        | —        |
 | `src/browser/sim/trip.ts`              | copy        | —        |
 | `src/browser/sim/types.ts`             | copy        | —        |
 | `src/browser/sim/understanding.ts`     | copy        | —        |
+| `src/browser/sim/wear.ts`              | copy        | —        |
 | `src/browser/sim/world.ts`             | copy        | —        |
+| `src/browser/sim/worn.ts`              | copy        | —        |
 
 ## Rules
 
