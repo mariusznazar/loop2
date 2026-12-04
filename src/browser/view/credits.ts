@@ -294,6 +294,36 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/delapouite/arm-bandage.html",
     changes: CHANGES,
   },
+  "animal-hide": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/animal-hide.html",
+    changes: CHANGES,
+  },
+  "saber-tooth": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/saber-tooth.html",
+    changes: CHANGES,
+  },
+  paw: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/paw.html",
+    changes: CHANGES,
+  },
+  "plain-dagger": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/plain-dagger.html",
+    changes: CHANGES,
+  },
+  "stone-spear": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/stone-spear.html",
+    changes: CHANGES,
+  },
+  "bone-knife": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/bone-knife.html",
+    changes: CHANGES,
+  },
 };
 
 /**

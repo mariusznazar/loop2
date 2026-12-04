@@ -198,6 +198,12 @@ const TITLES = {
   "primitive-torch": "Primitive torch icon",
   "herbs-bundle": "Herbs bundle icon",
   "arm-bandage": "Arm bandage icon",
+  "animal-hide": "Animal hide icon",
+  "saber-tooth": "Saber tooth icon",
+  paw: "Paw icon",
+  "plain-dagger": "Plain dagger icon",
+  "stone-spear": "Stone spear icon",
+  "bone-knife": "Bone knife icon",
 };
 
 /**
