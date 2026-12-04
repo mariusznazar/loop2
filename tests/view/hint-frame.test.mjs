@@ -3,13 +3,16 @@
 // boxes itself, as tests/view/rule-window.test.mjs does; the look of the frame is the browser check's
 // (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls after
 // it in its area and under its box out of reach while it stands, and a window of a rule lying over it
-// takes the frame's close button out of reach and nothing inside the window.
+// takes the frame's close button out of reach and nothing inside the window. A stack off the screen
+// does neither, a change of size is read with no new drawing, and the focus of a frame that goes
+// stays on a control.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 
-// The boxes of the probes, the controls of the screen around the frame, as `[top, bottom]`.
+// The boxes of the probes, the controls of the screen around the frame, as `[top, bottom]`; a box
+// may give `left` and `right` after them, which are 0 where it does not.
 const PROBES = {
   before: [120, 160],
   under: [160, 180],
@@ -48,14 +51,15 @@ function boxOf(element, boxes) {
     return boxes[frame.querySelector(".hint-text").textContent];
   }
   if (element.matches(".rule-panel")) return boxes.panel;
-  return PROBES[element.dataset.probe];
+  return boxes[element.dataset.probe] ?? PROBES[element.dataset.probe];
 }
 
 /** Gives each element of the page the box `boxes` gives it, read at each call so that a case can move it. */
 function layOut(window, boxes) {
   window.Element.prototype.getBoundingClientRect = function box() {
-    const [top, bottom] = boxOf(this, boxes) ?? [0, 0];
-    return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top };
+    const [top, bottom, left = 0, right = 0] = boxOf(this, boxes) ?? [0, 0];
+    const width = right - left;
+    return { top, bottom, left, right, width, height: bottom - top };
   };
 }
 
@@ -239,5 +243,146 @@ test("a frame whose box lies whole under the window is not shown while it covers
     );
     await render(propsOf({ onShown, over: panel }));
     assert.deepEqual(sorted(shown), ["1", "2"], "each hint once");
+  });
+});
+
+// Breaks: the reach measured from the top to the bottom alone, which takes out of reach a control
+// that stands beside the frame, as the program's column stands beside the world; and a frame that
+// takes out of reach the close button of a stack drawn after it, which is painted over it.
+test("a control beside the frame and the close button of a later stack stay in reach", async () => {
+  await withPage(async ({ document, window }) => {
+    layOut(window, {
+      [FIRST]: [100, 200, 0, 400],
+      [SECOND]: [150, 250, 0, 400],
+      under: [160, 180, 10, 90],
+      beside: [160, 180, 424, 500],
+    });
+    const { host } = screen(document);
+    const first = host.closest(".screen-area");
+    const later = document.createElement("div");
+    first.append(probe(document, "beside"), later);
+    await mountHints(later, propsOf({ hints: [ALL_HINTS[1]] }));
+    await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
+    assert.deepEqual(inertProbes(document), ["under"]);
+    assert.equal(later.querySelector("button").hasAttribute("inert"), false);
+  });
+});
+
+// Breaks: a stack on a hidden screen, whose boxes are no place on the screen, taking controls out of
+// reach; a stack drawn into a part not yet in the page counted as shown.
+test("a stack that is not on the screen, hidden or not yet in the page, takes nothing out of reach and counts no hint", async () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  await withPage(async ({ document, window }) => {
+    layOut(window, { [FIRST]: [100, 200] });
+    const { host } = screen(document);
+    host.hidden = true;
+    const shown = [];
+    const onShown = (id) => shown.push(id);
+    const props = propsOf({ hints: [ALL_HINTS[0]], onShown });
+    await mountHints(host, props);
+    assert.deepEqual(
+      inertProbes(document),
+      [],
+      "a hidden stack covers nothing",
+    );
+    await mountHints(area(document), props);
+    assert.deepEqual(shown, [], "no hint stood on the screen");
+  });
+});
+
+// Breaks: a screen that comes to be shown with no new drawing, as the screen of a map run is after
+// „Wejdź”, whose frames then stand uncounted and cover controls still in reach; a layout changed
+// under the frame never read again; a watch left behind when the stack goes.
+test("a change of size of the area or of a frame is read in the next frame, so a stack shown with no new drawing counts and covers, and the watch stops with the stack", async () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  await withPage(async ({ document, window }) => {
+    const watching = new Set();
+    let changed = null;
+    const frames = [];
+    window.ResizeObserver = class {
+      constructor(callback) {
+        changed = callback;
+      }
+      observe(element) {
+        watching.add(element);
+      }
+      disconnect() {
+        watching.clear();
+      }
+    };
+    window.requestAnimationFrame = (callback) => frames.push(callback);
+    window.cancelAnimationFrame = () => {};
+    layOut(window, { [FIRST]: [100, 200] });
+    const { host } = screen(document);
+    const wrapper = host.closest(".screen-area");
+    wrapper.hidden = true;
+    const shown = [];
+    const onShown = (id) => shown.push(id);
+    const render = await mountHints(
+      host,
+      propsOf({ hints: [ALL_HINTS[0]], onShown }),
+    );
+    assert.ok(watching.has(wrapper), "the area is watched");
+    assert.ok(watching.has(document.querySelector(".hint")), "so is a frame");
+
+    wrapper.hidden = false;
+    await inAct(() => changed([]));
+    assert.deepEqual(shown, [], "nothing read in the watch's callback");
+    await inAct(() => frames.shift()());
+    assert.deepEqual(shown, ["1"]);
+    assert.deepEqual(inertProbes(document), ["under"]);
+
+    await render(propsOf({ hints: [] }));
+    assert.equal(watching.size, 0, "the watch stopped");
+  });
+});
+
+// Breaks: a hint that comes to stand again, as one brought back does at its next moment, taken for
+// the one already reported, so that it never counts as shown and comes back at every moment.
+test("a hint that left the stack and comes to stand in it again is reported as shown again", async () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  await withPage(async ({ document }) => {
+    const { host } = screen(document);
+    const shown = [];
+    const onShown = (id) => shown.push(id);
+    const props = propsOf({ hints: [ALL_HINTS[0]], onShown });
+    const render = await mountHints(host, props);
+    await render(propsOf({ hints: [ALL_HINTS[1]], onShown }));
+    await render(props);
+    await render(propsOf({ hints: [], onShown }));
+    await render(props);
+    assert.deepEqual(shown, ["1", "2", "1", "1"]);
+  });
+});
+
+// Breaks: the focus left to fall to the page where the only hint of a stack goes, by „✕” or at the
+// end of its moment; the focus given to a control before the frame while one stands under it; the
+// focus taken from a control the player stands on elsewhere.
+test("a stack that goes while its close button has the focus gives it to the control under its place, or before it where none is under, and takes no focus from elsewhere", async () => {
+  await withPage(async ({ document }) => {
+    const { host } = screen(document);
+    const one = propsOf({ hints: [ALL_HINTS[0]] });
+    const none = propsOf({ hints: [] });
+    const render = await mountHints(host, one);
+    const probeNamed = (name) =>
+      document.querySelector(`[data-probe="${name}"]`);
+    const focused = () => document.activeElement.dataset.probe;
+
+    await inAct(() => closeButton(document).focus());
+    await press(closeButton(document));
+    await render(none);
+    assert.equal(focused(), "under", "after „✕”");
+
+    await render(one);
+    await inAct(() => probeNamed("elsewhere").focus());
+    await render(none);
+    assert.equal(focused(), "elsewhere", "a focus elsewhere stays");
+
+    probeNamed("under").remove();
+    probeNamed("elsewhere").remove();
+    await render(one);
+    await inAct(() => closeButton(document).focus());
+    await render(none);
+    assert.equal(focused(), "before", "nothing under the place");
   });
 });

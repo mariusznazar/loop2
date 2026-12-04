@@ -1,7 +1,7 @@
 /**
  * The group of the kitchen-sink page that shows the frame of a hint of the tutorial (D-45, D-482): one
- * hint at rest, two hints in one stack, and one hint with its „✕” under the pointer, from texts made up
- * here, and the reason each state the page cannot hold does not apply. Like every module of the page,
+ * hint at rest, two hints in one stack, and one hint with its „✕” under the pointer and at the focus,
+ * from texts made up here, and the reason each other state does not apply. Like every module of the page,
  * it stands in `src/browser/kitchen-sink/`, so nothing of it is compiled into what `npm run build` writes.
  */
 import type { ReactNode } from "react";
@@ -27,7 +27,7 @@ function HintSample({
   state,
 }: {
   hints: readonly HintText[];
-  state: "default" | "hover";
+  state: "default" | "hover" | "focus";
 }): ReactNode {
   return (
     <Forced state={state}>
@@ -61,6 +61,10 @@ export function HintsSection() {
         <figure className="hint-figure">
           <HintSample hints={ONE} state="hover" />
           <figcaption>„✕” pod kursorem</figcaption>
+        </figure>
+        <figure className="hint-figure">
+          <HintSample hints={ONE} state="focus" />
+          <figcaption>„✕” przy fokusie</figcaption>
         </figure>
         <p className="hint-reasons">
           {reason(
