@@ -124,7 +124,7 @@ test("the chosen „Napraw” shows its target and its price: „Napraw — Tłu
   );
 });
 
-test("„Uderz” has no price at its cell, and its targets are „Patyk” and „Tłuk”, each with no price", () => {
+test("„Uderz” has no price at its cell, and its targets are the weapons of the data, „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, each with no price", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name, in the same text as the name, so that it takes the name's role and dims with a greyed cell"
   // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const state = newKnowingGame();
@@ -142,11 +142,14 @@ test("„Uderz” has no price at its cell, and its targets are „Patyk” and 
     [
       ["Patyk", false],
       ["Tłuk", false],
+      ["Kamienny nóż", false],
+      ["Włócznia", false],
+      ["Nóż z kła", false],
     ],
   );
   assert.deepEqual(
     targets.map((target) => target.chosen),
-    [true, false],
+    [true, false, false, false, false],
     "the held target, the stick, is the chosen one",
   );
   assert.equal(actionFieldValue(state, STRIKE), "Uderz — Patyk");

@@ -143,14 +143,44 @@ test("the action „Załóż” takes the items whose row names a place, and no 
     item: "bandage",
   });
   // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
-  // poultice takes a pocket beside the bandage (D-456).
+  // poultice takes a pocket beside the bandage (D-456). Every item whose row names a place is a target,
+  // in the order of the data: the stone knife, the spear, the fang knife, the clothing and the shield
+  // of the catalog among them.
   assert.deepEqual(
     picks.map((cell) => cell.label),
-    ["Patyk", "Tłuk", "Opatrunek", "Okład z ziół"],
+    [
+      "Patyk",
+      "Tłuk",
+      "Opatrunek",
+      "Okład z ziół",
+      "Kamienny nóż",
+      "Włócznia",
+      "Nóż z kła",
+      "Czapka z włókna",
+      "Kaftan z włókna",
+      "Nogawice z włókna",
+      "Kaftan ze skóry",
+      "Kaftan z futra",
+      "Tarcza ze skóry",
+    ],
   );
   assert.deepEqual(
     picks.map((cell) => cell.chosen),
-    [false, false, true, false],
+    [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
   );
   assert.equal(ITEMS.stick.fits, "mainHand");
   assert.equal(ITEMS.bandage.fits, "pocket");

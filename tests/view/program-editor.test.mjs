@@ -732,7 +732,12 @@ test("the resource lists offer the resources of every map before sending and the
   assert.deepEqual(game.solvedMaps, []);
   // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data;
   // the mushroom and the herb lie on Las — wataha, which stands before Zbocze in the data, after the four of Las.
-  assert.deepEqual(offeredResources(game), [...LAS, "mushroom", "herb", "stone"]);
+  assert.deepEqual(offeredResources(game), [
+    ...LAS,
+    "mushroom",
+    "herb",
+    "stone",
+  ]);
   const onLas = send(
     createCharacter(withEdgeSolved(game), "Ala").state,
     SENT,
@@ -1443,6 +1448,18 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Pochodnia", false, null],
         ["Zioło", false, null],
         ["Okład z ziół", false, null],
+        ["Skóra wilka", false, null],
+        ["Kieł wilka", false, null],
+        ["Futro niedźwiedzia", false, null],
+        ["Kamienny nóż", false, null],
+        ["Włócznia", false, null],
+        ["Nóż z kła", false, null],
+        ["Czapka z włókna", false, null],
+        ["Kaftan z włókna", false, null],
+        ["Nogawice z włókna", false, null],
+        ["Kaftan ze skóry", false, null],
+        ["Kaftan z futra", false, null],
+        ["Tarcza ze skóry", false, null],
       ],
     );
     const outside = actionTargetPick(newKnowingGame(), {
@@ -1513,6 +1530,15 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["firewood", false, false, null],
       ["torch", false, false, null],
       ["poultice", false, false, null],
+      ["stoneKnife", false, false, null],
+      ["spear", false, false, null],
+      ["fangKnife", false, false, null],
+      ["fiberCap", false, false, null],
+      ["fiberTunic", false, false, null],
+      ["fiberLeggings", false, false, null],
+      ["leatherTunic", false, false, null],
+      ["furTunic", false, false, null],
+      ["hideShield", false, false, null],
     ],
   );
   const bandageCell = crafting.find((cell) => cell.value === "bandage");
@@ -1737,10 +1763,19 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["firewood", false, false],
         ["torch", false, false],
         ["poultice", false, false],
+        ["stoneKnife", false, false],
+        ["spear", false, false],
+        ["fangKnife", false, false],
+        ["fiberCap", false, false],
+        ["fiberTunic", false, false],
+        ["fiberLeggings", false, false],
+        ["leatherTunic", false, false],
+        ["furTunic", false, false],
+        ["hideShield", false, false],
         ["splint", true, false],
       ],
     );
-    assert.equal(craft[7].label, "Szyna (3 patyki)");
+    assert.equal(craft[16].label, "Szyna (3 patyki)");
     const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),
@@ -1813,6 +1848,15 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "firewood",
       "torch",
       "poultice",
+      "stoneKnife",
+      "spear",
+      "fangKnife",
+      "fiberCap",
+      "fiberTunic",
+      "fiberLeggings",
+      "leatherTunic",
+      "furTunic",
+      "hideShield",
     ],
   );
 });
