@@ -241,10 +241,10 @@ export const BRANCHES = {
   carefulFeeding: {
     skill: "campfireCrafting",
     name: "Oszczędne dorzucanie",
-    description: "Dłuższe palenie po dorzuceniu patyka",
+    description: "Dłuższe palenie każdego dorzuconego opału",
     costs: [1, 1, 2],
     effect: { kind: "fuel", amount: 5 },
-    preview: { base: 20, step: 5, unit: "min" },
+    preview: { base: 0, step: 5, unit: "min dodatkowego palenia" },
   },
   neatConstruction: {
     skill: "campfireCrafting",
@@ -335,10 +335,10 @@ export const BRANCHES = {
   strongerRoll: {
     skill: "tending",
     name: "Mocniejszy zwój",
-    description: "Opatrunek leczy więcej.",
+    description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
     effect: { kind: "healing", amount: 5 },
-    preview: { base: 25, step: 5, unit: "zdrowia" },
+    preview: { base: 0, step: 5, unit: "dodatkowego zdrowia" },
   },
   deftHand: {
     skill: "tending",

@@ -251,19 +251,19 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
   });
   assert.equal(
     branchText(tended({}), "strongerRoll"),
-    "Mocniejszy zwój 0/3 — Opatrunek leczy więcej. · teraz 25 zdrowia → po kupnie 30 zdrowia · cena 1",
+    "Mocniejszy zwój 0/3 — Leczenie przedmiotem leczy więcej. · teraz 0 dodatkowego zdrowia → po kupnie 5 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 1 }), "strongerRoll"),
-    "Mocniejszy zwój 1/3 — Opatrunek leczy więcej. · teraz 30 zdrowia → po kupnie 35 zdrowia · cena 1",
+    "Mocniejszy zwój 1/3 — Leczenie przedmiotem leczy więcej. · teraz 5 dodatkowego zdrowia → po kupnie 10 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 2 }), "strongerRoll"),
-    "Mocniejszy zwój 2/3 — Opatrunek leczy więcej. · teraz 35 zdrowia → po kupnie 40 zdrowia · cena 2",
+    "Mocniejszy zwój 2/3 — Leczenie przedmiotem leczy więcej. · teraz 10 dodatkowego zdrowia → po kupnie 15 dodatkowego zdrowia · cena 2",
   );
   assert.equal(
     branchText(tended({ strongerRoll: 3 }), "strongerRoll"),
-    "Mocniejszy zwój 3/3 — Opatrunek leczy więcej. · teraz 40 zdrowia",
+    "Mocniejszy zwój 3/3 — Leczenie przedmiotem leczy więcej. · teraz 15 dodatkowego zdrowia",
   );
   assert.equal(
     branchText(tended({}), "deftHand"),
@@ -325,7 +325,7 @@ test("the numerical branches of the other trees read as they do today", () => {
       skilled("campfireCrafting", 0, { carefulFeeding: 1 }),
       "carefulFeeding",
     ),
-    "Oszczędne dorzucanie 1/3 — Dłuższe palenie po dorzuceniu patyka · teraz 25 min → po kupnie 30 min · cena 1",
+    "Oszczędne dorzucanie 1/3 — Dłuższe palenie każdego dorzuconego opału · teraz 5 min dodatkowego palenia → po kupnie 10 min dodatkowego palenia · cena 1",
   );
   assert.equal(
     branchText(skilled("dodging", 0, {}), "agileDodge"),

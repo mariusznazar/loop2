@@ -261,10 +261,10 @@ test("the three numerical branches carry their costs, effects, previews and the 
   assert.deepEqual(BRANCHES.strongerRoll, {
     skill: "tending",
     name: "Mocniejszy zwój",
-    description: "Opatrunek leczy więcej.",
+    description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
     effect: { kind: "healing", amount: 5 },
-    preview: { base: 25, step: 5, unit: "zdrowia" },
+    preview: { base: 0, step: 5, unit: "dodatkowego zdrowia" },
   });
   assert.deepEqual(BRANCHES.deftHand, {
     skill: "tending",
