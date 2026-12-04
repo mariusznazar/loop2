@@ -82,7 +82,11 @@ the server or the unsaved game state it kept in the page's memory after a save f
 
 For the blow marker of the health cell of the body row (D-450) the browser view also draws from the
 events the simulation returned, as it does for the scene, and which explanation of the body row
-stands open is the state of the own component of the screen of a map run (D-407).
+stands open is the state of the own component of the screen of a map run (D-407). For the hints of
+the tutorial (D-482) the browser view also draws from a memory of the page, in neither the game
+state nor the save, of which hints have stood on the screen without yet counting as shown and of
+which moments of hints, once begun, still last, and it passes a hint that comes to count as shown
+to a function of the simulation.
 
 The game state stores the moment of the browser's clock at which the page made the game, which the
 page passes to the function that makes a new game, every save and load keeps, and which tells one
@@ -123,14 +127,16 @@ game of an account from another (D-441).
     walking from the place the browser gives for it; the game view keeping whether the end-of-run
     window is open as a memory of the page; the health cell of the body row reading nothing of its
     previous health, and the body row keeping its open explanation in the state of its component, out
-    of the game state and the save
+    of the game state and the save; a hint that stood remembered by the page until its moment ends,
+    and standing again after the player leaves the screen of its place and returns
   - violates: a screen of the game written as a Godot scene; a screen of the browser view that
     replaces the game state with a value no function of the simulation returned; a screen of the
     browser view that writes a program rule straight into the game state; the clock's current
     reading written into the game state on each reading; a field added to the game state, and with
     it to the save, for what the scene's motion or the chronicle needs; the health cell finding a
     blow by comparing health with its previous reading of the game state; the open explanation of
-    the body row kept in the game state or in the save
+    the body row kept in the game state or in the save; the start of a hint's moment, or that a hint
+    stood without yet counting as shown, written into the game state or the save
 - **Origin:** none
 
 *Rationale:* text code and tests give the most leverage in work with AI agents. The simulation does
@@ -188,7 +194,11 @@ in the page's memory, the chronicle costs one more path in the code and its test
 starts from the paragraph of the last encounter, built from the facts the saved state already holds
 (the creature, the minute of the attack, the result), and the entries before the load are gone. That
 choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map
-run, and it is a hypothesis.
+run, and it is a hypothesis. A hint that stood and does not yet count as shown stands again when
+the player returns to its place, which the hints shown in the game state do not tell, so a memory
+of the page holds it; held in the saved game, such facts would change its shape, which only another
+version of the save undoes. Accepted with it: a reload empties that memory, so a hint that did not
+yet count as shown stands again at the next start of its moment.
 *Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and
 collisions became the heart of the game's fun, and rebuilding the proof of concept on another
 engine later is easier and makes more sense; a browser view that draws from the game state
@@ -3984,16 +3994,20 @@ of saving during one is sent after its answer, unless that request is the save b
 goes on (D-97). A save whose body is larger than 64 KiB is not sent and counts
 as refused as too large (D-208).
 
+The game also saves the game state right after a hint of the tutorial (D-482) comes to count as
+shown.
+
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
-- **Relations:** none
+- **Relations:** derives from D-482
 - **Verification:** tests: the game state saved at once after each act of the player that changes
   it — an edit of a program, of the copy and of a trip plan, the acts of the list of programs and
   the pull of a previous save's programs, creating a character, sending one, „Puść w pętlę”,
   „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a
   pause, the one of leaving the screen of a map run included, and a pace — and an act that changes
   nothing sending nothing; a manual map run that ends at a reading, in a death included, saved at
-  once, and a reading that changes the state without ending one sending nothing; one save for a
+  once, and a reading that changes the state without ending one, and brings no hint to count as
+  shown, sending nothing; one save for a
   catch-up whose result ended map runs of earning loops; a save every 30 real seconds only while a
   manual map run passes, and one at the hidden page; the 30-second rhythm and the hidden page
   sending nothing where nothing changed since the save last sent and that save did not fail, a
@@ -4006,9 +4020,11 @@ as refused as too large (D-208).
   test holds:
   - complies: a reading of the clock whose result ended map runs of two earning loops followed by
     one save request; a tab closed while its last save is on its way, nothing holding the page open
-    for the answer
+    for the answer; the end of the character's chill at a reading bringing the hint at the cold,
+    which stood, to count as shown, and one save request following it
   - violates: a save request for each map run of an earning loop that one reading ended; the closing
-    of a tab held back, or a question raised, until its last save is answered
+    of a tab held back, or a question raised, until its last save is answered; a hint that comes to
+    count as shown and that no save carries until the player's next act
 - **Origin:** none
 
 *Rationale:* the player saves nothing by hand, and a closed tab takes at most the last 30 real
@@ -4028,7 +4044,9 @@ quota, and a body over it is never sent; one request at a time also lets each sa
 revision the one before was given (D-209). A save that failed leaves the game state unsent though
 the player changed it, so the hidden page and the rhythm send it again, and a change whose save
 failed has one more chance when the tab closes; the send goes at once as D-208 gives it and takes
-the place of the planned retry.
+the place of the planned retry. A hint that counts as shown does not come back on any device
+(D-482), so the state that counts it is saved at once, also where the end of its moment and no act
+of the player brought it. Accepted with it: a save request that no act of the player caused.
 *Rejected:* leaving the rule as it was, with the cost of a change lost at the closing of the tab
 before a retry succeeds written into this decision — one sentence and no change of the code, but a
 player at a short fault of the server loses the last change; saving only at the player's acts, a
@@ -5141,6 +5159,8 @@ In the browser view `character` means that here is the character and here it is 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
 Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, and `text-disabled` has no threshold as text, while as the track of the bar of practice of a tree on the screen Postać it has a contrast ratio of at least 2:1 against `panel`, a pair of its own and a floor of the product that no criterion of WCAG sets. `control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches; `condition-unmet` has no threshold.
+
+`window-frame` is also the frame of a hint of the tutorial (D-482), with a contrast ratio of at least 3:1 against the colours it touches.
 
 In the body row (D-337) each fill of a bar, `positive`, `satiety-fill` and `text-strong`, has a contrast ratio of at least 3:1 against its track in `highlight` at full opacity, each zone of the scale of temperature, `chill-zone`, `safe-zone` and `danger`, at least 3:1 against `panel`, the marker, `scale-marker`, at least 3:1 against each zone, and the frame of the temperature cell, `warming-frame` or `chill-zone`, at least 3:1 against `panel`; two zones need no ratio against each other, since a narrow gap in the colour of `panel` stands between them. The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from that ratio in its dim phase, the full colour keeping it, and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1.
 
