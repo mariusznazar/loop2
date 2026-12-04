@@ -305,7 +305,11 @@ test("the tile of a pocket with a toporek keeps its icon alone and names the top
       pocket.getAttribute("aria-label"),
       "Kieszeń 1: Toporek — 24/30 użyć, 4 min szybciej",
     );
-    assert.equal(pocket.textContent, "", "the tile keeps its icon alone");
+    assert.equal(pocket.textContent, "", "no words stand on the tile");
+    assert.equal(
+      pocket.querySelector(".icon-mask")?.style.getPropertyValue("--icon"),
+      iconOf("hatchet"),
+    );
     await press(pocket);
     assert.equal(
       headingOf(page.root),
