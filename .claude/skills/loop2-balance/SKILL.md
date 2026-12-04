@@ -113,7 +113,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (29 programs, about 5
+   It prints one row for each map the overlay adds and each reference program (30 programs, about 5
    minutes for one map). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
    with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
@@ -333,7 +333,7 @@ D-429).
 
 ## Timing
 
-A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with the 29 reference
+A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with the 30 reference
 programs took 284 seconds in one run on this computer, with other node processes running beside it, and
 two narrowed rows about 6 seconds. Each call also builds the game, so a short measurement costs about
 two seconds more.
