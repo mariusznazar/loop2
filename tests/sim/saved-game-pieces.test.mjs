@@ -271,12 +271,13 @@ test("pieces load at the edges of what a piece admits", () => {
 // invariant: save-version
 // D-206: the document of version 13 is discarded whole, whatever it holds: its holders keep counts
 // alone, with no pieces, and its map runs no generator state of pieces; version 14 is the one after it,
-// and version 15, which holds what the spells leave, is one before the current version 16, so the pieces
-// of the game of the current version held under version 14 or 15 are discarded with them too.
+// and version 15, which holds what the spells leave, is one before version 16, which holds the verbs
+// with a target, and version 16 is one before the current version 17, so the pieces of the game of the
+// current version held under versions 13 to 16 are discarded with them too.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 16);
-  for (const version of [13, 14, 15])
+  assert.equal(SAVED_GAME_VERSION, 17);
+  for (const version of [13, 14, 15, 16])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithPieces(), version },
@@ -777,6 +778,103 @@ test("a tool kept piece by piece with no shortening or use, a fractional or text
     for (const [name, document] of refused)
       assertRefused(name, document, "shape");
   });
+});
+
+/** A piece of the toporek with its shortening, its uses and the wear it has borne (D-469, D-471). */
+const toporek = (shortening, uses, wear) => ({
+  kind: "stoneHatchet",
+  numbers: { shortening, uses },
+  wear,
+});
+
+/**
+ * The places a toporek can stand in: the chest and the backpacks beside their counts, and the third
+ * pocket of a character, of a map run and of a combat result (D-456, D-469). `TOPOREK_PLACES[at]` puts
+ * `piece` there and sets the count that holds it to one.
+ */
+const TOPOREK_PLACES = {
+  "the chest": (game, piece) => {
+    game.team.chest.pieces.stoneHatchet = 1;
+    game.team.chestPieces.push(piece);
+  },
+  "the map run's backpack": (game, piece) => {
+    game.run.character.backpack.stoneHatchet = 1;
+    game.run.character.backpackPieces.push(piece);
+  },
+  "the combat result's backpack": (game, piece) => {
+    fought(game).backpack.stoneHatchet = 1;
+    fought(game).backpackPieces.push(piece);
+  },
+  "the team's character's pocket": (game, piece) => {
+    game.team.characters[0].gear.pocket3 = "stoneHatchet";
+    game.team.characters[0].gearPieces.pocket3 = piece;
+  },
+  "the map run's pocket": (game, piece) => {
+    game.run.character.gear.pocket3 = "stoneHatchet";
+    game.run.character.gearPieces.pocket3 = piece;
+  },
+  "the combat result's pocket": (game, piece) => {
+    fought(game).gear.pocket3 = "stoneHatchet";
+    fought(game).gearPieces.pocket3 = piece;
+  },
+};
+
+/** The document of `documentWithPieces` with the toporek `piece` in the place `at` names. */
+function withToporekAt(at, piece) {
+  return changed((game) => TOPOREK_PLACES[at](game, piece));
+}
+
+// invariant: save-version
+// Catches a load that refuses a toporek at the edges of its numbers, a shortening of 1, uses of 1 or a
+// wear one below its uses, in any place a toporek can stand.
+test("a toporek kept piece by piece loads at the edges of its numbers, with a wear below its uses, in each place", () => {
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
+  const pieces = [toporek(1, 1, 0), toporek(1, 2, 1), toporek(4, 30, 29)];
+  for (const at of Object.keys(TOPOREK_PLACES))
+    for (const piece of pieces)
+      assert.equal(
+        loadSavedGame(structuredClone(withToporekAt(at, piece))).ok,
+        true,
+        `${at}: ${JSON.stringify(piece)}`,
+      );
+});
+
+// invariant: save-version
+// Catches a load that admits a toporek with the numbers of another kind, a number outside its bounds or
+// a wear at its uses or above, which a toporek the game made could never carry, in any place it can stand.
+test("a toporek with the numbers of another kind, a number outside its bounds or a wear at its uses is refused whole as shape, at each place", () => {
+  // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
+  // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
+  const refused = [
+    [
+      "the numbers of a club",
+      { kind: "stoneHatchet", numbers: { damage: 4, blows: 30 }, wear: 0 },
+    ],
+    [
+      "a number missing",
+      { kind: "stoneHatchet", numbers: { shortening: 4 }, wear: 0 },
+    ],
+    [
+      "a number added",
+      {
+        kind: "stoneHatchet",
+        numbers: { shortening: 4, uses: 30, blows: 3 },
+        wear: 0,
+      },
+    ],
+    ["shortening 0", toporek(0, 30, 0)],
+    ["uses 0", toporek(4, 0, 0)],
+    ["shortening fractional", toporek(1.5, 30, 0)],
+    ["uses text", toporek(4, "30", 0)],
+    ["uses beyond the safe integers", toporek(4, 2 ** 53, 0)],
+    ["wear at its uses", toporek(4, 30, 30)],
+    ["wear above its uses", toporek(4, 30, 31)],
+    ["wear below 0", toporek(4, 30, -1)],
+  ];
+  for (const at of Object.keys(TOPOREK_PLACES))
+    for (const [name, piece] of refused)
+      assertRefused(`${at}: ${name}`, withToporekAt(at, piece), "shape");
 });
 
 const HOSTILE_VALUES = [

@@ -118,9 +118,11 @@ import type {
  * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
  * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
  * D-195). Version 16 holds the three verbs that took a target, „Zjedz”, „Zasil” and „Zapal”, each with
- * its item in every program and every action where it stands (D-443, D-401).
+ * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
+ * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
+ * (D-469, D-471, D-206).
  */
-export const SAVED_GAME_VERSION = 16;
+export const SAVED_GAME_VERSION = 17;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };

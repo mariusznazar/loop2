@@ -222,7 +222,7 @@ test("Otulina and the nature energy of a result load at the edges of their range
 // record of a manual map run no minutes of „Otul”, „Wyczuj” or „Odnów”. Version 15 is the one after it.
 test("a document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 16);
+  assert.equal(SAVED_GAME_VERSION, 17);
   assertRefused(
     "the game of the current version held under version 14",
     { ...documentWithSpells(), version: 14 },
@@ -581,7 +581,7 @@ function documentWithSpellTurns(gustSpell) {
 // won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
 test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  assert.equal(SAVED_GAME_VERSION, 16, "no second raise of the version");
+  assert.equal(SAVED_GAME_VERSION, 17, "no second raise of the version");
   const document = documentWithSpellTurns(GALE_BOUGHT);
   assertLoads("the three turns", structuredClone(document));
   const { state } = loadSavedGame(structuredClone(document));
