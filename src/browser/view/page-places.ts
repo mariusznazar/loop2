@@ -149,6 +149,8 @@ export type PagePlacesOptions = {
   waiting: Waiting;
   /** The bar's „Wyloguj”, which the page runs. */
   onLogout: () => void;
+  /** The bar's „Pokaż podpowiedzi od nowa”, which the page runs on the game standing. */
+  onRestoreHints: () => void;
   /** The waiting screen's „Spróbuj ponownie”, which the page runs. */
   onRetry: () => void;
 };
@@ -185,6 +187,7 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
   const bar = createMenuBar({
     client: options.client,
     onLogout: options.onLogout,
+    onRestoreHints: options.onRestoreHints,
     props: NAME_ALONE,
   });
   // The row of the failure: drawn now, hidden, and only shown at an error (D-323, D-407). It stands

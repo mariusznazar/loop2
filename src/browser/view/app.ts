@@ -405,6 +405,10 @@ export function startApp(
     client,
     waiting: { kind: "asking", text: CHECKING_SESSION },
     onLogout: () => logOut(page),
+    onRestoreHints: () => {
+      const shown = places.shown();
+      if (shown.kind === "game") shown.view.restoreHints();
+    },
     onRetry: () => {
       void checkSession(page);
     },

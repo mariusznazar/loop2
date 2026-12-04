@@ -3,8 +3,8 @@
  * name on a waiting screen (D-262). Over the game it holds the items Siedziba, Mapy, Programy and
  * Wiedza, as links to their screens and with no icons, the item of the place the player is at marked
  * (D-277), where the page gives it „Wróć do przejścia · {mapa} · minuta {m}”, and the menu „Konto” with the
- * account's address, „Wyloguj” and, for an unconfirmed address, the sentence about it with
- * „Wyślij ponownie” (D-157, D-97).
+ * account's address, „Pokaż podpowiedzi od nowa”, „Wyloguj” and, for an unconfirmed address, the sentence
+ * about it with „Wyślij ponownie” (D-157, D-97, D-280).
  *
  * Like the login card, the bar is a screen in React behind one boundary, `createMenuBar` (D-36): an
  * element of its own for the page to place, a first render that is synchronous, `update(props)` and
@@ -60,6 +60,8 @@ export type MenuBarOptions = {
   client: Pick<AccountClient, "sendConfirmationMessage">;
   /** Called when the player asks for „Wyloguj”; the page then gives the bar `logout.waiting`. */
   onLogout: () => void;
+  /** Called when the player asks for „Pokaż podpowiedzi od nowa”; the page brings the hints back. */
+  onRestoreHints: () => void;
   props: MenuBarProps;
 };
 
@@ -100,12 +102,42 @@ const ITEMS: readonly {
   },
 ];
 
+type RestoreHintsProps = {
+  onRestoreHints: () => void;
+};
+
+/**
+ * The item „Pokaż podpowiedzi od nowa” (D-280) and, after a click on it, the sentence under it
+ * (D-285). It stands only in the open menu, so the sentence is gone when the menu opens again. The
+ * item is never disabled.
+ */
+function RestoreHints({ onRestoreHints }: RestoreHintsProps) {
+  const [said, setSaid] = useState(false);
+  return (
+    <>
+      <ReactButton
+        text="Pokaż podpowiedzi od nowa"
+        onClick={() => {
+          setSaid(true);
+          onRestoreHints();
+        }}
+      />
+      {said ? (
+        <p className="account-menu-sentence" aria-live="polite">
+          Podpowiedzi wrócą, gdy przyjdzie ich chwila.
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 type AccountMenuProps = {
   client: MenuBarOptions["client"];
   account: Account;
   registrationMessage: ConfirmationMessage | null;
   logout: MenuBarProps["logout"];
   onLogout: () => void;
+  onRestoreHints: () => void;
 };
 
 /**
@@ -118,6 +150,7 @@ function AccountMenu({
   registrationMessage,
   logout,
   onLogout,
+  onRestoreHints,
 }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
   const [sentence, setSentence] = useState<Sentence>(() =>
@@ -273,6 +306,7 @@ function AccountMenu({
             </div>
           ) : null}
           <div className="account-menu-logout">
+            <RestoreHints onRestoreHints={onRestoreHints} />
             <ReactButton
               text="Wyloguj"
               waitingText={logout.waiting ? "Wylogowywanie…" : null}
@@ -297,11 +331,17 @@ function AccountMenu({
 type MenuBarViewProps = {
   client: MenuBarOptions["client"];
   onLogout: () => void;
+  onRestoreHints: () => void;
   props: MenuBarProps;
 };
 
 /** The bar: the name, over the game the items and the menu „Konto”. */
-function MenuBarView({ client, onLogout, props }: MenuBarViewProps) {
+function MenuBarView({
+  client,
+  onLogout,
+  onRestoreHints,
+  props,
+}: MenuBarViewProps) {
   const { account, screen, returnEntry } = props;
   if (account === null) {
     return (
@@ -337,6 +377,7 @@ function MenuBarView({ client, onLogout, props }: MenuBarViewProps) {
         registrationMessage={props.registrationMessage}
         logout={props.logout}
         onLogout={onLogout}
+        onRestoreHints={onRestoreHints}
       />
     </nav>
   );
@@ -358,6 +399,7 @@ export function createMenuBar(options: MenuBarOptions): MenuBar {
         <MenuBarView
           client={options.client}
           onLogout={options.onLogout}
+          onRestoreHints={options.onRestoreHints}
           props={props}
         />,
       );
