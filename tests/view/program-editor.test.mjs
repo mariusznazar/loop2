@@ -730,8 +730,9 @@ test("the resource lists offer the resources of every map before sending and the
   // D-289: with no map run every discovered target may be picked, whichever maps are open.
   const game = newKnowingGame();
   assert.deepEqual(game.solvedMaps, []);
-  // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data.
-  assert.deepEqual(offeredResources(game), [...LAS, "stone"]);
+  // The stone lies only on Zbocze, so it stands after the resources of Las, whose maps come first in the data;
+  // the mushroom and the herb lie on Las — wataha, which stands before Zbocze in the data, after the four of Las.
+  assert.deepEqual(offeredResources(game), [...LAS, "mushroom", "herb", "stone"]);
   const onLas = send(
     createCharacter(withEdgeSolved(game), "Ala").state,
     SENT,
@@ -761,7 +762,13 @@ test("the resource lists offer the resources of every map before sending and the
     "slope",
     "precondition: the run is on Zbocze",
   );
-  assert.deepEqual(offeredResources(onSlope), ["stone", "stick", "berry"]);
+  assert.deepEqual(offeredResources(onSlope), [
+    "stone",
+    "stick",
+    "berry",
+    "mushroom",
+    "herb",
+  ]);
 });
 
 // D-124, D-121. Hand-written

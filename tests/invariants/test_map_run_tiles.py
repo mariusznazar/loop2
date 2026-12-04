@@ -84,6 +84,8 @@ MAP_RESOURCES = {
         {"id": "berry", "stock": 8},
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
     ),
     "forestDeep2": (
         {"id": "stick", "stock": 12},
@@ -108,6 +110,8 @@ MAP_RESOURCES = {
         {"id": "stone", "stock": 15},
         {"id": "stick", "stock": 8},
         {"id": "berry", "stock": 6},
+        {"id": "mushroom", "stock": 5},
+        {"id": "herb", "stock": 5},
     ),
     "forestLair": (
         {"id": "stick", "stock": 12},
@@ -120,6 +124,8 @@ MAP_RESOURCES = {
         {"id": "berry", "stock": 8},
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
     ),
     "deadZone": (
         {"id": "stick", "stock": 12},
