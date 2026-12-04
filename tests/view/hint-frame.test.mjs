@@ -2,10 +2,10 @@
 // imitation of tests/view/page-document.mjs (D-264). jsdom lays nothing out, so each case gives the
 // boxes itself, as tests/view/rule-window.test.mjs does; the look of the frame is the browser check's
 // (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls after
-// it in its area and under its box out of reach while it stands, and a window of a rule lying over it
-// takes the frame's close button out of reach and nothing inside the window. A stack off the screen
-// does neither, a change of size is read with no new drawing, and the focus of a frame that goes
-// stays on a control.
+// it on its screen and under its box out of reach while it stands, those below its area too, and a
+// window of a rule lying over it takes the frame's close button out of reach and nothing inside the
+// window. A stack off the screen does neither, a change of size is read with no new drawing, and the
+// focus of a frame that goes stays on a control.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -153,8 +153,8 @@ test("a hint counts as shown once it stands on the screen, once for each, and no
   });
 });
 
-// Breaks: a control before the frame, or one in another area, taken out of reach; a control under the
-// frame's box that is out of reach nowhere; the frame's own close button out of reach, which the
+// Breaks: a control before the frame, or one in another area where no screen holds both, taken out of
+// reach; a control under the frame's box that is out of reach nowhere; the frame's own close button out of reach, which the
 // player could not press; reach not given back when the frame goes.
 test("while the frame stands, only the controls after it in its area and under its box are out of reach, its own close button is not, and reach comes back when it goes", async () => {
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it; the rows above the window and below its lower edge stay in sight and are tapped and clicked as before, and the rows it lies over are out of the reach of the keyboard and the mouse while it stands."
@@ -446,5 +446,68 @@ test("the focus for a control a frame holds out of reach goes to that frame's �
       true,
       "the „✕” of the frame over the control",
     );
+  });
+});
+
+// Breaks: a control below the area of a stack taller than it left in reach under a frame, as the tabs
+// below the program of a map run are in the phone layout; a control beside the frame there, or one
+// outside the screen, such as an item of the menu bar, taken out of reach; reach below the area not
+// given back; a change below the area never read; the focus meant for such a control falling to the page.
+test("a stack taller than its area takes out of reach the controls it lies over below the area on the same screen, and none beside it or outside the screen", async () => {
+  await withPage(async ({ document, window }) => {
+    const watching = new Set();
+    let changed = null;
+    const frames = [];
+    window.ResizeObserver = class {
+      constructor(callback) {
+        changed = callback;
+      }
+      observe(element) {
+        watching.add(element);
+      }
+      disconnect() {
+        watching.clear();
+      }
+    };
+    window.requestAnimationFrame = (callback) => frames.push(callback);
+    window.cancelAnimationFrame = () => {};
+    layOut(window, {
+      [FIRST]: [100, 240, 0, 400],
+      below: [210, 230, 10, 90],
+      later: [220, 235, 10, 90],
+      beside: [210, 230, 424, 500],
+      outside: [210, 230, 10, 90],
+    });
+    const whole = document.createElement("div");
+    whole.className = "screen";
+    const own = area(document);
+    const under = area(document);
+    const host = document.createElement("div");
+    own.append(host);
+    under.append(probe(document, "below"), probe(document, "beside"));
+    whole.append(own, under);
+    document.body.append(whole, probe(document, "outside"));
+    const render = await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
+    assert.deepEqual(inertProbes(document), ["below"]);
+
+    assert.ok(watching.has(whole), "the screen is watched");
+    under.append(probe(document, "later"));
+    await inAct(() => changed([]));
+    await inAct(() => frames.shift()());
+    assert.deepEqual(inertProbes(document), ["below", "later"]);
+
+    const { focusClearOfHints } =
+      await import("../../dist/browser/view/controls/react-hint.js");
+    await inAct(() =>
+      focusClearOfHints(document.querySelector('[data-probe="below"]')),
+    );
+    assert.equal(
+      document.activeElement === closeButton(document),
+      true,
+      "the „✕” of the frame over the control below the area",
+    );
+
+    await render(propsOf({ hints: [] }));
+    assert.deepEqual(inertProbes(document), [], "every control in reach again");
   });
 });

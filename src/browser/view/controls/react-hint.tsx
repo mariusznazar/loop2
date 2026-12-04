@@ -2,12 +2,13 @@
  * The frame of a hint of the tutorial, a shared control (D-44, D-482): the stack of the hints that
  * stand on a screen, drawn in one place that takes no height, each hint a block with its text and
  * its „✕” (`ReactButton`). A hint counts as shown once a part of its frame stands on the screen, and
- * while it stands the reachable controls after it in its area whose boxes lie under its box are out
- * of the reach of the keyboard and the mouse; a stack in a hidden part of the page, or not in the
- * page, does neither. A window of a rule that lies over the stack (`over`) hides the frames under it,
- * takes their „✕” out of reach while it stands and counts no frame it covers whole (Choice C18,
- * D-288, D-482). A stack under which such a window may open in the very act that draws it counts its
- * frames in the next frame of the page. Where a frame that holds the focus goes, the focus goes to a
+ * while it stands the reachable controls after it on its screen whose boxes lie under its box are out
+ * of the reach of the keyboard and the mouse, those below its area too, where a stack taller than the
+ * area lies over them; a stack in a hidden part of the page, or not in the page, does neither. A
+ * window of a rule that lies over the stack (`over`) hides the frames under it, takes their „✕” out
+ * of reach while it stands and counts no frame it covers whole (Choice C18, D-288, D-482). A stack
+ * under which such a window may open in the very act that draws it counts its frames in the next
+ * frame of the page. Where a frame that holds the focus goes, the focus goes to a
  * control at its place, and where a screen gives the focus to a control a frame holds out of reach,
  * `focusClearOfHints` gives it to the „✕” of that frame, never to the page. The control knows no
  * game: it takes texts and identifiers. Its look stands in `styles.css`. Nothing runs when the module
@@ -68,6 +69,14 @@ function areaOf(host: Element): Element {
   );
 }
 
+/**
+ * The screen the stack or the control `element` stands on, whose parts below an area a stack taller
+ * than that area lies over; where no screen holds it, its area.
+ */
+function screenOf(element: Element): Element {
+  return element.closest(".screen") ?? areaOf(element);
+}
+
 /** Whether the box `inner` lies whole between the top and the bottom of `outer`. Pure. */
 function coveredBy(outer: Span, inner: Span): boolean {
   return outer.top <= inner.top && inner.bottom <= outer.bottom;
@@ -80,7 +89,9 @@ function coveredBy(outer: Span, inner: Span): boolean {
 function closeOver(target: Element): HTMLElement | null {
   if (target.closest("[inert]") === null) return null;
   const box = spanOf(target);
-  for (const frame of areaOf(target).querySelectorAll(".hint-place > .hint")) {
+  for (const frame of screenOf(target).querySelectorAll(
+    ".hint-place > .hint",
+  )) {
     const over = spanOf(frame);
     if (liesUnder(over, box) && !beside(over, box))
       return frame.querySelector("button");
@@ -108,8 +119,8 @@ function release(inerted: Set<Element>): void {
 
 /**
  * Reads the boxes of the stack and of the window, sets the reach of the controls and counts the hints
- * shown. The controls after the stack in its area whose boxes lie under one of its frames' boxes are
- * made `inert`; the „✕” of a frame that lies under the window is made `inert` too. Nothing inside the
+ * shown. The controls after the stack on its screen whose boxes lie under one of its frames' boxes
+ * are made `inert`; the „✕” of a frame that lies under the window is made `inert` too. Nothing inside the
  * window or inside a stack is taken out of reach otherwise: a later stack is painted over this one.
  * A stack not drawn, in a hidden part of the page or not in the page gives every element back its
  * reach and counts nothing, and a reading given no `onShown` counts nothing either. A hint no longer
@@ -147,8 +158,8 @@ function lay(
       onShown(id);
     }
   });
-  // The controls after the stack in its area, outside every stack and the window, under any frame.
-  for (const part of areaOf(host).querySelectorAll<HTMLElement>(CONTROLS)) {
+  // The controls after the stack on its screen, outside every stack and the window, under any frame.
+  for (const part of screenOf(host).querySelectorAll<HTMLElement>(CONTROLS)) {
     if (part.closest(".hint-place") !== null || over?.contains(part)) continue;
     if ((host.compareDocumentPosition(part) & FOLLOWING) === 0) continue;
     const box = spanOf(part);
@@ -234,9 +245,9 @@ function useFocusKept(): (
 }
 
 /**
- * Reads the stack again, by `measure`, whenever the size of its area, of one of its frames or of the
- * window `over` changes with no drawing of the stack: a screen comes to be shown, the page changes
- * its width, a part under a frame grows. A change is read in the next frame, never in the watch's own
+ * Reads the stack again, by `measure`, whenever the size of its area, of its screen, of one of its
+ * frames or of the window `over` changes with no drawing of the stack: a screen comes to be shown,
+ * the page changes its width, a part under a frame grows. A change is read in the next frame, never in the watch's own
  * callback, as `useCoverBelow` in rule-window.tsx does.
  */
 function useWatchedSizes(
@@ -258,7 +269,12 @@ function useWatchedSizes(
       });
     };
     const observer = new view.ResizeObserver(later);
-    for (const element of [areaOf(host), ...host.children, over])
+    for (const element of [
+      areaOf(host),
+      screenOf(host),
+      ...host.children,
+      over,
+    ])
       if (element !== null) observer.observe(element);
     return () => {
       observer.disconnect();

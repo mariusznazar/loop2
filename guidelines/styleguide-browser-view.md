@@ -1613,14 +1613,18 @@ Co ramka zakrywa:
 
 - Podpowiedzi, które stoją naraz w jednym obszarze, leżą jedna pod drugą w jednym stosie w miejscu
   najwyższej z nich, nigdy jedna na drugiej.
-- Ramka może zakryć to, co stoi pod jej miejscem w jej obszarze. Nie zakrywa paska menu ani
-  wiersza ostrzeżeń pod nim, nagłówka ekranu przejścia, innej ramki ani niczego poza swoim
-  obszarem, i nigdy nie sprawia, że strona przewija się w bok.
+- Ramka może zakryć to, co stoi pod jej miejscem w jej obszarze, a stos wyższy niż obszar także to,
+  co stoi pod obszarem na tym samym ekranie, jak zakładki „Kronika” i „Teren” pod programem
+  w układzie telefonu; niczego przy tym nie przesuwa (D-482). Nie zakrywa paska menu ani wiersza
+  ostrzeżeń pod nim, nagłówka ekranu przejścia ani innej ramki i nigdy nie sprawia, że strona
+  przewija się w bok.
 - To, nad czym ramka leży, jest poza zasięgiem klawiatury i myszy, dopóki ona stoi, tak jak wiersze
-  pod oknem reguły (D-288); jej „✕” jest w zasięgu klawiatury, myszy i dotyku. Gdy po zamknięciu
-  okna reguły albo grupy — przez „✕”, przez Escape albo przez usunięcie z dolnego paska okna —
-  fokus ma dostać wiersz albo nagłówek, który leży pod ramką, dostaje go „✕” tej ramki, żeby nie
-  spadł na stronę (reguła Focus does not fall to the page); ten wiersz zostaje poza zasięgiem.
+  pod oknem reguły (D-288), także pod obszarem ramki; jej „✕” jest w zasięgu klawiatury, myszy
+  i dotyku. Gdy fokus ma dostać kontrolka, która leży pod ramką — wiersz albo nagłówek po zamknięciu
+  okna reguły albo grupy przez „✕”, przez Escape albo przez usunięcie z dolnego paska okna, a po
+  przesunięciu albo usunięciu w liście reguł strzałka, przycisk, wiersz albo nagłówek — dostaje go
+  „✕” tej ramki, żeby nie spadł na stronę (reguła Focus does not fall to the page); ta kontrolka
+  zostaje poza zasięgiem.
 - Póki okno reguły stoi w kolumnie programu, leży nad stosem podpowiedzi tej kolumny: części ramek
   pod oknem są przez nie schowane; kontrolki ramek, których pudełka leżą pod pudełkiem okna, są poza
   zasięgiem klawiatury i myszy, dopóki okno stoi, a ramka niczego wewnątrz okna nie wyłącza

@@ -978,3 +978,88 @@ test("a pick in a window on the screen of an ended map run begins no hint 7", as
     assert.equal(told(game, "began", "campfire"), false);
   });
 });
+
+/**
+ * Gives the boxes of a layout in which each frame of the stack lies over the row of rules at its own
+ * place, the first frame over the first row, so that a stack that grows covers a row more.
+ */
+function layFramesOverRows(window) {
+  window.Element.prototype.getBoundingClientRect = function box() {
+    const hint = this.closest(".hint");
+    const row = this.closest("[data-rule]");
+    const place =
+      hint !== null
+        ? [...hint.parentElement.children].indexOf(hint)
+        : row !== null
+          ? [...this.ownerDocument.querySelectorAll("[data-rule]")].indexOf(row)
+          : null;
+    const [top, bottom] =
+      place === null ? [0, 0] : [10 + 20 * place, 28 + 20 * place];
+    return {
+      top,
+      bottom,
+      left: 0,
+      right: 100,
+      width: 100,
+      height: bottom - top,
+    };
+  };
+}
+
+/** A game whose program 1 holds three rules „Zawsze → Eksploruj”, with the character Ala in the team. */
+function gameWithThreeRules() {
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    programFromRules(ALWAYS_EXPLORE, ALWAYS_EXPLORE, ALWAYS_EXPLORE),
+  ).state;
+  return createCharacter(programmed, "Ala").state;
+}
+
+// Catches the focus the rule list gives after its own edit left on a control that came to lie under a
+// frame, which holds it out of reach, so that it falls to the page: the edit brings hint 8, and the
+// grown stack covers the second row, where „↑” leaves the focus on the row above it and „Usuń” on the
+// row come to the place of the deleted one.
+for (const { way, start, press, covered } of [
+  {
+    way: "„↑”",
+    start: gameWithTwoRules,
+    press: (root) => rowOf(root, 2).querySelector('[aria-label="W górę"]'),
+    covered: 0,
+  },
+  {
+    way: "„Usuń”",
+    start: gameWithThreeRules,
+    press: (root) => buttonNamed(rowOf(root, 2), "Usuń"),
+    covered: 1,
+  },
+]) {
+  test(`${way} of a row that puts the focus on a control under a frame gives it to that frame's „✕”`, async () => {
+    await withPage(async (page) => {
+      layFramesOverRows(page.window);
+      const game = await wiredPanel(
+        page,
+        send(start(), SENT, REAL_MS).state,
+        "run",
+      );
+      const pressed = press(game.root);
+      assert.equal(
+        pressed.hasAttribute("inert"),
+        false,
+        "precondition: the button of the second row is in reach",
+      );
+      await click(pressed);
+      const row = game.root.querySelectorAll("[data-rule]")[covered];
+      assert.equal(
+        row.hasAttribute("inert"),
+        true,
+        "precondition: the row of the focus is out of reach",
+      );
+      assert.equal(
+        game.root.ownerDocument.activeElement ===
+          closeOf(framesOn(game.root)[covered]),
+        true,
+        "the focus stands on the „✕” of the frame over it",
+      );
+    });
+  });
+}
