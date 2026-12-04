@@ -75,12 +75,16 @@ test("the stick and the club fit the main hand and the bandage each pocket, and 
       .filter(([, row]) => row.fits === place)
       .map(([item]) => [item, slot]),
   );
+  // The poultice fits a pocket beside the bandage (D-456); the slots come in the order of the gear.
   assert.deepEqual(fitting, [
     ["stick", "mainHand"],
     ["club", "mainHand"],
     ["bandage", "pocket1"],
+    ["poultice", "pocket1"],
     ["bandage", "pocket2"],
+    ["poultice", "pocket2"],
     ["bandage", "pocket3"],
+    ["poultice", "pocket3"],
   ]);
 });
 

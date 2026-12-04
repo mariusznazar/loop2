@@ -1392,6 +1392,8 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Mech", false, null],
         ["Włókno", true, NOT_ON_MAP],
         ["Kamień", true, NOT_ON_MAP],
+        ["Grzyb", true, NOT_ON_MAP],
+        ["Zioło", true, NOT_ON_MAP],
       ],
     );
     const here = conditionTargetPick(during, {
@@ -1407,6 +1409,8 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Mech", false, false, null],
         ["Włókno", true, true, NOT_ON_MAP],
         ["Kamień", false, true, NOT_ON_MAP],
+        ["Grzyb", false, true, NOT_ON_MAP],
+        ["Zioło", false, true, NOT_ON_MAP],
       ],
     );
     // „Zapas poniżej” stays bound to no map: the backpack can be filled elsewhere.
@@ -1426,6 +1430,12 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Sznur", false, null],
         ["Tłuk", false, null],
         ["Opatrunek", false, null],
+        ["Suszona jagoda", false, null],
+        ["Grzyb", false, null],
+        ["Szczapa", false, null],
+        ["Pochodnia", false, null],
+        ["Zioło", false, null],
+        ["Okład z ziół", false, null],
       ],
     );
     const outside = actionTargetPick(newKnowingGame(), {
@@ -1440,6 +1450,8 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Mech", false],
         ["Włókno", false],
         ["Kamień", false],
+        ["Grzyb", false],
+        ["Zioło", false],
       ],
     );
   } finally {
@@ -1481,7 +1493,8 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const state = newKnowingGame();
-  // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too.
+  // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too,
+  // and so are the four made items of the catalog, in the order of the data (D-478, D-479).
   const crafting = actionTargetPick(state, { kind: "craft", item: "bandage" });
   assert.deepEqual(
     crafting.map((cell) => [cell.value, cell.chosen, cell.greyed, cell.reason]),
@@ -1489,6 +1502,10 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["rope", false, false, null],
       ["club", false, false, null],
       ["bandage", true, false, null],
+      ["driedBerry", false, false, null],
+      ["firewood", false, false, null],
+      ["torch", false, false, null],
+      ["poultice", false, false, null],
     ],
   );
   const bandageCell = crafting.find((cell) => cell.value === "bandage");
@@ -1500,7 +1517,10 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       cell.label,
       cell.chosen,
     ]),
-    [["Opatrunek (1 opatrunek)", true]],
+    [
+      ["Opatrunek (1 opatrunek)", true],
+      ["Okład z ziół (1 okład z ziół)", false],
+    ],
   );
   // The time of a making stands beside each target; the minutes of „Opatrz” are its own.
   assert.equal(
@@ -1706,15 +1726,20 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["rope", false, false],
         ["club", false, false],
         ["bandage", false, false],
+        ["driedBerry", false, false],
+        ["firewood", false, false],
+        ["torch", false, false],
+        ["poultice", false, false],
         ["splint", true, false],
       ],
     );
-    assert.equal(craft[3].label, "Szyna (3 patyki)");
+    assert.equal(craft[7].label, "Szyna (3 patyki)");
     const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),
       [
         ["bandage", "Opatrunek (1 opatrunek)"],
+        ["poultice", "Okład z ziół (1 okład z ziół)"],
         ["splint", "Szyna (1 szyna)"],
       ],
     );
@@ -1773,7 +1798,15 @@ test("a second item with a recipe and a healing property becomes a target of bot
     actionTargetPick(newKnowingGame(), { kind: "craft", item: "bandage" }).map(
       (cell) => cell.value,
     ),
-    ["rope", "club", "bandage"],
+    [
+      "rope",
+      "club",
+      "bandage",
+      "driedBerry",
+      "firewood",
+      "torch",
+      "poultice",
+    ],
   );
 });
 
@@ -1989,28 +2022,42 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       cell.label,
       cell.chosen,
     ]),
-    [["Jagoda (1 jagoda)", false]],
+    [
+      ["Jagoda (1 jagoda)", false],
+      ["Suszona jagoda (1 suszona jagoda)", false],
+      ["Grzyb (1 grzyb)", false],
+    ],
   );
   assert.deepEqual(
     actionTargetPick(outside, { kind: "feedCampfire" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
-    [["Patyk (1 patyk)", false]],
+    [
+      ["Patyk (1 patyk)", false],
+      ["Szczapa (1 szczapa)", false],
+    ],
   );
   assert.deepEqual(
     actionTargetPick(outside, { kind: "lightItem" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
-    [["Patyk (1 patyk, 10 energii natury)", false]],
+    [
+      ["Patyk (1 patyk, 10 energii natury)", false],
+      ["Pochodnia (1 pochodnia, 10 energii natury)", false],
+    ],
   );
   assert.deepEqual(
     actionTargetPick(outside, { kind: "eat", item: "berry" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
-    [["Jagoda (1 jagoda)", true]],
+    [
+      ["Jagoda (1 jagoda)", true],
+      ["Suszona jagoda (1 suszona jagoda)", false],
+      ["Grzyb (1 grzyb)", false],
+    ],
   );
 });
 
@@ -2022,6 +2069,8 @@ test("every resource of the data has the forms of its name that its count takes 
     moss: ["mech", "mchy", "mchów"],
     fiber: ["włókno", "włókna", "włókien"],
     stone: ["kamień", "kamienie", "kamieni"],
+    mushroom: ["grzyb", "grzyby", "grzybów"],
+    herb: ["zioło", "zioła", "ziół"],
   };
   assert.deepEqual(Object.keys(RESOURCES), Object.keys(forms));
   for (const [id, [one, few, many]] of Object.entries(forms)) {

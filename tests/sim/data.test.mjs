@@ -491,6 +491,8 @@ test("every resource of the map is defined in the resource data, with name and i
     "moss",
     "fiber",
     "stone",
+    "mushroom",
+    "herb",
   ]);
   assert.deepEqual(
     Object.values(RESOURCES).map((r) => [r.name, r.icon]),
@@ -500,11 +502,21 @@ test("every resource of the map is defined in the resource data, with name and i
       ["mech", "fern"],
       ["włókno", "flax"],
       ["kamień", "rock"],
+      ["grzyb", "mushrooms"],
+      ["zioło", "herbs-bundle"],
     ],
   );
   assert.deepEqual(RESOURCES.stone.plural, {
     few: "kamienie",
     many: "kamieni",
+  });
+  assert.deepEqual(RESOURCES.mushroom.plural, {
+    few: "grzyby",
+    many: "grzybów",
+  });
+  assert.deepEqual(RESOURCES.herb.plural, {
+    few: "zioła",
+    many: "ziół",
   });
   for (const entry of MAPS.forest.resources) assert.ok(entry.id in RESOURCES);
 });
@@ -519,6 +531,8 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
       ["fern", "Fern icon"],
       ["flax", "Flax icon"],
       ["rock", "Rock icon"],
+      ["mushrooms", "Mushrooms icon"],
+      ["herbs-bundle", "Herbs bundle icon"],
     ],
   );
 });
@@ -809,7 +823,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the five resources, the rope, the club and the bandage, with their words and their uses", () => {
+test("the items are the five resources, the rope, the club, the bandage and the catalog's food, fire and healing, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -822,6 +836,12 @@ test("the items are the five resources, the rope, the club and the bandage, with
     "rope",
     "club",
     "bandage",
+    "driedBerry",
+    "mushroom",
+    "firewood",
+    "torch",
+    "herb",
+    "poultice",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
   // the row holds them, and a change of the data alone changes them.
@@ -851,7 +871,7 @@ test("the items are the five resources, the rope, the club and the bandage, with
     iconTitle: "Berry bush icon",
     revealedBy: { kind: "tileHolds", item: "berry" },
     keeping: "counted",
-    food: { satiety: 25 },
+    food: { satiety: 25, minutes: 5 },
   });
   assert.deepEqual(ITEMS.moss, {
     name: "mech",
@@ -1019,9 +1039,13 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 });
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
-  // The bandage, the rope and the club are the items that no resource gives its words to (D-443, D-121).
+  // The bandage, the rope, the club and the four made items of the catalog are no resource, as no map holds
+  // them (D-444); the other items take their words from their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
-    if (["bandage", "rope", "club"].includes(id)) continue;
+    if (
+      ["bandage", "rope", "club", "driedBerry", "firewood", "torch", "poultice"].includes(id)
+    )
+      continue;
     assert.ok(id in RESOURCES, `item ${id} is a resource of the data`);
     for (const word of ["name", "plural", "icon", "iconTitle"])
       assert.deepEqual(item[word], RESOURCES[id][word], `${id} ${word}`);
@@ -1086,9 +1110,17 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       [
         "Wytwarzanie ogniska",
-        [{ action: "craftCampfire" }, { action: "feedCampfire" }],
+        [
+          { action: "craftCampfire" },
+          { action: "feedCampfire" },
+          { action: "craft", item: "firewood" },
+          { action: "craft", item: "torch" },
+        ],
       ],
-      ["Jedzenie", [{ action: "eat" }]],
+      [
+        "Jedzenie",
+        [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
+      ],
       [
         "Rzucanie czaru Płomyk",
         [{ action: "lightCampfire" }, { action: "lightItem" }],
@@ -1101,6 +1133,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "craft", item: "bandage" },
           { action: "tend", item: "bandage" },
+          { action: "craft", item: "poultice" },
+          { action: "tend", item: "poultice" },
           { action: "pressure" },
         ],
       ],
@@ -1177,7 +1211,7 @@ const ROWS = [
     event: { kind: "gathered", item: "stick" },
     actions: ["craftCampfire", "lightCampfire", "lightItem"],
     conditions: [],
-    items: [],
+    items: ["firewood"],
     campfire: true,
   },
   {
@@ -1196,7 +1230,7 @@ const ROWS = [
     event: { kind: "gathered", item: "berry" },
     actions: ["eat"],
     conditions: ["satietyBelow"],
-    items: [],
+    items: ["driedBerry"],
   },
   {
     // D-121: the first gathered moss brings the bandage and „Wytwórz”.
@@ -1206,11 +1240,18 @@ const ROWS = [
     items: ["bandage"],
   },
   {
-    // D-121: the first gathered fibre brings the rope.
+    // D-121: the first gathered fibre brings the rope and the torch.
     event: { kind: "gathered", item: "fiber" },
     actions: [],
     conditions: [],
-    items: ["rope"],
+    items: ["rope", "torch"],
+  },
+  {
+    // D-121: the first gathered herb brings the poultice.
+    event: { kind: "gathered", item: "herb" },
+    actions: [],
+    conditions: [],
+    items: ["poultice"],
   },
   {
     // D-121: the first gathered stone brings the club.
@@ -1360,6 +1401,12 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "rope",
     "club",
     "bandage",
+    "driedBerry",
+    "mushroom",
+    "firewood",
+    "torch",
+    "herb",
+    "poultice",
   ]);
 });
 

@@ -44,12 +44,19 @@ const skills = {
   },
   campfireCrafting: {
     name: "Wytwarzanie ogniska",
-    grownBy: [{ action: "craftCampfire" }, { action: "feedCampfire" }],
+    // The making of firewood and of the torch grows it as the campfire does (D-479).
+    grownBy: [
+      { action: "craftCampfire" },
+      { action: "feedCampfire" },
+      { action: "craft", item: "firewood" },
+      { action: "craft", item: "torch" },
+    ],
     thresholds: [20, 55, 110, 190],
   },
   eating: {
     name: "Jedzenie",
-    grownBy: [{ action: "eat" }],
+    // „Zjedz” with every food, and the making of dried berries (D-479).
+    grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
     thresholds: [15, 40, 80],
   },
   flameSpell: {
@@ -78,6 +85,8 @@ const skills = {
     grownBy: [
       { action: "craft", item: "bandage" },
       { action: "tend", item: "bandage" },
+      { action: "craft", item: "poultice" },
+      { action: "tend", item: "poultice" },
       // „Ucisk” with every target of healing.
       { action: "pressure" },
     ],

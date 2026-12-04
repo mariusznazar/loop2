@@ -30,6 +30,21 @@ import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
+/**
+ * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
+ * the firewood, the torch, the herb and the poultice. A backpack or a chest of the saved game holds
+ * every item of the data, so a count written out with the items of its version gains these six.
+ */
+const withCatalogItems = (counts) => ({
+  ...counts,
+  driedBerry: 0,
+  mushroom: 0,
+  firewood: 0,
+  torch: 0,
+  herb: 0,
+  poultice: 0,
+});
+
 // The saved documents of versions 1 and 2 of the shape stay below as they were, written out by
 // hand; the game refuses each as another version. The document of version 2 is that of version 1
 // with the mark `solvedMapRun` added to its map run; its map run is on forestDeep, which
@@ -430,7 +445,7 @@ const DOCUMENT_V1 = {
         id: 1,
         at: { q: 1, r: 1 },
         traits: { carryingCapacity: 15 },
-        backpack: { stick: 4, berry: 2, moss: 1, fiber: 0 },
+        backpack: withCatalogItems({ stick: 4, berry: 2, moss: 1, fiber: 0 }),
       },
       body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
@@ -623,7 +638,7 @@ function loopRun(id) {
       id,
       at: { q: 1, r: 1 },
       traits: { carryingCapacity: 15 },
-      backpack: { stick: 3, berry: 0, moss: 0, fiber: 0 },
+      backpack: withCatalogItems({ stick: 3, berry: 0, moss: 0, fiber: 0 }),
     },
     body: { temperature: 36.6, satiety: 90.5, health: 100 },
     natureEnergy: 100,
@@ -977,7 +992,7 @@ const DOCUMENT_V10 = {
       ...RUN_RECORD,
       character: {
         ...DOCUMENT_V9.game.run.character,
-        backpack: { stick: 4, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+        backpack: withCatalogItems({ stick: 4, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
       },
       current: {
         ...activityOf(4, { kind: "craft", item: "bandage" }),
@@ -1065,7 +1080,7 @@ const LAST_COMBAT_V11 = {
       pocket1: "bandage",
       pocket2: "bandage",
     },
-    backpack: { stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 0 },
+    backpack: withCatalogItems({ stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 0 }),
   },
 };
 
@@ -1179,7 +1194,7 @@ const LAST_COMBAT = {
     ],
     ruleStarts: { 3: 2, 7: 1, 8: 2 },
     gear: { ...EMPTY_GEAR, mainHand: "stick" },
-    backpack: { stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+    backpack: withCatalogItems({ stick: 3, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
   },
 };
 
@@ -1355,7 +1370,7 @@ const LAST_COMBAT_13 = {
       })),
     ],
     backpack: withNewItems(
-      { stick: 2, berry: 2, moss: 1, fiber: 0, bandage: 1 },
+      withCatalogItems({ stick: 2, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
       1,
       1,
       1,
@@ -4058,7 +4073,7 @@ Object.assign(CRAFTED, {
   "a combat result whose backpack holds 16 pieces, over the carrying capacity":
     (document) =>
       (fought(document).backpack = withNewItems(
-        { stick: 8, berry: 3, moss: 1, fiber: 1, bandage: 1 },
+        withCatalogItems({ stick: 8, berry: 3, moss: 1, fiber: 1, bandage: 1 }),
         1,
         1,
         0,
@@ -4721,7 +4736,7 @@ test("a document at the edges of what the gear admits loads", () => {
       document,
     ) =>
       (fought(document).backpack = withNewItems(
-        { stick: 9, berry: 2, moss: 1, fiber: 0, bandage: 0 },
+        withCatalogItems({ stick: 9, berry: 2, moss: 1, fiber: 0, bandage: 0 }),
         1,
         1,
         1,

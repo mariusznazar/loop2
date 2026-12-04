@@ -462,7 +462,8 @@ const ROWS = [
     }),
     actions: ["craftCampfire", "lightCampfire", "lightItem"],
     conditions: [],
-    items: ["campfire"],
+    // D-121: the first gathered stick brings the campfire and the firewood; the items of the data come first.
+    items: ["firewood", "campfire"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
   },
@@ -475,7 +476,8 @@ const ROWS = [
     }),
     actions: ["eat"],
     conditions: ["satietyBelow"],
-    items: [],
+    // D-121: the first gathered berry brings the dried berry.
+    items: ["driedBerry"],
     trees: ["eating"],
     creatures: [],
   },
@@ -489,7 +491,22 @@ const ROWS = [
     }),
     actions: [],
     conditions: [],
-    items: ["rope"],
+    // D-121: the first gathered fibre brings the rope and the torch.
+    items: ["rope", "torch"],
+    trees: [],
+    creatures: [],
+  },
+  {
+    // D-121: the first gathered herb brings the poultice and no action of its own.
+    name: "the first gathered herb",
+    prepare: (run) => ({
+      tiles: onStandingTile(run, { revealed: true, stock: { herb: 5 } }),
+      gatherRandom: gatherRandomOf(true),
+      current: ending(run, { kind: "gather", resource: "herb" }),
+    }),
+    actions: [],
+    conditions: [],
+    items: ["poultice"],
     trees: [],
     creatures: [],
   },
@@ -629,7 +646,7 @@ test("a known item and its actions, revealed again, reveal nothing", () => {
   const known = {
     actions: ["craftCampfire", "lightCampfire", "lightItem"],
     conditions: ["always"],
-    items: ["campfire"],
+    items: ["campfire", "firewood"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
   };
@@ -790,7 +807,7 @@ test("what the chill reveals is exactly its row, and the condition Zawsze and th
 
 test("a revealing event reveals what of its row is still new, though its actions outnumber or equal the new items and conditions", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
-  // Gathering a stick: only Zapal — Patyk and the campfire are new, the rest of the row is known.
+  // Gathering a stick: only Zapal — Patyk, the campfire and the firewood are new, the rest of the row is known.
   const known = {
     actions: ["craftCampfire", "lightCampfire"],
     conditions: ["always"],
@@ -810,7 +827,7 @@ test("a revealing event reveals what of its row is still new, though its actions
       minute: 1,
       actions: ["lightItem"],
       conditions: [],
-      items: ["campfire"],
+      items: ["firewood", "campfire"],
       trees: [],
       creatures: [],
     },

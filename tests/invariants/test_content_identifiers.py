@@ -66,6 +66,8 @@ ENTRIES = (
     {"kind": "resource", "id": "moss", "name": "mech"},
     {"kind": "resource", "id": "fiber", "name": "włókno"},
     {"kind": "resource", "id": "stone", "name": "kamień"},
+    {"kind": "resource", "id": "mushroom", "name": "grzyb"},
+    {"kind": "resource", "id": "herb", "name": "zioło"},
     {"kind": "item", "id": "stick", "name": "patyk"},
     {"kind": "item", "id": "berry", "name": "jagoda"},
     {"kind": "item", "id": "moss", "name": "mech"},
@@ -74,6 +76,12 @@ ENTRIES = (
     {"kind": "item", "id": "rope", "name": "sznur"},
     {"kind": "item", "id": "club", "name": "tłuk"},
     {"kind": "item", "id": "bandage", "name": "opatrunek"},
+    {"kind": "item", "id": "driedBerry", "name": "suszona jagoda"},
+    {"kind": "item", "id": "mushroom", "name": "grzyb"},
+    {"kind": "item", "id": "firewood", "name": "szczapa"},
+    {"kind": "item", "id": "torch", "name": "pochodnia"},
+    {"kind": "item", "id": "herb", "name": "zioło"},
+    {"kind": "item", "id": "poultice", "name": "okład z ziół"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
 

@@ -18,6 +18,7 @@
       "tests/sim/actions.test.mjs",
       "tests/sim/body.test.mjs",
       "tests/sim/campfire.test.mjs",
+      "tests/sim/catalog-food-fire.test.mjs",
       "tests/sim/catch-up.test.mjs",
       "tests/sim/combat.test.mjs",
       "tests/sim/combat-spells.test.mjs",

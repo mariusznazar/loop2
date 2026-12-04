@@ -107,9 +107,12 @@ test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the banda
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
   assert.equal(SKILLS.tending.name, "Opatrywanie małych ran");
+  // The poultice, a healing item fitting a pocket, joins „Wytwórz” and „Opatrz” as the bandage does (D-479).
   assert.deepEqual(SKILLS.tending.grownBy, [
     { action: "craft", item: "bandage" },
     { action: "tend", item: "bandage" },
+    { action: "craft", item: "poultice" },
+    { action: "tend", item: "poultice" },
     { action: "pressure" },
   ]);
   assert.deepEqual(SKILLS.tending.thresholds, [10, 28, 60, 110]);
