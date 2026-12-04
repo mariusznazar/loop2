@@ -1489,13 +1489,26 @@ test("a program of a document of version up to 15 with the former „Zasil — o
 });
 
 // invariant: previous-save-programs-reader
-test("a program of a current-version document holding one of the three verbs with no target is skipped and named, and one holding it with its target is read as it stands", () => {
+// The cause of the version 16 wording: the raise of the version to 17 (D-206) makes a document of 16 an
+// earlier version that the reader still reads, so the case names version 16 as D-401 and D-443 do.
+test("a program of a version 16 document holding one of the three verbs with no target is skipped and named, and one holding it with its target is read as it stands", () => {
   // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
-  // The former kinds of version 16 and of the current version are skipped: D-401 names as its violation
-  // a program of version 16 holding one of these three former actions appended with it translated.
+  // The former kinds of version 16 are skipped: D-401 names as its violation a program of version 16
+  // holding one of these three former actions appended with it translated.
+  checkVerbsWithoutTarget(16);
+});
+
+// invariant: previous-save-programs-reader
+test("a program of the current-version document holding one of the three verbs with no target is skipped and named, and one holding it with its target is read as it stands", () => {
+  // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
+  checkVerbsWithoutTarget(SAVED_GAME_VERSION);
+});
+
+/** A document of `version` holding the three former verbs with no target is skipped, one with its target read. */
+function checkVerbsWithoutTarget(version) {
   for (const former of [FORMER_EAT, FORMER_FEED, FORMER_LIGHT]) {
     const read = readPreviousPrograms(
-      documentOfVersion(SAVED_GAME_VERSION, {
+      documentOfVersion(version, {
         Bez: programStriking(former),
         Obok: EXPLORE,
       }),
@@ -1513,7 +1526,7 @@ test("a program of a current-version document holding one of the three verbs wit
     );
   }
   const held = readPreviousPrograms(
-    documentOfVersion(SAVED_GAME_VERSION, {
+    documentOfVersion(version, {
       Cel: programStriking({ kind: "eat", item: "berry" }),
     }),
   );
@@ -1521,7 +1534,7 @@ test("a program of a current-version document holding one of the three verbs wit
     ok: true,
     items: [{ kind: "read", name: "Cel", program: programStriking(EAT_BERRY) }],
   });
-});
+}
 
 // invariant: previous-save-programs-reader
 test("a former verb beyond its kind is dropped, and the program is appended with the verb and its item as its target alone", () => {
