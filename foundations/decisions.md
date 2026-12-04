@@ -7944,13 +7944,12 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   rank. For the size of the gain of „Wprawne oko”, the other prices, these numbers standing in the
   data of the character skills and, with no test yet, „Szybka ręka” on every thing to light and
   „Szybki posiłek” on every food beyond the berry, „Mocniejszy zwój” on the poultice, „Mocne
-  wiązanie” on the spear and „Sprawne ręce” on the knives and the spear, an agent compares a change
+  wiązanie” on the spear and „Sprawne ręce” on the knives, the spear and the hatchet, an agent compares a change
   with the part no test holds:
   - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought to its second rank for 1 and then
     1 point; the thresholds read by the simulation from the data of the character skills; „Mocne
     wiązanie” giving the spear 5 blows more for each rank, as it gives the club, and the knives
-    none; „Sprawne ręce” making the stone knife, the spear and the fang knife 2 minutes sooner for
-    each rank; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal —
+    none; „Sprawne ręce” making the stone knife, the spear, the fang knife and the hatchet 2 minutes sooner for each rank; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal —
     Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
   - violates: a rank of „Wprawne oko”, „Pełna garść”, „Szybka ręka” or „Zwinny odskok” bought for a
     price other than the one listed; „Wprawne oko” adding 4 percentage points; a threshold written
