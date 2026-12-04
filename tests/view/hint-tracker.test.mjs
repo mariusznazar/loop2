@@ -1,11 +1,13 @@
 // The tracker of the hints of the tutorial (D-482, D-04): `createHintTracker({ get, act, halted })` of
 // src/browser/view/hint-tracker.ts keeps in the page's memory which hints stood on the screen and
 // which moments once begun still last, and hands a hint that comes to count as shown to
-// `markHintShown`. `standing({ mapCard })` gives the hints that stand now, each as `{ id, place }`
-// with the place of the data it stands at, `mapCard` saying that a card of an open map with a
-// character is drawn. The screens tell it `stood(id)`, `closed(id)` („✕”), and, for the window of a
-// program rule, `began(id)` at the pick and `ended(id)` at its close; the store tells it `sent()` at a
-// „Wejdź” and `observe()` after each result.
+// `markHintShown`. `standing({ mapCard, places })` gives the hints that stand now, each as
+// `{ id, place }` with the place of the data it stands at, and at a second place also the `window` whose
+// pick began it; `mapCard` says that a card of an open map with a character is drawn, and `places`,
+// where given, which places the list holds. `subscribe(listener)` tells of each change. The screens tell
+// it `stood(id)`, `closed(id)` („✕”), and, for the window of a program rule, `began(id, window)` at the
+// pick and `ended(id)` at its close, `begunIn(which)` naming the hints begun in a window; the store
+// tells it `sent()` at a „Wejdź” and `observe()` after each result.
 //
 // The store is stood in for by `pageOf`: it holds the game state, gives each result of an act to the
 // state and calls `observe()` after it, as the store does. It does not refuse a result after a halt,
