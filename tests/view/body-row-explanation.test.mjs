@@ -64,7 +64,7 @@ async function draw(document, state) {
   return { container, show };
 }
 
-/** The four cells of the row, in their order on the screen: a button, or for health a block. */
+/** The four cells of the row, in their order on the screen. */
 const cellsOf = (container) => [
   ...container.querySelectorAll(".body-cells .body-cell-pair > *"),
 ];
