@@ -4429,6 +4429,7 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
   // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
   // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
   // decision: D-329 "„Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card"
+  // decision: D-207 "The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown."
   // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
   await onPage(async ({ root }) => {
     const held = heldClient();
@@ -4470,6 +4471,13 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
     );
     assert.equal(returnItem(root), null, "the map run is gone");
     await held.answer("saveGame", { kind: "saved", revision: 6 });
+    // Hints 2 and 3 stood on the screen of the map run, which „Zakończ” ends, so they come to count
+    // as shown, and one more save, sent after the answer, carries them (D-207).
+    assert.deepEqual(waitingCalls(held), ["saveGame"]);
+    const counted = held.calls.find((entry) => entry.name === "saveGame");
+    assert.deepEqual(counted.args[0].game.hints.shown, ["streak", "noRule"]);
+    assert.equal(counted.args[0].game.run, null);
+    await held.answer("saveGame", { kind: "saved", revision: 7 });
 
     await goBack(address);
     assert.equal(shownScreen(root), "character");
