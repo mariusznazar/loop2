@@ -43,7 +43,15 @@ const EMPTY_GEAR = {
   pocket2: null,
   pocket3: null,
 };
-const NO_PIECES = { stick: 0, berry: 0, moss: 0, fiber: 0, bandage: 0 };
+const NO_PIECES = {
+  stick: 0,
+  berry: 0,
+  moss: 0,
+  fiber: 0,
+  bandage: 0,
+  wolfHide: 0,
+  wolfFang: 0,
+};
 
 /** A map run at its start whose character carries `pieces` in its backpack and holds `gear`. */
 function carrying(program, pieces, gear = EMPTY_GEAR, health = undefined) {
@@ -311,7 +319,13 @@ test("the map run takes the gear and the backpack the turns of „Załóż” le
     pocket1: "bandage",
     pocket2: "bandage",
   });
-  assert.deepEqual(resolved.character.backpack, { ...NO_PIECES, stick: 1 });
+  // The wolf is beaten in these turns, and its loot, one skin and one fang, goes into the backpack (D-480).
+  assert.deepEqual(resolved.character.backpack, {
+    ...NO_PIECES,
+    stick: 1,
+    wolfHide: 1,
+    wolfFang: 1,
+  });
   assert.deepEqual(fighting, before);
 });
 

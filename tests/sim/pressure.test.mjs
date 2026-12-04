@@ -134,11 +134,15 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
   });
 });
 
-test("the targets of „Ucisk” are the items the data give a healing: the bandage, and a second such item laid in the data", () => {
+test("the targets of „Ucisk” are the items the data give a healing: the bandage and the poultice, and a third such item laid in the data", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  assert.deepEqual(itemTargets("pressure"), ["bandage"]);
+  assert.deepEqual(itemTargets("pressure"), ["bandage", "poultice"]);
   withRows(ITEMS, { splint: SPLINT }, () => {
-    assert.deepEqual(itemTargets("pressure"), ["bandage", "splint"]);
+    assert.deepEqual(itemTargets("pressure"), [
+      "bandage",
+      "poultice",
+      "splint",
+    ]);
   });
 });
 

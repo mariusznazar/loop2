@@ -611,12 +611,12 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts
 
 // Catches the stick among the targets, a target named in the code rather than by the mark of the row,
 // and a row of the data with the mark that does not give a target.
-test("the targets of „Napraw” are the items whose row carries the mark of repair: the club and not the stick, and a second such item laid in the data", () => {
+test("the targets of „Napraw” are the items whose row carries the mark of repair: the club and the spear and not the stick, and a third such item laid in the data", () => {
   // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
-  assert.deepEqual(itemTargets("repair"), ["club"]);
+  assert.deepEqual(itemTargets("repair"), ["club", "spear"]);
   assert.equal(ITEMS.stick.repair, undefined);
   withRows(ITEMS, { mallet: MALLET }, () => {
-    assert.deepEqual(itemTargets("repair"), ["club", "mallet"]);
+    assert.deepEqual(itemTargets("repair"), ["club", "spear", "mallet"]);
   });
 });
 

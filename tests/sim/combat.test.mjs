@@ -521,7 +521,14 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
   };
   try {
     const mace = { kind: "strike", item: "mace" };
-    assert.deepEqual(itemTargets("strike"), ["stick", "club", "mace"]);
+    assert.deepEqual(itemTargets("strike"), [
+      "stick",
+      "club",
+      "stoneKnife",
+      "spear",
+      "fangKnife",
+      "mace",
+    ]);
     const program = programFromRules({ condition: ALWAYS, action: mace });
     assert.deepEqual(
       checkProgram(program, null).groups[0].rules[0].action,
@@ -544,8 +551,14 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
 
 test("the program check accepts the strike with a weapon of the data and refuses it with any other target or none", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  assert.deepEqual(itemTargets("strike"), ["stick", "club"]);
-  for (const item of ["stick", "club"]) {
+  assert.deepEqual(itemTargets("strike"), [
+    "stick",
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+  ]);
+  for (const item of ["stick", "club", "stoneKnife", "spear", "fangKnife"]) {
     const accepted = checkProgram(
       programFromRules({
         condition: ALWAYS,
