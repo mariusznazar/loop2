@@ -7903,6 +7903,7 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   a rank bought after the making or held by the striker changing no club made, a shield and a piece
   of clothing marked for binding, laid in the data, getting no blows from it at their making,
   „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not,
+  and each piece of clothing and the shield 2 minutes sooner at its first rank,
   „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and an item laid in the data getting
   „Mocne wiązanie” by its mark and „Sprawne ręce” by its pair of the tree with no change of the
   branches; the five spell
@@ -7916,16 +7917,15 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   wyczucie” a step more, „Szersze wyczucie” a tile more and „Głębsza odnowa” 2 blows more for each
   rank. For the size of the gain of „Wprawne oko”, the other prices, these numbers standing in the
   data of the character skills and, with no test yet, „Szybka ręka” on every thing to light and
-  „Szybki posiłek” on every food beyond the berry, as the data holds no other food yet,
-  „Mocniejszy zwój” on the poultice, „Mocne wiązanie” on the spear
-  and „Sprawne ręce” on the knives, the spear, the clothing and the shield, an agent compares a
-  change with the part no test holds:
+  „Szybki posiłek” on every food beyond the berry, „Mocniejszy zwój” on the poultice, „Mocne
+  wiązanie” on the spear and „Sprawne ręce” on the knives and the spear, an agent compares a change
+  with the part no test holds:
   - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought to its second rank for 1 and then
     1 point; the thresholds read by the simulation from the data of the character skills; „Mocne
     wiązanie” giving the spear 5 blows more for each rank, as it gives the club, and the knives
-    none; „Sprawne ręce” making the stone knife, the spear, the fang knife, each garment and the
-    shield 2 minutes sooner for each rank; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka
-    ręka” shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
+    none; „Sprawne ręce” making the stone knife, the spear and the fang knife 2 minutes sooner for
+    each rank; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal —
+    Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
   - violates: a rank of „Wprawne oko”, „Pełna garść”, „Szybka ręka” or „Zwinny odskok” bought for a
     price other than the one listed; „Wprawne oko” adding 4 percentage points; a threshold written
     into the code of the simulation rather than into the data; „Szybki posiłek” shortening „Zjedz —
@@ -7948,14 +7948,11 @@ and „Zbieranie małych przedmiotów” by a gathering, grows by it with every 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193
-- **Verification:** an agent compares a change with the decision:
-  - complies: the making of dried berries growing „Jedzenie”, of the firewood and of the torch
-    „Wytwarzanie ogniska”, of the poultice and „Opatrz” with it „Opatrywanie małych ran”, and the
-    making of the two knives and the spear, of each garment and of the shield and the repair of the
-    spear „Wytwarzanie prostych narzędzi”; a lighting of the torch growing „Rzucanie czaru Płomyk”
-    and a gathering of mushrooms or herbs „Zbieranie małych przedmiotów”
-  - violates: a character skill of sewing for the clothing; a making of the poultice that grows no
-    character skill
+- **Verification:** tests: the pairs of an action and a target that grow each character skill in the
+  data, with no character skill beyond the fifteen: the making of every item the data give a recipe,
+  a garment and the shield among them, and the dressing and the repair the data pair with an item
+  standing in the tree of its kind, and the feeding of the campfire, the lighting, the gathering,
+  the eating and the strike standing in pairs with no target, so that they take every item.
 - **Origin:** none
 
 *Rationale:* An item grows the skill its kin grows, so the player learns no further tree for a
@@ -8135,19 +8132,21 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
   wolf attack bringing „Zawierucha” with the tree of „Podmuch” in its minute and not „Odnów”; each
   spell standing in the data with the event that reveals it; the first gathered berry, stick, fibre and
   herb bringing the dried berry, the firewood, the torch and the poultice, in the data and in the
-  game minute of each discovery. The tests of the slice that adds the three weapons and the loot hold
-  the first gathered stone bringing the stone knife and the spear with the club, in the data and in
-  the game minute of the gathering; the first beaten wolf bringing the skin, the fang and the fang
-  knife, and nothing again once they are known, in the game minute its turns resolve, in a manual map
-  run; and the first beaten bear bringing its fur, read through the function that reads the minute,
-  since no encounter of five minutes beats a bear, so a bear beaten in a run is not held. Unheld: the
-  clothing and the shield, which later slices reveal, and the loot entering the backpack, which a
-  later slice gives. For what reveals the mushroom and the herb by a tile that holds them, and what
-  reveals the clothing, the shield and the loot, which no test holds yet, an agent compares a change
-  with the part no invariant and no test holds:
-  - complies: the first gathered fibre bringing the rope and the three fibre garments in its game
-    minute; a wolf beaten by a character with a full backpack bringing the leather tunic and the shield
-  - violates: the fur tunic brought by the first attack of the bear, before it is beaten
+  game minute of each discovery; the first gathered fibre bringing the fibre cap, the fibre tunic
+  and the fibre leggings as well, and the first gathered stone the stone knife and the spear with
+  the club, in the data and in the game minute of the gathering; the first beaten wolf bringing the
+  skin, the fang, the fang knife, the leather tunic and the hide shield, in the data and in the game
+  minute its turns resolve, in a manual map run, and nothing again once they are known; and the
+  first beaten bear bringing its fur and the fur tunic, in the data and read through the function
+  that reads the minute. For what reveals the mushroom and the herb by a tile that holds them, for a
+  wolf beaten with no room in the backpack and for the discovery of a bear beaten in a map run,
+  which no test holds yet, an agent compares a change with the part no invariant and no test holds:
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a
+    wolf beaten by a character with a full backpack bringing the leather tunic and the shield; a bear
+    beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve
+  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
+    tile that holds it; a wolf beaten by a character with a full backpack bringing nothing, since no
+    skin reached the backpack
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -13463,7 +13462,13 @@ The screen Postać shows every slot of the gear, a slot that no item of the game
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: each slot of the gear standing on the screen Postać with its name when empty, a slot that no item of the data fits among them.
+- **Verification:** tests: each slot of the gear standing on the screen Postać with its name when
+  empty. For a slot that no item of the game fits, of which the game's data have none and which no
+  test lays, an agent compares a change with the part no test holds:
+  - complies: the tile of „Nogi” standing on the screen Postać with its name, empty, in data that
+    fit no item to the legs
+  - violates: the tile of „Nogi” shown on the screen Postać only where the data hold an item that
+    fits the legs
 - **Origin:** none
 
 *Rationale:* the player sees at once every place the character's gear has, and the section does not change its look when the first item that fits a slot appears. Accepted with it: slots stand empty with nothing to choose for them until items that fit them come.
@@ -13491,8 +13496,7 @@ An item whose data name no place fits no slot.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the stick and the club fitting the main hand and the bandage a pocket, the stone and the rope fitting no slot, an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the poultice fitting a pocket beside the bandage, and the whole list of the places of the items the data hold now, the dried berry, the mushroom, the firewood, the torch and the herb fitting no slot. The places of the stone knife, the spear and the fang knife, the main hand, and of the wolf's skin, the wolf's fang and the bear's fur, no place, are held by the tests of the slice that adds them. For the places of the items of later slices, the clothing and the shield, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Załóż — Kaftan z futra” putting the tunic on „Tułów”
+- **Verification:** tests: the data's eight slots, each of one place and holding one piece, the three pockets of one place; the place each item of the data fits, and every other item of the data fitting none; an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit, a piece of clothing and of the shield in a saved game state among them; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club.
 - **Origin:** none
 
 *Rationale:* the gear has from the start the places of a character in a game of roles, so items of later kinds find their place with no change of its shape. The head, the torso and the legs are what the character has on, the hands what it wields and the pockets what it has at hand. A slot holds one piece, so that a piece with numbers of its own needs no stack to split. Food, fuel, the torch, herbs and the loot are what the character carries and uses from the backpack, neither worn nor wielded, so they fit no slot. Accepted with it: three pockets is a number set before the numbers of the maps that need them are; and the split into the main hand and the second settles the weapon held in two hands before there are items. The club is wielded as the stick is, so it fits the main hand, and the rope stays out of the pockets, which keep the bandages at hand, since the repair is not carried out in combat.
@@ -13533,9 +13537,9 @@ The condition „Puste — {miejsce}” holds when the place it names holds noth
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-443 · derives from D-456
-- **Verification:** tests: the condition holding when the main hand is empty and failing when it holds a piece, „Kieszeń” holding it with one empty pocket among three; the targets of the condition standing at the places some item fits, the main hand and the pocket among them, in the check of a program and in the pick of the editor and of the rule panel; a program naming a pocket by its number or position refused, and a place no item of the data fits not offered. For the rule that fills the pockets, which no test holds as a whole yet, and for the places the clothing and the shield fit, an agent compares a change with the decision:
-  - complies: the rule „Puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full; „Puste — Głowa”, „Puste — Tułów”, „Puste — Nogi” and „Puste — Druga ręka” offered once the data hold an item that fits each
-  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty; a list of the targets of „Puste” kept in the code at the main hand and the pocket
+- **Verification:** tests: the condition holding when the main hand is empty and failing when it holds a piece, „Kieszeń” holding it with one empty pocket among three; the targets of the condition standing at the places some item fits — with the data of the game, which fit an item to each place of the gear, all of them in the check of a program and in the pick of the editor, and on data on which no item fits the second hand, the head, the torso or the legs, the main hand and the pocket alone in the check, in the pick of the editor and in that of the rule panel; a program naming a pocket by its number or position refused, and a place no item of the data fits refused and not offered. For the rule that fills the pockets, which no test holds as a whole yet, an agent compares a change with the decision:
+  - complies: the rule „Puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full
+  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty
 - **Origin:** none
 
 *Rationale:* a rule that puts something on when nothing is in the hand needs exactly this condition, and one condition for every place serves it. A program names a thing of the world by its kind, so the three pockets are one target, and the targets follow the items of the data as those of an action do. Accepted with it: the condition does not say „no club in the hand though a stick is there”, which a later change may add with a second weapon.
@@ -13664,9 +13668,7 @@ The game's data say of each kind of item whether it is counted or kept piece by 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** tests: every row of the items' data carrying the mark of its keeping; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece. An agent compares a change with the part no test holds:
-  - complies: two clubs of a character differing in their numbers as two pieces of one kind of item; the club, the stone knife, the spear and the fang knife each kept piece by piece with its damage and its blows, each piece of clothing with its insulation and its minutes and the shield with its reduction and its blows, while the skin, the fang, the fur, the foods, the firewood, the torch, the herb and the poultice are counted
-  - violates: a second club that the data describe as another kind of item, so as to differ from the first; a cap counted in pieces; a shield whose piece carries a damage or a number of minutes
+- **Verification:** tests: every row of the items' data carrying the mark of its keeping; the club, the stone knife, the spear, the fang knife, each piece of clothing and the shield kept piece by piece and every other kind of the data counted; each kind kept piece by piece giving the numbers of a weapon, of a piece of clothing or of a shield, one of the three, and drawing each of them; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a piece of clothing or of the shield with the numbers of another kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece.
 - **Origin:** none
 
 *Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, while loot is a material of making and food, fuel and poultices are a stock that is used up.
@@ -13794,13 +13796,20 @@ Beyond these comparisons the numbers of these items are no requirement of the ga
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-471
-- **Verification:** an agent compares a change with the decision:
-  - complies: a mushroom eaten in 3 game minutes where the berry takes 5; a poultice that heals 40
-    where the bandage heals 25; a spear whose data give it more damage than the club's data give the
-    club
-  - violates: a dried berry that gives as much satiety as a berry does for its one place in the
-    backpack; a fur tunic that slows the cooling no more than the leather one; a stone knife whose
-    data give it no more blows than the club's
+- **Verification:** tests: the numbers of the data behind each gain: the dried berry giving more
+  satiety than the berry, the mushroom eaten in fewer minutes, the firewood and the torch burning
+  longer than the stick and the torch warming more, and the poultice healing more than the bandage;
+  the stone knife withstanding more blows than the club, the spear dealing more damage than the
+  club, and the fang knife more damage and more blows than the stone knife; each piece of clothing
+  insulating more than nothing, the leather tunic more than the fibre one and the fur tunic more
+  than the leather one, and the shield taking more than nothing off a blow. For the cooling of the
+  body in worn clothing and the damage of a blow taken with the shield held, which no test holds
+  yet, an agent compares a change with the part no test holds:
+  - complies: a character in a fibre cap on a map that cools the body cooling more slowly than with
+    nothing worn; a bite of the wolf taken with the hide shield in the second hand dealing less than
+    with the second hand empty
+  - violates: a fur tunic worn that leaves the body cooling as fast as with nothing worn; a bite
+    that deals as much with the shield held as without it
 - **Origin:** none
 
 *Rationale:* Getting an item is to give an advantage that is worth the gathering and still asks for

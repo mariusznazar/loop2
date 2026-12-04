@@ -61,6 +61,7 @@ function deepFreeze(value) {
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
 test("every row of the items carries the mark of its keeping, and the club and the weapons, the clothing and the shield of the catalog are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
+  // decision: D-469 "Clothing and shields are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   for (const [id, item] of Object.entries(ITEMS))
     assert.ok(
       ["counted", "piece-by-piece"].includes(item.keeping),

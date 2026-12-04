@@ -144,6 +144,7 @@ test("a maker at the fourth level of simple tools draws each number of a wearabl
 // Catches a wearable whose making stands in no pair of the tree of simple tools, so that „Sprawne ręce”
 // shortens it by nothing.
 test("„Sprawne ręce” shortens the making of each wearable by its 2 minutes a rank", () => {
+  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
   // decision: D-479 "The making and the use of an item grow the existing character skill of its kind"
   for (const item of WEARABLES) {
     const { run } = newMapRun(forest, 1, programFromRules(), ids);

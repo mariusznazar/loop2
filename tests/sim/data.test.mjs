@@ -1206,12 +1206,32 @@ test("every item of a resource takes its words from the resource, and every item
   assert.ok(CAMPFIRE.light.item in ITEMS);
 });
 
-test("the club fits the main hand, and the stone and the rope fit no slot", () => {
+// Catches an item given a place its slot list does not give it, one that loses its place, and a new item
+// laid with a place.
+test("each item of the data fits the one place D-456 gives it, and every other item fits no slot", () => {
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-456 "An item whose data name no place fits no slot."
-  assert.equal(ITEMS.club.fits, "mainHand");
-  for (const id of ["stone", "rope"])
-    assert.equal(Object.hasOwn(ITEMS[id], "fits"), false, id);
+  const placed = Object.entries(ITEMS).filter(
+    ([, item]) => item.fits !== undefined,
+  );
+  assert.deepEqual(
+    Object.fromEntries(placed.map(([id, item]) => [id, item.fits])),
+    {
+      stick: "mainHand",
+      club: "mainHand",
+      stoneKnife: "mainHand",
+      spear: "mainHand",
+      fangKnife: "mainHand",
+      bandage: "pocket",
+      poultice: "pocket",
+      fiberCap: "head",
+      fiberTunic: "torso",
+      leatherTunic: "torso",
+      furTunic: "torso",
+      fiberLeggings: "legs",
+      hideShield: "secondHand",
+    },
+  );
 });
 
 // D-190: the resurrection has three uses, and one used use returns after four hours, 240 real
@@ -1250,6 +1270,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
   // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”, whose targets are the things to light of the game's data"
   // decision: D-120 "An action that no character skill grows, such as a move onto a neighbouring tile"
   // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
+  // decision: D-479 "The making and the use of an item grow the existing character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska”, the use of a weapon „Walka bronią jednoręczną”, and the making of a weapon, a tool or clothing „Wytwarzanie prostych narzędzi” — and no group of items brings a character skill of its own."
+  // decision: D-479 "A skill that grows by an action whatever its target, as „Rzucanie czaru Płomyk” does by a lighting and „Zbieranie małych przedmiotów” by a gathering, grows by it with every item."
   // D-120: the character skills and the action pairs each one grows.
   assert.deepEqual(
     Object.values(SKILLS).map((skill) => [skill.name, skill.grownBy]),

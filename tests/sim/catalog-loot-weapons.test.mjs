@@ -208,6 +208,7 @@ test("making the three weapons and repairing the spear grow the tree of making s
 });
 
 test("the first beaten wolf reveals the skin, the fang, the fang knife, the leather tunic and the hide shield, in the minute its turns resolve, in a manual map run", () => {
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-128 "The first beaten attack of a creature is such a kind too, read in the game minute in which the turns of its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480)"
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   const understanding = {
