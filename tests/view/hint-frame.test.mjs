@@ -3,9 +3,10 @@
 // boxes itself, as tests/view/rule-window.test.mjs does; the look of the frame is the browser check's
 // (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls of
 // its screen under its box out of reach while it stands, those before it in the page and those below
-// its area too, and a window of a rule lying over it takes the frame's close button out of reach and
-// nothing inside the window. A stack off the screen does neither, a change of size is read with no
-// new drawing, and the focus of a frame that goes stays on a control.
+// its area too, and a window of a rule lying over it takes the frame's close button out of reach only
+// where it covers the whole button, and nothing inside the window. A stack off the screen does
+// neither, a change of size is read with no new drawing, and the focus of a frame that goes stays on
+// a control.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -40,15 +41,20 @@ function propsOf(overrides) {
   };
 }
 
+/** The name under which `boxes` may give the box of the close button of the frame that shows `text`. */
+const closeOfFrame = (text) => `close: ${text}`;
+
 /**
  * The box of `element` as `boxes` gives it: the box of a frame for the frame and every element inside
- * it, the box `boxes.panel` for a window over the frame, a probe's own box for a probe, and none, the
- * zero box, for the rest of the page.
+ * it, save a close button `boxes` gives a box of its own, the box `boxes.panel` for a window over the
+ * frame, a probe's own box for a probe, and none, the zero box, for the rest of the page.
  */
 function boxOf(element, boxes) {
   const frame = element.closest(".hint");
   if (frame !== null) {
-    return boxes[frame.querySelector(".hint-text").textContent];
+    const text = frame.querySelector(".hint-text").textContent;
+    const own = element.matches("button") ? boxes[closeOfFrame(text)] : null;
+    return own ?? boxes[text];
   }
   if (element.matches(".rule-panel")) return boxes.panel;
   return boxes[element.dataset.probe] ?? PROBES[element.dataset.probe];
@@ -192,11 +198,11 @@ test("an element that holds the stack stays in reach, also where its box lies un
 });
 
 // Breaks: a window over the frame that takes the controls inside it out of reach, which the player
-// must press to close it; a close button of a frame under the window left in reach, which the
-// keyboard and the mouse then reach through the window; the frame's close button out of reach after
-// the window goes.
-test("with a window over the frame, the frame's close button is out of reach and nothing inside the window is, and both are given back when the window goes", async () => {
-  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group lies over the frame, which takes that „✕” out of reach and leaves everything in the window in reach."
+// must press to close it; a close button of a frame the window covers left in reach, which the
+// keyboard then reaches through the window; the frame's close button out of reach after the window
+// goes.
+test("with a window covering the frame, the frame's close button is out of reach and nothing inside the window is, and both are given back when the window goes", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach; such a window over the frame leaves everything in the window in reach."
   await withPage(async ({ document, window }) => {
     layOut(window, { [FIRST]: [150, 200], panel: [100, 300] });
     const { host } = screen(document);
@@ -227,6 +233,55 @@ test("with a window over the frame, the frame's close button is out of reach and
       closeButton(document).hasAttribute("inert"),
       false,
       "the close button in reach once the window goes",
+    );
+  });
+});
+
+// Breaks: a close button the player sees taken out of reach because the window lies over another part
+// of its frame, or over a part of the button alone; a button the window covers whole left in reach,
+// which the keyboard then reaches through the window.
+test("a window over a part of a frame takes the frame's close button out of reach only while it covers the whole of the button", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach"
+  await withPage(async ({ document, window }) => {
+    const boxes = {
+      [FIRST]: [100, 200],
+      [closeOfFrame(FIRST)]: [110, 140],
+      panel: [150, 300],
+    };
+    layOut(window, boxes);
+    const { host } = screen(document);
+    const panel = windowOver(document, host);
+    const props = propsOf({ hints: [ALL_HINTS[0]], over: panel });
+    const render = await mountHints(host, props);
+    const outOfReach = async (box) => {
+      boxes.panel = box;
+      await render(props);
+      return closeButton(document).hasAttribute("inert");
+    };
+    assert.equal(
+      await outOfReach([150, 300]),
+      false,
+      "the window over the frame below the button",
+    );
+    assert.equal(
+      await outOfReach([125, 300]),
+      false,
+      "the window over the lower part of the button",
+    );
+    assert.equal(
+      await outOfReach([110, 300]),
+      true,
+      "the window over the whole button",
+    );
+    assert.equal(
+      await outOfReach([60, 125]),
+      false,
+      "the window over the upper part of the button",
+    );
+    assert.equal(
+      await outOfReach([60, 140]),
+      true,
+      "the window over the whole button again",
     );
   });
 });

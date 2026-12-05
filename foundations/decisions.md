@@ -13988,8 +13988,8 @@ rule at an action of crafting, lighting or feeding the campfire.
 A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a
 part of what lies under it until its moment passes or the player closes it. While the frame stands,
 what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach,
-save where a window of a program rule or of a rule group lies over the frame, which takes that „✕”
-out of reach and leaves everything in the window in reach.
+save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out
+of reach; such a window over the frame leaves everything in the window in reach.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -14005,10 +14005,11 @@ out of reach and leaves everything in the window in reach.
   campfire's also in the window of a rule at a pick of crafting, lighting or feeding the campfire;
   the place of the frames taking no height; the controls under a standing frame, those below its
   area on the same screen too and none beside it, out of the reach of the keyboard and the mouse,
-  and its „✕” in reach, save under a window of a rule, where that „✕” is out of reach and nothing
-  in the window is. For what a new or changed sentence of a hint says, for
-  the correcting of a sentence a change makes untrue and for how a frame lies over the screen in a
-  real layout, an agent compares a change with the part no test holds:
+  and its „✕” in reach, under a window that covers it in part or not at all too, and out of reach
+  where a window of a program rule or of a rule group covers it whole, with nothing in the window
+  out of reach. For what a new or changed sentence of a hint says, for the correcting of a
+  sentence a change makes untrue and for how a frame lies over the screen in a real layout, an
+  agent compares a change with the part no test holds:
   - complies: a changed sentence of a hint that says what is on the screen and how the game works
     there; a change that adds a source of warmth correcting in the same change the hint that says
     what warms; a hint on the cold standing in a frame over the screen at the cell of temperature in
@@ -14036,15 +14037,16 @@ the one height that holds what stands below „Teraz” in its place (D-334). Th
 control that a frame hides, so what lies under a frame is out of reach while it stands, as the rows
 under the window of a rule are (D-288), and „✕” gives it back. The window of a rule opens at acts
 that start a hint of the column of the program, such as the adding of a rule, so it lies over the
-hints there, which would otherwise cover what the player is about to pick. Accepted with it: holding
-the hints shown changes the shape of the saved game, so saved games of the earlier shape are
-discarded (D-206); where nothing is left to discover on the open maps, the hint at the band of a
-discovery does not come back; the hint on the campfire has two places, the second of which works only
-after the hints are brought back; a hint covers a part of the screen, controls among it, until its
-moment passes or the player closes it; hints taller than the area they stand in take out of reach
-what they lie over below it too, so in the phone layout the tabs under the program of a map run may
-wait for „✕”; while a rule is written, a part of a hint is hidden under the window and its „✕” may
-be out of reach until the window closes.
+hints there, which would otherwise cover what the player is about to pick. A „✕” the window leaves
+partly in sight stays in reach, since a button seen on the screen that does nothing when pressed
+contradicts what the player sees. Accepted with it: holding the hints shown changes the shape of the
+saved game, so saved games of the earlier shape are discarded (D-206); where nothing is left to
+discover on the open maps, the hint at the band of a discovery does not come back; the hint on the
+campfire has two places, the second of which works only after the hints are brought back; a hint
+covers a part of the screen, controls among it, until its moment passes or the player closes it;
+hints taller than the area they stand in take out of reach what they lie over below it too, so in
+the phone layout the tabs under the program of a map run may wait for „✕”; while a rule is written,
+a part of a hint is hidden under the window and its „✕” may be out of reach until the window closes.
 *Rejected:* a hint that may say what the character is to do and offer a program rule to start with,
 the game writing no rule for the player — no cost at first, but the hints at an empty program, at the
 cold and at the campfire together lead the player step by step from the first rule to the campfire,
@@ -14065,7 +14067,9 @@ flow of the page, under its element, moving down what stands under it as the exp
 of the body row does (D-450) — a hint that stands up by itself makes the body row, the backpack and
 the drawing of the map jump in a map run, at a fast pace too, and back when its moment passes; one
 line of the screen of a map run held for the hints — its height is taken with no hint too, which
-pushes the map lower on the phone, and a hint does not stand at the place it speaks of.
+pushes the map lower on the phone, and a hint does not stand at the place it speaks of; a „✕” out
+of reach under a window over any part of its frame and not shown while it is so, in place of one
+that works while it is seen — no cost to the product known.
 
 ## Withdrawn identifiers
 

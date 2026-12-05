@@ -1633,11 +1633,12 @@ Co ramka zakrywa:
   Mapy „Zatrzymaj” po „Puść w pętlę” — dostaje go „✕” tej ramki, żeby nie spadł na stronę (reguła
   Focus does not fall to the page); ta kontrolka zostaje poza zasięgiem.
 - Póki okno reguły stoi w kolumnie programu, leży nad stosem podpowiedzi tej kolumny: części ramek
-  pod oknem są przez nie schowane; kontrolki ramek, których pudełka leżą pod pudełkiem okna, są poza
-  zasięgiem klawiatury i myszy, dopóki okno stoi, a ramka niczego wewnątrz okna nie wyłącza
-  z zasięgu; ramka liczy się jako ta, która stała na ekranie, tylko póki jakaś część jej pudełka
-  leży poza pudełkiem okna, więc ramka, którą okno zakryło całą przez jej chwilę, niczego nie
-  zużywa; gdy okno się zamyka, stos stoi znów cały.
+  pod oknem są przez nie schowane; „✕” ramki, którego pudełko okno zakrywa całe, jest poza zasięgiem
+  klawiatury i myszy, dopóki okno stoi, a „✕”, którego choć część widać, zostaje w zasięgu, bo
+  widoczny przycisk, który nic nie robi, przeczy temu, co gracz widzi; ramka niczego wewnątrz okna
+  nie wyłącza z zasięgu; ramka liczy się jako ta, która stała na ekranie, tylko póki jakaś część jej
+  pudełka leży poza pudełkiem okna, więc ramka, którą okno zakryło całą przez jej chwilę, niczego
+  nie zużywa; gdy okno się zamyka, stos stoi znów cały.
 
 W układzie telefonu, przy obszarze strony 360 px, nic nie przewija się w bok, żaden tekst nie
 wychodzi poza ramkę, ramka mieści się w szerokości ekranu, także w oknie reguły, a „✕” trzyma cel

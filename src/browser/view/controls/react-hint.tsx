@@ -5,15 +5,15 @@
  * while it stands the reachable controls of its screen whose boxes lie under its box are out of the
  * reach of the keyboard and the mouse: those before the stack in the page, which a frame laid upward
  * lies over, those after it, and those below its area, where a stack taller than the area lies over
- * them; a stack in a hidden part of the page, or not in the page, does neither. A
- * window of a rule that lies over the stack (`over`) hides the frames under it, takes their „✕” out
- * of reach while it stands and counts no frame it covers whole (Choice C18, D-288, D-482). A stack
- * under which such a window may open in the very act that draws it counts its frames in the next
- * frame of the page. Where a frame that holds the focus goes, the focus goes to a
- * control at its place, and where a screen gives the focus to a control a frame holds out of reach,
- * `focusClearOfHints` gives it to the „✕” of that frame, never to the page. The control knows no
- * game: it takes texts and identifiers. Its look stands in `styles.css`. Nothing runs when the module
- * is imported.
+ * them; a stack in a hidden part of the page, or not in the page, does neither. A window of a rule
+ * that lies over the stack (`over`) hides what of the frames lies under it; while it stands it takes
+ * out of reach each „✕” it covers whole, leaving in reach one a part of which is in sight, and counts
+ * no frame it covers whole (Choice C18, D-288, D-482). A stack under which such a window may open in
+ * the very act that draws it counts its frames in the next frame of the page. Where a frame that holds
+ * the focus goes, the focus goes to a control at its place, and where a screen gives the focus to a
+ * control a frame holds out of reach, `focusClearOfHints` gives it to the „✕” of that frame, never to
+ * the page. The control knows no game: it takes texts and identifiers. Its look stands in
+ * `styles.css`. Nothing runs when the module is imported.
  */
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { ReactButton } from "./react-button.js";
@@ -135,10 +135,10 @@ function release(inerted: Set<Element>): void {
 /**
  * Reads the boxes of the stack and of the window, sets the reach of the controls and counts the hints
  * shown. The controls of the stack's screen whose boxes lie under one of its frames' boxes, before
- * the stack in the page or after it, are made `inert`; the „✕” of a frame that lies under the window is
- * made `inert` too. Nothing inside the window or inside a stack is taken out of reach otherwise: a
- * later stack is painted over this one. Nor is an element that holds the stack, which would take the
- * frames' „✕” with it.
+ * the stack in the page or after it, are made `inert`; the „✕” of a frame that the window covers whole
+ * is made `inert` too, and one a part of which the window leaves in sight is not. Nothing inside the
+ * window or inside a stack is taken out of reach otherwise: a later stack is painted over this one.
+ * Nor is an element that holds the stack, which would take the frames' „✕” with it.
  * A stack not drawn, in a hidden part of the page or not in the page gives every element back its
  * reach and counts nothing, and a reading given no `onShown` counts nothing either. A hint no longer
  * in the stack is forgotten as counted.
@@ -161,14 +161,15 @@ function lay(
   const frames = [...host.children] as HTMLElement[];
   const boxes = frames.map(spanOf);
   const want = new Set<Element>();
-  // A frame the window covers whole through its moment is not counted, since the player did not see it.
+  // A frame the window covers whole through its moment is not counted, since the player did not see it;
+  // a „✕” it covers whole goes out of reach, and one the player sees a part of stays. The window is at
+  // least as wide as the stack, so the heights alone tell what it covers.
   frames.forEach((frame, index) => {
     const box = boxes[index];
     const id = hints[index].id;
-    if (panel !== null && liesUnder(panel, box)) {
-      const close = frame.querySelector("button");
-      if (close !== null) want.add(close);
-    }
+    const close = frame.querySelector("button");
+    if (panel !== null && close !== null && coveredBy(panel, spanOf(close)))
+      want.add(close);
     const coveredWhole = panel !== null && coveredBy(panel, box);
     if (onShown !== null && !coveredWhole && !counted.has(id)) {
       counted.add(id);

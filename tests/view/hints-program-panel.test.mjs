@@ -3,9 +3,8 @@
 // hint-tracker.ts), among its controls (Choice C6), on the document imitation of
 // tests/view/page-document.mjs (D-264). The frames are the shared control ReactHints; jsdom lays
 // nothing out, so a case that needs a frame under a window gives the boxes itself. A case holds which
-// frames the panel draws and where, and which calls it makes to the tracker. These cases stand failing
-// until the panel takes the tracker (Slice 12). Every comparison is of plain data or of a handful of
-// words (D-268).
+// frames the panel draws and where, and which calls it makes to the tracker. Every comparison is of
+// plain data or of a handful of words (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
@@ -550,6 +549,51 @@ test("a window of a rule opened under a new first rule while hint 8 begins lies 
     assert.equal(windowOf(game.root), null, "precondition: the window closed");
     assert.equal(
       closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
+      false,
+      "the frame's „✕” is in reach once the window closes",
+    );
+  });
+});
+
+// decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach; such a window over the frame leaves everything in the window in reach."
+// Catches the stack given the window of a rule alone as the window over it, so that under the window
+// of a rule group the „✕” of a frame it covers stays in reach of the keyboard, through the window.
+test("a window of a rule group lies over the stack: the „✕” of a frame it covers whole is out of reach, the window's controls are not, and the „✕” is back once the window closes", async () => {
+  await withPage(async (page) => {
+    layOut(page.window);
+    const game = await wiredPanel(
+      page,
+      send(gameWithTwoRules(), SENT, REAL_MS).state,
+      "run",
+    );
+    const close = () => closeOf(frameOf(game.root, "ruleOrder"));
+    assert.equal(
+      close().hasAttribute("inert"),
+      false,
+      "precondition: with no window the frame's „✕” is in reach",
+    );
+    await click(game.root.querySelector(".rule-list-name"));
+    const panel = windowOf(game.root);
+    assert.match(
+      panel?.textContent ?? "",
+      /^Grupa 1 /,
+      "precondition: the window of the group stands",
+    );
+    assert.equal(
+      close().hasAttribute("inert"),
+      true,
+      "the frame's „✕” under the window is out of reach",
+    );
+    assert.equal(
+      panel.querySelector("[inert]"),
+      null,
+      "no control of the window is out of reach",
+    );
+
+    await click(panel.querySelector('[aria-label="Zamknij okno"]'));
+    assert.equal(windowOf(game.root), null, "precondition: the window closed");
+    assert.equal(
+      close().hasAttribute("inert"),
       false,
       "the frame's „✕” is in reach once the window closes",
     );
