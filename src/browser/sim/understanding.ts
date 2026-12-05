@@ -15,6 +15,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import { itemTargets } from "./action-targets.js";
+import { backpackCap, backpackCount } from "./character.js";
 import { branchActionAvailable, skillsGrowing, targetItem } from "./skills.js";
 import { tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
@@ -413,10 +414,16 @@ function tileHoldings(
     .map((item): Revelation => ({ kind: "tileHolds", item }));
 }
 
+/** Whether the backpack holds as many pieces as its height. */
+function backpackIsFull(run: MapRun): boolean {
+  return backpackCount(run.character.backpack) >= backpackCap(run.character);
+}
+
 /**
  * The revealing events that happened in a game minute, read from the map run before the minute and
  * after it up to the pick, and from the events of that minute: the chill from the body after its
- * step; a finished exploration from its revealed tile and the items that tile holds; a landing
+ * step; a full backpack from the map run after the minute, as the chill is, though not in the minute
+ * of a death; a finished exploration from its revealed tile and the items that tile holds; a landing
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); a gathering
  * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
  * „Wytwórz” from the piece of its target that entered the backpack; a lighting from its successful
@@ -432,6 +439,7 @@ function happened(
   if (after.body.temperature < BALANCE.body.chilledBelow)
     found.push({ kind: "chilled" });
   if (after.death) return found;
+  if (backpackIsFull(after)) found.push({ kind: "backpackFull" });
 
   const attacked = eventOf(events, "attacked");
   if (attacked) found.push({ kind: "attacked", creature: attacked.creature });

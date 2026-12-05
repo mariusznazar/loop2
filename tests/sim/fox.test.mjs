@@ -26,7 +26,7 @@ function runOf(action) {
 /** The fields of a map run that a minute with an attack and no finished activity reads. */
 const minuteRun = {
   body: { temperature: 36 },
-  character: { backpack: {} },
+  character: { backpack: {}, traits: { carryingCapacity: 15 } },
   campfires: [],
   tiles: [],
   practice: {},

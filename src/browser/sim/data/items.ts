@@ -150,9 +150,11 @@ export type ItemDef = {
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
  * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
- * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443).
+ * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and
+ * `keeping`, the mark every row carries (D-469), gives „Wyrzuć” every item (D-484).
  */
 export type TargetProperty =
+  | "keeping"
   | "recipe"
   | "healing"
   | "fits"

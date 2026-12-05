@@ -66,6 +66,8 @@ export type Action =
   | { kind: "walkToCampfire" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
+  /** „Wyrzuć — {rzecz}”: takes a piece of the item out of the backpack, and the piece is lost (D-484). */
+  | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
   | { kind: "lightCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */

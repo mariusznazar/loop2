@@ -25,6 +25,8 @@ export type Revelation =
   | { kind: "treeDiscovered"; skill: SkillId }
   /** A creature attack, which reveals combat conditions and actions. */
   | { kind: "attacked"; creature: CreatureId }
+  /** The first game minute in which the backpack is full (D-121). */
+  | { kind: "backpackFull" }
   /**
    * The first beaten attack of the creature, read in the game minute its turns resolve, whether or not
    * the backpack had room for what it leaves (D-128, D-480).

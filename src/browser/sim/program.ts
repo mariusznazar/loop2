@@ -121,7 +121,7 @@ export type ActionPrice = {
  * The price of an action for a character of `skills`, as the data gives it: what crafting and
  * lighting a campfire use up, and the nature energy of a spell (D-175) with the ranks of „Tańsza
  * otulina” of the character taken off „Otul” (D-363). An action with a target
- * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Zjedz”,
+ * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
  * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
  * of its target's row names (D-363, D-443, D-145); the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
@@ -157,6 +157,7 @@ export function actionPrice(
           ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })),
         );
       break;
+    case "drop":
     case "lightItem":
     case "feedCampfire":
     case "eat":
@@ -597,6 +598,7 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";
       return shortOfOne(backpack, action.item);
+    case "drop":
     case "eat":
       return shortOfOne(backpack, action.item);
     case "craft": {

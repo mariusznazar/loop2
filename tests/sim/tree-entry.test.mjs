@@ -14,7 +14,7 @@ import { discover } from "../../dist/browser/sim/understanding.js";
 function run(temperature, backpack) {
   return {
     body: { temperature },
-    character: { backpack },
+    character: { backpack, traits: { carryingCapacity: 15 } },
     campfires: [],
     tiles: [],
     practice: {},

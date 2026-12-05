@@ -75,6 +75,7 @@ import type {
   MapRun,
   Piece,
   Program,
+  RunCharacter,
   Traits,
   Understanding,
   Wear,
@@ -170,6 +171,7 @@ function startActivity(
       }
       case "gather":
       case "patrol":
+      case "drop":
       case "craftCampfire":
       case "lightCampfire":
       case "lightItem":
@@ -223,6 +225,26 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
   return { ...backpack, [item]: backpack[item] - count };
 }
 
+/**
+ * The character after „Wyrzuć — {rzecz}”: one piece of `item` gone from the backpack, of a kind kept
+ * piece by piece the first of its pieces there (D-474). The gear stays and the piece goes nowhere
+ * (D-484). Null where the backpack holds no piece of `item`. Inputs are not changed.
+ */
+function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
+  if (character.backpack[item] < 1) return null;
+  // A counted kind has no piece in the list, so the index -1 leaves the list whole.
+  const first = character.backpackPieces.findIndex(
+    (piece) => piece.kind === item,
+  );
+  return {
+    ...character,
+    backpack: without(character.backpack, item, 1),
+    backpackPieces: character.backpackPieces.filter(
+      (_, index) => index !== first,
+    ),
+  };
+}
+
 /** What the end of an action of the character on the campfire or the backpack changes. */
 type Landing = Pick<
   MapRun,
@@ -248,7 +270,8 @@ type Landing = Pick<
  * with (D-470, D-473); „Opatrz” takes one piece of its target and raises
  * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
  * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
- * into the backpack as the last (D-458, D-474); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
+ * into the backpack as the last (D-458, D-474); „Wyrzuć” takes one piece of its target out of the
+ * backpack, as `dropped` gives (D-484); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
  * of blows of the target's kind by the blows the mark gives back (D-145); „Otul” gives the Otulina
  * `castWrap` gives, a new one (D-58); „Odnów” gives back blows of wear to the piece of its target in
  * the main hand, as `renewed` gives (D-145, D-451). Where what the action needs is
@@ -358,6 +381,10 @@ function landUse(
         },
         pieceRandom: made.state,
       };
+    }
+    case "drop": {
+      const kept = dropped(character, action.item);
+      return kept === null ? state : { ...state, character: kept };
     }
     case "equip": {
       const put = equipped(character, action.item);

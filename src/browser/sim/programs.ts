@@ -201,6 +201,7 @@ function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
       };
     // A verb with a target names an item among the verb's targets, and the action is built from the
     // two fields alone.
+    case "drop":
     case "lightItem":
     case "feedCampfire":
     case "eat":

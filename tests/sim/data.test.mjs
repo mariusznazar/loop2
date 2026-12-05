@@ -1382,7 +1382,13 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     skill.grownBy.map((pair) => pair.action),
   );
   const free = Object.keys(ACTIONS).filter((id) => !grown.includes(id));
-  assert.deepEqual(free, ["wander", "walkTo", "walkToCampfire", "equip"]);
+  assert.deepEqual(free, [
+    "wander",
+    "walkTo",
+    "walkToCampfire",
+    "drop",
+    "equip",
+  ]);
 });
 
 // Catches a change of the blows the repair of the club gives back that leaves the sentence of the

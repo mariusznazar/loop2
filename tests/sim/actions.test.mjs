@@ -927,7 +927,7 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
   const minuteRun = (temperature, backpack) => ({
     body: { temperature },
-    character: { backpack },
+    character: { backpack, traits: { carryingCapacity: 15 } },
     campfires: [],
     tiles: [],
     practice: {},
