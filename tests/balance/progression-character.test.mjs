@@ -26,12 +26,12 @@ import {
 // The character the mode `progression` builds from what a reference program names (D-438): its passive
 // branches, bought from its practice, and its gear, put on from the stock brought out of the maps
 // before (D-477). The maps are made up, laid by an overlay apart from the game's maps, and warm, so a
-// character dies of hunger alone. Workshop holds all that a club is made of, and its program makes one
-// club in each map run and brings it out. Cellar lays mushrooms alone and asks a streak longer than a
-// character lives through without food: its program takes berries and brings a mushroom out. Field
-// holds berries; the program measured there takes a club and two sticks and walks. The practice of
-// toolmaking, 5, gives the one point of „Mocne wiązanie”, which adds 5 blows to a club at its making
-// (D-379).
+// character dies of hunger alone. Workshop holds all that a club is made of and is solved with a club
+// in the backpack: its program makes one in each map run and brings it out. Cellar lays mushrooms
+// alone and asks a streak longer than a character lives through without food: its program takes
+// berries and brings a mushroom out. Field holds berries, and the programs measured there take from
+// the chest. The practice of toolmaking, 5, gives the one point of „Mocne wiązanie”, which adds 5
+// blows to a club at its making (D-379).
 
 const MADE_UP_MAP = {
   region: "Las",
@@ -51,6 +51,7 @@ const MAPS_LAID = {
     ...MADE_UP_MAP,
     name: "Workshop",
     resources: ["stick", "berry", "stone", "fiber"].map(resource),
+    solving: { streak: 240, backpackItem: { item: "club", count: 1 } },
   },
   gearCellar: {
     ...MADE_UP_MAP,
@@ -196,13 +197,13 @@ test("the branches a program names are bought in one pass with those that open i
 });
 
 // Catches the branches a program names not bought for its measured runs, and a rank given beyond the
-// points of the practice. „Długi krok” costs 1, 1 and 2, and 100 practice of exploration gives 3
-// points, so two ranks (D-379).
+// points of the practice. Each rank of „Szybki posiłek” costs 1, and 40 practice of eating gives 2
+// points, so two ranks of its three (D-379).
 // decision: D-438 "The character that the balance instrument builds for a map from what those maps gave also holds the passive branches, those that open no action, that its reference program names, bought from its practice as far as the practice goes."
 test("a passive branch a program names is bought for its map runs from the practice, and no rank beyond its points", async () => {
-  const practice = { ...PRACTICE, exploration: 100 };
+  const practice = { ...PRACTICE, eating: 40 };
   const measured = await withMadeUp(
-    { gearHolder: { branches: ["longStep"] } },
+    { gearHolder: { branches: ["quickMeal"] } },
     async () => {
       let found;
       await measureProgression({
@@ -216,12 +217,12 @@ test("a passive branch a program names is bought for its map runs from the pract
           return found;
         },
       });
-      const withRanks = (longStep) =>
+      const withRanks = (quickMeal) =>
         sweep({
           mapId: "gearField",
           program: PROGRAMS.gearHolder,
           seeds: SEEDS,
-          skills: buildSkills({ practice, ranks: { longStep } }),
+          skills: buildSkills({ practice, ranks: { quickMeal } }),
         }).results;
       return {
         results: found.results,
@@ -242,36 +243,49 @@ const WORN = {
   programId: "gearHolder",
   gear: { mainHand: "stick", torso: "leatherTunic" },
 };
-/** The holder wears a club, and names a fur tunic and a poultice, which no map brings out. */
-const HOLDER_NEEDS = { gear: ["club", "furTunic", "poultice"] };
+/** The holder wears a club. */
+const CLUB_WORN = { gearHolder: { gear: ["club"] } };
 
-// Catches a stock brought out without a piece of the gear, the gear not put on, a piece added that the
-// stock lacks, a slot of a missing item emptied, the take list served before the gear, and a piece put
-// on without the numbers it has.
+// Catches a stock brought out without a piece of the gear beside the take list, the gear not put on, a
+// piece other than the first put on or one without its numbers, and the take list served before the
+// gear.
 // decision: D-438 "That character wears the gear the program names, put on from the stock brought out of those maps, with no piece added that the stock lacks."
 // decision: D-477 "Where a reference program names gear (D-438), the list that its stock brings out holds, besides its list „Zabierz”, one piece of each item of that gear."
-test("the gear a program names is brought out with its take list and put on from that stock, a missing item left out, and the take list is served from what stays", async () => {
-  const { row, results } = await withMadeUp({ gearHolder: HOLDER_NEEDS }, () =>
-    measuredOn(WORN),
-  );
+test("the gear a program names is brought out with its take list and put on from that stock, and the take list is served from what stays", async () => {
+  const { row, results } = await withMadeUp(CLUB_WORN, () => measuredOn(WORN));
   // The take list asks one club and the gear another, and a run of Workshop brings out one.
   assert.equal(row.stock.chest.club, 2);
   assert.equal(row.stock.runs, 2);
-  assert.equal(row.stock.complete, false, "no map gives the tunic or poultice");
+  assert.equal(row.stock.complete, true);
   const [first, second] = row.stock.chestPieces;
   assert.notDeepEqual(first.numbers, second.numbers, "precondition");
   assert.equal(results.length, SEEDS.length);
   for (const result of results) {
     assert.equal(result.gear.mainHand, "club");
     assert.deepEqual(result.gearPieces.mainHand, first);
+    assert.equal(result.taken.club, 1);
+    assert.equal(result.taken.stick, 2);
+    assert.deepEqual(result.takenPieces, [second]);
+  }
+});
+
+// Catches a piece added that the stock lacks, and a slot of a missing item emptied. No map brings out
+// a fur tunic or a poultice.
+// decision: D-438 "That character wears the gear the program names, put on from the stock brought out of those maps, with no piece added that the stock lacks."
+test("an item of the gear the stock lacks is left out, and its slot stays as the caller's gear gives it", async () => {
+  const { row, results } = await withMadeUp(
+    { gearHolder: { gear: ["club", "furTunic", "poultice"] } },
+    () => measuredOn(WORN),
+  );
+  assert.equal(row.stock.complete, false);
+  assert.equal(results.length, SEEDS.length);
+  for (const result of results) {
+    assert.equal(result.gear.mainHand, "club", "the item the stock holds");
     assert.equal(result.gear.torso, "leatherTunic");
     assert.deepEqual(
       [result.gear.pocket1, result.gear.pocket2, result.gear.pocket3],
       [null, null, null],
     );
-    assert.equal(result.taken.club, 1);
-    assert.equal(result.taken.stick, 2);
-    assert.deepEqual(result.takenPieces, [second]);
   }
 });
 
@@ -281,10 +295,10 @@ test("the stock runs of a candidate buy the branches its best program names", as
     const { row } = await withMadeUp(needs, () => measuredOn(WORN));
     return row.stock.chestPieces.map((piece) => piece.numbers.blows);
   };
-  const plain = await clubs({ gearHolder: HOLDER_NEEDS });
+  const plain = await clubs(CLUB_WORN);
   assert.equal(plain.length, 2, "precondition");
   const bound = await clubs({
-    gearHolder: HOLDER_NEEDS,
+    ...CLUB_WORN,
     gearMaker: { branches: ["strongBinding"] },
   });
   assert.deepEqual(
