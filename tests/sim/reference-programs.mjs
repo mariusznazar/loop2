@@ -50,6 +50,7 @@ export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const wrap = { kind: "wrap" };
 export const spark = { kind: "spark" };
+export const gust = { kind: "gust" };
 export const tend = (item) => ({ kind: "tend", item });
 export const pressure = (item) => ({ kind: "pressure", item });
 
@@ -1038,6 +1039,139 @@ export const slopeToporekKeeper = program({
   ],
 });
 
+/**
+ * The groups of the two programs of Las — wyręb, whose fields do not renew: the settling program
+ * with the group "Walka" that casts „Iskra” first and the spell of Otulina below 36 degrees.
+ */
+function clearcutGroups() {
+  return withSparkInCombat(
+    withWrapWhenCold(settlingGroups({ fight: true, berries: 4 })),
+  );
+}
+
+/**
+ * For Las — wyręb: the program that stays at its field, as `clearcutGroups` gives, with eight sticks
+ * and seven berries taken from the chest.
+ */
+export const forestClearcutStay = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: clearcutGroups(),
+});
+
+/**
+ * The settling program that goes further when its field empties. Away from its campfire, before it
+ * walks back, it gathers up to four berries and four sticks, explores the tile it stands on while it
+ * holds fewer than four berries, and walks to berries and sticks it knows; below its other rules of
+ * stores it walks to berries and sticks, and wanders for them, while it holds fewer than four of
+ * either.
+ */
+function withForaging(groups) {
+  const further = {
+    "Miejsce na ognisko": (rules) => [
+      [itemBelow("berry", 4), gather("berry")],
+      [itemBelow("stick", 4), gather("stick")],
+      [itemBelow("berry", 4), explore],
+      [itemBelow("berry", 4), walkTo("berry")],
+      [itemBelow("stick", 4), walkTo("stick")],
+      ...rules,
+    ],
+    Zapasy: (rules) => [
+      ...rules,
+      [itemBelow("berry", 4), walkTo("berry")],
+      [itemBelow("stick", 4), walkTo("stick")],
+      [itemBelow("berry", 4), wander],
+      [itemBelow("stick", 4), wander],
+    ],
+  };
+  return groups.map((group) =>
+    further[group.name]
+      ? { ...group, rules: further[group.name](group.rules) }
+      : group,
+  );
+}
+
+/**
+ * For Las — wyręb: `forestClearcutStay` that goes further when its field empties, as `withForaging`
+ * gives, with the same take list.
+ */
+export const forestClearcutRoam = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: withForaging(clearcutGroups()),
+});
+
+/**
+ * The groups of the program of Pustkowie that lives with „Otul” and no campfire: it eats below 75 %,
+ * casts „Otul” below 36.5 degrees, and explores, gathers berries up to four, walks to berries it
+ * knows and wanders for more. Where `fight` is given, its rules stand in a group "Walka" below the
+ * eating.
+ */
+function wrapGroups({ fight } = {}) {
+  return [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    ...(fight ? [{ name: "Walka", rules: fight }] : []),
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("berry", 4), wander],
+      ],
+    },
+  ];
+}
+
+/** For Pustkowie, a map of frost with no stick: the program that lives with „Otul” alone. */
+export const wastelandWrap = program({
+  take: [["berry", 4]],
+  groups: wrapGroups(),
+});
+
+/** What a mage fights a bear with where the maps before gave no stone and no club. */
+const SPARK_FIGHT = [
+  [always, spark],
+  [always, strike],
+  [always, kick],
+];
+
+/**
+ * For Pustkowie — legowisko, the program without „Podmuch”: that of Pustkowie with „Otul” that
+ * fights the bear with „Iskra”, with a stick where it has no energy for the spell, and with a kick
+ * where it has neither. It takes four berries and two sticks.
+ */
+export const wastelandDenFight = program({
+  take: [
+    ["berry", 4],
+    ["stick", 2],
+  ],
+  groups: wrapGroups({ fight: SPARK_FIGHT }),
+});
+
+/**
+ * For Pustkowie — legowisko, `wastelandDenFight` that ends each encounter with „Podmuch” while its
+ * nature energy reaches the price, before it would strike.
+ */
+export const wastelandDenGust = program({
+  take: [
+    ["berry", 4],
+    ["stick", 2],
+  ],
+  groups: wrapGroups({ fight: [[always, gust], ...SPARK_FIGHT] }),
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1070,6 +1204,11 @@ export const REFERENCE_PROGRAMS = {
   forestDeepSparkBest,
   deadZoneClubAndBandages,
   slopeToporekKeeper,
+  forestClearcutStay,
+  forestClearcutRoam,
+  wastelandWrap,
+  wastelandDenFight,
+  wastelandDenGust,
 };
 
 /**
@@ -1079,4 +1218,11 @@ export const REFERENCE_PROGRAMS = {
  * balance instrument's mode `progression` buys the branches from the character's practice and puts the
  * gear on from the stock it brings out for the program (`balance/character.mjs`).
  */
-export const REFERENCE_PROGRAM_NEEDS = {};
+export const REFERENCE_PROGRAM_NEEDS = {
+  wastelandCleanFlame: { branches: ["cleanFlame"] },
+  forestClearcutStay: { branches: ["strongerSpark"] },
+  forestClearcutRoam: { branches: ["strongerSpark"] },
+  wastelandWrap: { branches: ["longerWrap", "cheaperWrap"] },
+  wastelandDenFight: { branches: ["strongerSpark"] },
+  wastelandDenGust: { branches: ["strongerSpark"] },
+};
