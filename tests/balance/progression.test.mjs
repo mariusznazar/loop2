@@ -136,8 +136,8 @@ test("an empty take list needs no run, and one the chest cannot hold or the maps
   assert.equal(none.runs, 0);
 });
 
-test("a map is measured with the median practice of the first solvings of the maps before it, each by that map's best program", () => {
-  const { maps } = measureProgression({
+test("a map is measured with the median practice of the first solvings of the maps before it, each by that map's best program", async () => {
+  const { maps } = await measureProgression({
     mapIds: ["forest"],
     seeds: SEEDS,
     programIds: ["forestBest", "emptyProgram"],
@@ -163,8 +163,8 @@ test("a map is measured with the median practice of the first solvings of the ma
   assert.deepEqual(forest.practiceIn, expected);
 });
 
-test("the practice of a later map is the sum of the first solvings of the maps before it, the farthest first", () => {
-  const { maps } = measureProgression({
+test("the practice of a later map is the sum of the first solvings of the maps before it, the farthest first", async () => {
+  const { maps } = await measureProgression({
     mapIds: ["forest", "forestDeep"],
     seeds: SEEDS,
     programIds: ["forestBest", "forestDeepBest"],
@@ -184,8 +184,8 @@ test("the practice of a later map is the sum of the first solvings of the maps b
     );
 });
 
-test("a map counts by its best program, and a row is its program measured from its own ranks and stock", () => {
-  const { rows, maps } = measureProgression({
+test("a map counts by its best program, and a row is its program measured from its own ranks and stock", async () => {
+  const { rows, maps } = await measureProgression({
     mapIds: ["forestEdge", "forest"],
     seeds: SEEDS,
     programIds: FEW,
@@ -230,8 +230,8 @@ test("a map counts by its best program, and a row is its program measured from i
   assert.equal(forest.bestShare, best.solvedShare);
 });
 
-test("a map no program solves is not solvable, whatever it is measured with", () => {
-  const { maps } = measureProgression({
+test("a map no program solves is not solvable, whatever it is measured with", async () => {
+  const { maps } = await measureProgression({
     mapIds: ["forestEdge"],
     seeds: SEEDS,
     programIds: ["emptyProgram"],
@@ -240,8 +240,8 @@ test("a map no program solves is not solvable, whatever it is measured with", ()
   assert.equal(maps[0].solvable, false);
 });
 
-test("a map is also measured with the character of the map that opens it, and is harder where its best share is the smaller", () => {
-  const { maps } = measureProgression({
+test("a map is also measured with the character of the map that opens it, and is harder where its best share is the smaller", async () => {
+  const { maps } = await measureProgression({
     mapIds: ["forest", "forestEdge"],
     seeds: SEEDS,
     programIds: FEW,
@@ -274,9 +274,9 @@ test("a map is also measured with the character of the map that opens it, and is
 // one, so the character starts here with a made-up practice of gathering, 160: its three levels give
 // the three points of the branch the patrol program needs.
 // decision: D-448 "A map is harder than the map that opens it: measured with one character on both maps — the one the balance instrument's mode `progression` builds for the map that opens it, from what the maps before that one gave —"
-test("a map whose opener stands after other maps is compared with the practice and the stock the opener was measured with, where that practice buys a rank", () => {
+test("a map whose opener stands after other maps is compared with the practice and the stock the opener was measured with, where that practice buys a rank", async () => {
   const programIds = ["forestBest", "forestDeepSettledPatrol"];
-  const { rows, maps } = measureProgression({
+  const { rows, maps } = await measureProgression({
     mapIds: ["forest", "forestDeep"],
     seeds: SEEDS,
     programIds,
@@ -324,8 +324,8 @@ test("a map whose opener stands after other maps is compared with the practice a
 });
 
 // decision: D-438 "In one measurement of the balance instrument in its mode `progression`, a map can be solved where its best reference program, played with the character built from what the maps before it gave, solves at least one of the seeds 1 to 500"
-test("a map whose best program solves one seed of eight, a share far below a fifth, is solvable", () => {
-  const { rows, maps } = measureProgression({
+test("a map whose best program solves one seed of eight, a share far below a fifth, is solvable", async () => {
+  const { rows, maps } = await measureProgression({
     mapIds: ["forest"],
     seeds: seedRange(9, 16),
     programIds: ["forestNaive"],
@@ -339,17 +339,20 @@ test("a map whose best program solves one seed of eight, a share far below a fif
   assert.equal(maps[0].solvable, true);
 });
 
-test("the same measurement gives the same result twice", () => {
+test("the same measurement gives the same result twice", async () => {
   const options = { mapIds: ["forest"], seeds: SEEDS, programIds: FEW };
-  assert.deepEqual(measureProgression(options), measureProgression(options));
+  assert.deepEqual(
+    await measureProgression(options),
+    await measureProgression(options),
+  );
 });
 
-test("a map the game's data lacks and a program that is no reference program are refused before any measurement", () => {
-  assert.throws(
+test("a map the game's data lacks and a program that is no reference program are refused before any measurement", async () => {
+  await assert.rejects(
     () => measureProgression({ mapIds: ["noSuchMap"], seeds: SEEDS }),
     /noSuchMap/,
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       measureProgression({
         mapIds: ["forest"],
@@ -361,8 +364,8 @@ test("a map the game's data lacks and a program that is no reference program are
 });
 
 // decision: D-428 "The table holds no condition, action or rule of any program."
-test("the table has one line per map and program with the figures of the map check but the earning loop's, and names no condition, action, rule, skill, branch or item", () => {
-  const result = measureProgression({
+test("the table has one line per map and program with the figures of the map check but the earning loop's, and names no condition, action, rule, skill, branch or item", async () => {
+  const result = await measureProgression({
     mapIds: ["forestEdge", "forest"],
     seeds: SEEDS,
     programIds: FEW,
@@ -414,8 +417,8 @@ test("the table has one line per map and program with the figures of the map che
     assert.ok(!body.includes(word), `the text holds "${word}"`);
 });
 
-test("one sentence under the table says with what each map was measured, the number of manual runs of the best program's stock among it", () => {
-  const result = measureProgression({
+test("one sentence under the table says with what each map was measured, the number of manual runs of the best program's stock among it", async () => {
+  const result = await measureProgression({
     mapIds: ["forestEdge", "forest"],
     seeds: SEEDS,
     programIds: FEW,
@@ -434,8 +437,8 @@ test("one sentence under the table says with what each map was measured, the num
   assert.equal(sentence.match(/\./g).length, 1, "one sentence");
 });
 
-test("the second table has a row per map with its best share, whether it can be solved, its opener and the shares with the opener's character, and names no identifier", () => {
-  const result = measureProgression({
+test("the second table has a row per map with its best share, whether it can be solved, its opener and the shares with the opener's character, and names no identifier", async () => {
+  const result = await measureProgression({
     mapIds: ["forestEdge", "forest"],
     seeds: SEEDS,
     programIds: FEW,
@@ -546,17 +549,17 @@ const TRIAL_PROGRAMS = [
 const THING_PROGRAM = "forestDeepSettledPatrol";
 const TRIAL_PRACTICE = { smallItemGathering: 160 };
 
-/** Runs `work` with the made-up maps laid on the game's data, and restores the data after it. */
-function withTrialMaps(work) {
+/** Runs `work` with the made-up maps laid on the game's data, and restores the data once it has ended. */
+async function withTrialMaps(work) {
   const restore = applyOverlay({ MAPS: TRIAL_MAPS });
   try {
-    return work();
+    return await work();
   } finally {
     restore();
   }
 }
 
-/** The measurement of the made-up wall with the thing program named, made once and read by the cases. */
+/** The promise of the measurement of the made-up wall with the thing program named, made once and read by the cases. */
 let trialWallResult;
 function trialWall() {
   trialWallResult ??= withTrialMaps(() =>
@@ -572,8 +575,8 @@ function trialWall() {
 }
 
 // decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves."
-test("the comparison of a wall takes its chain's maps and the maps a map of its chain opens, without the wall, a map no program solves and a map opened outside the chain", () => {
-  const { maps } = withTrialMaps(() =>
+test("the comparison of a wall takes its chain's maps and the maps a map of its chain opens, without the wall, a map no program solves and a map opened outside the chain", async () => {
+  const { maps } = await withTrialMaps(() =>
     measureProgression({
       mapIds: ["trialSide", "trialDead"],
       seeds: SEEDS,
@@ -583,7 +586,7 @@ test("the comparison of a wall takes its chain's maps and the maps a map of its 
   );
   assert.equal(maps[0].solvable, true, "precondition: Side can be solved");
   assert.equal(maps[1].solvable, false, "precondition: Dead cannot be solved");
-  const { comparisons } = trialWall();
+  const { comparisons } = await trialWall();
   assert.equal(comparisons.length, 1);
   assert.equal(comparisons[0].mapId, "trialWall");
   assert.equal(comparisons[0].mapName, "Wall");
@@ -599,8 +602,8 @@ test("the comparison of a wall takes its chain's maps and the maps a map of its 
 // a chest from above, the wall's own rows taking the widened stock, and a row measured with another
 // character or on other seeds than the wall's check.
 // decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain."
-test("both rows of a wall's comparison take their stock from the widened candidates with the wall's character and seeds, while the wall's own rows take it from its chain alone", () => {
-  const { rows, maps, comparisons } = trialWall();
+test("both rows of a wall's comparison take their stock from the widened candidates with the wall's character and seeds, while the wall's own rows take it from its chain alone", async () => {
+  const { rows, maps, comparisons } = await trialWall();
   const [wall] = maps;
   for (const programId of ["forestLoopWithStock", THING_PROGRAM]) {
     const own = rows.find((row) => row.programId === programId);
@@ -616,7 +619,7 @@ test("both rows of a wall's comparison take their stock from the widened candida
   assert.equal(without.programLabel, "P6");
   assert.equal(withThing.programId, THING_PROGRAM);
   assert.equal(withThing.programLabel, "P13");
-  withTrialMaps(() => {
+  await withTrialMaps(() => {
     const shareOf = (row, program, practice) =>
       sweep({
         mapId: "trialWall",
@@ -649,8 +652,8 @@ test("both rows of a wall's comparison take their stock from the widened candida
   });
 });
 
-test("a measurement without a thing program gives no comparison", () => {
-  const { comparisons } = measureProgression({
+test("a measurement without a thing program gives no comparison", async () => {
+  const { comparisons } = await measureProgression({
     mapIds: ["forestEdge"],
     seeds: SEEDS,
     programIds: ["forestBest"],
@@ -659,8 +662,8 @@ test("a measurement without a thing program gives no comparison", () => {
 });
 
 // decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
-test("with a thing program the text adds under its two tables a table of two rows per wall, the best other program and then the thing program, by their labels alone, and one sentence under it", () => {
-  const result = trialWall();
+test("with a thing program the text adds under its two tables a table of two rows per wall, the best other program and then the thing program, by their labels alone, and one sentence under it", async () => {
+  const result = await trialWall();
   const text = renderProgression(result);
   const parts = text.trimEnd().split("\n\n");
   assert.equal(parts.length, 5, "three tables and two sentences");
@@ -704,7 +707,7 @@ const HELD_PROGRAMS = [
 ];
 const HOLDERS = ["forestDeepSettledPatrol", "forestBest"];
 
-/** The measurement of the made-up wall with forestLoopWithStock as the thing program and the holders given. */
+/** The promise of the measurement of the made-up wall with forestLoopWithStock as the thing program and the holders given. */
 function heldWall(holderProgramIds) {
   return withTrialMaps(() =>
     measureProgression({
@@ -721,9 +724,9 @@ function heldWall(holderProgramIds) {
 // Catches a holder standing in the row without the thing, a holder taken out of the wall's check or of
 // the measurement of a candidate, and only the first of the holders left out of that row.
 // decision: D-468 "The row without the thing is the best of the reference programs measured other than the program with the thing and the programs the caller names as holding the thing too, which stay among the programs of the check and of the measurement of every candidate."
-test("a program named as holding the thing is left out of the row without it and stays in the wall's check and in the measurement of its candidates", () => {
-  const unnamed = heldWall();
-  const named = heldWall(HOLDERS);
+test("a program named as holding the thing is left out of the row without it and stays in the wall's check and in the measurement of its candidates", async () => {
+  const unnamed = await heldWall();
+  const named = await heldWall(HOLDERS);
   assert.equal(
     unnamed.comparisons[0].rows[0].programId,
     "forestDeepSettledPatrol",
@@ -752,8 +755,8 @@ test("a program named as holding the thing is left out of the row without it and
 });
 
 // decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
-test("with programs named as holding the thing, the one sentence under the comparison names them too, by their labels alone", () => {
-  const text = renderProgression(heldWall(HOLDERS));
+test("with programs named as holding the thing, the one sentence under the comparison names them too, by their labels alone", async () => {
+  const text = renderProgression(await heldWall(HOLDERS));
   const sentence = text.trimEnd().split("\n\n").at(-1);
   // The two rows are the empty program, P16, and the thing program, P6; P13 and P4 are the holders.
   assert.match(sentence, /\bP13\b/);
@@ -764,7 +767,7 @@ test("with programs named as holding the thing, the one sentence under the compa
     assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
 });
 
-test("programs named as holding the thing are refused before any measurement without a thing program, where one is no reference program, is not measured or is the thing program, and where none is left for the row without the thing", () => {
+test("programs named as holding the thing are refused before any measurement without a thing program, where one is no reference program, is not measured or is the thing program, and where none is left for the row without the thing", async () => {
   // No map run can be made from these seeds, so a measurement that began would end in another error.
   const given = {
     mapIds: ["forest"],
@@ -792,16 +795,16 @@ test("programs named as holding the thing are refused before any measurement wit
     ],
   ];
   for (const [extra, pattern] of refused)
-    assert.throws(
+    await assert.rejects(
       () => measureProgression({ ...given, ...extra }),
       pattern,
       JSON.stringify(extra),
     );
 });
 
-test("a thing program that is no reference program, is not among the programs measured, or is the only one of them is refused before any measurement", () => {
+test("a thing program that is no reference program, is not among the programs measured, or is the only one of them is refused before any measurement", async () => {
   const given = { mapIds: ["forest"], seeds: SEEDS };
-  assert.throws(
+  await assert.rejects(
     () =>
       measureProgression({
         ...given,
@@ -810,7 +813,7 @@ test("a thing program that is no reference program, is not among the programs me
       }),
     /noSuchProgram/,
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       measureProgression({
         ...given,
@@ -819,7 +822,7 @@ test("a thing program that is no reference program, is not among the programs me
       }),
     /forestDeepBest/,
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       measureProgression({
         ...given,

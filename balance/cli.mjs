@@ -5,7 +5,9 @@
 // output, or writes it to the file the flag `--out` names; the instrument writes nothing else and
 // nothing into the repository unless a flag names a path there (D-429). A command lays the
 // overlays of `--overlay` on the game's data in memory before the measurement and restores them
-// after it, so the data files stay as they are.
+// after it, so the data files stay as they are. `progression` and `check-map` count on the threads
+// that `--jobs` gives or that the free memory and the parallelism Node.js estimates allow, and name their number on standard
+// error (D-483).
 
 import {
   existsSync,
@@ -14,6 +16,7 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
+import { availableParallelism, freemem } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
@@ -21,7 +24,7 @@ import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { checkProgram } from "../dist/browser/sim/programs.js";
 import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
 import { campaignSweep, programsOf } from "./campaign.mjs";
-import { measureRow, renderTable } from "./check-map.mjs";
+import { renderTable } from "./check-map.mjs";
 import { describePrograms, programLabels } from "./describe.mjs";
 import { buildGear, buildSkills, seedRange, sweep } from "./engine.mjs";
 import { loopSweep } from "./loop.mjs";
@@ -31,6 +34,12 @@ import {
   programsWithoutThing,
   renderProgression,
 } from "./progression.mjs";
+import {
+  BUDGET_TEXT,
+  threadLines,
+  threadPlan,
+  withThreads,
+} from "./threads.mjs";
 import { trace } from "./trace.mjs";
 
 /** A refusal of what a person typed: its message is a sentence for them, with no stack. */
@@ -80,6 +89,7 @@ const COMMAND_FLAGS = {
     "practice",
     "ranks",
     "gear",
+    "jobs",
     "out",
   ],
   progression: [
@@ -89,6 +99,7 @@ const COMMAND_FLAGS = {
     "gear",
     "thing-program",
     "holder-programs",
+    "jobs",
     "out",
   ],
 };
@@ -126,6 +137,10 @@ ${Object.entries(COMMAND_FLAGS)
               stock of the maps before it and of the maps they open
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
+--jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
+              more; default the smaller of the parallelism Node.js estimates for a program on
+              the computer less one and the threads the free memory at the start holds beyond
+              ${BUDGET_TEXT}, at least one
 --out        a file for the result (a directory for programs); with it nothing is printed
 `;
 
@@ -209,6 +224,14 @@ export function parseGear(text) {
   }
 }
 
+/** The number of threads `--jobs` gives: a whole number of 1 or more. */
+function parseJobs(text) {
+  const jobs = wholeNumber(text, 1);
+  if (jobs === null)
+    throw new UsageError(`--jobs: "${text}" is no whole number of 1 or more`);
+  return jobs;
+}
+
 /** The real hours of the loop's readings from `8,24,72`. */
 function parseHours(text) {
   return text.split(",").map((hours) => positiveNumber(hours, "--hours"));
@@ -234,6 +257,7 @@ function readOptions(raw) {
     programs: raw.programs?.split(","),
     thingProgram: raw["thing-program"],
     holderPrograms: raw["holder-programs"]?.split(","),
+    jobs: raw.jobs === undefined ? undefined : parseJobs(raw.jobs),
     out: raw.out,
   };
 }
@@ -462,9 +486,11 @@ function runPrograms(options) {
 
 /**
  * The map check: a row for each map the overlays add and each reference program (or those the flags
- * name), the table printed or written. The maps and programs are checked before any measurement.
+ * name), the table printed or written. The maps and programs are checked before any measurement. The
+ * rows are counted on `options.threads` threads, one by default, each with the overlays laid
+ * (D-483).
  */
-function runCheckMap(options, overlays) {
+async function runCheckMap(options, overlays) {
   if (overlays.length === 0)
     throw new UsageError(
       "--overlay is needed: the map check measures the maps an overlay adds",
@@ -491,16 +517,22 @@ function runCheckMap(options, overlays) {
     throw new UsageError(`--practice or --ranks: ${error.message}`);
   }
   const labels = programLabels(REFERENCE_PROGRAMS);
-  const rows = mapIds.flatMap((mapId) =>
-    programIds.map((programId) =>
-      measureRow({
-        mapId,
-        programLabel: labels[programId],
-        program: REFERENCE_PROGRAMS[programId],
-        skills,
-        gear: options.gear,
-      }),
-    ),
+  const rows = await withThreads(
+    { threads: options.threads ?? 1, overlays },
+    (measure) =>
+      Promise.all(
+        mapIds.flatMap((mapId) =>
+          programIds.map((programId) =>
+            measure.measureRow({
+              mapId,
+              programLabel: labels[programId],
+              program: REFERENCE_PROGRAMS[programId],
+              skills,
+              gear: options.gear,
+            }),
+          ),
+        ),
+      ),
   );
   return delivered(options, renderTable(rows));
 }
@@ -564,9 +596,10 @@ function checkThingProgram(options) {
  * reference program (or those `--programs` names), each map measured from what the maps before it gave,
  * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
  * of `--maps` as a wall (D-468), whose row without the thing leaves out the programs of
- * `--holder-programs` too. The maps and programs are checked before any measurement.
+ * `--holder-programs` too. The maps and programs are checked before any measurement. The programs of
+ * each map are measured on `options.threads` threads, one by default (D-483).
  */
-function runProgression(options) {
+async function runProgression(options, overlays) {
   for (const mapId of options.maps ?? [])
     if (!Object.hasOwn(MAPS, mapId))
       throw new UsageError(`--maps: ${mapId} is no map of the game`);
@@ -576,9 +609,9 @@ function runProgression(options) {
         `--programs: ${programId} is no reference program (the programs command lists them)`,
       );
   checkThingProgram(options);
-  return delivered(
-    options,
-    renderProgression(
+  const result = await withThreads(
+    { threads: options.threads ?? 1, overlays },
+    (measure) =>
       measureProgression({
         mapIds: options.maps,
         seeds: options.seeds,
@@ -586,9 +619,10 @@ function runProgression(options) {
         gear: options.gear,
         thingProgramId: options.thingProgram,
         holderProgramIds: options.holderPrograms,
+        runProgram: measure.measureProgram,
       }),
-    ),
   );
+  return delivered(options, renderProgression(result));
 }
 
 const COMMANDS = {
@@ -603,9 +637,9 @@ const COMMANDS = {
 
 /**
  * Lays the overlay files on the game's data in order, runs `work` with the overlays read, and
- * restores the data in reverse.
+ * restores the data in reverse once what `work` gives has settled.
  */
-function withOverlays(files, work) {
+async function withOverlays(files, work) {
   const restores = [];
   const loaded = [];
   try {
@@ -621,18 +655,19 @@ function withOverlays(files, work) {
       loaded.push(overlay);
       restores.push(applyOverlay(overlay));
     }
-    return work(loaded);
+    return await work(loaded);
   } finally {
     for (const restore of restores.reverse()) restore();
   }
 }
 
 /**
- * Runs one command on its options, with the overlays laid for its time. Gives what is to be printed
- * and the files to be written, `{ printed, files: [{ path, content }] }`, and does neither itself:
- * a result goes to a file only where `--out` named one.
+ * Runs one command on its options, with the overlays laid for its time. Gives a promise of what is to
+ * be printed and the files to be written, `{ printed, files: [{ path, content }] }`, and does neither
+ * itself: a result goes to a file only where `--out` named one. A command that takes `--jobs` counts
+ * on `options.threads` threads, one where it is not given.
  */
-export function runCommand(command, options) {
+export async function runCommand(command, options) {
   if (!Object.hasOwn(COMMANDS, command))
     throw new UsageError(`unknown command ${command}`);
   return withOverlays(options.overlays ?? [], (overlays) =>
@@ -640,13 +675,32 @@ export function runCommand(command, options) {
   );
 }
 
-function main(argv) {
+/**
+ * The options of a command that takes `--jobs`, with the threads it counts on (D-483), from the
+ * parallelism Node.js estimates for the computer and its free memory read once, now; the lines about them go to
+ * standard error. Another command's options stay as they are.
+ */
+function withThreadPlan(command, options) {
+  if (!COMMAND_FLAGS[command].includes("jobs")) return options;
+  const plan = threadPlan({
+    jobs: options.jobs,
+    processors: availableParallelism(),
+    freeBytes: freemem(),
+  });
+  for (const line of threadLines(plan)) process.stderr.write(`${line}\n`);
+  return { ...options, threads: plan.threads };
+}
+
+async function main(argv) {
   const { command, options } = parseArgs(argv);
   if (command === "help") {
     process.stdout.write(USAGE);
     return;
   }
-  const { printed, files } = runCommand(command, options);
+  const { printed, files } = await runCommand(
+    command,
+    withThreadPlan(command, options),
+  );
   for (const file of files) {
     mkdirSync(path.dirname(file.path), { recursive: true });
     writeFileSync(file.path, file.content, "utf8");
@@ -669,7 +723,7 @@ function isEntryPoint() {
 
 if (isEntryPoint()) {
   try {
-    main(process.argv.slice(2));
+    await main(process.argv.slice(2));
   } catch (error) {
     if (!(error instanceof UsageError)) throw error;
     process.stderr.write(`balance: ${error.message}\n`);

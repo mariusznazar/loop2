@@ -8,8 +8,8 @@
 // asks, so a program is measured with what it brings.
 
 import { MAPS } from "../dist/browser/sim/data/maps.js";
-import { seedRange, sweep } from "./engine.mjs";
-import { loopBalance } from "./loop.mjs";
+import { runSeeds, seedRange, summarize } from "./engine.mjs";
+import { balanceRuns, summarizeBalance } from "./loop.mjs";
 
 /** The seeds of the sweep of each row: the table's measure of how often a program solves a map. */
 export const CHECK_SWEEP_SEEDS = seedRange(1, 500);
@@ -36,35 +36,48 @@ export function chestOf(program) {
  * is the program's take list; the skills are the ones given, a new character's where none are, and
  * the gear is the one given to the sweep's character, empty where none is.
  */
-export function measureRow({
+export function measureRow(options) {
+  const { sweepSeeds = CHECK_SWEEP_SEEDS, loopSeeds = CHECK_LOOP_SEEDS } =
+    options;
+  const start = rowStart(options);
+  return rowOf(
+    options,
+    runSeeds({ ...start.sweep, seeds: sweepSeeds }),
+    balanceRuns({ ...start.loop, seeds: loopSeeds }),
+  );
+}
+
+/**
+ * What each map run of a row's sweep and each earning loop of the row start from, their seeds aside:
+ * the program, its take list as the chest, the skills and the gear given, and for the loop the hours
+ * and the full number of uses of the resurrection.
+ */
+export function rowStart({
   mapId,
-  programLabel,
   program,
   skills,
   gear = {},
-  sweepSeeds = CHECK_SWEEP_SEEDS,
-  loopSeeds = CHECK_LOOP_SEEDS,
   hours = CHECK_LOOP_HOURS,
 }) {
   const chest = chestOf(program);
-  const { summary } = sweep({
-    mapId,
-    program,
-    seeds: sweepSeeds,
-    skills,
-    gear,
-    chest,
-  });
-  const balance = loopBalance({
-    mapId,
-    program,
-    seeds: loopSeeds,
-    hours,
-    skills,
-    gear,
-    chest,
-    resurrectionReady: true,
-  }).summary;
+  return {
+    sweep: { mapId, program, skills, gear, chest },
+    loop: {
+      mapId,
+      program,
+      hours,
+      skills,
+      gear,
+      chest,
+      resurrectionReady: true,
+    },
+  };
+}
+
+/** The row of `mapId` and `programLabel` from the results of its sweep's seeds and the counts of its loop's seeds. */
+export function rowOf({ mapId, programLabel }, sweepResults, loopCounts) {
+  const summary = summarize(sweepResults);
+  const balance = summarizeBalance(loopCounts);
   return {
     mapId,
     mapName: MAPS[mapId].name,

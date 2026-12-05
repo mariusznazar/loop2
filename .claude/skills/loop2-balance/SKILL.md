@@ -80,6 +80,8 @@ or an unknown name stops the command with a sentence on standard error and exit 
   measurement, and are left out only of the row without the thing (below). The command stops where one
   of them is no reference program, where it is the thing program, where `--programs` leaves it out, or
   where no program besides the thing program and these is left for that row.
+- `--jobs <N>`: for `check-map` and `progression` only, the number of threads the measurement counts
+  on, a whole number of 1 or more (below, "Threads").
 - `--out <path>`: writes the result to that file and prints nothing (for `programs`, a directory).
 
 ## Overlays
@@ -113,8 +115,8 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (30 programs, about 5
-   minutes for one map). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
+   It prints one row for each map the overlay adds and each reference program (30 programs, about 1
+   minute for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
    with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
    seeds 1-500, the median game minutes of the solved runs, the deaths by cause and the runs at the
@@ -322,9 +324,41 @@ the request for the merge which numbers changed and why. The description of that
 tables with their labels `P1`, `P2`... only; the programs and the attempts stay with the agent (D-428,
 D-429).
 
+## Threads
+
+`check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
+its rows side by side, and `progression` the programs of a map, the measurement of a map with its
+opener's character beside its own, and the maps whose openers are measured. The other commands count
+on one thread. The result is the same on any number of threads, to the character.
+
+By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
+a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and
+the threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
+and a MB as 1024² bytes), rounded down; always on one thread at least. `--jobs N` sets exactly N
+threads, also more than the default. Where N is more than the free memory holds by that rule, the
+measurement still counts on N threads and first writes a warning on standard error with both
+numbers:
+
+```
+balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (the free memory at the start less 4 GB, at 300 MB a thread)
+```
+
+Before it measures, each of the two commands writes one line on standard error with the number of
+threads, `balance: counting on 19 threads`; standard output and the file of `--out` hold the result
+alone, as before. With `--jobs 1` the measurement counts in the instrument's own thread, as it did
+before it counted on threads.
+
+The instrument reads the free memory once, when it starts. A gate of tests (`npm test`) or another
+measurement started after it takes memory the instrument has already counted on, and the computer
+can fall below its reserve, where processes are stopped. So when you measure beside the gate of
+tests, give `--jobs` yourself: the threads that the free memory holds once the gate's share, up to
+about 5.6 GB, is set aside, at 300 MB a thread.
+
 ## Where results go
 
 - Standard output: the result alone, with `--silent`.
+- Standard error: for `check-map` and `progression`, the line of the threads and, where `--jobs`
+  goes beyond the memory budget, the warning before it.
 - A file: `--out <path>` writes the result there and prints nothing. Use a path outside the tracked
   files, under `.runs/` where git ignores it. The instrument writes into the repository only where a
   flag names a path in it, so keep such a path out of tracked directories.
@@ -333,16 +367,26 @@ D-429).
 
 ## Timing
 
-A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with 29 reference
-programs took 284 seconds in one run on this computer, with other node processes running beside it, and
-two narrowed rows about 6 seconds. Each call also builds the game, so a short measurement costs about
-two seconds more.
+The times below were measured after the instrument began to count on threads, on this computer:
+20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and 32 GB of
+memory, about 14.6 GB of it free. Each was measured once, outside the instrument, on
+`node balance/cli.mjs` after the game was built, so an `npm run` call costs about two seconds more
+for the build. The default came to 19 threads each time, and a measurement of another session ran
+on one core beside each. The times on one thread before the change were each measured alone, but
+for that same other measurement.
 
-One run of `progression --maps forest --out .runs/<name>.md` on seeds 1-100 took about 16 seconds of
-wall-clock time, the build of about two seconds included, measured once with the `time` command. The
-second table adds one more measurement of each map that another map opens, from its opener's
-character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-prints the rows of `forest` only. One full run of `progression` over every map and every reference
-program on seeds 1-500 took 1626 seconds (about 27 minutes) on one core, and the comparison of Las —
-jar with its thing program, narrowed to that map, took 1303 seconds. Both were measured on this computer with two other measurements running
-side by side on other cores.
+- A `sweep` of 500 seeds takes a few seconds.
+- `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 30 reference
+  programs took 56 seconds; on one thread, before the change, 284 seconds.
+- One full run of `progression` over every map and every reference program on seeds 1-500 took 230
+  seconds (about 4 minutes); the same run on one thread, before the change, took 1331 seconds (about
+  22 minutes).
+- The comparison of Las — jar with its thing program, narrowed to that map, took 191 seconds.
+- `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
+  measurement of each map that another map opens, from its opener's character: a run that names
+  `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
+  only.
+
+A measurement on 19 threads does not run 19 times faster than on one. On this computer 19 copies of
+one `sweep` started at once took 3.3 times as long as one copy alone, so 19 threads give about 5.7
+times the work of one thread, and a measurement beside other work gets less.

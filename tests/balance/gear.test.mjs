@@ -96,7 +96,7 @@ test("the flag --gear reads slot=item pairs, and a pair the data refuses is refu
     assert.throws(() => parseArgs(argv), pattern, argv.join(" "));
 });
 
-test("the gear the sweep command is given reaches the engine: its summary is the engine's for the same gear", () => {
+test("the gear the sweep command is given reaches the engine: its summary is the engine's for the same gear", async () => {
   const seeds = seedRange(1, 12);
   const gear = buildGear({ mainHand: "stick" });
   const direct = JSON.parse(
@@ -126,11 +126,11 @@ test("the gear the sweep command is given reaches the engine: its summary is the
     "--gear",
     "mainHand=stick",
   ]);
-  const printed = JSON.parse(runCommand("sweep", options).printed);
+  const printed = JSON.parse((await runCommand("sweep", options)).printed);
   assert.deepEqual(printed.summary, direct);
 });
 
-test("a trace given the gear ends in the outcome the engine gives for the same seed and gear", () => {
+test("a trace given the gear ends in the outcome the engine gives for the same seed and gear", async () => {
   const gear = buildGear({ mainHand: "stick" });
   const engine = runOnce({
     mapId: "forest",
@@ -152,7 +152,9 @@ test("a trace given the gear ends in the outcome the engine gives for the same s
     "--gear",
     "mainHand=stick",
   ]);
-  const lines = runCommand("trace", options).printed.trimEnd().split("\n");
+  const lines = (await runCommand("trace", options)).printed
+    .trimEnd()
+    .split("\n");
   assert.equal(
     lines.at(-1),
     `end: ${engine.outcome} at minute ${engine.minute}${engine.cause === null ? "" : `, cause ${engine.cause}`}`,

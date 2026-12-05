@@ -1,0 +1,372 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { parseArgs, runCommand } from "../../balance/cli.mjs";
+import { measureRow } from "../../balance/check-map.mjs";
+import { buildSkills, seedRange } from "../../balance/engine.mjs";
+import { applyOverlay } from "../../balance/overlay.mjs";
+import {
+  measureProgression,
+  renderProgression,
+} from "../../balance/progression.mjs";
+import {
+  threadLines,
+  threadPlan,
+  withThreads,
+} from "../../balance/threads.mjs";
+import { REFERENCE_PROGRAMS } from "../sim/reference-programs.mjs";
+
+// The threads of the modes progression and check-map of the balance instrument: how many they count
+// on, the lines they write about them, and the result they give on one thread and on several, which
+// is to be the same. The measurements here are small, a few maps, programs and seeds, so that the
+// comparison stays in the gate.
+
+const GIB = 1024 ** 3;
+const MIB = 1024 ** 2;
+
+// decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
+test("by default a measurement counts on the parallelism less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
+  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves 19.
+  assert.deepEqual(threadPlan({ processors: 20, freeBytes: 13 * GIB }), {
+    threads: 19,
+    fits: 30,
+    overBudget: false,
+  });
+  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 a parallelism of 20 leaves.
+  assert.equal(threadPlan({ processors: 20, freeBytes: 8 * GIB }).threads, 13);
+  // One thread of 300 MB more than the reserve holds exactly one; a byte less holds none.
+  assert.equal(
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }).threads,
+    1,
+  );
+  assert.equal(
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB - 1 }).fits,
+    0,
+  );
+  // No memory beyond the reserve, or a parallelism of one, still counts on one thread.
+  assert.equal(threadPlan({ processors: 20, freeBytes: 3 * GIB }).threads, 1);
+  assert.equal(threadPlan({ processors: 1, freeBytes: 13 * GIB }).threads, 1);
+});
+
+// decision: D-483 "The flag `--jobs N` of either mode sets exactly N threads, above the default number too, and where N is more than the threads the memory budget holds, the mode counts on N threads and writes on standard error a warning of how many threads the budget holds and how many were given."
+test("--jobs sets the number of threads exactly, above the default and the memory budget too, and only a number above the budget is marked so", () => {
+  // 8 GB free hold 13 threads, and a parallelism of 20 leaves 19.
+  assert.deepEqual(
+    threadPlan({ jobs: 15, processors: 20, freeBytes: 8 * GIB }),
+    {
+      threads: 15,
+      fits: 13,
+      overBudget: true,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 25, processors: 20, freeBytes: 13 * GIB }),
+    {
+      threads: 25,
+      fits: 30,
+      overBudget: false,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 13, processors: 20, freeBytes: 8 * GIB }),
+    {
+      threads: 13,
+      fits: 13,
+      overBudget: false,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 1, processors: 20, freeBytes: 3 * GIB }),
+    {
+      threads: 1,
+      fits: 0,
+      overBudget: true,
+    },
+  );
+});
+
+// decision: D-483 "Each of the two modes writes on standard error one line with the number of threads it counts on."
+test("a measurement names the threads it counts on in one line, after a warning that names the budget and the number given where that number goes beyond it", () => {
+  assert.deepEqual(threadLines({ threads: 19, fits: 30, overBudget: false }), [
+    "balance: counting on 19 threads",
+  ]);
+  assert.deepEqual(threadLines({ threads: 1, fits: 30, overBudget: false }), [
+    "balance: counting on 1 thread",
+  ]);
+  assert.deepEqual(threadLines({ threads: 15, fits: 13, overBudget: true }), [
+    "balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (the free memory at the start less 4 GB, at 300 MB a thread)",
+    "balance: counting on 15 threads",
+  ]);
+});
+
+// The command line as a process, on the built game the gate has made, so that standard error and
+// standard output are read apart.
+// decision: D-483 "Each of the two modes writes on standard error one line with the number of threads it counts on."
+test("the command writes on standard error the line of the threads it counts on, and on standard output the result alone, the one it gives on one thread", async () => {
+  const flags = ["--maps", "forestEdge", "--seeds", "1-2"];
+  const result = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(new URL("../../balance/cli.mjs", import.meta.url)),
+      "progression",
+      ...flags,
+      "--programs",
+      "forestBest,emptyProgram",
+      "--jobs",
+      "2",
+    ],
+    { encoding: "utf8", timeout: 60_000 },
+  );
+  assert.equal(result.error, undefined, "the command ended within its limit");
+  assert.equal(result.status, 0, result.stderr);
+  const lines = result.stderr.trimEnd().split("\n");
+  // A warning stands before the line only where the free memory holds fewer than two threads.
+  assert.equal(lines.at(-1), "balance: counting on 2 threads");
+  for (const line of lines.slice(0, -1))
+    assert.match(line, /^balance: warning: --jobs 2 is more than/);
+  const { printed } = await runCommand(
+    "progression",
+    parseArgs([
+      "progression",
+      ...flags,
+      "--programs",
+      "forestBest,emptyProgram",
+    ]).options,
+  );
+  assert.equal(result.stdout, printed);
+});
+
+test("--jobs is a whole number of 1 or more, taken by progression and check-map alone", () => {
+  assert.equal(parseArgs(["progression", "--jobs", "15"]).options.jobs, 15);
+  assert.equal(
+    parseArgs(["check-map", "--overlay", "a.json", "--jobs", "1"]).options.jobs,
+    1,
+  );
+  assert.equal(parseArgs(["progression"]).options.jobs, undefined);
+  for (const value of ["0", "-2", "2.5", "two", ""])
+    assert.throws(
+      () => parseArgs(["progression", "--jobs", value]),
+      /--jobs/,
+      value,
+    );
+  assert.throws(
+    () =>
+      parseArgs(["sweep", "--map", "forest", "--program", "x", "--jobs", "2"]),
+    /--jobs is no flag of sweep/,
+  );
+});
+
+/** Chunks of two seeds at the most, so that a small measurement is cut into several and put together. */
+const SMALL = { runs: 2, loops: 2 };
+
+/** A small progression: three maps of the game, the wall's comparison with a map it widens to, few seeds. */
+const PROGRESSION = {
+  mapIds: ["forestDeep"],
+  seeds: seedRange(1, 4),
+  programIds: [
+    "forestBest",
+    "forestLoopWithStock",
+    "emptyProgram",
+    "forestDeepSettledPatrol",
+    "forestDeepBest",
+  ],
+  thingProgramId: "forestDeepSettledPatrol",
+};
+
+/** The progression measured on `threads` threads, each program of a map counted by the pool. */
+function progressionOn(threads) {
+  return withThreads({ threads, overlays: [], sizes: SMALL }, (measure) =>
+    measureProgression({
+      ...PROGRESSION,
+      runProgram: measure.measureProgram,
+    }),
+  );
+}
+
+// Catches a result put back in another place than its program's, a chunk measured with other data in
+// a worker, and the maps of the chain measured otherwise when they are measured side by side.
+// invariant: balance-instrument-threads
+test("the progression gives the same result on one thread and on three, its comparison of a wall included", async () => {
+  const one = await progressionOn(1);
+  const three = await progressionOn(3);
+  assert.deepEqual(
+    one.maps.map((map) => map.mapId),
+    ["forestDeep"],
+    "precondition",
+  );
+  assert.equal(one.comparisons.length, 1, "precondition: a wall's comparison");
+  assert.ok(
+    new Set(one.rows.map((row) => row.solvedShare)).size > 1,
+    "precondition: the programs' rows differ, so a row in another place shows",
+  );
+  assert.ok(
+    one.rows.some((row) => row.stock.runs > 0),
+    "precondition: a stock is brought out by manual runs",
+  );
+  assert.deepEqual(three, one);
+  assert.equal(renderProgression(three), renderProgression(one));
+});
+
+// invariant: balance-instrument-threads
+test("the progression command prints the same text on one thread and on two", async () => {
+  const given = parseArgs([
+    "progression",
+    "--maps",
+    "forest",
+    "--seeds",
+    "1-3",
+    "--programs",
+    "forestBest,forestLoopWithStock,emptyProgram",
+  ]).options;
+  const one = await runCommand("progression", { ...given, threads: 1 });
+  const two = await runCommand("progression", { ...given, threads: 2 });
+  assert.ok(one.printed.startsWith("| Map |"), "precondition: a table");
+  assert.equal(two.printed, one.printed);
+});
+
+/** Two made-up maps of an overlay, copies of Skraj lasu and Las in other air, so that their rows differ. */
+const OVERLAY = {
+  MAPS: {
+    threadsEdge: {
+      ...MAPS.forestEdge,
+      name: "Skraj próby",
+      ambientTemperature: 12,
+    },
+    threadsForest: {
+      ...MAPS.forest,
+      name: "Las próby",
+      ambientTemperature: 18,
+    },
+  },
+};
+
+/** The rows of the map check of the overlay's maps, on `threads` threads, each with the overlay laid. */
+function rowsOn(threads) {
+  const skills = buildSkills();
+  return withThreads(
+    { threads, overlays: [OVERLAY], sizes: SMALL },
+    (measure) =>
+      Promise.all(
+        ["threadsEdge", "threadsForest"].flatMap((mapId) =>
+          ["forestBest", "forestLoopWithStock"].map((programId, index) =>
+            measure.measureRow({
+              mapId,
+              programLabel: `P${index + 1}`,
+              program: REFERENCE_PROGRAMS[programId],
+              skills,
+              sweepSeeds: seedRange(1, 7),
+              loopSeeds: seedRange(1, 5),
+              hours: 2,
+            }),
+          ),
+        ),
+      ),
+  );
+}
+
+// Catches a worker that does not lay the overlays of the command, a row put back in another place than
+// its map's and program's, and a worker that measures with other data than the main thread.
+// invariant: balance-instrument-threads
+test("the map check gives the same rows on one thread and on three, each worker with the overlay laid", async () => {
+  const restore = applyOverlay(OVERLAY);
+  try {
+    const one = await rowsOn(1);
+    const three = await rowsOn(3);
+    assert.deepEqual(
+      one.map((row) => row.mapName),
+      ["Skraj próby", "Skraj próby", "Las próby", "Las próby"],
+      "precondition",
+    );
+    assert.ok(
+      new Set(one.map((row) => row.solveMedian)).size === 4,
+      "precondition: the rows differ, so a row in another place shows",
+    );
+    assert.deepEqual(three, one);
+  } finally {
+    restore();
+  }
+});
+
+// Catches a worker that leaves out an overlay of the command, or lays the overlays in another order:
+// the second changes the air of the map the first adds, so either way gives the first one's row.
+const FIRST_OVERLAY = {
+  MAPS: {
+    threadsSample: {
+      ...MAPS.forestEdge,
+      name: "Próba",
+      solving: { streak: 120 },
+    },
+  },
+};
+const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: 5 } } };
+
+// invariant: balance-instrument-threads
+test("the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds", async () => {
+  const restoreFirst = applyOverlay(FIRST_OVERLAY);
+  const row = () =>
+    measureRow({
+      mapId: "threadsSample",
+      programLabel: "P1",
+      program: REFERENCE_PROGRAMS.forestBest,
+      sweepSeeds: seedRange(1, 20),
+      loopSeeds: seedRange(1, 2),
+      hours: 2,
+    });
+  const firstAlone = row();
+  const restoreSecond = applyOverlay(SECOND_OVERLAY);
+  const both = row();
+  restoreSecond();
+  restoreFirst();
+  assert.notDeepEqual(
+    both,
+    firstAlone,
+    "precondition: the second overlay changes the row of the map",
+  );
+  const directory = mkdtempSync(path.join(tmpdir(), "balance-threads-"));
+  try {
+    const files = [
+      path.join(directory, "first.json"),
+      path.join(directory, "second.json"),
+    ];
+    writeFileSync(files[0], JSON.stringify(FIRST_OVERLAY));
+    writeFileSync(files[1], JSON.stringify(SECOND_OVERLAY));
+    const tableOn = async (threads) =>
+      (
+        await runCommand("check-map", {
+          ...parseArgs([
+            "check-map",
+            "--overlay",
+            files.join(","),
+            "--programs",
+            "forestBest",
+          ]).options,
+          threads,
+        })
+      ).printed;
+    assert.equal(await tableOn(2), await tableOn(1));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("an error a chunk throws in a worker rejects the measurement with that error", async () => {
+  await assert.rejects(
+    withThreads({ threads: 2, overlays: [] }, (measure) =>
+      measure.measureRow({
+        mapId: "noSuchMap",
+        programLabel: "P1",
+        program: REFERENCE_PROGRAMS.forestBest,
+        skills: buildSkills(),
+        sweepSeeds: seedRange(1, 2),
+        loopSeeds: seedRange(1, 2),
+        hours: 1,
+      }),
+    ),
+    /noSuchMap/,
+  );
+});

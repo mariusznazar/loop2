@@ -463,10 +463,15 @@ export function summarize(results) {
   };
 }
 
+/** `runOnce` for each seed of `options.seeds`, the results in the order of the seeds. */
+export function runSeeds(options) {
+  const { seeds, ...once } = options;
+  return seeds.map((seed) => runOnce({ ...once, seed }));
+}
+
 /** `runOnce` for each seed of `options.seeds`, with the summary of the results. */
 export function sweep(options) {
-  const { seeds, ...once } = options;
-  const results = seeds.map((seed) => runOnce({ ...once, seed }));
+  const results = runSeeds(options);
   return { summary: summarize(results), results };
 }
 

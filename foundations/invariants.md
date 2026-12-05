@@ -1465,6 +1465,16 @@ No file of code in `balance/` reads the system clock or draws a random number fr
 - **Part:** balance-tools
 - **Violated:** no
 
+## balance-instrument-threads
+
+The result that the modes `progression` and `check-map` of the balance instrument give on standard output and in the file of `--out`, for the same flags, overlays and seeds, is the same to the character whatever number of threads they count on.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-483
+- **Part:** simulation · balance-tools
+- **Violated:** no
+
 ## judging-cache-reading
 
 A value the judging cache of the browser view reads from the browser's lasting storage gives a judging or a record only where it has the form the cache writes and stands under a key of the version the cache writes that names the account and the game the cache was opened for, and no value read from that storage, nor an exception of the storage, throws out of the cache.

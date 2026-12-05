@@ -235,7 +235,7 @@ function perMapRun(numerator, denominator) {
 }
 
 /** The balance per map run over all seeds: pieces taken and put per map run begun, the share of deaths. */
-function summarizeBalance(perSeed) {
+export function summarizeBalance(perSeed) {
   const sum = (key) => perSeed.reduce((total, row) => total + row[key], 0);
   const mapRuns = sum("mapRuns");
   return {
@@ -254,7 +254,12 @@ function summarizeBalance(perSeed) {
  * ended in death. `perSeed` gives the counts per seed; `summary` the figures per map run.
  */
 export function loopBalance(options) {
-  const { seeds, hours = 24, ...start } = options;
-  const perSeed = seeds.map((seed) => balanceOnce({ ...start, seed, hours }));
+  const perSeed = balanceRuns(options);
   return { summary: summarizeBalance(perSeed), perSeed };
+}
+
+/** The counts of the earning loop of each seed of `options.seeds`, over `hours` real hours, in the order of the seeds. */
+export function balanceRuns(options) {
+  const { seeds, hours = 24, ...start } = options;
+  return seeds.map((seed) => balanceOnce({ ...start, seed, hours }));
 }
