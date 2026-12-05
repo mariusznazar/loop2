@@ -6,7 +6,7 @@
 // nothing into the repository unless a flag names a path there (D-429). A command lays the
 // overlays of `--overlay` on the game's data in memory before the measurement and restores them
 // after it, so the data files stay as they are. `progression` and `check-map` count on the threads
-// that `--jobs` gives or that the free memory and the logical processors allow, and name their number on standard
+// that `--jobs` gives or that the free memory and the parallelism Node.js estimates allow, and name their number on standard
 // error (D-483).
 
 import {
@@ -138,8 +138,9 @@ ${Object.entries(COMMAND_FLAGS)
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
-              more; default the smaller of the logical processors less one and the threads the free
-              memory at the start holds beyond ${BUDGET_TEXT}, at least one
+              more; default the smaller of the parallelism Node.js estimates (the logical
+              processors) less one and the threads the free memory at the start holds beyond
+              ${BUDGET_TEXT}, at least one
 --out        a file for the result (a directory for programs); with it nothing is printed
 `;
 
@@ -676,7 +677,7 @@ export async function runCommand(command, options) {
 
 /**
  * The options of a command that takes `--jobs`, with the threads it counts on (D-483), from the
- * number of logical processors of the computer and its free memory read once, now; the lines about them go to
+ * parallelism Node.js estimates for the computer and its free memory read once, now; the lines about them go to
  * standard error. Another command's options stay as they are.
  */
 function withThreadPlan(command, options) {

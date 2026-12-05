@@ -331,9 +331,9 @@ its rows side by side, and `progression` the programs of a map, the measurement 
 opener's character beside its own, and the maps whose openers are measured. The other commands count
 on one thread. The result is the same on any number of threads, to the character.
 
-By default a measurement counts on the smaller of two numbers: the computer's logical processors, as
-the operating system reports them, less one, and the
-threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
+By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
+a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and
+the threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
 and a MB as 1024² bytes), rounded down; always on one thread at least. `--jobs N` sets exactly N
 threads, also more than the default. Where N is more than the free memory holds by that rule, the
 measurement still counts on N threads and first writes a warning on standard error with both

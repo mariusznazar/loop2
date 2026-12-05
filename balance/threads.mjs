@@ -1,15 +1,15 @@
 // The threads of the balance instrument's modes `progression` and `check-map`: how many threads a
-// measurement counts on, and the pool of worker threads that counts the independent pieces of it
+// measurement counts on, and the pool of worker threads that counts the independent chunks of it
 // apart from the main thread (D-483): the stock of a program, the map runs of some of the seeds of a
 // program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
-// program's row and a row of the map check are put together in the main thread from their pieces,
+// program's row and a row of the map check are put together in the main thread from their chunks,
 // the results in the order of the seeds, by the functions that put them together on one thread. Each
 // worker holds its own copy of the game's modules, so the overlays of the command are laid in
-// each worker before its first piece, in the order the command laid them in the main thread
-// (glossary term overlay). A piece is counted by the same function in a worker as in the main
+// each worker before its first chunk, in the order the command laid them in the main thread
+// (glossary term overlay). A chunk is counted by the same function in a worker as in the main
 // thread, and its result is handed back as data, so the measurement gives the same result on any
 // number of threads (invariant balance-instrument-threads). Nothing here writes a file or reads the
-// clock: the free memory and the number of logical processors are given by the caller.
+// clock: the free memory and the parallelism of the computer are given by the caller.
 
 import { Worker } from "node:worker_threads";
 import {
@@ -35,16 +35,16 @@ export const THREAD_BYTES = 300 * 1024 ** 2;
 /** The reserve and the memory of a thread in words, as the warning and the help of the command give them. */
 export const BUDGET_TEXT = `${MEMORY_RESERVE_BYTES / 1024 ** 3} GB, at ${THREAD_BYTES / 1024 ** 2} MB a thread`;
 
-/** The pieces a worker counts, by name: each a function the measurement on one thread calls too. */
-export const PIECES = { programStock, runSeeds, balanceRuns };
-/** The seeds of the map runs a piece counts, at the most. */
-export const RUN_SEEDS_PER_PIECE = 25;
-/** The seeds of the earning loops of a row of the map check a piece counts, at the most. */
-export const LOOP_SEEDS_PER_PIECE = 5;
+/** The chunks a worker counts, by name: each a function the measurement on one thread calls too. */
+export const CHUNKS = { programStock, runSeeds, balanceRuns };
+/** The seeds of the map runs a chunk counts, at the most. */
+export const RUN_SEEDS_PER_CHUNK = 25;
+/** The seeds of the earning loops of a row of the map check a chunk counts, at the most. */
+export const LOOP_SEEDS_PER_CHUNK = 5;
 
 /**
  * The threads a measurement counts on, from `jobs`, the number `--jobs` gives where it is given, the
- * computer's logical `processors`, as the operating system reports them, and its `freeBytes` at the start: `fits`, the threads the free memory holds
+ * computer's `processors`, the parallelism Node.js estimates for it (its logical processors), and its `freeBytes` at the start: `fits`, the threads the free memory holds
  * beyond the reserve at 300 MB a thread, none where it holds none; `threads`, the number given, or by
  * default the smaller of the processors less one and `fits`, at least one; and `overBudget`, whether a
  * number given goes beyond `fits`.
@@ -79,10 +79,10 @@ export function threadLines(plan) {
 
 /**
  * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args, first)` hands one
- * piece to the first free worker and gives a promise of its result, the pieces waiting in the order
- * they came, a piece marked `first` before every other waiting one, as the stock of a program, which
- * the pieces of its seeds wait for; `close()` ends every worker. A piece that throws rejects its promise with the error; a worker
- * that fails outside a piece rejects every piece not yet answered, and each later one.
+ * chunk to the first free worker and gives a promise of its result, the chunks waiting in the order
+ * they came, a chunk marked `first` before every other waiting one, as the stock of a program, which
+ * the chunks of its seeds wait for; `close()` ends every worker. A chunk that throws rejects its promise with the error; a worker
+ * that fails outside a chunk rejects every chunk not yet answered, and each later one.
  */
 function startPool(threads, overlays) {
   const waiting = [];
@@ -93,14 +93,14 @@ function startPool(threads, overlays) {
   const dispatch = () => {
     while (idle.length > 0 && waiting.length > 0) {
       const worker = idle.pop();
-      const piece = waiting.shift();
-      busy.set(worker, piece);
-      worker.postMessage({ name: piece.name, args: piece.args });
+      const chunk = waiting.shift();
+      busy.set(worker, chunk);
+      worker.postMessage({ name: chunk.name, args: chunk.args });
     }
   };
   const fail = (error) => {
     failure ??= error;
-    for (const piece of [...waiting, ...busy.values()]) piece.reject(failure);
+    for (const chunk of [...waiting, ...busy.values()]) chunk.reject(failure);
     waiting.length = 0;
     busy.clear();
   };
@@ -109,13 +109,13 @@ function startPool(threads, overlays) {
       workerData: { overlays },
     });
     worker.on("message", ({ ok, result, error }) => {
-      const piece = busy.get(worker);
-      // A pool that has failed has already rejected every piece; a later answer has none to settle.
-      if (piece === undefined) return;
+      const chunk = busy.get(worker);
+      // A pool that has failed has already rejected every chunk; a later answer has none to settle.
+      if (chunk === undefined) return;
       busy.delete(worker);
       idle.push(worker);
-      if (ok) piece.resolve(result);
-      else piece.reject(error);
+      if (ok) chunk.resolve(result);
+      else chunk.reject(error);
       dispatch();
     });
     worker.on("error", fail);
@@ -130,9 +130,9 @@ function startPool(threads, overlays) {
     failure !== null
       ? Promise.reject(failure)
       : new Promise((resolve, reject) => {
-          const piece = { name, args, resolve, reject };
-          if (first) waiting.unshift(piece);
-          else waiting.push(piece);
+          const chunk = { name, args, resolve, reject };
+          if (first) waiting.unshift(chunk);
+          else waiting.push(chunk);
           dispatch();
         });
   const close = async () => {
@@ -143,24 +143,24 @@ function startPool(threads, overlays) {
 }
 
 /**
- * The results of the piece `name` for each seed of `seeds`, counted by `run` in pieces of at most `size`
+ * The results of the chunk `name` for each seed of `seeds`, counted by `run` in chunks of at most `size`
  * seeds, each from `start`, and put together in the order of the seeds.
  */
-async function inPieces(run, name, start, seeds, size) {
-  const pieces = [];
+async function inChunks(run, name, start, seeds, size) {
+  const chunks = [];
   for (let from = 0; from < seeds.length; from += size)
-    pieces.push(run(name, { ...start, seeds: seeds.slice(from, from + size) }));
-  return (await Promise.all(pieces)).flat();
+    chunks.push(run(name, { ...start, seeds: seeds.slice(from, from + size) }));
+  return (await Promise.all(chunks)).flat();
 }
 
 /**
- * What `measureProgram` gives, counted in pieces by `run`: the stock first, then the map runs of the
- * seeds, at most `sizes.runs` seeds a piece.
+ * What `measureProgram` gives, counted in chunks by `run`: the stock first, then the map runs of the
+ * seeds, at most `sizes.runs` seeds a chunk.
  */
-async function measureProgramInPieces(run, sizes, measurement) {
+async function measureProgramInChunks(run, sizes, measurement) {
   const stock =
     measurement.stock ?? (await run("programStock", measurement, true));
-  const results = await inPieces(
+  const results = await inChunks(
     run,
     "runSeeds",
     seedRunsOf(measurement, stock),
@@ -171,16 +171,16 @@ async function measureProgramInPieces(run, sizes, measurement) {
 }
 
 /**
- * What `measureRow` gives, counted in pieces by `run`: the map runs of its sweep, at most `sizes.runs`
- * seeds a piece, and its earning loops, at most `sizes.loops` seeds a piece.
+ * What `measureRow` gives, counted in chunks by `run`: the map runs of its sweep, at most `sizes.runs`
+ * seeds a chunk, and its earning loops, at most `sizes.loops` seeds a chunk.
  */
-async function measureRowInPieces(run, sizes, options) {
+async function measureRowInChunks(run, sizes, options) {
   const { sweepSeeds = CHECK_SWEEP_SEEDS, loopSeeds = CHECK_LOOP_SEEDS } =
     options;
   const start = rowStart(options);
   const [sweepResults, loopCounts] = await Promise.all([
-    inPieces(run, "runSeeds", start.sweep, sweepSeeds, sizes.runs),
-    inPieces(run, "balanceRuns", start.loop, loopSeeds, sizes.loops),
+    inChunks(run, "runSeeds", start.sweep, sweepSeeds, sizes.runs),
+    inChunks(run, "balanceRuns", start.loop, loopSeeds, sizes.loops),
   ]);
   return rowOf(options, sweepResults, loopCounts);
 }
@@ -189,15 +189,15 @@ async function measureRowInPieces(run, sizes, options) {
  * Runs `work` with the two measurements the modes count on threads, `measureProgram` and `measureRow`,
  * each giving a promise of what the function of that name gives for the same input. On one thread
  * they are those functions, counted in the calling thread as before the instrument counted on
- * threads; on more, each is counted in pieces by a pool of that many worker threads, each with the
- * `overlays` laid, which ends when `work` has ended, the pieces at most `sizes` seeds: `runs` of map
+ * threads; on more, each is counted in chunks by a pool of that many worker threads, each with the
+ * `overlays` laid, which ends when `work` has ended, the chunks at most `sizes` seeds: `runs` of map
  * runs and `loops` of earning loops. Gives what `work` gives.
  */
 export async function withThreads(
   {
     threads,
     overlays = [],
-    sizes = { runs: RUN_SEEDS_PER_PIECE, loops: LOOP_SEEDS_PER_PIECE },
+    sizes = { runs: RUN_SEEDS_PER_CHUNK, loops: LOOP_SEEDS_PER_CHUNK },
   },
   work,
 ) {
@@ -210,8 +210,8 @@ export async function withThreads(
   try {
     return await work({
       measureProgram: (measurement) =>
-        measureProgramInPieces(pool.run, sizes, measurement),
-      measureRow: (options) => measureRowInPieces(pool.run, sizes, options),
+        measureProgramInChunks(pool.run, sizes, measurement),
+      measureRow: (options) => measureRowInChunks(pool.run, sizes, options),
     });
   } finally {
     await pool.close();

@@ -30,14 +30,14 @@ const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 
 // decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
-test("by default a measurement counts on the logical processors less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
-  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; 20 logical processors leave 19.
+test("by default a measurement counts on the parallelism less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
+  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; a parallelism of 20 leaves 19.
   assert.deepEqual(threadPlan({ processors: 20, freeBytes: 13 * GIB }), {
     threads: 19,
     fits: 30,
     overBudget: false,
   });
-  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 the logical processors leave.
+  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 a parallelism of 20 leaves.
   assert.equal(threadPlan({ processors: 20, freeBytes: 8 * GIB }).threads, 13);
   // One thread of 300 MB more than the reserve holds exactly one; a byte less holds none.
   assert.equal(
@@ -48,14 +48,14 @@ test("by default a measurement counts on the logical processors less one or the 
     threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB - 1 }).fits,
     0,
   );
-  // No memory beyond the reserve, or one logical processor alone, still counts on one thread.
+  // No memory beyond the reserve, or a parallelism of one, still counts on one thread.
   assert.equal(threadPlan({ processors: 20, freeBytes: 3 * GIB }).threads, 1);
   assert.equal(threadPlan({ processors: 1, freeBytes: 13 * GIB }).threads, 1);
 });
 
 // decision: D-483 "The flag `--jobs N` of either mode sets exactly N threads, above the default number too, and where N is more than the threads the memory budget holds, the mode counts on N threads and writes on standard error a warning of how many threads the budget holds and how many were given."
 test("--jobs sets the number of threads exactly, above the default and the memory budget too, and only a number above the budget is marked so", () => {
-  // 8 GB free hold 13 threads, and 20 logical processors leave 19.
+  // 8 GB free hold 13 threads, and a parallelism of 20 leaves 19.
   assert.deepEqual(
     threadPlan({ jobs: 15, processors: 20, freeBytes: 8 * GIB }),
     {
@@ -161,7 +161,7 @@ test("--jobs is a whole number of 1 or more, taken by progression and check-map 
   );
 });
 
-/** Pieces of two seeds at the most, so that a small measurement is cut into several and put together. */
+/** Chunks of two seeds at the most, so that a small measurement is cut into several and put together. */
 const SMALL = { runs: 2, loops: 2 };
 
 /** A small progression: three maps of the game, the wall's comparison with a map it widens to, few seeds. */
@@ -188,7 +188,7 @@ function progressionOn(threads) {
   );
 }
 
-// Catches a result put back in another place than its program's, a piece measured with other data in
+// Catches a result put back in another place than its program's, a chunk measured with other data in
 // a worker, and the maps of the chain measured otherwise when they are measured side by side.
 // invariant: balance-instrument-threads
 test("the progression gives the same result on one thread and on three, its comparison of a wall included", async () => {
@@ -354,7 +354,7 @@ test("the check-map command gives the same table on one thread and on two with t
   }
 });
 
-test("an error a piece throws in a worker rejects the measurement with that error", async () => {
+test("an error a chunk throws in a worker rejects the measurement with that error", async () => {
   await assert.rejects(
     withThreads({ threads: 2, overlays: [] }, (measure) =>
       measure.measureRow({
