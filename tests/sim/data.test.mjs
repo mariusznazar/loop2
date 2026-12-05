@@ -106,8 +106,11 @@ test("each map's data name its region, and the region stands in the list of regi
     forestDeep2: "Las",
     forestDeep3: "Las",
     forestDeep4: "Las",
+    forestClearcut: "Las",
     wasteland: "Pustkowie",
+    wastelandDen: "Pustkowie",
     slope: "Zbocze",
+    slopeRidge: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -129,8 +132,11 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestDeep2",
     "forestDeep3",
     "forestDeep4",
+    "forestClearcut",
     "wasteland",
+    "wastelandDen",
     "slope",
+    "slopeRidge",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -155,10 +161,10 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   ]);
   assert.deepEqual(openedBy("forestDeep2"), ["forestDeep3"]);
   assert.deepEqual(openedBy("forestDeep3"), ["forestDeep4"]);
-  assert.deepEqual(openedBy("forestDeep4"), []);
-  assert.deepEqual(openedBy("wasteland"), []);
+  assert.deepEqual(openedBy("forestDeep4"), ["forestClearcut"]);
+  assert.deepEqual(openedBy("wasteland"), ["wastelandDen"]);
   assert.deepEqual(openedBy("forestPack"), ["forestLair", "forestRavine"]);
-  assert.deepEqual(openedBy("slope"), []);
+  assert.deepEqual(openedBy("slope"), ["slopeRidge"]);
   assert.deepEqual(openedBy("forestLair"), []);
   assert.deepEqual(openedBy("forestRavine"), ["deadZone"]);
   assert.deepEqual(openedBy("deadZone"), []);
@@ -457,7 +463,7 @@ test("Las — wataha is a map of wolf attacks that Las — głębiej opens and a
 test("Las — matecznik is a map of the bear with an entry cap of 0, that Las — wataha opens, and its data name the bear for the record of damage", () => {
   // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —, cost of a move, attacking creatures with how often they attack, and resources stand in the map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
-  // decision: D-438 "Las — matecznik is excepted from that rule until the change that sets its numbers, its entry cap included"
+  // decision: D-438 "The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
   const lair = MAPS.forestLair;
   assert.equal(lair.name, "Las — matecznik");
   assert.equal(lair.opensAfter, "forestPack");
@@ -660,7 +666,7 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
   });
 });
 
-test("the bear has its icon, 120 health, strikes for 20 and keeps one rule, a strike", () => {
+test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a strike", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
   // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
@@ -670,8 +676,8 @@ test("the bear has its icon, 120 health, strikes for 20 and keeps one rule, a st
     icon: "bear-head",
     iconTitle: "Bear head icon",
     revealedBy: { kind: "attacked", creature: "bear" },
-    health: 120,
-    strikeDamage: 20,
+    health: 70,
+    strikeDamage: 12,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     // The loot a beaten bear leaves: one fur (D-480).
     loot: [{ item: "bearFur", count: 1 }],
