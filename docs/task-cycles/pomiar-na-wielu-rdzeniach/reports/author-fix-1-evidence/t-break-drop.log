@@ -1,0 +1,54 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/balance/threads.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ by default a measurement counts on the logical processors less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least (1.1932ms)
+✔ --jobs sets the number of threads exactly, above the default and the memory budget too, and only a number above the budget is marked so (0.2424ms)
+✔ a measurement names the threads it counts on in one line, after a warning that names the budget and the number given where that number goes beyond it (0.2367ms)
+✔ the command writes on standard error the line of the threads it counts on, and on standard output the result alone, the one it gives on one thread (221.4637ms)
+✔ --jobs is a whole number of 1 or more, taken by progression and check-map alone (0.6256ms)
+✔ the progression gives the same result on one thread and on three, its comparison of a wall included (1865.4704ms)
+✔ the progression command prints the same text on one thread and on two (282.8144ms)
+✖ the map check gives the same rows on one thread and on three, each worker with the overlay laid (372.279ms)
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (201.2698ms)
+✔ an error a piece throws in a worker rejects the measurement with that error (75.4263ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3144.3283
+
+✖ failing tests:
+
+test at tests\balance\threads.test.mjs:275:1
+✖ the map check gives the same rows on one thread and on three, each worker with the overlay laid (372.279ms)
+  Error: run: no map threadsEdge
+      at startOf (file:///balance/engine.mjs:206:19)
+      at runOnce (file:///balance/engine.mjs:324:19)
+      at file:///balance/engine.mjs:469:30
+      at Array.map (<anonymous>)
+      at Object.runSeeds (file:///balance/engine.mjs:469:16)
+      at MessagePort.<anonymous> (file:///balance/worker.mjs:16:46)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+
+test at tests\balance\threads.test.mjs:309:1
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (201.2698ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at file:///dist/browser/sim/programs.js:22:56
+      at Array.flatMap (<anonymous>)
+      at allowedResources (file:///dist/browser/sim/programs.js:22:25)
+      at checkProgram (file:///dist/browser/sim/programs.js:217:21)
+      at setProgram (file:///dist/browser/sim/game.js:306:21)
+      at makeState (file:///balance/engine.mjs:194:20)
+      at runOnce (file:///balance/engine.mjs:316:17)
+      at file:///balance/engine.mjs:469:30
+      at Array.map (<anonymous>)
+      at Object.runSeeds (file:///balance/engine.mjs:469:16)

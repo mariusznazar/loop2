@@ -1,0 +1,16 @@
+balance: counting on 2 threads
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+Error: run: no map sampleMap
+    at startOf (file:///.runs/review-whole/head/balance/engine.mjs:206:19)
+    at runOnce (file:///.runs/review-whole/head/balance/engine.mjs:324:19)
+    at file:///.runs/review-whole/head/balance/engine.mjs:469:30
+    at Array.map (<anonymous>)
+    at Object.runSeeds (file:///.runs/review-whole/head/balance/engine.mjs:469:16)
+    at MessagePort.<anonymous> (file:///.runs/review-whole/head/balance/worker.mjs:16:46)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+
+Node.js v24.17.0

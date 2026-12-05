@@ -1,0 +1,28 @@
+# Sizes of the changed files
+
+Lines of each file that differs between `4d28da905c078481ee6f51b88bc92d1b9442435f` and `bb0f527ade42f156252767ab465e66159444dd94`, before the change and after it.
+
+| File | Before | After | Change | Note |
+|---|---|---|---|---|
+| `.agents/skills/loop2-balance/SKILL.md` | 348 | 392 | +44 | modified |
+| `.claude/skills/loop2-balance/SKILL.md` | 348 | 392 | +44 | modified |
+| `balance/check-map.mjs` | 149 | 162 | +13 | modified |
+| `balance/cli.mjs` | 678 | 726 | +48 | modified |
+| `balance/engine.mjs` | 476 | 481 | +5 | modified |
+| `balance/loop.mjs` | 260 | 265 | +5 | modified |
+| `balance/progression.mjs` | 879 | 924 | +45 | modified |
+| `balance/threads.mjs` | — | 215 | +215 | added |
+| `balance/worker.mjs` | — | 21 | +21 | added |
+| `foundations/decisions.md` | 14084 | 14097 | +13 | modified |
+| `foundations/invariants.md` | 1486 | 1496 | +10 | modified |
+| `guidelines/coding-balance-instrument.md` | 174 | 176 | +2 | modified |
+| `tests/balance/check-map.test.mjs` | 363 | 363 | +0 | modified |
+| `tests/balance/cli.test.mjs` | 863 | 880 | +17 | modified |
+| `tests/balance/gear.test.mjs` | 175 | 177 | +2 | modified |
+| `tests/balance/loop.test.mjs` | 248 | 248 | +0 | modified |
+| `tests/balance/pieces.test.mjs` | 293 | 293 | +0 | modified |
+| `tests/balance/progression-feed.test.mjs` | 526 | 529 | +3 | modified |
+| `tests/balance/progression.test.mjs` | 831 | 834 | +3 | modified |
+| `tests/balance/threads.test.mjs` | — | 294 | +294 | added |
+
+Summary: 20 files changed (3 added, 0 deleted, 0 renamed, 17 modified, 0 not measured); lines before 22181, after 22965, change +784.

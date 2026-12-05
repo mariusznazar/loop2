@@ -1,0 +1,13 @@
+diff --git a/balance/cli.mjs b/balance/cli.mjs
+index a02e731d..88f406ca 100644
+--- a/balance/cli.mjs
++++ b/balance/cli.mjs
+@@ -512,7 +512,7 @@ async function runCheckMap(options, overlays) {
+   }
+   const labels = programLabels(REFERENCE_PROGRAMS);
+   const rows = await withThreads(
+-    { threads: options.threads ?? 1, overlays },
++    { threads: options.threads ?? 1, overlays: overlays.slice(1) },
+     (measure) =>
+       Promise.all(
+         mapIds.flatMap((mapId) =>
