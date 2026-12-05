@@ -42,7 +42,8 @@ import {
 // „Obchód” that a practice of gathering of 160 buys, solves no map run from an empty chest and
 // every one with five berries. Shallow lays stone alone and asks a streak short enough to need no
 // food. Pit lays stone and berries and is solved from an empty chest. Barren is Quarry with its stone
-// at a density of 0.
+// at a density of 0. Store is Larder opened by Pit, which stands among the maps that open neither
+// Quarry nor Larder.
 
 const MADE_UP_MAP = {
   region: "Las",
@@ -83,6 +84,13 @@ const FEED_MAPS = {
     name: "Pit",
     resources: [STONES, BERRIES],
     solving: { streak: 240 },
+  },
+  feedStore: {
+    ...MADE_UP_MAP,
+    name: "Store",
+    resources: [STICKS, BERRIES],
+    solving: { streak: 240 },
+    opensAfter: "feedPit",
   },
   feedBarren: {
     ...MADE_UP_MAP,
@@ -243,6 +251,36 @@ test("an item laid only on a map whose best program cannot live through it from 
   assert.deepEqual(stock.chestPieces, []);
   assert.equal(stock.mapId, "feedQuarry");
   assert.equal(stock.feederMapId, "feedLarder");
+});
+
+// Catches a fed attempt whose state opens only the maps that open the candidate, so that the game
+// refuses a run of a supplier that is not one of them and the whole measurement throws.
+// decision: D-477 "A fed attempt runs in one game state with one chest that starts empty: while the chest holds fewer of an own item of the candidate than the list asks, runs of the supplier by its best program fill the chest up to what the candidate's own stock held of each item its best program takes, and a run of the candidate by its best program follows, and after them a closing fill by the supplier brings each other item of the measured list up to the count the list asks."
+test("a supplier that is none of the maps that open the candidate, itself opened by a map that opens neither, feeds it", () => {
+  const supplier = {
+    mapId: "feedStore",
+    program: larderProgram([
+      ["stick", 3],
+      ["berry", 5],
+    ]),
+    feed: null,
+  };
+  const quarry = quarryProgram({
+    take: [
+      ["berry", 5],
+      ["stick", 3],
+    ],
+  });
+  const stock = stockOf({ stone: 2, berry: 5, stick: 3 }, [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarry, { berry: 5, stick: 3 }),
+  ]);
+  // A run of Store brings five berries and three sticks, the run of Quarry takes them and brings two
+  // stone, and the run of Store after it brings both back.
+  assert.equal(stock.runs, 3);
+  assert.deepEqual(stock.chest, { stone: 2, berry: 5, stick: 3 });
+  assert.equal(stock.mapId, "feedQuarry");
+  assert.equal(stock.feederMapId, "feedStore");
 });
 
 // decision: D-477 "A fed attempt runs in one game state with one chest that starts empty: while the chest holds fewer of an own item of the candidate than the list asks, runs of the supplier by its best program fill the chest up to what the candidate's own stock held of each item its best program takes, and a run of the candidate by its best program follows, and after them a closing fill by the supplier brings each other item of the measured list up to the count the list asks."
