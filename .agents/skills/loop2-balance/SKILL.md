@@ -80,6 +80,8 @@ or an unknown name stops the command with a sentence on standard error and exit 
   measurement, and are left out only of the row without the thing (below). The command stops where one
   of them is no reference program, where it is the thing program, where `--programs` leaves it out, or
   where no program besides the thing program and these is left for that row.
+- `--jobs <N>`: for `check-map` and `progression` only, the number of threads the measurement counts
+  on, a whole number of 1 or more (below, "Threads").
 - `--out <path>`: writes the result to that file and prints nothing (for `programs`, a directory).
 
 ## Overlays
@@ -322,9 +324,40 @@ the request for the merge which numbers changed and why. The description of that
 tables with their labels `P1`, `P2`... only; the programs and the attempts stay with the agent (D-428,
 D-429).
 
+## Threads
+
+`check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
+its rows side by side, and `progression` the programs of a map, the measurement of a map with its
+opener's character beside its own, and the maps whose openers are measured. The other commands count
+on one thread. The result is the same on any number of threads, to the character.
+
+By default a measurement counts on the smaller of two numbers: the computer's cores less one, and the
+threads the free memory holds beyond 4 GB kept free, at 300 MB a thread (a GB counted as 1024³ bytes
+and a MB as 1024² bytes), rounded down; always on one thread at least. `--jobs N` sets exactly N
+threads, also more than the default. Where N is more than the free memory holds by that rule, the
+measurement still counts on N threads and first writes a warning on standard error with both
+numbers:
+
+```
+balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (the free memory at the start less 4 GB, 300 MB a thread)
+```
+
+Before it measures, each of the two commands writes one line on standard error with the number of
+threads, `balance: counting on 19 threads`; standard output and the file of `--out` hold the result
+alone, as before. With `--jobs 1` the measurement counts in the instrument's own thread, as it did
+before it counted on threads.
+
+The instrument reads the free memory once, when it starts. A gate of tests (`npm test`) or another
+measurement started after it takes memory the instrument has already counted on, and the computer
+can fall below its reserve, where processes are stopped. So when you measure beside the gate of
+tests, give `--jobs` yourself: the threads that the free memory holds once the gate's share, up to
+about 5.6 GB, is set aside, at 300 MB a thread.
+
 ## Where results go
 
 - Standard output: the result alone, with `--silent`.
+- Standard error: for `check-map` and `progression`, the line of the threads and, where `--jobs`
+  goes beyond the memory budget, the warning before it.
 - A file: `--out <path>` writes the result there and prints nothing. Use a path outside the tracked
   files, under `.runs/` where git ignores it. The instrument writes into the repository only where a
   flag names a path in it, so keep such a path out of tracked directories.

@@ -489,28 +489,31 @@ const MEASURED = {
   }),
 };
 
-/** The measurement of the made-up wall behind Quarry, with the program that takes stone as the thing program, and its text. */
-function measuredWall() {
+/**
+ * The promise of the measurement of the made-up wall behind Quarry, with the program that takes stone
+ * as the thing program, and its text; the made-up maps stay laid until the measurement has ended.
+ */
+async function measuredWall() {
   Object.assign(REFERENCE_PROGRAMS, MEASURED);
+  const restore = applyOverlay({ MAPS: FEED_MAPS });
   try {
-    return withFeedMaps(() => {
-      const result = measureProgression({
-        mapIds: ["feedWall"],
-        seeds: seedRange(1, 2),
-        programIds: Object.keys(MEASURED),
-        practice: PRACTICE,
-        thingProgramId: "feedWallProgram",
-      });
-      return { result, text: renderProgression(result) };
+    const result = await measureProgression({
+      mapIds: ["feedWall"],
+      seeds: seedRange(1, 2),
+      programIds: Object.keys(MEASURED),
+      practice: PRACTICE,
+      thingProgramId: "feedWallProgram",
     });
+    return { result, text: renderProgression(result) };
   } finally {
+    restore();
     for (const id of Object.keys(MEASURED)) delete REFERENCE_PROGRAMS[id];
   }
 }
 
 // decision: D-468 "The function that takes the stock brings out a candidate's supply by manual runs of the map that supplied the candidate's own stock where no one map completes the list „Zabierz” (D-477)."
-test("a measurement feeds a candidate by the map its own measurement took its best program's stock from, up to what that stock held, and the sentence under the comparison names both maps", () => {
-  const { result, text } = measuredWall();
+test("a measurement feeds a candidate by the map its own measurement took its best program's stock from, up to what that stock held, and the sentence under the comparison names both maps", async () => {
+  const { result, text } = await measuredWall();
   const row = result.rows.find((each) => each.programId === "feedWallProgram");
   assert.equal(row.stock.complete, true);
   assert.equal(row.stock.mapId, "feedQuarry");

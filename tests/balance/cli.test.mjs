@@ -58,14 +58,15 @@ const SWEEP_FLAGS = ["--map", "forest", "--program", "forestBest"];
 
 /**
  * Runs `work` with a renewal of one use longer than any run, so no spent use returns in it and the
- * spent start differs from the full start for a death with practice; the overlay is restored after.
+ * spent start differs from the full start for a death with practice; the overlay is restored once
+ * `work` has ended.
  */
-function withNoReturn(work) {
+async function withNoReturn(work) {
   const restore = applyOverlay({
     BALANCE: { resurrectionRenewalRealMinutes: 1e9 },
   });
   try {
-    return work();
+    return await work();
   } finally {
     restore();
   }
@@ -330,7 +331,7 @@ function options(extra) {
   return { ...parseArgs(["sweep", ...SWEEP_FLAGS]).options, ...extra };
 }
 
-test("a sweep command gives the summary the engine gives for the same flags, and each flag reaches the engine", () => {
+test("a sweep command gives the summary the engine gives for the same flags, and each flag reaches the engine", async () => {
   const seeds = seedRange(1, 12);
   const direct = (flags) =>
     sweep({ mapId: "forest", program: forestLoopWithStock, seeds, ...flags })
@@ -341,20 +342,22 @@ test("a sweep command gives the summary the engine gives for the same flags, and
     direct({}),
     "precondition: the chest changes this program's results",
   );
-  const printed = (extra) =>
+  const printed = async (extra) =>
     JSON.parse(
-      runCommand(
-        "sweep",
-        options({
-          program: "forestLoopWithStock",
-          seeds,
-          seedsText: "1-12",
-          ...extra,
-        }),
+      (
+        await runCommand(
+          "sweep",
+          options({
+            program: "forestLoopWithStock",
+            seeds,
+            seedsText: "1-12",
+            ...extra,
+          }),
+        )
       ).printed,
     );
-  assert.deepEqual(printed({ chest: { stick: 8 } }).summary, stocked);
-  assert.deepEqual(printed({}).summary, direct({}));
+  assert.deepEqual((await printed({ chest: { stick: 8 } })).summary, stocked);
+  assert.deepEqual((await printed({})).summary, direct({}));
   const skills = buildSkills({
     practice: { smallItemGathering: 80 },
     ranks: { keenEye: 3 },
@@ -365,13 +368,15 @@ test("a sweep command gives the summary the engine gives for the same flags, and
     "precondition: the skills change this program's results",
   );
   assert.deepEqual(
-    printed({
-      practice: { smallItemGathering: 80 },
-      ranks: { keenEye: 3 },
-    }).summary,
+    (
+      await printed({
+        practice: { smallItemGathering: 80 },
+        ranks: { keenEye: 3 },
+      })
+    ).summary,
     direct({ skills }),
   );
-  const capped = printed({ cap: 30 });
+  const capped = await printed({ cap: 30 });
   assert.deepEqual(capped.summary, direct({ capMinutes: 30 }));
   assert.equal(capped.header.cap, 30);
   assert.equal(capped.header.map, "forest");
@@ -380,16 +385,16 @@ test("a sweep command gives the summary the engine gives for the same flags, and
 });
 
 // decision: D-429 "The instrument prints each result, or writes it to the file that a flag of its command names, and writes no file into the repository of its own accord"
-test("a sweep prints its result and writes no file, and with --out it writes the whole result, with the rows of the seeds, to that file alone", () => {
+test("a sweep prints its result and writes no file, and with --out it writes the whole result, with the rows of the seeds, to that file alone", async () => {
   const given = options({
     seeds: seedRange(1, 3),
     seedsText: "1-3",
   });
-  const plain = runCommand("sweep", given);
+  const plain = await runCommand("sweep", given);
   assert.deepEqual(plain.files, []);
   assert.equal(JSON.parse(plain.printed).summary.runs, 3);
   const target = path.join("somewhere", "result.json");
-  const written = runCommand("sweep", { ...given, out: target });
+  const written = await runCommand("sweep", { ...given, out: target });
   assert.equal(written.printed, "");
   assert.equal(written.files.length, 1);
   assert.equal(written.files[0].path, target);
@@ -401,7 +406,7 @@ test("a sweep prints its result and writes no file, and with --out it writes the
   );
 });
 
-test("an overlay is laid for the command and restored after it, also when the command fails", () => {
+test("an overlay is laid for the command and restored after it, also when the command fails", async () => {
   const before = structuredClone(MAPS);
   assert.ok(!Object.hasOwn(MAPS, "sampleMap"), "precondition: no such map");
   const given = options({
@@ -410,23 +415,23 @@ test("an overlay is laid for the command and restored after it, also when the co
     seedsText: "1-3",
     overlays: [overlayFile("example.json")],
   });
-  const result = JSON.parse(runCommand("sweep", given).printed);
+  const result = JSON.parse((await runCommand("sweep", given)).printed);
   assert.equal(result.summary.runs, 3);
   assert.deepEqual(result.header.overlays, [overlayFile("example.json")]);
   assert.deepEqual(MAPS, before);
-  assert.throws(
+  await assert.rejects(
     () => runCommand("sweep", { ...given, map: "nowhere" }),
     /nowhere/,
   );
   assert.deepEqual(MAPS, before);
-  assert.throws(
+  await assert.rejects(
     () => runCommand("sweep", { ...given, program: "noSuchProgram" }),
     /noSuchProgram/,
   );
   assert.deepEqual(MAPS, before);
 });
 
-test("two overlays are both laid for one command, whichever comes first, and both restored after it", () => {
+test("two overlays are both laid for one command, whichever comes first, and both restored after it", async () => {
   const before = structuredClone(MAPS);
   // A second overlay of a made-up map, written to a temporary directory: the example is the only
   // overlay file of the part, and two files are what the command must lay together.
@@ -466,7 +471,7 @@ test("two overlays are both laid for one command, whichever comes first, and bot
           overlays,
         });
         assert.equal(
-          JSON.parse(runCommand("sweep", given).printed).summary.runs,
+          JSON.parse((await runCommand("sweep", given)).printed).summary.runs,
           2,
           map,
         );
@@ -477,30 +482,30 @@ test("two overlays are both laid for one command, whichever comes first, and bot
   }
 });
 
-test("a chest naming an item the data lacks, a map it lacks or a program it lacks is refused before any map run", () => {
-  assert.throws(
+test("a chest naming an item the data lacks, a map it lacks or a program it lacks is refused before any map run", async () => {
+  await assert.rejects(
     () => runCommand("sweep", options({ chest: { gold: 1 } })),
     /gold/,
   );
-  assert.throws(
+  await assert.rejects(
     () => runCommand("sweep", options({ map: "nowhere" })),
     /nowhere/,
   );
-  assert.throws(
+  await assert.rejects(
     () => runCommand("sweep", options({ program: undefined })),
     /--program/,
   );
-  assert.throws(
+  await assert.rejects(
     () => runCommand("sweep", options({ map: undefined })),
     /--map/,
   );
 });
 
-test("a trace prints the lines of the engine's map run and ends in the outcome the engine gives for the seed", () => {
+test("a trace prints the lines of the engine's map run and ends in the outcome the engine gives for the seed", async () => {
   const given = {
     ...parseArgs(["trace", ...SWEEP_FLAGS, "--seeds", "2"]).options,
   };
-  const { printed, files } = runCommand("trace", given);
+  const { printed, files } = await runCommand("trace", given);
   assert.deepEqual(files, []);
   const engine = runOnce({ mapId: "forest", program: forestBest, seed: 2 });
   const lines = printed.trimEnd().split("\n");
@@ -510,7 +515,7 @@ test("a trace prints the lines of the engine's map run and ends in the outcome t
     `${lines.at(-1)} against ${engine.outcome}`,
   );
   assert.ok(lines.at(-1).includes(String(engine.minute)), lines.at(-1));
-  assert.throws(
+  await assert.rejects(
     () =>
       runCommand("trace", {
         ...given,
@@ -521,7 +526,7 @@ test("a trace prints the lines of the engine's map run and ends in the outcome t
 });
 
 // decision: D-428 "The earning loop of the map check and the command of the loop start with the full number of uses of the resurrection, the switch `--no-resurrection` starts the loop with every use spent and the clock of the returns started at the start of the loop"
-test("a loop command gives the readings the loop gives for the same flags, and --practice and --no-resurrection reach the loop", () => {
+test("a loop command gives the readings the loop gives for the same flags, and --practice and --no-resurrection reach the loop", async () => {
   const seeds = seedRange(1, 10);
   const given = parseArgs([
     "loop",
@@ -534,10 +539,16 @@ test("a loop command gives the readings the loop gives for the same flags, and -
     "--practice",
     "smallItemGathering=80",
   ]).options;
-  const run = (extra) =>
+  const run = async (extra) =>
     JSON.parse(
-      runCommand("loop", { ...given, seeds, seedsText: "1-10", ...extra })
-        .printed,
+      (
+        await runCommand("loop", {
+          ...given,
+          seeds,
+          seedsText: "1-10",
+          ...extra,
+        })
+      ).printed,
     );
   // A character with practice is the one a death costs something, so the spent resurrection shows.
   const skills = buildSkills({ practice: { smallItemGathering: 80 } });
@@ -550,19 +561,19 @@ test("a loop command gives the readings the loop gives for the same flags, and -
       skills,
       ...flags,
     }).perCheckpoint;
-  withNoReturn(() => {
+  await withNoReturn(async () => {
     assert.notDeepEqual(
       direct({}),
       direct({ resurrectionReady: false }),
       "precondition: the resurrection changes this loop's readings",
     );
-    assert.deepEqual(run({}).perCheckpoint, direct({}));
+    assert.deepEqual((await run({})).perCheckpoint, direct({}));
     assert.deepEqual(
-      run({ resurrection: false }).perCheckpoint,
+      (await run({ resurrection: false })).perCheckpoint,
       direct({ resurrectionReady: false }),
     );
     assert.notDeepEqual(
-      run({}).perCheckpoint,
+      (await run({})).perCheckpoint,
       loopSweep({
         mapId: "forest",
         program: forestBest,
@@ -571,11 +582,11 @@ test("a loop command gives the readings the loop gives for the same flags, and -
       }).perCheckpoint,
       "precondition: the practice changes this loop's readings",
     );
-    assert.deepEqual(run({}).header.hours, [8, 24]);
+    assert.deepEqual((await run({})).header.hours, [8, 24]);
   });
 });
 
-test("a campaign command plays the player a description names, by its identifier in the instrument's own list", () => {
+test("a campaign command plays the player a description names, by its identifier in the instrument's own list", async () => {
   const given = parseArgs([
     "campaign",
     "--player",
@@ -583,28 +594,28 @@ test("a campaign command plays the player a description names, by its identifier
     "--seeds",
     "1-2",
   ]).options;
-  const result = JSON.parse(runCommand("campaign", given).printed);
+  const result = JSON.parse((await runCommand("campaign", given)).printed);
   assert.equal(result.summary.campaigns, 2);
   assert.equal(result.header.player, "edge-daily-best");
-  assert.throws(
+  await assert.rejects(
     () => runCommand("campaign", { ...given, player: "nobody" }),
     /nobody/,
   );
-  assert.throws(
+  await assert.rejects(
     () => runCommand("campaign", { ...given, player: undefined }),
     /--player/,
   );
 });
 
 // decision: D-429 "The instrument prints each result, or writes it to the file that a flag of its command names, and writes no file into the repository of its own accord"
-test("the programs command prints every reference program in the game's words, and with --out writes each as a file of the game's shape and all in words", () => {
-  const plain = runCommand("programs", parseArgs(["programs"]).options);
+test("the programs command prints every reference program in the game's words, and with --out writes each as a file of the game's shape and all in words", async () => {
+  const plain = await runCommand("programs", parseArgs(["programs"]).options);
   assert.deepEqual(plain.files, []);
   Object.keys(REFERENCE_PROGRAMS).forEach((id, index) =>
     assert.ok(plain.printed.includes(`**P${index + 1} ${id}**`), id),
   );
   const directory = path.join("somewhere", "programs");
-  const written = runCommand(
+  const written = await runCommand(
     "programs",
     parseArgs(["programs", "--out", directory]).options,
   );
@@ -651,7 +662,7 @@ test("the progression command reads its own flags alone, and its seeds default t
 });
 
 // decision: D-429 "The instrument prints each result, or writes it to the file that a flag of its command names, and writes no file into the repository of its own accord"
-test("the progression command prints the measurement's table and sentence, and with --out hands them over as the one file to write", () => {
+test("the progression command prints the measurement's table and sentence, and with --out hands them over as the one file to write", async () => {
   const given = parseArgs([
     "progression",
     "--seeds",
@@ -661,10 +672,10 @@ test("the progression command prints the measurement's table and sentence, and w
     "--programs",
     "forestBest,emptyProgram",
   ]).options;
-  const plain = runCommand("progression", given);
+  const plain = await runCommand("progression", given);
   assert.deepEqual(plain.files, []);
   const expected = renderProgression(
-    measureProgression({
+    await measureProgression({
       mapIds: ["forest"],
       seeds: seedRange(1, 6),
       programIds: ["forestBest", "emptyProgram"],
@@ -673,7 +684,7 @@ test("the progression command prints the measurement's table and sentence, and w
   assert.equal(plain.printed, expected);
   assert.ok(plain.printed.startsWith("| Map | Program |"));
   const target = path.join("somewhere", "progression.md");
-  const written = runCommand("progression", { ...given, out: target });
+  const written = await runCommand("progression", { ...given, out: target });
   assert.equal(written.printed, "");
   assert.deepEqual(written.files, [{ path: target, content: expected }]);
 });
@@ -698,7 +709,7 @@ test("the progression command reads the program of a wall's thing, and no other 
   );
 });
 
-test("the progression command with the program of a wall's thing prints the measurement's comparison under its two tables", () => {
+test("the progression command with the program of a wall's thing prints the measurement's comparison under its two tables", async () => {
   const given = parseArgs([
     "progression",
     "--seeds",
@@ -711,7 +722,7 @@ test("the progression command with the program of a wall's thing prints the meas
     "forestLoopWithStock",
   ]).options;
   const expected = renderProgression(
-    measureProgression({
+    await measureProgression({
       mapIds: ["forest"],
       seeds: seedRange(1, 4),
       programIds: ["forestBest", "forestLoopWithStock"],
@@ -723,10 +734,10 @@ test("the progression command with the program of a wall's thing prints the meas
     5,
     "precondition: the measurement gives the third table and its sentence",
   );
-  assert.equal(runCommand("progression", given).printed, expected);
+  assert.equal((await runCommand("progression", given)).printed, expected);
 });
 
-test("the program of a wall's thing is refused without the walls of --maps, where it is no reference program, where --programs leaves it out, and where it is the only program", () => {
+test("the program of a wall's thing is refused without the walls of --maps, where it is no reference program, where --programs leaves it out, and where it is the only program", async () => {
   const base = parseArgs(["progression", "--seeds", "1-2"]).options;
   const refused = [
     [
@@ -752,7 +763,7 @@ test("the program of a wall's thing is refused without the walls of --maps, wher
     [{ thingProgram: "forestBest" }, /--thing-program.*--maps/],
   ];
   for (const [extra, pattern] of refused)
-    assert.throws(
+    await assert.rejects(
       () => runCommand("progression", { ...base, ...extra }),
       pattern,
       JSON.stringify(extra),
@@ -782,7 +793,7 @@ test("the progression command reads the programs that hold the wall's thing too 
   );
 });
 
-test("the progression command with programs that hold the wall's thing prints the measurement made with them", () => {
+test("the progression command with programs that hold the wall's thing prints the measurement made with them", async () => {
   const argv = [
     "progression",
     "--seeds",
@@ -801,19 +812,25 @@ test("the progression command with programs that hold the wall's thing prints th
     thingProgramId: "forestLoopWithStock",
   };
   const expected = renderProgression(
-    measureProgression({ ...measurement, holderProgramIds: ["forestBest"] }),
+    await measureProgression({
+      ...measurement,
+      holderProgramIds: ["forestBest"],
+    }),
   );
   assert.notEqual(
     expected,
-    renderProgression(measureProgression(measurement)),
+    renderProgression(await measureProgression(measurement)),
     "precondition: the holder changes what the measurement prints",
   );
   const given = parseArgs([...argv, "--holder-programs", "forestBest"]);
-  assert.equal(runCommand("progression", given.options).printed, expected);
+  assert.equal(
+    (await runCommand("progression", given.options)).printed,
+    expected,
+  );
 });
 
 // Each refusal names the flag of the command, which a refusal of the measurement itself does not.
-test("the programs that hold the wall's thing are refused without --thing-program, where one is no reference program, where --programs leaves one out or one is the thing program, and where none is left for the row without the thing", () => {
+test("the programs that hold the wall's thing are refused without --thing-program, where one is no reference program, where --programs leaves one out or one is the thing program, and where none is left for the row without the thing", async () => {
   const base = parseArgs(["progression", "--seeds", "1-2"]).options;
   const wall = {
     maps: ["forest"],
@@ -843,20 +860,20 @@ test("the programs that hold the wall's thing are refused without --thing-progra
     ],
   ];
   for (const [extra, pattern] of refused)
-    assert.throws(
+    await assert.rejects(
       () => runCommand("progression", { ...base, ...extra }),
       pattern,
       JSON.stringify(extra),
     );
 });
 
-test("the progression command refuses a map the game lacks and a program that is no reference program before any measurement", () => {
+test("the progression command refuses a map the game lacks and a program that is no reference program before any measurement", async () => {
   const base = parseArgs(["progression"]).options;
-  assert.throws(
+  await assert.rejects(
     () => runCommand("progression", { ...base, maps: ["noSuchMap"] }),
     /--maps.*noSuchMap/,
   );
-  assert.throws(
+  await assert.rejects(
     () => runCommand("progression", { ...base, programs: ["noSuchProgram"] }),
     /--programs.*noSuchProgram/,
   );

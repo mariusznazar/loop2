@@ -402,8 +402,12 @@ function candidatesOf(before) {
   }));
 }
 
-/** Every program of `programIds` measured on one map from `practiceIn` and `candidates`: the rows, and the best of them with its results. */
-function measureFrom({
+/**
+ * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
+ * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
+ * the best of them with its results.
+ */
+async function measureFrom({
   mapId,
   practiceIn,
   candidates,
@@ -411,17 +415,20 @@ function measureFrom({
   seeds,
   labels,
   gear,
+  runProgram,
 }) {
-  const measured = programIds.map((programId) =>
-    measureProgram({
-      mapId,
-      programId,
-      practiceIn,
-      candidates,
-      seeds,
-      labels,
-      gear,
-    }),
+  const measured = await Promise.all(
+    programIds.map((programId) =>
+      runProgram({
+        mapId,
+        programId,
+        practiceIn,
+        candidates,
+        seeds,
+        labels,
+        gear,
+      }),
+    ),
   );
   const best = bestOf(measured.map(({ row }) => row));
   const bestResults = measured.find(({ row }) => row === best).results;
@@ -432,7 +439,7 @@ function measureFrom({
  * One map measured from what the maps before it gave: its rows and its summary. `before` holds those
  * maps' summaries, the farthest first, and `practice` the practice the character held before them.
  */
-function measureMap({
+async function measureMap({
   mapId,
   before,
   practice,
@@ -440,12 +447,13 @@ function measureMap({
   seeds,
   labels,
   gear,
+  runProgram,
 }) {
   const practiceIn = sumPractice([
     practice,
     ...before.map((map) => map.practicePaid),
   ]);
-  const { rows, best, bestResults } = measureFrom({
+  const { rows, best, bestResults } = await measureFrom({
     mapId,
     practiceIn,
     candidates: candidatesOf(before),
@@ -453,6 +461,7 @@ function measureMap({
     seeds,
     labels,
     gear,
+    runProgram,
   });
   const summary = {
     mapId,
@@ -479,7 +488,15 @@ function measureMap({
  * `measured` holds the maps measured so far, the opener and the maps before it among them. A map that
  * no map opens gives no comparison, so its fields are null.
  */
-function withOpenerOf({ mapId, measured, programIds, seeds, labels, gear }) {
+async function withOpenerOf({
+  mapId,
+  measured,
+  programIds,
+  seeds,
+  labels,
+  gear,
+  runProgram,
+}) {
   const opener = MAPS[mapId].opensAfter;
   if (opener === undefined)
     return {
@@ -491,7 +508,7 @@ function withOpenerOf({ mapId, measured, programIds, seeds, labels, gear }) {
     };
   const { summary: openerSummary } = measured.get(opener);
   const before = prerequisitesOf(opener).map((id) => measured.get(id).summary);
-  const { best } = measureFrom({
+  const { best } = await measureFrom({
     mapId,
     practiceIn: openerSummary.practiceIn,
     candidates: candidatesOf(before),
@@ -499,6 +516,7 @@ function withOpenerOf({ mapId, measured, programIds, seeds, labels, gear }) {
     seeds,
     labels,
     gear,
+    runProgram,
   });
   return {
     opener,
@@ -545,10 +563,10 @@ export function programsWithoutThing(
  * maps of `widenedMapsOf`, each measured first with its own chain by `measure` and taken with its best
  * program, a map that is not solvable left out, since the stock is played on solved maps alone. The
  * first row is the best of the programs of `programsWithoutThing`, the second the thing program; the
- * labels of the programs named as holding the thing are given as `holderLabels`. `measured` holds the
- * wall and the maps of its chain.
+ * labels of the programs named as holding the thing are given as `holderLabels`. `measure` gives a
+ * promise of a map's measurement, and `measured` holds the maps whose measurement has ended.
  */
-function comparisonOf({
+async function comparisonOf({
   mapId,
   measured,
   measure,
@@ -558,10 +576,12 @@ function comparisonOf({
   seeds,
   labels,
   gear,
+  runProgram,
 }) {
+  await measure(mapId);
   const chain = prerequisitesOf(mapId).map((id) => measured.get(id).summary);
-  const widened = widenedMapsOf(mapId)
-    .map((id) => measure(id).summary)
+  const widened = (await Promise.all(widenedMapsOf(mapId).map(measure)))
+    .map(({ summary }) => summary)
     .filter((summary) => summary.solvable);
   const before = [...chain, ...widened];
   const shared = {
@@ -572,15 +592,18 @@ function comparisonOf({
     labels,
     gear,
   };
-  const { best } = measureFrom({
-    ...shared,
-    programIds: programsWithoutThing(
-      programIds,
-      thingProgramId,
-      holderProgramIds,
-    ),
-  });
-  const { row } = measureProgram({ ...shared, programId: thingProgramId });
+  const [{ best }, { row }] = await Promise.all([
+    measureFrom({
+      ...shared,
+      programIds: programsWithoutThing(
+        programIds,
+        thingProgramId,
+        holderProgramIds,
+      ),
+      runProgram,
+    }),
+    runProgram({ ...shared, programId: thingProgramId }),
+  ]);
   return {
     mapId,
     mapName: MAPS[mapId].name,
@@ -659,8 +682,15 @@ function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
  * its chain. A map the game's data lacks, and a program that is no reference program, are refused
  * before any measurement, and so is what `checkThingProgram` refuses of the thing program and the
  * programs named with it.
+ *
+ * Each program of a map is measured by `runProgram`, which gives a promise of what `measureProgram`
+ * gives for the same input, by default `measureProgram` itself in the calling thread (D-483). The
+ * programs of one map are measured all at once, and so are the maps whose openers are measured, the
+ * measurement of a map with its opener's character beside its own; each result keeps its place, so
+ * the result is the same however `runProgram` orders the measurements (invariant
+ * balance-instrument-threads). Gives a promise of the result.
  */
-export function measureProgression({
+export async function measureProgression({
   mapIds = Object.keys(MAPS),
   seeds = PROGRESSION_SEEDS,
   programIds = Object.keys(REFERENCE_PROGRAMS),
@@ -668,6 +698,7 @@ export function measureProgression({
   practice = {},
   thingProgramId,
   holderProgramIds = [],
+  runProgram = async (args) => measureProgram(args),
 } = {}) {
   for (const mapId of mapIds)
     if (!Object.hasOwn(MAPS, mapId))
@@ -677,51 +708,48 @@ export function measureProgression({
       throw new Error(`progression: no reference program ${programId}`);
   checkThingProgram(thingProgramId, holderProgramIds, programIds);
   const labels = programLabels(REFERENCE_PROGRAMS);
+  const shared = { programIds, seeds, labels, gear, runProgram };
   const measured = new Map();
-  const measure = (mapId) => {
-    if (!measured.has(mapId)) {
-      const before = prerequisitesOf(mapId).map(measure);
-      const own = measureMap({
+  const started = new Map();
+  const measureOnce = async (mapId) => {
+    const before = await Promise.all(prerequisitesOf(mapId).map(measure));
+    const [own, comparison] = await Promise.all([
+      measureMap({
+        ...shared,
         mapId,
         before: before.map(({ summary }) => summary),
         practice,
-        programIds,
-        seeds,
-        labels,
-        gear,
-      });
-      const comparison = withOpenerOf({
-        mapId,
-        measured,
-        programIds,
-        seeds,
-        labels,
-        gear,
-      });
-      measured.set(mapId, {
-        rows: own.rows,
-        summary: { ...own.summary, ...comparison },
-      });
-    }
-    return measured.get(mapId);
+      }),
+      withOpenerOf({ ...shared, mapId, measured }),
+    ]);
+    const entry = {
+      rows: own.rows,
+      summary: { ...own.summary, ...comparison },
+    };
+    measured.set(mapId, entry);
+    return entry;
   };
-  const wanted = mapIds.map(measure);
-  const comparisons =
+  const measure = (mapId) => {
+    if (!started.has(mapId)) started.set(mapId, measureOnce(mapId));
+    return started.get(mapId);
+  };
+  const [wanted, comparisons] = await Promise.all([
+    Promise.all(mapIds.map(measure)),
     thingProgramId === undefined
       ? []
-      : mapIds.map((mapId) =>
-          comparisonOf({
-            mapId,
-            measured,
-            measure,
-            thingProgramId,
-            holderProgramIds,
-            programIds,
-            seeds,
-            labels,
-            gear,
-          }),
-        );
+      : Promise.all(
+          mapIds.map((mapId) =>
+            comparisonOf({
+              ...shared,
+              mapId,
+              measured,
+              measure,
+              thingProgramId,
+              holderProgramIds,
+            }),
+          ),
+        ),
+  ]);
   return {
     seeds: [...seeds],
     rows: wanted.flatMap(({ rows }) => rows),

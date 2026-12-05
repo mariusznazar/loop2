@@ -229,7 +229,7 @@ test("a loop given gear starts its character with that gear in the slots given, 
   );
 });
 
-test("the loop command takes the flag --gear and names the gear in its header", () => {
+test("the loop command takes the flag --gear and names the gear in its header", async () => {
   const { options } = parseArgs([
     "loop",
     "--map",
@@ -243,6 +243,6 @@ test("the loop command takes the flag --gear and names the gear in its header", 
     "--gear",
     "mainHand=stick",
   ]);
-  const { header } = JSON.parse(runCommand("loop", options).printed);
+  const { header } = JSON.parse((await runCommand("loop", options)).printed);
   assert.deepEqual(header.gear, { mainHand: "stick" });
 });

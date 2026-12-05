@@ -275,14 +275,14 @@ test("a map an overlay adds is measured under its name in the game's data, and t
   assert.equal(MAPS.sampleMap, undefined);
 });
 
-test("the check refuses no overlay, a map the overlays do not add and a program that is no reference program, before any measurement", () => {
+test("the check refuses no overlay, a map the overlays do not add and a program that is no reference program, before any measurement", async () => {
   const example = overlayFile("example.json");
   const base = { practice: {}, ranks: {}, out: undefined };
-  assert.throws(
+  await assert.rejects(
     () => runCommand("check-map", { ...base, overlays: [] }),
     /--overlay/,
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       runCommand("check-map", {
         ...base,
@@ -291,7 +291,7 @@ test("the check refuses no overlay, a map the overlays do not add and a program 
       }),
     /forest/,
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       runCommand("check-map", {
         ...base,
@@ -304,7 +304,7 @@ test("the check refuses no overlay, a map the overlays do not add and a program 
 });
 
 // decision: D-428 "It names each program by a label, `P1`, `P2` and so on, the program's place in the whole list of reference programs that the command `programs` prints, and never by the program's identifier"
-test("the check names each program by its number in the whole list of reference programs, whatever rows the flags narrow to, and prints no identifier", () => {
+test("the check names each program by its number in the whole list of reference programs, whatever rows the flags narrow to, and prints no identifier", async () => {
   const options = {
     practice: {},
     ranks: {},
@@ -312,7 +312,7 @@ test("the check names each program by its number in the whole list of reference 
     overlays: [overlayFile("example.json")],
     programs: ["forestDeepBest"],
   };
-  const { printed } = runCommand("check-map", options);
+  const { printed } = await runCommand("check-map", options);
   const [, row] = cellsOf(printed);
   assert.equal(row[0], "Mapa przykładowa");
   assert.equal(row[1], "P10");

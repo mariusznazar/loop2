@@ -134,7 +134,7 @@ test("a club in the main hand is struck with as a piece: it wears by the blows s
   }
 });
 
-test("the flags --chest and --gear name a club by its kind, and the commands run with its piece", () => {
+test("the flags --chest and --gear name a club by its kind, and the commands run with its piece", async () => {
   const flags = ["--map", "forestRavine", "--program", "ravineClub"];
   assert.deepEqual(
     parseArgs(["sweep", ...flags, "--chest", "club=2"]).options.chest,
@@ -163,7 +163,7 @@ test("the flags --chest and --gear name a club by its kind, and the commands run
     "club=2",
   ]);
   assert.deepEqual(
-    JSON.parse(runCommand("sweep", options).printed).summary,
+    JSON.parse((await runCommand("sweep", options)).printed).summary,
     direct,
   );
 });
