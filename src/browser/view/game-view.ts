@@ -1,4 +1,5 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
+import { restoreHints } from "../sim/hints.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
@@ -113,6 +114,11 @@ export type GameView = {
   /** The current game state, real time passed first, as a document to keep in the page (D-211). */
   keep(): KeptGame;
   /**
+   * Brings every hint of the tutorial back (D-280, D-482): the hints that counted as shown count
+   * no more. A moment of saving, as any act of the player (D-207).
+   */
+  restoreHints(): void;
+  /**
    * Stops the game taking any change, for good (D-323): after an error that no code of the game
    * handled the store rejects every later result of the simulation, so the clock and the buttons
    * change nothing, and the clock stops, so that a later read of the state for a save makes no
@@ -175,7 +181,8 @@ function prefersReducedMotion(): boolean {
  *
  * Every act of the player whose result changed the state, every game minute that ends the map run
  * in a death or a completion and every result in which an earning loop's map run ended is a moment of saving
- * (D-207). Each reading of the clock rewrites the resurrection lines of the screen that shows
+ * (D-207); so is each hint that comes to count as shown (D-482), and the bringing back of the hints
+ * from the menu „Konto” (D-280). Each reading of the clock rewrites the resurrection lines of the screen that shows
  * (D-217). The clock catches up the earning loops of a loaded state as the last step of building
  * (D-247). After `halt()` the store replaces the state no more (D-323). Nothing here runs when the
  * module is imported.
@@ -312,6 +319,12 @@ export function createGameView(options: GameViewOptions): GameView {
     saveNow: () => store.saveNow(),
     saveBeforeLogout: () => store.saveBeforeLogout(),
     keep: () => store.keep(),
+    restoreHints(): void {
+      if (disposed) return;
+      store.act((take) =>
+        take({ state: restoreHints(store.get()), events: [] }),
+      );
+    },
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
       programsEntry.setReset(next);

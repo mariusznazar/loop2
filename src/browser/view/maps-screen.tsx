@@ -16,9 +16,16 @@
  * simulation's calls. What stands of a judging after its call (the result, the waiting button, the
  * second click that waits) lives in the screen alone (D-407). Nothing runs when the module is imported.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { HINTS, type HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
 import type { JudgingIds, JudgingRecord } from "../sim/judging-record.js";
@@ -32,7 +39,10 @@ import type {
   ProgramId,
 } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
+import { useStandingHints } from "./hint-reading.js";
+import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import { JudgingMarkLine, JudgingResult } from "./judging-result.js";
 import {
   JUDGE_BUTTON_TEXT,
@@ -93,7 +103,18 @@ export type MapsScreenControls = {
    * back (D-439); the page counts the time first and remembers the judging's record (D-409, D-440, D-441).
    */
   judge(characterId: CharacterId, mapId: MapId, programId: ProgramId): Judging;
+  /**
+   * The tracker of the hints of the tutorial, as far as the screen asks it: which hints stand, and
+   * which stood and were closed (D-482). A screen given none draws no hint.
+   */
+  hints?: MapsScreenHints;
 };
+
+/** What the screen asks of the tracker of the hints. */
+export type MapsScreenHints = Pick<
+  HintTracker,
+  "subscribe" | "standing" | "stood" | "closed"
+>;
 
 export type MapsScreenOptions = {
   controls: MapsScreenControls;
@@ -192,7 +213,32 @@ type CharacterRowProps = {
   controls: MapsScreenControls;
   focus: FocusPlumbing;
   judging: JudgingPlumbing;
+  /** The hint the first character's list „Program:” carries over it, or null for the other characters. */
+  hint: ReactNode;
 };
+
+/**
+ * Hint 1 of the tutorial (D-482), drawn above the list „Program:” of the first character: the hints of
+ * `hints` with their words from the data; nothing without a tracker. Its place takes no height, so the
+ * frame lies over the lines above the list and leaves „Wejdź” uncovered (Choice C12).
+ */
+function WhoHint({
+  tracker,
+  hints,
+}: {
+  tracker: MapsScreenHints | undefined;
+  hints: readonly StandingHint[];
+}) {
+  if (tracker === undefined) return null;
+  return (
+    <ReactHints
+      hints={hints.map(({ id }) => ({ id, text: HINTS[id].text }))}
+      onClose={(id) => tracker.closed(id as HintId)}
+      onShown={(id) => tracker.stood(id as HintId)}
+      over={null}
+    />
+  );
+}
 
 /** One character of „Kto idzie”: its lines from the top, its program and the two sending buttons (D-329). */
 function CharacterRow({
@@ -202,6 +248,7 @@ function CharacterRow({
   controls,
   focus,
   judging,
+  hint,
 }: CharacterRowProps) {
   const { state, nowMs } = props;
   const id = character.id;
@@ -268,6 +315,7 @@ function CharacterRow({
         </div>
       )}
       <div className="maps-who-program">
+        {hint}
         <span className="maps-who-program-label">Program:</span>
         <ReactSelectList
           label={`Program: ${character.name}`}
@@ -454,6 +502,7 @@ function MapsView({
 
   // After every commit, so the move follows the commit that answers the click which asked for it:
   // the pressed button has by then turned inactive or left, and a disabled control cannot take focus.
+  // Hint 1 may lie over „Zatrzymaj” and hold it out of reach: its „✕” then takes the focus.
   useLayoutEffect(() => {
     const asked = owed.current;
     owed.current = null;
@@ -461,7 +510,7 @@ function MapsView({
     for (const target of OWED_TARGETS[asked.target]) {
       const element = elements.current.get(`${asked.characterId}:${target}`);
       if (element !== undefined && !element.disabled) {
-        element.focus();
+        focusClearOfHints(element);
         return;
       }
     }
@@ -552,6 +601,12 @@ function MapsView({
   // A map the list does not hold draws no card: sending to it is refused (D-149).
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
+  // The card of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
+  // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
+  const whoHints = useStandingHints(controls.hints, {
+    mapCard: open !== null,
+    places: ["whoGoesProgram"],
+  });
   return (
     <div className="screen maps-screen">
       <section className="screen-area maps-list-area">
@@ -584,7 +639,7 @@ function MapsView({
                 </p>
               ) : (
                 <ul className="maps-who-list">
-                  {state.team.characters.map((character) => (
+                  {state.team.characters.map((character, index) => (
                     <CharacterRow
                       key={character.id}
                       character={character}
@@ -593,6 +648,11 @@ function MapsView({
                       controls={controls}
                       focus={focus}
                       judging={judging}
+                      hint={
+                        index === 0 ? (
+                          <WhoHint tracker={controls.hints} hints={whoHints} />
+                        ) : null
+                      }
                     />
                   ))}
                 </ul>

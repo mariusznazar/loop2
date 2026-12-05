@@ -9,10 +9,13 @@
  * its map run in place, the events of the simulation call that returned it, which it hands to the
  * scene and to the body row, which reads a creature's blow from them (D-04, D-450), and, for the marked
  * tile, hovered or tapped, the key and its two setters, which it
- * shares with the table of revealed tiles in another area; a click on „Teraz” or „Potem” goes out through `onShowRule` (D-336). It imports the pure functions of the DOM modules and
+ * shares with the table of revealed tiles in another area; a click on „Teraz” or „Potem” goes out through `onShowRule` (D-336). What
+ * the screen draws under „Teraz” and under the cells of the body row, its hints (D-482), it passes
+ * on to those parts. It imports the pure functions of the DOM modules and
  * keeps the classes those modules give, so the rules of the stylesheet apply (D-265). Nothing runs
  * when the module is imported.
  */
+import type { ReactNode } from "react";
 import { PICTURE_PIXEL, SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/game.js";
 import type { GameState, RuleId } from "../sim/types.js";
@@ -51,6 +54,10 @@ export type WorldAreaProps = {
   onShowRule: (ruleId: RuleId) => void;
   /** Called when the scene's effect of a discovery, a death or a completion has ended (D-322). */
   onEffectEnd: () => void;
+  /** What stands right under „Teraz”. */
+  underNow?: ReactNode;
+  /** What stands right under the four cells of the body row, or under the open explanation. */
+  underCells?: ReactNode;
 };
 
 /**
@@ -73,6 +80,8 @@ export function WorldArea({
   onTap,
   onShowRule,
   onEffectEnd,
+  underNow,
+  underCells,
 }: WorldAreaProps) {
   const run = state.run;
   if (run === null) return null;
@@ -91,12 +100,13 @@ export function WorldArea({
           onEffectEnd={onEffectEnd}
         />
       </div>
-      <NowRows state={state} onShowRule={onShowRule} />
+      <NowRows state={state} onShowRule={onShowRule} underNow={underNow} />
       <BodyRowCells
         run={run}
         events={events}
         pace={state.pace}
         standing={standingOf(state, run)}
+        underCells={underCells}
       />
       <p className="backpack-text">{gearLine(run.character)}</p>
       {solved === null ? null : <p className="trip-result">{solved}</p>}

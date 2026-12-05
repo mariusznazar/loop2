@@ -15,10 +15,7 @@ import {
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  ReactButton,
-  ValueCellParts,
-} from "../../dist/browser/view/controls/react-button.js";
+import { ReactButton } from "../../dist/browser/view/controls/react-button.js";
 import {
   ReactFormNote,
   ReactFormWarning,
@@ -308,6 +305,43 @@ test("a click on a tab reaches the screen's handler, and the screen's selection 
     await inAct(() => drawing.root.render(render()));
     assert.equal(login.getAttribute("aria-pressed"), "false");
     assert.equal(register.getAttribute("aria-pressed"), "true");
+  });
+});
+
+// Breaks: a disabled button that does not name the element giving its reason by aria-describedby, so
+// that a reader of the screen hears no reason, or one that names an element where it is given none.
+test("a button given the id of the element with its reason carries it as aria-describedby, and one given none carries none", async () => {
+  await withPage(async ({ document }) => {
+    const reasoned = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Dodaj regułę z tym",
+          disabled: true,
+          describedBy: "reason-1",
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(reasoned), {
+      type: "button",
+      class: "button",
+      disabled: "",
+      "aria-describedby": "reason-1",
+    });
+    const unreasoned = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Dodaj regułę z tym",
+          disabled: true,
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(unreasoned), {
+      type: "button",
+      class: "button",
+      disabled: "",
+    });
   });
 });
 
@@ -893,39 +927,50 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
   });
 });
 
-// Breaks: the health cell that is no button standing in a rule of its own that drifts from the
-// button's, a frame drawn round it, or no frame place kept, so the four cells of a row stand uneven.
-test("the cell that is no button stands in the same parts as the button of a cell and keeps the place of its frame with no frame drawn", async () => {
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and the health cell, which is no button and holds the place of their frame, shows a creature's blow, as D-450 gives;"
+// Breaks: the health cell drawn as no button, one without `aria-expanded`, one whose frame is
+// transparent or in a role other than the frame of the other cells, or one whose parts or place
+// differ from theirs, so the four cells of a row stand uneven.
+test("the health cell is a button of the kind of a cell of the body row, framed in control-border like the others, and says whether its explanation stands open", async () => {
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
+  // decision: D-44 "The health cell is of that kind too (D-337)."
+  // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();
     document.head.append(style);
     const computed = (element, property) =>
       window.getComputedStyle(element).getPropertyValue(property);
-    const button = drawnElement(
+    const satiety = drawnElement(
       await drawn(
         document,
         createElement(ReactButton, { kind: "value-cell", cell: CELL }),
       ),
     );
-    const staticCell = drawnElement(
+    const health = drawnElement(
       await drawn(
         document,
-        createElement(
-          "div",
-          { className: "value-cell-static" },
-          createElement(ValueCellParts, {
-            cell: {
-              name: "Zdrowie",
-              number: "100",
-              note: null,
-              bar: { share: 1, fillRole: "positive" },
-            },
-          }),
-        ),
+        createElement(ReactButton, {
+          kind: "value-cell",
+          cell: {
+            name: "Zdrowie",
+            number: "100",
+            note: null,
+            bar: { share: 1, fillRole: "positive" },
+          },
+          expanded: false,
+        }),
       ),
     );
+    assert.equal(health.nodeName, "BUTTON");
+    assert.deepEqual(attributesOf(health), {
+      type: "button",
+      class: "button value-cell",
+      "aria-expanded": "false",
+    });
+    assert.deepEqual(childClasses(health), [
+      "value-cell-head",
+      "value-cell-bar",
+    ]);
     for (const [property, expected] of [
       ["border-width", "var(--frame-width)"],
       ["border-style", "solid"],
@@ -935,8 +980,8 @@ test("the cell that is no button stands in the same parts as the button of a cel
       ["flex-direction", "column"],
     ]) {
       for (const [place, element] of [
-        ["the button", button],
-        ["the cell that is no button", staticCell],
+        ["the satiety cell", satiety],
+        ["the health cell", health],
       ]) {
         assert.equal(
           lastDeclared(document, element, property),
@@ -945,25 +990,57 @@ test("the cell that is no button stands in the same parts as the button of a cel
         );
       }
     }
+    for (const [place, element] of [
+      ["the satiety cell", satiety],
+      ["the health cell", health],
+    ]) {
+      assert.equal(
+        lastDeclared(document, element, "border-color", "border"),
+        "var(--frame-width) solid var(--control-border)",
+        `${place}: frame`,
+      );
+    }
     assert.equal(
-      lastDeclared(document, staticCell, "border-color"),
-      "transparent",
-    );
-    assert.equal(
-      computed(staticCell.querySelector(".value-cell-name"), "color"),
+      computed(health.querySelector(".value-cell-name"), "color"),
       "var(--text-label)",
     );
     assert.equal(
-      computed(staticCell.querySelector(".value-cell-bar"), "background-color"),
+      computed(health.querySelector(".value-cell-bar"), "background-color"),
       "var(--highlight)",
     );
     assert.equal(
-      computed(
-        staticCell.querySelector(".value-cell-fill"),
-        "background-color",
-      ),
+      computed(health.querySelector(".value-cell-fill"), "background-color"),
       "var(--positive)",
     );
+  });
+});
+
+// Breaks: a button of a cell that drops the data attributes its screen marks it with, or what the screen
+// lays over it, so the health cell neither shakes nor shows its blow, or that draws what is laid over it
+// before its own parts.
+test("the button of a cell carries the data attributes its screen marks it with and holds what the screen lays over it after its parts", async () => {
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337)"
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "value-cell",
+          cell: {
+            ...CELL,
+            data: { "data-mark": "odd" },
+            overlay: createElement("span", { className: "laid" }, "−7"),
+          },
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(cell), {
+      type: "button",
+      class: "button value-cell",
+      "data-mark": "odd",
+    });
+    assert.equal(cell.lastElementChild.getAttribute("class"), "laid");
+    assert.equal(cell.lastElementChild.textContent, "−7");
   });
 });
 
@@ -2190,5 +2267,107 @@ test("a number field under the trip count rule commits nothing on text that is n
       [5, 5],
       "a valid count equal to the number shown is still reported",
     );
+  });
+});
+
+// --- the hint of the tutorial (D-482) ----------------------------------------------------------
+
+// The shared control of a hint's frame is loaded by each case of the frame, through this function, and
+// not by the imports at the top of the file, so a fault in loading its module fails those cases alone.
+async function hintFrame() {
+  const { ReactHints } =
+    await import("../../dist/browser/view/controls/react-hint.js");
+  return ReactHints;
+}
+
+// Made-up hints, as a screen gives them: the id and the text of each.
+const HINTS = [
+  { id: "1", text: "Pierwsza podpowiedź." },
+  { id: "2", text: "Druga podpowiedź." },
+];
+
+/** The props of the stack: the hints with handlers that do nothing and no window over them, unless given. */
+function stack(overrides) {
+  return { hints: HINTS, onClose() {}, onShown() {}, over: null, ...overrides };
+}
+
+// Breaks: a stack drawn with a place of its own for each hint, a hint whose text stands outside its
+// aside, or a close button without its label, which a reader of the screen hears as a bare „✕”.
+test("the hints stand as one stack in one place, each an aside holding its text and the shared button „✕” labelled „Zamknij podpowiedź”", async () => {
+  // decision: D-44 "The screens build every hint of the tutorial (D-482) from a shared control, the hint frame."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const place = drawnElement(
+      await drawn(document, createElement(ReactHints, stack({}))),
+    );
+    assert.equal(place.nodeName, "DIV");
+    assert.equal(place.getAttribute("class"), "hint-place");
+    assert.deepEqual(
+      [...place.children].map((child) => child.nodeName),
+      ["ASIDE", "ASIDE"],
+    );
+    for (const [index, { text }] of HINTS.entries()) {
+      const aside = place.children[index];
+      assert.equal(aside.getAttribute("class"), "hint");
+      assert.equal(aside.querySelector("p.hint-text")?.textContent, text);
+      const close = aside.querySelector("button");
+      assert.deepEqual(attributesOf(close), {
+        type: "button",
+        class: "button",
+        "aria-label": "Zamknij podpowiedź",
+      });
+      assert.equal(close.textContent, "✕");
+    }
+  });
+});
+
+// Breaks: a place given a height of its own, which pushes the page under the stack down and moves what
+// the player is about to press.
+test("the place of the stack takes no height in the stylesheets, so the stack moves nothing under it", async () => {
+  // decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const place = drawnElement(
+      await drawn(document, createElement(ReactHints, stack({}))),
+    );
+    assert.ok(
+      ["0", "0px"].includes(lastDeclared(document, place, "height")),
+      "the place is of no height",
+    );
+  });
+});
+
+// Breaks: a close button that ignores its click, one that closes every hint, or the hint beside it.
+test("a click on the close button of a hint calls the screen's handler with that hint's id, and no other", async () => {
+  // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const closed = [];
+    const place = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactHints, stack({ onClose: (id) => closed.push(id) })),
+      ),
+    );
+    await press(place.children[1].querySelector("button"));
+    assert.deepEqual(closed, ["2"]);
+  });
+});
+
+// Breaks: an empty place left in the page, which a reader of the screen or a count of frames finds
+// where no hint stands.
+test("a stack of no hints draws nothing", async () => {
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    await inAct(() =>
+      root.render(createElement(ReactHints, stack({ hints: [] }))),
+    );
+    assert.equal(container.children.length, 0, "no place is drawn");
   });
 });

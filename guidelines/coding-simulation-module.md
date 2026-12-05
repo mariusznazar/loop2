@@ -23,6 +23,7 @@ wytyczne kodowania.
 | `src/browser/sim/gathering.ts`         | copy        | —        |
 | `src/browser/sim/gear.ts`              | copy        | —        |
 | `src/browser/sim/hex.ts`               | copy        | —        |
+| `src/browser/sim/hints.ts`             | copy        | —        |
 | `src/browser/sim/judging-record.ts`    | copy        | —        |
 | `src/browser/sim/judging.ts`           | copy        | —        |
 | `src/browser/sim/layout.ts`            | copy        | —        |

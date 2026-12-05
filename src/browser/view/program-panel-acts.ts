@@ -1,9 +1,9 @@
 /**
  * The acts of the two program panels, the one of Programy and the one of Przejście (D-166, D-342):
  * what each panel asks for goes to the simulation through the store, which reads the clock first, so
- * that the act runs under the program it ran under. One object is made once and given to both panels.
- * An act on the copy says what it was, for the chronicle. Nothing here runs when the module is
- * imported.
+ * that the act runs under the program it ran under. One object is made once and given to both panels,
+ * with the store's tracker of the hints of the tutorial (D-482). An act on the copy says what it was,
+ * for the chronicle. Nothing here runs when the module is imported.
  */
 import { setProgram } from "../sim/game.js";
 import {
@@ -21,9 +21,10 @@ import type { StateStore } from "./state-store.js";
 
 /** The acts of the program panels, made over the store of the game. */
 export function createProgramPanelActs(
-  store: Pick<StateStore, "act" | "get">,
+  store: Pick<StateStore, "act" | "get" | "hints">,
 ): ProgramPanelControls {
   return {
+    hints: store.hints,
     // `move` is the hint of the editor's move sites; it goes to the chronicle and never into the
     // simulation (D-342).
     editCopy(program, move) {

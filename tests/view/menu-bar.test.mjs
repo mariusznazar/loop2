@@ -253,7 +253,8 @@ test("„Konto” is a native button that says whether the menu stands open, and
   });
 });
 
-test("a click on „Konto” opens the menu with the account's address and „Wyloguj”", async () => {
+test("a click on „Konto” opens the menu with the account's address, „Pokaż podpowiedzi od nowa” and „Wyloguj”", async () => {
+  // decision: D-280 "The menu „Konto” of every account holds the button „Pokaż podpowiedzi od nowa” too, after „Wyślij ponownie” where that button stands and right above „Wyloguj”, which stays last, and the button brings back every hint of the tutorial (D-482)."
   // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
   // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
   await withPage(async (page) => {
@@ -263,6 +264,10 @@ test("a click on „Konto” opens the menu with the account's address and „Wy
     const block = blockOf(page.root);
     assert.ok(block, "the menu stands");
     assert.ok(block.textContent.includes("ala@example.com"), "the address");
+    assert.ok(
+      buttonNamed(block, "Pokaż podpowiedzi od nowa"),
+      "„Pokaż podpowiedzi od nowa”",
+    );
     assert.ok(buttonNamed(block, "Wyloguj"), "„Wyloguj”");
     // The account is confirmed: nothing about an address to confirm.
     assert.equal(sentenceOf(page.root), null);
@@ -395,7 +400,9 @@ test("no arrow key moves anything: they neither open the menu nor move focus in 
   });
 });
 
-test("the controls of the open menu stand after „Konto” in the order Tab walks them: „Wyślij ponownie”, then „Wyloguj”", async () => {
+test("the controls of the open menu stand after „Konto” in the order Tab walks them: „Wyślij ponownie”, „Pokaż podpowiedzi od nowa”, then „Wyloguj”", async () => {
+  // decision: D-280 "The menu „Konto” of every account holds the button „Pokaż podpowiedzi od nowa” too, after „Wyślij ponownie” where that button stands and right above „Wyloguj”, which stays last, and the button brings back every hint of the tutorial (D-482)."
+  // Fault: the button standing after „Wyloguj” or before „Wyślij ponownie”, which Tab would then walk in another order.
   await withPage(async (page) => {
     await openBar(page, { props: propsOf({ account: UNCONFIRMED }) });
     await press(buttonNamed(page.root, "Konto"));
@@ -407,6 +414,7 @@ test("the controls of the open menu stand after „Konto” in the order Tab wal
       "Wiedza",
       "Konto",
       "Wyślij ponownie",
+      "Pokaż podpowiedzi od nowa",
       "Wyloguj",
       "poza paskiem",
     ]);

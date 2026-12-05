@@ -94,6 +94,26 @@
 }
 
 /*
+ * The stack of hints right under the header (D-482; styleguide rule "Hints of the tutorial"): its place
+ * has no height but takes a gap of the screen's grid, which the areas after it take back, so that nothing
+ * moves and the frames start at the top of the world. It is as wide as the column of the world.
+ */
+.run-screen > .hint-place {
+  max-width: 706px;
+}
+
+.run-screen > .hint-place + .run-screen-areas {
+  margin-top: calc(-1 * var(--space-xl));
+}
+
+/* The phone layout (D-396): the world is as wide as the screen, and so is the stack under the header. */
+@media (width < 1280px) {
+  .run-screen > .hint-place {
+    max-width: none;
+  }
+}
+
+/*
  * The area under the drawing (D-311, D-346): the tabs „Kronika” and „Teren” over the chronicle or
  * the table of revealed tiles. The class `tabs` draws the thin line under the group; the space under
  * it separates the tabs from their content.
@@ -332,7 +352,8 @@
 /*
  * The band of a discovery above the program on the screen of a map run (D-122): its text in the role
  * `discovery` (D-39) with a bar at its left in the colour of that text (D-279), then the two shared
- * buttons. The end-of-run window writes the same band in its own classes (D-313).
+ * buttons, and under them, while „Dodaj regułę z tym” is disabled, the reason (D-313). The end-of-run
+ * window writes the same band in its own classes (D-313).
  */
 .discovery-band,
 .end-window-discovery {
@@ -353,6 +374,19 @@
   padding-left: var(--space-s);
   border-left: var(--bar-width) solid currentColor;
   color: var(--discovery);
+}
+
+/*
+ * The reason at the disabled „Dodaj regułę z tym” (D-313) stands under the row of the buttons, on a
+ * line of its own, in `text-secondary` as the reason of any disabled control (styleguide, D-289, D-40),
+ * not in `warning`.
+ */
+.discovery-band-reason,
+.end-window-discovery-reason {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 /*
@@ -682,10 +716,9 @@
 /*
  * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-39, D-40, D-42, D-44): the
  * four cells, then, while one stands open, the explanation of its value (D-450), then the line of the
- * backpack under them, with no bar. Each cell is the shared button of
- * a cell, or for health the same parts with no button, whose look stands in styles.css: the name at
- * the left and the number at the right on one line, the bar under them and the note under the bar,
- * which says the minutes a need lasts, in `text-secondary`.
+ * backpack under them, with no bar. Each cell is the shared button of a cell, whose look stands in
+ * styles.css: the name at the left and the number at the right on one line, the bar under them and the
+ * note under the bar, which says the minutes a need lasts, in `text-secondary`.
  *
  * The four cells stand in two pairs, temperature with satiety and health with nature energy. A cell is
  * never narrower than its parts laid out each on one line, the whole name and the number side by
@@ -693,7 +726,7 @@
  * do not fit side by side the second drops under the first and the row stands as two rows of two,
  * and where they fit, the four cells share the row evenly. No threshold of width decides it, so it
  * holds in both layouts, and the phone layout needs no rule of its own here: the touch target of the
- * three buttons is the one every `.button` holds there (D-396).
+ * four buttons is the one every `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -717,6 +750,15 @@
 .body-cell-pair > * {
   flex: 1 1 0;
   min-width: max-content;
+}
+
+/*
+ * The stack of hints under the cells of the body row, or under the open explanation (D-482): its place has
+ * no height but takes a gap of the row, which it takes back, so that nothing moves and the frames start
+ * right under what stands above them.
+ */
+.body-row > .hint-place {
+  margin-top: calc(-1 * var(--space-xs));
 }
 
 /*
@@ -868,7 +910,7 @@
  *   and its end free and never crosses the cell's frame, so no text stands over the border of another
  *   frame (D-396).
  */
-.body-cells .value-cell-static {
+.body-cells .button.value-cell[data-blow] {
   position: relative;
 }
 
@@ -897,16 +939,16 @@
     animation-iteration-count: infinite;
   }
 
-  .body-cells .value-cell-static[data-blow] {
+  .body-cells .button.value-cell[data-blow] {
     animation-duration: 340ms;
     animation-timing-function: linear;
   }
 
-  .body-cells .value-cell-static[data-blow="odd"] {
+  .body-cells .button.value-cell[data-blow="odd"] {
     animation-name: body-blow-shake-odd;
   }
 
-  .body-cells .value-cell-static[data-blow="even"] {
+  .body-cells .button.value-cell[data-blow="even"] {
     animation-name: body-blow-shake-even;
   }
 
@@ -916,7 +958,7 @@
 }
 
 .body-row:not([data-standing="going"]) .body-blow-text,
-.body-row:not([data-standing="going"]) .value-cell-static[data-blow] {
+.body-row:not([data-standing="going"]) .button.value-cell[data-blow] {
   animation-play-state: paused;
 }
 

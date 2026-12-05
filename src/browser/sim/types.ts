@@ -3,6 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
+import type { HintId } from "./data/hints.js";
 import type { CountedWeaponId, ItemId, WeaponId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
@@ -704,4 +705,10 @@ export type GameState = {
    * given. It tells one game of an account from another; no function of the simulation reads it.
    */
   madeAtMs: number;
+  /**
+   * The hints of the tutorial (D-482): those counted as shown in this game, each once, in the order
+   * they were counted, and whether the player has brought the hints back at least once in this game;
+   * none shown and not brought back in a new game.
+   */
+  hints: { shown: HintId[]; restored: boolean };
 };

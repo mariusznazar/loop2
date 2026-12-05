@@ -241,6 +241,8 @@ header .failure-line {
   grid-template-columns: 1fr;
   gap: var(--space-xl);
   align-items: start;
+  /* The layers inside a screen, the frames of its hints among them, stay under the menu „Konto”. */
+  isolation: isolate;
 }
 
 /* The columns of Programy, Mapy and Wiedza, one selector list of three screens, stand here by the exception of D-421. */
@@ -473,8 +475,7 @@ header .failure-line {
  * the role it names; the length of a track is a layout dimension, which D-43 leaves out. A value that
  * stands on a scale of its own, temperature, has the scale the screen draws in place of the track.
  */
-.button.value-cell,
-.value-cell-static {
+.button.value-cell {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -486,18 +487,6 @@ header .failure-line {
   padding-left: var(--space-s);
   padding-right: var(--space-s);
   text-align: left;
-}
-
-/*
- * The cell that is no button, health (D-337): it stands in the same parts as the button of a cell and
- * holds the place of its frame, the frame transparent, so that the four cells of the row stand even.
- * This rule of a screen's element stands here, beside the kind it copies, by the exception D-421 gives
- * for what cannot be divided without changing its text: a copy of the parts in the sheet of the
- * screen would be a second rule of one look, which drifts from the first.
- */
-.value-cell-static {
-  border-color: transparent;
-  font-size: var(--font-size-detail);
 }
 
 .value-cell-head {
@@ -1063,5 +1052,62 @@ header .failure-line {
 @keyframes scene-frames {
   to {
     translate: -100%;
+  }
+}
+
+/*
+ * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
+ * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
+ * block on `panel` laid over the screen as a layer, with its frame in `window-frame`, its text in
+ * `text-secondary` and its „✕” at the right end of its first line, and no shadow; it is as wide as the area
+ * it lies in. The frame stands `--space-2xs` inside the edges of the block, so `panel` lies on both its sides
+ * and it keeps its contrast also where the block lies over the picture of the scene (D-42); it takes no
+ * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
+ * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1), which
+ * the window of a rule over the stack, drawn later in the same layer, covers in turn (z-index 1 of
+ * `.rule-panel`). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
+ * menu bar or its menu „Konto”.
+ */
+.hint-place {
+  height: 0;
+}
+
+.hint {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: calc(var(--space-2xs) + var(--frame-width) + var(--space-m));
+  background: var(--panel);
+  color: var(--text-secondary);
+}
+
+.hint::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-2xs);
+  border: var(--frame-width) solid var(--window-frame);
+  pointer-events: none;
+}
+
+.hint-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The frame in the phone layout (D-396): the frame keeps the width of its area, the text breaks inside it,
+ * and „✕” holds the touch target's minimum; the rule of every `.button` above gives the minimum already, and
+ * this block names the frame's own button as well.
+ */
+@media (width < 1280px) {
+  .hint .button {
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
   }
 }

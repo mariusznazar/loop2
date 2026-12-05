@@ -29,6 +29,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/clock.ts`                        | copy        | —        |
 | `src/browser/view/combat-line.ts`                  | copy        | —        |
 | `src/browser/view/controls/react-button.tsx`       | copy        | —        |
+| `src/browser/view/controls/react-hint.tsx`         | copy        | —        |
 | `src/browser/view/controls/react-number-field.tsx` | copy        | —        |
 | `src/browser/view/controls/react-pick-cell.tsx`    | copy        | —        |
 | `src/browser/view/controls/react-select-list.tsx`  | copy        | —        |
@@ -50,6 +51,9 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/header-rows.tsx`                 | copy        | —        |
 | `src/browser/view/headquarters-entry.ts`           | do not copy | —        |
 | `src/browser/view/headquarters.tsx`                | copy        | —        |
+| `src/browser/view/hint-moments.ts`                 | copy        | —        |
+| `src/browser/view/hint-reading.ts`                 | copy        | —        |
+| `src/browser/view/hint-tracker.ts`                 | copy        | —        |
 | `src/browser/view/knowledge-entry.ts`              | copy        | —        |
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |
 | `src/browser/view/knowledge-screen.tsx`            | copy        | —        |
@@ -291,9 +295,11 @@ Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-vi
 `src/browser/view/menu-bar.tsx` jest paskiem menu w Reactcie, który stoi w nagłówku strony.
 `createPagePlaces` z `page-places.ts`, wołana z `startApp` w `app.ts`, tworzy go
 i wkłada jego element (`bar.element`) do nagłówka jako pierwszy; linia zapisu (`saveLine`) stoi w nagłówku pod nim. Granica ma ten sam kształt co
-przy ekranie Postać: `createMenuBar({ client, onLogout, props })` zwraca `element`,
+przy ekranie Postać: `createMenuBar({ client, onLogout, onRestoreHints, props })` zwraca `element`,
 `update(props)` i `dispose()`. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
-gry), ekran, na którym jest gracz, pozycję „Wróć do przejścia” i stan wylogowania.
+gry), ekran, na którym jest gracz, pozycję „Wróć do przejścia” i stan wylogowania. Pozycję
+„Pokaż podpowiedzi od nowa” pasek rysuje sam i po kliknięciu wywołuje `onRestoreHints`, a strona
+przywraca podpowiedzi w grze przez `restoreHints` z `game-view.ts`.
 
 Pasek nie zna gry ani zapisu. „Wyloguj” stoi w menu „Konto”: pasek tylko je zgłasza
 przez `onLogout`, a `logOut` z `page-game-acts.ts` najpierw zapisuje grę, potem kończy sesję; pasek pokazuje
@@ -331,7 +337,7 @@ a zwykły przycisk z tekstem w `positive` („Odbierz” w raporcie Siedziby) to
 rodzaj `positive` (D-44). Przycisk wybrany w grupie ma `selected`. Wspólne
 kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactTextField`,
 `ReactPasswordField`, `ReactFormWarning`, `ReactFormNote`, `ReactSelectList`,
-`ReactNumberField` i `ReactPickCell`. Wyłączony przycisk traci fokus, więc
+`ReactNumberField`, `ReactPickCell` i `ReactHints`. Wyłączony przycisk traci fokus, więc
 ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
 
 ### Gra na stronie i odpowiedzi serwera

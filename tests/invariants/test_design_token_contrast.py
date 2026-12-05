@@ -2,8 +2,9 @@
 `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has
 a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and
 `rule-running`, `control-border`, `focus` and `window-frame`, the frame of the window of a rule or
-of a rule group, have at least 3:1 against each of those five, `character` has at least 3:1 against
-`tile-revealed` and against `tile-hidden`, `tile-revealed` has at least 3:1 against `tile-hidden`,
+of a rule group and of a hint of the tutorial, have at least 3:1 against each of those five,
+`character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
+has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
 against `panel`, the background of the area it stands in, `positive`, `satiety-fill` and
 `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their

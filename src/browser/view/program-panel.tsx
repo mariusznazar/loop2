@@ -9,13 +9,19 @@
  * holds it: the page gives the panel that state and the answers of the question when it creates the
  * panel, and the panel reads the question from it as the screen reads the window (D-407); the panel
  * of Programy is given neither and never draws it. The panel holds the rule list, which draws the rule panel in place, under the row
- * or header it changes, the open rule a state of the panel. It asks the game for every change
- * through `ProgramPanelControls` and never writes the game state. Which program it shows is the
+ * or header it changes, the open rule a state of the panel. Where its controls carry the tracker of
+ * the hints of the tutorial (D-482), the screen of a map run draws the stack of the hints of the
+ * column of the program right under the copy's section, under a window of a rule or of a rule group
+ * where one stands, and tells the tracker which stood and which the player closed; on either screen
+ * the window of a rule holds the hint of its second place (`rule-window.tsx`), and a window closed
+ * onto a row under a frame gives the focus to the frame's „✕”. The panel asks the game for every
+ * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
  * panels. Nothing runs when the module is imported.
  */
 import {
+  type ReactNode,
   type RefObject,
   useLayoutEffect,
   useRef,
@@ -24,6 +30,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { HINTS, type HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { ruleSigns, type GameEvent } from "../sim/game.js";
 import {
@@ -42,6 +49,7 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import {
   ReactSelectList,
   type SelectOption,
@@ -53,10 +61,17 @@ import {
   EndQuestion,
   type EndQuestionControls,
 } from "./end-question.js";
+import { useStandingHints } from "./hint-reading.js";
+import type { StandingHint } from "./hint-tracker.js";
 import { offeredItems } from "./program-editor.js";
 import { type Naming, useNaming } from "./program-naming.js";
 import { RuleListView, type RuleListTarget } from "./rule-list.js";
 import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
+import {
+  endRunWindowHints,
+  useWindowHint,
+  type WindowHintTracker,
+} from "./rule-window.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
@@ -91,7 +106,15 @@ export type ProgramPanelControls = {
   discardCopy(): void;
   /** „Przełącz postać na ten program”, called only for a saved program the copy does not belong to. */
   switchProgram(programId: ProgramId): void;
+  /**
+   * The tracker of the hints of the tutorial, as far as the panel asks it: which hints stand, and
+   * which stood and were closed (D-482). A panel given none draws no hint.
+   */
+  readonly hints?: PanelHints;
 };
+
+/** What the panel asks of the tracker of the hints. */
+type PanelHints = WindowHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
@@ -199,6 +222,14 @@ const NO_QUESTION: RunScreenReading = {
     return () => none;
   })(),
 };
+
+/** The hints of the stack of the column of the program, in the order the stack shows them. */
+const COLUMN_ORDER: readonly HintId[] = [
+  "discovery",
+  "campfire",
+  "copyChange",
+  "ruleOrder",
+];
 
 /** The message under the name field for each name the name rule refuses (D-169). */
 export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
@@ -336,6 +367,57 @@ function holdingTarget(
   return holder === undefined ? null : { ...target, groupId: holder.id };
 }
 
+/** The hints of `standing`, those of the stack of the column of the program, in its order. Pure. */
+function columnHints(standing: readonly StandingHint[]): HintId[] {
+  return standing
+    .map(({ id }) => id)
+    .sort((a, b) => COLUMN_ORDER.indexOf(a) - COLUMN_ORDER.indexOf(b));
+}
+
+/**
+ * The window of a rule or of a rule group standing among the elements of `area`, or null: read after
+ * each drawing of the panel, since the rule list moves the window into its place only then.
+ */
+function useStandingWindow(
+  area: RefObject<HTMLElement | null>,
+): HTMLElement | null {
+  const [standing, setStanding] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const found =
+      area.current?.querySelector<HTMLElement>(".rule-panel") ?? null;
+    if (found !== standing) setStanding(found);
+  });
+  return standing;
+}
+
+/**
+ * The stack of the hints of the column of the program, with their words from the data, under the
+ * window `over` where one stands; nothing without a tracker. The stack stays drawn while it holds no
+ * hint, so that it can give the focus its place as its last hint goes.
+ */
+function ColumnHints({
+  tracker,
+  ids,
+  over,
+}: {
+  tracker: PanelHints | undefined;
+  ids: readonly HintId[];
+  over: HTMLElement | null;
+}) {
+  if (tracker === undefined) return null;
+  return (
+    <ReactHints
+      hints={ids.map((id) => ({ id, text: HINTS[id].text }))}
+      onClose={(id) => tracker.closed(id as HintId)}
+      onShown={(id) => tracker.stood(id as HintId)}
+      over={over}
+      // „+ reguła” and „Dodaj regułę z tym” open a window over the stack within the act whose edit
+      // draws it.
+      countsNextFrame
+    />
+  );
+}
+
 /** The sentence above the editor of Programy while the game state holds a map run (D-166). */
 function runNoteText(run: NonNullable<GameState["run"]>): string {
   return `Zmiany tutaj nie dotykają przejścia na mapie ${MAPS[run.mapId].name}.`;
@@ -375,6 +457,8 @@ type ProgramPanelViewProps = {
    * the first draw that gives it, as a click on its row would open it.
    */
   opening?: RulePanelOpen | null;
+  /** The tracker of the hints of the tutorial; left out, the panel draws none. */
+  hints?: PanelHints;
 };
 
 /**
@@ -404,6 +488,8 @@ type RunHeadProps = {
   copyShown: boolean;
   unsaved: boolean;
   endQuestion: EndQuestionSource | null;
+  /** The stack of the hints of the column of the program, drawn right under the copy's section. */
+  hintStack: ReactNode;
   naming: Naming | null;
   refusal: ProgramNameRefusal | null;
   actions: PanelActions;
@@ -431,6 +517,7 @@ function RunHead({
   copyShown,
   unsaved,
   endQuestion,
+  hintStack,
   naming,
   refusal,
   actions,
@@ -547,6 +634,7 @@ function RunHead({
           </div>
         </div>
       ) : null}
+      {hintStack}
       {naming === null ? null : (
         <div className="program-name">
           <ReactTextField
@@ -604,6 +692,7 @@ export function ProgramPanelView({
   folding,
   endQuestion = null,
   opening = null,
+  hints,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
   const [openState, setOpen] = useState<OpenRule | null>(null);
@@ -615,6 +704,7 @@ export function ProgramPanelView({
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const editing = useRef<HTMLDivElement>(null);
+  const standingWindow = useStandingWindow(editing);
   // Set by what closes the rule panel, so the commit that follows moves the focus: a control that
   // leaves the page loses it.
   const focusClosed = useRef<RuleListTarget | null>(null);
@@ -633,7 +723,8 @@ export function ProgramPanelView({
         editing.current?.querySelector(
           `[data-group="${closed.groupId}"] .rule-list-header`,
         );
-      if (target instanceof HTMLElement) target.focus();
+      // The row may lie under a frame of a hint, which holds it out of reach.
+      if (target instanceof HTMLElement) focusClearOfHints(target);
     }
   });
 
@@ -702,6 +793,17 @@ export function ProgramPanelView({
     setOpen(null);
   }
 
+  const windowHint = useWindowHint(
+    hints,
+    mode === "run",
+    state,
+    followed !== null && followed.ruleId !== null,
+  );
+  const columnStanding = useStandingHints(hints, {
+    mapCard: false,
+    places: ["programColumn"],
+  });
+
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
       ? shown.programId
@@ -715,6 +817,7 @@ export function ProgramPanelView({
         copy={copyShown}
         onCommit={actions.edit}
         onClose={closePanel}
+        hint={windowHint}
       />
     ) : null;
 
@@ -727,6 +830,14 @@ export function ProgramPanelView({
         copyShown={copyShown}
         unsaved={unsaved}
         endQuestion={endQuestion}
+        hintStack={
+          <ColumnHints
+            tracker={hints}
+            // The stack stands under the copy's heading, so a saved program shown has none.
+            ids={copyShown ? columnHints(columnStanding) : []}
+            over={standingWindow}
+          />
+        }
         naming={naming}
         refusal={refusal}
         actions={actions}
@@ -814,6 +925,7 @@ export function createProgramPanel(
           folding={folding}
           endQuestion={endQuestion}
           opening={opening}
+          hints={controls.hints}
         />,
       );
     });
@@ -879,6 +991,14 @@ export function createProgramPanel(
           ? nextShown(shown, previous, next, events)
           : savedShown(next, shown);
       draw();
+      // A map run stopped or ended ends a hint begun in a window on its screen; either panel may
+      // be the one given the result that says so.
+      if (
+        controls.hints !== undefined &&
+        (events.some((event) => event.kind === "mapRunEnded") ||
+          (next.run !== null && mapRunEnded(next.run)))
+      )
+        endRunWindowHints(controls.hints);
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };

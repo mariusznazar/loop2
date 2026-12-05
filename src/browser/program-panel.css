@@ -478,6 +478,11 @@
   gap: var(--space-xs);
 }
 
+/* The hint of the tutorial in the window takes no height, so the gap after its place is taken back. */
+.rule-panel > .hint-place {
+  margin-bottom: calc(-1 * var(--space-s));
+}
+
 .rule-panel-top {
   display: flex;
   align-items: center;

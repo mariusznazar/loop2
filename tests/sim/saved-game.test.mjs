@@ -189,10 +189,12 @@ const withCatalogItems = (counts) => ({
 // result of an encounter, and a map run with none; a flight and a lost turn in a combat record; a combat
 // record of the wolf first and one of the character first, whose last turn holds no action of the
 // creature; an
-// earning loop with an activity going on; a stopped earning loop that gathered practice; and report
-// lines open, stopped away and stopped in the open game.
+// earning loop with an activity going on; a stopped earning loop that gathered practice; report
+// lines open, stopped away and stopped in the open game; and hints of the tutorial counted as shown
+// and brought back.
 // `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
-// outside a map run, and an earning loop in a combat going on, with no manual map run. Its map run is
+// outside a map run, and an earning loop in a combat going on, with no manual map run, and no hint
+// shown and none brought back. Its map run is
 // written paused, so the load's pause changes nothing in it. A change of the game state's shape makes
 // the load refuse this document; it is rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere.
@@ -1840,7 +1842,7 @@ const worn = (character) => ({
 const [ALA_V15, ...OTHERS_V15] = DOCUMENT_V15.game.team.characters;
 
 /**
- * The document of version 16, the one before the current version 17: version 15 with the lighting of its
+ * The document of version 16, the one before version 17: version 15 with the lighting of its
  * copy given the stick as its target, a program of the three verbs beside its programs, and clothing and
  * the shield kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide
  * shield with their pieces, and the chest a fibre cap and a hide shield. It is refused as another version
@@ -1918,11 +1920,12 @@ function withHatchetCounts(value, key) {
 }
 
 /**
- * The document of the current version, version 17: version 16 with the toporek, the item of the first
- * tool (D-469, D-471). One toporek lies in the backpack of Ala's manual map run, as a piece with 4 minutes
- * of shortening, 30 uses and 9 borne, and its count there is 1.
+ * The document of version 17, the one before the current version 18: version 16 with the toporek, the
+ * item of the first tool (D-469, D-471). One toporek lies in the backpack of Ala's manual map run, as a
+ * piece with 4 minutes of shortening, 30 uses and 9 borne, and its count there is 1. It is refused as
+ * another version since version 18, which the hints of the tutorial raise (D-206).
  */
-const DOCUMENT = (() => {
+const DOCUMENT_V17 = (() => {
   const document = withHatchetCounts({ ...DOCUMENT_V16, version: 17 });
   const { character } = document.game.run;
   character.backpack.stoneHatchet = 1;
@@ -1932,6 +1935,23 @@ const DOCUMENT = (() => {
   ];
   return document;
 })();
+
+/** `document` of version 17 as the current version 18, its game holding `hints` (D-482). */
+const withHints = (document, hints) => ({
+  ...document,
+  version: 18,
+  game: { ...document.game, hints },
+});
+
+/**
+ * The document of the current version, version 18: version 17 with the hints of the tutorial (D-482).
+ * Two are counted as shown, in the order they were counted, which is not that of the data, and the
+ * player has brought the hints back.
+ */
+const DOCUMENT = withHints(DOCUMENT_V17, {
+  shown: ["streak", "whoGoes"],
+  restored: true,
+});
 
 /**
  * A document of version 16 with no manual map run, its counts beside program 1, Ala in an
@@ -2022,11 +2042,21 @@ const HEADQUARTERS_V16 = {
   },
 };
 
-/** The document of `HEADQUARTERS_V16` as the current version 17, with the counts of the toporek at none. */
-const HEADQUARTERS = withHatchetCounts({ ...HEADQUARTERS_V16, version: 17 });
+/** The document of `HEADQUARTERS_V16` as version 17, with the counts of the toporek at none. */
+const HEADQUARTERS_V17 = withHatchetCounts({
+  ...HEADQUARTERS_V16,
+  version: 17,
+});
+
+/** The document of `HEADQUARTERS_V17` as the current version 18, with no hint shown and none brought back. */
+const HEADQUARTERS = withHints(HEADQUARTERS_V17, {
+  shown: [],
+  restored: false,
+});
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-482 "A hint that has been shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
@@ -2047,13 +2077,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 17,
+    version: 18,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 17 is the current version since the raise, so 16 and 14 are other ones.
-  assert.deepEqual(loadSavedGame({ ...save, version: 16 }), {
+  // D-206: 18 is the current version since the raise, so 17 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 17 }), {
     ok: false,
     reason: "version",
   });
@@ -2272,6 +2302,7 @@ test("the load changes nothing passed to it, and the state it gives shares nothi
   passed.game.run.character.backpackPieces[0].numbers.blows = 30;
   passed.game.loops[2].run.character.gearPieces.mainHand.numbers.damage = 1;
   passed.game.run.lastCombat.result.backpackPieces.pop();
+  passed.game.hints.shown.pop();
   assert.deepEqual(state, DOCUMENT.game);
 });
 
@@ -2289,8 +2320,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 17 is the current version since the raise, so 16 and 18 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 18, -1]) {
+  // D-206: 18 is the current version since the raise, so 17 and 19 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 19, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2562,8 +2593,8 @@ test("the document of version 13 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 16 is the one before the current version 17: the toporek is not in its
-// backpacks, so the load refuses it as another version before it reads any of its game (D-206).
+// The toporek is not in the backpacks of the document of version 16, and the load refuses it as another
+// version before it reads any of its game (D-206).
 // invariant: save-version
 test("the document of version 16 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -2581,6 +2612,34 @@ test("the document of version 16 is refused as version, whatever its game holds"
   assertRefused(
     "the game of version 16 held under the current version",
     { ...structuredClone(DOCUMENT_V16), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// The document of version 17 is the one before the current version 18: its game holds no hints of the
+// tutorial, and the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 17 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V17.version, 17);
+  assertRefused(
+    "the document of version 17",
+    structuredClone(DOCUMENT_V17),
+    "version",
+  );
+  assertRefused(
+    "the document of version 17 with no manual map run",
+    structuredClone(HEADQUARTERS_V17),
+    "version",
+  );
+  assertRefused(
+    "the document of version 17 with the hints of the current version",
+    { ...structuredClone(DOCUMENT), version: 17 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 17 held under the current version",
+    { ...structuredClone(DOCUMENT_V17), version: SAVED_GAME_VERSION },
     "shape",
   );
 });
@@ -4318,6 +4377,50 @@ Object.assign(CRAFTED, {
     }),
 });
 
+/**
+ * What no hints of the tutorial are (D-482): exactly the keys `shown` and `restored`, `shown` a list
+ * with no hole and no other key, of identifiers of the data's hints, each at most once, and
+ * `restored` a truth value.
+ */
+const NOT_HINTS = {
+  "without the shown list": (hints) => delete hints.shown,
+  "without the mark of their restoring": (hints) => delete hints.restored,
+  "with a key added": (hints) => (hints.closed = []),
+  "with an own __proto__ beside the two keys": (hints) =>
+    defineProto(hints, []),
+  "with the shown list of none": (hints) => (hints.shown = null),
+  "with the shown list as one identifier": (hints) => (hints.shown = "streak"),
+  "with the shown list as an object": (hints) =>
+    (hints.shown = { streak: true }),
+  "with a hint the data lack": (hints) => (hints.shown = ["streak", "weather"]),
+  "with the key every object inherits as a hint": (hints) =>
+    (hints.shown = ["toString"]),
+  "with __proto__ as a hint": (hints) => (hints.shown = ["__proto__"]),
+  "with a hint in other letter case": (hints) => (hints.shown = ["Streak"]),
+  "with a hint as a number": (hints) => (hints.shown = [1]),
+  "with a hint of none": (hints) => (hints.shown = [null]),
+  "with a hint twice": (hints) =>
+    (hints.shown = ["streak", "whoGoes", "streak"]),
+  "with a hole in the shown list": (hints) => (hints.shown[3] = "chill"),
+  "with a key added to the shown list": (hints) =>
+    (hints.shown.extra = "chill"),
+  "with the mark of their restoring as text": (hints) =>
+    (hints.restored = "true"),
+  "with the mark of their restoring as a number": (hints) =>
+    (hints.restored = 1),
+  "with the mark of their restoring of none": (hints) =>
+    (hints.restored = null),
+};
+
+Object.assign(CRAFTED, {
+  "the game without its hints": (document) => delete document.game.hints,
+  "hints of none": (document) => (document.game.hints = null),
+  "hints as a list": (document) => (document.game.hints = []),
+});
+
+for (const [what, change] of Object.entries(NOT_HINTS))
+  CRAFTED[`hints ${what}`] = (document) => change(document.game.hints);
+
 /** The skill „Opatrywanie małych ran” of a character of a document: Ala's has practice 110, four points, one rank of „Mocniejszy zwój” and one of „Ucisk” bought. */
 const tendingOf = (character) => character.skills.tending;
 
@@ -5453,6 +5556,17 @@ function editedAt(document, path, edit) {
 // from D-213: a crafted document is a refusal, so it never throws.
 test("no value a document can hold, at any place of it, throws out of the load", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const reached = placesIn(DOCUMENT).map((path) => path.join("."));
+  for (const place of [
+    "game.hints",
+    "game.hints.shown",
+    "game.hints.shown.0",
+    "game.hints.restored",
+  ])
+    assert.ok(
+      reached.includes(place),
+      `precondition: the sweep reaches ${place}`,
+    );
   for (const document of [DOCUMENT, HEADQUARTERS, changed(dead)]) {
     const places = placesIn(document);
     assert.ok(places.length > 50, "precondition: the sweep reaches the game");
@@ -5644,6 +5758,12 @@ test("a new game holds no earning loop, no stopped earning loop, no report and n
   assert.deepEqual(state.stoppedLoops, {});
   assert.deepEqual(state.awayReport, []);
   assert.equal(state.saveTimeMs, null);
+});
+
+// Catches a new game that counts a hint as shown, which its player would then never see.
+test("a new game holds no hint counted as shown and none brought back", () => {
+  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once"
+  assert.deepEqual(newGame().hints, { shown: [], restored: false });
 });
 
 // D-248: stamped only on the way to the document, so the state passed stays what it was.

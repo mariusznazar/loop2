@@ -282,17 +282,27 @@ const DOCUMENT_OF_VERSION = {
       ],
     },
   },
+  18: {
+    version: 18,
+    game: {
+      programs: [
+        { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
+        { id: 2, name: "Las nocą", program: LAS, contentRevision: 3 },
+      ],
+      hints: { shown: ["streak"], restored: false },
+    },
+  },
 };
 
 // Versions 1 and 2 have programs with no trip plan; versions 3 to 8 have the trip plan; the items
-// of versions 9 to 16 and of version 17, the current version, carry the content revision beside
+// of versions 9 to 17 and of version 18, the current version, carry the content revision beside
 // the other three keys, so the bound of the readable versions is read in as well.
 test("a document of each readable version, the current one included, gives its programs in order, a program without a trip plan skipped and named", () => {
   // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
   // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), and an account with the previous-save privilege (D-400) can append its programs one by one (D-401)"
   assert.equal(
     SAVED_GAME_VERSION,
-    17,
+    18,
     "precondition: the last document of the table is the current version",
   );
   assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[1]), {
@@ -327,7 +337,7 @@ test("a document of each readable version, the current one included, gives its p
       { kind: "read", name: "Las nocą", program: LAS },
     ],
   });
-  for (const version of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]) {
+  for (const version of [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]) {
     // The result holds no content revision: the pull makes each program one of revision 0.
     assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[version]), {
       ok: true,
@@ -1491,8 +1501,8 @@ test("a program of a document of version up to 15 with the former „Zasil — o
 });
 
 // invariant: previous-save-programs-reader
-// The cause of the version 16 wording: the raise of the version to 17 (D-206) makes a document of 16 an
-// earlier version that the reader still reads, so the case names version 16 as D-401 and D-443 do.
+// The cause of the version 16 wording: the raises of the version to 17 and to 18 (D-206) make a document of 16
+// an earlier version that the reader still reads, so the case names version 16 as D-401 and D-443 do.
 test("a program of a version 16 document holding one of the three verbs with no target is skipped and named, and one holding it with its target is read as it stands", () => {
   // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
   // The former kinds of version 16 are skipped: D-401 names as its violation a program of version 16

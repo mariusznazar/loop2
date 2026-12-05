@@ -8,7 +8,8 @@
  * memory of its own about it (D-295). Rules move by „↑” and „↓”, across the border of a group too,
  * whole groups by „↑” and „↓” in their header (D-288), and rules and whole groups by their handle on
  * the browser's own drag (D-270), a drop line showing where they would land; the drag is the Hook of
- * `rule-drag.ts`. The program panel draws it as
+ * `rule-drag.ts`. Where the control the focus goes to after an edit lies under a frame of a hint, the
+ * focus goes to the frame's „✕” (`focusClearOfHints`). The program panel draws it as
  * `RuleListView` in its own tree. Nothing runs when the module is imported.
  *
  * Where the page hands it the rule panel (`panel`), the list draws it in place, under the row of the
@@ -36,6 +37,7 @@ import { actionTarget } from "../sim/skills.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { focusClearOfHints } from "./controls/react-hint.js";
 import {
   actionTime,
   addGroup,
@@ -610,7 +612,7 @@ export function RuleListView({
     for (const key of keys) {
       const element = controls.current.get(key);
       if (element !== undefined && !(element as HTMLButtonElement).disabled) {
-        element.focus();
+        focusClearOfHints(element);
         return;
       }
     }

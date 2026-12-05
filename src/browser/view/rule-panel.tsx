@@ -3,7 +3,9 @@
  * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The rule list seats it directly under the
  * row or header it changes, and the stylesheet lays it over the rows below as a window
  * (`program-panel.css`); the parts that make it a window — its heading, the sentence of a group, the
- * bar of the phone layout and the reach of the rows it lies over — are those of `rule-window.tsx`. It
+ * bar of the phone layout, the reach of the rows it lies over and its hint of the tutorial — are those
+ * of `rule-window.tsx`. Where the page gives it that hint (`hint`, D-482), the window draws its frame
+ * right under the header and the sentence of D-302 and tells it each pick of an action. The panel
  * changes one program rule, or one rule group: for a rule its fields condition, number, target of the
  * condition, action and target of the action, each standing only where the rule has it; for a group
  * its name and its condition with the condition's number and target. One field at a time shows its
@@ -70,6 +72,7 @@ import {
   RuleWindowBar,
   ruleWindowHeading,
   useCoverBelow,
+  type WindowHint,
 } from "./rule-window.js";
 
 /** What the panel shows: a rule, or with a null rule a rule group, opened on `field`, the condition when left out. */
@@ -618,7 +621,11 @@ function FieldRow({
   );
 }
 
-type RulePanelViewProps = RulePanelHandlers & RulePanelProps;
+type RulePanelViewProps = RulePanelHandlers &
+  RulePanelProps & {
+    /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
+    hint?: WindowHint;
+  };
 
 /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
 export function RulePanelView({
@@ -628,6 +635,7 @@ export function RulePanelView({
   copy,
   onCommit,
   onClose,
+  hint,
 }: RulePanelViewProps) {
   const groupIndex =
     open === null
@@ -730,6 +738,7 @@ export function RulePanelView({
 
   /** A pick in `field`: the change goes to the page, and the panel moves to the next field. */
   function choose(field: RuleField, value: string): void {
+    if (field === "action") hint?.picked(value);
     const next = changedProgram(
       state,
       program,
@@ -793,6 +802,7 @@ export function RulePanelView({
         <ReactButton text="✕" label="Zamknij okno" onClick={close} />
       </div>
       {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
+      {hint?.frame}
       {index === null ? (
         <GroupNameField
           groupName={group.name}

@@ -1,8 +1,8 @@
 // The explanation a click on a cell of the body row opens (D-450, D-337, D-407) in React, on jsdom
-// through tests/view/page-document.mjs (D-264): the cells of temperature, satiety and nature energy are
-// buttons; a click opens the explanation of its value right under the four cells and above the
-// backpack, a second click closes it, a click on another of those cells switches to its explanation,
-// and at most one stands open. The health cell is no button and opens nothing. The helpers below are
+// through tests/view/page-document.mjs (D-264): the cells of temperature, satiety, health and nature
+// energy are buttons; a click opens the explanation of its value right under the four cells and above
+// the backpack, a second click closes it, a click on another of those cells switches to its
+// explanation, and at most one stands open. The helpers below are
 // copies of those at the head of tests/view/body-row-cells.test.mjs, so that this file stands alone.
 // The layouts and the look of the open cell are checked in the browser (D-87, D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -16,6 +16,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
@@ -63,7 +64,7 @@ async function draw(document, state) {
   return { container, show };
 }
 
-/** The four cells of the row, in their order on the screen: a button, or for health a block. */
+/** The four cells of the row, in their order on the screen. */
 const cellsOf = (container) => [
   ...container.querySelectorAll(".body-cells .body-cell-pair > *"),
 ];
@@ -83,6 +84,9 @@ const TEMPERATURE_EXPLANATION =
   "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 25 °C: temperatura spada tu o 0,024 °C na minutę, a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const ENERGY_EXPLANATION =
   "Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o 0,5 na minutę, ale tylko przy sytości od 60 %, najwyżej do 100.";
+// Ala bought no rank of „Szybkie gojenie”, so health comes back by the data's 0.05 a minute (D-387).
+const HEALTH_EXPLANATION =
+  "Poza walką zdrowie spada o 0,35 na minutę, gdy postać marznie, i o kolejne 0,35, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o 0,05 na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.";
 
 test("a click on the satiety cell opens its explanation under the four cells, and a second click closes it", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
@@ -155,10 +159,11 @@ test("an open explanation stands in the flow of the row, between the cells and t
 
 test("a click on another cell switches the explanation, and at most one stands open", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation, and a click on another of the four cells switches to that cell's explanation"
   // Breaks: two explanations stand open at once, or the click on another cell leaves the first open.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
-    const [temperature, satiety, , energy] = cellsOf(container);
+    const [temperature, satiety, health, energy] = cellsOf(container);
 
     await press(temperature);
     assert.equal(explanationOf(container).textContent, TEMPERATURE_EXPLANATION);
@@ -176,20 +181,75 @@ test("a click on another cell switches the explanation, and at most one stands o
     );
     assert.equal(temperature.hasAttribute("aria-controls"), false);
     assert.equal(satiety.hasAttribute("aria-controls"), false);
+
+    await press(health);
+    assert.equal(container.querySelectorAll(".body-explanation").length, 1);
+    assert.equal(explanationOf(container).textContent, HEALTH_EXPLANATION);
+    assert.equal(energy.getAttribute("aria-expanded"), "false");
+    assert.equal(health.getAttribute("aria-expanded"), "true");
   });
 });
 
-test("the health cell is no button and opens no explanation", async () => {
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their"
-  // Breaks: health given a button or a click handler, so that a click opens an explanation for it.
+test("a click on the health cell opens the explanation of health under the four cells, and a second click closes it", async () => {
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation"
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
+  // Breaks: the health cell is no button, or its click opens nothing, or the explanation stands under the backpack.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const health = cellsOf(container)[2];
-    assert.equal(health.tagName, "DIV");
-    assert.equal(health.querySelector("button"), null);
+    assert.equal(health.tagName, "BUTTON");
+    assert.equal(health.getAttribute("aria-expanded"), "false");
+
+    await press(health);
+    const open = explanationOf(container);
+    assert.equal(open.textContent, HEALTH_EXPLANATION);
+    assert.equal(
+      open.previousElementSibling,
+      container.querySelector(".body-cells"),
+    );
+    assert.equal(
+      open.nextElementSibling,
+      container.querySelector(".backpack-text"),
+    );
+    assert.equal(health.getAttribute("aria-expanded"), "true");
+    assert.equal(health.getAttribute("aria-controls"), open.id);
 
     await press(health);
     assert.equal(explanationOf(container), null);
+    assert.equal(health.getAttribute("aria-expanded"), "false");
+    assert.equal(health.hasAttribute("aria-controls"), false);
+  });
+});
+
+test("the explanation of health gives the regain with the ranks the character bought, and without them on a map that suppresses their skill", async () => {
+  // decision: D-450 "The explanation of health says what lowers health and how fast, and how fast health comes back, with the numbers of the game's data, the rate at which it comes back being that of the map run's character (D-387)"
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them"
+  // Breaks: the rate read from every skill the character holds, so that a map that suppresses the tree of „Szybkie gojenie” promises a regain its body step does not give.
+  // Two ranks of 0.05 over the data's 0.05 are 0.15 a minute. No map of the data suppresses that tree,
+  // so the case lays the suppression on Las for its length.
+  await withPage(async ({ document }) => {
+    const base = sent();
+    const state = withRun(base, {
+      character: {
+        ...base.run.character,
+        skills: { tending: { practice: 0, ranks: { quickHealing: 2 } } },
+      },
+    });
+    const { container, show } = await draw(document, state);
+    await press(cellsOf(container)[2]);
+    assert.ok(
+      explanationOf(container).textContent.includes("wraca o 0,15 na minutę"),
+      explanationOf(container).textContent,
+    );
+
+    const held = MAPS.forest.suppresses;
+    MAPS.forest.suppresses = ["tending"];
+    try {
+      await show({ ...state, run: { ...state.run } });
+      assert.equal(explanationOf(container).textContent, HEALTH_EXPLANATION);
+    } finally {
+      MAPS.forest.suppresses = held;
+    }
   });
 });
 

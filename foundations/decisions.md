@@ -82,7 +82,11 @@ the server or the unsaved game state it kept in the page's memory after a save f
 
 For the blow marker of the health cell of the body row (D-450) the browser view also draws from the
 events the simulation returned, as it does for the scene, and which explanation of the body row
-stands open is the state of the own component of the screen of a map run (D-407).
+stands open is the state of the own component of the screen of a map run (D-407). For the hints of
+the tutorial (D-482) the browser view also draws from a memory of the page, in neither the game
+state nor the save, of which hints have stood on the screen without yet counting as shown and of
+which moments of hints, once begun, still last, and it passes a hint that comes to count as shown
+to a function of the simulation.
 
 The game state stores the moment of the browser's clock at which the page made the game, which the
 page passes to the function that makes a new game, every save and load keeps, and which tells one
@@ -102,8 +106,11 @@ game of an account from another (D-441).
   none under another account or another game's moment; the marker of a creature's blow in the health
   cell of the body row read from the events of a simulation call, none at a first draw of the row,
   and the open explanation of the body row kept in the state of its component through a new drawing
-  of the map run. For whether the game runs in
-  the browser, for the shape of the simulation's functions that pass game time and for how the
+  of the map run; which hints stood on the screen without yet counting as shown and which moments,
+  once begun, still last kept in a memory of the page, none of it in the game state, so that a
+  reload starts it over, a hint that stood standing again after the player leaves the screen of its
+  place and returns, and a hint that comes to count as shown handed to the simulation. For whether
+  the game runs in the browser, for the shape of the simulation's functions that pass game time and for how the
   browser view uses the game state, an agent compares the change with the part no invariant and no
   test holds:
   - complies: a game screen that the build compiles into the page the browser loads;
@@ -188,7 +195,11 @@ in the page's memory, the chronicle costs one more path in the code and its test
 starts from the paragraph of the last encounter, built from the facts the saved state already holds
 (the creature, the minute of the attack, the result), and the entries before the load are gone. That
 choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map
-run, and it is a hypothesis.
+run, and it is a hypothesis. A hint that stood and does not yet count as shown stands again when
+the player returns to its place, which the hints shown in the game state do not tell, so a memory
+of the page holds it; held in the saved game, such facts would change its shape, which only another
+version of the save undoes. Accepted with it: a reload empties that memory, so a hint that did not
+yet count as shown stands again at the next start of its moment.
 *Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and
 collisions became the heart of the game's fun, and rebuilding the proof of concept on another
 engine later is easier and makes more sense; a browser view that draws from the game state
@@ -3984,21 +3995,27 @@ of saving during one is sent after its answer, unless that request is the save b
 goes on (D-97). A save whose body is larger than 64 KiB is not sent and counts
 as refused as too large (D-208).
 
+The game also saves the game state right after a hint of the tutorial (D-482) comes to count as
+shown.
+
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
-- **Relations:** none
+- **Relations:** derives from D-482
 - **Verification:** tests: the game state saved at once after each act of the player that changes
   it — an edit of a program, of the copy and of a trip plan, the acts of the list of programs and
   the pull of a previous save's programs, creating a character, sending one, „Puść w pętlę”,
   „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a
   pause, the one of leaving the screen of a map run included, and a pace — and an act that changes
   nothing sending nothing; a manual map run that ends at a reading, in a death included, saved at
-  once, and a reading that changes the state without ending one sending nothing; one save for a
-  catch-up whose result ended map runs of earning loops; a save every 30 real seconds only while a
-  manual map run passes, and one at the hidden page; the 30-second rhythm and the hidden page
-  sending nothing where nothing changed since the save last sent and that save did not fail, a
-  loaded paused game and a new save time included; one save request in flight, a moment of saving
-  during it sent once after its answer, except during the save before a logout that goes on; each
+  once, and a reading that changes the state without ending one, and brings no hint to count as
+  shown, sending nothing; a hint that comes to count as shown saved at once, with one save request
+  where a reading ends its moment, and carried by the save where an act of the player ends it; one
+  save for a catch-up whose result ended map runs of earning loops; a save every 30 real seconds
+  only while a manual map run passes, and one at the hidden page; the 30-second rhythm and the
+  hidden page sending nothing where nothing changed since the save last sent and that save did not
+  fail, a loaded paused game and a new save time included; one save request in flight, a moment of
+  saving during it sent once after its answer, except during the save before a logout that goes on;
+  each
   save handed to `fetch` with `keepalive`; a body of 65 536 bytes sent whole, and a larger one never
   sent and counted as refused as too large; the game state sent once more at the hidden page and at
   a tick of the 30-second rhythm after a failed save with nothing changed since, the rhythm sending
@@ -4028,7 +4045,9 @@ quota, and a body over it is never sent; one request at a time also lets each sa
 revision the one before was given (D-209). A save that failed leaves the game state unsent though
 the player changed it, so the hidden page and the rhythm send it again, and a change whose save
 failed has one more chance when the tab closes; the send goes at once as D-208 gives it and takes
-the place of the planned retry.
+the place of the planned retry. A hint that counts as shown does not come back on any device
+(D-482), so the state that counts it is saved at once, also where the end of its moment and no act
+of the player brought it. Accepted with it: a save request that no act of the player caused.
 *Rejected:* leaving the rule as it was, with the cost of a change lost at the closing of the tab
 before a retry succeeds written into this decision — one sentence and no change of the code, but a
 player at a short fault of the server loses the last change; saving only at the player's acts, a
@@ -4557,9 +4576,11 @@ The character's name at the start of the header of the screen of a map run is th
 
 An account with the owner role (D-410) has one more screen, the list of accounts (D-411), of the same content width, which is no item of the bar: the menu „Konto” of such an account holds, after the address and before its buttons, the link „Panel właściciela” to `#/konta` (D-281). The items of the bar and the bar itself are the same for a player and for an account with the owner role, and the menu „Konto” of a player holds no such link.
 
+The menu „Konto” of every account holds the button „Pokaż podpowiedzi od nowa” too, after „Wyślij ponownie” where that button stands and right above „Wyloguj”, which stays last, and the button brings back every hint of the tutorial (D-482).
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-277
+- **Relations:** derives from D-277 · derives from D-482
 - **Verification:** tests: the game opening the screens Siedziba, Postać, Mapy, Programy, Wiedza and
   Przejście at their addresses; the menu bar holding the game's name alone on the waiting screens,
   and over the game the name, the items Siedziba, Mapy, Programy and Wiedza in that order with no icons and
@@ -4576,8 +4597,11 @@ An account with the owner role (D-410) has one more screen, the list of accounts
   and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
   to `#/konta` after the address and before its buttons and closing when it is followed, that of a
   player holding no link, the items of the bar equal for both, and an account with the owner role
-  following the link to the screen of the list of accounts. For the width of the content, an agent
-  compares a change with the part no test holds:
+  following the link to the screen of the list of accounts; the menu „Konto” of every account
+  holding „Pokaż podpowiedzi od nowa”, drawn as „Wyloguj” is, after „Wyślij ponownie” where
+  that stands and right above „Wyloguj”, and a click on it in the page bringing back the hints
+  counted as shown. For the width of the content, an agent compares a change with the part no test
+  holds:
   - complies: the content of Siedziba and of Programy 1344 px wide in a window 1920 px wide, 1248 px
     wide in a window 1280 px wide, where the page's padding is 16 px at each side in the computer
     layout, and 344 px wide in a window 360 px wide, where it is 8 px at each side in the phone
@@ -4606,8 +4630,8 @@ so the player goes from a map run to its character, to spend its points of pract
 things, in one click, where the way went through Siedziba and the card of the character. Accepted
 with it: „←” reads as „back”, while the link in the header always leads to the character, also where
 the player came to the map run from the screen Mapy or from the menu bar, as in loop; and the screen
-Postać has two ways to Siedziba, the arrow and the item „Siedziba” of the menu bar, which it marks. The way into the owner panel is a link in the menu „Konto”, so the bar stays as it is and looks the same for a player and for an account with the owner role; the cost accepted is that the panel is less visible than an item of the bar, also to those who assess the game, and that the menu „Konto” gets a first link beside its buttons.
-*Rejected:* the name alone on the card of a character leading to the screen Postać — no cost to the product known; the character's name alone as the link at the start of the header of a map run, with no arrow, as on the card on Siedziba — no cost to the product known; a button or a link „Postać” of its own in the header of a map run, beside „Restart” and „Zakończ” — one more element in a row of the header already long, which breaks into several lines in the phone layout; no arrow back but the one from the map run to its character, the menu bar doing the rest — no cost to the product known; one more item „Konta” on the menu bar, only for an account with the owner role — the panel is easier to see, also for those who assess the game, but D-280's fixed list of items and its tests change and the bar looks different by role; one page holding everything — unreadable; the width of the content changing between
+Postać has two ways to Siedziba, the arrow and the item „Siedziba” of the menu bar, which it marks. The way into the owner panel is a link in the menu „Konto”, so the bar stays as it is and looks the same for a player and for an account with the owner role; the cost accepted is that the panel is less visible than an item of the bar, also to those who assess the game, and that the menu „Konto” gets a first link beside its buttons. „Pokaż podpowiedzi od nowa” stands in that menu so that a hint of the tutorial the player missed or closed without reading is not lost for good.
+*Rejected:* no way to bring the hints of the tutorial back — nothing to build, but a player who closed a hint unread or did not notice it never sees it again, and the author sees the hints only on a new account or after „Zacznij od zera”; the name alone on the card of a character leading to the screen Postać — no cost to the product known; the character's name alone as the link at the start of the header of a map run, with no arrow, as on the card on Siedziba — no cost to the product known; a button or a link „Postać” of its own in the header of a map run, beside „Restart” and „Zakończ” — one more element in a row of the header already long, which breaks into several lines in the phone layout; no arrow back but the one from the map run to its character, the menu bar doing the rest — no cost to the product known; one more item „Konta” on the menu bar, only for an account with the owner role — the panel is easier to see, also for those who assess the game, but D-280's fixed list of items and its tests change and the bar looks different by role; one page holding everything — unreadable; the width of the content changing between
 screens, as in loop — the logo and the menu jump by about 190 px between Siedziba and Programy;
 another largest width — it changes that one
 dimension alone; the skill trees shown on two screens, as in loop — the same rows on Postać and in
@@ -4713,6 +4737,10 @@ no focus it returns to „Konto”. It stays open while „Wyloguj” or
 „Wyślij ponownie” waits for the server, and after the answer until the player closes it, so the
 sentence of the outcome can be read.
 
+After a click on „Pokaż podpowiedzi od nowa” (D-280) the menu stays open too, and „Podpowiedzi
+wrócą, gdy przyjdzie ich chwila.” stands under that button in `text-secondary` until the player
+closes the menu; the button is never disabled.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280
@@ -4721,16 +4749,21 @@ sentence of the outcome can be read.
   after a second click; after a click outside it, on a document imitation given the focus the
   browser would give, focus staying on the field or the link clicked and returning to „Konto” from
   a bare background; the menu standing open while „Wyloguj” or „Wyślij ponownie” waits for the
-  server and after the answer until the player closes it. For the focus after a click outside the
-  menu, and for the keyboard in a real browser, which the tests on a document imitation do not show,
-  an agent compares a change with the part no test holds:
+  server and after the answer until the player closes it; after a click on „Pokaż podpowiedzi od
+  nowa” the menu staying open with „Podpowiedzi wrócą, gdy przyjdzie ich chwila.” under the button
+  until the menu closes, and the button never disabled. For the focus after a click outside the
+  menu and for the keyboard in a real browser, which the tests on a document imitation do not show,
+  and for the role of the sentence under „Pokaż podpowiedzi od nowa”, an agent compares a change
+  with the part no test holds:
   - complies: Enter and Space on „Konto” opening the menu in the browser, as the browser's own click
     of a native button; a click on a text field outside the open menu closing it and leaving the
-    caret in that field; a click on the bare background closing it and putting focus on „Konto”
+    caret in that field; a click on the bare background closing it and putting focus on „Konto”; the
+    sentence under „Pokaż podpowiedzi od nowa” in `text-secondary`
   - violates: a key handler on „Konto” that stops Enter or Space, so the keyboard no longer opens
     the menu; a click on a text field outside the open menu that closes it and takes focus to
     „Konto”, so the player's first click into the field is lost; a click on the bare background that
-    leaves focus on an element of the menu, now hidden
+    leaves focus on an element of the menu, now hidden; the sentence under „Pokaż podpowiedzi od
+    nowa” in `text`, as the address of the menu is
 - **Origin:** none
 
 *Rationale:* the player reads the outcome of what the menu sent without opening it again. A click
@@ -4739,12 +4772,17 @@ text field puts the caret in it; Escape and a second click on „Konto” are of
 button, so focus goes back to „Konto”, and so it does after a click on a place that takes no focus,
 since focus would otherwise stay on an element of the menu that is now hidden. Accepted with it: the
 accessibility requirements of the browser view (D-42) do not ask for the keyboard here, and the
-styleguide gains a new kind of control worked by the keyboard.
+styleguide gains a new kind of control worked by the keyboard. A hint brought back may stand only
+later, so after „Pokaż podpowiedzi od nowa” the menu stays open with a sentence that tells the
+player the click did something and when the hints come.
 *Rejected:* the menu opened and closed by a click on „Konto” alone; the menu closing at once at the
 click — the sentence of the outcome goes; the menu closing by itself after the server's answer, the
 outcome read on opening it again; focus returning to „Konto” after a click outside the menu too,
 this decision naming that the first click into a field only closes the menu — one sentence and no
-change of the code, but the player loses the first click every time.
+change of the code, but the player loses the first click every time; the menu closing at once at
+the click on „Pokaż podpowiedzi od nowa”, with no sentence, as it closes when „Panel właściciela”
+is followed — nothing to build, but the player does not see that the click did anything until a
+hint stands.
 
 ### D-286 — How long does the page's sentence stand above the game?
 
@@ -4810,7 +4848,7 @@ The rows of sentences are three roots, the row of the failure, the row of saving
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-03 · derives from D-323
-- **Verification:** tests: the question „Zapisać, odrzucić, wrócić?” and the end-of-run window held outside the screen Przejście, which draws each only while that state shows it and asks the game view to close the window, and outside the game state and the document it saves; the folding of the rule groups as one memory of the page given to the program panels of Programy and Przejście, a fold on one shown on the other at once, with no update of its own; an error in the drawing of the waiting screen's root or of the root of the sentences above the game, each taken down by React, leaving the sentence of the failure shown once in its row and one line written. An agent compares a change with the part no test holds:
+- **Verification:** tests: the question „Zapisać, odrzucić, wrócić?” and the end-of-run window held outside the screen Przejście, which draws each only while that state shows it and asks the game view to close the window, and outside the game state and the document it saves; the folding of the rule groups as one memory of the page given to the program panels of Programy and Przejście, a fold on one shown on the other at once, with no update of its own; the screen Mapy, the screen of a map run, the program panel and its window of a rule drawing a change of the tracker of the hints, a memory of the page, with no drawing by the page; an error in the drawing of the waiting screen's root or of the root of the sentences above the game, each taken down by React, leaving the sentence of the failure shown once in its row and one line written. An agent compares a change with the part no test holds:
   - complies: a new screen built as a root of its own, whose factory receives the game state from the store and a memory it shares with another screen, as the folding of the rule groups is given to the program panels of Programy and Przejście, as a memory of the page read through `useSyncExternalStore`; a setting only that screen reads, as the open trees of the screen Wiedza (D-416), kept in its component; a new thing the screen Przejście shows, read from the state of the screen Przejście
   - violates: one root mounted over the screens of the game; a context of React that carries the game state; a new memory two screens share held in the component of one of them; the state of the screen Przejście moved from `run-screen-state.ts` into the game view's controller, `game-view.ts`; a method of the screen Przejście or of its program panel that the game view calls to show the question or the window; the waiting screen, a row of sentences or the card drawn inside one root of the page's skeleton
 - **Origin:** none
@@ -5090,17 +5128,17 @@ The badge over the mage's head stands on `panel` and the track of its progress b
 
 The bars of satiety, health and nature energy in the body row (D-337) have their track in `highlight`, as the bar of a requirement in the header has, and the fill of the bar of nature energy stands in `text-strong`, white, though it is no text. On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`, though it is no text, so that the marker tells from the gaps between the zones, each zone with a contrast ratio of at least 3:1 against `panel` and the dark sides of the marker against each zone (D-42). The button of a cell of the body row (D-44) takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open.
 
-`window-frame` means that this block is a window lying over the screen beneath it, the frame of the window of a rule or of a rule group (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42).
+`window-frame` means that this block is a window lying over the screen beneath it, the frame of a hint (D-482) or a rule's or rule group's window (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42).
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: design-token-contrast. tests: the window of a rule framed in `window-frame` and casting no shadow, through the real stylesheet; the icons of the drawing of the map and the icon flying to the mage in `text-strong`, through the real stylesheet; the bar of a requirement of the solving condition in the header with its track in `highlight` and, while the requirement is not met, its fill in `text`; the bar of the practice of a tree on the screen Postać with its track in `text-disabled` and its fill in `text`, and the points of the tree in `text-strong`, through the real stylesheet; the bars of satiety, health and nature energy on a track in `highlight` and the fill of the bar of nature energy in `text-strong`; the zones of the scale of temperature in `chill-zone`, `safe-zone` and `danger` and its marker with dark sides in `scale-marker` and a light core in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`.
-  - violates: the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the icon in the badge over the mage's head written in `text`.
+  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; a hint of the tutorial lying over the screen with its frame in `window-frame`.
+  - violates: the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the icon in the badge over the mage's head written in `text`; a hint of the tutorial framed in `divider`, so that it reads as a part of what lies under it, or in the colour of its text.
 - **Origin:** none
 
-*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's.
+*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's. A hint of the tutorial lies over the screen beneath it as the window of a rule does, so its frame takes the role of that meaning, and it frames the block that lies there, not the text in it.
 *Rejected:* for the frame of the window, loop's own frame of a window over the screen, `#3f3f46` — 1.70:1 against `panel` and 1.43:1 against `highlight`, below the 3:1 of D-42; a lighter frame, the grey `#9f9fa9`, compared by its ratios alone, 6.75:1 against `panel` — farther from loop's darker frame than the darkest grey that keeps 3:1, which `control-border` already has; a shadow under the window, with the frame or without it, as loop's window over the screen casts — measured in the game, it darkened the labels of the rows under the window's lower edge, which stay in reach, to about 2.5:1 and their descriptions to about 3:1, below the 4.5:1 of their text; the track of the bars of the body row in `text-disabled`, as the track of the bar of practice of a tree — a sentence of this decision, and the blue and the red below 3:1 against that track, at 2.9:1 and 2.7:1, so lighter shades or a lower threshold in D-42 and its test; three greys for every neutral use — fewer roles, each grey carrying several meanings; the rule that wins marked by `highlight` — that background already says that a row is marked or under the pointer; the backgrounds of the two rules in loop's colours on the page background — on the panel the row comes out darker than its surroundings, like a greenish hole; a dark bar of a value visible on every background, at least 3:1 — a clear grey bar at most rules, a busier program and a departure from loop; the icon in the badge over the mage's head in `text` — darker than the icon in the row of a rule and than the icons on the map, though both values read well; the icon and the bar laid straight on the picture of the forest — on a light tree the icon could vanish, and no test would catch it; the line of a chosen tab in `positive`, as the current item of the menu in loop — `positive` is a colour of text that says that something works or is active, not that something is chosen; changing this decision to give frames and bars a place of their own — a line at a text is part of that text; writing nothing about frames and bars — the question would come up in the review of a change and could stop it; the icons of the drawing of the map in `text` — darker than the icon in the row of a rule and in the badge, with a contrast against `tile-revealed` of 3.27:1 in place of 4.39:1, though still over the 3:1 asked of an element that is no text.
 
 ### D-41 — What do the roles of the terrain grid and of keyboard focus mean?
@@ -5121,6 +5159,8 @@ In the browser view `character` means that here is the character and here it is 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
 Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, and `text-disabled` has no threshold as text, while as the track of the bar of practice of a tree on the screen Postać it has a contrast ratio of at least 2:1 against `panel`, a pair of its own and a floor of the product that no criterion of WCAG sets. `control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches; `condition-unmet` has no threshold.
+
+`window-frame` is also the frame of a hint of the tutorial (D-482), with a contrast ratio of at least 3:1 against the colours it touches.
 
 In the body row (D-337) each fill of a bar, `positive`, `satiety-fill` and `text-strong`, has a contrast ratio of at least 3:1 against its track in `highlight` at full opacity, each zone of the scale of temperature, `chill-zone`, `safe-zone` and `danger`, at least 3:1 against `panel`, the marker, `scale-marker`, at least 3:1 against each zone, and the frame of the temperature cell, `warming-frame` or `chill-zone`, at least 3:1 against `panel`; two zones need no ratio against each other, since a narrow gap in the colour of `panel` stands between them. The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from that ratio in its dim phase, the full colour keeping it, and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1.
 
@@ -5156,21 +5196,23 @@ The screens of the browser view build every button, select list, number field, t
 
 A control awaiting a server response is disabled with text in `text-disabled`, „Zacznij od zera” while its reset waits for the server among them; the button that sends a form then reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło” — and that form's fields are disabled, and the button „Wyślij ponownie” then reads „Wysyłanie…”, as the button „Wciągnij programy z poprzedniego zapisu” reads „Wciąganie…” while its pull waits (D-401). A form's server refusal and loss of connection appear as one sentence below the form in `warning`, the answer to a request for a password-reset link (D-222) appears in that place in `text`, with a bar on its left in its own colour (D-279) and never in `positive`, and the kitchen-sink page shows the waiting and refusal states of every form, „Nie pamiętam hasła” and „Ustaw nowe hasło” included, and the form „Nie pamiętam hasła” with that answer.
 
-Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450). Its frame stands in `control-border`, as that of the plain button does, and its background and the role of its name under the pointer and while its explanation stands open are those D-40 gives it.
+Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450). Its frame stands in `control-border`, as that of the plain button does, and its background and the role of its name under the pointer and while its explanation stands open are those D-40 gives it. The health cell is of that kind too (D-337).
 
 The screens build the tile of a slot of the gear (D-461) from the shared controls as well: a square button that carries the icon of the piece its slot holds, or the pale name of the slot where it holds none, and that is selected in its group while the pick of the slot stands open under it.
 
 The screens build the closed „+ postać” at the end of the cards of the team on Siedziba from the shared controls as well: a button of a kind of its own, the dashed button, with a dashed frame in `control-border` and its text in the middle, which takes the background `highlight` under the pointer with its frame and the role of its text unchanged.
 
+The screens build every hint of the tutorial (D-482) from a shared control, the hint frame.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-38 · derives from D-461
-- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet. An agent compares a change with the part no test holds:
-  - complies: the button „Wyślij” of a new screen made with the shared button; „Wróć do logowania” made with the shared secondary action; a condition of the rule panel made with the shared pick cell; the cell of satiety made with the shared button of a cell of the body row; „Zakończ”, „Restart” and „Zacznij od zera” on the background `highlight` under the pointer with their text staying in `danger`, in the computer layout and in the phone layout alike; a waiting control's text in `text-disabled`; the refusal of a form standing under the form in `warning`, and the answer to a request for a password-reset link standing there in `text` with a bar on its left in the same colour; the kitchen-sink page showing every form waiting and refused, and the form „Nie pamiętam hasła” with that answer; the tile of a slot of the gear made from the shared controls, with the icon of its piece or the pale name of its slot, and selected while its pick stands open;
-  - violates: a module that creates and styles a `<button>` of its own; the cells of the body row made as a `<button>` of the screen with a class of its own; „Porzuć zmiany” made as a plain button; a destructive button with a look of its own in the phone layout; a cell of a pick drawn as a button of its own; the answer to a request for a password-reset link written in `warning`, as if it refused something, or in `positive`, as if the message had left; the text of „Odbierz” changing its colour under the pointer; the tile of a slot of the gear made as a `<button>` of the screen with a class of its own; the closed „+ postać” made as a `<button>` of the screen with a dashed frame of its own.
+- **Relations:** derives from D-38 · derives from D-461 · derives from D-482
+- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet; the health cell drawn as a button of the kind of a cell of the body row, framed in `control-border` as the cell of satiety is, through the real stylesheet, and saying by `aria-expanded` whether its explanation stands open; the shared control of the hint drawing the hints as one stack, each with its text and the shared „✕” labelled „Zamknij podpowiedź”. An agent compares a change with the part no test holds:
+  - complies: the button „Wyślij” of a new screen made with the shared button; „Wróć do logowania” made with the shared secondary action; a condition of the rule panel made with the shared pick cell; the cell of satiety made with the shared button of a cell of the body row; „Zakończ”, „Restart” and „Zacznij od zera” on the background `highlight` under the pointer with their text staying in `danger`, in the computer layout and in the phone layout alike; a waiting control's text in `text-disabled`; the refusal of a form standing under the form in `warning`, and the answer to a request for a password-reset link standing there in `text` with a bar on its left in the same colour; the kitchen-sink page showing every form waiting and refused, and the form „Nie pamiętam hasła” with that answer; the tile of a slot of the gear made from the shared controls, with the icon of its piece or the pale name of its slot, and selected while its pick stands open; the health cell made with the shared button of a cell of the body row; every hint of the tutorial drawn with the shared control of the hint;
+  - violates: a module that creates and styles a `<button>` of its own; the cells of the body row made as a `<button>` of the screen with a class of its own; „Porzuć zmiany” made as a plain button; a destructive button with a look of its own in the phone layout; a cell of a pick drawn as a button of its own; the answer to a request for a password-reset link written in `warning`, as if it refused something, or in `positive`, as if the message had left; the text of „Odbierz” changing its colour under the pointer; the tile of a slot of the gear made as a `<button>` of the screen with a class of its own; the closed „+ postać” made as a `<button>` of the screen with a dashed frame of its own; the health cell made as a frame or a button of the screen's own; a screen that draws a hint of the tutorial in a frame of its own.
 - **Origin:** none
 
-*Rationale:* Buttons, select lists and fields that each module makes for itself differ in size between screens, and their focus, disabled and error states look as the browser draws them. A destructive button shows what it is at rest, since a player of a phone has no pointer that reaches a button before it is tapped, so a colour that came only under the pointer would show that player nothing; its look is one in every layout, the narrow window of a computer included, and the colour is the text's alone, the background `highlight` under the pointer being what every button takes. A button that ends a map run, deletes a program rule, resets progress on a map, starts the game from zero or discards the unsaved changes of the copy is destructive, in every place it stands. „Zacznij od zera” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. The main button of a form is the one that sends it, told by the marking a sending button already has, so it is no control of its own; only an action that opens or leaves the state of a form and stands below it is shown as text, and the rest of the game keeps plain buttons. A pick needs a cell the keyboard reaches. A changed label and disabled fields make a pending account operation visible and prevent repeated submission; the absence of animation leaves a long wait less conspicuous. The answer to a request for a password-reset link refuses nothing, so it stands where refusals stand without their role, as content to read, set apart from the descriptions around it by a bar in its own colour and by no colour of its own; green would claim that the message left, which the answer cannot know, and orange that something failed. The answer stands below the form, where refusals stand, with the address field empty and the form and „Wróć do logowania” kept. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change; the answer stays in white and grey, and a bar can be overlooked on a dense page; a player who asks for a link again types the address anew, the second request invalidates the link of the first message, and below the form there stood only refusals, so a calm sentence there is new. Accepted with it: red stands at rest on every button that may drop something, which the earlier wording kept off so that red would not drown out the state of the character and would mean a threat to a character alone, and in the editor a red sign stands in every row, a risk to be seen in the game; one look more of the shared button to keep and two decisions changed, this one and the one that gives `positive` its meaning. A cell of the body row that opens an explanation is a button the keyboard reaches and a touch opens, so it is built from the shared button, and its focus, its frame and its touch target are those of every button; it is a kind of its own since it carries the parts of a cell, not a text alone, and its look stands with the shared controls, where the kitchen-sink page shows it. Accepted with it: a kind of the shared button that one screen uses. The tile of a slot of the gear is a button the keyboard reaches and a touch opens, so it is built from the shared controls as the cell of the body row is, and its look stands with the shared controls, where the kitchen-sink page shows it in each of its states. The closed „+ postać” is the dashed tile that ends the tiles of loop's team, with its text in the middle, so it is a kind of the shared button whose dashed frame takes the role of a frame that can be clicked; under the pointer it behaves as every shared control does, with the background `highlight`, not with the lighter frame and text of loop's. Accepted with it: a kind of the shared button that one place of the game uses, as the button in `positive` is; the frame of the closed tile stands in the shared stylesheet and that of the open one, with its field and „Załóż”, in the stylesheet of Siedziba, so the two may drift apart.
+*Rationale:* Buttons, select lists and fields that each module makes for itself differ in size between screens, and their focus, disabled and error states look as the browser draws them. A destructive button shows what it is at rest, since a player of a phone has no pointer that reaches a button before it is tapped, so a colour that came only under the pointer would show that player nothing; its look is one in every layout, the narrow window of a computer included, and the colour is the text's alone, the background `highlight` under the pointer being what every button takes. A button that ends a map run, deletes a program rule, resets progress on a map, starts the game from zero or discards the unsaved changes of the copy is destructive, in every place it stands. „Zacznij od zera” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. The main button of a form is the one that sends it, told by the marking a sending button already has, so it is no control of its own; only an action that opens or leaves the state of a form and stands below it is shown as text, and the rest of the game keeps plain buttons. A pick needs a cell the keyboard reaches. A changed label and disabled fields make a pending account operation visible and prevent repeated submission; the absence of animation leaves a long wait less conspicuous. The answer to a request for a password-reset link refuses nothing, so it stands where refusals stand without their role, as content to read, set apart from the descriptions around it by a bar in its own colour and by no colour of its own; green would claim that the message left, which the answer cannot know, and orange that something failed. The answer stands below the form, where refusals stand, with the address field empty and the form and „Wróć do logowania” kept. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change; the answer stays in white and grey, and a bar can be overlooked on a dense page; a player who asks for a link again types the address anew, the second request invalidates the link of the first message, and below the form there stood only refusals, so a calm sentence there is new. Accepted with it: red stands at rest on every button that may drop something, which the earlier wording kept off so that red would not drown out the state of the character and would mean a threat to a character alone, and in the editor a red sign stands in every row, a risk to be seen in the game; one look more of the shared button to keep and two decisions changed, this one and the one that gives `positive` its meaning. A cell of the body row that opens an explanation is a button the keyboard reaches and a touch opens, so it is built from the shared button, and its focus, its frame and its touch target are those of every button; it is a kind of its own since it carries the parts of a cell, not a text alone, and its look stands with the shared controls, where the kitchen-sink page shows it. Accepted with it: a kind of the shared button that one screen uses. The tile of a slot of the gear is a button the keyboard reaches and a touch opens, so it is built from the shared controls as the cell of the body row is, and its look stands with the shared controls, where the kitchen-sink page shows it in each of its states. The closed „+ postać” is the dashed tile that ends the tiles of loop's team, with its text in the middle, so it is a kind of the shared button whose dashed frame takes the role of a frame that can be clicked; under the pointer it behaves as every shared control does, with the background `highlight`, not with the lighter frame and text of loop's. Accepted with it: a kind of the shared button that one place of the game uses, as the button in `positive` is; the frame of the closed tile stands in the shared stylesheet and that of the open one, with its field and „Załóż”, in the stylesheet of Siedziba, so the two may drift apart. The health cell is a button of the kind of the other cells, since it opens its explanation as they do (D-450). A hint of the tutorial stands at places of more than one screen, so its frame is a shared control, whose look stands with the shared controls, where the kitchen-sink page shows it (D-45).
 *Rejected:* for the closed „+ postać”, a dashed frame the tile of Siedziba draws itself around the shared secondary action stretched over the whole tile — „+ postać” underlined, which loop's tile is not, and one more place of a secondary action in D-275; a dashed frame the tile draws itself around a plain shared button with its own solid frame — two frames in one tile, which loop's tile does not have; the dashed frame in the role of the frame of a card at rest — the same as `control-border` while that frame stands in `control-border`, and with that frame in `divider` a dashed frame almost the colour of `panel`, almost vanishing, on a shared control framed against its rule of states; controls each screen makes for itself — sizes and states drift from screen to screen; the button that deletes a group from its window reading „Usuń” — it does not say that the rules of the group go with it — or „✕” — taken for the „✕” that closes the window; a look of its own for the destructive button in the phone layout alone — two looks of one control; the button in a rule's row alone neutral at rest — two looks of one control; text in place of a button for every action that is secondary — which actions are secondary would be judged by each agent, so screens would diverge, and „Usuń” or „Zakończ” could look like an innocent link; an interrupted run of an earning loop kept to be looked at, as in loop — a third kind of the end of a run, taking the place of the only manual run; „Przełącz postać na ten program” as a plain button — a button that sets the streak to zero and can drop the copy's unsaved changes would look like a safe one; „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” as a plain button — a button that loses the copy's unsaved changes would look like a safe one; a destructive look for it where something would be lost and a plain one elsewhere — the same button would change its look with the state of the map run; for the answer to a request for a password-reset link, grey text with a bar — the cheapest way, but the text stays grey; lighter text alone — it stands out only against the grey around it; the brightest text with a bar — a colour the game keeps for names and headings, for two whole sentences; a dark field with a bar — the page's background comes to mean more, and the block looks like a field to type into; a colour of its own — a sixth signal colour, a new decision, a value to find, new contrast thresholds and a test; green — it would betray nothing of the account, but it would claim that the message left; orange — it would say that something failed; for the form „Nie pamiętam hasła” after the sending, the form gone and only the sentence and „Wróć do logowania” left — one more state of the screen and its tests, and a new request needs a step back to the sign-in, while its gain is that a second click would not invalidate a fresh link by mistake; „Odbierz” in the main look, its frame and text in `positive`, as the old Loop showed „Wejdź” in a green frame (D-274) — against D-274: „Odbierz” sends no form and is no „Wejdź”, and an act of the headquarters takes the plain button; it would change D-274, D-44 and D-39; „Odbierz” as a plain grey button with only the part „wprawa do odebrania: …” in green — no new look, but contrary to „Odbierz” in `positive`, which D-246 gives.
 
 ### D-45 — Where does the browser view's kitchen-sink page stand?
@@ -8488,6 +8530,9 @@ The same button
 stands in the end-of-run window where the window names a discovery of the game minute of the end
 (D-122), and there it closes the end-of-run window and does what it does in the band.
 
+Wherever the button is disabled, in the band or in the end-of-run window, a reason for it stands at
+the button for as long as it is disabled, its words in the game's data (D-18).
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-122 · derives from D-124 · derives from D-306
@@ -8501,7 +8546,12 @@ stands in the end-of-run window where the window names a discovery of the game m
   window on the condition where the discovery holds neither; the button disabled where the copy holds
   no rule group, in the band and in the end-of-run window; the same button in the end-of-run window
   that names a discovery, closing the end-of-run window and then adding the rule with its window
-  open.
+  open; a reason at the disabled button, in the band under its buttons and in the end-of-run window,
+  which the button names, that of the window saying to close it, both the words of the game's data,
+  and none while the button is enabled. For where the words of the reason stand in the code, an
+  agent compares a change with the part no test holds:
+  - complies: the reason of the band and that of the end-of-run window read from the game's data
+  - violates: the words of the reason written in the code of a screen
 - **Origin:** none
 
 *Rationale:* the words „z tym” promise a rule made of what was just discovered, so the button writes
@@ -8514,14 +8564,17 @@ rule of acting on the list of discoveries, the adding setting the streak to zero
 (D-131); a player who deleted every rule group in the pause adds a group before using the button. The window
 offers the same button because the discovery of the game minute of an end is named there alone, and
 the end-of-run window closes so that the window of the rule it opens is seen under its row.
-*Rejected:* the button doing what „+ reguła” does — the words „z tym” promise more; the button left
+*Rejected:* no reason at the disabled button, on the ground that „+ reguła” is never disabled
+(D-124) — the only disabled button that adds a rule would keep no reason; the button doing what „+ reguła” does — the words „z tym” promise more; the button left
 for later — the band would lack the button D-122 gives it; the target always the first of the grid,
 whatever was discovered — „Odkryto: Zbierz, Patyk.” could give „Zbierz — jagoda”; the window naming the
 discovery of the end without the button — after the end the player adds a rule from the discovery only
 with the ordinary editor; the band of the discovery left standing beside the window, so that the same
 discovery stands on the screen twice (D-122); the band left standing under the window and the window
 silent on the discovery after a death — the player learns of the discovery only after closing the
-window, and the two ends behave differently.
+window, and the two ends behave differently. A disabled button says why, so that a player who
+deleted every rule group learns what keeps the button off; the reason is no hint of the tutorial
+(D-482) and stays as long as the button is disabled.
 
 ## How a program runs: rules, actions and conditions
 
@@ -11774,9 +11827,9 @@ character and its map is colder than its body, and the plain frame on a map that
 not cool it, with no pulse, changing only when what acts on the character changes.
 
 The cells of temperature, satiety and nature energy are buttons that open the explanation of their
-value, and the health cell, which is no button and holds the place of their frame, shows a
-creature's blow, as D-450 gives; the cell whose explanation stands open and the cell under the
-pointer show the name of their value in `text-strong`, their background unchanged.
+value, and so is the health cell, which also shows a creature's blow, as D-450 gives; the cell
+whose explanation stands open and the cell under the pointer show the name of their value in
+`text-strong`, their background unchanged.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -11805,10 +11858,11 @@ pointer show the name of their value in `text-strong`, their background unchange
   too, chilled, by a fire and on a map that does not cool the body, bluish away from fire on a map
   that cools the body and plain on a map that does not cool it, and bluish again once Otulina has
   ended; the cells of
-  temperature, satiety and nature energy buttons, the health cell none and holding the place of their
-  frame; the name of the open cell and of the cell under the pointer in `text-strong`, their
-  background unchanged. For the look of the notes and the height of the marker, an agent compares a
-  change with the part no test holds:
+  temperature, satiety, health and nature energy buttons, each opening the explanation of its value,
+  that of health framed in `control-border` as the others, through the real stylesheet; the name of
+  the open cell and of the cell under the pointer in `text-strong`, their background unchanged. For
+  the look of the notes and the height of the marker, an agent compares a change with the part no
+  test holds:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
     above them; the marker of the scale as high as the bar
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
@@ -11837,7 +11891,8 @@ have, its border is a number of the drawing alone, and the zones that work are n
 scale; red health below 35 looks like a rule of the game, which the game does not have; on the
 scale the zone pulses, not the value, so the same piece pulses at 33 °C and at 31 °C; in a pause
 the whole scene stands while one thing in the body row moves; a bar empty or nearly empty almost
-vanishes against the block, and the number and the alarm then carry the value.
+vanishes against the block, and the number and the alarm then carry the value. The health cell is
+a button as the other three are, since a click on it opens the explanation of health (D-450).
 *Rejected:* the note in brackets after the value, in the same line — a longer row that wraps in a
 narrower window, and a departure from loop's bars; a line of its own under the body row, „Bez ognia
 79 min · bez jedzenia 86 min” — the minutes stand away from the values they concern; the name and
@@ -12092,8 +12147,12 @@ An item burning on a revealed tile, such as a lit stick, stands in that tile's r
 A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four
 cells and above the backpack, the explanation of its value — its threshold, what happens to the
 character below it and how fast the value changes, with the numbers of the game's data — and moves
-down what stands under it; a second click on that cell closes it, and a click on another of those
-cells switches to that cell's explanation, so that at most one explanation stands open.
+down what stands under it, and a click on the health cell opens the explanation of health in the
+same way; a second click on a cell closes its explanation, and a click on another of the four
+cells switches to that cell's explanation, so that at most one explanation stands open. The
+explanation of health says what lowers health and how fast, and how fast health comes back, with
+the numbers of the game's data, the rate at which it comes back being that of the map run's
+character (D-387).
 
 At a creature's blow the health cell shakes and shows the fading „−{n} · {stworzenie}”, read from
 the events the simulation returned (D-04) and never at a first draw of the screen, after a reload or
@@ -12114,8 +12173,8 @@ setting for reduced motion the cell does not shake and the text stands still and
   between the four cells and the backpack, in the flow of the row so that it moves the backpack
   down, the explanation of its value, with its threshold, what
   happens below it and how fast the value changes, from the game's data, a second click on that cell
-  closing it, a click on another of those cells switching to its explanation, never two open at once,
-  and the health cell opening none; the fall of temperature in its explanation that of the character
+  closing it, a click on another of those cells switching to its explanation, never two open at
+  once; the fall of temperature in its explanation that of the character
   in what it wears, the words saying so where it wears a piece of clothing, the percents of its pieces
   counted up to the cap of the body's data, the words of the map's cooling alone with nothing worn and
   with a shield and no clothing, and an open explanation following a piece that leaves the character;
@@ -12124,7 +12183,12 @@ setting for reduced motion the cell does not shake and the text stands still and
   at a drawing again of the same events, a new blow replacing the marker and starting the shake anew,
   the marker gone when its animation ends; the shake and the text standing where they reached while
   game time stands, a marker that comes then standing at its first frame, and going on when time goes
-  on; under the system's setting for reduced motion no shake and the text standing still and going.
+  on; under the system's setting for reduced motion no shake and the text standing still and going;
+  a click on the health cell opening under the four cells the explanation of health, with the losses
+  of chill and of hunger, the regain and the combat from the game's data, the regain that of the map
+  run's character with its bought ranks of „Szybkie gojenie” and without them on a map that
+  suppresses their skill; a second click on it closing it, and a click on another of the four cells
+  switching between its explanation and theirs.
 - **Origin:** none
 
 *Rationale:* the explanations and the blow are what loop's cells do besides their bars, and the cells
@@ -12136,8 +12200,16 @@ combat as one sum, which comes at once, and shows no blow at a first draw, a rel
 no event comes; at the paces where the scene shows no text of its effects the marker shows none
 either, and a blow is dropped there as loop drops it. While game time stands the marker stands, as in
 loop. The text fades in the same real time at every pace, so at 4× it reads as it does at 1×.
-Accepted with it: the sum does not say how many blows there were.
-*Rejected:* the bar alone, with nothing more — no cost, but on the side-by-side of the screenshots
+Accepted with it: the sum does not say how many blows there were. Health has an explanation as the
+other values do, so that a player whose character is cold reads what lowers health and what brings
+it back; it gives the rate of the return for the map run's character, since a rank of „Szybkie
+gojenie” raises it (D-387) and the rate of the data alone would be untrue for that character.
+*Rejected:* no explanation of health, the hint of the tutorial at a chill being the only word at
+the cold — nothing to build, but nothing says what lowers health; a second sentence standing by
+itself at the first chill beside that hint, in place of the explanation — two sentences about
+nearly the same stand at the first chill, and still nothing says what lowers health; that second
+sentence and the explanation both — two sentences about nearly the same stand at the first chill;
+the bar alone, with nothing more — no cost, but on the side-by-side of the screenshots
 loop's cells do more; the bar and the blow marker in the health cell, with no explanations — a new
 motion judged by the criterion on flashing and still under reduced motion, and the game keeping the
 health of the moment before; the bar and the explanations on a click, with no blow marker — the
@@ -13890,6 +13962,114 @@ for each group of items on a map where it serves — new reference programs, one
 their measurement, of little cost to undo; a threshold, each item raising the share of its map's
 runs solved by a set amount — the numbers of the items tuned to the measurement, against the rule
 that the share solved is no requirement of the game (D-449), of middling cost to undo.
+
+## Tutorial
+
+How the game teaches a new player.
+
+### D-482 — How does the game teach a new player?
+
+The game teaches with short hints standing at the place they speak of, their text in the game's
+data, and it leads the player along no path. A hint says what is on the screen and how the game
+works there — what warms, what the campfire uses up, which button does what — and not what the
+character is to do or what program rule to write. A change that makes a hint's sentence untrue, or
+no longer the whole truth about the game, corrects that sentence in the same change.
+
+A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”.
+A hint that has been shown does not come back in that game on any device unless the player brings
+the hints back (D-280), the game state holding which hints were shown, once for the game and not
+for each character. A hint counts as shown only once it has stood on the screen at least once.
+
+A hint the player brings back returns at the next occurrence of its moment, whether or not that
+occurrence is the first of its kind in the game, and the hint on the campfire, whose band of
+discovery does not come a second time, once brought back also stands in the window of a program
+rule at an action of crafting, lighting or feeding the campfire.
+
+A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a
+part of what lies under it until its moment passes or the player closes it. While the frame stands,
+what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach,
+save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out
+of reach; such a window over the frame leaves everything in the window in reach.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-18
+- **Verification:** tests: the words of the eight hints written out, their places and moments in the
+  game's data and the second place of the campfire's hint with its three actions; each hint standing
+  at its place on the screen Mapy, on the screen of a map run, in the column of the program and, for
+  the campfire's, in the window of a rule, from the start of its moment to its end, and closed by
+  „✕”; a hint counted as shown at „✕”, or at the end of its moment only once it has stood on the
+  screen, none under the end-of-run window or under a window of a rule that covers it whole, and
+  none for leaving the screen of its place; the hints counted as shown held in the saved game state,
+  loading back and standing no more; the hints brought back returning at their next moments, the
+  campfire's also in the window of a rule at a pick of crafting, lighting or feeding the campfire;
+  the place of the frames taking no height; the controls under a standing frame, those below its
+  area on the same screen too and none beside it, out of the reach of the keyboard and the mouse,
+  and its „✕” in reach, under a window that covers it in part or not at all too, and out of reach
+  where a window of a program rule or of a rule group covers it whole, with nothing in the window
+  out of reach. For what a new or changed sentence of a hint says, for the correcting of a
+  sentence a change makes untrue and for how a frame lies over the screen in a real layout, an
+  agent compares a change with the part no test holds:
+  - complies: a changed sentence of a hint that says what is on the screen and how the game works
+    there; a change that adds a source of warmth correcting in the same change the hint that says
+    what warms; a hint on the cold standing in a frame over the screen at the cell of temperature in
+    the browser, nothing under it moving
+  - violates: a hint that reads „Dodaj pierwszą regułę: Zawsze → Eksploruj”, its words and the test
+    that writes them out changed together; the words of a hint written in the code of a screen; a
+    next hint standing only once the player did what the one before told; a change that makes a
+    hint's sentence untrue and leaves it; a hint set in the flow of the page, pushing down the body
+    row
+- **Origin:** none
+
+*Rationale:* content stands in data, so that the setting of the game can be exchanged and its content
+grown through rules, and the difficulty and the course of the game come from its rules, not from a
+written path or written encounters, which would spend the play while it is being written; so a hint
+says what is on the screen and leaves the program to the player. A hint that a later change makes
+untrue would stay on the screen with nothing to point at it, so the change corrects it. The game state
+holds which hints were shown, so a hint seen once does not come back on another device or in another
+browser. A hint counts as shown only once it stood, so that a moment gone by at a fast pace or while
+its place was covered does not use the hint up. Brought back, the hints return at their next moments,
+so one that was missed or closed unread is not lost for good, and the hint on the campfire takes a
+second place, at the actions whose price the rule panel gives, since the band that names the campfire
+comes once in a game. A hint lies over the screen because a map run is watched live, and a body row
+that jumps at a fast pace is worse than a part covered for a while that „✕” uncovers, in keeping with
+the one height that holds what stands below „Teraz” in its place (D-334). The keyboard would reach a
+control that a frame hides, so what lies under a frame is out of reach while it stands, as the rows
+under the window of a rule are (D-288), and „✕” gives it back. The window of a rule opens at acts
+that start a hint of the column of the program, such as the adding of a rule, so it lies over the
+hints there, which would otherwise cover what the player is about to pick. A „✕” the window leaves
+partly in sight stays in reach, since a button seen on the screen that does nothing when pressed
+contradicts what the player sees. Accepted with it: holding the hints shown changes the shape of the
+saved game, so saved games of the earlier shape are discarded (D-206); where nothing is left to
+discover on the open maps, the hint at the band of a discovery does not come back; the hint on the
+campfire has two places, the second of which works only after the hints are brought back; a hint
+covers a part of the screen, controls among it, until its moment passes or the player closes it;
+hints taller than the area they stand in take out of reach what they lie over below it too, so in
+the phone layout the tabs under the program of a map run may wait for „✕”; while a rule is written,
+a part of a hint is hidden under the window and its „✕” may be out of reach until the window closes.
+*Rejected:* a hint that may say what the character is to do and offer a program rule to start with,
+the game writing no rule for the player — no cost at first, but the hints at an empty program, at the
+cold and at the campfire together lead the player step by step from the first rule to the campfire,
+close to leading along a path, and advice goes stale after a later change as a fact does; the
+correcting of a hint left to the changes already known to touch one, with no decision — no cost at
+first, but a later change of the campfire or of the cold may leave on the screen a hint that says
+what is untrue, with nothing in the foundation to point at it; the hints shown remembered by the
+browser, outside the saved game, as it remembers the judgings — the saved game keeps its shape, but on
+a second device, in another browser or after the page's data are cleared the hints return from the
+start; a hint standing from the start of its moment until the player closes it, after the moment too —
+the hints at an empty program and at the cold say what is untrue until closed; no closing and no
+memory, a hint standing while its moment lasts and only until the player has solved the first map —
+the hint at the cold returns at every chill on the first map, and after the first solved map every
+hint is gone, those not yet met too; brought-back hints returning at their next moments, the hint on
+the campfire excepted — nothing to build beyond the button of the menu, but bringing the hints back
+does not bring back all of them, and a missed hint on the campfire is lost for good; a hint in the
+flow of the page, under its element, moving down what stands under it as the explanation of a value
+of the body row does (D-450) — a hint that stands up by itself makes the body row, the backpack and
+the drawing of the map jump in a map run, at a fast pace too, and back when its moment passes; one
+line of the screen of a map run held for the hints — its height is taken with no hint too, which
+pushes the map lower on the phone, and a hint does not stand at the place it speaks of; a „✕” out
+of reach under a window over any part of its frame and not shown while it is so, in place of one
+that works while it is seen — no cost to the product known.
 
 ## Withdrawn identifiers
 

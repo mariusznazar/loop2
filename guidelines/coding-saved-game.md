@@ -116,7 +116,8 @@ wyjątku.
 Wczytanie sprawdza też wobec danych: dopuszczalne tempa, szerokość i wysokość
 planszy każdej mapy (liczbę pól), identyfikatory map, zasobów, przedmiotów,
 stworzeń, rodzajów działań i warunków, umiejętności postaci i gałęzi ich
-drzew, górną granicę energii natury, pojemność skrzyni, liczbę użyć
+drzew, identyfikatory podpowiedzi samouczka, górną granicę energii natury,
+pojemność skrzyni, liczbę użyć
 wskrzeszenia drużyny (zużytych użyć nie może być więcej, także w rozliczeniu
 śmierci, która zużyła użycie), predyspozycje
 archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę), progi

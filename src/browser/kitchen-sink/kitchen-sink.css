@@ -14,10 +14,11 @@
 /*
  * The one rule of the game drawing keyboard focus (styles.css, D-47), repeated with the selector
  * of the page's sample of the focused state, its only other selector: whatever inside the wrapper
- * is none of the spans, the divisions and the options a control holds, which is the control.
+ * is none of the spans, the divisions and the options a control holds, and none of the frame and the
+ * paragraphs round the „✕” of a hint's sample, which is the control.
  */
 :focus-visible,
-.sample-focus :not(span):not(div):not(option) {
+.sample-focus :not(span):not(div):not(option):not(aside):not(p) {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -256,4 +257,35 @@
 .tile-sample figcaption {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
+}
+
+/*
+ * The samples of the hint frame (D-482): the samples side by side, each with its name under it,
+ * and a line of made-up text under each stack that the frame covers in part, as it covers the screen.
+ */
+.hint-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.hint-figure {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.hint-figure figcaption,
+.hint-reasons {
+  color: var(--text-label);
+}
+
+.hint-reasons {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.hint-sample-under {
+  margin: 0;
 }
