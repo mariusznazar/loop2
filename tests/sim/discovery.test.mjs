@@ -8,8 +8,10 @@
 // minute 84 at 34,984 °C, below the 35,0 °C of a chill.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { backpackCap } from "../../dist/browser/sim/character.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -28,7 +30,7 @@ import { stepMinute } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { chillRuleGroupName } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const MAP_ID = "forest";
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
@@ -1167,4 +1169,95 @@ test("asking changes neither the state nor anything reachable from it", () => {
   const copy = structuredClone(state);
   assert.equal(chillRuleGroupName(state), "Ogień");
   assert.deepEqual(state, copy);
+});
+
+// D-484 and D-121: „Wyrzuć” comes with the first game minute in which the backpack is full. Every
+// other action, item and condition is known in these tests, so the only discovery a minute can make
+// is the one under test.
+const KNOWN_BUT_DROP = {
+  ...fullUnderstanding(),
+  actions: Object.keys(ACTIONS).filter((id) => id !== "drop"),
+};
+const KNOWN_WITH_DROP = {
+  ...KNOWN_BUT_DROP,
+  actions: [...KNOWN_BUT_DROP.actions, "drop"],
+};
+const HEALTHY_BODY = { temperature: 37, satiety: 100, health: 100 };
+
+// A sent game whose backpack holds `held` sticks before one stick is gathered in the next minute.
+function gatheringWith(held, understanding, body = HEALTHY_BODY) {
+  return prepared(understanding, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: held },
+    },
+    tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
+    gatherRandom: gatherRandomOf(true),
+    body,
+    current: ending(run, { kind: "gather", resource: "stick" }),
+  }));
+}
+
+test("the first game minute after which the backpack holds as many pieces as its height brings „Wyrzuć”, and a minute below that brings nothing", () => {
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
+  // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat"
+  // decision: D-290 "„Wyrzuć” stands in the group Zbieranie, after „Obchód”"
+  const cap = backpackCap(sentNew().run.character);
+  const full = advanceMinutes(gatheringWith(cap - 1, KNOWN_BUT_DROP), 1);
+  assert.equal(
+    full.state.run.character.backpack.stick,
+    cap,
+    "the backpack is full",
+  );
+  assert.deepEqual(
+    discoveries(full.events).map((event) => event.actions),
+    [["drop"]],
+  );
+  assert.ok(full.state.understanding.actions.includes("drop"));
+
+  const below = advanceMinutes(gatheringWith(cap - 2, KNOWN_BUT_DROP), 1);
+  assert.equal(
+    below.state.run.character.backpack.stick,
+    cap - 1,
+    "one place still free",
+  );
+  assert.deepEqual(discoveries(below.events), []);
+  assert.ok(!below.state.understanding.actions.includes("drop"));
+});
+
+test("a second full backpack reveals nothing new once „Wyrzuć” is known", () => {
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
+  const cap = backpackCap(sentNew().run.character);
+  const again = advanceMinutes(gatheringWith(cap - 1, KNOWN_WITH_DROP), 1);
+  assert.equal(
+    again.state.run.character.backpack.stick,
+    cap,
+    "the backpack is full",
+  );
+  assert.deepEqual(discoveries(again.events), []);
+  assert.deepEqual(again.state.understanding, KNOWN_WITH_DROP);
+});
+
+test("a gathering that fills the backpack in the minute of the character's death brings no „Wyrzuć”", () => {
+  // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs — body, ending action or attack — and the following effects and picks read that updated Understanding"
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened"
+  const cap = backpackCap(sentNew().run.character);
+  const dead = advanceMinutes(
+    gatheringWith(cap - 1, KNOWN_BUT_DROP, {
+      temperature: 34.9,
+      satiety: 100,
+      health: 0.2,
+    }),
+    1,
+  );
+  assert.equal(
+    dead.state.run.death.cause,
+    "cold",
+    "precondition: died in that minute",
+  );
+  assert.deepEqual(
+    dead.events.map((event) => event.kind),
+    ["characterDied"],
+  );
+  assert.ok(!dead.state.understanding.actions.includes("drop"));
 });

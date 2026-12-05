@@ -567,6 +567,32 @@ test("actions carry their labels, status texts and the fixed explore duration", 
   });
 });
 
+test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
+  // decision: D-290 "„Wyrzuć” stands in the group Zbieranie, after „Obchód”"
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
+  // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
+  // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
+  // The targets follow the mark every item row carries, `keeping` (D-469), so every item is a target.
+  assert.ok(ACTIONS.drop, "precondition: the action drop is in the data");
+  assert.equal(ACTIONS.drop.label, "Wyrzuć");
+  assert.equal(typeof ACTIONS.drop.status, "string");
+  assert.equal(ACTIONS.drop.group, "gather");
+  assert.equal(ACTIONS.drop.minutes, 1);
+  assert.deepEqual(ACTIONS.drop.revealedBy, { kind: "backpackFull" });
+  assert.deepEqual(ACTIONS.drop.itemTargets, { property: "keeping" });
+  assert.equal(ACTIONS.drop.icon, "trash-can");
+  assert.equal(ACTIONS.drop.iconTitle, "Trash can icon");
+  assert.equal(ACTIONS.drop.combat, undefined);
+  assert.equal(ACTIONS.drop.alsoInCombat, undefined);
+  assert.equal(ACTIONS.drop.natureEnergy, undefined);
+  assert.ok(
+    Object.values(ITEMS).every(
+      (row) => row.keeping === "counted" || row.keeping === "piece-by-piece",
+    ),
+    "every item row carries the mark of its keeping",
+  );
+});
+
 test("combat actions carry their item requirement, combat effect and attack revelation", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
@@ -665,6 +691,7 @@ test("each action names its group and each condition its section and place in th
       ["walkToCampfire", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
+      ["drop", "gather"],
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
       ["lightItem", "fire"],
@@ -1512,6 +1539,13 @@ const ROWS = [
     // D-121: the first club crafted brings „Odnów”.
     event: { kind: "crafted", item: "club" },
     actions: ["renew"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-121: the first game minute in which the backpack is full brings „Wyrzuć”.
+    event: { kind: "backpackFull" },
+    actions: ["drop"],
     conditions: [],
     items: [],
   },
