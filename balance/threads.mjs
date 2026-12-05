@@ -1,7 +1,10 @@
 // The threads of the balance instrument's modes `progression` and `check-map`: how many threads a
-// measurement counts on, and the pool of worker threads that counts the independent pieces of it,
-// one program measured on one map or one row of the map check, apart from the main thread (D-483).
-// Each worker holds its own copy of the game's modules, so the overlays of the command are laid in
+// measurement counts on, and the pool of worker threads that counts the independent pieces of it
+// apart from the main thread (D-483): the stock of a program, the map runs of some of the seeds of a
+// program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
+// program's row and a row of the map check are put together in the main thread from their pieces,
+// the results in the order of the seeds, by the functions that put them together on one thread. Each
+// worker holds its own copy of the game's modules, so the overlays of the command are laid in
 // each worker before its first piece, in the order the command laid them in the main thread
 // (glossary term overlay). A piece is counted by the same function in a worker as in the main
 // thread, and its result is handed back as data, so the measurement gives the same result on any
@@ -9,16 +12,33 @@
 // clock: the free memory and the number of cores are given by the caller.
 
 import { Worker } from "node:worker_threads";
-import { measureRow } from "./check-map.mjs";
-import { measureProgram } from "./progression.mjs";
+import {
+  CHECK_LOOP_SEEDS,
+  CHECK_SWEEP_SEEDS,
+  measureRow,
+  rowOf,
+  rowStart,
+} from "./check-map.mjs";
+import { runSeeds } from "./engine.mjs";
+import { balanceRuns } from "./loop.mjs";
+import {
+  measureProgram,
+  programRow,
+  programStock,
+  seedRunsOf,
+} from "./progression.mjs";
 
 /** The free memory a measurement leaves to the rest of the computer: 4 GB, counted as 4 × 1024³ bytes. */
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
 /** The memory one thread of a measurement is counted to take: 300 MB, counted as 300 × 1024² bytes. */
 export const THREAD_BYTES = 300 * 1024 ** 2;
 
-/** The pieces a worker counts, by name: each the function the main thread calls for it on one thread. */
-export const PIECES = { measureProgram, measureRow };
+/** The pieces a worker counts, by name: each a function the measurement on one thread calls too. */
+export const PIECES = { programStock, runSeeds, balanceRuns };
+/** The seeds of the map runs a piece counts, at the most. */
+export const RUN_SEEDS_PER_PIECE = 25;
+/** The seeds of the earning loops of a row of the map check a piece counts, at the most. */
+export const LOOP_SEEDS_PER_PIECE = 5;
 
 /**
  * The threads a measurement counts on, from `jobs`, the number `--jobs` gives where it is given, the
@@ -115,22 +135,76 @@ function startPool(threads, overlays) {
   return { run, close };
 }
 
-/** Counts one piece in the calling thread, as the instrument counted it before it counted on threads. */
-async function runHere(name, args) {
-  return PIECES[name](args);
+/**
+ * The results of the piece `name` for each seed of `seeds`, counted by `run` in pieces of at most `size`
+ * seeds, each from `start`, and put together in the order of the seeds.
+ */
+async function inPieces(run, name, start, seeds, size) {
+  const pieces = [];
+  for (let from = 0; from < seeds.length; from += size)
+    pieces.push(run(name, { ...start, seeds: seeds.slice(from, from + size) }));
+  return (await Promise.all(pieces)).flat();
 }
 
 /**
- * Runs `work` with `run(name, args)`, which counts one piece of the measurement by the function of
- * `PIECES` that `name` names: on one thread in the calling thread, and on more in a pool of that
- * many worker threads, each with the `overlays` laid, which ends when `work` has ended. Gives what
- * `work` gives.
+ * What `measureProgram` gives, counted in pieces by `run`: the stock first, then the map runs of the
+ * seeds, at most `sizes.runs` seeds a piece.
  */
-export async function withThreads({ threads, overlays = [] }, work) {
-  if (threads <= 1) return work(runHere);
+async function measureProgramInPieces(run, sizes, measurement) {
+  const stock = await run("programStock", measurement);
+  const results = await inPieces(
+    run,
+    "runSeeds",
+    seedRunsOf(measurement, stock),
+    measurement.seeds,
+    sizes.runs,
+  );
+  return programRow(measurement, stock, results);
+}
+
+/**
+ * What `measureRow` gives, counted in pieces by `run`: the map runs of its sweep, at most `sizes.runs`
+ * seeds a piece, and its earning loops, at most `sizes.loops` seeds a piece.
+ */
+async function measureRowInPieces(run, sizes, options) {
+  const { sweepSeeds = CHECK_SWEEP_SEEDS, loopSeeds = CHECK_LOOP_SEEDS } =
+    options;
+  const start = rowStart(options);
+  const [sweepResults, loopCounts] = await Promise.all([
+    inPieces(run, "runSeeds", start.sweep, sweepSeeds, sizes.runs),
+    inPieces(run, "balanceRuns", start.loop, loopSeeds, sizes.loops),
+  ]);
+  return rowOf(options, sweepResults, loopCounts);
+}
+
+/**
+ * Runs `work` with the two measurements the modes count on threads, `measureProgram` and `measureRow`,
+ * each giving a promise of what the function of that name gives for the same input. On one thread
+ * they are those functions, counted in the calling thread as before the instrument counted on
+ * threads; on more, each is counted in pieces by a pool of that many worker threads, each with the
+ * `overlays` laid, which ends when `work` has ended, the pieces at most `sizes` seeds: `runs` of map
+ * runs and `loops` of earning loops. Gives what `work` gives.
+ */
+export async function withThreads(
+  {
+    threads,
+    overlays = [],
+    sizes = { runs: RUN_SEEDS_PER_PIECE, loops: LOOP_SEEDS_PER_PIECE },
+  },
+  work,
+) {
+  if (threads <= 1)
+    return work({
+      measureProgram: async (measurement) => measureProgram(measurement),
+      measureRow: async (options) => measureRow(options),
+    });
   const pool = startPool(threads, overlays);
   try {
-    return await work(pool.run);
+    return await work({
+      measureProgram: (measurement) =>
+        measureProgramInPieces(pool.run, sizes, measurement),
+      measureRow: (options) => measureRowInPieces(pool.run, sizes, options),
+    });
   } finally {
     await pool.close();
   }

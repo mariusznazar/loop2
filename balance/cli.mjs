@@ -513,11 +513,11 @@ async function runCheckMap(options, overlays) {
   const labels = programLabels(REFERENCE_PROGRAMS);
   const rows = await withThreads(
     { threads: options.threads ?? 1, overlays },
-    (run) =>
+    (measure) =>
       Promise.all(
         mapIds.flatMap((mapId) =>
           programIds.map((programId) =>
-            run("measureRow", {
+            measure.measureRow({
               mapId,
               programLabel: labels[programId],
               program: REFERENCE_PROGRAMS[programId],
@@ -605,7 +605,7 @@ async function runProgression(options, overlays) {
   checkThingProgram(options);
   const result = await withThreads(
     { threads: options.threads ?? 1, overlays },
-    (run) =>
+    (measure) =>
       measureProgression({
         mapIds: options.maps,
         seeds: options.seeds,
@@ -613,7 +613,7 @@ async function runProgression(options, overlays) {
         gear: options.gear,
         thingProgramId: options.thingProgram,
         holderProgramIds: options.holderPrograms,
-        runProgram: (args) => run("measureProgram", args),
+        runProgram: measure.measureProgram,
       }),
   );
   return delivered(options, renderProgression(result));

@@ -54,8 +54,9 @@ import {
   makeState,
   prerequisitesOf,
   quantile,
+  runSeeds,
   seedRange,
-  sweep,
+  summarize,
 } from "./engine.mjs";
 import { LOOP_START_MS } from "./loop.mjs";
 
@@ -330,32 +331,41 @@ function bestOf(rows) {
  * One reference program measured on one map from its own ranks and its own stock, with the results of
  * the seeds: each map run starts with the stock's counts and, beside them, its pieces.
  */
-export function measureProgram({
-  mapId,
-  programId,
-  practiceIn,
-  candidates,
-  seeds,
-  labels,
-  gear,
-}) {
-  const program = REFERENCE_PROGRAMS[programId];
-  const skills = skillsFor(program, practiceIn);
-  const stock = stockFor({
-    take: program.tripPlan.take,
+export function measureProgram(measurement) {
+  const stock = programStock(measurement);
+  const results = runSeeds({
+    ...seedRunsOf(measurement, stock),
+    seeds: measurement.seeds,
+  });
+  return programRow(measurement, stock, results);
+}
+
+/** The stock of the take list of the program `programId`, from `candidates`, with the character's `practiceIn`. */
+export function programStock({ programId, practiceIn, candidates, gear }) {
+  return stockFor({
+    take: REFERENCE_PROGRAMS[programId].tripPlan.take,
     candidates,
     practice: practiceIn,
     gear,
   });
-  const { summary, results } = sweep({
+}
+
+/** What each map run of a program measured on a map starts from, its seed aside: the ranks it buys and its stock. */
+export function seedRunsOf({ mapId, programId, practiceIn, gear }, stock) {
+  const program = REFERENCE_PROGRAMS[programId];
+  return {
     mapId,
     program,
-    seeds,
-    skills,
+    skills: skillsFor(program, practiceIn),
     gear,
     chest: stock.chest,
     chestPieces: stock.chestPieces,
-  });
+  };
+}
+
+/** The row of one program measured on one map, from its stock and the results of its seeds, with the results. */
+export function programRow({ mapId, programId, labels }, stock, results) {
+  const summary = summarize(results);
   const row = {
     mapId,
     mapName: MAPS[mapId].name,

@@ -145,6 +145,9 @@ test("--jobs is a whole number of 1 or more, taken by progression and check-map 
   );
 });
 
+/** Pieces of two seeds at the most, so that a small measurement is cut into several and put together. */
+const SMALL = { runs: 2, loops: 2 };
+
 /** A small progression: three maps of the game, the wall's comparison with a map it widens to, few seeds. */
 const PROGRESSION = {
   mapIds: ["forestDeep"],
@@ -161,10 +164,10 @@ const PROGRESSION = {
 
 /** The progression measured on `threads` threads, each program of a map counted by the pool. */
 function progressionOn(threads) {
-  return withThreads({ threads, overlays: [] }, (run) =>
+  return withThreads({ threads, overlays: [], sizes: SMALL }, (measure) =>
     measureProgression({
       ...PROGRESSION,
-      runProgram: (args) => run("measureProgram", args),
+      runProgram: measure.measureProgram,
     }),
   );
 }
@@ -229,22 +232,24 @@ const OVERLAY = {
 /** The rows of the map check of the overlay's maps, on `threads` threads, each with the overlay laid. */
 function rowsOn(threads) {
   const skills = buildSkills();
-  return withThreads({ threads, overlays: [OVERLAY] }, (run) =>
-    Promise.all(
-      ["threadsEdge", "threadsForest"].flatMap((mapId) =>
-        ["forestBest", "forestLoopWithStock"].map((programId, index) =>
-          run("measureRow", {
-            mapId,
-            programLabel: `P${index + 1}`,
-            program: REFERENCE_PROGRAMS[programId],
-            skills,
-            sweepSeeds: seedRange(1, 6),
-            loopSeeds: seedRange(1, 3),
-            hours: 2,
-          }),
+  return withThreads(
+    { threads, overlays: [OVERLAY], sizes: SMALL },
+    (measure) =>
+      Promise.all(
+        ["threadsEdge", "threadsForest"].flatMap((mapId) =>
+          ["forestBest", "forestLoopWithStock"].map((programId, index) =>
+            measure.measureRow({
+              mapId,
+              programLabel: `P${index + 1}`,
+              program: REFERENCE_PROGRAMS[programId],
+              skills,
+              sweepSeeds: seedRange(1, 7),
+              loopSeeds: seedRange(1, 5),
+              hours: 2,
+            }),
+          ),
         ),
       ),
-    ),
   );
 }
 
@@ -273,8 +278,8 @@ test("the map check gives the same rows on one thread and on three, each worker 
 
 test("an error a piece throws in a worker rejects the measurement with that error", async () => {
   await assert.rejects(
-    withThreads({ threads: 2, overlays: [] }, (run) =>
-      run("measureRow", {
+    withThreads({ threads: 2, overlays: [] }, (measure) =>
+      measure.measureRow({
         mapId: "noSuchMap",
         programLabel: "P1",
         program: REFERENCE_PROGRAMS.forestBest,
