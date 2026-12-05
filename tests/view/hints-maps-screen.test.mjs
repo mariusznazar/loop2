@@ -4,10 +4,11 @@
 // tests/view/page-document.mjs (D-264). Hint 1 (`whoGoes`) stands on the card of an open map above
 // the list „Program:” of the first character of „Kto idzie”. These cases fail until the screen takes
 // the tracker (Slice 14). Every comparison is of plain data or of a handful of words (D-268).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import { createHintTracker } from "../../dist/browser/view/hint-tracker.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
@@ -39,9 +40,9 @@ const propsOf = (state) => ({
  * mounted in `root` and drawn again there, as the page draws it at its next reading of the clock: its
  * first draw comes before the page places it, and jsdom has no watch of sizes, by which a browser
  * reads the frames of a screen once it stands in the page. `calls` records each call the screen makes
- * to the tracker.
+ * to the tracker. `acts` gives the controls that do more than nothing, each told the screen first.
  */
-async function mapsScreen(root, tracker, state, calls) {
+async function mapsScreen(root, tracker, state, calls, acts = {}) {
   const recorded = Object.fromEntries(
     Object.entries(tracker).map(([name, method]) => [
       name,
@@ -61,6 +62,8 @@ async function mapsScreen(root, tracker, state, calls) {
     hints: recorded,
   };
   let screen = null;
+  for (const [name, act] of Object.entries(acts))
+    controls[name] = () => act(screen);
   await inAct(() => {
     screen = createMapsScreen({ controls, props: propsOf(state) });
     root.append(screen.element);
@@ -228,5 +231,136 @@ test("the player leaves Mapy and comes back before any Wejdź: hint 1 stands on 
       "no hint closed by the player on the way back",
     );
     await inAct(() => back.dispose());
+  });
+});
+
+// The boxes of hint 1 as the page lays it out, given by hand since jsdom lays nothing out: the frame
+// stands upward from the list „Program:” of the first character, over the name of that character and
+// over „Zatrzymaj” of its earning loop, and the list and „Wejdź” stand below it.
+const OVER_THE_LINES = [
+  [".hint", [100, 200]],
+  ["a.maps-who-name", [110, 130]],
+  [".maps-who-loop button", [160, 195]],
+  [".maps-who-program select", [200, 230]],
+  [".maps-who-enter button", [240, 270]],
+];
+
+/** Gives each element the box of the first selector of `boxes` it or a holder of it matches, else the zero box. */
+function layOut(window, boxes) {
+  window.Element.prototype.getBoundingClientRect = function box() {
+    const found = boxes.find(([selector]) => this.closest(selector) !== null);
+    const [top, bottom] = found?.[1] ?? [0, 0];
+    const [left, right] = found === undefined ? [0, 0] : [0, 400];
+    const width = right - left;
+    return { top, bottom, left, right, width, height: bottom - top };
+  };
+}
+
+/** The state of `state` with the first character in an earning loop on `MAP`. */
+const looping = (state) =>
+  startLoop(state, { mapId: MAP, characterId: 1 }, NOW).state;
+
+// Catches a screen on which the keyboard reaches what hint 1, laid upward over the lines above the
+// list „Program:”, hides: the name of the first character and the destructive „Zatrzymaj” of its
+// earning loop, which stand before the frame in the page.
+test("while hint 1 stands, the name of the first character and „Zatrzymaj” of its earning loop under its frame are out of reach, the list Program: and Wejdź below are not, and „✕” gives both back", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
+  await withPage(async ({ root, window }) => {
+    layOut(window, OVER_THE_LINES);
+    const box = { state: looping(teamOf("Ala")) };
+    const tracker = trackerOver(box);
+    const screen = await mapsScreen(root, tracker, box.state, []);
+    assert.deepEqual(idsOn(root), ["whoGoes"], "precondition: hint 1 stands");
+    const inReach = (selector) =>
+      root.querySelector(selector).closest("[inert]") === null;
+    assert.deepEqual(
+      {
+        name: inReach("a.maps-who-name"),
+        stop: inReach(".maps-who-loop button"),
+        program: inReach(".maps-who-program select"),
+        enter: inReach(".maps-who-enter button"),
+        close: inReach(".hint button"),
+      },
+      { name: false, stop: false, program: true, enter: true, close: true },
+    );
+
+    await press(root.querySelector(".hint button"));
+    assert.deepEqual(framesOn(root), [], "precondition: hint 1 is closed");
+    assert.equal(
+      root.querySelectorAll("[inert]").length,
+      0,
+      "everything in reach again",
+    );
+    await inAct(() => screen.dispose());
+  });
+});
+
+// Catches the focus that „Puść w pętlę” gives to „Zatrzymaj” left to fall to the page, where hint 1,
+// brought back, lies over that button and holds it out of reach.
+test("after „Puść w pętlę” with hint 1 over „Zatrzymaj” the focus goes to the frame's „✕”, not to the page", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
+  await withPage(async ({ document, root, window }) => {
+    layOut(window, OVER_THE_LINES);
+    const box = { state: teamOf("Ala") };
+    const tracker = trackerOver(box);
+    const screen = await mapsScreen(root, tracker, box.state, [], {
+      judge: () => ({
+        results: Array.from({ length: 12 }, () => ({ kind: "solved" })),
+        equipment: [],
+      }),
+      startLoop(shown) {
+        box.state = looping(box.state);
+        shown.update(propsOf(box.state));
+      },
+    });
+    assert.deepEqual(idsOn(root), ["whoGoes"], "precondition: hint 1 stands");
+    const loop = root.querySelector(".maps-who-loop-row button");
+    loop.focus();
+    await press(loop);
+    // The screen judges only after the browser has painted the waiting button.
+    await inAct(async () => {
+      for (let round = 0; round < 400; round += 1) {
+        if (root.querySelector(".maps-who-loop") !== null) break;
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    });
+    assert.ok(
+      root.querySelector(".maps-who-loop button"),
+      "precondition: the earning loop runs",
+    );
+    assert.equal(
+      document.activeElement === root.querySelector(".hint button"),
+      true,
+      "the focus is on the „✕” of hint 1",
+    );
+    await inAct(() => screen.dispose());
+  });
+});
+
+// Catches the heading „Kto idzie”, which takes the focus from the script alone, taken out of reach as
+// a control under hint 1, so that „Wejdź — wybierz postać” neither moves the focus nor brings the
+// section into view.
+test("with hint 1 over the heading Kto idzie, „Wejdź — wybierz postać” still gives that heading the focus", async () => {
+  await withPage(async ({ document, root, window }) => {
+    layOut(window, [...OVER_THE_LINES, [".maps-who-heading", [90, 110]]]);
+    const box = { state: teamOf("Ala") };
+    const tracker = trackerOver(box);
+    const screen = await mapsScreen(root, tracker, box.state, []);
+    assert.deepEqual(idsOn(root), ["whoGoes"], "precondition: hint 1 stands");
+    // jsdom gives the focus to an inert element too, so the reach is read beside the focus.
+    assert.equal(
+      root.querySelector(".maps-who-heading").closest("[inert]") === null,
+      true,
+      "the heading is not taken out of reach",
+    );
+    const choose = root.querySelector(".maps-card-go button");
+    choose.focus();
+    await press(choose);
+    assert.equal(
+      document.activeElement === root.querySelector(".maps-who-heading"),
+      true,
+      "the focus is on the heading Kto idzie",
+    );
+    await inAct(() => screen.dispose());
   });
 });

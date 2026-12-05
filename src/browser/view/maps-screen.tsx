@@ -39,7 +39,7 @@ import type {
   ProgramId,
 } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
-import { ReactHints } from "./controls/react-hint.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
@@ -502,6 +502,7 @@ function MapsView({
 
   // After every commit, so the move follows the commit that answers the click which asked for it:
   // the pressed button has by then turned inactive or left, and a disabled control cannot take focus.
+  // Hint 1 may lie over „Zatrzymaj” and hold it out of reach: its „✕” then takes the focus.
   useLayoutEffect(() => {
     const asked = owed.current;
     owed.current = null;
@@ -509,7 +510,7 @@ function MapsView({
     for (const target of OWED_TARGETS[asked.target]) {
       const element = elements.current.get(`${asked.characterId}:${target}`);
       if (element !== undefined && !element.disabled) {
-        element.focus();
+        focusClearOfHints(element);
         return;
       }
     }

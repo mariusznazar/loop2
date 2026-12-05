@@ -2,9 +2,10 @@
  * The frame of a hint of the tutorial, a shared control (D-44, D-482): the stack of the hints that
  * stand on a screen, drawn in one place that takes no height, each hint a block with its text and
  * its „✕” (`ReactButton`). A hint counts as shown once a part of its frame stands on the screen, and
- * while it stands the reachable controls after it on its screen whose boxes lie under its box are out
- * of the reach of the keyboard and the mouse, those below its area too, where a stack taller than the
- * area lies over them; a stack in a hidden part of the page, or not in the page, does neither. A
+ * while it stands the reachable controls of its screen whose boxes lie under its box are out of the
+ * reach of the keyboard and the mouse: those before the stack in the page, which a frame laid upward
+ * lies over, those after it, and those below its area, where a stack taller than the area lies over
+ * them; a stack in a hidden part of the page, or not in the page, does neither. A
  * window of a rule that lies over the stack (`over`) hides the frames under it, takes their „✕” out
  * of reach while it stands and counts no frame it covers whole (Choice C18, D-288, D-482). A stack
  * under which such a window may open in the very act that draws it counts its frames in the next
@@ -46,8 +47,12 @@ type Place = { area: Element; parent: Element; before: Element | null };
 /** The bit of `compareDocumentPosition` that says a node stands after the one asked (`Node.DOCUMENT_POSITION_FOLLOWING`). */
 const FOLLOWING = 4;
 
-/** The elements a player reaches by the keyboard, the mouse or a touch. */
-const CONTROLS = "button, input, select, textarea, a[href], [tabindex]";
+/**
+ * The elements a player reaches by the keyboard, the mouse or a touch. An element that is no control
+ * and takes the focus from a script alone (`tabindex` -1), such as a heading, is none of them.
+ */
+const CONTROLS =
+  'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
 
 function spanOf(element: Element): Span {
   const { top, bottom, left, right } = element.getBoundingClientRect();
@@ -129,9 +134,11 @@ function release(inerted: Set<Element>): void {
 
 /**
  * Reads the boxes of the stack and of the window, sets the reach of the controls and counts the hints
- * shown. The controls after the stack on its screen whose boxes lie under one of its frames' boxes
- * are made `inert`; the „✕” of a frame that lies under the window is made `inert` too. Nothing inside the
- * window or inside a stack is taken out of reach otherwise: a later stack is painted over this one.
+ * shown. The controls of the stack's screen whose boxes lie under one of its frames' boxes, before
+ * the stack in the page or after it, are made `inert`; the „✕” of a frame that lies under the window is
+ * made `inert` too. Nothing inside the window or inside a stack is taken out of reach otherwise: a
+ * later stack is painted over this one. Nor is an element that holds the stack, which would take the
+ * frames' „✕” with it.
  * A stack not drawn, in a hidden part of the page or not in the page gives every element back its
  * reach and counts nothing, and a reading given no `onShown` counts nothing either. A hint no longer
  * in the stack is forgotten as counted.
@@ -168,10 +175,10 @@ function lay(
       onShown(id);
     }
   });
-  // The controls after the stack on its screen, outside every stack and the window, under any frame.
+  // The controls of the screen under any frame, outside every stack and the window and not holding this stack.
   for (const part of screenOf(host).querySelectorAll<HTMLElement>(CONTROLS)) {
     if (part.closest(".hint-place") !== null || over?.contains(part)) continue;
-    if ((host.compareDocumentPosition(part) & FOLLOWING) === 0) continue;
+    if (part.contains(host)) continue;
     const box = spanOf(part);
     if (boxes.some((each) => liesUnder(each, box) && !beside(each, box)))
       want.add(part);

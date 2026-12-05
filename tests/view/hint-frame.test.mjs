@@ -1,11 +1,11 @@
 // The frame of a hint of the tutorial, the shared control ReactHints (D-482, D-44), on the document
 // imitation of tests/view/page-document.mjs (D-264). jsdom lays nothing out, so each case gives the
 // boxes itself, as tests/view/rule-window.test.mjs does; the look of the frame is the browser check's
-// (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls after
-// it on its screen and under its box out of reach while it stands, those below its area too, and a
-// window of a rule lying over it takes the frame's close button out of reach and nothing inside the
-// window. A stack off the screen does neither, a change of size is read with no new drawing, and the
-// focus of a frame that goes stays on a control.
+// (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls of
+// its screen under its box out of reach while it stands, those before it in the page and those below
+// its area too, and a window of a rule lying over it takes the frame's close button out of reach and
+// nothing inside the window. A stack off the screen does neither, a change of size is read with no
+// new drawing, and the focus of a frame that goes stays on a control.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -153,22 +153,41 @@ test("a hint counts as shown once it stands on the screen, once for each, and no
   });
 });
 
-// Breaks: a control before the frame, or one in another area where no screen holds both, taken out of
-// reach; a control under the frame's box that is out of reach nowhere; the frame's own close button out of reach, which the
-// player could not press; reach not given back when the frame goes.
-test("while the frame stands, only the controls after it in its area and under its box are out of reach, its own close button is not, and reach comes back when it goes", async () => {
+// Breaks: a control under the frame's box left in reach, one before the frame in the page included,
+// as the lines above the list „Program:” stand before hint 1 laid upward over them; a control in
+// another area where no screen holds both taken out of reach; the frame's own close button out of
+// reach, which the player could not press; reach not given back when the frame goes.
+test("while the frame stands, only the controls of its area under its box, one before it in the page included, are out of reach, its own close button is not, and reach comes back when it goes", async () => {
   // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
   await withPage(async ({ document, window }) => {
     layOut(window, { [FIRST]: [100, 200] });
     const { host } = screen(document);
     const render = await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
-    assert.deepEqual(inertProbes(document), ["under"]);
+    assert.deepEqual(inertProbes(document), ["before", "under"]);
     assert.equal(closeButton(document).hasAttribute("inert"), false);
 
     await press(closeButton(document));
     await render(propsOf({ hints: [] }));
     assert.equal(closeButton(document), null, "the frame is gone");
     assert.deepEqual(inertProbes(document), [], "every control in reach again");
+  });
+});
+
+// Breaks: an element that the keyboard reaches, holds the stack and lies under a frame's box taken
+// out of reach, which takes the frame's own close button and everything beside the stack with it.
+test("an element that holds the stack stays in reach, also where its box lies under the frame's", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
+  await withPage(async ({ document, window }) => {
+    layOut(window, { [FIRST]: [100, 200], holder: [50, 300] });
+    const { host } = screen(document);
+    const holder = document.createElement("div");
+    holder.tabIndex = 0;
+    holder.dataset.probe = "holder";
+    host.replaceWith(holder);
+    holder.append(host);
+    await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
+    assert.equal(holder.hasAttribute("inert"), false);
+    assert.equal(closeButton(document).closest("[inert]"), null);
   });
 });
 
@@ -188,7 +207,7 @@ test("with a window over the frame, the frame's close button is out of reach and
     );
     assert.deepEqual(
       inertProbes(document),
-      ["under"],
+      ["before", "under"],
       "the frame's own reach, and nothing inside the window",
     );
     assert.equal(
@@ -201,7 +220,7 @@ test("with a window over the frame, the frame's close button is out of reach and
     await render(propsOf({ hints: [ALL_HINTS[0]], over: null }));
     assert.deepEqual(
       inertProbes(document),
-      ["under"],
+      ["before", "under"],
       "the frame's reach stays",
     );
     assert.equal(
@@ -264,7 +283,7 @@ test("a control beside the frame and the close button of a later stack stay in r
     first.append(probe(document, "beside"), later);
     await mountHints(later, propsOf({ hints: [ALL_HINTS[1]] }));
     await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
-    assert.deepEqual(inertProbes(document), ["under"]);
+    assert.deepEqual(inertProbes(document), ["before", "under"]);
     assert.equal(later.querySelector("button").hasAttribute("inert"), false);
   });
 });
@@ -331,7 +350,7 @@ test("a change of size of the area or of a frame is read in the next frame, so a
     assert.deepEqual(shown, [], "nothing read in the watch's callback");
     await inAct(() => frames.shift()());
     assert.deepEqual(shown, ["1"]);
-    assert.deepEqual(inertProbes(document), ["under"]);
+    assert.deepEqual(inertProbes(document), ["before", "under"]);
 
     await render(propsOf({ hints: [] }));
     assert.equal(watching.size, 0, "the watch stopped");
@@ -409,7 +428,7 @@ test("a stack that counts in the next frame reports nothing as it is drawn, and 
     assert.deepEqual(shown, [], "nothing reported as drawn");
     assert.deepEqual(
       inertProbes(document),
-      ["under", "elsewhere"],
+      ["before", "under", "elsewhere"],
       "the reach is set at once",
     );
 
