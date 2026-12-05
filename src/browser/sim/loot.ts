@@ -19,8 +19,9 @@ export type Looting = { character: RunCharacter; event: LootEvent | null };
 
 /**
  * The loot of a beaten `creature` in `minute` into the backpack of `character` (D-480): each piece goes in
- * in the order of the creature's row while the backpack, all its items together, has room under the
- * carrying capacity (D-64); the pieces with no room are lost (D-460). No action and no time is spent.
+ * in the order of the creature's row while the backpack, all its items together, has room under its
+ * height, the character's carrying capacity raised by the item worn on „Plecy” where one is worn
+ * (D-64); the pieces with no room are lost (D-460). No action and no time is spent.
  * The character and the creature's data are not changed.
  */
 export function lootBeaten(
