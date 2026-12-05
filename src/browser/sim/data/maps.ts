@@ -410,9 +410,8 @@ const ROWS = {
     completionText: "Las — głębiej IV rozwiązany",
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
-  // stays on one field runs out of its stock and must go on to the next. The numbers are starting numbers
-  // that the balance measurement tunes; the streak and the attacks are harder than those of Las — głębiej IV,
-  // which opens this map (D-448).
+  // stays on one field runs out of its stock and must go on to the next. The streak and the attacks are
+  // harder than those of Las — głębiej IV, which opens this map (D-448).
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
