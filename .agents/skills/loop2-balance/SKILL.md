@@ -58,7 +58,8 @@ or an unknown name stops the command with a sentence on standard error and exit 
   `mainHand=stick`: a slot and an item that fits it. `sweep`, `trace`, `loop`, `check-map` and
   `progression` take it; a slot the game lacks, an item it lacks or an item that does not fit its slot
   stops the command. With no flag the new character's gear is empty, so a stick of a take list goes to
-  the main hand at its first strike.
+  the main hand at its first strike. In `progression` it is the gear the character holds before the
+  gear its program names is put on (below, "What a reference program names").
 - `--overlay <files>`: overlay files laid on the game's data for the measurement. Repeat the flag or
   list the files with commas.
 - `--cap <minutes>`: game minutes after which a map run is given up.
@@ -140,7 +141,9 @@ Every map goes through this check before a package is defined.
    depends on a branch, run it again with `--ranks` and `--programs <identifier>`, and tell the
    person only that the row was measured with the skills the program needs. Name no branch, no
    skill and no rank to the person, who is not to learn which of the character's skills passes a
-   map. That sentence keeps a row near zero from reading as "the map cannot be passed".
+   map. That sentence keeps a row near zero from reading as "the map cannot be passed". `check-map`
+   reads nothing of what a program names for `progression` (below, "What a reference program names"),
+   so a passive branch of a program is given with `--ranks` and its gear with `--gear` here too.
 4. The programs in the table are the reference programs. Beyond them, the agent tries to write a
    program that passes the map without the thing the map asks about, for example a map that asks for
    defeated wolf attacks, with a program that avoids the fights. Write each attempt as a file of the
@@ -174,20 +177,58 @@ the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
 built through the game's own functions: the practice that the first solvings of all those maps pay,
 each by the best program of that map (the median of its solved runs), summed; the ranks bought from
-that practice, as far as its points reach, of the branches the measured program needs (those that open
-an action its rules use); and the stock of the program's take list, brought out by manual runs of the
-solved maps before it within the chest's capacity, counted. A map run starts with that list packed up
-to the height of the character's backpack, which the item worn on „Plecy” raises, as `--gear` may
-give it (D-64). Each of those manual runs is made with the best program of the map it is made on,
+that practice, as far as its points reach, of the branches that open an action the measured program's
+rules use and of the passive branches it names; and the stock of the program's take list with one
+piece of each item of the gear it names, brought out by manual runs of the solved maps before it
+within the chest's capacity, counted. The gear it names is then put on from that stock, and a map run
+starts with the take list packed from what stays, up to the height of the character's backpack, which
+the item worn on „Plecy” raises, as the program's gear or `--gear` may give it (D-64). Each of those
+manual runs is made with the best program of the map it is made on,
 so the stock is what that program brings out of the map, not what a player with another program
 could bring; where it brings out none of an item the measured program takes, the stock ends "not
 gathered in full" after 100 runs, and the row is measured with less than a generous state, so a
 failure on it does not yet say the map needs a loop. The character that brings out the stock and
 the character that is measured buy ranks from the same practice, so its points are spent twice,
 once for each. The first map has no map before it, so a program that takes from the chest goes
-in with none of it. A manual run pays no practice and its death is not settled. A branch that a
-program needs without opening an action of its rules, as a reference program's comment may name, is
-not bought: read such a row as measured without it.
+in with none of it, and puts on none of the gear it names. A manual run pays no practice and its death
+is not settled. A passive branch, one that opens no action, that a program needs and does not name, as
+its comment may tell, is not bought: read such a row as measured without it.
+
+### What a reference program names
+
+A reference program names the passive branches and the gear it needs in `REFERENCE_PROGRAM_NEEDS`, the
+second export of `tests/sim/reference-programs.mjs`, by the program's identifier; the program itself
+stays a program of the game:
+
+```js
+export const REFERENCE_PROGRAM_NEEDS = {
+  <program identifier>: { branches: ["<branch id>"], gear: ["<item id>", "<item id>"] },
+};
+```
+
+A program that needs neither has no entry, and either list may be left out. `progression` alone reads
+it. Before any measurement it refuses an entry of no reference program, a branch or an item the game's
+data lack, and gear that the slots of a character cannot hold at once, such as two items of one hand,
+more items of the pockets than there are pockets, or an item that fits no slot.
+
+- **Branches.** The passive branches named are bought with the game's `buyBranch` in one pass with the
+  branches that open an action of the program's rules, in the order of the branches' data, each branch
+  rank by rank as far as the points of the practice reach. So a branch that stands earlier in the data
+  takes the points of its skill first, also from a branch that opens an action.
+- **Gear.** The stock is brought out for the take list with one piece of each item of the gear added,
+  an item named twice counted twice (D-477). After the stock, each item is put on from the chest with
+  the game's act of the screen Postać, `putOnPiece`, in the order of the list: into the slot it fits,
+  an item of a pocket into the next empty pocket, of a kind kept piece by piece the piece that came
+  first, with its numbers and wear (D-474). An item the stock lacks leaves its slot as `--gear` gives
+  it, and nothing is added for it. A slot that `--gear` fills and the program's gear fills too takes
+  the piece of the stock, and the piece of `--gear` goes back into the chest, from which the take list
+  may take it; an item of a pocket stays in the chest where `--gear` leaves no pocket empty. The trip
+  plan then takes from what stays in the chest. A stock that lacks a piece of the gear is one "not
+  gathered in full".
+- **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
+  `--gear` gives, not the gear the program of their map names, and buy the branches it names.
+
+The command `programs` lists the programs alone and shows nothing of what they name.
 
 The stock of a take list may also be fed (D-477). The one-map runs above come first: the stock is the
 complete one with the fewest runs, as before. Only where no one map completes the list, a candidate
@@ -264,8 +305,8 @@ the merge name in each row, beside the label, the thing the row holds or lacks, 
 club or the bandage, so the reader sees what the rows differ by. This is an exception, for those tables
 alone, to the rule above that names no skill, branch or item. The instrument's printed tables keep the
 labels alone, since the instrument does not know which thing a program holds.
-Both rows are measured with the character the check built for that map, its practice and the ranks
-each program buys from it, on the check's seeds, and both take the stock of their program from the
+Both rows are measured with the character the check built for that map, its practice, the ranks each
+program buys from it and the gear it names, put on from its stock, on the check's seeds, and both take the stock of their program from the
 candidates of the check: the maps that stand before the wall in the order of the game maps' data and
 that a reference program solves, each with its best program (D-468). So the two rows are the rows of
 those two programs in the first table's measurement of the map, and the comparison makes no map run of
