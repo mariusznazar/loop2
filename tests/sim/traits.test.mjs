@@ -4,6 +4,7 @@ import {
   backpackCap,
   backpackCount,
   newBackpack,
+  newGear,
   newTraits,
 } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -116,10 +117,12 @@ test("the count of a hand-made backpack is the pieces of all items together", ()
   assert.equal(backpackCount(emptyBackpack()), 0);
 });
 
-test("the cap of a hand-made character is its carrying capacity", () => {
+test("the cap of a hand-made character with nothing on is its carrying capacity", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
-  assert.equal(backpackCap({ traits: { carryingCapacity: 9 } }), 9);
-  assert.equal(backpackCap({ traits: { carryingCapacity: 0 } }), 0);
+  const bare = (carryingCapacity) =>
+    backpackCap({ traits: { carryingCapacity }, gear: newGear() });
+  assert.equal(bare(9), 9);
+  assert.equal(bare(0), 0);
 });
 
 test("the backpack's cap is the carrying capacity while nothing is worn on „Plecy”", () => {

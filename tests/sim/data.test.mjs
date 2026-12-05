@@ -1750,6 +1750,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "hideCarrier",
   ]);
 });
 
