@@ -526,6 +526,10 @@ test("a measurement feeds a candidate by the map its own measurement took its be
   assert.equal(row.stock.runs, 3);
   assert.equal(row.stock.chest.stone, 2);
   assert.equal(row.stock.chest.berry, 5);
+  assert.ok(
+    result.maps[0].practiceIn.smallItemGathering > PRACTICE.smallItemGathering,
+    "the wall is measured with the practice of the gathering on the maps before it",
+  );
   assert.deepEqual(result.comparisons[0].candidates, [
     "feedLarder",
     "feedQuarry",
