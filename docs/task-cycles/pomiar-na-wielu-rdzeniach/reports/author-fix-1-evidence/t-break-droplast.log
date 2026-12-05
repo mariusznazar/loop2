@@ -1,0 +1,62 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/balance/threads.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ by default a measurement counts on the logical processors less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least (1.0714ms)
+✔ --jobs sets the number of threads exactly, above the default and the memory budget too, and only a number above the budget is marked so (0.1537ms)
+✔ a measurement names the threads it counts on in one line, after a warning that names the budget and the number given where that number goes beyond it (0.1397ms)
+✔ the command writes on standard error the line of the threads it counts on, and on standard output the result alone, the one it gives on one thread (201.522ms)
+✔ --jobs is a whole number of 1 or more, taken by progression and check-map alone (0.5344ms)
+✔ the progression gives the same result on one thread and on three, its comparison of a wall included (1684.1843ms)
+✔ the progression command prints the same text on one thread and on two (234.9086ms)
+✖ the map check gives the same rows on one thread and on three, each worker with the overlay laid (299.3572ms)
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (16867.5548ms)
+✔ an error a piece throws in a worker rejects the measurement with that error (81.9747ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19469.6353
+
+✖ failing tests:
+
+test at tests\balance\threads.test.mjs:275:1
+✖ the map check gives the same rows on one thread and on three, each worker with the overlay laid (299.3572ms)
+  Error: run: no map threadsEdge
+      at startOf (file:///balance/engine.mjs:206:19)
+      at runOnce (file:///balance/engine.mjs:324:19)
+      at file:///balance/engine.mjs:469:30
+      at Array.map (<anonymous>)
+      at Object.runSeeds (file:///balance/engine.mjs:469:16)
+      at MessagePort.<anonymous> (file:///balance/worker.mjs:16:46)
+      at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+      at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28)
+
+test at tests\balance\threads.test.mjs:309:1
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (16867.5548ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+    '| Map | Program | Solved (seeds 1-500) | Median game minutes of solved runs | Deaths by cause | Runs at the cap | Pieces taken per map run (24 real hours, seeds 1-100) | Pieces put in per map run (24 real hours, seeds 1-100) | Map runs ended in death (24 real hours, seeds 1-100) |\n' +
+      '| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n' +
+  +   '| Próba | P4 | 97 % | 352 | cold 15 | 0 | 0 | 1.27 | 2.5 % |\n'
+  -   '| Próba | P4 | 76.4 % | 373 | cold 118 | 0 | 0 | 1.6 | 26 % |\n'
+  
+      at TestContext.<anonymous> (file:///tests/balance/threads.test.mjs:351:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '| Map | Program | Solved (seeds 1-500) | Median game minutes of solved runs | Deaths by cause | Runs at the cap | Pieces taken per map run (24 real hours, seeds 1-100) | Pieces put in per map run (24 real hours, seeds 1-100) | Map runs ended in death (24 real hours, seeds 1-100) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Próba | P4 | 97 % | 352 | cold 15 | 0 | 0 | 1.27 | 2.5 % |\n',
+    expected: '| Map | Program | Solved (seeds 1-500) | Median game minutes of solved runs | Deaths by cause | Runs at the cap | Pieces taken per map run (24 real hours, seeds 1-100) | Pieces put in per map run (24 real hours, seeds 1-100) | Map runs ended in death (24 real hours, seeds 1-100) |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| Próba | P4 | 76.4 % | 373 | cold 118 | 0 | 0 | 1.6 | 26 % |\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

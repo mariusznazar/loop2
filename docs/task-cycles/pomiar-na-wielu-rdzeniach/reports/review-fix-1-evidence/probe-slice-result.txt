@@ -1,0 +1,6 @@
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (183.3648ms)
+ℹ pass 9
+ℹ fail 1
+✖ failing tests:
+✖ the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds (183.3648ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
