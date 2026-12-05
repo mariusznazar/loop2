@@ -6897,17 +6897,20 @@ The backpack's cap counts the pieces of all items together, and its height is th
 - **Relations:** none
 - **Verification:** tests: the backpack's cap counting the pieces of all items together — in
   gathering, „Obchód” included, in what a map run takes in and in „Plecak 7/15” under the scene —
-  and standing at the character's carrying capacity, also where it is other than 15; a new
-  character's carrying capacity of 15. For the height raised by the item worn on „Plecy” and for
-  the character skill trees having no branch that raises carrying capacity, an agent compares a
-  change with the part no invariant and no test holds:
+  and standing, with nothing worn on „Plecy”, at the character's carrying capacity, also where it
+  is other than 15; a new character's carrying capacity of 15; the height raised by the item worn
+  on „Plecy” by the pieces its data give — in the backpack's cap, in what a send, the first map run
+  of an earning loop and a judging take in, in what a completion brings out, in what a beaten
+  attack leaves and in what the load of a saved game state admits — with carrying capacity left as
+  it is, and nothing raised by that item while it lies in the backpack. For a gathering and the
+  line of the backpack under the scene with that item worn and for the character skill trees having
+  no branch that raises carrying capacity, an agent compares a change with the part no invariant
+  and no test holds:
   - complies: a branch of the gathering tree that shortens a gathering, carrying capacity staying
     15; a character wearing the item of „Plecy” gathering until its backpack holds its carrying
     capacity and the pieces that item adds
   - violates: „Mocne plecy”, a branch of the gathering tree that raises carrying capacity by 5
-    pieces for each rank; the item of „Plecy” raising the carrying capacity of the character's
-    traits; a backpack raised by that item while it lies in the backpack; a gathering stopped at
-    the carrying capacity while the item is worn
+    pieces for each rank; a gathering stopped at the carrying capacity while the item is worn
 - **Origin:** none
 
 *Rationale:* The scope accepted for the first version of the game caps the backpack at 15 pieces taken together, and that is what a backpack holds with nothing worn on „Plecy”. Carrying capacity belongs to the character, apart from a stricter cap a game map may add, and it acts beyond one action of the character — on gathering and on packing for a trip — so it describes the character as a trait, a number that acts always; a number that acts in one action alone belongs to the tree of that action's character skill, never to a trait. A character founded in a team carries it too. The team's chest takes the same rule of counting. A thing worn on „Plecy” gives the backpack more room than the trait gives, so more room is a thing the player makes and wears, and the trait stays the same at every character. In the product's own measurement on Zbocze, whose solving asks for 10 stones in the backpack, on the seeds 1 to 500, whose record is not open to a reader of the repository, its best program solved one map run, and 23 where the wolf left no loot, so room in the backpack is a likely cause there, which that measurement does not show directly. Accepted with it: the growth of a trait through a branch, which the game's concept describes, waits for a change of that scope.
@@ -8034,13 +8037,10 @@ and „Zbieranie małych przedmiotów” by a gathering, grows by it with every 
 - **Relations:** derives from D-191 · derives from D-193
 - **Verification:** tests: the pairs of an action and a target that grow each character skill in the
   data, with no character skill beyond the fifteen: the making of every item the data give a recipe,
-  a garment and the shield among them, and the dressing and the repair the data pair with an item
-  standing in the tree of its kind, and the feeding of the campfire, the lighting, the gathering,
-  the eating and the strike standing in pairs with no target, so that they take every item. For
-  the item of „Plecy”, which no test holds yet, an agent compares a change with the part no test
-  holds:
-  - complies: the making of the hide carrier growing „Wytwarzanie prostych narzędzi”
-  - violates: the making of the hide carrier growing no character skill, or a tree of its own
+  a garment, the shield and the item of „Plecy” among them, and the dressing and the repair the
+  data pair with an item standing in the tree of its kind, and the feeding of the campfire, the
+  lighting, the gathering, the eating and the strike standing in pairs with no target, so that they
+  take every item.
 - **Origin:** none
 
 *Rationale:* An item grows the skill its kin grows, so the player learns no further tree for a
@@ -8227,22 +8227,24 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   skin, the fang, the fang knife, the leather tunic and the hide shield, in the data and in the game
   minute its turns resolve, in a manual map run, and nothing again once they are known; and the
   first beaten bear bringing its fur and the fur tunic, in the data and read through the function
-  that reads the minute; „Wyrzuć” standing in the data with the event of a full backpack, brought in
+  that reads the minute; the hide carrier standing in the data with the event of a beaten wolf;
+  „Wyrzuć” standing in the data with the event of a full backpack, brought in
   the game minute of a gathering after which the backpack holds as many pieces as its height, not
   by one that leaves a place free, and nothing again once it is known. For what reveals the mushroom
   and the herb by a tile that holds them, for a wolf beaten with no room in the backpack, for the
   discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack fills the
-  backpack or a character enters a map with it full, and for the hide carrier, which no test holds
-  yet, an agent compares a change with the part no invariant and no test holds:
+  backpack or a character enters a map with it full, and for the hide carrier brought in a map run,
+  which no test holds yet, an agent compares a change with the part no invariant and no test holds:
   - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a
     wolf beaten by a character with a full backpack bringing the leather tunic and the shield; a bear
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
-    the turns resolve, and the first beaten wolf bringing the hide carrier with its other things
+    the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
+    other things in the game minute its turns resolve
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
     tile that holds it; a wolf beaten by a character with a full backpack bringing nothing, since no
     skin reached the backpack; „Wyrzuć” brought by a full backpack only where a gathering filled it;
-    the hide carrier brought only by a piece of it made
+    the first wolf beaten in a manual map run bringing its other things and not the hide carrier
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9487,8 +9489,9 @@ A map's data can set two independent whole-piece caps from zero up, one for entr
   exit, each from zero up, set one apart from the other or left unset; gathering during the run
   bounded, with nothing worn on „Plecy”, by the character's carrying capacity whatever the caps; a character entering a map whose
   entry cap is 0 with the gear in its slots whole and leaving a map whose exit cap is 0 with it.
-  For the gear counted toward a cap above 0 and for the height that the item worn on „Plecy”
-  raises, an agent compares a change with the part no invariant and no test holds:
+  For the gear counted toward a cap above 0 and for a gathering bounded by the height that the
+  item worn on „Plecy” raises, an agent compares a change with the part no invariant and no test
+  holds:
   - complies: a character with a stick in its main hand entering a map whose entry cap is 4 with
     four pieces of its trip plan, the stick staying in the hand; a character wearing the item of
     „Plecy” on a map whose entry cap is 4 entering with four pieces of its trip plan and gathering
@@ -13460,7 +13463,8 @@ Each of the twelve runs starts too with the gear the character has at the time o
   order of the seeds, solved, a death with its cause and game minute or undecided, a run that
   solves the map or dies in the game minute of the cap counting and one still going there
   undecided, and an undecided row naming the cap the data hold; the take list cut by
-  what lies in the chest, by the height of the character's backpack and by the map's entry cap, the same
+  what lies in the chest, by the height of the character's backpack, which the item worn on „Plecy”
+  raises, and by the map's entry cap, the same
   for all twelve runs, with nothing leaving the chest and the character's skills and traits as they
   stand acting in the runs; a judging changing nothing of the game — the chest, the character's
   practice and ranks, the uses of the resurrection, the Understanding, the programs, a manual map
@@ -13471,16 +13475,12 @@ Each of the twelve runs starts too with the gear the character has at the time o
   taking nothing of the gear or the chest of a character at the camp, in an earning loop and beside
   a manual map run; each of the twelve runs starting from the counts of blows of the character and from the club piece of its
   gear with the wear it holds, a club piece one blow from its own blows breaking at its first strike, and the
-  judging changing none of the counts and none of the piece. For the gear the twelve runs start with
-  and for the height that the item worn on „Plecy” raises, an agent compares a change with the
-  part no test holds yet:
+  judging changing none of the counts and none of the piece. For the gear the twelve runs start
+  with, an agent compares a change with the part no test holds yet:
   - complies: a character with a stick in its main hand judged with the stick in the hand in each of
     the twelve runs; a character in a manual map run judged with the gear it entered with, and one
-    in an earning loop with the gear set for its next map run; a character wearing the item of
-    „Plecy” judged with its take list packed above its carrying capacity, up to the height of its
-    backpack
-  - violates: a judging that starts the runs with an empty hand though the character holds a stick;
-    a judging that cuts the take list of that character at its carrying capacity
+    in an earning loop with the gear set for its next map run
+  - violates: a judging that starts the runs with an empty hand though the character holds a stick
 - **Origin:** none
 
 *Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid.
@@ -13666,9 +13666,9 @@ The item that raises the backpack's height (D-64) is named „nosidło ze skóry
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-64
-- **Verification:** tests: a stick in the main hand counted neither by the cap of the backpack nor by „Zapas poniżej” nor by the line of the backpack, burnt by no „Zasil — Patyk” and lit by no „Zapal — Patyk”; an action that takes pieces from the backpack taking none from the gear; „Wyrzuć — tłuk” taking the club of the backpack and leaving that of the main hand, and refused where the main hand alone holds a club. For „Wyrzuć — {rzecz}” with its thing in a pocket and for the name of the item of „Plecy”, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; the item of „Plecy” named „nosidło ze skóry”
-  - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket; the item of „Plecy” named „plecak” or „plecak ze skóry”
+- **Verification:** tests: a stick in the main hand counted neither by the cap of the backpack nor by „Zapas poniżej” nor by the line of the backpack, burnt by no „Zasil — Patyk” and lit by no „Zapal — Patyk”; an action that takes pieces from the backpack taking none from the gear; „Wyrzuć — tłuk” taking the club of the backpack and leaving that of the main hand, and refused where the main hand alone holds a club; the item that raises the backpack's height named „nosidło ze skóry”, with no „plecak” in its name or its plural forms. For „Wyrzuć — {rzecz}” with its thing in a pocket, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is
+  - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket
 - **Origin:** none
 
 *Rationale:* a piece in the gear is what the character works with, not what it carries; counted in the backpack it would take room of the cap from what the character carries, and a campfire could burn the stick of the hand. The item of „Plecy” keeps off the word „plecak” because „Załóż — plecak” beside the line of the backpack, „Plecak {pieces}/{cap}”, would give one word two meanings. Accepted with it: „plecak” is the word that first comes to mind for such a thing, which carries another name.
@@ -13687,9 +13687,9 @@ The data of the item that raises the backpack's height (D-64), the hide carrier,
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-451
-- **Verification:** tests: the data's slots, each of one place and holding one piece, the three pockets of one place; the place each item of the data fits, and every other item of the data fitting none; an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit, a piece of clothing and of the shield in a saved game state among them; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the hatchet fitting the pockets of the belt and no other slot, „Załóż” taking it among its targets and no strike doing so; „Załóż — Toporek” putting a hatchet of the backpack into a pocket. For a strike and a shield beside a hatchet in a pocket, and for the slot „Plecy” and the item that fits it, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: a strike with a club in the main hand and a hatchet in a pocket dealing the damage it deals with no hatchet, and the shield of the second hand taking off a blow what it takes with no hatchet; the data holding nine slots, „Plecy” among them, which the hide carrier alone fits
-  - violates: a hatchet in a pocket changing the damage of a strike or what the shield takes off a blow; a gear of eight slots, with the backpack raised by a property of the character; the hide carrier put into a pocket of the belt, or another item of the data put on „Plecy”
+- **Verification:** tests: the data's slots, each of one place and holding one piece, the three pockets of one place; the place each item of the data fits, and every other item of the data fitting none; an item whose data name no place fitting no slot, and a piece refused in a slot whose place it does not fit, a piece of clothing and of the shield in a saved game state among them; the strike taking its weapon from the main hand and from no pocket or other slot, „Uderz — Tłuk” with the club in a pocket alone reading the lack of the club; the hatchet fitting the pockets of the belt and no other slot, „Załóż” taking it among its targets and no strike doing so; „Załóż — Toporek” putting a hatchet of the backpack into a pocket; the nine slots, „Plecy” the last, which the item that raises the backpack's height alone fits, and, in a saved game state, that item refused in a pocket and on the head and another item refused on „Plecy”. For a strike and a shield beside a hatchet in a pocket, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: a strike with a club in the main hand and a hatchet in a pocket dealing the damage it deals with no hatchet, and the shield of the second hand taking off a blow what it takes with no hatchet
+  - violates: a hatchet in a pocket changing the damage of a strike or what the shield takes off a blow
 - **Origin:** none
 
 *Rationale:* the gear has from the start the places of a character in a game of roles, so items of later kinds find their place with no change of its shape. The head, the torso and the legs are what the character has on, the hands what it wields and the pockets what it has at hand. A slot holds one piece, so that a piece with numbers of its own needs no stack to split. Food, fuel, the torch, herbs and the loot are what the character carries and uses from the backpack, neither worn nor wielded, so they fit no slot. Accepted with it: three pockets is a number set before the numbers of the maps that need them are; and the split into the main hand and the second settles the weapon held in two hands before there are items. The club is wielded as the stick is, so it fits the main hand, and the rope stays out of the pockets, which keep the bandages at hand, since the repair is not carried out in combat. The hatchet is a thing the character has at hand and no weapon, so it stays in a pocket, the choice of what the hands hold stands as before and no swap in a fight is needed for it. Accepted with it: a hatchet in a pocket takes the place of a bandage there. „Plecy” is a place for what gives the backpack more room, a thing made and worn as clothing is, so that a later thing of that kind is a row of data. Accepted with it: one slot more on the screen Postać, on a phone too.
@@ -13849,16 +13849,17 @@ The item worn on „Plecy” does not wear, and the raise it gives the backpack'
   earning loop; and the wear of a shield one blow at each creature's blow that reaches it with damage
   above 0 after a dodge, a blow a dodge brought to 0 wearing none, the wear kept in its piece from one
   encounter to the next, and its break at its last blow leaving the second hand empty and the record
-  of that turn holding nothing of the break. For the carry
-  of a shield's wear through a map run, for the chronicle at a break and for the item of „Plecy”,
-  which no test holds yet, an agent compares a change with the part no
-  test holds:
+  of that turn holding nothing of the break; the item of „Plecy” counted in pieces in the data, with
+  nothing that wears it and nothing drawn at its making, its raise a number of its row. For the carry
+  of a shield's wear through a map run, for the chronicle at a break and for the item of „Plecy”
+  worn through the game minutes of map runs, which no test holds yet, an agent compares a change
+  with the part no test holds:
   - complies: a cap that breaks in a manual map run, the chronicle of that map run holding no entry
     of it; the item of „Plecy” raising the backpack by the same pieces after many map runs as when
     it was made
   - violates: a shield that enters its next map run with the blows it took set back to nothing; an
     entry of the chronicle at the break of a piece of clothing or of a shield; an item of „Plecy”
-    that wears with the minutes it is worn, or whose raise is drawn at its making
+    that wears with the minutes it is worn
 - **Origin:** none
 
 *Rationale:* A garment acts all the time it is worn and a shield only at a blow, so each wears by
