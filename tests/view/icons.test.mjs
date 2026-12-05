@@ -126,11 +126,14 @@ const CHANGES = "zmienione (bez tła, jasny kolor)";
 /**
  * How each icon file differs from its source. The files copied from the source repository had a
  * black background removed and the shape drawn light; `wood-pile.svg` was taken from its page as
- * the download with no background, so only its colour was changed; `hatchet.svg` the same way.
+ * the download with no background, so only its colour was changed; `hatchet.svg`, `trash-can.svg` and
+ * `knapsack.svg` the same way.
  */
 const CHANGES_OF = {
   "wood-pile": "zmienione (zmieniony kolor)",
   hatchet: "zmienione (zmieniony kolor)",
+  "trash-can": "zmienione (zmieniony kolor)",
+  knapsack: "zmienione (zmieniony kolor)",
 };
 const changesOf = (icon) => CHANGES_OF[icon] ?? CHANGES;
 
@@ -214,14 +217,16 @@ const TITLES = {
   "fur-shirt": "Fur shirt icon",
   "tribal-shield": "Tribal shield icon",
   hatchet: "Hatchet icon",
+  "trash-can": "Trash can icon",
+  knapsack: "Knapsack icon",
 };
 
 /**
  * The icons of the items, one line each, the first lines of the section: the resources', the rope's
  * and the club's, the bandage's, whose icon is the first aid kit's and which no map holds, and
  * the catalog's six, then the loot of the beaten creatures, the three weapons, the five pieces of
- * clothing, the shield and the hatchet, in the order of the data (items.ts). The mushroom and the herb are resources, so
- * they take their words from their resource row.
+ * clothing, the shield and the hatchet, and last the item of „Plecy”, in the order of the data (items.ts).
+ * The mushroom and the herb are resources, so they take their words from their resource row.
  */
 const ITEM_ICONS = [
   { name: "patyk", icon: "wood-stick" },
@@ -251,6 +256,7 @@ const ITEM_ICONS = [
   { name: "kaftan z futra", icon: "fur-shirt" },
   { name: "tarcza ze skóry", icon: "tribal-shield" },
   { name: "toporek", icon: "hatchet" },
+  { name: "nosidło ze skóry", icon: "knapsack" },
 ];
 
 /** Where the lines of the section after the items' stand: the two campfires' and the actions'. */
@@ -267,6 +273,7 @@ const ACTION_ICONS = [
   { name: "Wędruj", icon: "hiking" },
   { name: "Idź, Idź — ognisko", icon: "direction-sign" },
   { name: "Zbierz, Obchód", icon: "grab" },
+  { name: "Wyrzuć", icon: "trash-can" },
   { name: "Wytwórz — ognisko, Wytwórz", icon: "claw-hammer" },
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
   { name: "Zasil", icon: "logging" },

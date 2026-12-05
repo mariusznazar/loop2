@@ -138,8 +138,8 @@ AUTHORS = {
 # game-icons-animal-hide-title, game-icons-saber-tooth-title, game-icons-plain-dagger-title,
 # game-icons-stone-spear-title, game-icons-bone-knife-title, game-icons-paw-title,
 # game-icons-winter-hat-title, game-icons-poncho-title, game-icons-trousers-title,
-# game-icons-leather-vest-title, game-icons-fur-shirt-title, game-icons-tribal-shield-title and
-# game-icons-hatchet-title).
+# game-icons-leather-vest-title, game-icons-fur-shirt-title, game-icons-tribal-shield-title,
+# game-icons-hatchet-title, game-icons-trash-can-title and game-icons-knapsack-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -195,6 +195,8 @@ TITLES = {
     "fur-shirt.svg": "Fur shirt icon",
     "tribal-shield.svg": "Tribal shield icon",
     "hatchet.svg": "Hatchet icon",
+    "trash-can.svg": "Trash can icon",
+    "knapsack.svg": "Knapsack icon",
 }
 
 REACT_DRIVER = r"""
