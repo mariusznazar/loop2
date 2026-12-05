@@ -26,6 +26,7 @@ import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 import { backpackCount } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import {
   clipTrip,
@@ -773,7 +774,7 @@ test("sendTake at an unsolved map is cut by the map's entry cap of 4 before the 
 
 /**
  * A game whose team's only character, Tester, has the chest's 40 berries to take and a trip plan taking
- * 40 of them; `wornOnBack` puts the item of „Plecy” on the character's gear before the send.
+ * 40 of them; `wornOnBack` puts the item of „Plecy” on the character's gear before any map run starts.
  */
 function carryingBerries(wornOnBack) {
   let state = createCharacter(withEdgeSolved(newGame()), "Tester").state;
@@ -797,7 +798,8 @@ function carryingBerries(wornOnBack) {
 }
 
 // The height of the backpack is the carrying capacity raised by the item worn on „Plecy” (D-64); the
-// send takes in up to it and the completion brings out up to it (the invariant trip-transfer).
+// send and the start of an earning loop take in up to it and the completion brings out up to it (the
+// invariant trip-transfer).
 test("a send takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-64 "Carrying capacity is 15 pieces"
@@ -814,6 +816,24 @@ test("a send takes in up to the height of the backpack the item worn on „Plecy
     15 + raise,
     "no other piece in the backpack",
   );
+});
+
+test("the first map run of an earning loop takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
+  // invariant: trip-transfer
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "Carrying capacity is 15 pieces"
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  const looping = startLoop(
+    solvedForest(carryingBerries(true)),
+    { mapId: "forest", characterId: 1 },
+    23,
+  ).state;
+  assert.deepEqual(
+    looping.loops[1].run.character.backpack,
+    backpackOf({ berry: 15 + raise }),
+  );
+  assert.deepEqual(looping.team.chest.pieces, { berry: 40 - (15 + raise) });
 });
 
 test("a completion brings out up to the height of the backpack the item worn on „Plecy” raises", () => {
