@@ -1,6 +1,0 @@
-cmp base-full.out head-full-default.out: exit 0
-56a3a12ed21ad54ef968311dde641e95bbc6f5658cbd71c8432faafc9b321aa1 *base-full.out
-56a3a12ed21ad54ef968311dde641e95bbc6f5658cbd71c8432faafc9b321aa1 *head-full-default.out
-  379 24053 base-full.out
-  379 24053 head-full-default.out
-  758 48106 total

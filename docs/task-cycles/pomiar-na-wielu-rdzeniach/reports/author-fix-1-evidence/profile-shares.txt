@@ -1,6 +1,0 @@
-check-map, 19 threads, profiled with node --cpu-prof (code bb0f527a):
-main CPU.20261205.161106.31624.0.001.cpuprofile: js 0.3 s gc 0.1 s program 0.4 s idle 57.5 s
-workers 19: js 1057.4 s gc 32.9 s program 1.4 s idle 11.7 s; gc share of busy 3.0 %
-full progression, 19 threads, profiled with node --cpu-prof (code bb0f527a):
-main CPU.20261205.161627.35080.0.001.cpuprofile: js 3.6 s gc 1.2 s program 9.5 s idle 256.1 s
-workers 19: js 5017.9 s gc 72.1 s program 5.5 s idle 36.7 s; gc share of busy 1.4 %
