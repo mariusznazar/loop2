@@ -158,6 +158,7 @@ test("of a kind kept piece by piece, „Wyrzuć — tłuk” takes the piece tha
 test("with the club on the gear and none in the backpack, „Wyrzuć — tłuk” is refused as „brakuje 1 × tłuk” and the program picks the next rule", () => {
   // decision: D-380 "„Wyrzuć — {rzecz}” with none in the backpack reads „brakuje 1 × {rzecz}”"
   // decision: D-484 "Where the backpack holds no piece of the item, the program passes over a rule with „Wyrzuć — {rzecz}” and picks a later one"
+  // decision: D-455 "„Wyrzuć — {rzecz}” (D-484), which takes a piece from the backpack too, takes none from the gear."
   assert.ok(ACTIONS.drop, "precondition: the action drop is in the data");
   const run = runWith({
     gear: { mainHand: "club" },
@@ -181,6 +182,7 @@ test("with the club on the gear and none in the backpack, „Wyrzuć — tłuk�
 // slot when it takes the backpack's piece.
 test("with a club on the gear and one in the backpack, „Wyrzuć — tłuk” takes the backpack's and leaves the gear as it was", () => {
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute and takes one piece of its item out of the backpack, never out of the gear."
+  // decision: D-455 "„Wyrzuć — {rzecz}” (D-484), which takes a piece from the backpack too, takes none from the gear."
   assert.ok(ACTIONS.drop, "precondition: the action drop is in the data");
   const gearPiece = clubPiece(11, 18);
   const backpackPiece = clubPiece(13, 22);
