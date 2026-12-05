@@ -122,6 +122,42 @@ test("the cap of a hand-made character is its carrying capacity", () => {
   assert.equal(backpackCap({ traits: { carryingCapacity: 0 } }), 0);
 });
 
+test("the backpack's cap is the carrying capacity while nothing is worn on „Plecy”", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "Carrying capacity is 15 pieces"
+  const { character } = sent().run;
+  assert.equal(character.gear.back, null);
+  assert.equal(backpackCap(character), 15);
+});
+
+test("the item worn on „Plecy” raises the backpack's cap by the pieces its row gives, and carrying capacity stays 15", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "Carrying capacity is 15 pieces"
+  const { character } = sent().run;
+  const worn = {
+    ...character,
+    gear: { ...character.gear, back: "hideCarrier" },
+  };
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(
+    Number.isInteger(raise) && raise > 0,
+    `the raise of the row ${raise}`,
+  );
+  assert.equal(backpackCap(worn), 15 + raise);
+  assert.deepEqual(worn.traits, { carryingCapacity: 15 });
+});
+
+test("the item of „Plecy” in the backpack raises nothing, and counts as the pieces it is", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const { character } = sent().run;
+  const packed = {
+    ...character,
+    backpack: { ...character.backpack, hideCarrier: 1 },
+  };
+  assert.equal(backpackCap(packed), 15);
+  assert.equal(backpackCount(packed.backpack), 1);
+});
+
 test("newMapRun takes the traits it is given, and a new character's without them", () => {
   // decision: D-64 "Carrying capacity is 15 pieces"
   const given = newMapRun(forest, 1, NO_RULES, SENT, {

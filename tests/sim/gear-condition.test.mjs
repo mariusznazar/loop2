@@ -1,7 +1,7 @@
 // The condition „Puste — {miejsce}” of a program rule: it holds where the place it names holds nothing,
 // it names a place only by its kind, its targets are the places some item of the data fits, and the
 // program check refuses any other place. The expectations come from D-459 (what the condition asks),
-// D-443 (the targets follow from the items' data), D-456 (the places of the gear and the three pockets),
+// D-443 (the targets follow from the items' data), D-456 (the places of the gear, the three pockets and „Plecy”),
 // D-126 and D-290 (a rule outside the repertoire and the place of the condition in the pick) in
 // foundations/decisions.md; every gear and every expected value is written out here.
 import assert from "node:assert/strict";
@@ -34,6 +34,7 @@ const NO_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** A map run of Las at minute 0 with no program rules and the given gear, the rest as a new run has it. */
@@ -92,6 +93,7 @@ const GEAR_PLACES = [
   "torso",
   "legs",
   "pocket",
+  "back",
 ];
 
 /** The check of a program whose one rule asks for the empty place `place`. */

@@ -10,6 +10,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { BALANCE, INITIAL_SEED } from "../../dist/browser/sim/data/balance.js";
+import { GEAR_PLACES, GEAR_SLOTS } from "../../dist/browser/sim/data/gear.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
@@ -861,7 +862,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage, the catalog's items and the toporek, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek and the hide carrier, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -893,6 +894,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "hideCarrier",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
   // the row holds them, and a change of the data alone changes them.
@@ -1146,6 +1148,75 @@ test("the clothing and the shield are rows of the data with their words, their r
   }
 });
 
+// The hide carrier, the item worn on „Plecy”: a counted item of the catalog, made and worn like the
+// clothing, that raises the backpack's height by the pieces its row gives and does not wear (D-64,
+// D-455, D-456, D-479, D-481). Its raise is read from the row, not pinned, since the balance tuning
+// sets the number.
+test("the hide carrier is a counted item of the catalog, named with no word „plecak”, fitting „Plecy” alone, made from 2 wolf's skins and 1 rope in 20 game minutes, and holding no wear", () => {
+  // decision: D-455 "The item that raises the backpack's height (D-64) is named „nosidło ze skóry”, neither „plecak” nor a name that holds the word „plecak”, which names the container a character always has."
+  // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
+  // decision: D-481 "The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making."
+  // decision: D-479 "The making of the item that raises the backpack's height (D-64) grows „Wytwarzanie prostych narzędzi” too."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const item = ITEMS.hideCarrier;
+  assert.ok(item, "the item of the data");
+  assert.deepEqual(
+    [item.name, item.plural.few, item.plural.many],
+    ["nosidło ze skóry", "nosidła ze skóry", "nosideł ze skóry"],
+  );
+  assert.equal(
+    [item.name, item.plural.few, item.plural.many].some((word) =>
+      word.includes("plecak"),
+    ),
+    false,
+  );
+  assert.deepEqual(item.revealedBy, { kind: "beaten", creature: "wolf" });
+  assert.equal(item.keeping, "counted");
+  assert.equal(item.fits, "back");
+  assert.deepEqual(item.recipe, {
+    uses: [
+      { item: "wolfHide", count: 2 },
+      { item: "rope", count: 1 },
+    ],
+    minutes: 20,
+  });
+  const raise = item.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  for (const absent of [
+    "weapon",
+    "clothing",
+    "shield",
+    "tool",
+    "serves",
+    "drawn",
+    "binding",
+    "repair",
+  ])
+    assert.equal(item[absent], undefined, `hideCarrier ${absent}`);
+});
+
+test("the slots of the gear are nine, the ninth „Plecy” last after the pockets, and the item of „Plecy” is the last row of the items' data", () => {
+  // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
+  // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
+  assert.deepEqual(Object.keys(GEAR_SLOTS), [
+    "mainHand",
+    "secondHand",
+    "head",
+    "torso",
+    "legs",
+    "pocket1",
+    "pocket2",
+    "pocket3",
+    "back",
+  ]);
+  assert.equal(GEAR_SLOTS.back, "back");
+  assert.equal(GEAR_PLACES.back.name, "Plecy");
+  assert.equal(Object.keys(ITEMS).at(-1), "hideCarrier");
+  // The action drop („Wyrzuć”, D-484) stands right after patrol in the actions' data.
+  const actions = Object.keys(ACTIONS);
+  assert.equal(actions.indexOf("drop"), actions.indexOf("patrol") + 1);
+});
+
 test("the bandage is no resource and lies on no map", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
   assert.equal("bandage" in RESOURCES, false);
@@ -1228,6 +1299,7 @@ test("every item of a resource takes its words from the resource, and every item
         "furTunic",
         "hideShield",
         "stoneHatchet",
+        "hideCarrier",
       ].includes(id)
     )
       continue;
@@ -1266,6 +1338,7 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       fiberLeggings: "legs",
       hideShield: "secondHand",
       stoneHatchet: "pocket",
+      hideCarrier: "back",
     },
   );
 });
@@ -1364,6 +1437,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "leatherTunic" },
           { action: "craft", item: "furTunic" },
           { action: "craft", item: "hideShield" },
+          { action: "craft", item: "hideCarrier" },
         ],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
@@ -1505,7 +1579,14 @@ const ROWS = [
     event: { kind: "beaten", creature: "wolf" },
     actions: [],
     conditions: [],
-    items: ["wolfHide", "wolfFang", "fangKnife", "leatherTunic", "hideShield"],
+    items: [
+      "wolfHide",
+      "wolfFang",
+      "fangKnife",
+      "leatherTunic",
+      "hideShield",
+      "hideCarrier",
+    ],
   },
   {
     event: { kind: "beaten", creature: "bear" },
@@ -1577,6 +1658,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // decision: D-121 "The first gathered stone brings the hatchet as well."
+  // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
     const is = (def) => JSON.stringify(def.revealedBy) === label;

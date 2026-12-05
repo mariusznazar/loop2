@@ -1,13 +1,15 @@
 // The loot of a beaten attack (D-480): a beaten wolf leaves its skin and its fang, a beaten bear its fur, and
 // a fox nothing. The pieces come into the backpack in the minute the turns of the encounter resolve, in the
-// order of the creature's row, each while the backpack has room under its cap of all pieces together (D-64);
-// what has no room is lost (D-460). No attack that is not beaten leaves loot, and the event of the loot follows
-// the events of the turns (D-340). Expected values are written out here from the rows of the data and the
-// decision's examples: a backpack of 15 pieces, a wolf of 8 kicks and a bear of 10 blows of a club.
+// order of the creature's row, each while the backpack has room under its height, the cap of all pieces
+// together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
+// is not beaten leaves loot, and the event of the loot follows the events of the turns (D-340). Expected
+// values are written out here from the rows of the data and the decision's examples: a backpack of 15
+// pieces, a wolf of 8 kicks and a bear of 10 blows of a club.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
@@ -30,14 +32,16 @@ const CLUB = programFromRules(rule({ kind: "strike", item: "club" }));
 const NOTHING = programFromRules();
 
 /**
- * A map run of Las at minute 0 whose character holds `backpack` in counts and `backpackPieces`, whose body
- * holds `health`, and whose encounter with `creature` resolves in the next game minute.
+ * A map run of Las at minute 0 whose character holds `backpack` in counts and `backpackPieces`, wears the
+ * `gear` given beside the empty slots, whose body holds `health`, and whose encounter with `creature`
+ * resolves in the next game minute.
  */
 function encounter({
   program,
   creature = "wolf",
   backpack = {},
   backpackPieces = [],
+  gear = {},
   health = 100,
 }) {
   const { run } = newMapRun(MAPS.forest, 1, program, {
@@ -51,6 +55,7 @@ function encounter({
       ...run.character,
       backpack: { ...run.character.backpack, ...backpack },
       backpackPieces,
+      gear: { ...run.character.gear, ...gear },
     },
     activeCombat: { creatureId: creature, attackMinute: 0, resolveMinute: 1 },
   };
@@ -77,7 +82,7 @@ test("the rows of the data give a wolf its skin and fang, a bear its fur, and a 
 
 test("a beaten wolf with room puts its skin and its fang into the backpack in the minute its turns resolve, then the loot event", () => {
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK });
 
   assert.equal(
@@ -100,7 +105,7 @@ test("a beaten wolf with room puts its skin and its fang into the backpack in th
 
 test("a beaten wolf with room for one piece takes the skin and loses the fang, in the order of the row", () => {
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK, backpack: { stone: 14 } });
 
   assert.equal(run.character.backpack.wolfHide, 1);
@@ -146,12 +151,63 @@ test("a row that leaves more pieces of an item than the backpack has room for ta
 });
 
 test("a beaten wolf with a full backpack takes nothing and loses both pieces", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK, backpack: { stone: 15 } });
 
   assert.equal(run.character.backpack.wolfHide, 0);
   assert.equal(run.character.backpack.wolfFang, 0);
   assert.equal(run.character.backpack.stone, 15);
+  assert.deepEqual(
+    events.find((event) => event.kind === "looted"),
+    {
+      kind: "looted",
+      minute: 1,
+      creature: "wolf",
+      taken: [],
+      lost: [entry("wolfHide", 1), entry("wolfFang", 1)],
+    },
+  );
+});
+
+// The height of the backpack with the item worn on „Plecy” is 15 raised by the pieces its row gives, so
+// the loot is bounded by that height (D-64). The raise is read from the row, never pinned here.
+const RAISE = ITEMS.hideCarrier?.carries?.pieces;
+const WORN_ON_BACK = { back: "hideCarrier" };
+
+test("a beaten wolf takes its loot up to the height the item worn on „Plecy” raises, and loses what is left", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
+  assert.ok(Number.isInteger(RAISE) && RAISE > 0, `the raise ${RAISE}`);
+  // One piece of room under the height: the skin fits, the fang is lost.
+  const { run, events } = resolve({
+    program: KICK,
+    backpack: { stone: 15 + RAISE - 1 },
+    gear: WORN_ON_BACK,
+  });
+  assert.equal(run.character.backpack.wolfHide, 1);
+  assert.equal(run.character.backpack.wolfFang, 0);
+  assert.deepEqual(
+    events.find((event) => event.kind === "looted"),
+    {
+      kind: "looted",
+      minute: 1,
+      creature: "wolf",
+      taken: [entry("wolfHide", 1)],
+      lost: [entry("wolfFang", 1)],
+    },
+  );
+});
+
+test("a beaten wolf with the backpack at the height the item worn on „Plecy” raises takes nothing", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  assert.ok(Number.isInteger(RAISE) && RAISE > 0, `the raise ${RAISE}`);
+  const { run, events } = resolve({
+    program: KICK,
+    backpack: { stone: 15 + RAISE },
+    gear: WORN_ON_BACK,
+  });
+  assert.equal(run.character.backpack.wolfHide, 0);
+  assert.equal(run.character.backpack.wolfFang, 0);
   assert.deepEqual(
     events.find((event) => event.kind === "looted"),
     {
