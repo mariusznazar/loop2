@@ -19,17 +19,17 @@
 // lays a missing item is tried fed too, by manual runs of the map that supplied its own stock (D-477).
 // The runs of a stock wear the gear the caller gives and buy the ranks of the program of their map.
 // The character that brings out the stock and the one measured buy ranks from the same practice, so
-// its points are spent twice. Each map run of the measurement itself is stepped by the engine, so it ends as it ends
-// in the game (invariant instrument-game-agreement). The result is data, and its table names no program
-// by more than a label (D-428); the file is written by `balance/cli.mjs` alone. A map that another map
-// opens is also measured with the character built for that opener, the practice and the stock of the
-// maps before the opener, so that the map and its opener are compared with one character on both
-// (D-448); the measurement of the map from the maps before it stays as it is. Where the caller names the
-// program that holds the thing a wall asks for, each requested map is also compared with and without it
-// (D-468): two rows of the map's own check, the best other program and the named one, so both are
-// measured with the map's own character and the stock of its candidates. The caller may name further
-// programs that hold the thing too: they are left out of the row without it alone, and stay in the
-// measurement of each map.
+// its points are spent twice. Each map run of the measurement itself is stepped by the engine, so
+// it ends as it ends in the game (invariant instrument-game-agreement). The result is data, and its
+// table names no program by more than a label (D-428); the file is written by `balance/cli.mjs`
+// alone. A map that another map opens is also measured with the character built for that opener,
+// the practice and the stock of the maps before the opener, so that the map and its opener are
+// compared with one character on both (D-448); the measurement of the map from the maps before it
+// stays as it is. Where the caller names the program that holds the thing a wall asks for, each
+// requested map is also compared with and without it (D-468): two rows of the map's own check, the
+// best other program and the named one, so both are measured with the map's own character and the
+// stock of its candidates. The caller may name further programs that hold the thing too: they are
+// left out of the row without it alone, and stay in the measurement of each map.
 
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
 import { SKILLS } from "../dist/browser/sim/data/skills.js";
@@ -145,7 +145,10 @@ function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
   return attemptOf(state, take, runs, candidate.mapId);
 }
 
-/** The state with its one character holding the ranks the program of `run` buys from `practice`, those of the passive `branches` it names among them, and going with that program. */
+/**
+ * The state with its one character holding the ranks `program` buys from `practice`, those of the
+ * passive `branches` it names among them, and going with that program.
+ */
 function withProgram(state, { program, branches }, practice) {
   const [character] = state.team.characters;
   const skills = skillsFor(program, practice, branches);
@@ -229,10 +232,11 @@ function bestAttempt(attempts, take) {
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
  * (`{ mapId, program, branches, feed }`, each map solved, each program its best and `branches` the
- * passive branches it names), with the character's `practice`: the attempt on one map from an empty chest that holds the whole list in the fewest runs,
- * the earliest of equals. Only where none holds it, each candidate that has a feed
- * (`{ mapId, program, branches, target }`: its supplier's map, best program and the passive branches
- * it names, and the list a fill brings the chest to) and whose map lays an own item, one the nearest of those attempts lacks, is tried fed too,
+ * passive branches it names), with the character's `practice`: the attempt on one map from an empty
+ * chest that holds the whole list in the fewest runs, the earliest of equals. Only where none holds
+ * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best
+ * program and the passive branches it names, and the list a fill brings the chest to) and whose map
+ * lays an own item, one the nearest of those attempts lacks, is tried fed too,
  * and the stock is the attempt that comes best of all, those from an empty chest standing first
  * (D-477). Gives `{ runs, complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock
  * came from a fed attempt; the chest's counts and, beside them, the pieces of the kinds kept piece by
