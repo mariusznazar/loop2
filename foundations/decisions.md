@@ -6361,7 +6361,7 @@ The game composes the name of a rung in the code of the game maps' data (`src/br
 
 ### D-466 — Where does a new map stand in the order of the game maps' data?
 
-A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map, and, where the map opening it opens no map yet, right after the map opening it. The maps that one map opens stand in the order in which they were added, each followed at once by its line of rungs, so the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — matecznik, Las — jar, and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data between Las — głębiej IV and Las — matecznik. The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included.
+A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map, and, where the map opening it opens no map yet, right after the map opening it. The maps that one map opens stand in the order in which they were added, each followed at once by its line of rungs, so the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — matecznik, Las — jar, and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data between Las — głębiej IV and Las — matecznik. The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -9500,22 +9500,26 @@ A map's data can set two independent whole-piece caps from zero up, one for entr
 
 ### D-188 — Where does the player learn that a map cuts the trip plan?
 
-On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the character's carrying capacity. The same line stands on the screen of a map run beside „Restart” for the current copy and map; when carrying capacity itself clips the plan and the map does not, this line is absent.
+On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-170 · derives from D-179 · derives from D-187
+- **Relations:** derives from D-170 · derives from D-179 · derives from D-187 · derives from D-64
 - **Verification:** tests: the line „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n}
   sztuk.” at a character on the card of a map and, for the current copy and map, on the screen of
   a map run beside „Restart”, standing when the map's entry cap is below the smaller of the take
-  list's requested total and the character's carrying capacity, whatever the chest holds, and
-  absent when the carrying capacity alone clips the plan or the plan fits. For the role of the
-  line, an agent compares a change with the part no test holds:
-  - complies: the line in `warning` on the card of a map and beside „Restart”
-  - violates: the line in `text-secondary` or in `danger`
+  list's requested total and the height of the character's backpack, whatever the chest holds, and
+  absent when the backpack's height alone clips the plan or the plan fits. For the role of the
+  line and for the height that the item worn on „Plecy” raises, which no test holds yet, an agent
+  compares a change with the part no test holds:
+  - complies: the line in `warning` on the card of a map and beside „Restart”; the line standing for
+    a character wearing the item of „Plecy” whose plan asks for more than a map lets in, the map's
+    entry cap standing above its carrying capacity and below the height of its backpack
+  - violates: the line in `text-secondary` or in `danger`; the line absent there, the entry cap
+    compared with the carrying capacity
 - **Origin:** none
 
-*Rationale:* The player can see the cut before either kind of start, at the cost of keeping the same comparison at two places. A „Restart” is a map run, and a map run begins with entering the map, so the plan of the copy over the map's cap enters cut at a „Restart” and the player has to learn of it beforehand. The line compares the entry cap with the smaller of the take list's total and the carrying capacity, so it speaks of the map only when the map cuts the plan and not the backpack; when carrying capacity alone cuts it, the backpack already shows its cap as „Plecak {pieces}/{cap}”.
+*Rationale:* The player can see the cut before either kind of start, at the cost of keeping the same comparison at two places. A „Restart” is a map run, and a map run begins with entering the map, so the plan of the copy over the map's cap enters cut at a „Restart” and the player has to learn of it beforehand. The line compares the entry cap with the smaller of the take list's total and the backpack's height, so it speaks of the map only when the map cuts the plan and not the backpack; when the backpack's height alone cuts it, the backpack already shows its cap as „Plecak {pieces}/{cap}”.
 *Rejected:* a warning confined to the card — omits the next restart; a warning in the headquarters only, as the line first stood beside the character, and not before a „Restart” — a restart would enter cut with no word beforehand.
 
 ### D-189 — What pays, and what takes from the chest?
@@ -13440,7 +13444,7 @@ How the game judges a program on fixed seeds of a map before an earning loop, an
 
 The game runs a program on twelve fixed seeds of a map, the same seeds each time, and shows the result seed by seed: solved, a death with its cause and game minute, or undecided where the program has neither solved the map nor died within a cap of game minutes set in the game's data, 4000 to start. Such a judging is no map run of the character: it takes nothing from the chest, pays nothing and settles no death.
 
-A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either. The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the character's carrying capacity and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest. A judging discovers nothing: it runs with what the player has discovered, writes nothing into the Understanding and adds no rule to the program.
+A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either. The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest. A judging discovers nothing: it runs with what the player has discovered, writes nothing into the Understanding and adds no rule to the program.
 
 Each of the twelve runs starts too with the gear the character has at the time of the judging, the gear the game keeps at the character outside a map run, the same for all twelve, and the judging takes nothing of it. Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them.
 
@@ -13452,7 +13456,7 @@ Each of the twelve runs starts too with the gear the character has at the time o
   order of the seeds, solved, a death with its cause and game minute or undecided, a run that
   solves the map or dies in the game minute of the cap counting and one still going there
   undecided, and an undecided row naming the cap the data hold; the take list cut by
-  what lies in the chest, by the character's carrying capacity and by the map's entry cap, the same
+  what lies in the chest, by the height of the character's backpack and by the map's entry cap, the same
   for all twelve runs, with nothing leaving the chest and the character's skills and traits as they
   stand acting in the runs; a judging changing nothing of the game — the chest, the character's
   practice and ranks, the uses of the resurrection, the Understanding, the programs, a manual map
@@ -13463,12 +13467,16 @@ Each of the twelve runs starts too with the gear the character has at the time o
   taking nothing of the gear or the chest of a character at the camp, in an earning loop and beside
   a manual map run; each of the twelve runs starting from the counts of blows of the character and from the club piece of its
   gear with the wear it holds, a club piece one blow from its own blows breaking at its first strike, and the
-  judging changing none of the counts and none of the piece. For the gear the twelve runs start with, an agent compares a change with the
+  judging changing none of the counts and none of the piece. For the gear the twelve runs start with
+  and for the height that the item worn on „Plecy” raises, an agent compares a change with the
   part no test holds yet:
   - complies: a character with a stick in its main hand judged with the stick in the hand in each of
     the twelve runs; a character in a manual map run judged with the gear it entered with, and one
-    in an earning loop with the gear set for its next map run
-  - violates: a judging that starts the runs with an empty hand though the character holds a stick
+    in an earning loop with the gear set for its next map run; a character wearing the item of
+    „Plecy” judged with its take list packed above its carrying capacity, up to the height of its
+    backpack
+  - violates: a judging that starts the runs with an empty hand though the character holds a stick;
+    a judging that cuts the take list of that character at its carrying capacity
 - **Origin:** none
 
 *Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid.
