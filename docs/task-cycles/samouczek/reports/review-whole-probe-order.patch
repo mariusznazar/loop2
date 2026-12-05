@@ -1,0 +1,17 @@
+diff --git a/src/browser/view/program-panel.tsx b/src/browser/view/program-panel.tsx
+index b5d1f686..f0d06928 100644
+--- a/src/browser/view/program-panel.tsx
++++ b/src/browser/view/program-panel.tsx
+@@ -224,10 +224,10 @@ const NO_QUESTION: RunScreenReading = {
+ 
+ /** The hints of the stack of the column of the program, in the order the stack shows them. */
+ const COLUMN_ORDER: readonly HintId[] = [
+-  "discovery",
++  "ruleOrder",
+   "campfire",
+   "copyChange",
+-  "ruleOrder",
++  "discovery",
+ ];
+ 
+ /** The message under the name field for each name the name rule refuses (D-169). */
