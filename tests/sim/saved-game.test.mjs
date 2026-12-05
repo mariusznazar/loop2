@@ -173,6 +173,14 @@ const withCatalogItems = (counts) => ({
 // creature (D-146). Version 15 was changed so, while the spells were
 // being made, without another rise of the version: no saved game state of version 15 existed anywhere
 // before that change was merged, so none is discarded by it (D-206).
+//
+// The document of version 19 is that of version 18 with the ninth slot „Plecy” in every gear, the item
+// „nosidło ze skóry” among the items of every backpack and of the chest, and „Wyrzuć” among the kinds of
+// the game minutes by action (D-456, D-479, D-484, D-206): Ala wears „nosidło ze skóry” on „Plecy”, as
+// her manual map run and the gear of its combat's result do, the backpack of that map run holds more
+// than her carrying capacity of 15 (D-64), the chest holds one „nosidło ze skóry”, and the record counts
+// game minutes to „Wyrzuć”.
+//
 // The document fills every optional branch of the game state: the chest, the Understanding, the
 // report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
 // earning loop whose two counts stand above 0 with the run below the longest, a map run with a
@@ -1038,7 +1046,7 @@ const DOCUMENT_V10 = {
   },
 };
 
-/** The empty gear: each of the eight slots of the data, in its order, holding none (D-456). */
+/** The empty gear of versions 11 to 18: each of the eight slots the data had then, in their order, holding none (D-456). */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -1512,7 +1520,7 @@ const DOCUMENT_V13 = {
   },
 };
 
-/** The pieces of a gear holding none: each of the eight slots of the data, in its order (D-469). */
+/** The pieces of a gear of versions 14 to 18 holding none: each of the eight slots the data had then, in their order (D-469). */
 const NO_GEAR_PIECES = { ...EMPTY_GEAR };
 
 /** A piece of the club with its damage, the blows it withstands and the blows it has borne (D-471). */
@@ -1920,7 +1928,7 @@ function withHatchetCounts(value, key) {
 }
 
 /**
- * The document of version 17, the one before the current version 18: version 16 with the toporek, the
+ * The document of version 17, the one before version 18: version 16 with the toporek, the
  * item of the first tool (D-469, D-471). One toporek lies in the backpack of Ala's manual map run, as a
  * piece with 4 minutes of shortening, 30 uses and 9 borne, and its count there is 1. It is refused as
  * another version since version 18, which the hints of the tutorial raise (D-206).
@@ -1936,7 +1944,7 @@ const DOCUMENT_V17 = (() => {
   return document;
 })();
 
-/** `document` of version 17 as the current version 18, its game holding `hints` (D-482). */
+/** `document` of version 17 as version 18, its game holding `hints` (D-482). */
 const withHints = (document, hints) => ({
   ...document,
   version: 18,
@@ -1944,11 +1952,12 @@ const withHints = (document, hints) => ({
 });
 
 /**
- * The document of the current version, version 18: version 17 with the hints of the tutorial (D-482).
- * Two are counted as shown, in the order they were counted, which is not that of the data, and the
- * player has brought the hints back.
+ * The document of version 18, the one before the current version 19: version 17 with the hints of the
+ * tutorial (D-482). Two are counted as shown, in the order they were counted, which is not that of the
+ * data, and the player has brought the hints back. It is refused as another version since version 19,
+ * which the slot „Plecy”, „nosidło ze skóry” and „Wyrzuć” raise (D-206).
  */
-const DOCUMENT = withHints(DOCUMENT_V17, {
+const DOCUMENT_V18 = withHints(DOCUMENT_V17, {
   shown: ["streak", "whoGoes"],
   restored: true,
 });
@@ -2048,11 +2057,73 @@ const HEADQUARTERS_V17 = withHatchetCounts({
   version: 17,
 });
 
-/** The document of `HEADQUARTERS_V17` as the current version 18, with no hint shown and none brought back. */
-const HEADQUARTERS = withHints(HEADQUARTERS_V17, {
+/** The document of `HEADQUARTERS_V17` as version 18, with no hint shown and none brought back. */
+const HEADQUARTERS_V18 = withHints(HEADQUARTERS_V17, {
   shown: [],
   restored: false,
 });
+
+/** The empty gear of the current version: the eight slots of `EMPTY_GEAR` and „Plecy”, the ninth (D-456). */
+const EMPTY_GEAR_19 = { ...EMPTY_GEAR, back: null };
+
+/** The pieces of a gear of the current version holding none, in each of its nine slots (D-456, D-469). */
+const NO_GEAR_PIECES_19 = { ...NO_GEAR_PIECES, back: null };
+
+/** `backpack` of version 18 with the count of „nosidło ze skóry” at none (D-479). */
+const withCarrierCount = (backpack) => ({ ...backpack, hideCarrier: 0 });
+
+/**
+ * `value` in the shape of version 19: each gear and each holder of the pieces of a gear with „Plecy”
+ * holding none, each backpack and the team's chest with the count of „nosidło ze skóry” at none, and
+ * the game minutes by action with none of „Wyrzuć” (D-456, D-479, D-484). It copies each object it
+ * walks, so the document it is given stays as it was.
+ */
+function inShapeOf19(value, key) {
+  if (typeof value !== "object" || value === null) return value;
+  if (Array.isArray(value)) return value.map((item) => inShapeOf19(item));
+  const copy = {};
+  for (const [name, child] of Object.entries(value))
+    copy[name] = inShapeOf19(child, name);
+  if (key === "gear" || key === "gearPieces") copy.back = null;
+  if (key === "backpack") copy.hideCarrier = 0;
+  if (key === "minutesByAction") copy.drop = 0;
+  if (key === "team")
+    copy.chest = {
+      ...copy.chest,
+      pieces: { ...copy.chest.pieces, hideCarrier: 0 },
+    };
+  return copy;
+}
+
+/**
+ * The game minutes by action of the map run of the document of version 19: those of
+ * `MINUTES_BY_ACTION_15` with 3 minutes of „Wyrzuć”, each of which throws one piece out (D-484), taken
+ * from those of gathering, so the counts still sum to the game minute 212.
+ */
+const MINUTES_BY_ACTION_19 = { ...MINUTES_BY_ACTION_15, gather: 42, drop: 3 };
+
+/**
+ * The document of the current version, version 19: version 18 in the shape of version 19, where Ala,
+ * the character of the manual map run, wears „nosidło ze skóry” on „Plecy”, as her map run and the gear
+ * of its combat's result do, which raises the height of the backpack of that map run from her carrying
+ * capacity of 15 to 20 (D-64). That backpack holds 18 pieces: 10 sticks, 2 berries, 1 moss, 1 bandage,
+ * 1 stone, 1 rope, 1 club and 1 toporek. The chest holds one „nosidło ze skóry” beside them, and the
+ * record of the map run counts 3 game minutes to „Wyrzuć” (`MINUTES_BY_ACTION_19`).
+ */
+const DOCUMENT = (() => {
+  const document = inShapeOf19({ ...DOCUMENT_V18, version: 19 });
+  const { team, run } = document.game;
+  team.characters[0].gear.back = "hideCarrier";
+  team.chest.pieces.hideCarrier = 1;
+  run.character.gear.back = "hideCarrier";
+  run.character.backpack.stick = 10;
+  run.lastCombat.result.gear.back = "hideCarrier";
+  run.minutesByAction = { ...MINUTES_BY_ACTION_19 };
+  return document;
+})();
+
+/** The document of `HEADQUARTERS_V18` as the current version 19, with nothing on any „Plecy”. */
+const HEADQUARTERS = inShapeOf19({ ...HEADQUARTERS_V18, version: 19 });
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -2077,13 +2148,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 18,
+    version: 19,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 18 is the current version since the raise, so 17 and 14 are other ones.
-  assert.deepEqual(loadSavedGame({ ...save, version: 17 }), {
+  // D-206: 19 is the current version since the raise, so 18 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 18 }), {
     ok: false,
     reason: "version",
   });
@@ -2320,8 +2391,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 18 is the current version since the raise, so 17 and 19 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 19, -1]) {
+  // D-206: 19 is the current version since the raise, so 18 and 20 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2616,7 +2687,59 @@ test("the document of version 16 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 17 is the one before the current version 18: its game holds no hints of the
+// The document of version 18 holds a gear of eight slots, no „nosidło ze skóry” among its items and no
+// kind of „Wyrzuć” in its game minutes by action, and the load refuses it as another version before it
+// reads any of its game (D-206). The same game under the current version is no document of it, and is
+// refused as shape.
+// invariant: save-version
+test("the document of version 18 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V18.version, 18);
+  assertRefused(
+    "the document of version 18",
+    structuredClone(DOCUMENT_V18),
+    "version",
+  );
+  assertRefused(
+    "the document of version 18 with no manual map run",
+    structuredClone(HEADQUARTERS_V18),
+    "version",
+  );
+  assertRefused(
+    "the document of version 18 with „nosidło ze skóry” and „Wyrzuć” of the current version",
+    { ...structuredClone(DOCUMENT), version: 18 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 18 held under the current version",
+    { ...structuredClone(DOCUMENT_V18), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// invariant: save-version
+test("the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const loaded = loadSavedGame(structuredClone(DOCUMENT));
+  assert.equal(loaded.ok, true);
+  const { state } = loaded;
+  const [alaLoaded] = state.team.characters;
+  assert.equal(alaLoaded.gear.back, "hideCarrier");
+  assert.equal(alaLoaded.traits.carryingCapacity, 15);
+  assert.equal(state.run.character.gear.back, "hideCarrier");
+  assert.equal(state.run.lastCombat.result.gear.back, "hideCarrier");
+  assert.equal(
+    Object.values(state.run.character.backpack).reduce(
+      (sum, pieces) => sum + pieces,
+      0,
+    ),
+    18,
+  );
+  assert.equal(state.team.chest.pieces.hideCarrier, 1);
+  assert.equal(state.run.minutesByAction.drop, 3);
+});
+
+// The document of version 17 is the one before version 18: its game holds no hints of the
 // tutorial, and the load refuses it as another version before it reads any of its game (D-206).
 // invariant: save-version
 test("the document of version 17 is refused as version, whatever its game holds", () => {
@@ -2826,6 +2949,18 @@ function defineProto(object, value) {
 
 /** Ola's earning loop in a document. */
 const olaLoop = (document) => document.game.loops[2];
+
+/**
+ * The document's manual map run with nothing on „Plecy”, in its gear and in the gear of its combat's
+ * result, and 15 pieces in its backpack, 7 sticks among them: the height of its backpack is then its
+ * carrying capacity of 15, and the backpack stands at it (D-64).
+ */
+function nothingOnBack(document) {
+  const { character, lastCombat } = document.game.run;
+  character.gear.back = null;
+  lastCombat.result.gear.back = null;
+  character.backpack.stick = 7;
+}
 
 /** Ola's earning loop under the key `key` alone, with its character's number as the key names it. */
 function loopUnder(document, key, number) {
@@ -3511,22 +3646,35 @@ const CRAFTED = {
   "a key added to what it entered with": (document) =>
     (document.game.run.enteredWith.extra = 1),
   // The game writes the entries in the order of the data's items (stick, berry, moss, fiber, stone, rope,
-  // club, bandage) and their counts sum to at most the character's carrying capacity (15 in this
-  // document).
+  // club, bandage) and their counts sum to at most the height of the backpack of the run's character
+  // (D-64): 20 in this document, its carrying capacity of 15 with nothing on „Plecy”.
   "what it entered with out of the order of the data's items": (document) =>
     (document.game.run.enteredWith = [
       { item: "berry", count: 1 },
       { item: "stick", count: 1 },
     ]),
-  "what it entered with of a count above the carrying capacity": (document) =>
-    (document.game.run.enteredWith[0].count = 16),
+  "what it entered with of a count above the carrying capacity": (document) => {
+    nothingOnBack(document);
+    document.game.run.enteredWith[0].count = 16;
+  },
   "what it entered with of counts summing above the carrying capacity": (
     document,
-  ) =>
-    (document.game.run.enteredWith = [
+  ) => {
+    nothingOnBack(document);
+    document.game.run.enteredWith = [
       { item: "stick", count: 8 },
       { item: "berry", count: 8 },
-    ]),
+    ];
+  },
+  // 20 sticks and the rope of the document's second entry.
+  "what it entered with of a count above the height with „nosidło ze skóry” on „Plecy”":
+    (document) => (document.game.run.enteredWith[0].count = 20),
+  "what it entered with of counts summing above the height with „nosidło ze skóry” on „Plecy”":
+    (document) =>
+      (document.game.run.enteredWith = [
+        { item: "stick", count: 11 },
+        { item: "berry", count: 10 },
+      ]),
   // The activity going on is an ordinary action or a wait, so no minute counts to a combat action.
   "a combat action as the activity going on": (document) =>
     (document.game.run.current.activity = {
@@ -4184,6 +4332,16 @@ const NOT_A_GEAR = {
   "an item as a truth value": (gear) => (gear.mainHand = false),
   "an item as a list": (gear) => (gear.mainHand = ["stick"]),
   "an item as an object": (gear) => (gear.mainHand = { item: "stick" }),
+  "„nosidło ze skóry”, which fits „Plecy” alone, in a pocket": (gear) =>
+    (gear.pocket3 = "hideCarrier"),
+  "„nosidło ze skóry”, which fits „Plecy” alone, on the head": (gear) =>
+    (gear.head = "hideCarrier"),
+  "a bandage, which fits a pocket, on „Plecy”": (gear) =>
+    (gear.back = "bandage"),
+  "a stick, which fits the main hand, on „Plecy”": (gear) =>
+    (gear.back = "stick"),
+  "moss, which fits no slot, on „Plecy”": (gear) => (gear.back = "moss"),
+  "„Plecy” missing": (gear) => delete gear.back,
   "a count of bandages in one pocket": (gear) => (gear.pocket3 = 3),
   "a slot missing": (gear) => delete gear.pocket3,
   "the main hand missing": (gear) => delete gear.mainHand,
@@ -4212,6 +4370,7 @@ Object.assign(CRAFTED, {
       null,
       "bandage",
       null,
+      "hideCarrier",
     ]),
   "a character's gear as an item": (document) => (ala(document).gear = "stick"),
   "a character's gear as a count of pieces": (document) =>
@@ -4276,32 +4435,59 @@ Object.assign(CRAFTED, {
   "a count of gear changes beyond the safe integers": (document) =>
     (ala(document).gearChanges = 2 ** 53),
   // The gear and the backpack a combat result holds (D-457): a gear as any gear, a backpack of the
-  // data's items within the carrying capacity of the map run's character, 15.
+  // data's items within the height of the backpack of the map run's character (D-64), 20 in this
+  // document, its carrying capacity of 15 with nothing on „Plecy”.
   "a combat result without its gear": (document) =>
     delete fought(document).gear,
   "a combat result without its backpack": (document) =>
     delete fought(document).backpack,
   "a combat result's gear of none": (document) =>
     (fought(document).gear = null),
+  // One club among them, as the one piece of a club the result's backpack holds asks (D-469).
   "a combat result whose backpack holds 16 pieces, over the carrying capacity":
-    (document) =>
-      (fought(document).backpack = withNewItems(
-        {
-          ...withCatalogItems({
-            stick: 8,
-            berry: 3,
-            moss: 1,
-            fiber: 1,
-            bandage: 1,
-          }),
-          stoneHatchet: 0,
-        },
-        1,
-        1,
-        0,
-      )),
-  "a combat result whose backpack holds 16 sticks": (document) =>
-    (fought(document).backpack.stick = 16),
+    (document) => {
+      nothingOnBack(document);
+      fought(document).backpack = withCarrierCount(
+        withNewItems(
+          {
+            ...withCatalogItems({
+              stick: 8,
+              berry: 3,
+              moss: 1,
+              fiber: 0,
+              bandage: 1,
+            }),
+            stoneHatchet: 0,
+          },
+          1,
+          1,
+          1,
+        ),
+      );
+    },
+  "a combat result whose backpack holds 16 sticks": (document) => {
+    nothingOnBack(document);
+    fought(document).backpack.stick = 16;
+  },
+  // 14 sticks beside the 7 other pieces of the result's backpack.
+  "a combat result's backpack of 21 pieces, above the height with „nosidło ze skóry” on „Plecy” of its map run":
+    (document) => (fought(document).backpack.stick = 14),
+  // The backpack of a map run, all its items together, within its height (D-64): the manual map run
+  // holds 8 pieces beside its sticks, and Ola's earning loop's map run sticks alone.
+  "the map run's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”":
+    (document) => (document.game.run.character.backpack.stick = 13),
+  "the map run's backpack of 16 pieces, above its height with nothing on „Plecy”":
+    (document) => {
+      nothingOnBack(document);
+      document.game.run.character.backpack.stick = 8;
+    },
+  "an earning loop's backpack of 16 pieces, above its height with nothing on „Plecy”":
+    (document) => (olaLoop(document).run.character.backpack.stick = 16),
+  "an earning loop's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”":
+    (document) => {
+      olaLoop(document).run.character.gear.back = "hideCarrier";
+      olaLoop(document).run.character.backpack.stick = 21;
+    },
   "a combat result's backpack with a count below 0": (document) =>
     (fought(document).backpack.moss = -1),
   "a combat result's backpack with a fractional count": (document) =>
@@ -4999,8 +5185,10 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content"
   // decision: D-442 "The copy of a map run and the program of an earning loop hold content alone and carry no content revision"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included"
-  // decision: D-456 "The gear has eight slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” and three pockets of the belt, each slot being of one place, the three pockets of the place „Kieszeń”."
+  // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
+  // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
@@ -5021,12 +5209,15 @@ test("a document at the edges of what the gear admits loads", () => {
         pocket2: "bandage",
         pocket3: "bandage",
       }),
-    "the map run's gear empty beside its character's stick": (document) =>
-      (document.game.run.character.gear = { ...EMPTY_GEAR }),
+    "the map run's gear empty beside its character's stick": (document) => {
+      nothingOnBack(document);
+      document.game.run.character.gear = { ...EMPTY_GEAR_19 };
+    },
     "every slot changed at the character of the earning loop": (document) =>
       (ola(document).changedSlots = [
         "pocket3",
         "legs",
+        "back",
         "mainHand",
         "secondHand",
         "head",
@@ -5034,6 +5225,29 @@ test("a document at the edges of what the gear admits loads", () => {
         "pocket1",
         "pocket2",
       ]),
+    "„nosidło ze skóry” on „Plecy” of every gear": (document) => {
+      for (const gearOf of Object.values(GEAR_PLACES_OF))
+        gearOf(document).back = "hideCarrier";
+      for (const character of document.game.team.characters)
+        character.gear.back = "hideCarrier";
+    },
+    // The height of a backpack (D-64): 20 with „nosidło ze skóry” on „Plecy”, 15 with nothing on it.
+    // The manual map run holds 8 pieces beside its sticks, its combat's result 7, and Ola's earning
+    // loop's map run sticks alone.
+    "the map run's backpack of the whole height with „nosidło ze skóry” on „Plecy”":
+      (document) => (document.game.run.character.backpack.stick = 12),
+    "the map run's backpack of the whole height with nothing on „Plecy”":
+      nothingOnBack,
+    "a combat result's backpack of the whole height with „nosidło ze skóry” on „Plecy” of its map run":
+      (document) => (fought(document).backpack.stick = 13),
+    "an earning loop's backpack of the whole height with „nosidło ze skóry” on „Plecy”":
+      (document) => {
+        olaLoop(document).run.character.gear.back = "hideCarrier";
+        olaLoop(document).run.character.backpack.stick = 20;
+      },
+    "an earning loop's backpack of the whole height with nothing on „Plecy”": (
+      document,
+    ) => (olaLoop(document).run.character.backpack.stick = 15),
     "no slot changed at the character of the earning loop": (document) =>
       (ola(document).changedSlots = []),
     "the highest safe count of gear changes": (document) =>
@@ -5042,22 +5256,26 @@ test("a document at the edges of what the gear admits loads", () => {
       (ala(document).gearChanges = 0),
     "a combat result whose backpack holds the whole carrying capacity": (
       document,
-    ) =>
-      (fought(document).backpack = withNewItems(
-        {
-          ...withCatalogItems({
-            stick: 9,
-            berry: 2,
-            moss: 1,
-            fiber: 0,
-            bandage: 0,
-          }),
-          stoneHatchet: 0,
-        },
-        1,
-        1,
-        1,
-      )),
+    ) => {
+      nothingOnBack(document);
+      fought(document).backpack = withCarrierCount(
+        withNewItems(
+          {
+            ...withCatalogItems({
+              stick: 9,
+              berry: 2,
+              moss: 1,
+              fiber: 0,
+              bandage: 0,
+            }),
+            stoneHatchet: 0,
+          },
+          1,
+          1,
+          1,
+        ),
+      );
+    },
     "a club and its piece in the main hand of a character and of a map run": (
       document,
     ) => {
@@ -5069,13 +5287,13 @@ test("a document at the edges of what the gear admits loads", () => {
       };
       document.game.run.character.gear.mainHand = "club";
       document.game.run.character.gearPieces = {
-        ...NO_GEAR_PIECES,
+        ...NO_GEAR_PIECES_19,
         mainHand: clubPiece(14, 23, 7),
       };
     },
     "a combat result with an empty gear and no refill": (document) => {
-      fought(document).gear = { ...EMPTY_GEAR };
-      fought(document).gearPieces = { ...NO_GEAR_PIECES };
+      fought(document).gear = { ...EMPTY_GEAR_19 };
+      fought(document).gearPieces = { ...NO_GEAR_PIECES_19 };
       fought(document).exchanges[0].characterAction.refill = false;
     },
     "a combat turn with no action of the character": (document) =>
@@ -5281,7 +5499,7 @@ test("the record loads back whole from a map run that goes on, one that died and
     assert.equal(loaded.ok, true, name);
     const { run } = loaded.state;
     assert.equal(run.longestStreak, RUN_RECORD_13.longestStreak, name);
-    assert.deepEqual(run.minutesByAction, MINUTES_BY_ACTION_15, name);
+    assert.deepEqual(run.minutesByAction, MINUTES_BY_ACTION_19, name);
     assert.deepEqual(run.enteredWith, RUN_RECORD_13.enteredWith, name);
   }
 });
@@ -5291,7 +5509,7 @@ test("the record loads back whole from a map run that goes on, one that died and
 test("a record at the edges of what it admits loads", () => {
   // decision: D-369 "The record begins at the start of the map run and again at „Restart”"
   const onlyWaiting = Object.fromEntries(
-    Object.keys(MINUTES_BY_ACTION_15).map((kind) => [kind, 0]),
+    Object.keys(MINUTES_BY_ACTION_19).map((kind) => [kind, 0]),
   );
   const edges = {
     "a longest streak equal to the streak going on": (document) =>
@@ -5303,10 +5521,18 @@ test("a record at the edges of what it admits loads", () => {
     "a map run that entered with nothing": (document) =>
       (document.game.run.enteredWith = []),
     "a map run that entered with the whole of its carrying capacity in two items":
-      (document) =>
-        (document.game.run.enteredWith = [
+      (document) => {
+        nothingOnBack(document);
+        document.game.run.enteredWith = [
           { item: "stick", count: 8 },
           { item: "berry", count: 7 },
+        ];
+      },
+    "a map run that entered with the whole height of its backpack with „nosidło ze skóry” on „Plecy”":
+      (document) =>
+        (document.game.run.enteredWith = [
+          { item: "stick", count: 11 },
+          { item: "berry", count: 9 },
         ]),
     "a map run that entered with every item": (document) =>
       (document.game.run.enteredWith = [
@@ -5323,6 +5549,8 @@ test("a record at the edges of what it admits loads", () => {
       (document.game.run.minutesByAction = { ...onlyWaiting, repair: 212 }),
     "every game minute counted to „Otul”": (document) =>
       (document.game.run.minutesByAction = { ...onlyWaiting, wrap: 212 }),
+    "every game minute counted to „Wyrzuć”": (document) =>
+      (document.game.run.minutesByAction = { ...onlyWaiting, drop: 212 }),
   };
   for (const [name, change] of Object.entries(edges)) {
     const document = changed(change);
@@ -5562,6 +5790,15 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.hints.shown",
     "game.hints.shown.0",
     "game.hints.restored",
+    "game.team.characters.0.gear.back",
+    "game.team.characters.0.gearPieces.back",
+    "game.team.chest.pieces.hideCarrier",
+    "game.run.character.gear.back",
+    "game.run.character.gearPieces.back",
+    "game.run.character.backpack.hideCarrier",
+    "game.run.lastCombat.result.gear.back",
+    "game.run.minutesByAction.drop",
+    "game.loops.2.run.character.gear.back",
   ])
     assert.ok(
       reached.includes(place),
