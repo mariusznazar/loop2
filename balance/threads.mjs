@@ -44,7 +44,7 @@ export const LOOP_SEEDS_PER_CHUNK = 5;
 
 /**
  * The threads a measurement counts on, from `jobs`, the number `--jobs` gives where it is given, the
- * computer's `processors`, the parallelism Node.js estimates for it (its logical processors), and its `freeBytes` at the start: `fits`, the threads the free memory holds
+ * computer's `processors`, the parallelism Node.js estimates for a program on it, and its `freeBytes` at the start: `fits`, the threads the free memory holds
  * beyond the reserve at 300 MB a thread, none where it holds none; `threads`, the number given, or by
  * default the smaller of the processors less one and `fits`, at least one; and `overBudget`, whether a
  * number given goes beyond `fits`.

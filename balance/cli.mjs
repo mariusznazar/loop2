@@ -138,8 +138,8 @@ ${Object.entries(COMMAND_FLAGS)
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
-              more; default the smaller of the parallelism Node.js estimates (the logical
-              processors) less one and the threads the free memory at the start holds beyond
+              more; default the smaller of the parallelism Node.js estimates for a program on
+              the computer less one and the threads the free memory at the start holds beyond
               ${BUDGET_TEXT}, at least one
 --out        a file for the result (a directory for programs); with it nothing is printed
 `;
