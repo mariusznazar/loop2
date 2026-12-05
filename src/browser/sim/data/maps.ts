@@ -472,7 +472,7 @@ const ROWS = {
     ambientTemperature: 5,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
-    attackers: [{ id: "bear", chancePerMinute: 0.02, cooldownMinutes: 60 }],
+    attackers: [{ id: "bear", chancePerMinute: 0.02, cooldownMinutes: 50 }],
     solving: { streak: 240 },
     solvingText:
       "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
