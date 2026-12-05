@@ -1628,10 +1628,10 @@ Co ramka zakrywa:
 - To, nad czym ramka leży, jest poza zasięgiem klawiatury i myszy, dopóki ona stoi, tak jak wiersze
   pod oknem reguły (D-288), także pod obszarem ramki; jej „✕” jest w zasięgu klawiatury, myszy
   i dotyku. Gdy fokus ma dostać kontrolka, która leży pod ramką — wiersz albo nagłówek po zamknięciu
-  okna reguły albo grupy przez „✕”, przez Escape albo przez usunięcie z dolnego paska okna, a po
-  przesunięciu albo usunięciu w liście reguł strzałka, przycisk, wiersz albo nagłówek — dostaje go
-  „✕” tej ramki, żeby nie spadł na stronę (reguła Focus does not fall to the page); ta kontrolka
-  zostaje poza zasięgiem.
+  okna reguły albo grupy przez „✕”, przez Escape albo przez usunięcie z dolnego paska okna, po
+  przesunięciu albo usunięciu w liście reguł strzałka, przycisk, wiersz albo nagłówek, a na ekranie
+  Mapy „Zatrzymaj” po „Puść w pętlę” — dostaje go „✕” tej ramki, żeby nie spadł na stronę (reguła
+  Focus does not fall to the page); ta kontrolka zostaje poza zasięgiem.
 - Póki okno reguły stoi w kolumnie programu, leży nad stosem podpowiedzi tej kolumny: części ramek
   pod oknem są przez nie schowane; kontrolki ramek, których pudełka leżą pod pudełkiem okna, są poza
   zasięgiem klawiatury i myszy, dopóki okno stoi, a ramka niczego wewnątrz okna nie wyłącza
