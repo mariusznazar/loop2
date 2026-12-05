@@ -1,0 +1,447 @@
+diff --git a/src/browser/program-panel.css b/src/browser/program-panel.css
+index b5a9d510..9499b75f 100644
+--- a/src/browser/program-panel.css
++++ b/src/browser/program-panel.css
+@@ -478,6 +478,11 @@
+   gap: var(--space-xs);
+ }
+ 
++/* The hint of the tutorial in the window takes no height, so the gap after its place is taken back. */
++.rule-panel > .hint-place {
++  margin-bottom: calc(-1 * var(--space-s));
++}
++
+ .rule-panel-top {
+   display: flex;
+   align-items: center;
+diff --git a/src/browser/view/program-panel.tsx b/src/browser/view/program-panel.tsx
+index b7927a31..1703bd45 100644
+--- a/src/browser/view/program-panel.tsx
++++ b/src/browser/view/program-panel.tsx
+@@ -59,11 +59,16 @@ import {
+   EndQuestion,
+   type EndQuestionControls,
+ } from "./end-question.js";
+-import type { HintTracker, StandingHint } from "./hint-tracker.js";
++import type { StandingHint } from "./hint-tracker.js";
+ import { offeredItems } from "./program-editor.js";
+ import { type Naming, useNaming } from "./program-naming.js";
+ import { RuleListView, type RuleListTarget } from "./rule-list.js";
+ import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
++import {
++  endRunWindowHints,
++  useWindowHint,
++  type WindowHintTracker,
++} from "./rule-window.js";
+ import {
+   useRunScreenSnapshot,
+   type RunScreenReading,
+@@ -106,7 +111,7 @@ export type ProgramPanelControls = {
+ };
+ 
+ /** What the panel asks of the tracker of the hints. */
+-type PanelHints = Pick<HintTracker, "standing" | "stood" | "closed">;
++type PanelHints = WindowHintTracker;
+ 
+ /**
+  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
+@@ -782,6 +787,13 @@ export function ProgramPanelView({
+     setOpen(null);
+   }
+ 
++  const windowHint = useWindowHint(
++    hints,
++    mode === "run",
++    state,
++    followed !== null && followed.ruleId !== null,
++  );
++
+   const switchTo =
+     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
+       ? shown.programId
+@@ -795,6 +807,7 @@ export function ProgramPanelView({
+         copy={copyShown}
+         onCommit={actions.edit}
+         onClose={closePanel}
++        hint={windowHint}
+       />
+     ) : null;
+ 
+@@ -973,6 +986,14 @@ export function createProgramPanel(
+           ? nextShown(shown, previous, next, events)
+           : savedShown(next, shown);
+       draw();
++      // A map run stopped or ended ends a hint begun in a window on its screen; either panel may
++      // be the one given the result that says so.
++      if (
++        controls.hints !== undefined &&
++        (events.some((event) => event.kind === "mapRunEnded") ||
++          (next.run !== null && mapRunEnded(next.run)))
++      )
++        endRunWindowHints(controls.hints);
+     },
+     showProgram(programId: ProgramId): void {
+       const named: ShownProgram = { kind: "saved", programId };
+diff --git a/src/browser/view/rule-panel.tsx b/src/browser/view/rule-panel.tsx
+index d2fdf54e..8081747b 100644
+--- a/src/browser/view/rule-panel.tsx
++++ b/src/browser/view/rule-panel.tsx
+@@ -70,6 +70,7 @@ import {
+   RuleWindowBar,
+   ruleWindowHeading,
+   useCoverBelow,
++  type WindowHint,
+ } from "./rule-window.js";
+ 
+ /** What the panel shows: a rule, or with a null rule a rule group, opened on `field`, the condition when left out. */
+@@ -618,7 +619,11 @@ function FieldRow({
+   );
+ }
+ 
+-type RulePanelViewProps = RulePanelHandlers & RulePanelProps;
++type RulePanelViewProps = RulePanelHandlers &
++  RulePanelProps & {
++    /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
++    hint?: WindowHint;
++  };
+ 
+ /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
+ export function RulePanelView({
+@@ -628,6 +633,7 @@ export function RulePanelView({
+   copy,
+   onCommit,
+   onClose,
++  hint,
+ }: RulePanelViewProps) {
+   const groupIndex =
+     open === null
+@@ -730,6 +736,7 @@ export function RulePanelView({
+ 
+   /** A pick in `field`: the change goes to the page, and the panel moves to the next field. */
+   function choose(field: RuleField, value: string): void {
++    if (field === "action") hint?.picked(value);
+     const next = changedProgram(
+       state,
+       program,
+@@ -793,6 +800,7 @@ export function RulePanelView({
+         <ReactButton text="✕" label="Zamknij okno" onClick={close} />
+       </div>
+       {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
++      {hint?.frame}
+       {index === null ? (
+         <GroupNameField
+           groupName={group.name}
+diff --git a/src/browser/view/rule-window.tsx b/src/browser/view/rule-window.tsx
+index 5a7be3f7..b409efc2 100644
+--- a/src/browser/view/rule-window.tsx
++++ b/src/browser/view/rule-window.tsx
+@@ -7,10 +7,21 @@
+  * rows below (`program-panel.css`); the rows above it and below its lower edge stay as they are. The
+  * rule panel (`rule-panel.tsx`) draws these parts. Nothing runs when the module is imported.
+  */
+-import { type RefObject, useLayoutEffect, useRef } from "react";
+-import type { GroupId, Program } from "../sim/types.js";
++import {
++  type ReactNode,
++  type RefObject,
++  useEffect,
++  useLayoutEffect,
++  useRef,
++  useState,
++} from "react";
++import { HINTS, type HintDef, type HintId } from "../sim/data/hints.js";
++import { mapRunEnded } from "../sim/run.js";
++import type { GameState, GroupId, Program } from "../sim/types.js";
+ import type { MoveHint } from "./chronicle-entries.js";
+ import { ReactButton } from "./controls/react-button.js";
++import { ReactHints } from "./controls/react-hint.js";
++import type { HintTracker } from "./hint-tracker.js";
+ import {
+   groupArrows,
+   groupNumber,
+@@ -66,6 +77,12 @@ const FOLLOWING = 4;
+ const REACHABLE =
+   ".rule-list-row, .rule-list-header, .rule-list-actions, .rule-list-empty";
+ 
++/** Gives back the reach of the parts the window took out of it. */
++function reachAgain(taken: Set<Element>): void {
++  for (const part of taken) part.removeAttribute("inert");
++  taken.clear();
++}
++
+ /** Gives the list back its own height. */
+ function release(list: HTMLElement | null): void {
+   if (list !== null) list.style.minHeight = "";
+@@ -93,6 +110,7 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
+     if (held.current !== list) release(held.current);
+     held.current = list;
+     if (window === null || list === null) return;
++    const taken = new Set<Element>();
+     const lay = (): void => {
+       const box = window.getBoundingClientRect();
+       const listBox = list.getBoundingClientRect();
+@@ -100,12 +118,15 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
+       // followed with no need to know that height.
+       if (box.bottom > listBox.bottom || list.style.minHeight !== "")
+         list.style.minHeight = `${box.bottom - listBox.top}px`;
++      // Only the reach the window took is given back: a part a frame of a hint holds out of reach
++      // stays so.
+       for (const part of list.querySelectorAll<HTMLElement>(REACHABLE)) {
+         const after = (window.compareDocumentPosition(part) & FOLLOWING) !== 0;
+-        part.toggleAttribute(
+-          "inert",
+-          after && liesUnder(box, part.getBoundingClientRect()),
+-        );
++        if (after && liesUnder(box, part.getBoundingClientRect())) {
++          if (part.hasAttribute("inert")) continue;
++          part.setAttribute("inert", "");
++          taken.add(part);
++        } else if (taken.delete(part)) part.removeAttribute("inert");
+       }
+     };
+     lay();
+@@ -131,12 +152,110 @@ export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
+     return () => {
+       observer?.disconnect();
+       if (frame !== null) view?.cancelAnimationFrame(frame);
+-      for (const part of list.querySelectorAll(REACHABLE))
+-        part.removeAttribute("inert");
++      reachAgain(taken);
+     };
+   });
+ }
+ 
++/** What a window of a rule asks of the tracker of the hints. */
++export type WindowHintTracker = Pick<
++  HintTracker,
++  "standing" | "stood" | "closed" | "began" | "ended"
++>;
++
++/** What a window of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
++export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
++
++/** The window whose pick began a hint's moment: its panel, and whether that panel is a map run's. */
++type Holder = { panel: object; run: boolean };
++
++/**
++ * Which panel's window began the moment of each hint, one memory for each tracker, which both panels
++ * share: the tracker holds one moment of a window for each hint, not one for each window.
++ */
++const HOLDERS = new WeakMap<WindowHintTracker, Map<HintId, Holder>>();
++
++function holdersOf(tracker: WindowHintTracker): Map<HintId, Holder> {
++  const held = HOLDERS.get(tracker) ?? new Map<HintId, Holder>();
++  HOLDERS.set(tracker, held);
++  return held;
++}
++
++/** Ends each moment whose holder `which` takes; called outside any drawing, since it draws anew. */
++function endHeld(
++  tracker: WindowHintTracker,
++  which: (holder: Holder) => boolean,
++): void {
++  queueMicrotask(() => {
++    const held = holdersOf(tracker);
++    for (const [id, holder] of [...held]) {
++      if (!which(holder)) continue;
++      held.delete(id);
++      tracker.ended(id);
++    }
++  });
++}
++
++/** Ends the moments begun in a window on the screen of a map run, at the end of that map run. */
++export function endRunWindowHints(tracker: WindowHintTracker): void {
++  endHeld(tracker, (holder) => holder.run);
++}
++
++const IDS = Object.keys(HINTS) as HintId[];
++
++/**
++ * The hint of the window of a rule of one panel (D-482): the pick of an action the data name begins
++ * it, and it ends once no window of a rule stands in the panel. On the screen of a map run it
++ * neither begins nor stands once the map run has ended.
++ */
++export function useWindowHint(
++  tracker: WindowHintTracker | undefined,
++  run: boolean,
++  state: GameState,
++  stands: boolean,
++): WindowHint | undefined {
++  const [panel] = useState(() => ({}));
++  const over = run && (state.run === null || mapRunEnded(state.run));
++  useEffect(() => {
++    if (!stands && tracker !== undefined)
++      endHeld(tracker, (holder) => holder.panel === panel);
++  });
++  const [, setPicks] = useState(0);
++  if (tracker === undefined) return undefined;
++  const held = holdersOf(tracker);
++  const standing = over
++    ? []
++    : tracker
++        .standing({ mapCard: false })
++        .filter(
++          ({ id, place }) =>
++            place.kind === "ruleWindow" && held.get(id)?.panel === panel,
++        );
++  return {
++    frame: (
++      <ReactHints
++        hints={standing.map(({ id }) => ({ id, text: HINTS[id].text }))}
++        onClose={(id) => tracker.closed(id as HintId)}
++        onShown={(id) => tracker.stood(id as HintId)}
++        over={null}
++      />
++    ),
++    picked(action) {
++      if (over) return;
++      for (const id of IDS) {
++        const { secondPlace }: HintDef = HINTS[id];
++        if (!secondPlace?.actions.some((each) => each === action)) continue;
++        if ((held.get(id)?.panel ?? panel) !== panel) continue;
++        tracker.began(id);
++        if (state.hints.restored && !state.hints.shown.includes(id))
++          held.set(id, { panel, run });
++      }
++      // A pick of the action held changes no program, so the window draws anew for it.
++      setPicks((count) => count + 1);
++    },
++  };
++}
++
+ /** What the bar of the window changes: the program shown and the rule or group the window is open on. */
+ type BarProps = {
+   program: Program;
+diff --git a/tests/view/end-question.test.mjs b/tests/view/end-question.test.mjs
+index e19a3d4c..f11f6360 100644
+--- a/tests/view/end-question.test.mjs
++++ b/tests/view/end-question.test.mjs
+@@ -848,7 +848,10 @@ test("the question stands under the band of a discovery and directly above the h
+     await press(headerButton(root, "Zakończ"));
+     const place = placeOf(root);
+     assert.deepEqual(place.area, ["discovery-band", "run-program-place"]);
+-    assert.deepEqual(place.panel, order);
++    assert.deepEqual(
++      place.panel.filter((name) => name !== "hint-place"),
++      order,
++    );
+     const question = questionOf(root);
+     const heading = byClass(place.panelElement, "copy-heading")[0];
+     assert.equal(heading.textContent, "Kopia: Program");
+@@ -864,7 +867,10 @@ test("the question stands under the band of a discovery and directly above the h
+     const place = placeOf(root);
+     // No band once the map run has ended: the window of the end names the discovery (D-122).
+     assert.deepEqual(place.area, ["run-program-place"]);
+-    assert.deepEqual(place.panel, order);
++    assert.deepEqual(
++      place.panel.filter((name) => name !== "hint-place"),
++      order,
++    );
+     assert.equal(byClass(runScreenOf(root), "discovery-band").length, 0);
+     await inAct(() => view.dispose());
+   });
+@@ -873,7 +879,10 @@ test("the question stands under the band of a discovery and directly above the h
+     await press(headerButton(root, "Zakończ"));
+     const place = placeOf(root);
+     assert.deepEqual(place.area, ["run-program-place"]);
+-    assert.deepEqual(place.panel, order);
++    assert.deepEqual(
++      place.panel.filter((name) => name !== "hint-place"),
++      order,
++    );
+     await inAct(() => view.dispose());
+   });
+ });
+diff --git a/tests/view/hints-program-panel.test.mjs b/tests/view/hints-program-panel.test.mjs
+index ead213d3..ad823493 100644
+--- a/tests/view/hints-program-panel.test.mjs
++++ b/tests/view/hints-program-panel.test.mjs
+@@ -376,47 +376,37 @@ test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, bef
+ // Catches hint 8 left standing after the copy is saved, discarded or undone, and hint 8 that stands while
+ // the copy equals its program, the same measure the „Niezapisane zmiany w kopii.” line uses.
+ test("hint 8 stands while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change", async () => {
+-  await withPage(async (page) => {
+-    const game = await wiredPanel(
+-      page,
+-      send(gameWithRule(), SENT, REAL_MS).state,
+-      "run",
+-    );
+-    assert.deepEqual(
+-      idsOn(game.root),
+-      [],
+-      "precondition: the copy is its program",
+-    );
+-
+-    await click(buttonNamed(game.root, "+ reguła"));
+-    assert.deepEqual(idsOn(game.root), ["copyChange"], "the copy differs");
+-
+-    await click(buttonNamed(game.root, "Zapisz w programie"));
+-    assert.deepEqual(idsOn(game.root), [], "gone after „Zapisz w programie”");
+-
+-    await click(buttonNamed(game.root, "+ reguła"));
+-    assert.deepEqual(
+-      idsOn(game.root),
+-      ["copyChange"],
+-      "the copy differs again",
+-    );
+-    await click(buttonNamed(game.root, "Porzuć zmiany"));
+-    assert.deepEqual(idsOn(game.root), [], "gone after „Porzuć zmiany”");
+-
+-    await click(buttonNamed(game.root, "+ reguła"));
+-    const added = [...game.root.querySelectorAll("[data-rule]")].at(-1);
+-    assert.deepEqual(
+-      idsOn(game.root),
+-      ["copyChange"],
+-      "the copy differs again",
+-    );
+-    await click(buttonNamed(added, "Usuń"));
+-    assert.deepEqual(
+-      idsOn(game.root),
+-      [],
+-      "gone once an edit undoes the change",
+-    );
+-  });
++  const eight = (root) => idsOn(root).filter((id) => id === "copyChange");
++  const ways = {
++    save: (root) => click(buttonNamed(root, "Zapisz w programie")),
++    discard: (root) => click(buttonNamed(root, "Porzuć zmiany")),
++    undo: (_root, game) => pickAction(game, EXPLORE),
++  };
++  for (const [way, undo] of Object.entries(ways)) {
++    await withPage(async (page) => {
++      const game = await wiredPanel(
++        page,
++        send(gameWithRule(), SENT, REAL_MS).state,
++        "run",
++      );
++      assert.deepEqual(
++        eight(game.root),
++        [],
++        "precondition: the copy is its program",
++      );
++      if (way === "undo") {
++        await openRule(game, 1);
++        await pickAction(game, LIGHT);
++      } else await click(buttonNamed(game.root, "+ reguła"));
++      assert.deepEqual(
++        eight(game.root),
++        ["copyChange"],
++        `the copy differs (${way})`,
++      );
++      await undo(game.root, game);
++      assert.deepEqual(eight(game.root), [], `gone after the way ${way}`);
++    });
++  }
+ });
+ 
+ // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+@@ -593,7 +583,7 @@ test("on Programy, once brought back, the pick of „Zapal — ognisko” in a w
+     assert.ok(frame, "hint 7 stands in the window on Programy");
+     assert.equal(
+       frame.parentElement.previousElementSibling,
+-      game.root.querySelector(".rule-panel-heading"),
++      game.root.querySelector(".rule-panel-top"),
+       "right under the window's header",
+     );
+     assert.equal(game.root.querySelector(".rule-panel-note"), null);

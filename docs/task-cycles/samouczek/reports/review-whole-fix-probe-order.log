@@ -1,0 +1,52 @@
+✖ hints 4, 7, 8 and 5 stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data (164.3654ms)
+✔ the panel and its window of a rule draw a change of the tracker made with no drawing by the page (110.5729ms)
+✔ hint 8 stands while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change (188.9558ms)
+✔ hint 5 stands from the copy's second rule, counted in all groups and with the rule the game wrote, to the end of the run (108.5229ms)
+✔ a window of a rule opened under a new first rule while hint 8 begins lies over the stack: the frame's „✕” under it is out of reach, the window's controls are not, and the frame's „✕” is back once the window closes (44.7981ms)
+✔ hint 7 does not stand in a window of a rule before the hints are brought back (101.1105ms)
+✔ once brought back, the pick of „Zapal — ognisko” in a window of the copy shows hint 7 under the window's header and the sentence of D-302 (59.6586ms)
+✔ on Programy, once brought back, the pick of „Zapal — ognisko” in a window shows hint 7 right under the window's header (40.2611ms)
+✔ once brought back, the pick of „Wytwórz — ognisko” in a window shows hint 7 there (38.4342ms)
+✔ once brought back, the pick of „Zasil” in a window shows hint 7 there (40.6366ms)
+✔ hint 7 stands in the window after another action is picked in it (run) (49.1905ms)
+✔ hint 7 stands in the window after another action is picked in it (programs) (41.3639ms)
+✔ hint 7 in a window ends by ✕ and the tracker is told of it (run) (51.9296ms)
+✔ hint 7 in a window ends by Escape and the tracker is told of it (run) (47.8451ms)
+✔ hint 7 in a window ends by deletion and the tracker is told of it (run) (54.2034ms)
+✔ hint 7 in a window ends by ✕ and the tracker is told of it (programs) (42.4482ms)
+✔ hint 7 in a window ends by Escape and the tracker is told of it (programs) (56.4442ms)
+✔ hint 7 in a window ends by deletion and the tracker is told of it (programs) (68.6582ms)
+✔ a window moving to another rule ends nothing of hint 7 (run) (77.9945ms)
+✔ a window moving to another rule ends nothing of hint 7 (programs) (62.4417ms)
+✔ a window opened on a rule that already holds „Zapal — ognisko” is no pick: no frame of hint 7 and no beginning told (68.9682ms)
+✔ hint 7 begun in a window of a rule on the screen of a map run ends when the map run ends (61.6834ms)
+✔ a window closed by ✕ onto a row under a frame leaves the row out of reach and gives the focus to the frame's „✕” (53.0268ms)
+✔ a window closed by Escape onto a row under a frame leaves the row out of reach and gives the focus to the frame's „✕” (50.3323ms)
+✔ a window closed by deletion onto a row under a frame leaves the row out of reach and gives the focus to the frame's „✕” (36.3926ms)
+✔ a frame that the window of „+ reguła” covers whole from the act that drew it is not told as stood, and is told once the window closes (99.0123ms)
+✔ a window of the other screen neither shows hint 7 begun on the screen of a map run nor ends it (84.342ms)
+✔ the end of the map run ends hint 7 begun on its screen also where the panel of Programy alone is given the result (46.6886ms)
+✔ a pick in a window on the screen of an ended map run begins no hint 7 (34.5369ms)
+✔ „↑” of a row that puts the focus on a control under a frame gives it to that frame's „✕” (21.4603ms)
+✔ „Usuń” of a row that puts the focus on a control under a frame gives it to that frame's „✕” (19.3188ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2878.1635
+
+✖ failing tests:
+
+test at tests\view\hints-program-panel.test.mjs:340:1
+✖ hints 4, 7, 8 and 5 stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data (164.3654ms)
+  Error: one under another in the order 4, 7, 8, 5: expected ["discovery","campfire","copyChange","ruleOrder"], got ["ruleOrder","campfire","copyChange","discovery"]
+      at refuse (file:///.runs/review-whole-fix/head/tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///.runs/review-whole-fix/head/tests/view/page-document.mjs:242:5)
+      at file:///.runs/review-whole-fix/head/tests/view/hints-program-panel.test.mjs:371:12
+      at async withPage (file:///.runs/review-whole-fix/head/tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///.runs/review-whole-fix/head/tests/view/hints-program-panel.test.mjs:341:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)

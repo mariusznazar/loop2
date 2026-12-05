@@ -1,0 +1,72 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/menu-bar.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a waiting screen's bar holds the game's name alone, with no item and no „Konto” (30.196ms)
+✔ over the game the bar holds the name, „Siedziba” to #/, „Mapy” to #/mapy, „Programy” to #/programy, „Wiedza” to #/wiedza and „Konto”, in that order and without icons (14.0103ms)
+✔ the item of the place the page gives is marked with aria-current, and none on a map run's screen (90.3187ms)
+✔ the bar follows the page's update: the marked item moves, and the open menu stays open (13.8258ms)
+✔ „Wróć do przejścia” stands as a link to the map run's address when the page gives it, after „Wiedza”, and not otherwise (8.8729ms)
+✔ „Konto” is a native button that says whether the menu stands open, and the menu starts closed (7.1768ms)
+✖ a click on „Konto” opens the menu with the account's address, „Pokaż podpowiedzi od nowa” and „Wyloguj” (8.4607ms)
+✔ Escape closes the menu and focus lands on „Konto” (63.6805ms)
+✔ a click outside the menu closes it; focus stays where the player clicked, and on a bare background it lands on „Konto” (18.9924ms)
+✔ a click on an item of the bar, which stands outside the menu, closes it and leaves the focus on that item (12.0955ms)
+✔ a second click on „Konto” closes the menu and focus lands on „Konto” (13.3326ms)
+✔ a click inside the menu keeps it open (9.9283ms)
+✔ a closed menu takes no focus: Escape and a click outside leave focus where it is (19.8061ms)
+✔ no arrow key moves anything: they neither open the menu nor move focus in it (14.7599ms)
+✖ the controls of the open menu stand after „Konto” in the order Tab walks them: „Wyślij ponownie”, „Pokaż podpowiedzi od nowa”, then „Wyloguj” (10.1848ms)
+✔ an unconfirmed address shows its sentence in text-secondary above „Wyślij ponownie”; a confirmed one shows neither (10.4786ms)
+✔ right after registration the sentence is the outcome of the registration's message (33.1247ms)
+✔ a send waits with the button disabled as Wysyłanie…, the menu stays open, then the outcome stands, the button is restored and focused (38.9589ms)
+✔ the menu stays open after the answer to „Wyślij ponownie” until the player closes it (13.8781ms)
+✔ a failure of the client stands in warning with its own sentence, and the button stays (11.911ms)
+✔ a refusal other than an address already confirmed is a failure too: its sentence in warning and the button stays (11.3136ms)
+✔ the server's answer that the address is already confirmed removes the sentence and the button, and keeps the address, „Wyloguj” and the open menu (11.4531ms)
+✔ the page's account turning confirmed removes the sentence and the button (20.5314ms)
+✔ an answer that comes while the menu is closed is there when the player opens it, and takes no focus (11.8053ms)
+✔ an answer that comes after the bar was disposed, or the player signed out, is ignored (23.2194ms)
+✔ „Wyloguj” hands the page one request and does nothing else itself (8.7012ms)
+✔ while the page's logout waits „Wyloguj” reads Wylogowywanie…, disabled, and sends nothing more; the menu stays open and on the answer the sentence and focus come back (12.7466ms)
+✔ while the page says the logout is unavailable „Wyloguj” keeps its text, is disabled and hands the page nothing; the waiting text is the logout's alone (12.3293ms)
+✔ the page giving no account while „Wyloguj” waits turns the bar into the name alone and takes no focus (10.4643ms)
+✔ the open menu of an owner holds the link „Panel właściciela” to #/konta, after the address and before the buttons (8.9634ms)
+✔ the open menu of a player holds no link „Panel właściciela” (8.0916ms)
+✔ following „Panel właściciela” closes the menu, and the bar's items are the same for an owner and a player (16.1776ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 30
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1264.9762
+
+✖ failing tests:
+
+test at tests\view\menu-bar.test.mjs:256:1
+✖ a click on „Konto” opens the menu with the account's address, „Pokaż podpowiedzi od nowa” and „Wyloguj” (8.4607ms)
+  Error: „Pokaż podpowiedzi od nowa”: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/menu-bar.test.mjs:267:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/menu-bar.test.mjs:260:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\menu-bar.test.mjs:403:1
+✖ the controls of the open menu stand after „Konto” in the order Tab walks them: „Wyślij ponownie”, „Pokaż podpowiedzi od nowa”, then „Wyloguj” (10.1848ms)
+  Error: expected ["Siedziba","Mapy","Programy","Wiedza","Konto","Wyślij ponownie","Pokaż podpowiedzi od nowa","Wyloguj","poza paskiem"], got ["Siedziba","Mapy","Programy","Wiedza","Konto","Wyślij ponownie","Wyloguj","poza paskiem"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/menu-bar.test.mjs:410:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/menu-bar.test.mjs:406:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
