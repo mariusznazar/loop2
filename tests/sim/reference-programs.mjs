@@ -781,9 +781,10 @@ export const slopeStoneKeeper = program({
  * rope from the fibre of the map and the club from the stone it carries in, a stick and the rope: it
  * gathers fibre away from its campfire while it stands warm, above 36.6 degrees, walks from the
  * campfire to fibre it knows, and makes a club while it holds none in the backpack, so a second stone
- * gives a spare. It takes two stones, eight sticks and five berries from the chest; no map of the
- * chain that opens Las — jar gives stone, so in the check of the map it goes in without it and fights
- * with sticks.
+ * gives a spare. It takes two stones, eight sticks and five berries from the chest. Of the maps that
+ * stand before Las — jar in the game maps' data, Zbocze alone lays stone, so only its runs can bring
+ * stone to the check of the map; whether they do is not measured, and without stone the program makes
+ * no club and fights with sticks.
  */
 export const ravineClub = program({
   take: [
@@ -1071,4 +1072,11 @@ export const REFERENCE_PROGRAMS = {
   slopeToporekKeeper,
 };
 
+/**
+ * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
+ * `branches`, the identifiers of the passive branches it needs, those that open no action, and `gear`,
+ * the items it wears. A program that needs neither has no entry, and either list may be left out. The
+ * balance instrument's mode `progression` buys the branches from the character's practice and puts the
+ * gear on from the stock it brings out for the program (`balance/character.mjs`).
+ */
 export const REFERENCE_PROGRAM_NEEDS = {};

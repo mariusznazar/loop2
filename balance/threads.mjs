@@ -3,7 +3,9 @@
 // apart from the main thread (D-483): the stock of a program, the map runs of some of the seeds of a
 // program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
 // program's row and a row of the map check are put together in the main thread from their chunks,
-// the results in the order of the seeds, by the functions that put them together on one thread. Each
+// the results in the order of the seeds, by the functions that put them together on one thread. A
+// chunk carries what it is counted from as data, the candidates of a stock with the passive branches
+// their programs name and the map runs with the gear put on from their stock among it. Each
 // worker holds its own copy of the game's modules, so the overlays of the command are laid in
 // each worker before its first chunk, in the order the command laid them in the main thread
 // (glossary term overlay). A chunk is counted by the same function in a worker as in the main
