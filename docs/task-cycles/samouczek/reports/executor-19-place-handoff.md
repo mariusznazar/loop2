@@ -1,3 +1,0 @@
-# Handoff: executor of slice 19, one place you named, task samouczek
-
-Your stage, boundary and rules are those of `reports/executor-19-handoff.md`. Your report names `tests/view/body-row-explanation.test.mjs:67`, whose comment still says the cells are a button „or for health a block”. The *Change* of Slice 17, already made, holds that file; you changed it too, so bring that comment to the new state and commit it by path (WAY-420). The two places of `foundations/decisions.md` you named belong to the return step; leave them. Run `npm test -- tests/view/body-row-explanation.test.mjs`. Add a short second report, `.runs/task-cycles/samouczek/reports/executor-19-report-2.md`, with the sections of the method.
