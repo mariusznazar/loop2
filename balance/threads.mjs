@@ -9,7 +9,7 @@
 // (glossary term overlay). A piece is counted by the same function in a worker as in the main
 // thread, and its result is handed back as data, so the measurement gives the same result on any
 // number of threads (invariant balance-instrument-threads). Nothing here writes a file or reads the
-// clock: the free memory and the number of cores are given by the caller.
+// clock: the free memory and the number of logical processors are given by the caller.
 
 import { Worker } from "node:worker_threads";
 import {
@@ -32,6 +32,8 @@ import {
 export const MEMORY_RESERVE_BYTES = 4 * 1024 ** 3;
 /** The memory one thread of a measurement is counted to take: 300 MB, counted as 300 × 1024² bytes. */
 export const THREAD_BYTES = 300 * 1024 ** 2;
+/** The reserve and the memory of a thread in words, as the warning and the help of the command give them. */
+export const BUDGET_TEXT = `${MEMORY_RESERVE_BYTES / 1024 ** 3} GB, at ${THREAD_BYTES / 1024 ** 2} MB a thread`;
 
 /** The pieces a worker counts, by name: each a function the measurement on one thread calls too. */
 export const PIECES = { programStock, runSeeds, balanceRuns };
@@ -42,17 +44,17 @@ export const LOOP_SEEDS_PER_PIECE = 5;
 
 /**
  * The threads a measurement counts on, from `jobs`, the number `--jobs` gives where it is given, the
- * computer's `cores` and its `freeBytes` at the start: `fits`, the threads the free memory holds
+ * computer's logical `processors`, as the operating system reports them, and its `freeBytes` at the start: `fits`, the threads the free memory holds
  * beyond the reserve at 300 MB a thread, none where it holds none; `threads`, the number given, or by
- * default the smaller of the cores less one and `fits`, at least one; and `overBudget`, whether a
+ * default the smaller of the processors less one and `fits`, at least one; and `overBudget`, whether a
  * number given goes beyond `fits`.
  */
-export function threadPlan({ jobs, cores, freeBytes }) {
+export function threadPlan({ jobs, processors, freeBytes }) {
   const fits = Math.max(
     0,
     Math.floor((freeBytes - MEMORY_RESERVE_BYTES) / THREAD_BYTES),
   );
-  const threads = jobs ?? Math.max(1, Math.min(cores - 1, fits));
+  const threads = jobs ?? Math.max(1, Math.min(processors - 1, fits));
   return { threads, fits, overBudget: jobs !== undefined && jobs > fits };
 }
 
@@ -69,7 +71,7 @@ function threadsText(count) {
 export function threadLines(plan) {
   const warning = plan.overBudget
     ? [
-        `balance: warning: --jobs ${plan.threads} is more than the memory budget holds, ${threadsText(plan.fits)} (the free memory at the start less 4 GB, 300 MB a thread)`,
+        `balance: warning: --jobs ${plan.threads} is more than the memory budget holds, ${threadsText(plan.fits)} (the free memory at the start less ${BUDGET_TEXT})`,
       ]
     : [];
   return [...warning, `balance: counting on ${threadsText(plan.threads)}`];
@@ -108,6 +110,8 @@ function startPool(threads, overlays) {
     });
     worker.on("message", ({ ok, result, error }) => {
       const piece = busy.get(worker);
+      // A pool that has failed has already rejected every piece; a later answer has none to settle.
+      if (piece === undefined) return;
       busy.delete(worker);
       idle.push(worker);
       if (ok) piece.resolve(result);

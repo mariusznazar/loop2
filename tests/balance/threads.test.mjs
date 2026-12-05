@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { parseArgs, runCommand } from "../../balance/cli.mjs";
+import { measureRow } from "../../balance/check-map.mjs";
 import { buildSkills, seedRange } from "../../balance/engine.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
 import {
@@ -26,52 +30,64 @@ const GIB = 1024 ** 3;
 const MIB = 1024 ** 2;
 
 // decision: D-483 "The modes `progression` and `check-map` of the balance instrument count by default on as many threads as the smaller of two numbers"
-test("by default a measurement counts on the cores less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
-  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; 20 cores leave 19.
-  assert.deepEqual(threadPlan({ cores: 20, freeBytes: 13 * GIB }), {
+test("by default a measurement counts on the logical processors less one or the threads the free memory holds beyond 4 GB at 300 MB a thread, the smaller, and on one at least", () => {
+  // 13 GB free: 9 GB beyond the reserve, 9216 MB, hold 30 threads of 300 MB; 20 logical processors leave 19.
+  assert.deepEqual(threadPlan({ processors: 20, freeBytes: 13 * GIB }), {
     threads: 19,
     fits: 30,
     overBudget: false,
   });
-  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 the cores leave.
-  assert.equal(threadPlan({ cores: 20, freeBytes: 8 * GIB }).threads, 13);
+  // 8 GB free: 4096 MB beyond the reserve hold 13 threads, fewer than the 19 the logical processors leave.
+  assert.equal(threadPlan({ processors: 20, freeBytes: 8 * GIB }).threads, 13);
   // One thread of 300 MB more than the reserve holds exactly one; a byte less holds none.
   assert.equal(
-    threadPlan({ cores: 20, freeBytes: 4 * GIB + 300 * MIB }).threads,
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB }).threads,
     1,
   );
   assert.equal(
-    threadPlan({ cores: 20, freeBytes: 4 * GIB + 300 * MIB - 1 }).fits,
+    threadPlan({ processors: 20, freeBytes: 4 * GIB + 300 * MIB - 1 }).fits,
     0,
   );
-  // No memory beyond the reserve, or one core alone, still counts on one thread.
-  assert.equal(threadPlan({ cores: 20, freeBytes: 3 * GIB }).threads, 1);
-  assert.equal(threadPlan({ cores: 1, freeBytes: 13 * GIB }).threads, 1);
+  // No memory beyond the reserve, or one logical processor alone, still counts on one thread.
+  assert.equal(threadPlan({ processors: 20, freeBytes: 3 * GIB }).threads, 1);
+  assert.equal(threadPlan({ processors: 1, freeBytes: 13 * GIB }).threads, 1);
 });
 
 // decision: D-483 "The flag `--jobs N` of either mode sets exactly N threads, above the default number too, and where N is more than the threads the memory budget holds, the mode counts on N threads and writes on standard error a warning of how many threads the budget holds and how many were given."
 test("--jobs sets the number of threads exactly, above the default and the memory budget too, and only a number above the budget is marked so", () => {
-  // 8 GB free hold 13 threads, and 20 cores leave 19.
-  assert.deepEqual(threadPlan({ jobs: 15, cores: 20, freeBytes: 8 * GIB }), {
-    threads: 15,
-    fits: 13,
-    overBudget: true,
-  });
-  assert.deepEqual(threadPlan({ jobs: 25, cores: 20, freeBytes: 13 * GIB }), {
-    threads: 25,
-    fits: 30,
-    overBudget: false,
-  });
-  assert.deepEqual(threadPlan({ jobs: 13, cores: 20, freeBytes: 8 * GIB }), {
-    threads: 13,
-    fits: 13,
-    overBudget: false,
-  });
-  assert.deepEqual(threadPlan({ jobs: 1, cores: 20, freeBytes: 3 * GIB }), {
-    threads: 1,
-    fits: 0,
-    overBudget: true,
-  });
+  // 8 GB free hold 13 threads, and 20 logical processors leave 19.
+  assert.deepEqual(
+    threadPlan({ jobs: 15, processors: 20, freeBytes: 8 * GIB }),
+    {
+      threads: 15,
+      fits: 13,
+      overBudget: true,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 25, processors: 20, freeBytes: 13 * GIB }),
+    {
+      threads: 25,
+      fits: 30,
+      overBudget: false,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 13, processors: 20, freeBytes: 8 * GIB }),
+    {
+      threads: 13,
+      fits: 13,
+      overBudget: false,
+    },
+  );
+  assert.deepEqual(
+    threadPlan({ jobs: 1, processors: 20, freeBytes: 3 * GIB }),
+    {
+      threads: 1,
+      fits: 0,
+      overBudget: true,
+    },
+  );
 });
 
 // decision: D-483 "Each of the two modes writes on standard error one line with the number of threads it counts on."
@@ -83,7 +99,7 @@ test("a measurement names the threads it counts on in one line, after a warning 
     "balance: counting on 1 thread",
   ]);
   assert.deepEqual(threadLines({ threads: 15, fits: 13, overBudget: true }), [
-    "balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (the free memory at the start less 4 GB, 300 MB a thread)",
+    "balance: warning: --jobs 15 is more than the memory budget holds, 13 threads (the free memory at the start less 4 GB, at 300 MB a thread)",
     "balance: counting on 15 threads",
   ]);
 });
@@ -273,6 +289,68 @@ test("the map check gives the same rows on one thread and on three, each worker 
     assert.deepEqual(three, one);
   } finally {
     restore();
+  }
+});
+
+// Catches a worker that leaves out an overlay of the command, or lays the overlays in another order:
+// the second changes the air of the map the first adds, so either way gives the first one's row.
+const FIRST_OVERLAY = {
+  MAPS: {
+    threadsSample: {
+      ...MAPS.forestEdge,
+      name: "Próba",
+      solving: { streak: 120 },
+    },
+  },
+};
+const SECOND_OVERLAY = { MAPS: { threadsSample: { ambientTemperature: 5 } } };
+
+// invariant: balance-instrument-threads
+test("the check-map command gives the same table on one thread and on two with two overlays, the second changing a number of the map the first adds", async () => {
+  const restoreFirst = applyOverlay(FIRST_OVERLAY);
+  const row = () =>
+    measureRow({
+      mapId: "threadsSample",
+      programLabel: "P1",
+      program: REFERENCE_PROGRAMS.forestBest,
+      sweepSeeds: seedRange(1, 20),
+      loopSeeds: seedRange(1, 2),
+      hours: 2,
+    });
+  const firstAlone = row();
+  const restoreSecond = applyOverlay(SECOND_OVERLAY);
+  const both = row();
+  restoreSecond();
+  restoreFirst();
+  assert.notDeepEqual(
+    both,
+    firstAlone,
+    "precondition: the second overlay changes the row of the map",
+  );
+  const directory = mkdtempSync(path.join(tmpdir(), "balance-threads-"));
+  try {
+    const files = [
+      path.join(directory, "first.json"),
+      path.join(directory, "second.json"),
+    ];
+    writeFileSync(files[0], JSON.stringify(FIRST_OVERLAY));
+    writeFileSync(files[1], JSON.stringify(SECOND_OVERLAY));
+    const tableOn = async (threads) =>
+      (
+        await runCommand("check-map", {
+          ...parseArgs([
+            "check-map",
+            "--overlay",
+            files.join(","),
+            "--programs",
+            "forestBest",
+          ]).options,
+          threads,
+        })
+      ).printed;
+    assert.equal(await tableOn(2), await tableOn(1));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 
