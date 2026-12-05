@@ -2272,8 +2272,8 @@ test("a number field under the trip count rule commits nothing on text that is n
 
 // --- the hint of the tutorial (D-482) ----------------------------------------------------------
 
-// The shared control of a hint's frame is loaded where a case needs it, so the cases above keep
-// running while its module is still missing, and each case of the frame fails on that module alone.
+// The shared control of a hint's frame is loaded by each case of the frame, through this function, and
+// not by the imports at the top of the file, so a fault in loading its module fails those cases alone.
 async function hintFrame() {
   const { ReactHints } =
     await import("../../dist/browser/view/controls/react-hint.js");

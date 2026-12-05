@@ -3,9 +3,8 @@
 // tests/view/page-document.mjs (D-264). While the button is disabled because the copy holds no rule
 // group, a reason stands under the row of the band's buttons and in the window, and the button names
 // it with `aria-describedby`; while the button is enabled no reason stands. The texts are those the
-// task gives (To do 5), which the game's data hold (ADD_RULE_REASON, sim/data/hints.ts). These cases
-// fail until the band and the window draw the reason (Slice 16). Every comparison is of plain data or
-// of a handful of words (D-268).
+// task gives (To do 5), which the game's data hold (ADD_RULE_REASON, sim/data/hints.ts). Every
+// comparison is of plain data or of a handful of words (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

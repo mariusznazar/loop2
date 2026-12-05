@@ -2,8 +2,8 @@
 // tests/view/maps-screen.test.mjs builds it, with `hints`, the tracker of the hints (createHintTracker,
 // hint-tracker.ts), among its controls (Choice C6), on the document imitation of
 // tests/view/page-document.mjs (D-264). Hint 1 (`whoGoes`) stands on the card of an open map above
-// the list „Program:” of the first character of „Kto idzie”. These cases fail until the screen takes
-// the tracker (Slice 14). Every comparison is of plain data or of a handful of words (D-268).
+// the list „Program:” of the first character of „Kto idzie”. Every comparison is of plain data or of a
+// handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
