@@ -100,14 +100,16 @@ function manualRun(state, mapId, characterId) {
 /**
  * The state the runs of a stock attempt on a candidate start from: its program and the ranks that
  * program buys, those of the passive `branches` it names among them, the caller's gear, an empty
- * chest, and the maps of its chain and its own map solved.
+ * chest, and solved the maps of `runMaps`, those the attempt makes runs of, each with the maps that
+ * open it one after another, so that the game sends to it.
  */
-function stockState({ mapId, program, branches }, practice, gear) {
+function stockState({ program, branches }, practice, gear, runMaps) {
+  const solved = runMaps.flatMap((mapId) => [...prerequisitesOf(mapId), mapId]);
   return makeState({
     program,
     skills: skillsFor(program, practice, branches),
     gear,
-    solvedMaps: [...prerequisitesOf(mapId), mapId],
+    solvedMaps: [...new Set(solved)],
   });
 }
 
@@ -130,7 +132,7 @@ function attemptOf(state, take, runs, mapId) {
  * for it only costs the run.
  */
 function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
-  let state = stockState(candidate, practice, gear);
+  let state = stockState(candidate, practice, gear, [candidate.mapId]);
   const characterId = state.team.characters[0].id;
   let runs = 0;
   while (!holdsList(state.team.chest.pieces, take)) {
@@ -183,7 +185,8 @@ function ownItemsOf(mapId, take, chest) {
  */
 function fedAttempt({ take, ownItems, candidate, practice, gear, maxRuns }) {
   const { feed } = candidate;
-  let state = stockState(candidate, practice, gear);
+  const runMaps = [candidate.mapId, feed.mapId];
+  let state = stockState(candidate, practice, gear, runMaps);
   const characterId = state.team.characters[0].id;
   let runs = 0;
   const runOf = (source) => {
