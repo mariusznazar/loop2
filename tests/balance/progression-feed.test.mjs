@@ -94,7 +94,6 @@ const FEED_MAPS = {
     name: "Wall",
     resources: [STICKS, BERRIES],
     solving: { streak: 240 },
-    opensAfter: "feedQuarry",
   },
 };
 const PRACTICE = { smallItemGathering: 160 };
@@ -490,8 +489,9 @@ const MEASURED = {
 };
 
 /**
- * The promise of the measurement of the made-up wall behind Quarry, with the program that takes stone
- * as the thing program, and its text; the made-up maps stay laid until the measurement has ended.
+ * The promise of the measurement of the made-up wall, which no map opens and which stands after Larder
+ * and Quarry in the order of the maps given, with the program that takes stone as the thing program, and
+ * its text; the made-up maps stay laid until the measurement has ended.
  */
 async function measuredWall() {
   Object.assign(REFERENCE_PROGRAMS, MEASURED);
@@ -499,6 +499,7 @@ async function measuredWall() {
   try {
     const result = await measureProgression({
       mapIds: ["feedWall"],
+      ladder: ["feedLarder", "feedQuarry", "feedWall"],
       seeds: seedRange(1, 2),
       programIds: Object.keys(MEASURED),
       practice: PRACTICE,
@@ -511,6 +512,9 @@ async function measuredWall() {
   }
 }
 
+// Catches a measurement that takes the candidates of a map from the maps that open it alone, so that the
+// wall, which no map opens, would take no stock, and a comparison with other candidates than the check.
+// decision: D-438 "The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
 // decision: D-468 "The function that takes the stock brings out a candidate's supply by manual runs of the map that supplied the candidate's own stock where no one map completes the list „Zabierz” (D-477)."
 test("a measurement feeds a candidate by the map its own measurement took its best program's stock from, up to what that stock held, and the sentence under the comparison names both maps", async () => {
   const { result, text } = await measuredWall();
@@ -522,6 +526,15 @@ test("a measurement feeds a candidate by the map its own measurement took its be
   assert.equal(row.stock.runs, 3);
   assert.equal(row.stock.chest.stone, 2);
   assert.equal(row.stock.chest.berry, 5);
+  assert.deepEqual(result.comparisons[0].candidates, [
+    "feedLarder",
+    "feedQuarry",
+  ]);
+  assert.deepEqual(
+    result.comparisons[0].rows[1],
+    row,
+    "the comparison's row with the thing is the one its check gave",
+  );
   const sentence = text.trimEnd().split("\n\n").at(-1);
   const [, runs] = sentence.split("the stock from Larder, Quarry:");
   assert.ok(runs.includes("Quarry") && runs.includes("Larder"), sentence);
