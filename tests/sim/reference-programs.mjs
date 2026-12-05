@@ -1070,3 +1070,5 @@ export const REFERENCE_PROGRAMS = {
   deadZoneClubAndBandages,
   slopeToporekKeeper,
 };
+
+export const REFERENCE_PROGRAM_NEEDS = {};
