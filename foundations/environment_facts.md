@@ -898,6 +898,17 @@ Node.js's module `node:worker_threads` gives threads that execute JavaScript in 
 
 - **Source:** https://raw.githubusercontent.com/nodejs/node/v24.17.0/doc/api/process.md § process.memoryUsage.rss() — "The process.memoryUsage.rss() method returns an integer representing the Resident Set Size (RSS) in bytes." · "The Resident Set Size, is the amount of space occupied in the main memory device (that is a subset of the total allocated memory) for the process, including all C++ and JavaScript objects and code."; read 2026-11-02
 
+## node-os-available-parallelism
+
+Node.js's `os.availableParallelism()` returns an estimate, always above zero, of the default amount of parallelism a program should use, and Node.js gives it, not the number of the logical CPU cores that `os.cpus()` lists, for the amount of parallelism available to an application.
+
+- **Source:** https://raw.githubusercontent.com/nodejs/node/v24.17.0/doc/api/os.md § os.availableParallelism() — "Returns an estimate of the default amount of parallelism a program should use." · "Always returns a value greater than zero." · § os.cpus() — "Returns an array of objects containing information about each logical CPU core." · "os.cpus().length should not be used to calculate the amount of parallelism available to an application. Use os.availableParallelism() for this purpose."; read 2026-12-05
+
+## node-os-free-memory
+
+Node.js's `os.freemem()` returns the amount of free system memory in bytes.
+
+- **Source:** https://raw.githubusercontent.com/nodejs/node/v24.17.0/doc/api/os.md § os.freemem() — "Returns the amount of free system memory in bytes as an integer."; read 2026-12-05
 ## npm-lock-peer-dependencies
 
 npm copies the `peerDependencies` of a package's `package.json` into that package's entry of `package-lock.json` only where the field is not empty.
