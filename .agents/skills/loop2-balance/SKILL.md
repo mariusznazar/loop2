@@ -42,10 +42,12 @@ or an unknown name stops the command with a sentence on standard error and exit 
 - `--map <id>`: a map of the game, or a map an overlay adds. The game's maps are `forestEdge`
   (Skraj lasu), `forest` (Las), `forestDeep` (Las — głębiej), `forestPack` (Las — wataha), `forestDeep2`,
   `forestDeep3` and `forestDeep4` (Las — głębiej II, III and IV, the rungs of the ladder that Las —
-  głębiej opens; the game composes their names from the first map of their line), `slope` (Zbocze,
-  which Las — głębiej opens), `forestLair` (Las — matecznik), `forestRavine` (Las — jar, which Las
-  — wataha opens, as it opens Las — matecznik), `wasteland` (Pustkowie, which Las opens) and `deadZone`
-  (Martwa strefa, which Las — jar opens), named as the game shows them.
+  głębiej opens; the game composes their names from the first map of their line), `forestClearcut`
+  (Las — wyręb, which Las — głębiej IV opens), `slope` (Zbocze, which Las — głębiej opens),
+  `slopeRidge` (Zbocze — grań, which Zbocze opens), `forestLair` (Las — matecznik), `forestRavine`
+  (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `wasteland` (Pustkowie, which
+  Las opens), `wastelandDen` (Pustkowie — legowisko, which Pustkowie opens) and `deadZone` (Martwa
+  strefa, which Las — jar opens), named as the game shows them.
 - `--program <id or path>`: an identifier of the reference programs (`npm run --silent balance -- programs`
   lists them), or the path of a program file of the game's shape.
 - `--seeds <list>`: a range `1-500`, a list `3,7,12`, or both `1-5,9`. Default `1-100`; `trace`
@@ -116,7 +118,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (30 programs, about 1
+   It prints one row for each map the overlay adds and each reference program (35 programs, about 1
    minute for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
    with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
