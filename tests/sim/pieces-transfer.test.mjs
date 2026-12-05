@@ -73,6 +73,7 @@ const NO_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = { ...NO_GEAR };
 const CLUB_IN_HAND = { ...NO_GEAR, mainHand: "club" };
@@ -463,7 +464,7 @@ test("a death that takes the gear loses the club in the hand and the carried pie
 });
 
 test("a judging starts its twelve runs with the pieces that came first to the chest, the same in each, and takes none", () => {
-  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the character's carrying capacity and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
+  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
   // decision: D-179 "Of the pieces of a kind kept piece by piece that a list names, „Zabierz” takes from the chest the pieces that came first to it"
   // A club that breaks at its first blow and deals none, and one that deals more than any creature holds.
   const useless = club(0, 1);
