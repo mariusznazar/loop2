@@ -169,12 +169,16 @@ npm run --silent balance -- progression --out .runs/<name>.md
 
 It measures every reference program on each map on seeds 1-500, the map counting by its best
 program, the one that solves the largest share of the seeds. Each map is measured from the state the
-maps before it give, built through the game's own functions: the practice that the first solvings of
-the maps before it pay, each by the best program of that map (the median of its solved runs, summed
-along the maps that open it); the ranks bought from that practice, as far as its points reach, of
-the branches the measured program needs (those that open an action its rules use); and the stock of
-the program's take list, brought out by manual runs of the solved maps before it within the chest's
-capacity, counted. Each of those manual runs is made with the best program of the map it is made on,
+maps before it give. The maps before a map are those that stand before it in the order of the rows of
+the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not (D-438), so Zbocze
+stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
+built through the game's own functions: the practice that the first solvings of all those maps pay,
+each by the best program of that map (the median of its solved runs), summed; the ranks bought from
+that practice, as far as its points reach, of the branches the measured program needs (those that open
+an action its rules use); and the stock of the program's take list, brought out by manual runs of the
+solved maps before it within the chest's capacity, counted. A map run starts with that list packed up
+to the height of the character's backpack, which the item worn on „Plecy” raises, as `--gear` may
+give it (D-64). Each of those manual runs is made with the best program of the map it is made on,
 so the stock is what that program brings out of the map, not what a player with another program
 could bring; where it brings out none of an item the measured program takes, the stock ends "not
 gathered in full" after 100 runs, and the row is measured with less than a generous state, so a
@@ -198,9 +202,7 @@ is one level deep. Runs of a fed attempt pay no practice and their deaths are no
 one-map attempts. The attempt replaces the stock only where it is strictly better: complete first, then
 fewer runs, else more pieces of the list. This is how the stone of Zbocze, the one map that lays stone,
 can reach a take list that asks for it, such as the list of a club program: Zbocze's own best program
-needs the sticks and berries its supplier brings to live through its runs. Where no one-map attempt completes the list, the stock of the
-check and of both rows of a comparison may thus change; in the game's own maps none is expected to, and
-the full measurement shows it.
+needs the sticks and berries its supplier brings to live through its runs.
 
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
@@ -213,22 +215,22 @@ game or those `--maps` names: the map, its best share
 with the opener's character (`Best share with the opener's character`), and `Harder than the opener`.
 The opener's character is the one the measurement builds for the opener: the practice and ranks from
 the maps before the opener, and its stock. The two shares of a map stand side by side: `Best share` is
-measured from the map's own chain of openers, and the verdict reads only the share with the opener's
+measured from the maps before the map, and the verdict reads only the share with the opener's
 character against the opener's best share. A map that no map opens, as Skraj lasu, has dashes in the
 four cells of the opener, the verdict's included.
 Both tables go to the person as they are, and name no condition, action, rule, skill, branch, rank or
 item. A map can be solved where its best
 program, with the character built from what the maps before it gave, solves one seed or more of
 1-500. A map is harder than the map that opens it where, measured with the opener's character, its best
-program solves a smaller share of the seeds than the best program of the map that opens it does (D-448). Las — matecznik, until the change that sets its
-numbers, passes this check where no program solves a seed of it. Read the share of each map's best
+program solves a smaller share of the seeds than the best program of the map that opens it does (D-448).
+Read the share of each map's best
 row from the table. A failure of the best program says the map needs an earning loop; a pass can
 let through a map that a player without an equally good program passes more rarely.
 
-`--maps` and `--programs` narrow the rows; a map measured alone still goes through the maps that
-open it, and the best program of each is picked among the programs named, so a narrowed run is no
-cut of the whole table. A map the game's data lacks and a program that is no reference program stop the command
-before any measurement.
+`--maps` and `--programs` narrow the rows; a map measured alone still goes through every map that
+stands before it in the order of the data, and the best program of each is picked among the programs
+named. So `--programs` makes a run that is no cut of the whole table. A map the game's data lacks and a
+program that is no reference program stop the command before any measurement.
 
 ### Comparing a wall with and without its thing
 
@@ -246,7 +248,7 @@ the program named, each by its label alone.
 The holders are the other reference programs that hold the thing the wall asks for as well: the
 content of a program does not say whether it holds a thing, so the caller names them. A holder stays
 among the programs of the check and of every measurement, so the wall's character and the best programs
-of its chain stay as they are; it is left out only of the first row. A holder that the caller leaves
+of the maps before it stay as they are; it is left out only of the first row. A holder that the caller leaves
 out of the list stands in the first row, and the labels under the table show it.
 
 A reference program that holds a thing or a spell, written for Martwa strefa or for a map added after
@@ -263,22 +265,17 @@ club or the bandage, so the reader sees what the rows differ by. This is an exce
 alone, to the rule above that names no skill, branch or item. The instrument's printed tables keep the
 labels alone, since the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice and the ranks
-each program buys from it, on the check's seeds, and both take the stock of their program in the
-same way as the check, from the check's maps before the map widened by the maps that some map of its
-chain of openers opens, each with its best program (D-468). The widened maps leave out the measured
-map itself and a map that no program solves, as Las — matecznik, since the stock is brought out by
-manual runs of solved maps alone. For Las — jar the widened maps are Las — głębiej II, Pustkowie and
-Zbocze, so a stone in its comparison comes from Zbocze alone, the one of them that lays stone. The
-command first measures the maps it names, each after the maps of its own chain, and only then, for
-the comparison, the widened maps, in the order of the game maps' data, each after the maps of its own
-chain; a map already measured is not measured again. So a run that names only `forestRavine` measures
-Las — jar and its chain, then Las — głębiej II, Pustkowie, Zbocze and Las — matecznik, and prints the
-rows of Las — jar only. The first two tables stay as they are: the check of
-the map keeps the stock of its chain alone. One sentence under the third table names, for each row,
-the maps its stock came from and the manual runs that the stock took; where a fed attempt gave the
-stock, it names the map and the supplier that fed it. The comparison is
-no requirement of the game (D-449): it goes into the request for the merge as a table, and nothing
-is tuned to it.
+each program buys from it, on the check's seeds, and both take the stock of their program from the
+candidates of the check: the maps that stand before the wall in the order of the game maps' data and
+that a reference program solves, each with its best program (D-468). So the two rows are the rows of
+those two programs in the first table's measurement of the map, and the comparison makes no map run of
+its own. A map that no program solves is no candidate, since the stock is brought out by manual runs of
+solved maps alone, and no map that stands after the wall is one. So a run that names only
+`forestRavine` measures every map that stands before Las — jar in the data and then Las — jar, and
+prints the rows of Las — jar only. One sentence under the third table names, for each row, the maps its
+stock came from and the manual runs that the stock took; where a fed attempt gave the stock, it names
+the map and the supplier that fed it. The comparison is no requirement of the game (D-449): it goes
+into the request for the merge as a table, and nothing is tuned to it.
 
 ## Adding a rung of the ladder and checking it
 
@@ -318,7 +315,7 @@ are the default. The rung passes where both hold in the two tables:
 - its `Harder than the opener` is `yes`.
 
 While tuning, narrow the run with `--maps <id>` (for example `--maps forestDeep2`, which still
-measures the maps that open it) and `--seeds 1-100`; make one full run with every map and the seeds
+measures every map that stands before it in the data) and `--seeds 1-100`; make one full run with every map and the seeds
 1-500 at the end. Where the rung fails, change its numbers only as far as the check needs, and say in
 the request for the merge which numbers changed and why. The description of that request holds the two
 tables with their labels `P1`, `P2`... only; the programs and the attempts stay with the agent (D-428,
@@ -327,9 +324,10 @@ D-429).
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, the measurement of a map with its
-opener's character beside its own, and the maps whose openers are measured. The other commands count
-on one thread. The result is the same on any number of threads, to the character.
+its rows side by side, and `progression` the programs of a map, and the measurement of a map with its
+opener's character beside the maps that follow the opener. A map waits for every map before it, since
+it is measured with what they gave, so `progression` measures the maps one after another. The other
+commands count on one thread. The result is the same on any number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
 a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and
@@ -378,10 +376,9 @@ for that same other measurement.
 - A `sweep` of 500 seeds takes a few seconds.
 - `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 30 reference
   programs took 56 seconds; on one thread, before the change, 284 seconds.
-- One full run of `progression` over every map and every reference program on seeds 1-500 took 230
-  seconds (about 4 minutes); the same run on one thread, before the change, took 1331 seconds (about
-  22 minutes).
-- The comparison of Las — jar with its thing program, narrowed to that map, took 191 seconds.
+- A run of `progression` over every map, or narrowed to a map that stands late in the data, has no
+  measured time: each map is measured with every map before it, and neither run has been timed so.
+  Run it in the background and note its time.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
   measurement of each map that another map opens, from its opener's character: a run that names
   `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
