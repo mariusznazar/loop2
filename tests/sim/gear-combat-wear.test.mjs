@@ -33,7 +33,7 @@ const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 const T0 = 1_760_000_000_000;
 
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -43,6 +43,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = {
   stick: 0,

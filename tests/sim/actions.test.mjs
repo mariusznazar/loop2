@@ -503,7 +503,7 @@ const NO_PIECES = {
   club: 0,
   bandage: 0,
 };
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -513,6 +513,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 /** The skills of a mage that bought „Naprawa”: 35 practice of the tree give the 3 points it costs. */
 const REPAIRING = { toolmaking: { practice: 35, ranks: { repair: 1 } } };

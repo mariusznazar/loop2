@@ -45,7 +45,7 @@ const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 /** One game minute from a death of cold: chilled, with health the next minute takes away. */
 const DYING = { temperature: 30, satiety: 100, health: 0.1 };
 
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -55,6 +55,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const STICK_IN_HAND = { ...EMPTY_GEAR, mainHand: "stick" };
 /** What a map run leaves in the gear: a stick in the hand and a bandage in the first pocket. */

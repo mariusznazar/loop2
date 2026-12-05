@@ -53,7 +53,7 @@ const EQUIP_HATCHET = { kind: "equip", item: "stoneHatchet" };
 const IDLE = programFromRules();
 const rule = (condition, action) => ({ condition, action });
 
-/** The gear of a character with nothing on: the eight slots of the data, each holding none. */
+/** The gear of a character with nothing on: the nine slots of the data, each holding none. */
 const NO_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -63,6 +63,7 @@ const NO_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const POCKETS_FULL = {
   pocket1: "bandage",

@@ -21,7 +21,7 @@ const ALWAYS = { kind: "always" };
 const STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -31,6 +31,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const STICK_IN_HAND = { ...EMPTY_GEAR, mainHand: "stick" };
 const NO_PIECES = { stick: 0, berry: 0, moss: 0, fiber: 0, bandage: 0 };
