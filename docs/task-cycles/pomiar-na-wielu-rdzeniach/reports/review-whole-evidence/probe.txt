@@ -1,4 +1,0 @@
-copies=1 seconds=7.7
-copies=8 seconds=14.9
-copies=14 seconds=20.4
-copies=19 seconds=25.7
