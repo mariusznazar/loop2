@@ -115,8 +115,8 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (30 programs, about 5
-   minutes for one map). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
+   It prints one row for each map the overlay adds and each reference program (30 programs, about 1
+   minute for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
    with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
    seeds 1-500, the median game minutes of the solved runs, the deaths by cause and the runs at the
@@ -366,16 +366,27 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-A `sweep` of 500 seeds takes a few seconds; `check-map` for an overlay of one map with 29 reference
-programs took 284 seconds in one run on this computer, with other node processes running beside it, and
-two narrowed rows about 6 seconds. Each call also builds the game, so a short measurement costs about
-two seconds more.
+The times below were measured after the instrument began to count on threads, on this computer:
+20 logical cores (6 performance cores of two threads each and 8 efficiency cores) and 32 GB of
+memory, about 15 GB of it free. Each was measured once, with the `time` command outside the
+instrument, on `node balance/cli.mjs` after the game was built, so an `npm run` call costs about two
+seconds more for the build. The default came to 19 threads each time, and one measurement of
+another session ran on one core beside each.
 
-One run of `progression --maps forest --out .runs/<name>.md` on seeds 1-100 took about 16 seconds of
-wall-clock time, the build of about two seconds included, measured once with the `time` command. The
-second table adds one more measurement of each map that another map opens, from its opener's
-character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-prints the rows of `forest` only. One full run of `progression` over every map and every reference
-program on seeds 1-500 took 1626 seconds (about 27 minutes) on one core, and the comparison of Las —
-jar with its thing program, narrowed to that map, took 1303 seconds. Both were measured on this computer with two other measurements running
-side by side on other cores.
+- A `sweep` of 500 seeds takes a few seconds.
+- `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 30 reference
+  programs took 59 seconds; on one thread, before the change, it took 501 seconds, with two other
+  measurements beside it.
+- One full run of `progression` over every map and every reference program on seeds 1-500 took 221
+  seconds (about 4 minutes); the same run on one thread, before the change, took 1331 seconds (about
+  22 minutes).
+- The comparison of Las — jar with its thing program, narrowed to that map, took 209 seconds; on one
+  thread, before the change, 1628 seconds, with two other measurements beside it.
+- `progression --maps forest` on seeds 1-100 took about 8 seconds. The second table adds one more
+  measurement of each map that another map opens, from its opener's character: a run that names
+  `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
+  only.
+
+A measurement on 19 threads does not run 19 times faster than on one. On this computer 19 copies of
+one `sweep` started at once took 3.5 times as long as one copy alone, so 19 threads give about 5 to
+6 times the work of one thread, and a measurement beside other work gets less.
