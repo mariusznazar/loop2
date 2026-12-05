@@ -122,9 +122,11 @@ import type {
  * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
  * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
  * (D-469, D-471, D-206). Version 18 holds the hints of the tutorial: those counted as shown and whether
- * the player has brought the hints back (D-482, D-206).
+ * the player has brought the hints back (D-482, D-206). Version 19 holds the ninth slot of the gear,
+ * „Plecy”, the item „nosidło ze skóry” among the items of the backpacks and the chest, and „Wyrzuć”
+ * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206).
  */
-export const SAVED_GAME_VERSION = 18;
+export const SAVED_GAME_VERSION = 19;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1449,8 +1451,9 @@ const GAME_MAP_RUN_KEYS = [
 
 /**
  * A `MapRun`, with what the simulation follows in it: its character in the team, with skills its
- * archetype allows, every place on its tiles, one campfire a tile, an attack going on only with no
- * activity and before an end, an activity going on until it ends, and an end in its own game minute.
+ * archetype allows and a backpack that holds, all its items together, no more than its height (D-64),
+ * every place on its tiles, one campfire a tile, an attack going on only with no activity and before
+ * an end, an activity going on until it ends, and an end in its own game minute.
  * It holds nothing that only the actions or the branches of a skill its map suppresses give there
  * (D-120), while its character keeps the skills of its start, those suppressed included.
  */
@@ -1489,10 +1492,9 @@ function plainMapRun(
   const carrying = traits(carried.traits);
   const carriedCounts = backpack(carried.backpack);
   const held = gear(carried.gear);
-  const carriedPieces = pieceList(
-    carried.backpackPieces,
-    backpackCap({ traits: carrying, gear: held }),
-  );
+  const height = backpackCap({ traits: carrying, gear: held });
+  if (backpackCount(carriedCounts) > height) refuse();
+  const carriedPieces = pieceList(carried.backpackPieces, height);
   agreeCountsWithPieces(carriedCounts, carriedPieces);
   const heldPieces = gearPieces(carried.gearPieces);
   agreeGearWithPieces(held, heldPieces);
