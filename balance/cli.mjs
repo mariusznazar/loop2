@@ -134,7 +134,7 @@ ${Object.entries(COMMAND_FLAGS)
 --programs    identifiers of the reference programs to check; default all of them
 --thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:
               each wall is also measured with its best other program and with this one, both with the
-              stock of the maps before it and of the maps they open
+              stock of the maps before it
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
