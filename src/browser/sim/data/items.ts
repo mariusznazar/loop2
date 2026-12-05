@@ -90,6 +90,14 @@ export type ItemDef = {
   /** Present for an item a slot of the gear can hold: the one place of the gear it fits (D-456). */
   fits?: GearPlace;
   /**
+   * Present for an item that raises the backpack's height while it is worn on „Plecy”: the pieces by
+   * which it raises it (D-64). The raise is fixed, drawn at no making, and such an item does not wear
+   * (D-481).
+   */
+  carries?: {
+    pieces: number;
+  };
+  /**
    * Present for an item that is a weapon: the damage one strike with it deals, before bought ranks
    * (D-144), and the blows of wear it withstands before it breaks, before bought ranks (D-145).
    */
@@ -530,6 +538,24 @@ const ITEM_ROWS = {
     },
     // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
     // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
+  },
+  hideCarrier: {
+    name: "nosidło ze skóry",
+    plural: { few: "nosidła ze skóry", many: "nosideł ze skóry" },
+    icon: "knapsack",
+    iconTitle: "Knapsack icon",
+    revealedBy: { kind: "beaten", creature: "wolf" },
+    keeping: "counted",
+    recipe: {
+      uses: [
+        { item: "wolfHide", count: 2 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 20,
+    },
+    fits: "back",
+    // The raise is a starting point, which a change of data tunes (D-64, D-18).
+    carries: { pieces: 5 },
   },
 } as const satisfies Record<ResourceId, ItemRow> & Record<string, ItemRow>;
 

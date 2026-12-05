@@ -27,9 +27,16 @@ export function backpackCount(backpack: Backpack): number {
   return Object.values(backpack).reduce((sum, pieces) => sum + pieces, 0);
 }
 
-/** The backpack's cap: the character's carrying capacity. */
-export function backpackCap(character: Pick<RunCharacter, "traits">): number {
-  return character.traits.carryingCapacity;
+/**
+ * The backpack's cap, its height: the character's carrying capacity, raised by the pieces the item
+ * worn on „Plecy” carries, where one is worn (D-64).
+ */
+export function backpackCap(
+  character: Pick<RunCharacter, "traits" | "gear">,
+): number {
+  const worn = character.gear.back;
+  const raise = worn === null ? 0 : (ITEMS[worn].carries?.pieces ?? 0);
+  return character.traits.carryingCapacity + raise;
 }
 
 /** The slots of the gear in the order of the data. */

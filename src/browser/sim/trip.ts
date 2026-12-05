@@ -1,4 +1,4 @@
-import { newBackpack } from "./character.js";
+import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
 import { movedToBackpack, movedToChest } from "./pieces.js";
@@ -37,8 +37,8 @@ export function clipTrip(
 
 /**
  * The entries a send takes into a manual map run, the one rule every start uses (D-189, D-214): the
- * take list is cut by the chest's stock, the carrying capacity and the map's entry cap in list
- * order. A solved map takes the same way (D-189).
+ * take list is cut by the chest's stock, the height of the character's backpack (D-64), which
+ * `capacity` gives, and the map's entry cap in list order. A solved map takes the same way (D-189).
  */
 export function sendTake(
   plan: TripPlan,
@@ -119,7 +119,7 @@ export function tripLoot(
     run.bringPlan,
     run.character.backpack,
     Math.min(
-      run.character.traits.carryingCapacity,
+      backpackCap(run.character),
       map.carryOut ?? Infinity,
       BALANCE.chestCapacity - pieceCount(chest.pieces),
     ),

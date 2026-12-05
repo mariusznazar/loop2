@@ -1172,8 +1172,8 @@ function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
 /**
  * The result of an encounter of a map run on the map `mapId`, with the gear, the backpack, their
  * pieces, the blows lost, the nature energy and the Otulina its turns left: a gear and its pieces as
- * any gear is read, a backpack and its pieces each within the carrying capacity of the map run's
- * character, `capacity`, and agreeing with its counts, blows below the limits of the data, the
+ * any gear is read, a backpack and its pieces each within the height of the backpack of the map run's
+ * character (D-64), `capacity`, and agreeing with its counts, blows below the limits of the data, the
  * practice, the energy and the Otulina as a map run's are read, turns of actions that character may
  * carry out there, by its `skills`, the order of the turns, the character first only with „Rozbłysk”
  * (D-140), and nothing that only a skill the map suppresses gives (D-120).
@@ -1488,12 +1488,12 @@ function plainMapRun(
   );
   const carrying = traits(carried.traits);
   const carriedCounts = backpack(carried.backpack);
+  const held = gear(carried.gear);
   const carriedPieces = pieceList(
     carried.backpackPieces,
-    backpackCap({ traits: carrying }),
+    backpackCap({ traits: carrying, gear: held }),
   );
   agreeCountsWithPieces(carriedCounts, carriedPieces);
-  const held = gear(carried.gear);
   const heldPieces = gearPieces(carried.gearPieces);
   agreeGearWithPieces(held, heldPieces);
   const character: RunCharacter = {
@@ -1596,7 +1596,7 @@ function plainMapRun(
  * game minute; a count of game minutes for each kind of the closed list and for no other, summing to
  * the game minute, none counted to an action the run's map suppresses (D-120); and the items the
  * character entered with, read as a trip list is, in the order of the data's items and no more pieces
- * together than the character carries.
+ * together than the height of the backpack of the run's character (D-64).
  */
 function record(
   read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,
@@ -1627,7 +1627,7 @@ function record(
       order.indexOf(enteredWith[index - 1].item) < order.indexOf(entry.item),
   );
   const pieces = enteredWith.reduce((sum, entry) => sum + entry.count, 0);
-  if (!ordered || pieces > run.character.traits.carryingCapacity) refuse();
+  if (!ordered || pieces > backpackCap(run.character)) refuse();
   return { longestStreak, minutesByAction, enteredWith };
 }
 
