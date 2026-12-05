@@ -44,7 +44,7 @@ const STICK_STRIKE = programFromRules({
   action: STRIKE_STICK,
 });
 
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -54,6 +54,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = {
   stick: 0,

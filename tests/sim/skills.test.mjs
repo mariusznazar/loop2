@@ -334,6 +334,7 @@ test("a gathering shortened by a toporek lasts at least one game minute", () => 
       "pocket1",
       "pocket2",
       "pocket3",
+      "back",
     ].map((slot) => [slot, null]),
   );
   const character = {

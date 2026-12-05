@@ -57,6 +57,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const EXPLORING = programFromRules({
   condition: { kind: "always" },

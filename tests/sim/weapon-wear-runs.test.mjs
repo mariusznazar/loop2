@@ -57,7 +57,7 @@ const HELD = { stick: 5 };
 /** The counts a map run leaves, below the stick's limit of 8 blows. */
 const RUN_WORN = { stick: 3 };
 
-/** The pieces of a gear holding none: the eight slots of the data, each holding none. */
+/** The pieces of a gear holding none: the nine slots of the data, each holding none. */
 const NO_GEAR_PIECES = {
   mainHand: null,
   secondHand: null,
@@ -67,9 +67,10 @@ const NO_GEAR_PIECES = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -79,6 +80,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /**

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -928,13 +929,17 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
   const minuteRun = (temperature, backpack) => ({
     body: { temperature },
-    character: { backpack, traits: { carryingCapacity: 15 } },
+    character: {
+      backpack,
+      gear: newGear(),
+      traits: { carryingCapacity: 15 },
+    },
     campfires: [],
     tiles: [],
     practice: {},
     death: undefined,
   });
-  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+  const nothing ={ conditions: [], creatures: [], trees: [], items: [] };
   const gathering = discover(
     { ...nothing, actions: ["craft"] },
     minuteRun(36, { fiber: 0 }),

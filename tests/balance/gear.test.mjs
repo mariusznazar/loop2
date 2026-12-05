@@ -31,6 +31,7 @@ const EMPTY_SLOTS = [
   "pocket1",
   "pocket2",
   "pocket3",
+  "back",
 ];
 
 test("a character made with no gear given holds an empty gear in every slot", () => {

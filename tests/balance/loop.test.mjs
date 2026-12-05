@@ -224,6 +224,7 @@ test("a loop given gear starts its character with that gear in the slots given, 
         "pocket1",
         "pocket2",
         "pocket3",
+        "back",
       ].map((slot) => [slot, null]),
     ),
   );
