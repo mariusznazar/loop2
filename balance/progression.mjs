@@ -329,10 +329,12 @@ function bestOf(rows) {
 
 /**
  * One reference program measured on one map from its own ranks and its own stock, with the results of
- * the seeds: each map run starts with the stock's counts and, beside them, its pieces.
+ * the seeds: each map run starts with the stock's counts and, beside them, its pieces. The stock is
+ * `measurement.stock` where it is given, the one `programStock` gives for the same program,
+ * candidates, practice and gear, and else that one.
  */
 export function measureProgram(measurement) {
-  const stock = programStock(measurement);
+  const stock = measurement.stock ?? programStock(measurement);
   const results = runSeeds({
     ...seedRunsOf(measurement, stock),
     seeds: measurement.seeds,
@@ -415,7 +417,8 @@ function candidatesOf(before) {
 /**
  * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
- * the best of them with its results.
+ * the best of them with its results. `stocks`, where given, holds the stock of each program, brought
+ * out from the same candidates with the same practice.
  */
 async function measureFrom({
   mapId,
@@ -426,6 +429,7 @@ async function measureFrom({
   labels,
   gear,
   runProgram,
+  stocks,
 }) {
   const measured = await Promise.all(
     programIds.map((programId) =>
@@ -437,6 +441,7 @@ async function measureFrom({
         seeds,
         labels,
         gear,
+        stock: stocks?.get(programId),
       }),
     ),
   );
@@ -495,8 +500,9 @@ async function measureMap({
 /**
  * The comparison of a map with the map that opens it (D-448): the opener, its best share, the best
  * share of the map measured with the character built for the opener, and whether the map is harder.
- * `measured` holds the maps measured so far, the opener and the maps before it among them. A map that
- * no map opens gives no comparison, so its fields are null.
+ * `measured` holds the maps measured so far, the opener and the maps before it among them. Each
+ * program takes the stock its row of the opener took, which came from the same candidates with the
+ * same practice. A map that no map opens gives no comparison, so its fields are null.
  */
 async function withOpenerOf({
   mapId,
@@ -516,7 +522,7 @@ async function withOpenerOf({
       withOpenerShare: null,
       harder: null,
     };
-  const { summary: openerSummary } = measured.get(opener);
+  const { summary: openerSummary, rows: openerRows } = measured.get(opener);
   const before = prerequisitesOf(opener).map((id) => measured.get(id).summary);
   const { best } = await measureFrom({
     mapId,
@@ -527,6 +533,7 @@ async function withOpenerOf({
     labels,
     gear,
     runProgram,
+    stocks: new Map(openerRows.map((row) => [row.programId, row.stock])),
   });
   return {
     opener,

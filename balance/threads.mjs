@@ -76,9 +76,10 @@ export function threadLines(plan) {
 }
 
 /**
- * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args)` hands one piece
- * to the first free worker and gives a promise of its result, the pieces waiting in the order they
- * came; `close()` ends every worker. A piece that throws rejects its promise with the error; a worker
+ * A pool of `threads` worker threads, each with the `overlays` laid: `run(name, args, first)` hands one
+ * piece to the first free worker and gives a promise of its result, the pieces waiting in the order
+ * they came, a piece marked `first` before every other waiting one, as the stock of a program, which
+ * the pieces of its seeds wait for; `close()` ends every worker. A piece that throws rejects its promise with the error; a worker
  * that fails outside a piece rejects every piece not yet answered, and each later one.
  */
 function startPool(threads, overlays) {
@@ -121,11 +122,13 @@ function startPool(threads, overlays) {
     idle.push(worker);
     return worker;
   });
-  const run = (name, args) =>
+  const run = (name, args, first = false) =>
     failure !== null
       ? Promise.reject(failure)
       : new Promise((resolve, reject) => {
-          waiting.push({ name, args, resolve, reject });
+          const piece = { name, args, resolve, reject };
+          if (first) waiting.unshift(piece);
+          else waiting.push(piece);
           dispatch();
         });
   const close = async () => {
@@ -151,7 +154,8 @@ async function inPieces(run, name, start, seeds, size) {
  * seeds, at most `sizes.runs` seeds a piece.
  */
 async function measureProgramInPieces(run, sizes, measurement) {
-  const stock = await run("programStock", measurement);
+  const stock =
+    measurement.stock ?? (await run("programStock", measurement, true));
   const results = await inPieces(
     run,
     "runSeeds",
