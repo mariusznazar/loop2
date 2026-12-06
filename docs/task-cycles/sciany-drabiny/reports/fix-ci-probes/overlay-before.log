@@ -1,0 +1,43 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/balance/overlay.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ a changed number of a map reaches the map runs of the engine, and the restore brings the game's own run back (10.6425ms)
+✔ a map the overlay adds can be swept, after the map it opens after (12.2273ms)
+✔ the restore leaves every table deep-equal to what it was, and removes a map the overlay added (1.6868ms)
+✔ an overlay naming a table the instrument does not change is refused, and nothing of it is laid (0.3769ms)
+✔ each overlay file of the part adds its map, which opens after a map the game holds, and can be swept (4.7059ms)
+✔ a second item with a recipe and a healing property laid by an overlay becomes a target of both verbs that the instrument describes and runs, moss of neither, and the restore removes it (5.2402ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.9826
+
+✖ failing tests:
+
+test at tests\balance\overlay.test.mjs:62:1
+✖ a changed number of a map reaches the map runs of the engine, and the restore brings the game's own run back (10.6425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'death' !== 'solved'
+  
+      at TestContext.<anonymous> (file:///tests/balance/overlay.test.mjs:64:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'death',
+    expected: 'solved',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
