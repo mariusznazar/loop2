@@ -6282,7 +6282,7 @@ The progression never requires the player's absence: time away gives progress an
 
 The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not. The character that the balance instrument builds for a map from what those maps gave also holds the passive branches, those that open no action, that its reference program names, bought from its practice as far as the practice goes. That character wears the gear the program names, put on from the stock brought out of those maps, with no piece added that the stock lacks.
 
-In one measurement of the balance instrument in its mode `progression`, a map can be solved where its best reference program, played with the character built from what the maps before it gave, solves at least one of the seeds 1 to 500. A map's best reference program is the one that solves the largest share of the map runs measured among the reference programs written for that map or for a map that stands before it in the order of the rows of the game maps' data, the map a program is written for being the one the file of the reference programs names beside it (D-427).
+In one measurement of the balance instrument in its mode `progression`, a map can be solved where its best reference program, played with the character built from what the maps before it gave, solves at least one of the seeds 1 to 500. A map's best reference program is the one that solves the largest share of the map runs measured among the reference programs written for that map or for a map that stands before it in the order of the rows of the game maps' data, the map a program is written for being the one the file of the reference programs names beside it, the first map in the order of the data that the program was written or needed for (D-427).
 
 - **Scope:** simulation · balance-tools
 - **Based on:** none
@@ -13326,6 +13326,8 @@ How the balance instrument, which measures how the game's maps are solved, takes
 ### D-427 — Where do the reference programs stand?
 
 The reference programs, the programs that the tests of the simulation and the balance instrument run to see how a map is solved, stand in one file of the tests of the simulation, `tests/sim/reference-programs.mjs`, and both read them from it. The balance instrument is the tool of the part `balance-tools` that runs the game's built simulation outside the browser; no test of the simulation and no file of the instrument holds a copy of a reference program of its own. Beside each program the file names the map it is written for, a map of the game maps' data, which the balance instrument reads where it chooses the best reference program of a map (D-438).
+
+The map a program is written for is the first map, in the order of the rows of the game maps' data, that the program was written or needed for: `forestBest`, written as the best program found for Las and needed on Skraj lasu by the first pass of a new account, is written for Skraj lasu, and `forestSettledWrap`, built on the settling program of Las and written for Las — głębiej, is written for Las — głębiej.
 
 - **Scope:** simulation, balance-tools
 - **Based on:** none
