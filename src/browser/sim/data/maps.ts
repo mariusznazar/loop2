@@ -436,6 +436,16 @@ const ROWS = {
     completionText: "Las — wyręb rozwiązany",
     opensAfter: "forestDeep4",
   },
+  forestClearcut2: {
+    opensAfter: "forestClearcut",
+    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],
+    solving: { streak: 840, defeatedAttacks: 7 },
+    solvingText:
+      "840 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
+    goalText:
+      "Czternaście godzin bez zmiany programu i siedem pokonanych wilków.",
+    completionText: "Las — wyręb II rozwiązany",
+  },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
   // there is no cap carried out. The numbers are those of the predecessor game's map of this name but

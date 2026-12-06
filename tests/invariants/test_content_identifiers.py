@@ -57,6 +57,7 @@ ENTRIES = (
     {"kind": "map", "id": "forestDeep3", "name": "Las — głębiej III"},
     {"kind": "map", "id": "forestDeep4", "name": "Las — głębiej IV"},
     {"kind": "map", "id": "forestClearcut", "name": "Las — wyręb"},
+    {"kind": "map", "id": "forestClearcut2", "name": "Las — wyręb II"},
     {"kind": "map", "id": "wasteland", "name": "Pustkowie"},
     {"kind": "map", "id": "wastelandDen", "name": "Pustkowie — legowisko"},
     {"kind": "map", "id": "slope", "name": "Zbocze"},
