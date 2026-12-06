@@ -1174,16 +1174,17 @@ function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
 /**
  * The result of an encounter of a map run on the map `mapId`, with the gear, the backpack, their
  * pieces, the blows lost, the nature energy and the Otulina its turns left: a gear and its pieces as
- * any gear is read, a backpack and its pieces each within the height of the backpack of the map run's
- * character (D-64), `capacity`, and agreeing with its counts, blows below the limits of the data, the
- * practice, the energy and the Otulina as a map run's are read, turns of actions that character may
- * carry out there, by its `skills`, the order of the turns, the character first only with „Rozbłysk”
- * (D-140), and nothing that only a skill the map suppresses gives (D-120).
+ * any gear is read, a backpack and its pieces each within the height of the backpack of the character
+ * with the `traits` of the map run's character and the gear the result holds (D-64), and agreeing with
+ * its counts, blows below the limits of the data, the practice, the energy and the Otulina as a map
+ * run's are read, turns of actions that character may carry out there, by its `skills`, the order of
+ * the turns, the character first only with „Rozbłysk” (D-140), and nothing that only a skill the map
+ * suppresses gives (D-120).
  */
 function combatResult(
   value: unknown,
   mapId: MapId,
-  capacity: number,
+  traits: Traits,
   skills: CharacterSkills,
 ): CombatResult {
   const read = fields(value, [
@@ -1202,11 +1203,12 @@ function combatResult(
     "natureEnergy",
     "wrap",
   ]);
-  const left = backpack(read.backpack);
-  if (backpackCount(left) > capacity) refuse();
-  const leftPieces = pieceList(read.backpackPieces, capacity);
-  agreeCountsWithPieces(left, leftPieces);
   const held = gear(read.gear);
+  const height = backpackCap({ traits, gear: held });
+  const left = backpack(read.backpack);
+  if (backpackCount(left) > height) refuse();
+  const leftPieces = pieceList(read.backpackPieces, height);
+  agreeCountsWithPieces(left, leftPieces);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
   const outcome = combatOutcome(read.outcome, mapId);
@@ -1233,7 +1235,7 @@ function lastCombat(
   value: unknown,
   mapId: MapId,
   minute: number,
-  capacity: number,
+  traits: Traits,
   skills: CharacterSkills,
 ): LastCombat {
   const read = fields(value, [...COMBAT_KEYS, "result"]);
@@ -1242,7 +1244,7 @@ function lastCombat(
     result:
       read.result === null
         ? null
-        : combatResult(read.result, mapId, capacity, skills),
+        : combatResult(read.result, mapId, traits, skills),
   };
 }
 
@@ -1579,7 +1581,7 @@ function plainMapRun(
             read.lastCombat,
             mapId,
             minute,
-            backpackCap(character),
+            character.traits,
             character.skills,
           ),
     attackRandom: uint32(read.attackRandom),

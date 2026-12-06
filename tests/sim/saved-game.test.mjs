@@ -4230,6 +4230,50 @@ Object.assign(CRAFTED, {
     (document.game.team.chest.pieces.bandage = 0.5),
   "the chest holding the bandage beyond its capacity": (document) =>
     (document.game.team.chest.pieces = { stick: 60, bandage: 1 }),
+  // „nosidło ze skóry” in a count of a backpack and of the chest (D-456, D-479), as any item is.
+  "the chest holding a „nosidło ze skóry” count below 0": (document) =>
+    (document.game.team.chest.pieces.hideCarrier = -1),
+  "the chest holding a fractional „nosidło ze skóry” count": (document) =>
+    (document.game.team.chest.pieces.hideCarrier = 0.5),
+  "the chest holding „nosidło ze skóry” beyond its capacity": (document) =>
+    (document.game.team.chest.pieces = { stick: 60, hideCarrier: 1 }),
+  "the map run's backpack without the count of „nosidło ze skóry”": (
+    document,
+  ) => delete document.game.run.character.backpack.hideCarrier,
+  "the map run's backpack with a „nosidło ze skóry” count below 0": (
+    document,
+  ) => (document.game.run.character.backpack.hideCarrier = -1),
+  "the map run's backpack with a fractional „nosidło ze skóry” count": (
+    document,
+  ) => (document.game.run.character.backpack.hideCarrier = 0.5),
+  "the map run's backpack with „nosidło ze skóry” as text": (document) =>
+    (document.game.run.character.backpack.hideCarrier = "1"),
+  "a combat result's backpack with a „nosidło ze skóry” count below 0": (
+    document,
+  ) => (fought(document).backpack.hideCarrier = -1),
+  // The record of „Wyrzuć”, the count `drop` of the game minutes by action (D-484), as „Załóż”'s is.
+  "the game minutes by action without „Wyrzuć”": (document) => {
+    delete document.game.run.minutesByAction.drop;
+    document.game.run.minutesByAction.gather += 3;
+  },
+  "the game minutes by action with „Wyrzuć” below 0": (document) => {
+    document.game.run.minutesByAction.drop = -1;
+    document.game.run.minutesByAction.gather = 46;
+  },
+  "the game minutes by action with „Wyrzuć” fractional": (document) => {
+    document.game.run.minutesByAction.drop = 2.5;
+    document.game.run.minutesByAction.gather = 42.5;
+  },
+  "the game minutes by action with „Wyrzuć” as text": (document) =>
+    (document.game.run.minutesByAction.drop = "3"),
+  "the game minutes by action with „Wyrzuć” of none": (document) =>
+    (document.game.run.minutesByAction.drop = null),
+  "the game minutes by action with „Wyrzuć” beyond the safe integers": (
+    document,
+  ) => (document.game.run.minutesByAction.drop = 2 ** 53),
+  "the game minutes by action summing to less with „Wyrzuć” counted": (
+    document,
+  ) => (document.game.run.minutesByAction.drop = 2),
   "the game minutes by action without „Wytwórz”": (document) => {
     delete document.game.run.minutesByAction.craft;
     document.game.run.minutesByAction.gather += 10;
@@ -4357,6 +4401,19 @@ for (const [where, gearOf] of Object.entries(GEAR_PLACES_OF)) {
     CRAFTED[`${where} with ${what}`] = (document) => change(gearOf(document));
 }
 
+// The map run wearing „nosidło ze skóry” holds 18 pieces, so each entry above that puts another item on
+// its „Plecy” also drops the height from 20 to 15 below them and is refused by it. With nothing on
+// „Plecy” before the entry and the backpack at 15, the height refuses none, and the slot alone does.
+for (const [what, change] of Object.entries(NOT_A_GEAR)) {
+  if (what.includes("„Plecy”"))
+    CRAFTED[
+      `the map run's gear with ${what}, its backpack of 15 pieces within the height`
+    ] = (document) => {
+      nothingOnBack(document);
+      change(document.game.run.character.gear);
+    };
+}
+
 Object.assign(CRAFTED, {
   // A gear of another type than a slot-by-slot record.
   "a character's gear of none": (document) => (ala(document).gear = null),
@@ -4435,8 +4492,8 @@ Object.assign(CRAFTED, {
   "a count of gear changes beyond the safe integers": (document) =>
     (ala(document).gearChanges = 2 ** 53),
   // The gear and the backpack a combat result holds (D-457): a gear as any gear, a backpack of the
-  // data's items within the height of the backpack of the map run's character (D-64), 20 in this
-  // document, its carrying capacity of 15 with nothing on „Plecy”.
+  // data's items within the height of the backpack of the map run's character's traits with the gear the
+  // result holds (D-64), 20 in this document, its carrying capacity of 15 with nothing on „Plecy”.
   "a combat result without its gear": (document) =>
     delete fought(document).gear,
   "a combat result without its backpack": (document) =>
@@ -4472,6 +4529,14 @@ Object.assign(CRAFTED, {
   // 14 sticks beside the 7 other pieces of the result's backpack.
   "a combat result's backpack of 21 pieces, above the height with „nosidło ze skóry” on „Plecy” of its map run":
     (document) => (fought(document).backpack.stick = 14),
+  // The result's own gear gives its height (D-64), not that of the map run's character: 13 sticks beside
+  // the 7 other pieces make 20, the height of the carrier the map run wears, and the result's „Plecy” is
+  // empty.
+  "a combat result's backpack of 20 pieces, above the height with nothing on its own „Plecy”, the map run wearing „nosidło ze skóry”":
+    (document) => {
+      fought(document).gear.back = null;
+      fought(document).backpack.stick = 13;
+    },
   // The backpack of a map run, all its items together, within its height (D-64): the manual map run
   // holds 8 pieces beside its sticks, and Ola's earning loop's map run sticks alone.
   "the map run's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”":
@@ -5240,6 +5305,13 @@ test("a document at the edges of what the gear admits loads", () => {
       nothingOnBack,
     "a combat result's backpack of the whole height with „nosidło ze skóry” on „Plecy” of its map run":
       (document) => (fought(document).backpack.stick = 13),
+    // The map run holds its 15 pieces with nothing on „Plecy”; the result's own gear raises its height.
+    "a combat result's backpack of the whole height with „nosidło ze skóry” on its own „Plecy”, nothing on its map run's":
+      (document) => {
+        document.game.run.character.gear.back = null;
+        document.game.run.character.backpack.stick = 7;
+        fought(document).backpack.stick = 13;
+      },
     "an earning loop's backpack of the whole height with „nosidło ze skóry” on „Plecy”":
       (document) => {
         olaLoop(document).run.character.gear.back = "hideCarrier";
@@ -6516,6 +6588,99 @@ test("a game state the simulation made loads back from its saved document", () =
       name,
     );
   }
+});
+
+/**
+ * Ala, the character of a new game whose Understanding holds everything, sent to Las with a trip plan
+ * that takes `take` out of a chest holding `chest`, and `rules` as her program, her „Plecy” holding
+ * `back`. The map run is made by the game's own `send`.
+ */
+function sentWith({ back, chest, take, rules }) {
+  let state = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+  state = {
+    ...state,
+    team: {
+      ...state.team,
+      chest: { pieces: chest },
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        gear: { ...character.gear, back },
+      })),
+    },
+  };
+  state = setProgram(state, {
+    ...programFromRules(...rules),
+    tripPlan: { take, bring: [] },
+  }).state;
+  return send(state, { mapId: "forest", characterId: 1 }, REAL_MS).state;
+}
+
+/** The state `state` saved at SAVE_MS and loaded back from the JSON the server keeps. */
+const loadedAgain = (state) =>
+  loadSavedGame(
+    JSON.parse(JSON.stringify(savedGame(withSaveTime(state, SAVE_MS)))),
+  );
+
+// Catches the load measuring a map run's backpack by the carrying capacity alone, which refuses a save
+// of a character who wears „nosidło ze skóry” and carries above 15 pieces, a state the game makes.
+test("a map run whose character wears „nosidło ze skóry” with a backpack above 15 pieces loads back", () => {
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const idle = { condition: ALWAYS, action: { kind: "wander" } };
+  // The map run enters with 20 berries, the height of the backpack of the character wearing the item.
+  const entered = sentWith({
+    back: "hideCarrier",
+    chest: { berry: 30 },
+    take: [{ item: "berry", count: 30 }],
+    rules: [idle],
+  });
+  assert.equal(entered.run.character.backpack.berry, 20);
+  const loaded = loadedAgain(entered);
+  assert.deepEqual(loaded, {
+    ok: true,
+    state: { ...stampedAtTheSave("entered", entered), paused: true },
+  });
+
+  // The character puts the item on inside the map run, where the game's own „Załóż” takes it from the
+  // backpack, and then gathers berries above 15 pieces, every minute of it saved and loaded back.
+  let state = sentWith({
+    back: null,
+    chest: { hideCarrier: 1, berry: 14 },
+    take: [
+      { item: "hideCarrier", count: 1 },
+      { item: "berry", count: 14 },
+    ],
+    rules: [
+      {
+        condition: { kind: "emptyPlace", place: "back" },
+        action: { kind: "equip", item: "hideCarrier" },
+      },
+      { condition: ALWAYS, action: { kind: "gather", resource: "berry" } },
+      { condition: ALWAYS, action: { kind: "explore" } },
+      { condition: ALWAYS, action: { kind: "wander" } },
+    ],
+  });
+  let most = 0;
+  for (let minute = 0; minute < 600 && state.run.death === null; minute += 1) {
+    state = advanceMinutes(state, 1).state;
+    if (state.run.death !== null || state.run.completion !== null) break;
+    const pieces = Object.values(state.run.character.backpack).reduce(
+      (sum, count) => sum + count,
+      0,
+    );
+    most = Math.max(most, pieces);
+    const again = loadedAgain(state);
+    assert.equal(
+      again.ok,
+      true,
+      `minute ${state.run.minute}: ${pieces} pieces`,
+    );
+  }
+  assert.equal(state.run.character.gear.back, "hideCarrier");
+  assert.ok(
+    most > 15,
+    `precondition: the backpack went above 15 pieces (${most})`,
+  );
 });
 
 // Catches a trip count the game takes from the player that makes the load refuse the whole save.
