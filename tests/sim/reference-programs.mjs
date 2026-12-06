@@ -198,9 +198,25 @@ const FIGHT_WITH_BANDAGES = {
  * The group of a program that carries bandages outside a fight: below 70 health it dresses with
  * one, the 25 it heals never going past full health.
  */
-const DRESSING = {
-  name: "Opatrunek",
-  rules: [[healthBelow(70), tend("bandage")]],
+const DRESSING = dressingBelow(70);
+
+/** The group of a program that dresses with a bandage below `health`. */
+function dressingBelow(health) {
+  return { name: "Opatrunek", rules: [[healthBelow(health), tend("bandage")]] };
+}
+
+/**
+ * The group of a program that makes bandages: while it holds none it makes one from two pieces of
+ * moss, gathers the moss, and walks to moss it knows.
+ */
+const MAKING_BANDAGES = {
+  name: "Opatrunki",
+  when: itemBelow("bandage", 1),
+  rules: [
+    [always, craft("bandage")],
+    [itemBelow("moss", 2), gather("moss")],
+    [itemBelow("moss", 2), walkTo("moss")],
+  ],
 };
 
 /**
@@ -1187,7 +1203,15 @@ export const forestClearcutMaker = program({
     ["stick", 2],
   ],
   bring: [["hideCarrier", 1], ["leatherTunic", 1], ...ALL_OUT],
-  groups: [
+  groups: clearcutMakerGroups(),
+});
+
+/**
+ * The groups of the maker of Las — wyręb. Where `bandages` is given, the group of dressing and the group
+ * of making a bandage stand below the loot and above the gathering of stock.
+ */
+function clearcutMakerGroups({ bandages = false } = {}) {
+  return [
     { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
     { name: "Walka", rules: SPARK_FIGHT },
     {
@@ -1209,6 +1233,7 @@ export const forestClearcutMaker = program({
       rules: [[always, craft("leatherTunic")]],
     },
     { name: "Łup", rules: [[always, drop("wolfFang")]] },
+    ...(bandages ? [DRESSING, MAKING_BANDAGES] : []),
     {
       name: "Zapasy",
       rules: [
@@ -1222,7 +1247,23 @@ export const forestClearcutMaker = program({
         [itemBelow("fiber", 3), wander],
       ],
     },
+  ];
+}
+
+/**
+ * For Las — wyręb II: `forestClearcutMaker` that dresses below 70 health with a bandage and, while it
+ * holds none, makes one from the moss of the map, gathering the moss and walking to moss it knows. It
+ * brings up to three bandages out. Its dressing and its making of bandages grow „Opatrywanie małych
+ * ran”, whose practice the balance instrument pays into the character of the maps after it, and its
+ * bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
+ */
+export const forestClearcut2Bandages = program({
+  take: [
+    ["berry", 8],
+    ["stick", 2],
   ],
+  bring: [["hideCarrier", 1], ["leatherTunic", 1], ["bandage", 3], ...ALL_OUT],
+  groups: clearcutMakerGroups({ bandages: true }),
 });
 
 /**
@@ -1234,54 +1275,73 @@ export const forestClearcutMaker = program({
  * since Zbocze lays none, and brings the club out for the maps after it. It takes three fibres, five
  * berries and two sticks, keeps five berries and brings the club and stone out.
  */
-export const slopeStoneCarrier = program({
-  take: [
-    ["fiber", 3],
-    ["berry", 5],
-    ["stick", 2],
-  ],
-  bring: [
-    ["club", 1],
-    ["stone", 15],
-  ],
-  groups: [
-    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
-    { name: "Walka", rules: SPARK_FIGHT },
-    {
-      name: "Otul",
-      when: temperatureBelow(36.5),
-      rules: [[always, wrap]],
-    },
-    {
-      name: "Miejsce na kamień",
-      when: itemBelow("stone", 10),
-      rules: [
-        [always, drop("wolfHide")],
-        [always, drop("wolfFang")],
-      ],
-    },
-    {
-      name: "Tłuk",
-      when: itemBelow("club", 1),
-      rules: [
-        [always, craft("club")],
-        [itemBelow("rope", 1), craft("rope")],
-      ],
-    },
-    {
-      name: "Zapasy",
-      rules: [
-        [itemBelow("berry", 5), gather("berry")],
-        [itemBelow("stone", 10), gather("stone")],
-        [always, explore],
-        [itemBelow("berry", 5), walkTo("berry")],
-        [itemBelow("stone", 10), walkTo("stone")],
-        [itemBelow("berry", 5), wander],
-        [itemBelow("stone", 10), wander],
-      ],
-    },
-  ],
-});
+export const slopeStoneCarrier = stoneCarrier();
+
+/**
+ * The program of Zbocze that carries stone, written once for `slopeStoneCarrier` and for the program of
+ * Zbocze II that also dresses. Where `bandages` is given, it takes that many bandages, and a group of
+ * dressing below its group of combat dresses below 90 health with one.
+ */
+function stoneCarrier({ bandages = 0 } = {}) {
+  return program({
+    take: [
+      ["fiber", 3],
+      ["berry", 5],
+      ["stick", 2],
+      ...(bandages > 0 ? [["bandage", bandages]] : []),
+    ],
+    bring: [
+      ["club", 1],
+      ["stone", 15],
+    ],
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      { name: "Walka", rules: SPARK_FIGHT },
+      ...(bandages > 0 ? [dressingBelow(90)] : []),
+      {
+        name: "Otul",
+        when: temperatureBelow(36.5),
+        rules: [[always, wrap]],
+      },
+      {
+        name: "Miejsce na kamień",
+        when: itemBelow("stone", 10),
+        rules: [
+          [always, drop("wolfHide")],
+          [always, drop("wolfFang")],
+        ],
+      },
+      {
+        name: "Tłuk",
+        when: itemBelow("club", 1),
+        rules: [
+          [always, craft("club")],
+          [itemBelow("rope", 1), craft("rope")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [itemBelow("berry", 5), gather("berry")],
+          [itemBelow("stone", 10), gather("stone")],
+          [always, explore],
+          [itemBelow("berry", 5), walkTo("berry")],
+          [itemBelow("stone", 10), walkTo("stone")],
+          [itemBelow("berry", 5), wander],
+          [itemBelow("stone", 10), wander],
+        ],
+      },
+    ],
+  });
+}
+
+/**
+ * For Zbocze II: `slopeStoneCarrier` that takes three bandages, which the bandages that the program of
+ * Las — wyręb II brings out supply, and dresses below 90 health with one, so after each bite of a wolf.
+ * Its dressing grows „Opatrywanie małych ran”, whose practice the balance instrument pays into the
+ * character of the maps after it (D-438).
+ */
+export const slopeBandages = stoneCarrier({ bandages: 3 });
 
 /**
  * For Zbocze — grań, a map of deep frost with few sticks: the program that lives with „Otul” and,
@@ -1337,12 +1397,15 @@ export const slopeRidgeFire = ridgeProgram();
 export const slopeRidgeTunic = ridgeProgram();
 
 /**
- * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand, as its
- * needs below name, and strikes the bear with the club first, with „Iskra” where it cannot strike with
- * the club, with a stick where it has no energy for the spell, and with a kick where it has neither.
- * Below 50 health it presses a bandage on the wound in a fight, with a rule that acts only for a
- * character that bought „Ucisk”. Outside a fight it dresses below 70 health with a bandage of the
- * backpack, which it makes from the moss of the map while it holds none. It lives with „Otul” and no
+ * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand and a
+ * bandage in each of the three pockets, as its needs below name, and strikes the bear with the club
+ * first, with „Iskra” where it cannot strike with the club, with a stick where it has no energy for the
+ * spell, and with a kick where it has neither. Below 50 health it presses a bandage of a pocket on the
+ * wound in a fight, with a rule that acts only for a character that bought „Ucisk”, which the practice
+ * of dressing that the programs of Las — wyręb II and of Zbocze II pay into it buys. Outside a fight it
+ * dresses below 70 health with a bandage of the backpack, which it makes from the moss of the map
+ * while it holds none. The bandages of its pockets come to its stock from the runs of the program of
+ * Las — wyręb II, which brings them out. It lives with „Otul” and no
  * campfire, and keeps eight berries and two sticks. Its list of what it takes names one stone, which
  * the entry cap keeps out of Las — matecznik. The club it wears comes to its stock from a fed attempt
  * of Zbocze, whose runs make it of the fibre their supplier brings, since no map lays the club
@@ -1433,6 +1496,8 @@ export const REFERENCE_PROGRAMS = {
   slopeRidgeFire,
   slopeRidgeTunic,
   forestLairClub,
+  forestClearcut2Bandages,
+  slopeBandages,
 };
 
 /**
@@ -1479,6 +1544,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   wastelandDenFight: "wastelandDen",
   wastelandDenGust: "wastelandDen",
   forestClearcutMaker: "forestClearcut",
+  forestClearcut2Bandages: "forestClearcut2",
+  slopeBandages: "slope2",
   slopeStoneCarrier: "slope",
   slopeRidgeFire: "slopeRidge",
   slopeRidgeTunic: "slopeRidge",
@@ -1500,7 +1567,12 @@ export const REFERENCE_PROGRAM_NEEDS = {
   wastelandDenFight: { branches: ["strongerSpark"] },
   wastelandDenGust: { branches: ["strongerSpark"] },
   forestClearcutMaker: { branches: ["secondSkin", "strongerSpark"] },
+  forestClearcut2Bandages: { branches: ["secondSkin", "strongerSpark"] },
   slopeStoneCarrier: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["hideCarrier"],
+  },
+  slopeBandages: {
     branches: ["secondSkin", "strongerSpark"],
     gear: ["hideCarrier"],
   },
@@ -1511,6 +1583,6 @@ export const REFERENCE_PROGRAM_NEEDS = {
   },
   forestLairClub: {
     branches: ["secondSkin", "strongerSpark"],
-    gear: ["club"],
+    gear: ["club", "bandage", "bandage", "bandage"],
   },
 };

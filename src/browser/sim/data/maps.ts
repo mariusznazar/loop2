@@ -610,7 +610,7 @@ const ROWS = {
   slope2: {
     opensAfter: "slope",
     ambientTemperature: 0,
-    attackers: [{ id: "wolf", chancePerMinute: 0.008, cooldownMinutes: 180 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
@@ -621,7 +621,7 @@ const ROWS = {
   slope3: {
     opensAfter: "slope2",
     ambientTemperature: -2,
-    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.02, cooldownMinutes: 100 }],
     solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
     solvingText:
       "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
