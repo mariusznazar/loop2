@@ -719,8 +719,8 @@ export const forestBandages = program({
  * where it has none it builds one on the tile it stands on, since the sticks and berries of Zbocze lie
  * too sparse to look for a tile that holds both. With ten stones the backpack has room for five pieces
  * besides, so it keeps three sticks and two berries, and fetches them from the tiles it knows. It
- * takes eight sticks and seven berries from the chest and brings stone out, so the stone of the maps
- * after Zbocze comes from it.
+ * takes eight sticks and seven berries from the chest and brings stone out. The stone of the maps
+ * after Zbocze comes from the runs of the best program of Zbocze, `slopeStoneCarrier`, not from it.
  */
 export const slopeStoneKeeper = program({
   take: [
