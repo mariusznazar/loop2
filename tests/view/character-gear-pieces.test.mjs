@@ -22,6 +22,7 @@ const NOTHING = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = {
   mainHand: null,
@@ -32,6 +33,7 @@ const NO_PIECES = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** A club of the chest that came first: 14 damage and 22 blows, none worn. */

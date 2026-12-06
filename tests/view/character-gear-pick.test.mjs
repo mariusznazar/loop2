@@ -26,6 +26,7 @@ const NOTHING = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** The new game's state with its one character, whose gear and whose chest are given. */
