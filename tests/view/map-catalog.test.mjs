@@ -115,10 +115,12 @@ test("the catalog opens on „Dokąd” among three buttons of a group, with the
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "9 poznanych · 4 rozwiązane",
     ]);
+    // The counts follow the data: Las holds ten maps (seven in maps.ts and the rungs Las — głębiej II to IV, D-466),
+    // Zbocze two and Pustkowie three, Martwa strefa included (maps.ts, rows of the three regions).
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 4 z 9",
-      "Zbocze · 0 z 1",
-      "Pustkowie · 0 z 2",
+      "Las · 4 z 10",
+      "Zbocze · 0 z 2",
+      "Pustkowie · 0 z 3",
     ]);
   });
 });
@@ -240,8 +242,9 @@ test("a region with no solved map has no fold row", async () => {
     await mount(page, { solvedMaps: [], selected: null });
     assert.deepEqual(names(page.root), ["Skraj lasu"]);
     assert.equal(fold(page.root), null);
+    // Las holds ten maps in the data (maps.ts and the rungs of Las, D-466).
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 9",
+      "Las · 0 z 10",
     ]);
   });
 });
@@ -284,22 +287,24 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
+    // Las holds ten maps in the data (maps.ts and the rungs of Las, D-466).
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 9"],
+      ["Las · 1 z 10"],
       "the counter counts the maps not yet opened too",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
     const places = all(page.root, ".maps-catalog-empty-place");
-    assert.equal(places.length, 7, "seven maps of the region are not opened");
+    // Las holds ten maps in the data (maps.ts: seven maps and the rungs of Las — głębiej II to IV; D-466), two of them known.
+    assert.equal(places.length, 8, "eight maps of the region are not opened");
     assert.deepEqual(
       places.map((place) => place.textContent),
-      ["", "", "", "", "", "", ""],
+      ["", "", "", "", "", "", "", ""],
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      ["true", "true", "true", "true", "true", "true", "true"],
+      ["true", "true", "true", "true", "true", "true", "true", "true"],
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
@@ -614,6 +619,7 @@ test("every row, of every view, is a link to the address of its map", async () =
 // D-325, D-440: the row of the lair draws the record as a fact of its own in the role text, in „Dokąd”
 // and „Postęp”, and the rows of „Co daje” draw none; a new record shows at the next draw. Catches a
 // record drawn in the wrong view, outside the facts' element, or in no element of its own.
+// The bear's health is 70 in creatures.ts (CREATURES.bear), so the record reads „z 70”: the bear's data, not the old game's 120 (D-438).
 test("the record is drawn among the facts of the lair's row in „Dokąd” and „Postęp”, in an element of its own, and not in „Co daje”; a new number shows at the next draw", async () => {
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
   await withPage(async (page) => {
@@ -625,10 +631,10 @@ test("the record is drawn among the facts of the lair's row in „Dokąd” and 
       all(page.root, ".maps-list-item").find(
         (row) => row.getAttribute("href") === "#/mapy/forestLair",
       );
-    assert.deepEqual(records(), ["niedźwiedź: 24 ze 120"]);
+    assert.deepEqual(records(), ["niedźwiedź: 24 z 70"]);
     assert.deepEqual(
       texts(lair(), ".maps-catalog-fact").at(-1),
-      "niedźwiedź: 24 ze 120",
+      "niedźwiedź: 24 z 70",
       "the last fact of the row, in the facts' element",
     );
     assert.equal(
@@ -638,14 +644,70 @@ test("the record is drawn among the facts of the lair's row in „Dokąd” and 
     );
     held = 30;
     await draw({ ...props, recordOf: () => held });
-    assert.deepEqual(records(), ["niedźwiedź: 30 ze 120"]);
+    assert.deepEqual(records(), ["niedźwiedź: 30 z 70"]);
     await press(tab(page.root, "Postęp"));
-    assert.deepEqual(records(), ["niedźwiedź: 30 ze 120"]);
+    assert.deepEqual(records(), ["niedźwiedź: 30 z 70"]);
     await press(tab(page.root, "Co daje"));
     assert.deepEqual(records(), [], "the rows of „Co daje” hold no record");
     held = null;
     await draw({ ...props, recordOf: () => held });
     await press(tab(page.root, "Dokąd"));
     assert.deepEqual(records(), []);
+  });
+});
+
+// D-466, row 5 of the foundation entries: the three walls stand in their regions, and each region lists its maps in
+// the data's order. The walls are the maps whose comments in maps.ts open with „The wall of”: Las — wyręb (the idea
+// „idź dalej”), Zbocze — grań (clothing) and Pustkowie — legowisko („Podmuch”). Catches a wall put in another region,
+// a region out of the order of the regions, and a map out of the data's order inside its region.
+test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
+  // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
+  const everyMap = [
+    "forestEdge",
+    "forest",
+    "forestDeep",
+    "forestPack",
+    "forestDeep2",
+    "forestDeep3",
+    "forestDeep4",
+    "forestClearcut",
+    "forestLair",
+    "forestRavine",
+    "slope",
+    "slopeRidge",
+    "wasteland",
+    "wastelandDen",
+    "deadZone",
+  ];
+  await withPage(async (page) => {
+    await mount(page, { solvedMaps: everyMap, selected: null });
+    await press(tab(page.root, "Postęp"));
+    assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
+      "Las · 10 z 10",
+      "Zbocze · 2 z 2",
+      "Pustkowie · 3 z 3",
+    ]);
+    assert.deepEqual(
+      all(page.root, ".maps-catalog-region").map((region) =>
+        texts(region, ".maps-catalog-name"),
+      ),
+      [
+        [
+          "Skraj lasu",
+          "Las",
+          "Las — głębiej",
+          "Las — wataha",
+          "Las — głębiej II",
+          "Las — głębiej III",
+          "Las — głębiej IV",
+          "Las — wyręb",
+          "Las — matecznik",
+          "Las — jar",
+        ],
+        ["Zbocze", "Zbocze — grań"],
+        ["Pustkowie", "Pustkowie — legowisko", "Martwa strefa"],
+      ],
+      "the walls: Las — wyręb after the rungs of Las, Zbocze — grań after Zbocze, Pustkowie — legowisko after Pustkowie",
+    );
   });
 });
