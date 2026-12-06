@@ -1,0 +1,36 @@
+
+## without the check of counted backpack of a map run: 4 cases load, 4 of the slot or the height
+  the map run's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”
+  the map run's backpack of 16 pieces, above its height with nothing on „Plecy”
+  an earning loop's backpack of 16 pieces, above its height with nothing on „Plecy”
+  an earning loop's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”
+
+## without the check of backpack of a combat result: 3 cases load, 3 of the slot or the height
+  a combat result whose backpack holds 16 pieces, over the carrying capacity
+  a combat result whose backpack holds 16 sticks
+  a combat result's backpack of 21 pieces, above the height with „nosidło ze skóry” on „Plecy” of its map run
+
+## without the check of what a map run entered with: 4 cases load, 4 of the slot or the height
+  what it entered with of a count above the carrying capacity
+  what it entered with of counts summing above the carrying capacity
+  what it entered with of a count above the height with „nosidło ze skóry” on „Plecy”
+  what it entered with of counts summing above the height with „nosidło ze skóry” on „Plecy”
+
+## without the check of the place of a worn item: 42 cases load, 17 of the slot or the height
+  a character's gear with „nosidło ze skóry”, which fits „Plecy” alone, in a pocket
+  a character's gear with „nosidło ze skóry”, which fits „Plecy” alone, on the head
+  a character's gear with a bandage, which fits a pocket, on „Plecy”
+  a character's gear with a stick, which fits the main hand, on „Plecy”
+  a character's gear with moss, which fits no slot, on „Plecy”
+  the map run's gear with „nosidło ze skóry”, which fits „Plecy” alone, in a pocket
+  the map run's gear with „nosidło ze skóry”, which fits „Plecy” alone, on the head
+  an earning loop's gear with „nosidło ze skóry”, which fits „Plecy” alone, in a pocket
+  an earning loop's gear with „nosidło ze skóry”, which fits „Plecy” alone, on the head
+  an earning loop's gear with a bandage, which fits a pocket, on „Plecy”
+  an earning loop's gear with a stick, which fits the main hand, on „Plecy”
+  an earning loop's gear with moss, which fits no slot, on „Plecy”
+  a combat result's gear with „nosidło ze skóry”, which fits „Plecy” alone, in a pocket
+  a combat result's gear with „nosidło ze skóry”, which fits „Plecy” alone, on the head
+  a combat result's gear with a bandage, which fits a pocket, on „Plecy”
+  a combat result's gear with a stick, which fits the main hand, on „Plecy”
+  a combat result's gear with moss, which fits no slot, on „Plecy”

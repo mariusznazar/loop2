@@ -1,0 +1,12 @@
+diff --git a/balance/progression.mjs b/balance/progression.mjs
+index 23e9b5f1..3f785b8f 100644
+--- a/balance/progression.mjs
++++ b/balance/progression.mjs
+@@ -184,6 +184,7 @@ function ownItemsOf(mapId, take, chest) {
+ function fedAttempt({ take, ownItems, candidate, practice, gear, maxRuns }) {
+   const { feed } = candidate;
+   let state = stockState(candidate, practice, gear);
++  state = { ...state, solvedMaps: [...new Set([...state.solvedMaps, ...prerequisitesOf(feed.mapId), feed.mapId])] };
+   const characterId = state.team.characters[0].id;
+   let runs = 0;
+   const runOf = (source) => {
