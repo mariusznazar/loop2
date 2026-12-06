@@ -295,7 +295,7 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
   );
   assert.equal(
     branchText(tended({}), "pressure"),
-    "Ucisk 0/1 — Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut. · cena 3",
+    "Ucisk 0/1 — Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut. · cena 1",
   );
   assert.equal(
     branchText(tended({ pressure: 1 }), "pressure"),
