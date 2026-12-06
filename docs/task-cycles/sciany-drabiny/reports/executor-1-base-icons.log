@@ -1,0 +1,63 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/icons.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ every icon file passes the untrusted-input rules (4.7273ms)
+✔ the check rejects an svg holding a script (0.6167ms)
+✔ the check rejects an svg holding an onload attribute (0.1096ms)
+✔ the check rejects an svg holding a foreignObject (0.0656ms)
+✔ the check rejects an svg holding an external href (0.0736ms)
+✔ the check rejects an svg holding an external xlink:href (0.0827ms)
+✔ the check rejects an svg holding an external url( (0.0623ms)
+✔ the check rejects an svg holding a data: URI (0.0951ms)
+✔ the check rejects an svg holding a protocol-relative address (0.0824ms)
+✔ the check rejects an svg holding an xmlns with another value (0.1145ms)
+✔ the check rejects an svg holding a <!DOCTYPE (0.1103ms)
+✔ the check rejects an svg holding an <!ENTITY (0.077ms)
+✔ the check rejects an svg holding an <?xml-stylesheet (0.0358ms)
+✔ the check rejects an svg holding a <style element (0.024ms)
+✔ the check rejects an svg holding an @import (0.0208ms)
+✔ the check rejects an svg holding an unquoted href (0.022ms)
+✔ the check rejects an svg holding an unquoted xlink:href (0.0237ms)
+✔ the check passes an svg holding only the two allowed namespace declarations (0.0942ms)
+✔ every icon file is a light shape without a background: svg and path elements, allowed attributes only (3.0536ms)
+✔ each icon credit says how the file differs from its source, those taken with no background by their colour alone (0.1913ms)
+✔ the section credits the campfire's icon, by Lorc, after the five items' icons (9.448ms)
+✔ the section credits the extinguished campfire's icon, by Delapouite, right after the campfire's (4.1651ms)
+✔ the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's (4.9112ms)
+✔ the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz” (6.1449ms)
+✔ the bandage's data names the icon file first-aid-kit.svg and its title on game-icons.net, and the file exists (0.2044ms)
+✔ the section credits the actions' icons after the two campfires', one line each, in the order of the data (7.0339ms)
+✔ the section credits the wolf's icon, by Lorc, after the actions' icons and before the bear's (7.1283ms)
+✔ the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's (7.2453ms)
+✔ the section credits the fox's icon, by Lorc, after the bear's and before the archetype's (7.2425ms)
+✔ the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists (0.2356ms)
+✔ the section credits the elemental mage's icon, the cultist by Lorc, after the creatures' and before the icons of the interface (7.4492ms)
+✔ the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the packs (8.1995ms)
+✔ the search field's icon names the file magnifying-glass.svg and its title on game-icons.net, and the file exists (0.2085ms)
+✔ the elemental mage's data names the icon file cultist.svg and its title on game-icons.net, and the file exists (0.1296ms)
+✔ the wolf's data names the icon file wolf-head.svg and its title on game-icons.net, and the file exists (0.113ms)
+✔ the bear's data names the icon file bear-head.svg and its title on game-icons.net, and the file exists (0.1274ms)
+✔ the campfire's data names the icon file campfire.svg and its title on game-icons.net (0.0615ms)
+✔ the extinguished campfire's data names the icon file wood-pile.svg and its title on game-icons.net (0.0431ms)
+✔ each icon the data names, the campfire's included, exists as a file (1.2193ms)
+✔ each action of the data names an icon and its title, and the icon file exists (0.6054ms)
+✔ each icon file has a credit with an author and the source commit (0.2608ms)
+✔ the section is a folded details whose summary reads Autorzy grafiki, with no state (6.0451ms)
+✔ each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit (5.907ms)
+✔ the section's last three lines credit the packs of the dust, of the wolf and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0 (5.9405ms)
+✔ each PNG file directly in assets/sprites is assigned to one of the four packs, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it (29.822ms)
+✔ each pack with a file in assets/sprites whose licence asks for a credit has a line among the credits of the section, and a pack without one fails by name (6.9618ms)
+✔ the section links each icon's page and the licence, each opening in a new tab without opener or referrer (6.227ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252.7953
