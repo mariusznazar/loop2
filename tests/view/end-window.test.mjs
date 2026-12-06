@@ -669,6 +669,7 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
 // height, which the item worn on „Plecy” raises, is the cap (D-64, D-188).
 test("the warning of a cut trip plan reads the height of the backpack, raised by the item worn on „Plecy”", async () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
+  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   await withPage(async ({ document }) => {
     const map = MAPS.forest;
     MAPS.forest = { ...map, carryIn: 18 };

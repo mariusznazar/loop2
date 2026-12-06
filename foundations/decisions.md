@@ -9515,14 +9515,12 @@ On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa w
   sztuk.” at a character on the card of a map and, for the current copy and map, on the screen of
   a map run beside „Restart”, standing when the map's entry cap is below the smaller of the take
   list's requested total and the height of the character's backpack, whatever the chest holds, and
-  absent when the backpack's height alone clips the plan or the plan fits. For the role of the
-  line and for the height that the item worn on „Plecy” raises, which no test holds yet, an agent
-  compares a change with the part no test holds:
-  - complies: the line in `warning` on the card of a map and beside „Restart”; the line standing for
-    a character wearing the item of „Plecy” whose plan asks for more than a map lets in, the map's
-    entry cap standing above its carrying capacity and below the height of its backpack
-  - violates: the line in `text-secondary` or in `danger`; the line absent there, the entry cap
-    compared with the carrying capacity
+  absent when the backpack's height alone clips the plan or the plan fits, and the height read there
+  being the carrying capacity raised by the item worn on „Plecy”, on the card and beside „Restart”.
+  For the role of the line, which no test holds, an agent compares a change with the part no test
+  holds:
+  - complies: the line in `warning` on the card of a map and beside „Restart”
+  - violates: the line in `text-secondary` or in `danger`
 - **Origin:** none
 
 *Rationale:* The player can see the cut before either kind of start, at the cost of keeping the same comparison at two places. A „Restart” is a map run, and a map run begins with entering the map, so the plan of the copy over the map's cap enters cut at a „Restart” and the player has to learn of it beforehand. The line compares the entry cap with the smaller of the take list's total and the backpack's height, so it speaks of the map only when the map cuts the plan and not the backpack; when the backpack's height alone cuts it, the backpack already shows its cap as „Plecak {pieces}/{cap}”.
