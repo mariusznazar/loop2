@@ -1,0 +1,5 @@
+✖ an item no map lays, which a candidate's best program makes and brings out, reaches the stock by a fed attempt, though the candidate's runs from an empty chest bring the item of its map (27.9483ms)
+✖ failing tests:
+✖ an item no map lays, which a candidate's best program makes and brings out, reaches the stock by a fed attempt, though the candidate's runs from an empty chest bring the item of its map (27.9483ms)
+    actual: false,
+    expected: true,

@@ -1,0 +1,15 @@
+practice of the maps before Pustkowie: {"exploration":43,"smallItemGathering":200,"campfireCrafting":4,"eating":139,"flameSpell":23,"wrapSpell":45,"sparkSpell":84,"oneHandedCombat":2,"tending":1,"toolmaking":2}
+forestEdge best forestSettledWrap 100 %
+forest best forestClearcutRoam 100 %
+forestDeep best slopeRidgeFire 99.8 %
+forestPack best forestClearcutStay 93.6 %
+forestDeep2 best forestClearcutRoam 99.4 %
+forestDeep3 best slopeRidgeFire 98.2 %
+forestDeep4 best slopeStoneCarrier 99.2 %
+forestClearcut best forestClearcutMaker 98.8 %
+wastelandCleanFlame names cleanFlame and holds {"cleanFlame":1}
+wastelandWrap names longerWrap,cheaperWrap and holds {"longerWrap":2,"cheaperWrap":1}
+
+real	3m29.398s
+user	0m0.015s
+sys	0m0.000s

@@ -1,0 +1,13 @@
+{
+ "MAPS": {
+  "forestClearcut": {
+   "attackers": [
+    {
+     "id": "wolf",
+     "chancePerMinute": 0.035,
+     "cooldownMinutes": 45
+    }
+   ]
+  }
+ }
+}

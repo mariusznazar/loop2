@@ -1,0 +1,19 @@
+# Handoff — correction 1, part B: the measurement of the ladder under the new rule and the retuning of the three new walls (task cycle `sciany-drabiny`)
+
+Same worktree (head ff2cb8c7), method, rules and limits as `reports/correction-1-a-handoff.md`, except what this
+file says. The remarks bind: `reports/correction-1-remarks.md`. Your report: `reports/correction-1-b-report.md`
+with the same sections as part A's. Working directory `.runs/correction-1-b/`.
+
+**The day advisor has given the start signal for the long measurements of the balance instrument** (no other loop2
+session works; use `--jobs` as Slice 17 did, at most 18). It has **not** given one for the product's full gate: do
+not run `npm test` with no file.
+
+## What to do
+
+1. **Measure first, change nothing.** Run the whole ladder with `progression` under the new rule with the numbers now on the branch (the old maps are main's, the three new walls and Las — matecznik as the task left them). Seeds 1-100 first, then 1-500 for every map that matters below; the skill `loop2-balance` and `reports/executor-17-report.md` (the method of Slice 17: tune on 1-100, report on 1-500, the character each map is measured with, the stock and the gear) say how. Keep the output in `.runs/correction-1-b/` and in your report as a table: map, best share, solvable, opener, opener's share, the best program of each, margin in seeds.
+2. **The old maps** (Skraj lasu, Las, Las — głębiej and its rungs, Las — wataha, Las — jar, Pustkowie, Zbocze, Martwa strefa) keep main's numbers. If any of them now reads „not solvable” or „not harder than its opener” under the rule, **do not change it**: stop at that point of the work, finish what does not depend on it, and report the numbers and the cause (which programs count, which do not). Pustkowie is the likely one (Las — wyręb stands before it in the data, so the programs written for Las — wyręb count on it, see your own concern 1): say how far it is from passing and by what share. Do not reorder the maps' data.
+3. **Retune the three new walls** — Las — wyręb, Pustkowie — legowisko, Zbocze — grań — and Las — matecznik's numbers where they need it (Matecznik must stay solvable with the numbers the task gave it; its program lost its bandages and the maker of Las — wyręb changed, so the stock and gear its character takes may differ — measure that and say what changed), **as far as they need it** to read „solvable” and „harder than the opener” on seeds 1-500 with a margin as large as the numbers can give; each still asks about the new thing the task gave it (read their rows in `task.md` and `plan.md` for what must not change). Change only the numbers of those walls (streak, attackers, cold, texts of their cards that quote them) and what quotes them: the tests that name those numbers, the decisions whose Verification or binding sentence holds them (marked „the cycle's”), the comments of the data and of the programs. Show each tried variant in your report with its measured shares.
+4. **The description's tables.** Give, as the request will print them: the margins of every map in seeds on 1-500 (the same shape as `reports/executor-17-report.md` lines 74-80), and the list of the reference programs with their map (part A's table stands; say which programs now count on which of the three new walls and on Matecznik).
+5. **Commit by path** each in its own commit, no push. The tests that quote a changed number and the foundation checks (`foundation_check.py`, `check_instructions.py`, `typecheck`, the files you change) run, exit 0; say what stays red and why.
+
+Return: status, the table of the ladder, the verdict per map, the commits, the report path. If a question stops you (an old map fails), return status `questions` with the numbers after finishing the parts that do not depend on it.

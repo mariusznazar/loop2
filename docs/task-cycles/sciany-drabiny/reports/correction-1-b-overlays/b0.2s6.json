@@ -1,0 +1,28 @@
+{
+ "MAPS": {
+  "forestClearcut": {
+   "resources": [
+    {
+     "id": "stick",
+     "density": 0.7,
+     "stock": 12
+    },
+    {
+     "id": "berry",
+     "density": 0.2,
+     "stock": 6
+    },
+    {
+     "id": "moss",
+     "density": 0.4,
+     "stock": 6
+    },
+    {
+     "id": "fiber",
+     "density": 0.4,
+     "stock": 6
+    }
+   ]
+  }
+ }
+}

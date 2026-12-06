@@ -1,0 +1,13 @@
+{
+ "MAPS": {
+  "wastelandDen": {
+   "attackers": [
+    {
+     "id": "bear",
+     "chancePerMinute": 0.02,
+     "cooldownMinutes": 40
+    }
+   ]
+  }
+ }
+}

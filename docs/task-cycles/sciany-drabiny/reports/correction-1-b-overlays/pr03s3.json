@@ -1,0 +1,14 @@
+{
+ "MAPS": {
+  "wasteland": {
+   "resources": [
+    {
+     "id": "berry",
+     "density": 0.3,
+     "stock": 3,
+     "renewMinutes": 60
+    }
+   ]
+  }
+ }
+}
