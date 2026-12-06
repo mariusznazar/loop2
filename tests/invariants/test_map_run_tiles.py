@@ -10,7 +10,7 @@ through the public functions `newGame`, `setProgram`, `send`, `advanceMinutes`, 
 The new game of each start has an Understanding that holds everything the built data
 modules list, as `KNOWING_GAME_JS` in `program_fixture.py` gives it, so that the rules of the
 program stay what the check drives. Its solved maps include Skraj lasu, Las, Las — głębiej and
-Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II,
+Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb,
 Pustkowie, Zbocze and Las — jar,
 the prerequisites for the maps of MAP_RESOURCES that the check sends to (D-149); this input opens the
 maps without changing their generated tiles.
@@ -200,8 +200,8 @@ for (const mapId of config.mapIds) {
     let state = game.setProgram(
       await newKnowingGame(game, join(simDirectory, 'game.js')), config.program).state;
     state = { ...state, solvedMaps: ['forestEdge', 'forest', 'forestDeep', 'forestPack',
-      'forestDeep2', 'forestDeep3', 'forestDeep4', 'forestClearcut', 'forestClearcut2',
-      'wasteland', 'slope', 'forestRavine'] };
+      'forestDeep2', 'forestDeep3', 'forestDeep4', 'forestClearcut', 'wasteland', 'slope',
+      'forestRavine'] };
     state = game.createCharacter(state, config.characterName).state;
     const record = (how) => out.starts.push({ mapId, how, realMs,
       tiles: JSON.parse(JSON.stringify(state.run.tiles)) });
