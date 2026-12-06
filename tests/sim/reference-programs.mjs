@@ -46,6 +46,7 @@ export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
 export const craft = (item) => ({ kind: "craft", item });
+export const drop = (item) => ({ kind: "drop", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const wrap = { kind: "wrap" };
@@ -1140,7 +1141,7 @@ export const wastelandWrap = program({
   groups: wrapGroups(),
 });
 
-/** What a mage fights a bear with where the maps before gave no stone and no club. */
+/** What a mage fights a creature with where the maps before gave no stone and no club. */
 const SPARK_FIGHT = [
   [always, spark],
   [always, strike],
@@ -1171,6 +1172,155 @@ export const wastelandDenGust = program({
   ],
   groups: wrapGroups({ fight: [[always, gust], ...SPARK_FIGHT] }),
 });
+
+/**
+ * For Las — wyręb: the program that makes „nosidło ze skóry” and „kaftan ze skóry” from the hides of
+ * the wolves it beats and brings them out, so that the maps after it can wear them. It lives with
+ * „Otul” and no campfire and fights as `wastelandDenFight` does. It makes the rope of the carrier from
+ * the fibre of the map and throws out the fangs of the wolves, which keeps room in the backpack. It
+ * takes eight berries and two sticks, gathers up to as many of each and up to three fibres, and wears
+ * neither of what it makes.
+ */
+export const forestClearcutMaker = program({
+  take: [
+    ["berry", 8],
+    ["stick", 2],
+  ],
+  bring: [["hideCarrier", 1], ["leatherTunic", 1], ...ALL_OUT],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    { name: "Walka", rules: SPARK_FIGHT },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Nosidło",
+      when: itemBelow("hideCarrier", 1),
+      rules: [
+        [always, craft("hideCarrier")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
+      name: "Kaftan",
+      when: itemBelow("leatherTunic", 1),
+      rules: [[always, craft("leatherTunic")]],
+    },
+    { name: "Łup", rules: [[always, drop("wolfFang")]] },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 8), gather("berry")],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("berry", 8), walkTo("berry")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+        [itemBelow("berry", 8), wander],
+        [itemBelow("fiber", 3), wander],
+      ],
+    },
+  ],
+});
+
+/**
+ * For Zbocze, with „nosidło ze skóry” on „Plecy”, which raises the height of the backpack (D-64): the
+ * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, and gathers
+ * stone up to ten, keeping them to the end. While it holds fewer than ten stones it throws the loot of
+ * a wolf out with „Wyrzuć — skóra wilka” and „Wyrzuć — kieł wilka”, so that the loot leaves room for
+ * the stones. It takes four berries and two sticks, keeps four berries and brings stone out.
+ */
+export const slopeStoneCarrier = program({
+  take: [
+    ["berry", 4],
+    ["stick", 2],
+  ],
+  bring: [["stone", 15]],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    { name: "Walka", rules: SPARK_FIGHT },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Miejsce na kamień",
+      when: itemBelow("stone", 10),
+      rules: [
+        [always, drop("wolfHide")],
+        [always, drop("wolfFang")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("stone", 10), gather("stone")],
+        [always, explore],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("stone", 10), walkTo("stone")],
+        [itemBelow("berry", 4), wander],
+        [itemBelow("stone", 10), wander],
+      ],
+    },
+  ],
+});
+
+/**
+ * For Zbocze — grań, a map of deep frost with few sticks: the program that lives with „Otul” and,
+ * once its body falls below 35.6 degrees, lights a campfire, walks back to one it knows or builds one,
+ * and gathers sticks up to eight for it. It fights as `wastelandDenFight` does, takes seven berries
+ * and two sticks, and keeps seven berries and four sticks.
+ */
+function ridgeProgram() {
+  return program({
+    take: [
+      ["stick", 2],
+      ["berry", 7],
+    ],
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      { name: "Walka", rules: SPARK_FIGHT },
+      {
+        name: "Otul",
+        when: temperatureBelow(36.5),
+        rules: [[always, wrap]],
+      },
+      {
+        name: "Zimno",
+        when: temperatureBelow(35.6),
+        rules: [
+          [always, lightFire],
+          [always, walkToFire],
+          [always, craftFire],
+          [itemBelow("stick", 8), gather("stick")],
+          [itemBelow("stick", 8), walkTo("stick")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [itemBelow("berry", 7), gather("berry")],
+          [itemBelow("stick", 4), gather("stick")],
+          [itemBelow("berry", 7), walkTo("berry")],
+          [itemBelow("stick", 4), walkTo("stick")],
+          [itemBelow("berry", 7), wander],
+          [itemBelow("stick", 4), wander],
+        ],
+      },
+    ],
+  });
+}
+
+/** `ridgeProgram` with no clothing: the program of Zbocze — grań without the thing the wall asks for. */
+export const slopeRidgeFire = ridgeProgram();
+
+/** `ridgeProgram` that wears „kaftan ze skóry”, as its needs below name. */
+export const slopeRidgeTunic = ridgeProgram();
 
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
@@ -1209,6 +1359,10 @@ export const REFERENCE_PROGRAMS = {
   wastelandWrap,
   wastelandDenFight,
   wastelandDenGust,
+  forestClearcutMaker,
+  slopeStoneCarrier,
+  slopeRidgeFire,
+  slopeRidgeTunic,
 };
 
 /**
@@ -1225,4 +1379,14 @@ export const REFERENCE_PROGRAM_NEEDS = {
   wastelandWrap: { branches: ["longerWrap", "cheaperWrap"] },
   wastelandDenFight: { branches: ["strongerSpark"] },
   wastelandDenGust: { branches: ["strongerSpark"] },
+  forestClearcutMaker: { branches: ["secondSkin", "strongerSpark"] },
+  slopeStoneCarrier: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["hideCarrier"],
+  },
+  slopeRidgeFire: { branches: ["secondSkin", "strongerSpark"] },
+  slopeRidgeTunic: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["leatherTunic"],
+  },
 };
