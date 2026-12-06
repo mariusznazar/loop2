@@ -1176,8 +1176,8 @@ const NEW_SKILLS_12 = { ...NEW_SKILLS, tending: { practice: 0, ranks: {} } };
 
 /**
  * Ala's skills of the current version: those of `ALA_SKILLS` and „Opatrywanie małych ran” with the
- * practice 110, which reaches all four of its thresholds (10, 28, 60 and 110), four points, spent on
- * the one price of „Ucisk” (3) and the first price of „Mocniejszy zwój” (1).
+ * practice 110, which reaches all four of its thresholds (10, 28, 60 and 110), four points, two of them
+ * spent on the one price of „Ucisk” (1) and the first price of „Mocniejszy zwój” (1).
  */
 const ALA_SKILLS_12 = {
   ...ALA_SKILLS,
