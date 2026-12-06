@@ -1,5 +1,0 @@
-2 base solved 796 | chilled death cold 303 | again equal true
-3 base solved 785 | chilled death cold 303 | again equal true
-4 base solved 754 | chilled death cold 299 | again equal true
-5 base solved 706 | chilled death cold 300 | again equal true
-9 base solved 691 | chilled solved - 1752 | again equal true
