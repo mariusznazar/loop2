@@ -879,6 +879,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "walkToCampfire",
     "gather",
     "patrol",
+    "drop",
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
     "strike",
@@ -1171,7 +1172,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
     ]),
     [
       ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
-      ["Zbieranie", ["Zbierz", "Obchód"]],
+      ["Zbieranie", ["Zbierz", "Obchód", "Wyrzuć"]],
       [
         "Ogień",
         [
