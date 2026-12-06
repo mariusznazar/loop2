@@ -7,10 +7,10 @@ import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
 /** A map cuts the requested equipment below what the character could carry. */
 export function tripWarning(
   plan: TripPlan,
-  capacity: number,
+  height: number,
   map: MapDef,
 ): string | null {
-  return tripEntryCut(plan, capacity, map)
+  return tripEntryCut(plan, height, map)
     ? `Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej ${map.carryIn} sztuk.`
     : null;
 }
@@ -23,10 +23,10 @@ export function tripWarning(
 export function entersLine(
   plan: TripPlan,
   chest: Chest,
-  capacity: number,
+  height: number,
   map: MapDef,
 ): string {
-  const items = itemList(sendTake(plan, chest, capacity, map));
+  const items = itemList(sendTake(plan, chest, height, map));
   return items ? `Wejdzie: ${items}` : "Wejdzie: nic";
 }
 
