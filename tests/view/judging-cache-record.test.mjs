@@ -13,7 +13,8 @@ const ACCOUNT = "acct-1";
 const MADE = 1000;
 const MAP = "forestLair";
 const KEY = "loop2-judging-record-1|acct-1|1000|forestLair";
-// The numbers of the creature of the map as the data give them (the bear of Las — matecznik: 120 and 20).
+// The test's own numbers for a creature of a map, 120 health and 20 damage, which the case takes as they stand:
+// they are not the data's, since the data's numbers for the bear of Las — matecznik have been tuned since.
 const BEAR = { health: 120, strikeDamage: 20 };
 const JUDGING_IDS = { characterId: 1, programId: 1, mapId: MAP };
 const JUDGING_KEY = "loop2-judging-3|acct-1|1000|1|1|forestLair";
