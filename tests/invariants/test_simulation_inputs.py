@@ -206,7 +206,7 @@ SENT = {"mapId": "forest", "characterId": 1}
 # Names typed for a new character: plain, with white space around it, and empty once trimmed.
 NAMES = ["Ala", "  Ola ", "", "   "]
 # On this real time the program above builds its campfire by game minute 140 and lights it by 190.
-T = 1760000808000
+T = 1760000800000
 T_OTHER = 1760000123456
 MINUTES = 240
 SEEDS = [0, 1, 204219582, 4294967295]

@@ -27,7 +27,7 @@ minutes, as `actions.js` gives it (both written out below):
   since the only rule cannot be carried out on the revealed entrance;
 - P_ROAM: "always → explore", "always → wander", 240 game minutes on the seeds of two real times
   T and T_OTHER, and P_GO: "always → explore", "always → go to berry", "always → wander", 240
-  game minutes on the seed of T_OTHER: every exploring must reveal the tile under the character at its end, and none may
+  game minutes: every exploring must reveal the tile under the character at its end, and none may
   start on a revealed tile.
 
 Controls, so the check can fail: the long runs must hold more than 5 explorings and more than 5
@@ -203,7 +203,7 @@ class ExploringReveal(unittest.TestCase):
 
     def test_long_runs(self):
         # invariant: exploring-reveal
-        for program, real_ms in ((P_ROAM, T), (P_ROAM, T_OTHER), (P_GO, T_OTHER)):
+        for program, real_ms in ((P_ROAM, T), (P_ROAM, T_OTHER), (P_GO, T)):
             with self.subTest(program=json.dumps(program), real_ms=real_ms):
                 found, explorings, refused = violations(drive(program, LONG_MINUTES, real_ms))
                 self.assertEqual(found, [])

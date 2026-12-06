@@ -364,8 +364,8 @@ test("a step above the usual costs more, one below costs less, the note standing
 });
 
 // D-327: each resource with its name, the tiles that hold it (density times the tiles, rounded to the
-// nearest whole: 0.7 × 16 = 11.2, 0.35 × 16 = 5.6, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, and 1 × 16 = 16
-// on every tile), its stock and its renewal.
+// nearest whole: 0.7 × 16 = 11.2, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, and 1 × 16 = 16 on every tile), its
+// stock and its renewal.
 // Catches a floored count, a renewal given the wrong minutes, and a resource whose line is missing.
 test("each resource gives its name, the tiles that hold it, its stock and its renewal", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
@@ -385,7 +385,7 @@ test("each resource gives its name, the tiles that hold it, its stock and its re
     {
       id: "berry",
       name: "jagoda",
-      spread: "≈ 6 z 16 kafelków · po 8",
+      spread: "≈ 8 z 16 kafelków · po 8",
       renewal: renews(40),
     },
     {

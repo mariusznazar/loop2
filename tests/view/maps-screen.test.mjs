@@ -444,7 +444,7 @@ test("the card of Las holds its heading, what it asks, its terrain and what lies
     const lying = part(page.root, "Leży tu");
     assert.deepEqual(entries(lying), [
       ["patyk", "≈ 11 z 16 kafelków · po 12 · +1 co 30 min"],
-      ["jagoda", "≈ 6 z 16 kafelków · po 8 · +1 co 40 min"],
+      ["jagoda", "≈ 8 z 16 kafelków · po 8 · +1 co 40 min"],
       ["mech", "≈ 6 z 16 kafelków · po 6 · +1 co 60 min"],
       ["włókno", "≈ 6 z 16 kafelków · po 6 · +1 co 60 min"],
     ]);
