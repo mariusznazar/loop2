@@ -13,8 +13,10 @@ import {
   createCharacter,
   newGame,
   passRealTime,
+  ruleSigns,
   send,
   setPace,
+  setProgram,
 } from "../../dist/browser/sim/game.js";
 import {
   fullUnderstanding,
@@ -1703,6 +1705,7 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"
+  // decision: D-290 "„Wyrzuć” stands in the group Zbieranie, after „Obchód”."
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
   await withPage(async (page) => {
     await mountPanel(page, twoGroups(), {
@@ -1719,9 +1722,11 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
     );
     // „Zapal”, „Zasil” and „Zjedz” name only the verb at their cell, with no price; their targets and
     // prices stand in the pick of the target (D-363, D-443). „Zapal — ognisko” takes no target.
+    // „Wyrzuć” stands in Zbieranie after „Obchód” and, as the other verbs with a target, names only
+    // the verb at its cell (D-290, D-363).
     assert.deepEqual(groups, [
       ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
-      ["Zbieranie", ["Zbierz", "Obchód"]],
+      ["Zbieranie", ["Zbierz", "Obchód", "Wyrzuć"]],
       [
         "Ogień",
         [
@@ -1759,9 +1764,14 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
     const timeOf = (name) =>
       cellNamed(panel, name).parentElement.querySelector(".rule-panel-time")
         ?.textContent ?? null;
-    // The minutes of the data (src/browser/sim/data/actions.ts): „Zbierz” 10, „Obchód” 40.
+    // The minutes of the data (src/browser/sim/data/actions.ts): „Zbierz” 10, „Obchód” 40, „Wyrzuć” 1.
     assert.equal(timeOf("Zbierz"), "10 min");
     assert.equal(timeOf("Obchód"), "40 min");
+    assert.equal(timeOf("Wyrzuć"), "1 min");
+    assert.equal(
+      cellNamed(panel, "Wyrzuć").querySelector(".icon-mask").style.getPropertyValue("--icon"),
+      'url("/icons/trash-can.svg")',
+    );
     assert.equal(timeOf("Opatrz"), `${ACTIONS.tend.minutes} min`);
     assert.equal(timeOf("Kopnij"), "tura");
     assert.equal(timeOf("Wędruj"), null, "no map gives a move its step");
@@ -1839,6 +1849,72 @@ test("the value shown for the action field is its name with its price, and the t
       "Zapal — ognisko (2 patyki, 10 energii natury)",
     );
     assert.equal(textIn(field, ".rule-panel-time"), "5 min");
+  });
+});
+
+test("„Wyrzuć” with an item as the target shows no price at its cell, one piece of the target's price at each target, and that price in the chosen action", async () => {
+  // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too, the price of each target being one piece of it, such as „Wyrzuć — Patyk (1 patyk)”."
+  // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"
+  await withPage(async (page) => {
+    await mountPanel(
+      page,
+      withFirstRule(ALWAYS, { kind: "drop", item: "stick" }),
+      { groupId: 1, ruleId: 1, field: "actionTarget" },
+      { state: runningGame() },
+    );
+    const panel = panelOf(page.root);
+    assert.ok(
+      cellNamed(panel, "Patyk (1 patyk)"),
+      "the target shows the price of one piece",
+    );
+  });
+  await withPage(async (page) => {
+    await mountPanel(
+      page,
+      withFirstRule(ALWAYS, { kind: "drop", item: "stick" }),
+      { groupId: 1, ruleId: 1, field: "condition" },
+      { state: runningGame() },
+    );
+    const panel = panelOf(page.root);
+    const field = [...panel.querySelectorAll(".rule-panel-field")].find(
+      (each) => textIn(each, ".rule-panel-label") === "Czynność",
+    );
+    assert.equal(
+      textIn(field, ".rule-panel-value button"),
+      "Wyrzuć — Patyk (1 patyk)",
+    );
+    assert.equal(textIn(field, ".rule-panel-time"), "1 min");
+  });
+  await withPage(async (page) => {
+    await mountPanel(
+      page,
+      withFirstRule(ALWAYS, { kind: "drop", item: "stick" }),
+      { groupId: 1, ruleId: 1, field: "action" },
+      { state: runningGame() },
+    );
+    assert.ok(
+      cellNamed(panelOf(page.root), "Wyrzuć"),
+      "the cell of the action shows its name with no price",
+    );
+  });
+});
+
+test("a „Wyrzuć — {rzecz}” rule of the copy with none of the thing in the backpack names the lack in its row during a map run", async () => {
+  // decision: D-380 "„Wyrzuć — {rzecz}” with none in the backpack reads „brakuje 1 × {rzecz}”."
+  const created = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+  const program = twoGroups();
+  program.groups[0].rules = [rule(1, ALWAYS, { kind: "drop", item: "stick" })];
+  const set = setProgram(created, program).state;
+  const sent = send(set, { mapId: "forest", characterId: 1 }, 1760000000000).state;
+  await withPage(async (page) => {
+    await mount(page, sent.run.copy.program, {
+      state: sent,
+      signs: ruleSigns(sent),
+    });
+    assert.equal(
+      textIn(rowOf(page.root, 1), ".rule-reason"),
+      "brakuje 1 × patyk",
+    );
   });
 });
 
