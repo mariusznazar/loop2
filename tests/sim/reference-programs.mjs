@@ -1141,7 +1141,7 @@ export const wastelandWrap = program({
   groups: wrapGroups(),
 });
 
-/** What a mage fights a creature with where the maps before gave no stone and no club. */
+/** What a mage fights a creature with where it strikes with no club. */
 const SPARK_FIGHT = [
   [always, spark],
   [always, strike],
