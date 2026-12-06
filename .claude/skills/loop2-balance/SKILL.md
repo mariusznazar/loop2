@@ -278,6 +278,8 @@ item. A map can be solved where its best
 program, with the character built from what the maps before it gave, solves one seed or more of
 1-500. A map is harder than the map that opens it where, measured with the opener's character, its best
 program solves a smaller share of the seeds than the best program of the map that opens it does (D-448).
+Pustkowie reads `no` there and is let through, the one map D-448 names, until a reference program
+written for Las or a map before it casts „Otul” or its numbers change; any other `no` is a failure.
 Read the share of each map's best
 row from the table. A failure of the best program says the map needs an earning loop; a pass can
 let through a map that a player without an equally good program passes more rarely.

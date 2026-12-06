@@ -439,8 +439,9 @@ const ROWS = {
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
   // there is no cap carried out. The numbers are those of the predecessor game's map of this name but
-  // two: the map lays no stone, which lies on Zbocze alone, and its streak is shorter than that game's
-  // 480 game minutes, with which the map cannot be solved with what the maps before it give (D-438).
+  // two: the map lays no stone, which lies on Zbocze alone, and its streak, 196 game minutes, is shorter
+  // than that game's 480. Its programs with Otul solve it more often than the best program of Las, which
+  // opens it, solves Las, so it is the one map let through as not harder than its opener (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
