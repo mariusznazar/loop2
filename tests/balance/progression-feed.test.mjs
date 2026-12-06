@@ -237,7 +237,7 @@ function stockOf(take, candidates, maxRuns = BOUND) {
   );
 }
 
-// decision: D-477 "Only where no such attempt holds the whole list does a candidate get one fed attempt too, where its map lays, at a density above 0, an item of the list that the attempt holding the most pieces of the list holds fewer of than the list asks, its own item, and its own best program took its stock from a map, its supplier."
+// decision: D-477 "Only where no such attempt holds the whole list does a candidate get one fed attempt too, where its map lays, at a density above 0, an item of the list that the attempt holding the most pieces of the list holds fewer of than the list asks"
 test("an item laid only on a map whose best program cannot live through it from an empty chest reaches the stock by a fed attempt", () => {
   const supplier = larder([
     ["stick", 3],
