@@ -119,6 +119,8 @@ AUTHORS = {
     "fur-shirt.svg": "Delapouite",
     "tribal-shield.svg": "Delapouite",
     "hatchet.svg": "Delapouite",
+    "trash-can.svg": "Delapouite",
+    "knapsack.svg": "Lorc",
 }
 # Titles of the current icon files, as the headings of their pages on game-icons.net give them
 # (the environment facts game-icons-wood-stick-title, game-icons-berry-bush-title,
