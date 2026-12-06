@@ -584,7 +584,8 @@ const ROWS = {
   },
   // Dead zone suppresses every spell tree of the mage: with Płomyk suppressed the mage lights no fire at
   // all, so the map must be lived through without fire. At 37 °C the body does not cool (D-58). The
-  // resources are those of Las; there is no stone and no cap in either direction, as in the predecessor game.
+  // resources are those of Las but the berries, which lie at a density of 0.5 here and of 0.35 on Las;
+  // there is no stone and no cap in either direction, as in the predecessor game.
   // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
   // which opens it. The wolf keeps the numbers it has in every map (D-144), but its attacks come more
