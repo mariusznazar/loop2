@@ -26,8 +26,10 @@ import {
   skillsFor,
   stockFor,
 } from "../../balance/progression.mjs";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
   forestBest,
   forestDeepSettledPatrol,
   forestLoopWithStock,
@@ -68,6 +70,22 @@ test("the measurement's seeds are 1 to 500, and a map counts as solvable from on
   assert.equal(PROGRESSION_SEEDS[0], 1);
   assert.equal(PROGRESSION_SEEDS.at(-1), 500);
   assert.equal(SOLVABLE_SEEDS, 1);
+});
+
+// Catches a reference program added with no map beside it, or with a map the game's data lack, which no
+// measurement could place among the maps.
+// decision: D-427 "Beside each program the file names the map it is written for, a map of the game maps' data"
+test("every reference program names the map it is written for, a map of the game's data, and the list names no other program", () => {
+  const unplaced = Object.keys(REFERENCE_PROGRAMS).filter(
+    (id) => !Object.hasOwn(MAPS, REFERENCE_PROGRAM_MAPS[id] ?? ""),
+  );
+  assert.deepEqual(unplaced, []);
+  assert.deepEqual(
+    Object.keys(REFERENCE_PROGRAM_MAPS).filter(
+      (id) => !Object.hasOwn(REFERENCE_PROGRAMS, id),
+    ),
+    [],
+  );
 });
 
 test("a program needs the branch that opens an action it uses, and no other", () => {
@@ -1019,4 +1037,186 @@ test("a thing program that is no reference program, is not among the programs me
       }),
     /forestBest/,
   );
+});
+
+// The map a reference program is written for, on made-up maps laid by an overlay apart from the game's
+// maps: First, Second, which First opens, and Third, which Second opens, three warm maps of sticks and
+// berries, in that order of the data. Each made-up map stands after every map of the game in the order
+// of the data, so a program written for a map of the game counts on all three. In LATER, the best
+// program of the first maps and the patrol program are written for Third, and forestLoopWithStock for
+// Second, so the empty program alone counts on First. Both made-up maps measured are taken as walls,
+// with the patrol program as the thing program.
+const COUNTING_MAPS = {
+  countFirst: { ...TRIAL_MAP, name: "First" },
+  countSecond: { ...TRIAL_MAP, name: "Second", opensAfter: "countFirst" },
+  countThird: { ...TRIAL_MAP, name: "Third", opensAfter: "countSecond" },
+};
+const COUNTING_LADDER = Object.keys(COUNTING_MAPS);
+const COUNTING_PROGRAMS = [
+  "forestBest",
+  "emptyProgram",
+  "forestLoopWithStock",
+  "forestDeepSettledPatrol",
+];
+const LATER = {
+  forestBest: "countThird",
+  forestLoopWithStock: "countSecond",
+  forestDeepSettledPatrol: "countThird",
+};
+
+/**
+ * Runs `work` with the made-up maps laid and the programs of `written` written for the maps it names,
+ * and restores both once it has ended.
+ */
+async function withWrittenFor(written, work) {
+  const restore = applyOverlay({ MAPS: COUNTING_MAPS });
+  const kept = { ...REFERENCE_PROGRAM_MAPS };
+  Object.assign(REFERENCE_PROGRAM_MAPS, written);
+  try {
+    return await work();
+  } finally {
+    for (const id of Object.keys(written)) delete REFERENCE_PROGRAM_MAPS[id];
+    Object.assign(REFERENCE_PROGRAM_MAPS, kept);
+    restore();
+  }
+}
+
+/** The promises of the measurement of First and Second with the programs of `written` written for the maps it names, each made once. */
+const countingResults = new Map();
+function countingMeasurement(written) {
+  const key = JSON.stringify(written);
+  if (!countingResults.has(key))
+    countingResults.set(
+      key,
+      withWrittenFor(written, () =>
+        measureProgression({
+          mapIds: ["countFirst", "countSecond"],
+          ladder: COUNTING_LADDER,
+          seeds: SEEDS,
+          programIds: COUNTING_PROGRAMS,
+          thingProgramId: "forestDeepSettledPatrol",
+        }),
+      ),
+    );
+  return countingResults.get(key);
+}
+
+/** The row of `programId` on `mapId` in `result`. */
+function rowOf(result, mapId, programId) {
+  return result.rows.find(
+    (row) => row.mapId === mapId && row.programId === programId,
+  );
+}
+
+// Catches a map's best program chosen among every program measured, one written for a later map among
+// them, and the programs written for a map of the game left out of the maps after it.
+// decision: D-438 "A map's best reference program is the one that solves the largest share of the map runs measured among the reference programs written for that map or for a map that stands before it in the order of the rows of the game maps' data"
+test("a map's best program is the best of those written for it or for a map before it in the order of the data, and a program written for a later map does not count on it, however much it solves there", async () => {
+  const result = await countingMeasurement(LATER);
+  const first = result.maps.find((map) => map.mapId === "countFirst");
+  assert.ok(
+    rowOf(result, "countFirst", "forestBest").solved > 0,
+    "precondition: the program written for Third solves seeds of First",
+  );
+  assert.equal(first.bestProgramId, "emptyProgram");
+  assert.equal(first.bestShare, 0);
+  assert.equal(first.solvable, false);
+  const second = result.maps.find((map) => map.mapId === "countSecond");
+  assert.ok(
+    rowOf(result, "countSecond", "forestLoopWithStock").solved > 0,
+    "precondition: the program written for Second solves seeds of it",
+  );
+  assert.equal(second.bestProgramId, "forestLoopWithStock");
+  const control = await countingMeasurement({});
+  assert.equal(
+    control.maps.find((map) => map.mapId === "countFirst").solvable,
+    true,
+    "programs written for maps of the game count on every made-up map",
+  );
+});
+
+// Catches the opener's best share read from a program written for a map after the opener.
+// decision: D-448 "The best reference program of a map and that of the map that opens it are each the best of the programs written for that map or for a map before it"
+test("a map is compared with the best share of its opener among the programs that count on the opener", async () => {
+  const result = await countingMeasurement(LATER);
+  const second = result.maps.find((map) => map.mapId === "countSecond");
+  assert.equal(second.opener, "countFirst", "precondition");
+  assert.ok(
+    rowOf(result, "countFirst", "forestBest").solvedShare > 0,
+    "precondition: a program written for a later map solves part of the opener",
+  );
+  assert.equal(second.openerBestShare, 0);
+  assert.equal(second.harder, false);
+});
+
+// Catches the row without the thing taken from a program written for a map after the wall, and the
+// thing program left out where it is written for a later map.
+// decision: D-468 "Of those programs, the row without the thing takes only the ones written for the wall or for a map before it, as D-438 gives for a map's best reference program, while the program with the thing is measured on the wall whatever map it is written for."
+test("the row without the thing takes only the programs written for the wall or a map before it, and the thing program stands whatever map it is written for", async () => {
+  const result = await countingMeasurement(LATER);
+  const comparison = result.comparisons.find(
+    (each) => each.mapId === "countFirst",
+  );
+  for (const programId of ["forestBest", "forestLoopWithStock"])
+    assert.ok(
+      rowOf(result, "countFirst", programId).solved > 0,
+      `precondition: ${programId}, written for a later map, solves seeds of First`,
+    );
+  const [without, withThing] = comparison.rows;
+  assert.equal(without.programId, "emptyProgram");
+  assert.equal(withThing.programId, "forestDeepSettledPatrol");
+});
+
+// Catches a candidate map run by a program written for a map after it, which would bring a stock out of
+// a map that no program written for it or before it solves.
+// decision: D-477 "The best reference program of a candidate, and that of its supplier, is the one D-438 gives for its map."
+test("a map no program written for it or before it solves is no candidate, though a program written for a later map solves it", async () => {
+  const control = await countingMeasurement({});
+  assert.equal(
+    rowOf(control, "countSecond", "forestLoopWithStock").stock.mapId,
+    "countFirst",
+    "precondition: where every program counts on First, its runs bring the stock out",
+  );
+  const result = await countingMeasurement(LATER);
+  const stock = rowOf(result, "countSecond", "forestLoopWithStock").stock;
+  assert.equal(stock.mapId, null);
+  assert.equal(stock.complete, false);
+  assert.deepEqual(
+    result.comparisons.find((each) => each.mapId === "countSecond").candidates,
+    [],
+  );
+});
+
+test("a map measured on which no program measured counts, a wall on which no program besides the thing program and its holders counts, and a program written for no map of the data are refused before any measurement", async () => {
+  // No map run can be made from these seeds, so a measurement that began would end in another error.
+  const given = { ladder: COUNTING_LADDER, seeds: null };
+  const refused = [
+    [
+      LATER,
+      { mapIds: ["countSecond"], programIds: ["forestBest"] },
+      /no program measured counts on countFirst/,
+    ],
+    [
+      LATER,
+      {
+        mapIds: ["countFirst"],
+        programIds: ["forestBest", "emptyProgram"],
+        thingProgramId: "emptyProgram",
+      },
+      /no program besides .*emptyProgram.* counts on countFirst/,
+    ],
+    [
+      { forestBest: "noSuchMap" },
+      { mapIds: ["countFirst"], programIds: ["forestBest"] },
+      /forestBest is written for no map of the data: noSuchMap/,
+    ],
+  ];
+  for (const [written, measurement, pattern] of refused)
+    await withWrittenFor(written, () =>
+      assert.rejects(
+        () => measureProgression({ ...given, ...measurement }),
+        pattern,
+        JSON.stringify(measurement),
+      ),
+    );
 });

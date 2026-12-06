@@ -1446,6 +1446,56 @@ export const REFERENCE_PROGRAMS = {
 };
 
 /**
+ * The map each reference program is written for, by its identifier (D-427): the first map, in the order
+ * of the rows of the game maps' data, that it was written or needed for. The balance instrument's mode
+ * `progression` counts a program, where it chooses the best reference program of a map, only on that
+ * map and on the maps after it in that order (D-438), so a program written for a later map, with what
+ * that map's place in the ladder gives, never makes an earlier map look easy.
+ */
+export const REFERENCE_PROGRAM_MAPS = {
+  forestOldAcceptance: "forest",
+  forestNaive: "forestEdge",
+  forestDecent: "forestEdge",
+  forestBest: "forestEdge",
+  forestSettled: "forest",
+  forestLoopWithStock: "forest",
+  forestLoopWithStockV1: "forest",
+  forestDeepNaive: "forestDeep",
+  forestDeepDecent: "forestDeep",
+  forestDeepBest: "forestDeep",
+  forestDeepBestNoStock: "forestDeep",
+  forestSettledPatrol: "forest",
+  forestDeepSettledPatrol: "forestDeep",
+  measureFireOnly: "forest",
+  measureFireOnlyWithSticks: "forest",
+  emptyProgram: "forestEdge",
+  forestWorkingS6B3M3F3: "forest",
+  forestWorkingS5B3M6F0: "forest",
+  forestWorkingS5B3M6F0CampAtMoss: "forest",
+  forestWorkingS4B2M4F4: "forest",
+  deadZoneNoFire: "deadZone",
+  wastelandCleanFlame: "wasteland",
+  forestSettledVariantExample: "forest",
+  forestBandages: "forestDeep",
+  slopeStoneKeeper: "slope",
+  ravineClub: "forestRavine",
+  forestSettledWrap: "forestDeep",
+  forestDeepSparkBest: "forestDeep",
+  deadZoneClubAndBandages: "deadZone",
+  slopeToporekKeeper: "slope",
+  forestClearcutStay: "forestClearcut",
+  forestClearcutRoam: "forestClearcut",
+  wastelandWrap: "wasteland",
+  wastelandDenFight: "wastelandDen",
+  wastelandDenGust: "wastelandDen",
+  forestClearcutMaker: "forestClearcut",
+  slopeStoneCarrier: "slope",
+  slopeRidgeFire: "slopeRidge",
+  slopeRidgeTunic: "slopeRidge",
+  forestLairClub: "forestLair",
+};
+
+/**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
  * `branches`, the identifiers of the passive branches it needs, those that open no action, and `gear`,
  * the items it wears. A program that needs neither has no entry, and either list may be left out. The

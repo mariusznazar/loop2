@@ -21,6 +21,7 @@ import {
 } from "../../balance/progression.mjs";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
   always,
   eat,
   explore,
@@ -533,6 +534,9 @@ const MEASURED = {
  */
 async function measuredWall() {
   Object.assign(REFERENCE_PROGRAMS, MEASURED);
+  // Each made-up program is written for Larder, the first made-up map, so it counts on every one (D-438).
+  for (const id of Object.keys(MEASURED))
+    REFERENCE_PROGRAM_MAPS[id] = "feedLarder";
   const restore = applyOverlay({ MAPS: FEED_MAPS });
   try {
     const result = await measureProgression({
@@ -546,7 +550,10 @@ async function measuredWall() {
     return { result, text: renderProgression(result) };
   } finally {
     restore();
-    for (const id of Object.keys(MEASURED)) delete REFERENCE_PROGRAMS[id];
+    for (const id of Object.keys(MEASURED)) {
+      delete REFERENCE_PROGRAMS[id];
+      delete REFERENCE_PROGRAM_MAPS[id];
+    }
   }
 }
 

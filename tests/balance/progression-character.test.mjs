@@ -9,6 +9,7 @@ import {
 } from "../../balance/progression.mjs";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
   REFERENCE_PROGRAM_NEEDS,
   always,
   craft,
@@ -144,18 +145,23 @@ const PRACTICE = { toolmaking: 5 };
 const SEEDS = seedRange(1, 2);
 
 /**
- * Runs `work` with the made-up maps and programs laid and `needs` named for their programs, and
- * restores all three once it has ended.
+ * Runs `work` with the made-up maps and programs laid, each program written for Workshop, and `needs`
+ * named for them, and restores all of it once it has ended.
  */
 async function withMadeUp(needs, work) {
   const restore = applyOverlay({ MAPS: MAPS_LAID });
   const named = { ...REFERENCE_PROGRAM_NEEDS };
   Object.assign(REFERENCE_PROGRAMS, PROGRAMS);
   Object.assign(REFERENCE_PROGRAM_NEEDS, needs);
+  for (const id of Object.keys(PROGRAMS))
+    REFERENCE_PROGRAM_MAPS[id] = "gearWorkshop";
   try {
     return await work();
   } finally {
-    for (const id of Object.keys(PROGRAMS)) delete REFERENCE_PROGRAMS[id];
+    for (const id of Object.keys(PROGRAMS)) {
+      delete REFERENCE_PROGRAMS[id];
+      delete REFERENCE_PROGRAM_MAPS[id];
+    }
     for (const id of Object.keys(needs)) delete REFERENCE_PROGRAM_NEEDS[id];
     Object.assign(REFERENCE_PROGRAM_NEEDS, named);
     restore();

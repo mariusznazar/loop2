@@ -4,7 +4,11 @@
 // unless the caller gives another, whether they open it or not. For each map the measurement builds the
 // state the map is measured from through the game's own functions, and measures every reference program
 // from it on the seeds of the measurement, the map counting by its best program, which is the program
-// that solves the largest share of the seeds. The state is the practice that the first solvings of all
+// that solves the largest share of the seeds among those written for that map or for a map before it in
+// the order of the rows of the game maps' data, as the reference programs file names beside each program
+// (D-438); a program written for a later map is measured and printed there too, and counts for nothing
+// on it. The thing program of a wall's comparison stands in its row whatever map it is written for. The
+// state is the practice that the first solvings of all
 // the maps before it pay, each by the best program of that map (the median of its solved map runs),
 // summed and added to the practice the caller gives the character before them, none by default; the
 // ranks of the branches that open the measured program's actions and of the passive branches it names,
@@ -41,7 +45,10 @@ import {
   send,
   setProgram,
 } from "../dist/browser/sim/game.js";
-import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
+import {
+  REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
+} from "../tests/sim/reference-programs.mjs";
 import {
   checkNeeds,
   needsOf,
@@ -300,6 +307,23 @@ function sumPractice(practices) {
   return sum;
 }
 
+/**
+ * Whether the reference program `programId` counts on `mapId` where the best program of the map is
+ * chosen: where the map is the one the program is written for or stands after it in the order of the
+ * rows of the game maps' data, a map an overlay adds standing after the game's own (D-438).
+ */
+export function countsOn(programId, mapId) {
+  const order = Object.keys(MAPS);
+  return (
+    order.indexOf(mapId) >= order.indexOf(REFERENCE_PROGRAM_MAPS[programId])
+  );
+}
+
+/** The programs of `programIds` that count on `mapId`, in their order. */
+function countingOn(mapId, programIds) {
+  return programIds.filter((programId) => countsOn(programId, mapId));
+}
+
 /** The best of the rows: the largest share solved, then the fewer median minutes, then the earlier. */
 function bestOf(rows) {
   const minutes = (row) => row.solveMedian ?? Infinity;
@@ -425,7 +449,7 @@ function candidatesOf(before) {
 /**
  * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
- * the best of them with its results. `stocks`, where given, holds the stock of each program, brought
+ * the best of those that count on the map with its results. `stocks`, where given, holds the stock of each program, brought
  * out from the same candidates with the same practice.
  */
 async function measureFrom({
@@ -453,9 +477,11 @@ async function measureFrom({
       }),
     ),
   );
-  const best = bestOf(measured.map(({ row }) => row));
+  const rows = measured.map(({ row }) => row);
+  const counting = countingOn(mapId, programIds);
+  const best = bestOf(rows.filter((row) => counting.includes(row.programId)));
   const bestResults = measured.find(({ row }) => row === best).results;
-  return { rows: measured.map(({ row }) => row), best, bestResults };
+  return { rows, best, bestResults };
 }
 
 /**
@@ -573,8 +599,8 @@ export function programsWithoutThing(
  * check, `rows`, so both are measured with the character the check built for the wall, on its seeds,
  * with the stock their program takes from the candidates of the check, brought out of the maps of
  * `before`, the summaries of the maps before the wall. The first row is the best of the programs of
- * `programsWithoutThing`, the second the thing program; the labels of the programs named as holding the
- * thing are given as `holderLabels`.
+ * `programsWithoutThing` that count on the wall, the second the thing program, whatever map it is
+ * written for; the labels of the programs named as holding the thing are given as `holderLabels`.
  */
 function comparisonOf({
   mapId,
@@ -585,10 +611,9 @@ function comparisonOf({
   programIds,
   labels,
 }) {
-  const others = programsWithoutThing(
-    programIds,
-    thingProgramId,
-    holderProgramIds,
+  const others = countingOn(
+    mapId,
+    programsWithoutThing(programIds, thingProgramId, holderProgramIds),
   );
   const candidates = solvedOf(before);
   return {
@@ -678,6 +703,56 @@ function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
 }
 
 /**
+ * The first map that a measurement could choose no best program on, or null: a map measured — one of
+ * `mapIds` or a map before one of them in `ladder` — on which no program of `programIds` counts, with
+ * `wall` false; and, where `others` is given, the programs left for a wall's row without the thing, a
+ * map of `mapIds` on which none of them counts, with `wall` true (D-438, D-468).
+ */
+export function uncountedMap({ mapIds, ladder, programIds, others }) {
+  const last = Math.max(...mapIds.map((mapId) => ladder.indexOf(mapId)));
+  for (const mapId of ladder.slice(0, last + 1))
+    if (countingOn(mapId, programIds).length === 0)
+      return { mapId, wall: false };
+  for (const mapId of others === undefined ? [] : mapIds)
+    if (countingOn(mapId, others).length === 0) return { mapId, wall: true };
+  return null;
+}
+
+/**
+ * Refuses a program of `programIds` written for no map of the game's data, and what `uncountedMap`
+ * finds: a map measured on which no program measured counts, and a wall on which no program besides
+ * the thing program and the programs named as holding the thing too counts.
+ */
+function checkCounting({
+  mapIds,
+  ladder,
+  programIds,
+  thingProgramId,
+  holderProgramIds,
+}) {
+  for (const programId of programIds) {
+    const mapId = REFERENCE_PROGRAM_MAPS[programId];
+    if (!Object.hasOwn(MAPS, mapId ?? ""))
+      throw new Error(
+        `progression: ${programId} is written for no map of the data: ${mapId}`,
+      );
+  }
+  const others =
+    thingProgramId === undefined
+      ? undefined
+      : programsWithoutThing(programIds, thingProgramId, holderProgramIds);
+  const uncounted = uncountedMap({ mapIds, ladder, programIds, others });
+  if (uncounted?.wall)
+    throw new Error(
+      `progression: no program besides the thing program ${thingProgramId} and its holders counts on ${uncounted.mapId}`,
+    );
+  if (uncounted)
+    throw new Error(
+      `progression: no program measured counts on ${uncounted.mapId}, each being written for a map after it`,
+    );
+}
+
+/**
  * The progression measurement: for each map of `mapIds` (the game's maps) every reference program of
  * `programIds`, on `seeds`, from the state the maps before it give, those that stand before it in
  * `ladder`, an order of maps, by default the order of the rows of the game maps' data (D-438); every
@@ -700,7 +775,8 @@ function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
  * programs of every measurement. A map of `mapIds` that the game's data lacks, and a program that is no
  * reference program, are refused before any measurement, and so is what `checkLadder` refuses of the
  * order of the maps, what `checkThingProgram` refuses of the thing program and the programs named
- * with it, and what `checkNeeds` refuses of what the reference programs name.
+ * with it, what `checkNeeds` refuses of what the reference programs name, and what `checkCounting`
+ * refuses of the maps the programs measured are written for.
  *
  * Each program of a map is measured by `runProgram`, which gives a promise of what `measureProgram`
  * gives for the same input, by default `measureProgram` itself in the calling thread (D-483). The
@@ -729,6 +805,13 @@ export async function measureProgression({
       throw new Error(`progression: no reference program ${programId}`);
   checkThingProgram(thingProgramId, holderProgramIds, programIds);
   checkNeeds();
+  checkCounting({
+    mapIds,
+    ladder,
+    programIds,
+    thingProgramId,
+    holderProgramIds,
+  });
   const labels = programLabels(REFERENCE_PROGRAMS);
   const shared = { programIds, seeds, labels, gear, runProgram };
   const started = new Map();
@@ -919,7 +1002,7 @@ export function renderProgression({ seeds, rows, maps, comparisons = [] }) {
   const basis = { sweep: `seeds ${seedsText(seeds)}`, loop: "" };
   const table = rowsTable(rows, basis);
   const parts = maps.map((map) => `${map.mapName}: ${stockText(map)}`);
-  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it, each by that map's best program, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
+  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it, each by that map's best program, the best of the programs written for that map or for a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
   const text = `${table}\n${sentence}\n${openerTable(maps, basis)}`;
   return comparisons.length === 0
     ? text
