@@ -113,8 +113,8 @@ function windowOver(document, host) {
 
 /**
  * Draws the control into `host` and returns the way to draw it again, which a screen does whenever
- * the page it stands on changes. The control is loaded here, so a case that needs it fails on its
- * missing module alone.
+ * the page it stands on changes. The control is loaded here from the build, so a case that needs it
+ * draws the frame the game ships.
  */
 async function mountHints(host, props) {
   const { ReactHints } =
