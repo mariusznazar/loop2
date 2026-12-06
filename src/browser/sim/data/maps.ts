@@ -325,7 +325,7 @@ const ROWS = {
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
-      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.35, stock: 8, renewMinutes: 40 },
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
@@ -346,7 +346,7 @@ const ROWS = {
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
-      { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+      { id: "berry", density: 0.35, stock: 8, renewMinutes: 40 },
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
@@ -384,6 +384,7 @@ const ROWS = {
   },
   forestDeep2: {
     opensAfter: "forestDeep",
+    resources: [{ id: "berry", density: 0.3 }],
     attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 150 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
@@ -393,6 +394,7 @@ const ROWS = {
   },
   forestDeep3: {
     opensAfter: "forestDeep2",
+    resources: [{ id: "berry", density: 0.25 }],
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
@@ -402,6 +404,7 @@ const ROWS = {
   },
   forestDeep4: {
     opensAfter: "forestDeep3",
+    resources: [{ id: "berry", density: 0.3 }],
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
@@ -410,15 +413,15 @@ const ROWS = {
     completionText: "Las — głębiej IV rozwiązany",
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
-  // stays on one field runs out of its stock and must go on to the next. The streak and the attacks are
-  // harder than those of Las — głębiej IV, which opens this map (D-448).
+  // stays on one field runs out of its stock and must go on to the next. The streak, the attacks and
+  // the air of 4 °C make it harder than Las — głębiej IV, which opens this map (D-448).
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 7,
+    ambientTemperature: 4,
     stepMinutes: 5,
     resources: [
       { id: "stick", density: 0.7, stock: 12 },
@@ -427,19 +430,19 @@ const ROWS = {
       { id: "fiber", density: 0.4, stock: 6 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
-    solving: { streak: 780, defeatedAttacks: 6 },
+    solving: { streak: 900, defeatedAttacks: 6 },
     solvingText:
-      "780 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
+      "900 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
     goalText:
-      "Trzynaście godzin bez zmiany programu i sześć pokonanych wilków.",
+      "Piętnaście godzin bez zmiany programu i sześć pokonanych wilków.",
     completionText: "Las — wyręb rozwiązany",
     opensAfter: "forestDeep4",
   },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
   // there is no cap carried out. The numbers are those of the predecessor game's map of this name but
-  // two: the map lays no stone, which lies on Zbocze alone, and its streak is shorter than that game's
-  // 480 game minutes, with which the map cannot be solved with what the maps before it give (D-438).
+  // one: the map lays no stone, which lies on Zbocze alone. Its streak of 480 game minutes, that game's,
+  // makes the map harder than Las, which opens it (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -450,11 +453,11 @@ const ROWS = {
     ambientTemperature: 5,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
-    solving: { streak: 196 },
+    solving: { streak: 480 },
     solvingText:
-      "196 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
     goalText:
-      "Trzy godziny i szesnaście minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+      "Osiem godzin bez jednej zmiany programu, na mrozie i bez jednego patyka.",
     completionText: "Pustkowie rozwiązane",
     opensAfter: "forest",
   },

@@ -88,7 +88,7 @@ GAME_MODULE = "dist/browser/sim/game.js"
 SENT = {"mapId": "forest", "characterId": 1}
 
 # Real times, in ms, given to `send`; the seed derives from them.
-ALIVE_REAL_MS = 1760000800000
+ALIVE_REAL_MS = 1760000807000
 T = 1760000000000
 
 

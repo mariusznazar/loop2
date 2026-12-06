@@ -298,7 +298,7 @@ class WalkTarget(unittest.TestCase):
 
         chosen = None
         for resource in RESOURCES:
-            for real_ms in (T, T_OTHER):
+            for real_ms in (T, T_OTHER, *MORE):
                 runs, _in_force = drive(program(resource), LONG_MINUTES, real_ms, roam_spells=True)
                 picks = [
                     i

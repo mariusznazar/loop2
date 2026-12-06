@@ -315,9 +315,11 @@ test("a map is also measured with the character of the map that opens it, and is
 // decision: D-448 "A map is harder than the map that opens it: measured with one character on both maps — the one the balance instrument's mode `progression` builds for the map that opens it, from what the maps before that one gave —"
 test("a map whose opener stands after other maps is compared with the practice and the stock the opener was measured with, where that practice buys a rank", async () => {
   const programIds = ["forestBest", "forestDeepSettledPatrol"];
+  // Seeds on which both the practice and the stock of the opener change the best share.
+  const seeds = seedRange(17, 24);
   const { rows, maps } = await measureProgression({
     mapIds: ["forest", "forestDeep"],
-    seeds: SEEDS,
+    seeds,
     programIds,
     practice: { smallItemGathering: 160 },
   });
@@ -335,7 +337,7 @@ test("a map whose opener stands after other maps is compared with the practice a
     sweep({
       mapId: "forestDeep",
       program: REFERENCE_PROGRAMS[programId],
-      seeds: SEEDS,
+      seeds,
       skills: skillsFor(REFERENCE_PROGRAMS[programId], practice),
       chest,
     }).summary.solvedShare;

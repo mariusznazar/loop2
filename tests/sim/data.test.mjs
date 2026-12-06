@@ -31,7 +31,7 @@ test("the map Las has the size, entrance, step and resources of D-388", () => {
   assert.equal(forest.stepMinutes, 5);
   assert.deepEqual(forest.resources, [
     { id: "stick", density: 0.7, stock: 12, renewMinutes: 30 },
-    { id: "berry", density: 0.5, stock: 8, renewMinutes: 40 },
+    { id: "berry", density: 0.35, stock: 8, renewMinutes: 40 },
     { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
     { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
   ]);

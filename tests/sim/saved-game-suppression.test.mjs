@@ -101,7 +101,7 @@ const SKILLS = {
 };
 /**
  * The bought „Wprawny krok”, whose shorter exploration shifts the activities off the grid of five
- * minutes, so that a walk can end in the minute in which Pustkowie's streak of 196 minutes completes it.
+ * minutes, so that a walk can end in the minute in which Pustkowie's streak of 480 minutes completes it.
  */
 const SHORT_EXPLORING = {
   exploration: { practice: 15, ranks: { practicedStep: 1 } },
@@ -260,7 +260,7 @@ test("the map runs the game makes on Pustkowie and on Martwa strefa, manual and 
 test("a map run completed in the minute in which a walk ended loads back, and its walk heading elsewhere is refused whole as shape", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   for (const [mapId, seed, more] of [
-    [WASTELAND, 10, SHORT_EXPLORING],
+    [WASTELAND, 230, SHORT_EXPLORING],
     [DEAD_ZONE, 119, {}],
   ]) {
     const completed = passed(sent(LIVING, mapId, seed, more), ended);

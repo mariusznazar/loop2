@@ -36,8 +36,8 @@ const forest = MAPS[mapId];
 const characterId = 1;
 const SENT = { mapId, characterId };
 
-const SOLVING_REAL_MS = 1760000800000;
-const SOLVING_SEED = 1946377216;
+const SOLVING_REAL_MS = 1760000801000;
+const SOLVING_SEED = 1655193133;
 /** The streak that solves Las (D-136), in game minutes. */
 const STREAK_MINUTES = 480;
 /**

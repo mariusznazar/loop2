@@ -57,10 +57,10 @@ test("Las gives patyk 11 of 16 tiles, from density 0.7 on 4 × 4 = 16 tiles, rou
   assert.deepEqual(expectedTiles(forest, stick), { holding: 11, tiles: 16 });
 });
 
-test("Las gives jagoda 8, mech 6 and włókno 6 of 16 tiles, from densities 0.5, 0.4 and 0.4", () => {
+test("Las gives jagoda 6, mech 6 and włókno 6 of 16 tiles, from densities 0.35, 0.4 and 0.4", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // 0.5 × 16 = 8; 0.4 × 16 = 6.4 → 6; 0.4 × 16 = 6.4 → 6.
-  assert.deepEqual(expectedTiles(forest, berry), { holding: 8, tiles: 16 });
+  // 0.35 × 16 = 5.6 → 6; 0.4 × 16 = 6.4 → 6; 0.4 × 16 = 6.4 → 6.
+  assert.deepEqual(expectedTiles(forest, berry), { holding: 6, tiles: 16 });
   assert.deepEqual(expectedTiles(forest, moss), { holding: 6, tiles: 16 });
   assert.deepEqual(expectedTiles(forest, fiber), { holding: 6, tiles: 16 });
 });

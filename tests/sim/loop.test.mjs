@@ -39,12 +39,18 @@ const T0 = 1_760_000_000_000;
 const RENEWAL_MS = 14_400_000;
 /**
  * The send at this real moment takes the seed 1946377216 from a new game, on which the empty
- * program dies in game minute 243, of cold (`tests/sim/acceptance.test.mjs`, worked out by hand
- * there), so `startLoop` at this moment seeds the first map run the same.
+ * program dies in game minute 243, of cold, as it does on every seed of Las
+ * (`tests/sim/acceptance.test.mjs`, worked out by hand there), so `startLoop` at this moment seeds the
+ * first map run the same.
  */
 const COLD_REAL_MS = 1_760_000_800_000;
 const COLD_SEED = 1_946_377_216;
 const COLD_DEATH_MINUTE = 243;
+/**
+ * A real moment whose send takes a seed on which SURVIVING lives through the first 520 game minutes of
+ * Las; the moment was found by trying moments.
+ */
+const SURVIVING_REAL_MS = 1_760_000_801_000;
 const FOREST = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
@@ -61,7 +67,7 @@ const gather = (resource) => ({ kind: "gather", resource });
 const walkTo = (resource) => ({ kind: "walkTo", resource });
 
 const EMPTY = programFromRules();
-/** A program that lives through the first 480 game minutes of Las on the seed above. */
+/** A program that lives through the first 520 game minutes of Las on the seed of SURVIVING_REAL_MS. */
 const SURVIVING = programFromRules(
   rule(below("satietyBelow", 35), { kind: "eat", item: "berry" }),
   rule(below("temperatureBelow", 36), { kind: "lightCampfire" }),
@@ -1182,7 +1188,7 @@ test("a send throws for a character in an earning loop, and clears the stopped l
 
 test("every state an earning loop makes over 520 minutes of a map run loads back, with the save time it was stamped with", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  let state = looping(SURVIVING, { stick: 4, berry: 2 }, COLD_REAL_MS);
+  let state = looping(SURVIVING, { stick: 4, berry: 2 }, SURVIVING_REAL_MS);
   let loaded = 0;
   assert.ok(state.loops[1], "precondition: the earning loop stands");
   for (let minute = 0; minute < 520; minute += 1) {
