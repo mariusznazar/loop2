@@ -410,8 +410,9 @@ const ROWS = {
     completionText: "Las — głębiej IV rozwiązany",
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
-  // stays on one field runs out of its stock and must go on to the next. The streak and the attacks are
-  // harder than those of Las — głębiej IV, which opens this map (D-448).
+  // stays on one field runs out of its stock and must go on to the next. Its wolves come back after 40
+  // game minutes of calm, against 100 on Las — głębiej IV, which opens this map; with its longer streak
+  // and more attacks to beat, that makes it harder than Las — głębiej IV (D-448).
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
@@ -426,7 +427,7 @@ const ROWS = {
       { id: "moss", density: 0.4, stock: 6 },
       { id: "fiber", density: 0.4, stock: 6 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 40 }],
     solving: { streak: 780, defeatedAttacks: 6 },
     solvingText:
       "780 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
