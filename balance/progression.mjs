@@ -436,13 +436,13 @@ function feedOf(map, before) {
   };
 }
 
-/** The summaries of `before` of the maps that a reference program solves. */
+/** The summaries of `before` of the maps that can be solved, whose best program solves a seed (D-438). */
 function solvedOf(before) {
   return before.filter((map) => map.solvable);
 }
 
 /**
- * The candidates a map is measured with: each of the maps before it that a reference program solves,
+ * The candidates a map is measured with: each of the maps before it that can be solved (D-438),
  * with its best program, the passive branches it names and its feed (D-477). `before` holds the
  * summaries of all the maps before it.
  */

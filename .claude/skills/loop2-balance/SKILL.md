@@ -247,8 +247,8 @@ The command `programs` lists the programs alone and shows nothing of what they n
 The stock of a take list may also be fed (D-477). The one-map runs above come first: the stock is the
 complete one with the fewest runs, as before. Only where no one map completes the list, a candidate
 whose map lays, at a density above 0, an item of the list that the nearest one-map attempt holds fewer
-of than the list asks, or whose best program makes and brings out such an item that no map lays (the
-club of Zbocze), and whose own best program took its stock from a map (its supplier), gets one
+of than the list asks, or whose best program makes and brings out such an item that no map lays at a
+density above 0 (the club of Zbocze), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
 to what the candidate's own stock held of each item its best program takes. The candidate's best
 program then runs, and at the end the supplier fills the chest with the rest of the list's items, up
@@ -256,10 +256,11 @@ to the count the list asks. Each of these fills and runs is at most 100 runs; th
 and of the supplier count together in the attempt's runs. A supplier is never fed itself, so an attempt
 is one level deep. Runs of a fed attempt pay no practice and their deaths are not settled, as in the
 one-map attempts. The attempt replaces the stock only where it is strictly better: complete first, then
-fewer runs, else more pieces of the list. This is how the stone of Zbocze, the one map that lays stone,
-can reach a take list that asks for it, such as the list of a club program: Zbocze's own best program
-needs the sticks and berries its supplier brings to live through its runs, and the fibre of its rope to
-make the club, which no map lays.
+fewer runs, else more pieces of the list. This is how the club, which no map lays, reaches a take list
+that asks for it: Zbocze's own best program makes it of the stone of Zbocze, the one map that lays
+stone, and of a rope whose fibre Zbocze does not lay and its supplier brings. A best program of Zbocze
+that cannot live through its runs from an empty chest brings the stone out the same way, in runs the
+sticks and berries of its supplier keep alive.
 
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
@@ -328,10 +329,11 @@ labels alone, since the instrument does not know which thing a program holds.
 Both rows are measured with the character the check built for that map, its practice, the ranks each
 program buys from it and the gear it names, put on from its stock, on the check's seeds, and both take the stock of their program from the
 candidates of the check: the maps that stand before the wall in the order of the game maps' data and
-that a reference program solves, each with its best program (D-468). So the two rows are the rows of
+that can be solved, each with its best program (D-468). So the two rows are the rows of
 those two programs in the first table's measurement of the map, and the comparison makes no map run of
-its own. A map that no program solves is no candidate, since the stock is brought out by manual runs of
-solved maps alone, and no map that stands after the wall is one. So a run that names only
+its own. A map that no program counting on it solves is no candidate, also where a program written for
+a later map solves it, since the stock is brought out by manual runs of solved maps alone, and no map
+that stands after the wall is one. So a run that names only
 `forestRavine` measures every map that stands before Las — jar in the data and then Las — jar, and
 prints the rows of Las — jar only. One sentence under the third table names, for each row, the maps its
 stock came from and the manual runs that the stock took; where a fed attempt gave the stock, it names

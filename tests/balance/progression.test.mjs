@@ -688,7 +688,7 @@ function trialShare(mapId, program, practice, chest) {
 // Catches a map measured with the practice or the stock of the maps that open it one after another
 // alone, a map after it counted as before it, and the practice of a map before it left out.
 // decision: D-438 "The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
-// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data (D-438) and that a reference program solves."
+// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data"
 test("a map is measured with the practice and the stock of every map before it in the order of the maps, those that do not open it among them", async () => {
   const { rows, maps } = await trialLadder();
   const of = (mapId) => maps.find((map) => map.mapId === mapId);
@@ -772,8 +772,8 @@ test("a map is compared with the character built for its opener from every map b
 // Catches a comparison of a wall that takes the maps that open it and the maps they open, a map after the
 // wall among its candidates, a map no program solves among them, and candidates other than those of the
 // wall's check.
-// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates, the maps before the wall in the order of the rows of the game maps' data (D-438) that a reference program solves, each with its best program."
-test("the comparison of a wall takes the candidates of its check: the maps before it in the order of the maps that a program solves, and no map after it", async () => {
+// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates, the maps before the wall in the order of the rows of the game maps' data that can be solved (D-438), each with its best program."
+test("the comparison of a wall takes the candidates of its check: the maps before it in the order of the maps that can be solved, and no map after it", async () => {
   const { maps } = await trialLadder();
   const solvable = (mapId) => maps.find((map) => map.mapId === mapId).solvable;
   assert.equal(solvable("trialDead"), false, "precondition");
@@ -1169,6 +1169,7 @@ test("the row without the thing takes only the programs written for the wall or 
 
 // Catches a candidate map run by a program written for a map after it, which would bring a stock out of
 // a map that no program written for it or before it solves.
+// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data and that can be solved (D-438)."
 // decision: D-477 "The best reference program of a candidate, and that of its supplier, is the one D-438 gives for its map."
 test("a map no program written for it or before it solves is no candidate, though a program written for a later map solves it", async () => {
   const control = await countingMeasurement({});
