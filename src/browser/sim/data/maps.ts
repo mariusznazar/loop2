@@ -493,6 +493,44 @@ const ROWS = {
     completionText: "Pustkowie — legowisko rozwiązane",
     opensAfter: "wasteland",
   },
+  // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
+  // the character of Zbocze over the third threshold of that spell, and Zbocze — grań, which stands after
+  // this line, would then no longer measure harder than Zbocze (D-449, D-485). Its bears come oftener
+  // and sooner than the legowisko's, and its streak is longer.
+  wastelandDen2: {
+    opensAfter: "wastelandDen",
+    attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
+    solving: { streak: 250 },
+    solvingText:
+      "250 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Cztery godziny i dziesięć minut bez jednej zmiany programu, na mrozie, z niedźwiedziem w legowisku.",
+    completionText: "Pustkowie — legowisko II rozwiązane",
+  },
+  // The rungs of Pustkowie grow colder, one degree each: at -8 degrees the best program with „Otul” solves
+  // fewer map runs than at -5, and at -9 the best program is the one that carries wood in and lights a
+  // fire, which solves fewer than the best does at -8 (D-448). They stand after the line of the legowisko
+  // (D-466).
+  wasteland2: {
+    opensAfter: "wasteland",
+    ambientTemperature: -8,
+    solving: { streak: 210 },
+    solvingText:
+      "210 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Trzy godziny i trzydzieści minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+    completionText: "Pustkowie II rozwiązane",
+  },
+  wasteland3: {
+    opensAfter: "wasteland2",
+    ambientTemperature: -9,
+    solving: { streak: 225 },
+    solvingText:
+      "225 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Trzy godziny i czterdzieści pięć minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+    completionText: "Pustkowie III rozwiązane",
+  },
   slope: {
     name: "Zbocze",
     region: "Zbocze",
