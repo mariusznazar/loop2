@@ -231,7 +231,7 @@ export function recordCreatureOf(map: MapDef): CreatureDef | null {
 
 /**
  * The record of D-440 as a line, „{creature}: {number} z {health}”, the „z” as Polish says it before the
- * health („ze 120”, „z 24”), with the name and the health from the data of the creature the map names
+ * health („z 70”, „z 24”), with the name and the health from the data of the creature the map names
  * for it; null where the map names none or no record stands, so there is no line before the first
  * judging on the map. Pure.
  */
