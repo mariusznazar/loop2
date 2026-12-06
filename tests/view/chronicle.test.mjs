@@ -437,6 +437,7 @@ for (const { item, limit, refill, broke } of [
       pocket1: null,
       pocket2: null,
       pocket3: null,
+      back: null,
     };
     const backpack = {
       stick: 0,

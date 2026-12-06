@@ -23,6 +23,7 @@ const NOTHING = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 // The pieces, each with numbers of its own and a wear below its limit.

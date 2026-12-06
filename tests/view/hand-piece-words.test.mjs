@@ -16,6 +16,7 @@ const EMPTY = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = {
   mainHand: null,
@@ -26,6 +27,7 @@ const NO_PIECES = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NEW = { stick: 0 };
 const NO_SKILLS = {};
