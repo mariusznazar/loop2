@@ -17,5 +17,9 @@ export async function withNoItemFitting(places, body) {
   }
 }
 
-/** The places of the gear for what a character has on and for its second hand. */
-export const WORN_PLACES = ["secondHand", "head", "torso", "legs"];
+/**
+ * The places of the gear for what a character has on, for its second hand and for its back (D-456,
+ * D-459). The worn places, on which the tests lay data with no item fitting, hold the back too, so
+ * that those data keep the main hand and the pocket alone.
+ */
+export const WORN_PLACES = ["secondHand", "head", "torso", "legs", "back"];

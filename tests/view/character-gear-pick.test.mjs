@@ -26,6 +26,7 @@ const NOTHING = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** The new game's state with its one character, whose gear and whose chest are given. */
@@ -68,9 +69,10 @@ const TILE_AT = {
   legs: 2,
   mainHand: 3,
   secondHand: 4,
-  pocket1: 5,
-  pocket2: 6,
-  pocket3: 7,
+  back: 5,
+  pocket1: 6,
+  pocket2: 7,
+  pocket3: 8,
 };
 const tile = (root, slot) => everyTile(root)[TILE_AT[slot]];
 

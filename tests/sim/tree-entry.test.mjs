@@ -6,6 +6,7 @@
 // and the events of the minute, with the fields the revealing events read.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
@@ -14,7 +15,11 @@ import { discover } from "../../dist/browser/sim/understanding.js";
 function run(temperature, backpack) {
   return {
     body: { temperature },
-    character: { backpack },
+    character: {
+      backpack,
+      gear: newGear(),
+      traits: { carryingCapacity: 15 },
+    },
     campfires: [],
     tiles: [],
     practice: {},

@@ -191,6 +191,7 @@ test("the recipes make the stone knife from stone, the spear from a stick, a sto
 
 test("making the three weapons and the toporek and repairing the spear grow the tree of making simple tools, as the club does", () => {
   // decision: D-479 "The making and the use of an item grow the existing character skill of its kind"
+  // decision: D-479 "The making of the item that raises the backpack's height (D-64) grows „Wytwarzanie prostych narzędzi” too."
   assert.deepEqual(SKILLS.toolmaking.grownBy, [
     { action: "craft", item: "rope" },
     { action: "craft", item: "club" },
@@ -206,6 +207,7 @@ test("making the three weapons and the toporek and repairing the spear grow the 
     { action: "craft", item: "leatherTunic" },
     { action: "craft", item: "furTunic" },
     { action: "craft", item: "hideShield" },
+    { action: "craft", item: "hideCarrier" },
   ]);
 });
 

@@ -1,6 +1,6 @@
 // The gear of a character in the game state: the slots of the data and the items that fit them, the
 // gear of a new character, the gear a manual map run starts with, and the gear standing apart from the
-// backpack. The expectations come from D-456 (the eight slots, their places and what fits them), D-452
+// backpack. The expectations come from D-456 (the nine slots, their places and what fits them), D-452
 // and D-187 (the gear belongs to the character and goes into a map run whole, whatever the map's entry
 // cap, outside the trip plan and the chest), D-463 (the count of the player's gear changes, from 0) and
 // D-455 (the gear is no backpack) in foundations/decisions.md; every number is written out here.
@@ -33,6 +33,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** A gear with a stick in the main hand and a bandage in each of the first two pockets. */
@@ -43,8 +44,8 @@ const HELD_GEAR = {
   pocket2: "bandage",
 };
 
-test("the gear has eight slots in their order, each of one place, the three pockets of the place „Kieszeń”", () => {
-  // decision: D-456 "The gear has eight slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” and three pockets of the belt, each slot being of one place, the three pockets of the place „Kieszeń”."
+test("the gear has nine slots in their order, each of one place, the three pockets of the place „Kieszeń” and the slot „Plecy” last", () => {
+  // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   assert.deepEqual(
     Object.entries(GEAR_SLOTS).map(([slot, place]) => [
       slot,
@@ -59,6 +60,7 @@ test("the gear has eight slots in their order, each of one place, the three pock
       ["pocket1", "Kieszeń"],
       ["pocket2", "Kieszeń"],
       ["pocket3", "Kieszeń"],
+      ["back", "Plecy"],
     ],
   );
 });
@@ -103,12 +105,13 @@ test("the items the data give each place fit its slots, and the stone and the ro
     ["bandage", "pocket3"],
     ["poultice", "pocket3"],
     ["stoneHatchet", "pocket3"],
+    ["hideCarrier", "back"],
   ]);
   assert.equal(ITEMS.stone.fits, undefined);
   assert.equal(ITEMS.rope.fits, undefined);
 });
 
-test("with no item fitting the second hand, the head, the torso or the legs, those slots take none, and the main hand and the pockets keep theirs", async () => {
+test("with no item fitting the second hand, the head, the torso, the legs or the back, those slots take none, and the main hand and the pockets keep theirs", async () => {
   // Data made for the case: the rows that fit the worn places are laid with no place (unfitted-fixture.mjs).
   await withNoItemFitting(WORN_PLACES, () => {
     assert.deepEqual(fittingItems(), [

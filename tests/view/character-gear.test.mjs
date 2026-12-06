@@ -1,8 +1,8 @@
-// The tiles of the eight slots of the gear in the section „Wyposażenie” of the screen Postać (D-454,
-// D-461, D-462, D-287) on jsdom through tests/view/page-document.mjs (D-264): which tiles the screen
+// The tiles of the nine slots of the gear in the section „Wyposażenie” of the screen Postać (D-454,
+// D-456, D-461, D-462, D-287) on jsdom through tests/view/page-document.mjs (D-264): which tiles the screen
 // builds and where, what each shows of the gear the game keeps at the character in the camp, in an
-// earning loop and beside a manual map run, which sentence stands under the heading, and which tile is
-// chosen. The pick under a chosen tile is the next slice's. Where a tile stands on the page and how it
+// earning loop and beside a manual map run, which sentence stands under the heading, which tile is
+// chosen, and what the pick of the tile „Plecy” offers. Where a tile stands on the page and how it
 // looks is the browser check's (D-88): the order of the tiles in the document is what the cases read,
 // and a colour case reads which token a rule of the real stylesheet lands on.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -33,6 +33,7 @@ const NOTHING = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const STICK_AT_HAND = { ...NOTHING, mainHand: "stick" };
 const CLUB_AT_HAND = { ...NOTHING, mainHand: "club" };
@@ -40,6 +41,11 @@ const CLUB_AT_HAND = { ...NOTHING, mainHand: "club" };
 const clubInHand = (wear) => ({
   ...NOTHING,
   mainHand: { kind: "club", numbers: { damage: 12, blows: 20 }, wear },
+});
+/** The team's chest of `counts`, by item, the counted kinds only. */
+const withChest = (state, counts) => ({
+  ...state,
+  team: { ...state.team, chest: { pieces: counts } },
 });
 /** The skills of a character with `ranks` of „Wytwarzanie prostych narzędzi” bought. */
 const toolmaking = (ranks) => ({ toolmaking: { practice: 35, ranks } });
@@ -140,6 +146,7 @@ const EMPTY_NAMES = [
   "Nogi",
   "Ręka główna",
   "Druga ręka",
+  "Plecy",
   "Kieszeń",
   "Kieszeń",
   "Kieszeń",
@@ -161,10 +168,11 @@ function computed(element, property) {
 }
 
 // Catches a slot left off the screen, a slot that nothing fits (the second hand, the head, the torso, the
-// legs) standing only once an item for it exists, tiles standing in another order or on another side of
-// the figure than the decisions give, and a pocket shown as one tile.
-test("eight tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
+// legs, the back) standing only once an item for it exists, tiles standing in another order or on another side
+// of the figure than the decisions give, and a pocket shown as one tile.
+test("nine tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right with „Plecy” under the second hand, and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
   // decision: D-454 "The screen Postać shows every slot of the gear, a slot that no item of the game fits yet included: it stands there and is empty."
+  // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     const body = page.root.querySelector(".character-gear-body");
@@ -185,13 +193,13 @@ test("eight tiles stand around the figure from the creation of the character: he
     );
     assert.deepEqual(
       right.map((tile) => tile.textContent),
-      ["Ręka główna", "Druga ręka"],
+      ["Ręka główna", "Druga ręka", "Plecy"],
     );
     assert.deepEqual(
       pockets.map((tile) => tile.textContent),
       ["Kieszeń", "Kieszeń", "Kieszeń"],
     );
-    assert.equal(everyTile(page.root).length, 8);
+    assert.equal(everyTile(page.root).length, 9);
     for (const tile of everyTile(page.root)) {
       assert.equal(
         tile.querySelector(".icon-mask"),
@@ -213,6 +221,131 @@ test("eight tiles stand around the figure from the creation of the character: he
   });
 });
 
+// Catches the tile of „Plecy” standing on the left or under the pockets, a tile of it that shows no pale name
+// while it is empty, an icon that is not the item's, and a reader's name that is not „Plecy: nosidło ze skóry”.
+test("the tile „Plecy” stands on the right under „Druga ręka”: empty with its pale name, and worn with the icon of „nosidło ze skóry” named for a reader „Plecy: nosidło ze skóry”", async () => {
+  // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
+  await withPage(async (page) => {
+    const screen = await mount(page, propsOf(stateWith()));
+    const back = () => tilesOf(page.root).right[2];
+    assert.deepEqual(
+      tilesOf(page.root).right.map((tile) => tile.textContent),
+      ["Ręka główna", "Druga ręka", "Plecy"],
+      "„Plecy” is the third tile on the right, under „Druga ręka”",
+    );
+    assert.equal(back().textContent, "Plecy", "empty, it shows its pale name");
+    assert.equal(back().getAttribute("aria-label"), null);
+    assert.equal(back().querySelector(".icon-mask"), null);
+
+    const worn = stateWith({ gear: { ...NOTHING, back: "hideCarrier" } });
+    await inAct(() => screen.update(propsOf(worn)));
+    assert.equal(back().textContent, "", "no name and no count on the tile");
+    assert.equal(back().getAttribute("aria-label"), "Plecy: nosidło ze skóry");
+    assert.equal(
+      back().querySelector(".icon-mask").style.getPropertyValue("--icon"),
+      iconOf("knapsack"),
+    );
+    assert.equal(
+      back().querySelector(".icon-mask").getAttribute("aria-hidden"),
+      "true",
+    );
+  });
+});
+
+// Catches a line of wear that a counted item on „Plecy” brings under the tiles, and a club in the main hand
+// that loses its one line to a second one.
+test("a counted item on „Plecy” gives no line of wear under the tiles, and beside a club in the main hand the club keeps the one line", async () => {
+  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line right under the tiles of the gear and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
+  await withPage(async (page) => {
+    const screen = await mount(
+      page,
+      propsOf(stateWith({ gear: { ...NOTHING, back: "hideCarrier" } })),
+    );
+    const section = page.root.querySelector(".character-screen-gear");
+    assert.equal(
+      tilesOf(page.root).right[2]?.getAttribute("aria-label"),
+      "Plecy: nosidło ze skóry",
+      "precondition: the tile of „Plecy” names the item it holds",
+    );
+    assert.equal(section.querySelector(".character-gear-wear"), null);
+    assert.deepEqual(
+      [...section.children].map((child) => child.tagName),
+      ["H3", "DIV"],
+      "no line under the tiles, the heading and the tiles only",
+    );
+
+    const both = stateWith({
+      gear: { ...NOTHING, mainHand: "club", back: "hideCarrier" },
+      gearPieces: clubInHand(6),
+      wear: { stick: 0 },
+    });
+    await inAct(() => screen.update(propsOf(both)));
+    const lines = all(section, ".character-gear-wear");
+    assert.deepEqual(
+      lines.map((line) => line.textContent),
+      ["Tłuk — 14/20 ciosów, 12 obrażeń"],
+      "the club's line alone",
+    );
+  });
+});
+
+// Catches a pick of „Plecy” that offers the items of the chest which do not fit it, a count that the cell
+// does not show, „Zdejmij” standing on an empty slot, and a pick of a worn item that drops „Zdejmij”.
+test("the pick of „Plecy” offers the items of the chest that fit it, each with its count, and „Zdejmij” only where the slot holds one", async () => {
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  await withPage(async (page) => {
+    const chest = { hideCarrier: 2, stick: 4 };
+    const cellsOf = () =>
+      all(page.root, ".character-gear-pick .pick-cell").map((cell) => ({
+        name: cell.querySelector(".pick-cell-name").textContent,
+        icon:
+          cell.querySelector(".icon-mask")?.style.getPropertyValue("--icon") ??
+          null,
+      }));
+
+    const empty = await mount(page, propsOf(withChest(stateWith(), chest)));
+    assert.equal(
+      tilesOf(page.root).right[2]?.textContent,
+      "Plecy",
+      "precondition: the tile „Plecy” stands under „Druga ręka”",
+    );
+    await press(tilesOf(page.root).right[2]);
+    assert.equal(
+      page.root.querySelector(".character-gear-pick-heading").textContent,
+      "Plecy: nic",
+    );
+    assert.deepEqual(
+      cellsOf(),
+      [{ name: "2 × nosidło ze skóry", icon: iconOf("knapsack") }],
+      "the chest's one item that fits, and the stick the chest holds stays out",
+    );
+    await inAct(() => empty.dispose());
+    await mount(
+      page,
+      propsOf(
+        withChest(
+          stateWith({ gear: { ...NOTHING, back: "hideCarrier" } }),
+          chest,
+        ),
+      ),
+    );
+    assert.equal(
+      tilesOf(page.root).right[2]?.getAttribute("aria-label"),
+      "Plecy: nosidło ze skóry",
+      "precondition: the tile of „Plecy” names the item it holds",
+    );
+    await press(tilesOf(page.root).right[2]);
+    assert.equal(
+      page.root.querySelector(".character-gear-pick-heading").textContent,
+      "Plecy: nosidło ze skóry",
+    );
+    assert.deepEqual(cellsOf(), [
+      { name: "2 × nosidło ze skóry", icon: iconOf("knapsack") },
+      { name: "Zdejmij", icon: null },
+    ]);
+  });
+});
+
 // Catches an icon taken from anywhere but the item in the slot, a name or a count written on the tile, a
 // tile that shows what another slot holds, a tile whose reader hears no name, and one whose reader hears
 // the item alone, so that three bandages in three pockets are read as one and the same.
@@ -231,6 +364,7 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
       "Nogi",
       iconOf("wood-stick"),
       "Druga ręka",
+      "Plecy",
       iconOf("first-aid-kit"),
       "Kieszeń",
       iconOf("first-aid-kit"),
@@ -595,7 +729,7 @@ test("beside the manual map run of another character the tiles are open to choos
     const screen = await mount(page, propsOf(state, ID));
     const sentence = () => page.root.querySelector(".character-gear-note");
     assert.equal(sentence(), null);
-    assert.equal(everyTile(page.root).length, 8);
+    assert.equal(everyTile(page.root).length, 9);
     assert.equal(
       everyTile(page.root).every((tile) => !tile.disabled),
       true,
@@ -627,7 +761,7 @@ test("a touch chooses a tile, a touch of another moves the choice, a second touc
     const screen = await mount(page, propsOf(state));
     const pressed = () =>
       everyTile(page.root).map((tile) => tile.getAttribute("aria-pressed"));
-    const NONE = Array(8).fill("false");
+    const NONE = Array(9).fill("false");
     const only = (index) =>
       NONE.map((value, at) => (at === index ? "true" : value));
     assert.deepEqual(pressed(), NONE, "every tile says it is not chosen");
@@ -635,12 +769,12 @@ test("a touch chooses a tile, a touch of another moves the choice, a second touc
     const tiles = () => everyTile(page.root);
     await press(tiles()[3]);
     assert.deepEqual(pressed(), only(3));
-    await press(tiles()[6]);
-    assert.deepEqual(pressed(), only(6), "the choice moves, never two at once");
+    await press(tiles()[7]);
+    assert.deepEqual(pressed(), only(7), "the choice moves, never two at once");
     await inAct(() => screen.update(propsOf(state, ID, NOW + 60_000)));
-    assert.deepEqual(pressed(), only(6), "a reading of the clock keeps it");
-    assert.ok(tiles()[6].classList.contains("selected"));
-    await press(tiles()[6]);
+    assert.deepEqual(pressed(), only(7), "a reading of the clock keeps it");
+    assert.ok(tiles()[7].classList.contains("selected"));
+    await press(tiles()[7]);
     assert.deepEqual(pressed(), NONE, "a second touch takes the choice away");
 
     await press(tiles()[0]);
@@ -654,8 +788,8 @@ test("a touch chooses a tile, a touch of another moves the choice, a second touc
       "and the lock's end does not bring it back",
     );
 
-    await press(tiles()[7]);
-    assert.deepEqual(pressed(), only(7));
+    await press(tiles()[8]);
+    assert.deepEqual(pressed(), only(8));
     await inAct(() => screen.dispose());
     const another = await mount(page, propsOf(state));
     assert.ok(another);

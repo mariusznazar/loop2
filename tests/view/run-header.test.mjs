@@ -11,6 +11,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -380,7 +381,7 @@ test("the header is hidden while the window stands over an ended map run, and sh
 test("the warning of a cut trip plan follows the current copy's take list", async () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when carrying capacity itself clips the plan and the map does not, this line is absent"
+  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   // decision: D-311 "The header holds the character's name, the map's name, the clock"
   await withPage(async ({ document }) => {
     const map = MAPS.forest;
@@ -409,6 +410,45 @@ test("the warning of a cut trip plan follows the current copy's take list", asyn
       assert.equal(names.at(-1), "Zakończ", "and before „Zakończ”");
       await show(state);
       assert.equal(warning(), null);
+    } finally {
+      MAPS.forest = map;
+    }
+  });
+});
+
+test("the height of the backpack, raised by the item worn on „Plecy”, is what the header's clipped-plan warning reads", async () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
+  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
+  await withPage(async ({ document }) => {
+    const map = MAPS.forest;
+    MAPS.forest = { ...map, carryIn: 18 };
+    try {
+      const plan = { take: [{ item: "stick", count: 20 }], bring: [] };
+      const program = setProgram(withEdgeSolved(newKnowingGame()), {
+        ...emptyProgram(),
+        tripPlan: plan,
+      }).state;
+      const made = createCharacter(program, "Ala").state;
+      const wearing = {
+        ...made,
+        team: {
+          ...made.team,
+          characters: made.team.characters.map((character) => ({
+            ...character,
+            gear: { ...character.gear, back: "hideCarrier" },
+          })),
+        },
+      };
+      const { container, show } = await draw(
+        document,
+        send(made, SENT, 1760000000000).state,
+      );
+      assert.equal(container.querySelector(".trip-warning"), null);
+      await show(send(wearing, SENT, 1760000000000).state);
+      assert.equal(
+        container.querySelector(".trip-warning")?.textContent,
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+      );
     } finally {
       MAPS.forest = map;
     }

@@ -164,7 +164,7 @@ test("--jobs is a whole number of 1 or more, taken by progression and check-map 
 /** Chunks of two seeds at the most, so that a small measurement is cut into several and put together. */
 const SMALL = { runs: 2, loops: 2 };
 
-/** A small progression: three maps of the game, the wall's comparison with a map it widens to, few seeds. */
+/** A small progression: three maps of the game, one of them compared as a wall, few seeds. */
 const PROGRESSION = {
   mapIds: ["forestDeep"],
   seeds: seedRange(1, 4),
@@ -189,7 +189,7 @@ function progressionOn(threads) {
 }
 
 // Catches a result put back in another place than its program's, a chunk measured with other data in
-// a worker, and the maps of the chain measured otherwise when they are measured side by side.
+// a worker, and a map or its comparisons measured otherwise when the programs are counted side by side.
 // invariant: balance-instrument-threads
 test("the progression gives the same result on one thread and on three, its comparison of a wall included", async () => {
   const one = await progressionOn(1);

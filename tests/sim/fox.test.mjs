@@ -4,6 +4,7 @@
 // each case.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -26,7 +27,11 @@ function runOf(action) {
 /** The fields of a map run that a minute with an attack and no finished activity reads. */
 const minuteRun = {
   body: { temperature: 36 },
-  character: { backpack: {} },
+  character: {
+    backpack: {},
+    gear: newGear(),
+    traits: { carryingCapacity: 15 },
+  },
   campfires: [],
   tiles: [],
   practice: {},

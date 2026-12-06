@@ -111,6 +111,8 @@ const skills = {
       { action: "craft", item: "leatherTunic" },
       { action: "craft", item: "furTunic" },
       { action: "craft", item: "hideShield" },
+      // The making of the item of „Plecy”, made of hide and rope and worn, grows it too (D-479).
+      { action: "craft", item: "hideCarrier" },
     ],
     thresholds: [5, 15, 35],
   },

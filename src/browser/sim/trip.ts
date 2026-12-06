@@ -1,4 +1,4 @@
-import { newBackpack } from "./character.js";
+import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
 import { movedToBackpack, movedToChest } from "./pieces.js";
@@ -37,19 +37,19 @@ export function clipTrip(
 
 /**
  * The entries a send takes into a manual map run, the one rule every start uses (D-189, D-214): the
- * take list is cut by the chest's stock, the carrying capacity and the map's entry cap in list
- * order. A solved map takes the same way (D-189).
+ * take list is cut by the chest's stock, by `height`, the height of the character's backpack (D-64),
+ * and by the map's entry cap, in list order. A solved map takes the same way (D-189).
  */
 export function sendTake(
   plan: TripPlan,
   chest: Chest,
-  capacity: number,
+  height: number,
   map: MapDef,
 ): TripEntry[] {
   return clipTrip(
     plan.take,
     chest.pieces,
-    Math.min(capacity, map.carryIn ?? Infinity),
+    Math.min(height, map.carryIn ?? Infinity),
   );
 }
 
@@ -62,7 +62,7 @@ export function sendTake(
 export function takeTrip(
   plan: TripPlan,
   chest: Chest,
-  capacity: number,
+  height: number,
   map: MapDef,
   chestPieces: readonly Piece[] = [],
 ): {
@@ -71,7 +71,7 @@ export function takeTrip(
   chestPieces: Piece[];
   backpackPieces: Piece[];
 } {
-  const taken = sendTake(plan, chest, capacity, map);
+  const taken = sendTake(plan, chest, height, map);
   const pieces = { ...chest.pieces };
   const backpack = newBackpack();
   for (const { item, count } of taken) {
@@ -119,7 +119,7 @@ export function tripLoot(
     run.bringPlan,
     run.character.backpack,
     Math.min(
-      run.character.traits.carryingCapacity,
+      backpackCap(run.character),
       map.carryOut ?? Infinity,
       BALANCE.chestCapacity - pieceCount(chest.pieces),
     ),
@@ -129,14 +129,14 @@ export function tripLoot(
 /** A map-specific warning ignores stock: the map, rather than the backpack, cuts this plan. */
 export function tripEntryCut(
   plan: TripPlan,
-  capacity: number,
+  height: number,
   map: MapDef,
 ): boolean {
   return (
     map.carryIn !== undefined &&
     map.carryIn <
       Math.min(
-        capacity,
+        height,
         plan.take.reduce((sum, entry) => sum + entry.count, 0),
       )
   );

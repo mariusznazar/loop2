@@ -25,6 +25,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { backpackCap } from "../sim/character.js";
 import { HINTS, type HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
@@ -259,9 +260,9 @@ function CharacterRow({
   const program = rowProgram(state, id);
   const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
-  const capacity = character.traits.carryingCapacity;
+  const height = backpackCap(character);
   const resurrection = resurrectionLine(state.team, nowMs);
-  const warning = tripWarning(plan, capacity, map);
+  const warning = tripWarning(plan, height, map);
   const emptyLoop = solved ? emptyLoopMark(plan) : null;
   const run = state.run;
   const waiting = judging.waiting.some(
@@ -330,7 +331,7 @@ function CharacterRow({
         {mark === null ? null : <JudgingMarkLine mark={mark} />}
       </div>
       <p className="maps-who-enters">
-        {entersLine(plan, state.team.chest, capacity, map)}
+        {entersLine(plan, state.team.chest, height, map)}
       </p>
       {warning === null ? null : <p className="trip-warning">{warning}</p>}
       <div className="maps-who-actions">

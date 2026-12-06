@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -503,7 +504,7 @@ const NO_PIECES = {
   club: 0,
   bandage: 0,
 };
-/** The gear of a new character: the eight slots of the data, each holding none. */
+/** The gear of a new character: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -513,6 +514,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 /** The skills of a mage that bought „Naprawa”: 35 practice of the tree give the 3 points it costs. */
 const REPAIRING = { toolmaking: { practice: 35, ranks: { repair: 1 } } };
@@ -927,7 +929,11 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
   const minuteRun = (temperature, backpack) => ({
     body: { temperature },
-    character: { backpack },
+    character: {
+      backpack,
+      gear: newGear(),
+      traits: { carryingCapacity: 15 },
+    },
     campfires: [],
     tiles: [],
     practice: {},

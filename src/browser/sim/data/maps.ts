@@ -409,11 +409,39 @@ const ROWS = {
     goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych wilków.",
     completionText: "Las — głębiej IV rozwiązany",
   },
+  // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
+  // stays on one field runs out of its stock and must go on to the next. Its wolves come back after 40
+  // game minutes of calm, against 100 on Las — głębiej IV, which opens this map; with its longer streak
+  // and more attacks to beat, that makes it harder than Las — głębiej IV (D-448).
+  forestClearcut: {
+    name: "Las — wyręb",
+    region: "Las",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 7,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.7, stock: 12 },
+      { id: "berry", density: 0.5, stock: 8 },
+      { id: "moss", density: 0.4, stock: 6 },
+      { id: "fiber", density: 0.4, stock: 6 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 40 }],
+    solving: { streak: 780, defeatedAttacks: 6 },
+    solvingText:
+      "780 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
+    goalText:
+      "Trzynaście godzin bez zmiany programu i sześć pokonanych wilków.",
+    completionText: "Las — wyręb rozwiązany",
+    opensAfter: "forestDeep4",
+  },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
   // there is no cap carried out. The numbers are those of the predecessor game's map of this name but
-  // two: the map lays no stone, which lies on Zbocze alone, and its streak is shorter than that game's
-  // 480 game minutes, with which the map cannot be solved with what the maps before it give (D-438).
+  // two: the map lays no stone, which lies on Zbocze alone, and its streak, 196 game minutes, is shorter
+  // than that game's 480. Its programs with Otul solve it more often than the best program of Las, which
+  // opens it, solves Las, so it is the one map let through as not harder than its opener (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -431,6 +459,29 @@ const ROWS = {
       "Trzy godziny i szesnaście minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
     completionText: "Pustkowie rozwiązane",
     opensAfter: "forest",
+  },
+  // The wall of „Podmuch” (question 1.2): frost and hunger on a map with a bear, solved by time alone, with no
+  // attacks beaten in its condition, so a player who flees from the bear and keeps the streak solves it. The
+  // bear is the attacker of the wall with more frequent attacks than on Las — matecznik (D-438, Choice 2.2 a);
+  // the wall names no record creature, so it shows no record of damage (Choice C22).
+  wastelandDen: {
+    name: "Pustkowie — legowisko",
+    region: "Pustkowie",
+    carryIn: 10,
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: 5,
+    stepMinutes: 5,
+    resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
+    attackers: [{ id: "bear", chancePerMinute: 0.02, cooldownMinutes: 50 }],
+    solving: { streak: 240 },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu, na mrozie, z niedźwiedziem w legowisku.",
+    completionText: "Pustkowie — legowisko rozwiązane",
+    opensAfter: "wasteland",
   },
   slope: {
     name: "Zbocze",
@@ -455,6 +506,31 @@ const ROWS = {
       "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze rozwiązane",
     opensAfter: "forestDeep",
+  },
+  // The wall of clothing (question 1.1): a map with few sticks and a frost so deep that „Otul” alone does
+  // not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the cooling
+  // (D-58), it does. It never refuses a character without clothing (D-448), and the frost makes it
+  // harder than Zbocze, which opens it (D-448). It holds no stone, so no club can be made here.
+  slopeRidge: {
+    name: "Zbocze — grań",
+    region: "Zbocze",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: -20,
+    stepMinutes: 8,
+    resources: [
+      { id: "stick", density: 0.2, stock: 4, renewMinutes: 40 },
+      { id: "berry", density: 0.3, stock: 6, renewMinutes: 50 },
+    ],
+    attackers: [{ id: "wolf", chancePerMinute: 0.006, cooldownMinutes: 200 }],
+    solving: { streak: 540 },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Dziewięć godzin bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
+    completionText: "Zbocze — grań rozwiązane",
+    opensAfter: "slope",
   },
   forestLair: {
     name: "Las — matecznik",

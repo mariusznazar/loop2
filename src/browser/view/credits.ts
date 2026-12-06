@@ -1,4 +1,4 @@
-/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg` and `hatchet.svg` from their pages. */
+/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg` from their pages. */
 export type IconCredit = {
   /** Author, as the source repository's licence file names the contributor of the icon's folder. */
   author: string;
@@ -12,12 +12,12 @@ export type IconCredit = {
 const CHANGES = "zmienione (bez tła, jasny kolor)";
 
 /**
- * The change made to `wood-pile.svg` and `hatchet.svg`, which were taken from their pages as the
- * download with no background: only their colour was changed.
+ * The change made to `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg`, which were taken
+ * from their pages as the download with no background: only their colour was changed.
  */
 const COLOUR_CHANGED = "zmienione (zmieniony kolor)";
 
-/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg` and `hatchet.svg` excepted: they were taken from their pages on game-icons.net. */
+/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg` excepted: they were taken from their pages on game-icons.net. */
 export const ICON_SOURCE_COMMIT = "82d948812bfe3f269ef8f731dcdb07b08160edc4";
 
 export const ICON_LICENCE = {
@@ -357,6 +357,16 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
   hatchet: {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/hatchet.html",
+    changes: COLOUR_CHANGED,
+  },
+  "trash-can": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/trash-can.html",
+    changes: COLOUR_CHANGED,
+  },
+  knapsack: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/knapsack.html",
     changes: COLOUR_CHANGED,
   },
 };

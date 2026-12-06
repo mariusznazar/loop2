@@ -867,6 +867,32 @@ test("the programs that hold the wall's thing are refused without --thing-progra
     );
 });
 
+// Each refusal names the flag and the map, which a refusal of the measurement itself does not name so.
+// decision: D-438 "A map's best reference program is the one that solves the largest share of the map runs measured among the reference programs written for that map or for a map that stands before it in the order of the rows of the game maps' data"
+test("the progression command refuses programs none of which counts on a map measured, and a wall on which no program besides the thing program counts, before any measurement", async () => {
+  const base = parseArgs(["progression", "--seeds", "1-2"]).options;
+  const refused = [
+    [
+      { maps: ["forest"], programs: ["wastelandWrap"] },
+      /--programs: no program it names counts on forestEdge/,
+    ],
+    [
+      {
+        maps: ["forest"],
+        programs: ["forestBest", "wastelandWrap"],
+        thingProgram: "forestBest",
+      },
+      /--programs: no program besides forestBest.* counts on forest\b/,
+    ],
+  ];
+  for (const [extra, pattern] of refused)
+    await assert.rejects(
+      () => runCommand("progression", { ...base, ...extra }),
+      pattern,
+      JSON.stringify(extra),
+    );
+});
+
 test("the progression command refuses a map the game lacks and a program that is no reference program before any measurement", async () => {
   const base = parseArgs(["progression"]).options;
   await assert.rejects(

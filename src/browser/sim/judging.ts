@@ -1,4 +1,4 @@
-import { newBackpack } from "./character.js";
+import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES } from "./data/creatures.js";
 import { MAPS } from "./data/maps.js";
@@ -43,10 +43,11 @@ function fightDamage(run: MapRun): number {
  * passed game minute by game minute to its end or to the data's cap, the minute of the cap itself
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
  * reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
- * traits as they stand, and the take list cut by the chest, the carrying capacity and the map's entry
- * cap, the same for all twelve, the pieces of the kinds kept piece by piece that came first to the chest
- * among them (D-179, D-474), and the gear the game keeps at the character, the gear its manual map
- * run entered with or its earning loop's next map run takes (D-439), the same for all twelve, none of it
+ * traits as they stand, and the take list cut by the chest, the height of the character's backpack
+ * (D-64) and the map's entry cap, the same for all twelve, the pieces of the kinds kept piece by
+ * piece that came first to the chest among them (D-179, D-474), and the gear the game keeps at the
+ * character, the gear its manual map run entered with or its earning loop's next map run takes
+ * (D-439), the same for all twelve, none of it
  * taken, and the character's counts of blows as they stand, from which its weapons wear on in each run
  * and which no run changes (D-145). It is no map run of the character: nothing leaves the chest, nothing is
  * paid, no death is settled, nothing is discovered and no rule is written, and no seed is drawn. The
@@ -80,7 +81,7 @@ export function judgeOnSeeds(
   const equipment = sendTake(
     chosen.program.tripPlan,
     state.team.chest,
-    character.traits.carryingCapacity,
+    backpackCap(character),
     map,
   );
   const backpack = newBackpack();

@@ -31,7 +31,7 @@ Reading of the sentence:
 - a kind listed there is accepted with its fields valid: a program of rules of every listed kind,
   with valid fields — the kinds that take an item, `tend`, `pressure`, `equip` and `craft`, with
   the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the verbs with a
-  target, `lightItem` and `feedCampfire` with the stick and `eat` with the berry, and `sense`,
+  target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the berry, and `sense`,
   with a resource of the maps (moss) — including all ten condition
   kinds on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
 - the load of a saved game state refuses a program as `setProgram` does: a saved document whose
@@ -122,6 +122,7 @@ ACTION_KINDS = (
     "walkToCampfire",
     "gather",
     "patrol",
+    "drop",
     "craftCampfire",
     "lightCampfire",
     "lightItem",
@@ -167,6 +168,7 @@ VALID = program_from_rules(
         rule({"kind": "awayFromCampfire"}, {"kind": "wander"}),
         rule(ALWAYS, {"kind": "gather", "resource": "moss"}),
         rule(ALWAYS, {"kind": "patrol", "resource": "berry"}),
+        rule(ALWAYS, {"kind": "drop", "item": "stick"}),
         rule(ALWAYS, {"kind": "walkToCampfire"}),
         rule(ALWAYS, {"kind": "craftCampfire"}),
         rule(ALWAYS, {"kind": "lightCampfire"}),

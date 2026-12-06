@@ -339,6 +339,7 @@ const NO_SLOTS = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 
 /** A new game with Ala (1) and the empty program, Skraj lasu and Las solved. */

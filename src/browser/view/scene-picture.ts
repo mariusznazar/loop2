@@ -576,7 +576,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
 
 /**
  * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
- * tending and putting a piece on the gear, D-458).
+ * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
@@ -587,6 +587,7 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craft",
   "tend",
   "equip",
+  "drop",
 ]);
 
 /**

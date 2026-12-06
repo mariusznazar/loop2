@@ -1,35 +1,43 @@
 // The progression measurement of the balance instrument: whether each map of the game can be solved
-// with what the maps before it gave, and no earning loop (D-438). For each map it builds the state the
-// map is measured from through the game's own functions, and measures every reference program from it
-// on the seeds of the measurement, the map counting by its best program, which is the program that
-// solves the largest share of the seeds. The state is the practice that the first solvings of the maps
-// before it pay, each by the best program of that map (the median of its solved map runs, summed along
-// the chain of maps that open the map), added to the practice the caller gives the character before
-// them, none by default; the ranks of the branches the measured program needs, bought from that
-// practice with the game's `buyBranch` as far as its points reach; and the stock of the program's take
-// list, brought out by manual runs of the solved maps before it, each run with the best program of
-// the map it is made on, with the game's `send` and `advanceMinutes`, so that the chest
-// takes and keeps by the rules of the game, counted, and beside the counts the pieces of the kinds kept
-// piece by piece as those runs made and brought them, their numbers and wear as they stand (D-469).
-// Each solved map is first tried alone from an empty chest, and only where no such attempt holds the
-// whole list, a map that lays a missing item is tried fed too, by manual runs of the map that supplied
-// its own stock (D-477). The character that brings out the stock and the
-// one measured buy ranks from the same practice, so its points are spent twice. Each map run of the
-// measurement itself is stepped by the engine, so it ends as it ends in the game (invariant
-// instrument-game-agreement). The result is data, and its table names no program by more than a
-// label (D-428); the file is written by `balance/cli.mjs` alone. A map that another map opens is also
-// measured with the character built for that opener, the practice and the stock of the maps before
-// the opener, so that the map and its opener are compared with one character on both (D-448); the
-// measurement of the map from its own chain of openers stays as it is. Where the caller names the
-// program that holds the thing a wall asks for, each requested map is also compared with and without
-// it (D-468): two rows with the map's own character, the best other program and the named one, both
-// with the stock brought out from the candidates of its chain widened by the solvable maps that some
-// map of the chain opens, while the map's own measurement keeps the candidates of its chain. The
-// caller may name further programs that hold the thing too: they are left out of the row without it
-// alone, and stay in the measurement of each map.
+// with what the maps before it gave, and no earning loop (D-438). The maps before a map are those that
+// stand before it in the order of the maps measured, the order of the rows of the game maps' data
+// unless the caller gives another, whether they open it or not. For each map the measurement builds the
+// state the map is measured from through the game's own functions, and measures every reference program
+// from it on the seeds of the measurement, the map counting by its best program, which is the program
+// that solves the largest share of the seeds among those written for that map or for a map before it in
+// the order of the rows of the game maps' data, as the reference programs file names beside each program
+// (D-438); a program written for a later map is measured and printed there too, and counts for nothing
+// on it. The thing program of a wall's comparison stands in its row whatever map it is written for. The
+// state is the practice that the first solvings of all
+// the maps before it pay, each by the best program of that map (the median of its solved map runs),
+// summed and added to the practice the caller gives the character before them, none by default; the
+// ranks of the branches that open the measured program's actions and of the passive branches it names,
+// bought from that practice as far as its points reach; and the stock of the program's take list with
+// one piece of each item of the gear it names, brought out by manual runs of the solved maps before
+// it, each run with the best program of the map it is made on, with the game's `send` and
+// `advanceMinutes`, so that the chest takes and keeps by the rules of the game, counted, and beside
+// the counts the pieces of the kinds kept piece by piece as those runs made and brought them, their
+// numbers and wear as they stand (D-469). The gear the program names is then put on from that stock,
+// and its trip plan takes from what stays (`balance/character.mjs`, D-438). Each solved map is first
+// tried alone from an empty chest, and only where no such attempt holds the whole list, a map that
+// lays a missing item, or whose best program makes and brings out a missing item that no map lays, is
+// tried fed too, by manual runs of the map that supplied its own stock (D-477).
+// The runs of a stock wear the gear the caller gives and buy the ranks of the program of their map.
+// The character that brings out the stock and the one measured buy ranks from the same practice, so
+// its points are spent twice. Each map run of the measurement itself is stepped by the engine, so
+// it ends as it ends in the game (invariant instrument-game-agreement). The result is data, and its
+// table names no program by more than a label (D-428); the file is written by `balance/cli.mjs`
+// alone. A map that another map opens is also measured with the character built for that opener,
+// the practice and the stock of the maps before the opener, so that the map and its opener are
+// compared with one character on both (D-448); the measurement of the map from the maps before it
+// stays as it is. Where the caller names the program that holds the thing a wall asks for, each
+// requested map is also compared with and without it (D-468): two rows of the map's own check, the
+// best other program and the named one, so both are measured with the map's own character and the
+// stock of its candidates. The caller may name further programs that hold the thing too: they are
+// left out of the row without it alone, and stay in the measurement of each map.
 
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
-import { BRANCHES, SKILLS } from "../dist/browser/sim/data/skills.js";
+import { SKILLS } from "../dist/browser/sim/data/skills.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { copyPiece } from "../dist/browser/sim/character.js";
 import {
@@ -38,8 +46,18 @@ import {
   send,
   setProgram,
 } from "../dist/browser/sim/game.js";
-import { buyBranch } from "../dist/browser/sim/skills.js";
-import { REFERENCE_PROGRAMS } from "../tests/sim/reference-programs.mjs";
+import {
+  REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
+} from "../tests/sim/reference-programs.mjs";
+import {
+  checkNeeds,
+  needsOf,
+  neededBranches,
+  skillsFor,
+  stockList,
+  wornFromStock,
+} from "./character.mjs";
 import {
   LOOP_COLUMN_COUNT,
   lineOf,
@@ -50,7 +68,6 @@ import {
 import { programLabels } from "./describe.mjs";
 import {
   DEFAULT_CAP_MINUTES,
-  buildSkills,
   makeState,
   prerequisitesOf,
   quantile,
@@ -67,41 +84,7 @@ export const MAX_STOCK_RUNS = 100;
 /** The seeds of the measurement a map's best program solves, at the fewest, for the map to count as solvable (D-438). */
 export const SOLVABLE_SEEDS = 1;
 
-/**
- * The branches a program needs: those whose effect opens an action the program's rules use. A
- * program that uses such an action does nothing with it before the character has bought the branch.
- */
-export function neededBranches(program) {
-  const used = new Set(
-    program.groups.flatMap((group) =>
-      group.rules.map((rule) => rule.action.kind),
-    ),
-  );
-  return Object.entries(BRANCHES)
-    .filter(
-      ([, branch]) =>
-        branch.effect.kind === "action" && used.has(branch.effect.action),
-    )
-    .map(([branchId]) => branchId);
-}
-
-/**
- * The skills of a character with `practice` ({ skillId: n }) who has bought, with the game's
- * `buyBranch`, every rank of each branch `program` needs that the points of the practice reach, and
- * no other.
- */
-export function skillsFor(program, practice) {
-  let state = makeState({ skills: buildSkills({ practice }) });
-  const [character] = state.team.characters;
-  for (const branchId of neededBranches(program)) {
-    for (;;) {
-      const bought = buyBranch(state, character.id, branchId).state;
-      if (bought === state) break;
-      state = bought;
-    }
-  }
-  return state.team.characters[0].skills;
-}
+export { neededBranches, skillsFor };
 
 /** The pieces of the take list the chest holds, each item counted up to the count the list gives. */
 function coveredPieces(chest, take) {
@@ -124,14 +107,17 @@ function manualRun(state, mapId, characterId) {
 
 /**
  * The state the runs of a stock attempt on a candidate start from: its program and the ranks that
- * program buys, an empty chest, and the maps of its chain and its own map solved.
+ * program buys, those of the passive `branches` it names among them, the caller's gear, an empty
+ * chest, and solved the maps of `runMaps`, those the attempt makes runs of, each with the maps that
+ * open it one after another, so that the game sends to it.
  */
-function stockState({ mapId, program }, practice, gear) {
+function stockState({ program, branches }, practice, gear, runMaps) {
+  const solved = runMaps.flatMap((mapId) => [...prerequisitesOf(mapId), mapId]);
   return makeState({
     program,
-    skills: skillsFor(program, practice),
+    skills: skillsFor(program, practice, branches),
     gear,
-    solvedMaps: [...prerequisitesOf(mapId), mapId],
+    solvedMaps: [...new Set(solved)],
   });
 }
 
@@ -154,7 +140,7 @@ function attemptOf(state, take, runs, mapId) {
  * for it only costs the run.
  */
 function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
-  let state = stockState(candidate, practice, gear);
+  let state = stockState(candidate, practice, gear, [candidate.mapId]);
   const characterId = state.team.characters[0].id;
   let runs = 0;
   while (!holdsList(state.team.chest.pieces, take)) {
@@ -169,25 +155,37 @@ function stockOnMap({ take, candidate, practice, gear, maxRuns }) {
   return attemptOf(state, take, runs, candidate.mapId);
 }
 
-/** The state with its one character holding the ranks `program` buys from `practice`, and going with that program. */
-function withProgram(state, program, practice) {
+/**
+ * The state with its one character holding the ranks `program` buys from `practice`, those of the
+ * passive `branches` it names among them, and going with that program.
+ */
+function withProgram(state, { program, branches }, practice) {
   const [character] = state.team.characters;
-  const skilled = { ...character, skills: skillsFor(program, practice) };
+  const skills = skillsFor(program, practice, branches);
+  const skilled = { ...character, skills };
   const team = { ...state.team, characters: [skilled] };
   return setProgram({ ...state, team }, program).state;
 }
 
+/** Whether the map `mapId` lays `item`, at a density above 0. */
+function lays(mapId, item) {
+  return MAPS[mapId].resources.some(
+    ({ id, density }) => id === item && density > 0,
+  );
+}
+
 /**
- * The entries of the take list whose item the map lays, at a density above 0, and `chest` holds fewer
- * of than the entry asks: the own items of a candidate of that map.
+ * The entries of the take list that `chest` holds fewer of than the entry asks and whose item is an own
+ * item of `candidate` (D-477): one its map lays, at a density above 0, or one that no map of the game's
+ * data lays and that the list „Wynieś” of its best program names, which its runs make.
  */
-function ownItemsOf(mapId, take, chest) {
+function ownItemsOf({ mapId, program }, take, chest) {
+  const madeHere = (item) =>
+    program.tripPlan.bring.some((entry) => entry.item === item) &&
+    !Object.keys(MAPS).some((each) => lays(each, item));
   return take.filter(
     ({ item, count }) =>
-      (chest[item] ?? 0) < count &&
-      MAPS[mapId].resources.some(
-        ({ id, density }) => id === item && density > 0,
-      ),
+      (chest[item] ?? 0) < count && (lays(mapId, item) || madeHere(item)),
   );
 }
 
@@ -203,13 +201,14 @@ function ownItemsOf(mapId, take, chest) {
  */
 function fedAttempt({ take, ownItems, candidate, practice, gear, maxRuns }) {
   const { feed } = candidate;
-  let state = stockState(candidate, practice, gear);
+  const runMaps = [candidate.mapId, feed.mapId];
+  let state = stockState(candidate, practice, gear, runMaps);
   const characterId = state.team.characters[0].id;
   let runs = 0;
-  const runOf = ({ mapId, program }) => {
+  const runOf = (source) => {
     runs += 1;
-    const ready = withProgram(state, program, practice);
-    state = manualRun({ ...ready, lastSeed: runs }, mapId, characterId);
+    const ready = withProgram(state, source, practice);
+    state = manualRun({ ...ready, lastSeed: runs }, source.mapId, characterId);
   };
   const holds = (list) => holdsList(state.team.chest.pieces, list);
   const fill = (list) => {
@@ -251,11 +250,12 @@ function bestAttempt(attempts, take) {
 
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program, feed }`, each map solved and each program its best), with the character's
- * `practice`: the attempt on one map from an empty chest that holds the whole list in the fewest runs,
- * the earliest of equals. Only where none holds it, each candidate that has a feed
- * (`{ mapId, program, target }`: its supplier's map and best program, and the list a fill brings the
- * chest to) and whose map lays an own item, one the nearest of those attempts lacks, is tried fed too,
+ * (`{ mapId, program, branches, feed }`, each map solved, each program its best and `branches` the
+ * passive branches it names), with the character's `practice`: the attempt on one map from an empty
+ * chest that holds the whole list in the fewest runs, the earliest of equals. Only where none holds
+ * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best
+ * program and the passive branches it names, and the list a fill brings the chest to) and that has an
+ * own item, as `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too,
  * and the stock is the attempt that comes best of all, those from an empty chest standing first
  * (D-477). Gives `{ runs, complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock
  * came from a fed attempt; the chest's counts and, beside them, the pieces of the kinds kept piece by
@@ -287,7 +287,7 @@ export function stockFor({
   if (nearest.complete) return nearest;
   const attempts = [nearest];
   for (const candidate of candidates) {
-    const ownItems = ownItemsOf(candidate.mapId, take, nearest.chest);
+    const ownItems = ownItemsOf(candidate, take, nearest.chest);
     if (candidate.feed && ownItems.length > 0)
       attempts.push(fedAttempt({ ...shared, candidate, ownItems }));
   }
@@ -316,6 +316,23 @@ function sumPractice(practices) {
   return sum;
 }
 
+/**
+ * Whether the reference program `programId` counts on `mapId` where the best program of the map is
+ * chosen: where the map is the one the program is written for or stands after it in the order of the
+ * rows of the game maps' data, a map an overlay adds standing after the game's own (D-438).
+ */
+export function countsOn(programId, mapId) {
+  const order = Object.keys(MAPS);
+  return (
+    order.indexOf(mapId) >= order.indexOf(REFERENCE_PROGRAM_MAPS[programId])
+  );
+}
+
+/** The programs of `programIds` that count on `mapId`, in their order. */
+function countingOn(mapId, programIds) {
+  return programIds.filter((programId) => countsOn(programId, mapId));
+}
+
 /** The best of the rows: the largest share solved, then the fewer median minutes, then the earlier. */
 function bestOf(rows) {
   const minutes = (row) => row.solveMedian ?? Infinity;
@@ -342,26 +359,32 @@ export function measureProgram(measurement) {
   return programRow(measurement, stock, results);
 }
 
-/** The stock of the take list of the program `programId`, from `candidates`, with the character's `practiceIn`. */
+/**
+ * The stock of the take list of the program `programId`, with one piece of each item of the gear it
+ * names, from `candidates`, with the character's `practiceIn`.
+ */
 export function programStock({ programId, practiceIn, candidates, gear }) {
+  const { take } = REFERENCE_PROGRAMS[programId].tripPlan;
   return stockFor({
-    take: REFERENCE_PROGRAMS[programId].tripPlan.take,
+    take: stockList(take, needsOf(programId).gear),
     candidates,
     practice: practiceIn,
     gear,
   });
 }
 
-/** What each map run of a program measured on a map starts from, its seed aside: the ranks it buys and its stock. */
+/**
+ * What each map run of a program measured on a map starts from, its seed aside: the ranks it buys, the
+ * gear it names put on from its stock over the caller's `gear`, and what of the stock stays.
+ */
 export function seedRunsOf({ mapId, programId, practiceIn, gear }, stock) {
   const program = REFERENCE_PROGRAMS[programId];
+  const needs = needsOf(programId);
   return {
     mapId,
     program,
-    skills: skillsFor(program, practiceIn),
-    gear,
-    chest: stock.chest,
-    chestPieces: stock.chestPieces,
+    skills: skillsFor(program, practiceIn, needs.branches),
+    ...wornFromStock(stock, needs.gear, gear),
   };
 }
 
@@ -384,6 +407,14 @@ export function programRow({ mapId, programId, labels }, stock, results) {
   return { row, results };
 }
 
+/** The reference program `programId` as the runs of a stock make it: with the passive branches it names. */
+function programOf(programId) {
+  return {
+    program: REFERENCE_PROGRAMS[programId],
+    branches: needsOf(programId).branches,
+  };
+}
+
 /**
  * The feed of the candidate of `map`, a map's summary (D-477): the map its own measurement took the
  * stock of its best program from, with that map's best program, and as the fill target the take list
@@ -397,7 +428,7 @@ function feedOf(map, before) {
   const { take } = REFERENCE_PROGRAMS[map.bestProgramId].tripPlan;
   return {
     mapId: supplier.mapId,
-    program: REFERENCE_PROGRAMS[supplier.bestProgramId],
+    ...programOf(supplier.bestProgramId),
     target: take.map(({ item, count }) => ({
       item,
       count: Math.min(count, map.stockChest[item] ?? 0),
@@ -405,19 +436,29 @@ function feedOf(map, before) {
   };
 }
 
-/** The candidates a map is measured with: each of the maps before it, with its best program and its feed. `before` holds their summaries. */
+/** The summaries of `before` of the maps that can be solved, whose best program solves a seed (D-438). */
+function solvedOf(before) {
+  return before.filter((map) => map.solvable);
+}
+
+/**
+ * The candidates a map is measured with: each of the maps before it that can be solved (D-438),
+ * with its best program, the passive branches it names and its feed (D-477). `before` holds the
+ * summaries of all the maps before it.
+ */
 function candidatesOf(before) {
-  return before.map((map) => ({
+  const solved = solvedOf(before);
+  return solved.map((map) => ({
     mapId: map.mapId,
-    program: REFERENCE_PROGRAMS[map.bestProgramId],
-    feed: feedOf(map, before),
+    ...programOf(map.bestProgramId),
+    feed: feedOf(map, solved),
   }));
 }
 
 /**
  * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
- * the best of them with its results. `stocks`, where given, holds the stock of each program, brought
+ * the best of those that count on the map with its results. `stocks`, where given, holds the stock of each program, brought
  * out from the same candidates with the same practice.
  */
 async function measureFrom({
@@ -445,14 +486,16 @@ async function measureFrom({
       }),
     ),
   );
-  const best = bestOf(measured.map(({ row }) => row));
+  const rows = measured.map(({ row }) => row);
+  const counting = countingOn(mapId, programIds);
+  const best = bestOf(rows.filter((row) => counting.includes(row.programId)));
   const bestResults = measured.find(({ row }) => row === best).results;
-  return { rows: measured.map(({ row }) => row), best, bestResults };
+  return { rows, best, bestResults };
 }
 
 /**
- * One map measured from what the maps before it gave: its rows and its summary. `before` holds those
- * maps' summaries, the farthest first, and `practice` the practice the character held before them.
+ * One map measured from what the maps before it gave: its rows and its summary. `before` holds the
+ * summaries of those maps, in their order, and `practice` the practice the character held before them.
  */
 async function measureMap({
   mapId,
@@ -500,13 +543,15 @@ async function measureMap({
 /**
  * The comparison of a map with the map that opens it (D-448): the opener, its best share, the best
  * share of the map measured with the character built for the opener, and whether the map is harder.
- * `measured` holds the maps measured so far, the opener and the maps before it among them. Each
- * program takes the stock its row of the opener took, which came from the same candidates with the
- * same practice. A map that no map opens gives no comparison, so its fields are null.
+ * `measure` gives a promise of a map's measurement, and `summariesBefore` of the summaries of the maps
+ * before a map. Each program takes the stock its row of the opener took, which came from the same
+ * candidates with the same practice. A map that no map opens gives no comparison, so its fields are
+ * null.
  */
 async function withOpenerOf({
   mapId,
-  measured,
+  measure,
+  summariesBefore,
   programIds,
   seeds,
   labels,
@@ -522,8 +567,8 @@ async function withOpenerOf({
       withOpenerShare: null,
       harder: null,
     };
-  const { summary: openerSummary, rows: openerRows } = measured.get(opener);
-  const before = prerequisitesOf(opener).map((id) => measured.get(id).summary);
+  const [{ summary: openerSummary, rows: openerRows }, before] =
+    await Promise.all([measure(opener), summariesBefore(opener)]);
   const { best } = await measureFrom({
     mapId,
     practiceIn: openerSummary.practiceIn,
@@ -545,21 +590,6 @@ async function withOpenerOf({
 }
 
 /**
- * The maps that widen the candidates of `mapId` in the comparison of a wall (D-468), in the order of the
- * game's data: the maps that some map of its chain of openers opens, other than the map itself and the
- * maps of the chain.
- */
-function widenedMapsOf(mapId) {
-  const chain = prerequisitesOf(mapId);
-  return Object.keys(MAPS).filter(
-    (id) =>
-      id !== mapId &&
-      !chain.includes(id) &&
-      chain.includes(MAPS[id].opensAfter),
-  );
-}
-
-/**
  * The programs of `programIds` that may stand in the row without the thing of a wall's comparison:
  * those other than the thing program and the ones `holderProgramIds` names as holding the thing too.
  */
@@ -574,61 +604,65 @@ export function programsWithoutThing(
 }
 
 /**
- * The comparison of a wall with and without the thing it asks for (D-468): two rows measured with the
- * character the check built for the wall, its practice and the ranks each program buys from it, on the
- * check's seeds, both with the stock `stockFor` brings out from the wall's candidates widened by the
- * maps of `widenedMapsOf`, each measured first with its own chain by `measure` and taken with its best
- * program, a map that is not solvable left out, since the stock is played on solved maps alone. The
- * first row is the best of the programs of `programsWithoutThing`, the second the thing program; the
- * labels of the programs named as holding the thing are given as `holderLabels`. `measure` gives a
- * promise of a map's measurement, and `measured` holds the maps whose measurement has ended.
+ * The comparison of a wall with and without the thing it asks for (D-468): two rows of the wall's own
+ * check, `rows`, so both are measured with the character the check built for the wall, on its seeds,
+ * with the stock their program takes from the candidates of the check, brought out of the maps of
+ * `before`, the summaries of the maps before the wall. The first row is the best of the programs of
+ * `programsWithoutThing` that count on the wall, the second the thing program, whatever map it is
+ * written for; the labels of the programs named as holding the thing are given as `holderLabels`.
  */
-async function comparisonOf({
+function comparisonOf({
   mapId,
-  measured,
-  measure,
+  rows,
+  before,
   thingProgramId,
   holderProgramIds,
   programIds,
-  seeds,
   labels,
-  gear,
-  runProgram,
 }) {
-  await measure(mapId);
-  const chain = prerequisitesOf(mapId).map((id) => measured.get(id).summary);
-  const widened = (await Promise.all(widenedMapsOf(mapId).map(measure)))
-    .map(({ summary }) => summary)
-    .filter((summary) => summary.solvable);
-  const before = [...chain, ...widened];
-  const shared = {
+  const others = countingOn(
     mapId,
-    practiceIn: measured.get(mapId).summary.practiceIn,
-    candidates: candidatesOf(before),
-    seeds,
-    labels,
-    gear,
-  };
-  const [{ best }, { row }] = await Promise.all([
-    measureFrom({
-      ...shared,
-      programIds: programsWithoutThing(
-        programIds,
-        thingProgramId,
-        holderProgramIds,
-      ),
-      runProgram,
-    }),
-    runProgram({ ...shared, programId: thingProgramId }),
-  ]);
+    programsWithoutThing(programIds, thingProgramId, holderProgramIds),
+  );
+  const candidates = solvedOf(before);
   return {
     mapId,
     mapName: MAPS[mapId].name,
-    candidates: before.map((summary) => summary.mapId),
-    candidateNames: before.map((summary) => summary.mapName),
+    candidates: candidates.map((summary) => summary.mapId),
+    candidateNames: candidates.map((summary) => summary.mapName),
     holderLabels: holderProgramIds.map((id) => labels[id]),
-    rows: [best, row],
+    rows: [
+      bestOf(rows.filter((row) => others.includes(row.programId))),
+      rows.find((row) => row.programId === thingProgramId),
+    ],
   };
+}
+
+/**
+ * Refuses an order of the maps, `ladder`, that names a map the game's data lacks, that leaves out a map
+ * of `mapIds`, the maps to be measured, or that does not place the map that opens one of them before it,
+ * since that map is compared with the character built for its opener (D-448).
+ */
+function checkLadder(ladder, mapIds) {
+  for (const mapId of ladder)
+    if (!Object.hasOwn(MAPS, mapId))
+      throw new Error(`progression: no map ${mapId}`);
+  for (const mapId of mapIds) {
+    if (!ladder.includes(mapId))
+      throw new Error(
+        `progression: the order of the maps does not name ${mapId}`,
+      );
+    const opener = MAPS[mapId].opensAfter;
+    if (opener !== undefined && !mapsBefore(ladder, mapId).includes(opener))
+      throw new Error(
+        `progression: the order of the maps does not place ${opener}, which opens ${mapId}, before ${mapId}`,
+      );
+  }
+}
+
+/** The maps that stand before `mapId` in `ladder`, an order of maps that names it, in that order. */
+function mapsBefore(ladder, mapId) {
+  return ladder.slice(0, ladder.indexOf(mapId));
 }
 
 /** Refuses a program, named as `role`, that is no reference program or is not among `programIds`. */
@@ -678,14 +712,66 @@ function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
 }
 
 /**
- * The progression measurement: for each map of `mapIds` (the game's maps, each with the maps that open
- * it measured first) every reference program of `programIds`, on `seeds`, from the state the maps
- * before it give, the character of each run, stock runs included, starting with the `gear` given and
- * holding the `practice` given ({ skillId: n }) before the maps before it pay theirs, none where it is
- * not given, as a character the game creates holds none. Gives the `rows` of the requested maps, a
- * row per map and program, and the `maps` with their best program, whether it solves one seed or
- * more, the manual runs its stock took, the map that stock came from as `stockMapId` and what its
- * chest held as `stockChest`, the practice the map was measured with and its first solving
+ * The first map that a measurement could choose no best program on, or null: a map measured — one of
+ * `mapIds` or a map before one of them in `ladder` — on which no program of `programIds` counts, with
+ * `wall` false; and, where `others` is given, the programs left for a wall's row without the thing, a
+ * map of `mapIds` on which none of them counts, with `wall` true (D-438, D-468).
+ */
+export function uncountedMap({ mapIds, ladder, programIds, others }) {
+  const last = Math.max(...mapIds.map((mapId) => ladder.indexOf(mapId)));
+  for (const mapId of ladder.slice(0, last + 1))
+    if (countingOn(mapId, programIds).length === 0)
+      return { mapId, wall: false };
+  for (const mapId of others === undefined ? [] : mapIds)
+    if (countingOn(mapId, others).length === 0) return { mapId, wall: true };
+  return null;
+}
+
+/**
+ * Refuses a program of `programIds` written for no map of the game's data, and what `uncountedMap`
+ * finds: a map measured on which no program measured counts, and a wall on which no program besides
+ * the thing program and the programs named as holding the thing too counts.
+ */
+function checkCounting({
+  mapIds,
+  ladder,
+  programIds,
+  thingProgramId,
+  holderProgramIds,
+}) {
+  for (const programId of programIds) {
+    const mapId = REFERENCE_PROGRAM_MAPS[programId];
+    if (!Object.hasOwn(MAPS, mapId ?? ""))
+      throw new Error(
+        `progression: ${programId} is written for no map of the data: ${mapId}`,
+      );
+  }
+  const others =
+    thingProgramId === undefined
+      ? undefined
+      : programsWithoutThing(programIds, thingProgramId, holderProgramIds);
+  const uncounted = uncountedMap({ mapIds, ladder, programIds, others });
+  if (uncounted?.wall)
+    throw new Error(
+      `progression: no program besides the thing program ${thingProgramId} and its holders counts on ${uncounted.mapId}`,
+    );
+  if (uncounted)
+    throw new Error(
+      `progression: no program measured counts on ${uncounted.mapId}, each being written for a map after it`,
+    );
+}
+
+/**
+ * The progression measurement: for each map of `mapIds` (the game's maps) every reference program of
+ * `programIds`, on `seeds`, from the state the maps before it give, those that stand before it in
+ * `ladder`, an order of maps, by default the order of the rows of the game maps' data (D-438); every
+ * map before a map is measured first. The character of each run, stock runs included, starts with the
+ * `gear` given, over which the character of a measured run puts on the gear its program names from its
+ * stock, and holds the `practice` given ({ skillId: n }) before the maps before it pay theirs,
+ * none where it is not given, as a character the game creates holds none. Gives the `rows` of the
+ * requested maps, a row per map and program, and the `maps` with their best program, whether it solves
+ * one seed or more, the manual runs its stock took, the map that stock came from as `stockMapId` and
+ * what its chest held as `stockChest`, the practice the map was measured with and its first solving
  * pays, and its comparison with the map that opens it (D-448): that map's identifier as `opener` and
  * its name as `openerName`, its best share as `openerBestShare`, the best share of the map measured
  * with the opener's character as `withOpenerShare`, and `harder`, whether that share is the smaller,
@@ -695,20 +781,22 @@ function checkThingProgram(thingProgramId, holderProgramIds, programIds) {
  * names as `candidateNames`, the labels of the programs of `holderProgramIds`, none by default, as
  * `holderLabels`, and its two `rows`; with no thing program, no comparison. The programs of
  * `holderProgramIds` hold the thing too: they are left out of the row without it and stay among the
- * programs of every other measurement. The main measurement of each map stays with the candidates of
- * its chain. A map the game's data lacks, and a program that is no reference program, are refused
- * before any measurement, and so is what `checkThingProgram` refuses of the thing program and the
- * programs named with it.
+ * programs of every measurement. A map of `mapIds` that the game's data lacks, and a program that is no
+ * reference program, are refused before any measurement, and so is what `checkLadder` refuses of the
+ * order of the maps, what `checkThingProgram` refuses of the thing program and the programs named
+ * with it, what `checkNeeds` refuses of what the reference programs name, and what `checkCounting`
+ * refuses of the maps the programs measured are written for.
  *
  * Each program of a map is measured by `runProgram`, which gives a promise of what `measureProgram`
  * gives for the same input, by default `measureProgram` itself in the calling thread (D-483). The
- * programs of one map are measured all at once, and so are the maps whose openers are measured, the
- * measurement of a map with its opener's character beside its own; each result keeps its place, so
- * the result is the same however `runProgram` orders the measurements (invariant
- * balance-instrument-threads). Gives a promise of the result.
+ * programs of one map are measured all at once, and a map is measured once every map before it is; the
+ * measurement of a map with its opener's character runs beside the maps measured after the opener. Each
+ * result keeps its place, so the result is the same however `runProgram` orders the measurements
+ * (invariant balance-instrument-threads). Gives a promise of the result.
  */
 export async function measureProgression({
   mapIds = Object.keys(MAPS),
+  ladder = Object.keys(MAPS),
   seeds = PROGRESSION_SEEDS,
   programIds = Object.keys(REFERENCE_PROGRAMS),
   gear = {},
@@ -720,53 +808,60 @@ export async function measureProgression({
   for (const mapId of mapIds)
     if (!Object.hasOwn(MAPS, mapId))
       throw new Error(`progression: no map ${mapId}`);
+  checkLadder(ladder, mapIds);
   for (const programId of programIds)
     if (!Object.hasOwn(REFERENCE_PROGRAMS, programId))
       throw new Error(`progression: no reference program ${programId}`);
   checkThingProgram(thingProgramId, holderProgramIds, programIds);
+  checkNeeds();
+  checkCounting({
+    mapIds,
+    ladder,
+    programIds,
+    thingProgramId,
+    holderProgramIds,
+  });
   const labels = programLabels(REFERENCE_PROGRAMS);
   const shared = { programIds, seeds, labels, gear, runProgram };
-  const measured = new Map();
   const started = new Map();
-  const measureOnce = async (mapId) => {
-    const before = await Promise.all(prerequisitesOf(mapId).map(measure));
-    const [own, comparison] = await Promise.all([
-      measureMap({
-        ...shared,
-        mapId,
-        before: before.map(({ summary }) => summary),
-        practice,
-      }),
-      withOpenerOf({ ...shared, mapId, measured }),
-    ]);
-    const entry = {
-      rows: own.rows,
-      summary: { ...own.summary, ...comparison },
-    };
-    measured.set(mapId, entry);
-    return entry;
-  };
   const measure = (mapId) => {
-    if (!started.has(mapId)) started.set(mapId, measureOnce(mapId));
+    if (!started.has(mapId))
+      started.set(
+        mapId,
+        summariesBefore(mapId).then((before) =>
+          measureMap({ ...shared, mapId, before, practice }),
+        ),
+      );
     return started.get(mapId);
   };
-  const [wanted, comparisons] = await Promise.all([
-    Promise.all(mapIds.map(measure)),
+  const summariesBefore = async (mapId) => {
+    const before = await Promise.all(mapsBefore(ladder, mapId).map(measure));
+    return before.map(({ summary }) => summary);
+  };
+  const wanted = await Promise.all(
+    mapIds.map(async (mapId) => {
+      const [{ rows, summary }, comparison, before] = await Promise.all([
+        measure(mapId),
+        withOpenerOf({ ...shared, mapId, measure, summariesBefore }),
+        summariesBefore(mapId),
+      ]);
+      return { rows, summary: { ...summary, ...comparison }, before };
+    }),
+  );
+  const comparisons =
     thingProgramId === undefined
       ? []
-      : Promise.all(
-          mapIds.map((mapId) =>
-            comparisonOf({
-              ...shared,
-              mapId,
-              measured,
-              measure,
-              thingProgramId,
-              holderProgramIds,
-            }),
-          ),
-        ),
-  ]);
+      : wanted.map(({ rows, summary, before }) =>
+          comparisonOf({
+            mapId: summary.mapId,
+            rows,
+            before,
+            thingProgramId,
+            holderProgramIds,
+            programIds,
+            labels,
+          }),
+        );
   return {
     seeds: [...seeds],
     rows: wanted.flatMap(({ rows }) => rows),
@@ -901,7 +996,7 @@ function comparisonText(comparisons, basis) {
       .join(", ");
     return `${mapName}, the stock from ${from}: ${runs}`;
   });
-  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${others} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it and of the maps they open, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
+  const sentence = `Each map of the last table was measured twice with the character its check built, on the same seeds, first with its best program other than ${others} and then with ${thingLabel}, both with the stock their program takes, brought out by manual runs of the maps before it, each with its best program, a map that cannot be solved left out (${parts.join("; ")}).\n`;
   return `${table}\n${sentence}`;
 }
 
@@ -916,7 +1011,7 @@ export function renderProgression({ seeds, rows, maps, comparisons = [] }) {
   const basis = { sweep: `seeds ${seedsText(seeds)}`, loop: "" };
   const table = rowsTable(rows, basis);
   const parts = maps.map((map) => `${map.mapName}: ${stockText(map)}`);
-  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it, each by that map's best program, and with the stock its program takes, brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
+  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it, each by that map's best program, the best of the programs written for that map or for a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
   const text = `${table}\n${sentence}\n${openerTable(maps, basis)}`;
   return comparisons.length === 0
     ? text

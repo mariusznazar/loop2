@@ -66,6 +66,8 @@ export type Action =
   | { kind: "walkToCampfire" }
   | { kind: "gather"; resource: ResourceId }
   | { kind: "patrol"; resource: ResourceId }
+  /** „Wyrzuć — {rzecz}”: takes a piece of the item out of the backpack, and the piece is lost (D-484). */
+  | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
   | { kind: "lightCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
@@ -527,9 +529,10 @@ export type SeedResult =
 /**
  * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of the
  * data's seeds, and the equipment every one of the twelve runs entered with: the take list cut by the
- * chest, the carrying capacity and the map's entry cap, none of which leaves the chest. Also, for each
- * seed in the same order, the most health its runs took from the map's creature in one fight (D-440):
- * the creature's health before the fight less what it has after, 0 where no fight resolved.
+ * chest, the height of the character's backpack (D-64) and the map's entry cap, none of which leaves
+ * the chest. Also, for each seed in the same order, the most health its runs took from the map's
+ * creature in one fight (D-440): the creature's health before the fight less what it has after, 0
+ * where no fight resolved.
  */
 export type Judging = {
   results: SeedResult[];

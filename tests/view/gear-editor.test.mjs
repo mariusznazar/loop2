@@ -69,17 +69,18 @@ test("a new condition „Puste” starts with the first place an item fits, the 
 
 test("the targets of „Puste” are the places some item fits, each place of the gear", () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it."
+  // „Plecy” comes last, as the last place of the data, because the item of „Plecy” fits it.
   const picks = conditionTargetPick(newKnowingGame(), {
     kind: "emptyPlace",
     place: "pocket",
   });
   assert.deepEqual(
     picks.map((cell) => cell.label),
-    ["Ręka główna", "Druga ręka", "Głowa", "Tułów", "Nogi", "Kieszeń"],
+    ["Ręka główna", "Druga ręka", "Głowa", "Tułów", "Nogi", "Kieszeń", "Plecy"],
   );
   assert.deepEqual(
     picks.map((cell) => cell.chosen),
-    [false, false, false, false, false, true],
+    [false, false, false, false, false, true, false],
   );
   assert.ok(picks.every((cell) => !cell.greyed && cell.reason === null));
 });
@@ -145,7 +146,8 @@ test("the action „Załóż” takes the items whose row names a place, and no 
   // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
   // poultice takes a pocket beside the bandage (D-456). Every item whose row names a place is a target,
   // in the order of the data: the stone knife, the spear, the fang knife, the clothing and the shield
-  // of the catalog among them, and the hatchet, the last row of the data, after the shield.
+  // of the catalog among them, and the hatchet after the shield, then the carrier of „Plecy”, the last
+  // row of the data, which fits the back and so is a target too.
   assert.deepEqual(
     picks.map((cell) => cell.label),
     [
@@ -163,6 +165,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       "Kaftan z futra",
       "Tarcza ze skóry",
       "Toporek",
+      "Nosidło ze skóry",
     ],
   );
   assert.deepEqual(
@@ -171,6 +174,7 @@ test("the action „Załóż” takes the items whose row names a place, and no 
       false,
       false,
       true,
+      false,
       false,
       false,
       false,

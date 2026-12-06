@@ -33,6 +33,7 @@ import {
   measureProgression,
   programsWithoutThing,
   renderProgression,
+  uncountedMap,
 } from "./progression.mjs";
 import {
   BUDGET_TEXT,
@@ -123,7 +124,8 @@ ${Object.entries(COMMAND_FLAGS)
 --chest       the pieces in the chest, as stick=8,berry=7
 --practice    the practice of the character's skills, as smallItemGathering=80
 --ranks       the bought ranks of the branches, as keenEye=3
---gear        the gear of the character at the start of each map run, as mainHand=stick (a slot and an item that fits it)
+--gear        the gear of the character at the start of each map run, as mainHand=stick (a slot and an item that fits it);
+              for progression, the gear a reference program names is put on over it
 --overlay    overlay files laid on the game's data for the measurement; repeat the flag or list them
 --cap         game minutes after which a map run is given up
 --hours       real hours of the loop's readings, as 8,24,72
@@ -131,10 +133,11 @@ ${Object.entries(COMMAND_FLAGS)
 --player      a player description: an identifier of balance/players/ or a file
 --maps        the maps of the overlays to check, as sampleMap; default all of them; for
               progression the maps of the game, as forest,forestDeep; default all of them
---programs    identifiers of the reference programs to check; default all of them
+--programs    identifiers of the reference programs to check; default all of them; for progression, a
+              program counts for a map's best program only on the map it is written for and the maps after it
 --thing-program  for progression, the reference program that holds the thing the walls of --maps ask for:
               each wall is also measured with its best other program and with this one, both with the
-              stock of the maps before it and of the maps they open
+              stock of the maps before it
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
 --jobs        for check-map and progression, the number of threads to count on, a whole number of 1 or
@@ -592,6 +595,39 @@ function checkThingProgram(options) {
 }
 
 /**
+ * Refuses programs of `--programs` none of which counts on a map measured, a map of `--maps` or one
+ * before it in the order of the game maps' data, since each is written for a map after it (D-438); and,
+ * with `--thing-program`, a wall of `--maps` on which no program besides the thing program and those of
+ * `--holder-programs` counts. The thing program itself counts on the walls whatever map it is written
+ * for.
+ */
+function checkCounting(options) {
+  const programIds = options.programs ?? Object.keys(REFERENCE_PROGRAMS);
+  const thing = options.thingProgram;
+  const holders = options.holderPrograms ?? [];
+  const uncounted = uncountedMap({
+    mapIds: options.maps ?? Object.keys(MAPS),
+    ladder: Object.keys(MAPS),
+    programIds,
+    others:
+      thing === undefined
+        ? undefined
+        : programsWithoutThing(programIds, thing, holders),
+  });
+  if (uncounted?.wall) {
+    const named =
+      holders.length === 0 ? "" : " and those --holder-programs names";
+    throw new UsageError(
+      `--programs: no program besides ${thing}, which --thing-program names,${named} counts on ${uncounted.mapId}, each being written for a map after it`,
+    );
+  }
+  if (uncounted)
+    throw new UsageError(
+      `--programs: no program it names counts on ${uncounted.mapId}, the map measured first without one, each being written for a map after it`,
+    );
+}
+
+/**
  * The progression measurement: a row for each map of the game (or those `--maps` names) and each
  * reference program (or those `--programs` names), each map measured from what the maps before it gave,
  * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
@@ -609,6 +645,7 @@ async function runProgression(options, overlays) {
         `--programs: ${programId} is no reference program (the programs command lists them)`,
       );
   checkThingProgram(options);
+  checkCounting(options);
   const result = await withThreads(
     { threads: options.threads ?? 1, overlays },
     (measure) =>

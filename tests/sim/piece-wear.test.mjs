@@ -28,7 +28,7 @@ const REPAIR = { kind: "repair", item: "club" };
 const STICK_BLOWS = ITEMS.stick.weapon.blows;
 const always = (action) => ({ condition: ALWAYS, action });
 
-/** The gear of a character with nothing on: the eight slots of the data, each holding none. */
+/** The gear of a character with nothing on: the nine slots of the data, each holding none. */
 const EMPTY_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -38,6 +38,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_GEAR_PIECES = Object.fromEntries(
   Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),

@@ -1,4 +1,4 @@
-import { newGear, newGearPieces, newTraits } from "./character.js";
+import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
@@ -346,16 +346,16 @@ function startRun(
 ): GameResult {
   // The state of the map at this start settles whether the run pays practice (D-189, D-214).
   const solvedMapRun = state.solvedMaps.includes(mapId);
-  const equipment = takeTrip(
-    copy.program.tripPlan,
-    state.team.chest,
-    traits.carryingCapacity,
-    mapOf(mapId),
-    state.team.chestPieces,
-  );
   const listed = state.team.characters.find(
     (character) => character.id === characterId,
   )!;
+  const equipment = takeTrip(
+    copy.program.tripPlan,
+    state.team.chest,
+    backpackCap({ traits, gear: listed.gear }),
+    mapOf(mapId),
+    state.team.chestPieces,
+  );
   const skills = state.run?.character.skills ?? listed.skills;
   const started = newMapRun(
     mapOf(mapId),

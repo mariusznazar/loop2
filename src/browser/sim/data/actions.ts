@@ -163,6 +163,18 @@ export const ACTIONS = {
     icon: "grab",
     iconTitle: "Grab icon",
   },
+  // „Wyrzuć” takes every item as its target, by the mark of keeping that each row carries, and takes one
+  // piece of its target out of the backpack, which is lost (D-484).
+  drop: {
+    label: "Wyrzuć",
+    group: "gather",
+    status: "Wyrzuca",
+    minutes: 1,
+    itemTargets: { property: "keeping" },
+    revealedBy: { kind: "backpackFull" },
+    icon: "trash-can",
+    iconTitle: "Trash can icon",
+  },
   craftCampfire: {
     label: "Wytwórz — ognisko",
     group: "fire",

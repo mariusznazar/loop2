@@ -23,8 +23,10 @@ import {
 } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+import { backpackCount } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import {
   clipTrip,
@@ -276,10 +278,9 @@ test("exit spends chest room and map capacity in snapshot order, with partial ro
   );
 });
 
-test("warnings compare desired pieces and carrying capacity to the map, ignoring stock", () => {
+test("warnings compare desired pieces and the height of the backpack to the map, ignoring stock", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-188 "On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the character's carrying capacity"
-  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when carrying capacity itself clips the plan and the map does not, this line is absent"
+  // decision: D-188 "On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent."
   const plan = equipped().programs[0].program.tripPlan;
   assert.equal(tripEntryCut(plan, 15, MAPS.forest), false);
   assert.equal(tripEntryCut(plan, 15, { ...MAPS.forest, carryIn: 15 }), false);
@@ -428,7 +429,7 @@ test("zero map entry cap still allows gathering, and completion clips that minut
   // invariant: trip-transfer
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
   // decision: D-187 "A map's data can set two independent whole-piece caps from zero up, one for entry and one for exit, each optionally unset"
-  // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the character's carrying capacity, which the map cap leaves unchanged"
+  // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the backpack's height (D-64), which the map's caps leave unchanged."
   const original = MAPS.forest;
   MAPS.forest = { ...original, carryIn: 0, carryOut: 1 };
   try {
@@ -470,7 +471,7 @@ test("zero map entry cap still allows gathering, and completion clips that minut
     assert.equal(
       result.run.character.backpack.stick,
       3,
-      "gathering uses carrying capacity, not either map cap",
+      "gathering uses the backpack's height, not either map cap",
     );
     assert.deepEqual(result.run.deposited, [entry("stick", 1)]);
     assert.equal(result.team.chest.pieces.stick, 11);
@@ -582,7 +583,7 @@ function aboutToComplete(state) {
   return { ...state, run: { ...state.run, streak: 479 } };
 }
 
-test("a manual run of a solved map takes its take list from the chest, cut by its stock and the capacity, as any run does", () => {
+test("a manual run of a solved map takes its take list from the chest, cut by its stock and the height of its backpack, as any run does", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
   // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
   // The chest of `equipped` holds stick 10, berry 10, moss 2; the take list asks stick 8 and berry 9,
@@ -607,7 +608,7 @@ test("a manual run of a solved map takes its take list from the chest, cut by it
   const fromChest = sent(absent);
   assert.equal(fromChest.run.character.backpack.stick, 0);
   assert.deepEqual(fromChest.team.chest.pieces, { berry: 1 });
-  // The chest holds 10 berries, fewer than the capacity of 15 that the take of 40 is cut by.
+  // The chest holds 10 berries, fewer than the height of 15 that the take of 40 is cut by.
   const greedy = editProgram(solvedForest(), 1, {
     ...emptyProgram(),
     tripPlan: { take: [entry("berry", 40)], bring: [] },
@@ -629,7 +630,7 @@ test("a run records at its start whether its map was solved, and a restart after
   const restarted = restart(completed).state;
   assert.equal(restarted.run.solvedMapRun, true);
   // The restart takes from the chest as it stands after the completion, which holds stick 10,
-  // berry 10, moss 2. The take asks 8 sticks and 9 berries; capacity 15 leaves room for 7 berries,
+  // berry 10, moss 2. The take asks 8 sticks and 9 berries; height 15 leaves room for 7 berries,
   // so 8 sticks and 7 berries go out.
   assert.deepEqual(restarted.team.chest.pieces, {
     stick: 2,
@@ -736,11 +737,11 @@ test("a death on a manual run of a solved map takes what the character carried a
 });
 
 // What a send takes is one function (D-189): every start, a solved map's included, passes the chest.
-// The expected entries below are worked out by hand from the chest, the carrying capacity and the
+// The expected entries below are worked out by hand from the chest, the height of the backpack and the
 // map's entry cap, in list order.
 
-test("sendTake at an unsolved map takes each entry cut by the chest's stock, then by the carrying capacity", () => {
-  // Chest stick 5, berry 10; capacity 15, no entry cap. Stick: min(8, 5, 15) = 5, room 10 left.
+test("sendTake at an unsolved map takes each entry cut by the chest's stock, then by the height of the backpack", () => {
+  // Chest stick 5, berry 10; height 15, no entry cap. Stick: min(8, 5, 15) = 5, room 10 left.
   // Berry: min(9, 10, 10) = 9.
   const chest = { pieces: { stick: 5, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
@@ -750,8 +751,8 @@ test("sendTake at an unsolved map takes each entry cut by the chest's stock, the
   ]);
 });
 
-test("sendTake at an unsolved map shares one capacity of 12 down the list, a partial row included", () => {
-  // Chest stick 10, berry 10; capacity 12. Stick: min(8, 10, 12) = 8, room 4 left. Berry:
+test("sendTake at an unsolved map shares one height of 12 down the list, a partial row included", () => {
+  // Chest stick 10, berry 10; height 12. Stick: min(8, 10, 12) = 8, room 4 left. Berry:
   // min(9, 10, 4) = 4.
   const chest = { pieces: { stick: 10, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
@@ -763,10 +764,98 @@ test("sendTake at an unsolved map shares one capacity of 12 down the list, a par
 
 test("sendTake at an unsolved map is cut by the map's entry cap of 4 before the chest's stock", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // Entry cap 4 under capacity 15 gives a budget of 4: stick min(8, 10, 4) = 4, room 0 left.
+  // Entry cap 4 under height 15 gives a budget of 4: stick min(8, 10, 4) = 4, room 0 left.
   const chest = { pieces: { stick: 10, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
   assert.deepEqual(sendTake(plan, chest, 15, { ...MAPS.forest, carryIn: 4 }), [
     entry("stick", 4),
   ]);
+});
+
+/**
+ * A game whose team's only character, Tester, has the chest's 40 berries to take and a trip plan taking
+ * 40 of them; `wornOnBack` puts the item of „Plecy” on the character's gear before any map run starts.
+ */
+function carryingBerries(wornOnBack) {
+  let state = createCharacter(withEdgeSolved(newGame()), "Tester").state;
+  state = {
+    ...state,
+    team: {
+      ...state.team,
+      chest: { pieces: { berry: 40 } },
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        gear: wornOnBack
+          ? { ...character.gear, back: "hideCarrier" }
+          : character.gear,
+      })),
+    },
+  };
+  return editProgram(state, 1, {
+    ...emptyProgram(),
+    tripPlan: { take: [entry("berry", 40)], bring: [] },
+  }).state;
+}
+
+// The height of the backpack is the carrying capacity raised by the item worn on „Plecy” (D-64); the
+// send and the start of an earning loop take in up to it and the completion brings out up to it (the
+// invariant trip-transfer).
+test("a send takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "Carrying capacity is 15 pieces"
+  // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the backpack's height (D-64), which the map's caps leave unchanged."
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  const bare = sent(carryingBerries(false)).run.character;
+  assert.equal(bare.backpack.berry, 15);
+  const worn = sent(carryingBerries(true)).run.character;
+  assert.equal(worn.traits.carryingCapacity, 15);
+  assert.equal(worn.backpack.berry, 15 + raise);
+  assert.equal(
+    backpackCount(worn.backpack),
+    15 + raise,
+    "no other piece in the backpack",
+  );
+});
+
+test("the first map run of an earning loop takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
+  // invariant: trip-transfer
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "Carrying capacity is 15 pieces"
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  const looping = startLoop(
+    solvedForest(carryingBerries(true)),
+    { mapId: "forest", characterId: 1 },
+    23,
+  ).state;
+  assert.deepEqual(
+    looping.loops[1].run.character.backpack,
+    backpackOf({ berry: 15 + raise }),
+  );
+  assert.deepEqual(looping.team.chest.pieces, { berry: 40 - (15 + raise) });
+});
+
+test("a completion brings out up to the height of the backpack the item worn on „Plecy” raises", () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  const run = sent(carryingBerries(true)).run;
+  assert.deepEqual(
+    tripLoot(
+      { ...run, bringPlan: [entry("berry", 40)] },
+      { pieces: {} },
+      MAPS.forest,
+    ),
+    [entry("berry", 15 + raise)],
+  );
+  const bare = sent(carryingBerries(false)).run;
+  assert.deepEqual(
+    tripLoot(
+      { ...bare, bringPlan: [entry("berry", 40)] },
+      { pieces: {} },
+      MAPS.forest,
+    ),
+    [entry("berry", 15)],
+  );
 });

@@ -879,6 +879,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "walkToCampfire",
     "gather",
     "patrol",
+    "drop",
     ...CAMPFIRE_AND_BACKPACK,
     "tend",
     "strike",
@@ -1171,7 +1172,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
     ]),
     [
       ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko"]],
-      ["Zbieranie", ["Zbierz", "Obchód"]],
+      ["Zbieranie", ["Zbierz", "Obchód", "Wyrzuć"]],
       [
         "Ogień",
         [
@@ -1461,6 +1462,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kaftan z futra", false, null],
         ["Tarcza ze skóry", false, null],
         ["Toporek", false, null],
+        ["Nosidło ze skóry", false, null],
       ],
     );
     const outside = actionTargetPick(newKnowingGame(), {
@@ -1519,8 +1521,8 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const state = newKnowingGame();
   // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too,
-  // and so are the four made items of the catalog; the list stands in the order of the data, the toporek
-  // last (D-478, D-479).
+  // and so are the four made items of the catalog; the list stands in the order of the data, the hide
+  // carrier last (D-478, D-479).
   const crafting = actionTargetPick(state, { kind: "craft", item: "bandage" });
   assert.deepEqual(
     crafting.map((cell) => [cell.value, cell.chosen, cell.greyed, cell.reason]),
@@ -1542,6 +1544,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["furTunic", false, false, null],
       ["hideShield", false, false, null],
       ["stoneHatchet", false, false, null],
+      ["hideCarrier", false, false, null],
     ],
   );
   const bandageCell = crafting.find((cell) => cell.value === "bandage");
@@ -1776,6 +1779,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["furTunic", false, false],
         ["hideShield", false, false],
         ["stoneHatchet", false, false],
+        ["hideCarrier", false, false],
         ["splint", true, false],
       ],
     );
@@ -1865,6 +1869,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "furTunic",
       "hideShield",
       "stoneHatchet",
+      "hideCarrier",
     ],
   );
 });

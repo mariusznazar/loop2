@@ -631,7 +631,7 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
 test("the warning of a cut trip plan stands between „Restart” and „Zakończ”, from the copy's take list", async () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when carrying capacity itself clips the plan and the map does not, this line is absent"
+  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   // decision: D-368 "The window scrolls in itself while its buttons"
   await withPage(async ({ document }) => {
     const map = MAPS.forest;
@@ -657,6 +657,42 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
         "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
         "Zakończ",
       ]);
+      await show(DIED);
+      assert.equal(container.querySelector(".trip-warning"), null);
+    } finally {
+      MAPS.forest = map;
+    }
+  });
+});
+
+// Catches the warning of a cut trip plan that reads the carrying capacity where the backpack's
+// height, which the item worn on „Plecy” raises, is the cap (D-64, D-188).
+test("the warning of a cut trip plan reads the height of the backpack, raised by the item worn on „Plecy”", async () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
+  // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
+  await withPage(async ({ document }) => {
+    const map = MAPS.forest;
+    MAPS.forest = { ...map, carryIn: 18 };
+    try {
+      const worn = {
+        ...DIED,
+        run: {
+          ...DIED.run,
+          character: {
+            ...DIED.run.character,
+            gear: { ...DIED.run.character.gear, back: "hideCarrier" },
+          },
+        },
+      };
+      const cut = setProgram(worn, {
+        ...worn.run.copy.program,
+        tripPlan: { take: [{ item: "stick", count: 20 }], bring: [] },
+      }).state;
+      const { container, show } = await draw(document, cut);
+      assert.equal(
+        container.querySelector(".trip-warning")?.textContent,
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+      );
       await show(DIED);
       assert.equal(container.querySelector(".trip-warning"), null);
     } finally {

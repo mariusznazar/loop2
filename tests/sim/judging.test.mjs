@@ -13,6 +13,7 @@ import {
   send,
 } from "../../dist/browser/sim/game.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   judgeAndRecord,
@@ -265,8 +266,8 @@ test("the same judging twice gives the same twelve lines, whatever the last seed
   assert.deepEqual(judgeOnSeeds(sent, asked("forestEdge")), first);
 });
 
-test("the take list is cut by the chest, the carrying capacity and the map's entry, none of it leaves the chest, and all twelve runs start with the same", () => {
-  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the character's carrying capacity and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
+test("the take list is cut by the chest, the height of the backpack and the map's entry, none of it leaves the chest, and all twelve runs start with the same", () => {
+  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
   // decision: D-179 "Reality cuts the trip plan down and never up: what the chest lacks does not go into the backpack, what the backpack lacks does not come back, and where items compete for one budget — the backpack, the map's cap, the free room in the chest — as many go in from the top of the list as fit"
   const eaterWith = (chest) => game(EATER, chest);
   const none = judgeOnSeeds(eaterWith({}), asked("forest"));
@@ -319,6 +320,29 @@ test("the take list is cut by the chest, the carrying capacity and the map's ent
   assert.deepEqual(judgeOnSeeds(seven, asked("forest")).equipment, [
     entry("moss", 2),
     entry("stick", 5),
+  ]);
+});
+
+test("a judging packs its trip plan up to the height of the judged character's backpack, the item worn on „Plecy” raising it", () => {
+  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  const raise = ITEMS.hideCarrier?.carries?.pieces;
+  assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
+  // A plan asking for 60 berries of a chest holding 60: only the height cuts it.
+  const asking = {
+    ...EATER,
+    tripPlan: { take: [entry("berry", 60)], bring: [] },
+  };
+  const bare = game(asking, { berry: 60 });
+  assert.deepEqual(judgeOnSeeds(bare, asked("forest")).equipment, [
+    entry("berry", 15),
+  ]);
+  const [ala] = bare.team.characters;
+  const worn = changing(bare, 1, {
+    gear: { ...ala.gear, back: "hideCarrier" },
+  });
+  assert.deepEqual(judgeOnSeeds(worn, asked("forest")).equipment, [
+    entry("berry", 15 + raise),
   ]);
 });
 

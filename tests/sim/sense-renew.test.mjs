@@ -252,6 +252,7 @@ const EMPTY_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_GEAR_PIECES = Object.fromEntries(
   Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),

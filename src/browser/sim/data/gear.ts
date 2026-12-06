@@ -17,8 +17,9 @@ type PlaceRow = { name: string; line?: string; refill?: string };
 
 /**
  * The places of the gear (D-456): what a character wields in its main hand and its second hand, what
- * it has on its head, its torso and its legs, and what it has at hand in a pocket of its belt. The row
- * of an item names the one place it fits (`fits` in items.ts).
+ * it has on its head, its torso and its legs, what it has at hand in a pocket of its belt, and what it
+ * carries on its back, which raises the height of its backpack (D-64). The row of an item names the one
+ * place it fits (`fits` in items.ts).
  */
 export const GEAR_PLACES = {
   mainHand: {
@@ -35,6 +36,7 @@ export const GEAR_PLACES = {
     line: "pod ręką",
     refill: `bierze ${REFILL_ITEM_MARK} z plecaka do kieszeni`,
   },
+  back: { name: "Plecy" },
 } as const satisfies Record<string, PlaceRow>;
 
 /** A place of the gear: a key of `GEAR_PLACES`. */
@@ -50,14 +52,20 @@ export const WIELDING_SLOT = "mainHand" satisfies GearSlot;
 /** The pockets of the belt, each a slot of the place „Kieszeń” holding one piece (D-456). */
 export const POCKETS = 3;
 
-/** A slot of the gear: one of the five slots of their own places, or a pocket by its number from 1. */
+/** A slot of the gear: one of the six slots of their own places, or a pocket by its number from 1. */
 export type GearSlot =
-  "mainHand" | "secondHand" | "head" | "torso" | "legs" | `pocket${number}`;
+  | "mainHand"
+  | "secondHand"
+  | "head"
+  | "torso"
+  | "legs"
+  | `pocket${number}`
+  | "back";
 
 /**
  * The slots of the gear in their order, each with its place: the main hand, the second hand, the
- * head, the torso, the legs and the pockets of the belt, `POCKETS` of them, numbered from 1. Each
- * slot holds one piece.
+ * head, the torso, the legs, the pockets of the belt, `POCKETS` of them, numbered from 1, and the
+ * back. Each slot holds one piece.
  */
 export const GEAR_SLOTS: Readonly<Record<GearSlot, GearPlace>> = {
   mainHand: "mainHand",
@@ -71,4 +79,5 @@ export const GEAR_SLOTS: Readonly<Record<GearSlot, GearPlace>> = {
       "pocket",
     ]),
   ) as Record<`pocket${number}`, GearPlace>),
+  back: "back",
 };

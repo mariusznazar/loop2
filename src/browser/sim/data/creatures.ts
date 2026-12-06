@@ -52,8 +52,10 @@ export const CREATURES = {
     icon: "bear-head",
     iconTitle: "Bear head icon",
     revealedBy: { kind: "attacked", creature: "bear" },
-    health: 120,
-    strikeDamage: 20,
+    // Weaker than in the predecessor game (120 health, strike 20), so that Las — matecznik can be solved
+    // with what the maps before it gave (D-438); the same bear is the attacker of Pustkowie — legowisko.
+    health: 70,
+    strikeDamage: 12,
     // The bear has one rule, a strike: its only lever against the character is its numbers.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     loot: [{ item: "bearFur", count: 1 }],

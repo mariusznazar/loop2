@@ -6,7 +6,15 @@ import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
-import { buildSkills, seedRange, sweep } from "../../balance/engine.mjs";
+import { send } from "../../dist/browser/sim/game.js";
+import {
+  buildSkills,
+  makeState,
+  runOnce,
+  seedRange,
+  sweep,
+} from "../../balance/engine.mjs";
+import { LOOP_START_MS } from "../../balance/loop.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
 import {
   MAX_STOCK_RUNS,
@@ -18,8 +26,10 @@ import {
   skillsFor,
   stockFor,
 } from "../../balance/progression.mjs";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   REFERENCE_PROGRAMS,
+  REFERENCE_PROGRAM_MAPS,
   forestBest,
   forestDeepSettledPatrol,
   forestLoopWithStock,
@@ -62,6 +72,22 @@ test("the measurement's seeds are 1 to 500, and a map counts as solvable from on
   assert.equal(SOLVABLE_SEEDS, 1);
 });
 
+// Catches a reference program added with no map beside it, or with a map the game's data lack, which no
+// measurement could place among the maps.
+// decision: D-427 "Beside each program the file names the map it is written for, a map of the game maps' data"
+test("every reference program names the map it is written for, a map of the game's data, and the list names no other program", () => {
+  const unplaced = Object.keys(REFERENCE_PROGRAMS).filter(
+    (id) => !Object.hasOwn(MAPS, REFERENCE_PROGRAM_MAPS[id] ?? ""),
+  );
+  assert.deepEqual(unplaced, []);
+  assert.deepEqual(
+    Object.keys(REFERENCE_PROGRAM_MAPS).filter(
+      (id) => !Object.hasOwn(REFERENCE_PROGRAMS, id),
+    ),
+    [],
+  );
+});
+
 test("a program needs the branch that opens an action it uses, and no other", () => {
   assert.deepEqual(neededBranches(forestSettledPatrol), ["patrol"]);
   assert.deepEqual(neededBranches(forestBest), []);
@@ -82,6 +108,37 @@ test("the ranks of the branches a program needs are bought as far as the practic
       "a program that needs no branch buys none",
     );
   assert.equal(other.smallItemGathering.practice, 160);
+});
+
+// Catches a map run of the instrument that packs its take list up to the character's carrying capacity
+// alone, while the item worn on „Plecy” raises the backpack's height, as the game packs it.
+// invariant: instrument-game-agreement
+test("a map run of the instrument with „nosidło ze skóry” worn takes in up to the raised height of the backpack, as the game's send does", () => {
+  const program = {
+    ...forestBest,
+    tripPlan: { ...forestBest.tripPlan, take: [{ item: "berry", count: 25 }] },
+  };
+  for (const [gear, pieces] of [
+    [{ back: "hideCarrier" }, 20],
+    [{}, 15],
+  ]) {
+    const state = makeState({ program, gear, chest: { berry: 30 } });
+    const sent = send(
+      state,
+      { mapId: "forestEdge", characterId: state.team.characters[0].id },
+      LOOP_START_MS,
+    ).state;
+    assert.equal(sent.run.character.backpack.berry, pieces, "the game's send");
+    const { taken } = runOnce({
+      mapId: "forestEdge",
+      program,
+      seed: 1,
+      gear,
+      chest: { berry: 30 },
+      capMinutes: 1,
+    });
+    assert.equal(taken.berry, pieces, "the instrument");
+  }
 });
 
 test("the stock of a take list is brought out by manual runs of a solved map, counted, and stays inside the chest", () => {
@@ -163,7 +220,7 @@ test("a map is measured with the median practice of the first solvings of the ma
   assert.deepEqual(forest.practiceIn, expected);
 });
 
-test("the practice of a later map is the sum of the first solvings of the maps before it, the farthest first", async () => {
+test("the practice of a later map is the sum of the first solvings of the maps before it", async () => {
   const { maps } = await measureProgression({
     mapIds: ["forest", "forestDeep"],
     seeds: SEEDS,
@@ -363,6 +420,22 @@ test("a map the game's data lacks and a program that is no reference program are
   );
 });
 
+test("an order of the maps that names a map the data lacks, leaves out a map to be measured or does not place its opener before it is refused before any measurement", async () => {
+  // No map run can be made from these seeds, so a measurement that began would end in another error.
+  const given = { mapIds: ["forest"], seeds: null, programIds: ["forestBest"] };
+  const refused = [
+    [["forestEdge", "noSuchMap", "forest"], /no map noSuchMap/],
+    [["forestEdge"], /order of the maps does not name forest\b/],
+    [["forest", "forestEdge"], /does not place forestEdge.* before forest\b/],
+  ];
+  for (const [ladder, pattern] of refused)
+    await assert.rejects(
+      () => measureProgression({ ...given, ladder }),
+      pattern,
+      ladder.join(),
+    );
+});
+
 // decision: D-428 "The table holds no condition, action or rule of any program."
 test("the table has one line per map and program with the figures of the map check but the earning loop's, and names no condition, action, rule, skill, branch or item", async () => {
   const result = await measureProgression({
@@ -481,15 +554,16 @@ test("the second table has a row per map with its best share, whether it can be 
     assert.ok(!text.includes(id), `the text holds the identifier ${id}`);
 });
 
-// The comparison of a wall (D-468) on made-up maps laid by an overlay, apart from the game's maps.
-// The chain of the wall is Start and Mid, warm maps of sticks and berries which bring nothing out (a
-// carry-out of 0), so a take list gets no stock from the chain. Side, opened by Start, is the same warm
-// map, which brings its sticks and berries out; Dead, opened by Mid, is too cold for any program, with
-// nothing to gather; Beyond is opened by Side, a map outside the chain. The wall, opened by Mid, is a
-// cold map with wolves. The thing program is the patrol program that takes sticks and berries, which
-// patrols only with the rank of the branch „Obchód”; the character starts with a made-up practice of
-// gathering, 160, whose three levels give the three points of that rank. forestLoopWithStock takes
-// sticks, and the empty program solves nothing.
+// The maps before a map, and the comparison of a wall (D-468), on made-up maps laid by an overlay,
+// apart from the game's maps, and measured in the order TRIAL_LADDER. Start and Mid are warm maps of
+// sticks and berries which bring nothing out (a carry-out of 0), so no stock comes from them; Mid, opened
+// by Start, opens the wall. Side, opened by Start, is the same warm map, which brings its sticks and
+// berries out, and so is Beyond, opened by Side: neither opens the wall or a map that opens it. Dead,
+// opened by Mid, is too cold for any program, with nothing to gather. The wall, opened by Mid, is a cold
+// map with wolves. Later, the same warm map opened by Start, stands after the wall. The thing program is
+// the patrol program that takes sticks and berries, which patrols only with the rank of the branch
+// „Obchód”; the character starts with a made-up practice of gathering, 160, whose three levels give the
+// three points of that rank. forestLoopWithStock takes sticks, and the empty program solves nothing.
 const TRIAL_MAP = {
   region: "Las",
   width: 4,
@@ -540,7 +614,17 @@ const TRIAL_MAPS = {
     opensAfter: "trialMid",
   },
   trialBeyond: { ...TRIAL_MAP, name: "Beyond", opensAfter: "trialSide" },
+  trialLater: { ...TRIAL_MAP, name: "Later", opensAfter: "trialStart" },
 };
+const TRIAL_LADDER = [
+  "trialStart",
+  "trialSide",
+  "trialBeyond",
+  "trialMid",
+  "trialDead",
+  "trialWall",
+  "trialLater",
+];
 const TRIAL_PROGRAMS = [
   "forestLoopWithStock",
   "emptyProgram",
@@ -565,6 +649,7 @@ function trialWall() {
   trialWallResult ??= withTrialMaps(() =>
     measureProgression({
       mapIds: ["trialWall"],
+      ladder: TRIAL_LADDER,
       seeds: SEEDS,
       programIds: TRIAL_PROGRAMS,
       practice: TRIAL_PRACTICE,
@@ -574,42 +659,149 @@ function trialWall() {
   return trialWallResult;
 }
 
-// decision: D-468 "The widened candidates leave out the measured map itself, though a map of its chain opens it, and a map that no reference program solves."
-test("the comparison of a wall takes its chain's maps and the maps a map of its chain opens, without the wall, a map no program solves and a map opened outside the chain", async () => {
-  const { maps } = await withTrialMaps(() =>
+/** The promise of the measurement of every made-up map, made once and read by the cases. */
+let trialLadderResult;
+function trialLadder() {
+  trialLadderResult ??= withTrialMaps(() =>
     measureProgression({
-      mapIds: ["trialSide", "trialDead"],
+      mapIds: TRIAL_LADDER,
+      ladder: TRIAL_LADDER,
       seeds: SEEDS,
       programIds: TRIAL_PROGRAMS,
       practice: TRIAL_PRACTICE,
     }),
   );
-  assert.equal(maps[0].solvable, true, "precondition: Side can be solved");
-  assert.equal(maps[1].solvable, false, "precondition: Dead cannot be solved");
+  return trialLadderResult;
+}
+
+/** The share of `mapId` solved by `program` with the ranks it buys from `practice` and the `chest` given. */
+function trialShare(mapId, program, practice, chest) {
+  return sweep({
+    mapId,
+    program,
+    seeds: SEEDS,
+    skills: skillsFor(program, practice),
+    chest,
+  }).summary;
+}
+
+// Catches a map measured with the practice or the stock of the maps that open it one after another
+// alone, a map after it counted as before it, and the practice of a map before it left out.
+// decision: D-438 "The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
+// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data"
+test("a map is measured with the practice and the stock of every map before it in the order of the maps, those that do not open it among them", async () => {
+  const { rows, maps } = await trialLadder();
+  const of = (mapId) => maps.find((map) => map.mapId === mapId);
+  const wall = of("trialWall");
+  const before = TRIAL_LADDER.slice(0, TRIAL_LADDER.indexOf("trialWall"));
+  for (const mapId of ["trialSide", "trialBeyond"])
+    assert.ok(
+      Object.keys(of(mapId).practicePaid).length > 0,
+      `precondition: the first solving of ${mapId} pays practice`,
+    );
+  for (const id of Object.keys(SKILLS))
+    assert.equal(
+      wall.practiceIn[id] ?? 0,
+      before.reduce(
+        (sum, mapId) => sum + (of(mapId).practicePaid[id] ?? 0),
+        TRIAL_PRACTICE[id] ?? 0,
+      ),
+      id,
+    );
+  const row = rows.find(
+    (each) =>
+      each.mapId === "trialWall" && each.programId === "forestLoopWithStock",
+  );
+  assert.ok(
+    ["trialSide", "trialBeyond"].includes(row.stock.mapId),
+    `the stock came from ${row.stock.mapId}`,
+  );
+  assert.ok(row.stock.chest.stick > 0, "sticks came out of that map");
+  await withTrialMaps(() => {
+    const summary = trialShare(
+      "trialWall",
+      forestLoopWithStock,
+      wall.practiceIn,
+      row.stock.chest,
+    );
+    assert.equal(row.solvedShare, summary.solvedShare);
+    assert.deepEqual(row.deaths, summary.deaths);
+  });
+});
+
+// Catches the comparison with the opener made with the character of the maps that open the opener alone,
+// while a map that does not open it stands before it.
+// decision: D-448 "The maps before that one are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
+test("a map is compared with the character built for its opener from every map before the opener, those that do not open it among them", async () => {
+  const { rows, maps } = await trialLadder();
+  const opener = maps.find((map) => map.mapId === "trialMid");
+  const wall = maps.find((map) => map.mapId === "trialWall");
+  assert.equal(wall.opener, "trialMid", "precondition");
+  const openerStock = (programId) =>
+    rows.find((row) => row.mapId === "trialMid" && row.programId === programId)
+      .stock;
+  assert.ok(
+    ["trialSide", "trialBeyond"].includes(
+      openerStock("forestLoopWithStock").mapId,
+    ),
+    "precondition: the opener's stock comes from a map that does not open it",
+  );
+  await withTrialMaps(() => {
+    const bestShare = (chestOf) =>
+      Math.max(
+        ...TRIAL_PROGRAMS.map(
+          (programId) =>
+            trialShare(
+              "trialWall",
+              REFERENCE_PROGRAMS[programId],
+              opener.practiceIn,
+              chestOf(programId),
+            ).solvedShare,
+        ),
+      );
+    const expected = bestShare((programId) => openerStock(programId).chest);
+    assert.notEqual(
+      expected,
+      bestShare(() => ({})),
+      "precondition: the stock of the opener changes the best share",
+    );
+    assert.equal(wall.withOpenerShare, expected);
+  });
+});
+
+// Catches a comparison of a wall that takes the maps that open it and the maps they open, a map after the
+// wall among its candidates, a map no program solves among them, and candidates other than those of the
+// wall's check.
+// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates, the maps before the wall in the order of the rows of the game maps' data that can be solved (D-438), each with its best program."
+test("the comparison of a wall takes the candidates of its check: the maps before it in the order of the maps that can be solved, and no map after it", async () => {
+  const { maps } = await trialLadder();
+  const solvable = (mapId) => maps.find((map) => map.mapId === mapId).solvable;
+  assert.equal(solvable("trialDead"), false, "precondition");
+  assert.equal(solvable("trialLater"), true, "precondition");
   const { comparisons } = await trialWall();
   assert.equal(comparisons.length, 1);
   assert.equal(comparisons[0].mapId, "trialWall");
   assert.equal(comparisons[0].mapName, "Wall");
   assert.deepEqual(comparisons[0].candidates, [
     "trialStart",
-    "trialMid",
     "trialSide",
+    "trialBeyond",
+    "trialMid",
   ]);
-  assert.deepEqual(comparisons[0].candidateNames, ["Start", "Mid", "Side"]);
+  assert.deepEqual(comparisons[0].candidateNames, [
+    "Start",
+    "Side",
+    "Beyond",
+    "Mid",
+  ]);
 });
 
-// Catches the row without the thing measured with the stock of the chain alone, the row with it given
-// a chest from above, the wall's own rows taking the widened stock, and a row measured with another
-// character or on other seeds than the wall's check.
-// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check, from the same candidates widened by the maps that some map of the wall's chain of openers opens, each with its best program, such as Zbocze and Las — głębiej II for Las — jar, while the check itself stays with the chain."
-test("both rows of a wall's comparison take their stock from the widened candidates with the wall's character and seeds, while the wall's own rows take it from its chain alone", async () => {
+// Catches the row without the thing or the row with it measured with another character, on other seeds
+// or with another stock than the wall's check gives their program, and a chest given from above.
+// decision: D-468 "In the comparison of a wall by the balance instrument, both rows — the best reference program without the thing the wall asks for and the program with it — are measured with the character that the check built for the wall, on the seeds of the check, and take the stock of their program by the same function as the check"
+test("both rows of a wall's comparison are measured with the wall's character, on its seeds and with the stock of its check", async () => {
   const { rows, maps, comparisons } = await trialWall();
   const [wall] = maps;
-  for (const programId of ["forestLoopWithStock", THING_PROGRAM]) {
-    const own = rows.find((row) => row.programId === programId);
-    assert.notEqual(own.stock.mapId, "trialSide", programId);
-    assert.deepEqual(own.stock.chest, {}, programId);
-  }
   assert.equal(comparisons.length, 1);
   const [without, withThing] = comparisons[0].rows;
   // The thing program is the wall's best, so the best program other than it is one of the other two:
@@ -620,17 +812,19 @@ test("both rows of a wall's comparison take their stock from the widened candida
   assert.equal(withThing.programId, THING_PROGRAM);
   assert.equal(withThing.programLabel, "P13");
   await withTrialMaps(() => {
-    const shareOf = (row, program, practice) =>
-      sweep({
-        mapId: "trialWall",
-        program,
-        seeds: SEEDS,
-        skills: skillsFor(program, practice),
-        chest: row.stock.chest,
-      }).summary;
     assert.notEqual(
-      shareOf(withThing, forestDeepSettledPatrol, {}).solvedShare,
-      shareOf(withThing, forestDeepSettledPatrol, wall.practiceIn).solvedShare,
+      trialShare(
+        "trialWall",
+        forestDeepSettledPatrol,
+        {},
+        withThing.stock.chest,
+      ).solvedShare,
+      trialShare(
+        "trialWall",
+        forestDeepSettledPatrol,
+        wall.practiceIn,
+        withThing.stock.chest,
+      ).solvedShare,
       "precondition: the practice of the wall's character changes the share of the thing program",
     );
     for (const [row, program] of [
@@ -638,13 +832,22 @@ test("both rows of a wall's comparison take their stock from the widened candida
       [withThing, forestDeepSettledPatrol],
     ]) {
       assert.equal(row.mapId, "trialWall");
-      assert.equal(row.stock.mapId, "trialSide", row.programId);
+      assert.deepEqual(
+        row.stock,
+        rows.find((own) => own.programId === row.programId).stock,
+        row.programId,
+      );
       assert.ok(
         program.tripPlan.take.some(({ item }) => row.stock.chest[item] > 0),
-        `${row.programId} brought some of its take list out of Side`,
+        `${row.programId} brought some of its take list out of a candidate`,
       );
       assert.equal(row.runs, SEEDS.length);
-      const summary = shareOf(row, program, wall.practiceIn);
+      const summary = trialShare(
+        "trialWall",
+        program,
+        wall.practiceIn,
+        row.stock.chest,
+      );
       assert.equal(row.solvedShare, summary.solvedShare, row.programId);
       assert.equal(row.solveMedian, summary.solveMinute?.median ?? null);
       assert.deepEqual(row.deaths, summary.deaths);
@@ -696,7 +899,7 @@ test("with a thing program the text adds under its two tables a table of two row
 
 // The programs named as holding the thing, on the made-up wall: the patrol program, the best on every
 // made-up map, and forestBest hold the thing beside forestLoopWithStock, the thing program here, whose
-// stock the widened candidates bring out, so the empty program alone is left for the row without it.
+// stock the candidates of the wall bring out, so the empty program alone is left for the row without it.
 // Each holder would take that row from the empty program: the patrol program by its share, and
 // forestBest, which solves no more of the wall than the empty program, by standing before it.
 const HELD_PROGRAMS = [
@@ -706,12 +909,15 @@ const HELD_PROGRAMS = [
   "forestDeepSettledPatrol",
 ];
 const HOLDERS = ["forestDeepSettledPatrol", "forestBest"];
+/** The order the wall is measured in here: Side, the one candidate that brings a stock out, has a holder as its best program. */
+const HELD_LADDER = ["trialStart", "trialSide", "trialMid", "trialWall"];
 
 /** The promise of the measurement of the made-up wall with forestLoopWithStock as the thing program and the holders given. */
 function heldWall(holderProgramIds) {
   return withTrialMaps(() =>
     measureProgression({
       mapIds: ["trialWall"],
+      ladder: HELD_LADDER,
       seeds: SEEDS,
       programIds: HELD_PROGRAMS,
       practice: TRIAL_PRACTICE,
@@ -831,4 +1037,187 @@ test("a thing program that is no reference program, is not among the programs me
       }),
     /forestBest/,
   );
+});
+
+// The map a reference program is written for, on made-up maps laid by an overlay apart from the game's
+// maps: First, Second, which First opens, and Third, which Second opens, three warm maps of sticks and
+// berries, in that order of the data. Each made-up map stands after every map of the game in the order
+// of the data, so a program written for a map of the game counts on all three. In LATER, the best
+// program of the first maps and the patrol program are written for Third, and forestLoopWithStock for
+// Second, so the empty program alone counts on First. Both made-up maps measured are taken as walls,
+// with the patrol program as the thing program.
+const COUNTING_MAPS = {
+  countFirst: { ...TRIAL_MAP, name: "First" },
+  countSecond: { ...TRIAL_MAP, name: "Second", opensAfter: "countFirst" },
+  countThird: { ...TRIAL_MAP, name: "Third", opensAfter: "countSecond" },
+};
+const COUNTING_LADDER = Object.keys(COUNTING_MAPS);
+const COUNTING_PROGRAMS = [
+  "forestBest",
+  "emptyProgram",
+  "forestLoopWithStock",
+  "forestDeepSettledPatrol",
+];
+const LATER = {
+  forestBest: "countThird",
+  forestLoopWithStock: "countSecond",
+  forestDeepSettledPatrol: "countThird",
+};
+
+/**
+ * Runs `work` with the made-up maps laid and the programs of `written` written for the maps it names,
+ * and restores both once it has ended.
+ */
+async function withWrittenFor(written, work) {
+  const restore = applyOverlay({ MAPS: COUNTING_MAPS });
+  const kept = { ...REFERENCE_PROGRAM_MAPS };
+  Object.assign(REFERENCE_PROGRAM_MAPS, written);
+  try {
+    return await work();
+  } finally {
+    for (const id of Object.keys(written)) delete REFERENCE_PROGRAM_MAPS[id];
+    Object.assign(REFERENCE_PROGRAM_MAPS, kept);
+    restore();
+  }
+}
+
+/** The promises of the measurement of First and Second with the programs of `written` written for the maps it names, each made once. */
+const countingResults = new Map();
+function countingMeasurement(written) {
+  const key = JSON.stringify(written);
+  if (!countingResults.has(key))
+    countingResults.set(
+      key,
+      withWrittenFor(written, () =>
+        measureProgression({
+          mapIds: ["countFirst", "countSecond"],
+          ladder: COUNTING_LADDER,
+          seeds: SEEDS,
+          programIds: COUNTING_PROGRAMS,
+          thingProgramId: "forestDeepSettledPatrol",
+        }),
+      ),
+    );
+  return countingResults.get(key);
+}
+
+/** The row of `programId` on `mapId` in `result`. */
+function rowOf(result, mapId, programId) {
+  return result.rows.find(
+    (row) => row.mapId === mapId && row.programId === programId,
+  );
+}
+
+// Catches a map's best program chosen among every program measured, one written for a later map among
+// them, and the programs written for a map of the game left out of the maps after it.
+// decision: D-438 "A map's best reference program is the one that solves the largest share of the map runs measured among the reference programs written for that map or for a map that stands before it in the order of the rows of the game maps' data"
+test("a map's best program is the best of those written for it or for a map before it in the order of the data, and a program written for a later map does not count on it, however much it solves there", async () => {
+  const result = await countingMeasurement(LATER);
+  const first = result.maps.find((map) => map.mapId === "countFirst");
+  assert.ok(
+    rowOf(result, "countFirst", "forestBest").solved > 0,
+    "precondition: the program written for Third solves seeds of First",
+  );
+  assert.equal(first.bestProgramId, "emptyProgram");
+  assert.equal(first.bestShare, 0);
+  assert.equal(first.solvable, false);
+  const second = result.maps.find((map) => map.mapId === "countSecond");
+  assert.ok(
+    rowOf(result, "countSecond", "forestLoopWithStock").solved > 0,
+    "precondition: the program written for Second solves seeds of it",
+  );
+  assert.equal(second.bestProgramId, "forestLoopWithStock");
+  const control = await countingMeasurement({});
+  assert.equal(
+    control.maps.find((map) => map.mapId === "countFirst").solvable,
+    true,
+    "programs written for maps of the game count on every made-up map",
+  );
+});
+
+// Catches the opener's best share read from a program written for a map after the opener.
+// decision: D-448 "The best reference program of a map and that of the map that opens it are each the best of the programs written for that map or for a map before it"
+test("a map is compared with the best share of its opener among the programs that count on the opener", async () => {
+  const result = await countingMeasurement(LATER);
+  const second = result.maps.find((map) => map.mapId === "countSecond");
+  assert.equal(second.opener, "countFirst", "precondition");
+  assert.ok(
+    rowOf(result, "countFirst", "forestBest").solvedShare > 0,
+    "precondition: a program written for a later map solves part of the opener",
+  );
+  assert.equal(second.openerBestShare, 0);
+  assert.equal(second.harder, false);
+});
+
+// Catches the row without the thing taken from a program written for a map after the wall, and the
+// thing program left out where it is written for a later map.
+// decision: D-468 "Of those programs, the row without the thing takes only the ones written for the wall or for a map before it, as D-438 gives for a map's best reference program, while the program with the thing is measured on the wall whatever map it is written for."
+test("the row without the thing takes only the programs written for the wall or a map before it, and the thing program stands whatever map it is written for", async () => {
+  const result = await countingMeasurement(LATER);
+  const comparison = result.comparisons.find(
+    (each) => each.mapId === "countFirst",
+  );
+  for (const programId of ["forestBest", "forestLoopWithStock"])
+    assert.ok(
+      rowOf(result, "countFirst", programId).solved > 0,
+      `precondition: ${programId}, written for a later map, solves seeds of First`,
+    );
+  const [without, withThing] = comparison.rows;
+  assert.equal(without.programId, "emptyProgram");
+  assert.equal(withThing.programId, "forestDeepSettledPatrol");
+});
+
+// Catches a candidate map run by a program written for a map after it, which would bring a stock out of
+// a map that no program written for it or before it solves.
+// decision: D-477 "The candidate maps of a measured map are the maps that stand before it in the order of the rows of the game maps' data and that can be solved (D-438)."
+// decision: D-477 "The best reference program of a candidate, and that of its supplier, is the one D-438 gives for its map."
+test("a map no program written for it or before it solves is no candidate, though a program written for a later map solves it", async () => {
+  const control = await countingMeasurement({});
+  assert.equal(
+    rowOf(control, "countSecond", "forestLoopWithStock").stock.mapId,
+    "countFirst",
+    "precondition: where every program counts on First, its runs bring the stock out",
+  );
+  const result = await countingMeasurement(LATER);
+  const stock = rowOf(result, "countSecond", "forestLoopWithStock").stock;
+  assert.equal(stock.mapId, null);
+  assert.equal(stock.complete, false);
+  assert.deepEqual(
+    result.comparisons.find((each) => each.mapId === "countSecond").candidates,
+    [],
+  );
+});
+
+test("a map measured on which no program measured counts, a wall on which no program besides the thing program and its holders counts, and a program written for no map of the data are refused before any measurement", async () => {
+  // No map run can be made from these seeds, so a measurement that began would end in another error.
+  const given = { ladder: COUNTING_LADDER, seeds: null };
+  const refused = [
+    [
+      LATER,
+      { mapIds: ["countSecond"], programIds: ["forestBest"] },
+      /no program measured counts on countFirst/,
+    ],
+    [
+      LATER,
+      {
+        mapIds: ["countFirst"],
+        programIds: ["forestBest", "emptyProgram"],
+        thingProgramId: "emptyProgram",
+      },
+      /no program besides .*emptyProgram.* counts on countFirst/,
+    ],
+    [
+      { forestBest: "noSuchMap" },
+      { mapIds: ["countFirst"], programIds: ["forestBest"] },
+      /forestBest is written for no map of the data: noSuchMap/,
+    ],
+  ];
+  for (const [written, measurement, pattern] of refused)
+    await withWrittenFor(written, () =>
+      assert.rejects(
+        () => measureProgression({ ...given, ...measurement }),
+        pattern,
+        JSON.stringify(measurement),
+      ),
+    );
 });

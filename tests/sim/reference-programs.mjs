@@ -46,10 +46,12 @@ export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
 export const craft = (item) => ({ kind: "craft", item });
+export const drop = (item) => ({ kind: "drop", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const wrap = { kind: "wrap" };
 export const spark = { kind: "spark" };
+export const gust = { kind: "gust" };
 export const tend = (item) => ({ kind: "tend", item });
 export const pressure = (item) => ({ kind: "pressure", item });
 
@@ -717,8 +719,8 @@ export const forestBandages = program({
  * where it has none it builds one on the tile it stands on, since the sticks and berries of Zbocze lie
  * too sparse to look for a tile that holds both. With ten stones the backpack has room for five pieces
  * besides, so it keeps three sticks and two berries, and fetches them from the tiles it knows. It
- * takes eight sticks and seven berries from the chest and brings stone out, so the stone of the maps
- * after Zbocze comes from it.
+ * takes eight sticks and seven berries from the chest and brings stone out. The stone of the maps
+ * after Zbocze comes from the runs of the best program of Zbocze, `slopeStoneCarrier`, not from it.
  */
 export const slopeStoneKeeper = program({
   take: [
@@ -781,9 +783,10 @@ export const slopeStoneKeeper = program({
  * rope from the fibre of the map and the club from the stone it carries in, a stick and the rope: it
  * gathers fibre away from its campfire while it stands warm, above 36.6 degrees, walks from the
  * campfire to fibre it knows, and makes a club while it holds none in the backpack, so a second stone
- * gives a spare. It takes two stones, eight sticks and five berries from the chest; no map of the
- * chain that opens Las — jar gives stone, so in the check of the map it goes in without it and fights
- * with sticks.
+ * gives a spare. It takes two stones, eight sticks and five berries from the chest. Of the maps that
+ * stand before Las — jar in the game maps' data, Zbocze alone lays stone, so only its runs can bring
+ * stone to the check of the map; whether they do is not measured, and without stone the program makes
+ * no club and fights with sticks.
  */
 export const ravineClub = program({
   take: [
@@ -1037,6 +1040,357 @@ export const slopeToporekKeeper = program({
   ],
 });
 
+/**
+ * The groups of the two programs of Las — wyręb, whose fields do not renew: the settling program
+ * with the group "Walka" that casts „Iskra” first and the spell of Otulina below 36 degrees.
+ */
+function clearcutGroups() {
+  return withSparkInCombat(
+    withWrapWhenCold(settlingGroups({ fight: true, berries: 4 })),
+  );
+}
+
+/**
+ * For Las — wyręb: the program that stays at its field, as `clearcutGroups` gives, with eight sticks
+ * and seven berries taken from the chest.
+ */
+export const forestClearcutStay = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: clearcutGroups(),
+});
+
+/**
+ * The settling program that goes further when its field empties. Away from its campfire, before it
+ * walks back, it gathers up to four berries and four sticks, explores the tile it stands on while it
+ * holds fewer than four berries, and walks to berries and sticks it knows; below its other rules of
+ * stores it walks to berries and sticks, and wanders for them, while it holds fewer than four of
+ * either.
+ */
+function withForaging(groups) {
+  const further = {
+    "Miejsce na ognisko": (rules) => [
+      [itemBelow("berry", 4), gather("berry")],
+      [itemBelow("stick", 4), gather("stick")],
+      [itemBelow("berry", 4), explore],
+      [itemBelow("berry", 4), walkTo("berry")],
+      [itemBelow("stick", 4), walkTo("stick")],
+      ...rules,
+    ],
+    Zapasy: (rules) => [
+      ...rules,
+      [itemBelow("berry", 4), walkTo("berry")],
+      [itemBelow("stick", 4), walkTo("stick")],
+      [itemBelow("berry", 4), wander],
+      [itemBelow("stick", 4), wander],
+    ],
+  };
+  return groups.map((group) =>
+    further[group.name]
+      ? { ...group, rules: further[group.name](group.rules) }
+      : group,
+  );
+}
+
+/**
+ * For Las — wyręb: `forestClearcutStay` that goes further when its field empties, as `withForaging`
+ * gives, with the same take list.
+ */
+export const forestClearcutRoam = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: withForaging(clearcutGroups()),
+});
+
+/**
+ * The groups of the program of Pustkowie that lives with „Otul” and no campfire: it eats below 75 %,
+ * casts „Otul” below 36.5 degrees, and explores, gathers berries up to four, walks to berries it
+ * knows and wanders for more. Where `fight` is given, its rules stand in a group "Walka" below the
+ * eating.
+ */
+function wrapGroups({ fight } = {}) {
+  return [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    ...(fight ? [{ name: "Walka", rules: fight }] : []),
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("berry", 4), wander],
+      ],
+    },
+  ];
+}
+
+/** For Pustkowie, a map of frost with no stick: the program that lives with „Otul” alone. */
+export const wastelandWrap = program({
+  take: [["berry", 4]],
+  groups: wrapGroups(),
+});
+
+/** What a mage fights a creature with where it strikes with no club. */
+const SPARK_FIGHT = [
+  [always, spark],
+  [always, strike],
+  [always, kick],
+];
+
+/**
+ * For Pustkowie — legowisko, the program without „Podmuch”: that of Pustkowie with „Otul” that
+ * fights the bear with „Iskra”, with a stick where it has no energy for the spell, and with a kick
+ * where it has neither. It takes four berries and two sticks.
+ */
+export const wastelandDenFight = program({
+  take: [
+    ["berry", 4],
+    ["stick", 2],
+  ],
+  groups: wrapGroups({ fight: SPARK_FIGHT }),
+});
+
+/**
+ * For Pustkowie — legowisko, `wastelandDenFight` that ends each encounter with „Podmuch” while its
+ * nature energy reaches the price, before it would strike.
+ */
+export const wastelandDenGust = program({
+  take: [
+    ["berry", 4],
+    ["stick", 2],
+  ],
+  groups: wrapGroups({ fight: [[always, gust], ...SPARK_FIGHT] }),
+});
+
+/**
+ * For Las — wyręb: the program that makes „nosidło ze skóry” and „kaftan ze skóry” from the hides of
+ * the wolves it beats and brings them out, so that the maps after it can wear them. It lives with
+ * „Otul” and no campfire and fights as `wastelandDenFight` does. It makes the rope of the carrier from
+ * the fibre of the map and throws out the fangs of the wolves, which keeps room in the backpack. It
+ * takes eight berries and two sticks, gathers up to as many of each and up to three fibres, and wears
+ * neither of what it makes.
+ */
+export const forestClearcutMaker = program({
+  take: [
+    ["berry", 8],
+    ["stick", 2],
+  ],
+  bring: [["hideCarrier", 1], ["leatherTunic", 1], ...ALL_OUT],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    { name: "Walka", rules: SPARK_FIGHT },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Nosidło",
+      when: itemBelow("hideCarrier", 1),
+      rules: [
+        [always, craft("hideCarrier")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
+      name: "Kaftan",
+      when: itemBelow("leatherTunic", 1),
+      rules: [[always, craft("leatherTunic")]],
+    },
+    { name: "Łup", rules: [[always, drop("wolfFang")]] },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 8), gather("berry")],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("berry", 8), walkTo("berry")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+        [itemBelow("berry", 8), wander],
+        [itemBelow("fiber", 3), wander],
+      ],
+    },
+  ],
+});
+
+/**
+ * For Zbocze, with „nosidło ze skóry” on „Plecy”, which raises the height of the backpack (D-64): the
+ * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, and gathers
+ * stone up to ten, keeping them to the end. While it holds fewer than ten stones it throws the loot of
+ * a wolf out with „Wyrzuć — skóra wilka” and „Wyrzuć — kieł wilka”, so that the loot leaves room for
+ * the stones. While it holds no club it makes one, the rope for it from the fibre the chest holds,
+ * since Zbocze lays none, and brings the club out for the maps after it. It takes three fibres, five
+ * berries and two sticks, keeps five berries and brings the club and stone out.
+ */
+export const slopeStoneCarrier = program({
+  take: [
+    ["fiber", 3],
+    ["berry", 5],
+    ["stick", 2],
+  ],
+  bring: [
+    ["club", 1],
+    ["stone", 15],
+  ],
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    { name: "Walka", rules: SPARK_FIGHT },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    {
+      name: "Miejsce na kamień",
+      when: itemBelow("stone", 10),
+      rules: [
+        [always, drop("wolfHide")],
+        [always, drop("wolfFang")],
+      ],
+    },
+    {
+      name: "Tłuk",
+      when: itemBelow("club", 1),
+      rules: [
+        [always, craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 5), gather("berry")],
+        [itemBelow("stone", 10), gather("stone")],
+        [always, explore],
+        [itemBelow("berry", 5), walkTo("berry")],
+        [itemBelow("stone", 10), walkTo("stone")],
+        [itemBelow("berry", 5), wander],
+        [itemBelow("stone", 10), wander],
+      ],
+    },
+  ],
+});
+
+/**
+ * For Zbocze — grań, a map of deep frost with few sticks: the program that lives with „Otul” and,
+ * once its body falls below 35.6 degrees, lights a campfire, walks back to one it knows or builds one,
+ * and gathers sticks up to eight for it. It fights as `wastelandDenFight` does, takes seven berries
+ * and two sticks, and keeps seven berries and four sticks.
+ */
+function ridgeProgram() {
+  return program({
+    take: [
+      ["stick", 2],
+      ["berry", 7],
+    ],
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      { name: "Walka", rules: SPARK_FIGHT },
+      {
+        name: "Otul",
+        when: temperatureBelow(36.5),
+        rules: [[always, wrap]],
+      },
+      {
+        name: "Zimno",
+        when: temperatureBelow(35.6),
+        rules: [
+          [always, lightFire],
+          [always, walkToFire],
+          [always, craftFire],
+          [itemBelow("stick", 8), gather("stick")],
+          [itemBelow("stick", 8), walkTo("stick")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [itemBelow("berry", 7), gather("berry")],
+          [itemBelow("stick", 4), gather("stick")],
+          [itemBelow("berry", 7), walkTo("berry")],
+          [itemBelow("stick", 4), walkTo("stick")],
+          [itemBelow("berry", 7), wander],
+          [itemBelow("stick", 4), wander],
+        ],
+      },
+    ],
+  });
+}
+
+/** `ridgeProgram` with no clothing: the program of Zbocze — grań without the thing the wall asks for. */
+export const slopeRidgeFire = ridgeProgram();
+
+/** `ridgeProgram` that wears „kaftan ze skóry”, as its needs below name. */
+export const slopeRidgeTunic = ridgeProgram();
+
+/**
+ * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand, as its
+ * needs below name, and strikes the bear with the club first, with „Iskra” where it cannot strike with
+ * the club, with a stick where it has no energy for the spell, and with a kick where it has neither.
+ * Below 50 health it presses a bandage on the wound in a fight, with a rule that acts only for a
+ * character that bought „Ucisk”. Outside a fight it dresses below 70 health with a bandage of the
+ * backpack, which it makes from the moss of the map while it holds none. It lives with „Otul” and no
+ * campfire, and keeps eight berries and two sticks. Its list of what it takes names one stone, which
+ * the entry cap keeps out of Las — matecznik. The club it wears comes to its stock from a fed attempt
+ * of Zbocze, whose runs make it of the fibre their supplier brings, since no map lays the club
+ * (D-477).
+ */
+export const forestLairClub = program({
+  take: [["stone", 1]],
+  bring: ALL_OUT,
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    {
+      name: "Walka",
+      rules: [
+        [healthBelow(50), pressure("bandage")],
+        [always, strikeWith("club")],
+        ...SPARK_FIGHT,
+      ],
+    },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    DRESSING,
+    {
+      name: "Opatrunki",
+      when: itemBelow("bandage", 1),
+      rules: [
+        [always, craft("bandage")],
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 8), gather("berry")],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 8), walkTo("berry")],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 8), wander],
+        [itemBelow("stick", 2), wander],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1069,4 +1423,94 @@ export const REFERENCE_PROGRAMS = {
   forestDeepSparkBest,
   deadZoneClubAndBandages,
   slopeToporekKeeper,
+  forestClearcutStay,
+  forestClearcutRoam,
+  wastelandWrap,
+  wastelandDenFight,
+  wastelandDenGust,
+  forestClearcutMaker,
+  slopeStoneCarrier,
+  slopeRidgeFire,
+  slopeRidgeTunic,
+  forestLairClub,
+};
+
+/**
+ * The map each reference program is written for, by its identifier (D-427): the first map, in the order
+ * of the rows of the game maps' data, that it was written or needed for. The balance instrument's mode
+ * `progression` counts a program, where it chooses the best reference program of a map, only on that
+ * map and on the maps after it in that order (D-438), so a program written for a later map, with what
+ * that map's place in the ladder gives, never makes an earlier map look easy.
+ */
+export const REFERENCE_PROGRAM_MAPS = {
+  forestOldAcceptance: "forest",
+  forestNaive: "forestEdge",
+  forestDecent: "forestEdge",
+  forestBest: "forestEdge",
+  forestSettled: "forest",
+  forestLoopWithStock: "forest",
+  forestLoopWithStockV1: "forest",
+  forestDeepNaive: "forestDeep",
+  forestDeepDecent: "forestDeep",
+  forestDeepBest: "forestDeep",
+  forestDeepBestNoStock: "forestDeep",
+  forestSettledPatrol: "forest",
+  forestDeepSettledPatrol: "forestDeep",
+  measureFireOnly: "forest",
+  measureFireOnlyWithSticks: "forest",
+  emptyProgram: "forestEdge",
+  forestWorkingS6B3M3F3: "forest",
+  forestWorkingS5B3M6F0: "forest",
+  forestWorkingS5B3M6F0CampAtMoss: "forest",
+  forestWorkingS4B2M4F4: "forest",
+  deadZoneNoFire: "deadZone",
+  wastelandCleanFlame: "wasteland",
+  forestSettledVariantExample: "forest",
+  forestBandages: "forestDeep",
+  slopeStoneKeeper: "slope",
+  ravineClub: "forestRavine",
+  forestSettledWrap: "forestDeep",
+  forestDeepSparkBest: "forestDeep",
+  deadZoneClubAndBandages: "deadZone",
+  slopeToporekKeeper: "slope",
+  forestClearcutStay: "forestClearcut",
+  forestClearcutRoam: "forestClearcut",
+  wastelandWrap: "wasteland",
+  wastelandDenFight: "wastelandDen",
+  wastelandDenGust: "wastelandDen",
+  forestClearcutMaker: "forestClearcut",
+  slopeStoneCarrier: "slope",
+  slopeRidgeFire: "slopeRidge",
+  slopeRidgeTunic: "slopeRidge",
+  forestLairClub: "forestLair",
+};
+
+/**
+ * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
+ * `branches`, the identifiers of the passive branches it needs, those that open no action, and `gear`,
+ * the items it wears. A program that needs neither has no entry, and either list may be left out. The
+ * balance instrument's mode `progression` buys the branches from the character's practice and puts the
+ * gear on from the stock it brings out for the program (`balance/character.mjs`).
+ */
+export const REFERENCE_PROGRAM_NEEDS = {
+  wastelandCleanFlame: { branches: ["cleanFlame"] },
+  forestClearcutStay: { branches: ["strongerSpark"] },
+  forestClearcutRoam: { branches: ["strongerSpark"] },
+  wastelandWrap: { branches: ["longerWrap", "cheaperWrap"] },
+  wastelandDenFight: { branches: ["strongerSpark"] },
+  wastelandDenGust: { branches: ["strongerSpark"] },
+  forestClearcutMaker: { branches: ["secondSkin", "strongerSpark"] },
+  slopeStoneCarrier: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["hideCarrier"],
+  },
+  slopeRidgeFire: { branches: ["secondSkin", "strongerSpark"] },
+  slopeRidgeTunic: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["leatherTunic"],
+  },
+  forestLairClub: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["club"],
+  },
 };

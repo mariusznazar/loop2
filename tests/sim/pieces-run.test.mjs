@@ -43,7 +43,7 @@ const CLUB_MATERIALS = Object.fromEntries(
   ITEMS.club.recipe.uses.map(({ item, count }) => [item, count]),
 );
 
-/** The gear of a character with nothing on: the eight slots of the data, each holding none. */
+/** The gear of a character with nothing on: the nine slots of the data, each holding none. */
 const NO_GEAR = {
   mainHand: null,
   secondHand: null,
@@ -53,6 +53,7 @@ const NO_GEAR = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = Object.fromEntries(
   Object.keys(NO_GEAR).map((s) => [s, null]),

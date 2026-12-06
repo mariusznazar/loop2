@@ -4,6 +4,7 @@
 // D-455). The expected values are written out here, not read back from the data or the simulation.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { backpackText } from "../../dist/browser/view/body-row.js";
 import { gearLine, pieceWords } from "../../dist/browser/view/gear-lines.js";
 
@@ -16,6 +17,7 @@ const EMPTY = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NO_PIECES = {
   mainHand: null,
@@ -26,6 +28,7 @@ const NO_PIECES = {
   pocket1: null,
   pocket2: null,
   pocket3: null,
+  back: null,
 };
 const NEW = { stick: 0 };
 const NO_SKILLS = {};
@@ -140,6 +143,7 @@ function character(backpack, carryingCapacity = 15) {
     id: 1,
     at: { q: 0, r: 0 },
     traits: { carryingCapacity },
+    gear: newGear(),
     backpack: { stick: 0, berry: 0, moss: 0, fiber: 0, ...backpack },
   };
 }

@@ -10,9 +10,9 @@ through the public functions `newGame`, `setProgram`, `send`, `advanceMinutes`, 
 The new game of each start has an Understanding that holds everything the built data
 modules list, as `KNOWING_GAME_JS` in `program_fixture.py` gives it, so that the rules of the
 program stay what the check drives. Its solved maps include Skraj lasu, Las, Las — głębiej and
-Las — wataha, Las — głębiej II, Las — głębiej III and Las — jar, the prerequisites for each map of
-MAP_RESOURCES, Pustkowie and Martwa strefa among them (D-149); this input opens the maps without
-changing their generated tiles.
+Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Pustkowie, Zbocze and Las — jar,
+the prerequisites for the maps of MAP_RESOURCES that the check sends to (D-149); this input opens the
+maps without changing their generated tiles.
 
 Reading of the sentence:
 - a map run starts: the state a `send` returns, and the state a `restart` returns;
@@ -105,13 +105,24 @@ MAP_RESOURCES = {
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
     ),
+    "forestClearcut": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+    ),
     "wasteland": ({"id": "berry", "stock": 6},),
+    "wastelandDen": ({"id": "berry", "stock": 6},),
     "slope": (
         {"id": "stone", "stock": 15},
         {"id": "stick", "stock": 8},
         {"id": "berry", "stock": 6},
         {"id": "mushroom", "stock": 5},
         {"id": "herb", "stock": 5},
+    ),
+    "slopeRidge": (
+        {"id": "stick", "stock": 4},
+        {"id": "berry", "stock": 6},
     ),
     "forestLair": (
         {"id": "stick", "stock": 12},
@@ -182,7 +193,7 @@ for (const mapId of config.mapIds) {
     let state = game.setProgram(
       await newKnowingGame(game, join(simDirectory, 'game.js')), config.program).state;
     state = { ...state, solvedMaps: ['forestEdge', 'forest', 'forestDeep', 'forestPack',
-      'forestDeep2', 'forestDeep3', 'forestRavine'] };
+      'forestDeep2', 'forestDeep3', 'forestDeep4', 'wasteland', 'slope', 'forestRavine'] };
     state = game.createCharacter(state, config.characterName).state;
     const record = (how) => out.starts.push({ mapId, how, realMs,
       tiles: JSON.parse(JSON.stringify(state.run.tiles)) });

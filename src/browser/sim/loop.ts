@@ -1,3 +1,4 @@
+import { backpackCap } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { MAPS } from "./data/maps.js";
 import {
@@ -79,7 +80,7 @@ function beginRun(
   const equipment = takeTrip(
     program.tripPlan,
     chest,
-    traits.carryingCapacity,
+    backpackCap(character),
     map,
     chestPieces,
   );

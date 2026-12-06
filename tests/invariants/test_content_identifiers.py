@@ -56,8 +56,11 @@ ENTRIES = (
     {"kind": "map", "id": "forestDeep2", "name": "Las — głębiej II"},
     {"kind": "map", "id": "forestDeep3", "name": "Las — głębiej III"},
     {"kind": "map", "id": "forestDeep4", "name": "Las — głębiej IV"},
+    {"kind": "map", "id": "forestClearcut", "name": "Las — wyręb"},
     {"kind": "map", "id": "wasteland", "name": "Pustkowie"},
+    {"kind": "map", "id": "wastelandDen", "name": "Pustkowie — legowisko"},
     {"kind": "map", "id": "slope", "name": "Zbocze"},
+    {"kind": "map", "id": "slopeRidge", "name": "Zbocze — grań"},
     {"kind": "map", "id": "forestLair", "name": "Las — matecznik"},
     {"kind": "map", "id": "forestRavine", "name": "Las — jar"},
     {"kind": "map", "id": "deadZone", "name": "Martwa strefa"},
@@ -95,6 +98,7 @@ ENTRIES = (
     {"kind": "item", "id": "furTunic", "name": "kaftan z futra"},
     {"kind": "item", "id": "hideShield", "name": "tarcza ze skóry"},
     {"kind": "item", "id": "stoneHatchet", "name": "toporek"},
+    {"kind": "item", "id": "hideCarrier", "name": "nosidło ze skóry"},
     {"kind": "archetype", "id": "elementalMage", "name": "Mag żywiołów"},
 )
 

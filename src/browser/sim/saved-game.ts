@@ -122,9 +122,11 @@ import type {
  * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
  * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
  * (D-469, D-471, D-206). Version 18 holds the hints of the tutorial: those counted as shown and whether
- * the player has brought the hints back (D-482, D-206).
+ * the player has brought the hints back (D-482, D-206). Version 19 holds the ninth slot of the gear,
+ * „Plecy”, the item „nosidło ze skóry” among the items of the backpacks and the chest, and „Wyrzuć”
+ * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206).
  */
-export const SAVED_GAME_VERSION = 18;
+export const SAVED_GAME_VERSION = 19;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -763,12 +765,12 @@ function piece(value: unknown): Piece {
 
 /**
  * The pieces of a chest or a backpack, in the order they came into it: a list of pieces, no more of
- * them than `capacity`, as each piece counts as one (D-50, D-64). Whether the counts beside them hold
- * them is not compared here.
+ * them than `limit`, the chest's capacity or the backpack's height, as each piece counts as one
+ * (D-50, D-64). Whether the counts beside them hold them is not compared here.
  */
-function pieceList(value: unknown, capacity: number): Piece[] {
+function pieceList(value: unknown, limit: number): Piece[] {
   const pieces = list(value).map(piece);
-  if (pieces.length > capacity) refuse();
+  if (pieces.length > limit) refuse();
   return pieces;
 }
 
@@ -1172,16 +1174,17 @@ function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
 /**
  * The result of an encounter of a map run on the map `mapId`, with the gear, the backpack, their
  * pieces, the blows lost, the nature energy and the Otulina its turns left: a gear and its pieces as
- * any gear is read, a backpack and its pieces each within the carrying capacity of the map run's
- * character, `capacity`, and agreeing with its counts, blows below the limits of the data, the
- * practice, the energy and the Otulina as a map run's are read, turns of actions that character may
- * carry out there, by its `skills`, the order of the turns, the character first only with „Rozbłysk”
- * (D-140), and nothing that only a skill the map suppresses gives (D-120).
+ * any gear is read, a backpack and its pieces each within the height of the backpack of the character
+ * with the `traits` of the map run's character and the gear the result holds (D-64), and agreeing with
+ * its counts, blows below the limits of the data, the practice, the energy and the Otulina as a map
+ * run's are read, turns of actions that character may carry out there, by its `skills`, the order of
+ * the turns, the character first only with „Rozbłysk” (D-140), and nothing that only a skill the map
+ * suppresses gives (D-120).
  */
 function combatResult(
   value: unknown,
   mapId: MapId,
-  capacity: number,
+  traits: Traits,
   skills: CharacterSkills,
 ): CombatResult {
   const read = fields(value, [
@@ -1200,11 +1203,12 @@ function combatResult(
     "natureEnergy",
     "wrap",
   ]);
-  const left = backpack(read.backpack);
-  if (backpackCount(left) > capacity) refuse();
-  const leftPieces = pieceList(read.backpackPieces, capacity);
-  agreeCountsWithPieces(left, leftPieces);
   const held = gear(read.gear);
+  const height = backpackCap({ traits, gear: held });
+  const left = backpack(read.backpack);
+  if (backpackCount(left) > height) refuse();
+  const leftPieces = pieceList(read.backpackPieces, height);
+  agreeCountsWithPieces(left, leftPieces);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
   const outcome = combatOutcome(read.outcome, mapId);
@@ -1231,7 +1235,7 @@ function lastCombat(
   value: unknown,
   mapId: MapId,
   minute: number,
-  capacity: number,
+  traits: Traits,
   skills: CharacterSkills,
 ): LastCombat {
   const read = fields(value, [...COMBAT_KEYS, "result"]);
@@ -1240,7 +1244,7 @@ function lastCombat(
     result:
       read.result === null
         ? null
-        : combatResult(read.result, mapId, capacity, skills),
+        : combatResult(read.result, mapId, traits, skills),
   };
 }
 
@@ -1449,8 +1453,9 @@ const GAME_MAP_RUN_KEYS = [
 
 /**
  * A `MapRun`, with what the simulation follows in it: its character in the team, with skills its
- * archetype allows, every place on its tiles, one campfire a tile, an attack going on only with no
- * activity and before an end, an activity going on until it ends, and an end in its own game minute.
+ * archetype allows and a backpack that holds, all its items together, no more than its height (D-64),
+ * every place on its tiles, one campfire a tile, an attack going on only with no activity and before
+ * an end, an activity going on until it ends, and an end in its own game minute.
  * It holds nothing that only the actions or the branches of a skill its map suppresses give there
  * (D-120), while its character keeps the skills of its start, those suppressed included.
  */
@@ -1488,12 +1493,11 @@ function plainMapRun(
   );
   const carrying = traits(carried.traits);
   const carriedCounts = backpack(carried.backpack);
-  const carriedPieces = pieceList(
-    carried.backpackPieces,
-    backpackCap({ traits: carrying }),
-  );
-  agreeCountsWithPieces(carriedCounts, carriedPieces);
   const held = gear(carried.gear);
+  const height = backpackCap({ traits: carrying, gear: held });
+  if (backpackCount(carriedCounts) > height) refuse();
+  const carriedPieces = pieceList(carried.backpackPieces, height);
+  agreeCountsWithPieces(carriedCounts, carriedPieces);
   const heldPieces = gearPieces(carried.gearPieces);
   agreeGearWithPieces(held, heldPieces);
   const character: RunCharacter = {
@@ -1577,7 +1581,7 @@ function plainMapRun(
             read.lastCombat,
             mapId,
             minute,
-            backpackCap(character),
+            character.traits,
             character.skills,
           ),
     attackRandom: uint32(read.attackRandom),
@@ -1596,7 +1600,7 @@ function plainMapRun(
  * game minute; a count of game minutes for each kind of the closed list and for no other, summing to
  * the game minute, none counted to an action the run's map suppresses (D-120); and the items the
  * character entered with, read as a trip list is, in the order of the data's items and no more pieces
- * together than the character carries.
+ * together than the height of the backpack of the run's character (D-64).
  */
 function record(
   read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,
@@ -1627,7 +1631,7 @@ function record(
       order.indexOf(enteredWith[index - 1].item) < order.indexOf(entry.item),
   );
   const pieces = enteredWith.reduce((sum, entry) => sum + entry.count, 0);
-  if (!ordered || pieces > run.character.traits.carryingCapacity) refuse();
+  if (!ordered || pieces > backpackCap(run.character)) refuse();
   return { longestStreak, minutesByAction, enteredWith };
 }
 

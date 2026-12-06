@@ -3,8 +3,8 @@
 // one blow at each blow that reaches it with damage above 0 after the dodge, in its piece, and breaks at
 // its blows, leaving its slot with no event and no entry of the chronicle (D-481). The practice of „Unik
 // przed ciosem” counts only where the dodge itself removed some damage (D-193). Every expected number is
-// written out by hand: the wolf strikes 7 and the bear 20, a character starts with 100 health, and a
-// kick deals 3 to the wolf.
+// written out by hand: the wolf strikes 7, a character starts with 100 health, and a kick deals 3 to
+// the wolf.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -71,13 +71,13 @@ test("a wolf's blow of 7 deals 5 with a shield of reduction 2 in the second hand
   assert.equal(without.exchanges[0].creatureAction.characterHealth, 93);
 });
 
-test("a bear's blow of 20 deals 17 with a shield of reduction 3 in the second hand", () => {
+test("a wolf's blow of 7 deals 4 with a shield of reduction 3 in the second hand", () => {
   // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
   const run = fighting(KICK, { worn: shield(20, 3) });
-  const result = resolveCombat(run, "bear", KICK);
+  const result = resolveCombat(run, "wolf", KICK);
 
-  assert.equal(result.exchanges[0].creatureAction.damage, 17);
-  assert.equal(result.exchanges[0].creatureAction.characterHealth, 83);
+  assert.equal(result.exchanges[0].creatureAction.damage, 4);
+  assert.equal(result.exchanges[0].creatureAction.characterHealth, 96);
 });
 
 test("a shield in the backpack lowers no blow, the second hand being empty", () => {
