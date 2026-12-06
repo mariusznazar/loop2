@@ -115,6 +115,10 @@ test("each map's data name its region, and the region stands in the list of regi
     wasteland3: "Pustkowie",
     slope: "Zbocze",
     slopeRidge: "Zbocze",
+    slopeRidge2: "Zbocze",
+    slopeRidge3: "Zbocze",
+    slope2: "Zbocze",
+    slope3: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -145,6 +149,10 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "wasteland3",
     "slope",
     "slopeRidge",
+    "slopeRidge2",
+    "slopeRidge3",
+    "slope2",
+    "slope3",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -156,7 +164,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, each line of rungs growing by one rung after another, and the wolf pack opens the lair and Las — jar", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań and its own line of rungs, each line of rungs growing by one rung after another, and the wolf pack opens the lair and Las — jar", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -178,7 +186,12 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   assert.deepEqual(openedBy("wastelandDen"), ["wastelandDen2"]);
   assert.deepEqual(openedBy("wastelandDen2"), []);
   assert.deepEqual(openedBy("forestPack"), ["forestLair", "forestRavine"]);
-  assert.deepEqual(openedBy("slope"), ["slopeRidge"]);
+  assert.deepEqual(openedBy("slope"), ["slopeRidge", "slope2"]);
+  assert.deepEqual(openedBy("slopeRidge"), ["slopeRidge2"]);
+  assert.deepEqual(openedBy("slopeRidge2"), ["slopeRidge3"]);
+  assert.deepEqual(openedBy("slopeRidge3"), []);
+  assert.deepEqual(openedBy("slope2"), ["slope3"]);
+  assert.deepEqual(openedBy("slope3"), []);
   assert.deepEqual(openedBy("forestLair"), []);
   assert.deepEqual(openedBy("forestRavine"), ["deadZone"]);
   assert.deepEqual(openedBy("deadZone"), []);
@@ -421,6 +434,10 @@ test("the rungs of the game are named after the first map of their line with the
     wastelandDen2: "Pustkowie — legowisko II rozwiązane",
     wasteland2: "Pustkowie II rozwiązane",
     wasteland3: "Pustkowie III rozwiązane",
+    slopeRidge2: "Zbocze — grań II rozwiązane",
+    slopeRidge3: "Zbocze — grań III rozwiązane",
+    slope2: "Zbocze II rozwiązane",
+    slope3: "Zbocze III rozwiązane",
   };
   const names = {
     forestDeep2: "Las — głębiej II",
@@ -430,6 +447,10 @@ test("the rungs of the game are named after the first map of their line with the
     wastelandDen2: "Pustkowie — legowisko II",
     wasteland2: "Pustkowie II",
     wasteland3: "Pustkowie III",
+    slopeRidge2: "Zbocze — grań II",
+    slopeRidge3: "Zbocze — grań III",
+    slope2: "Zbocze II",
+    slope3: "Zbocze III",
   };
   for (const [id, name] of Object.entries(names)) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
@@ -450,6 +471,10 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "wastelandDen2",
     "wasteland2",
     "wasteland3",
+    "slopeRidge2",
+    "slopeRidge3",
+    "slope2",
+    "slope3",
   ];
   for (const id of rungs) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);

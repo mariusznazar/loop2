@@ -580,6 +580,55 @@ const ROWS = {
     completionText: "Zbocze — grań rozwiązane",
     opensAfter: "slope",
   },
+  // The rungs of Zbocze — grań grow colder, as the wall does: with no clothing the best program of the
+  // line, which lives with „Otul”, solves fewer of their map runs, and the program that wears „kaftan ze
+  // skóry” solves fewer of the colder one than of the one before it (D-448). The streak grows with the cold.
+  slopeRidge2: {
+    opensAfter: "slopeRidge",
+    ambientTemperature: -25,
+    solving: { streak: 570 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Dziewięć i pół godziny bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
+    completionText: "Zbocze — grań II rozwiązane",
+  },
+  slopeRidge3: {
+    opensAfter: "slopeRidge2",
+    ambientTemperature: -28,
+    solving: { streak: 600 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Dziesięć godzin bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
+    completionText: "Zbocze — grań III rozwiązane",
+  },
+  // The rungs of Zbocze keep the ten stones in the backpack at the completion: the best program of the
+  // line carries exactly ten, and a count above ten would stand unsolved until a program carries more. They
+  // grow harder by the cold and by the wolf, which comes oftener and sooner: the cold alone does not move
+  // that program, since the character built for the rung before has practice enough to keep warm.
+  slope2: {
+    opensAfter: "slope",
+    ambientTemperature: 0,
+    attackers: [{ id: "wolf", chancePerMinute: 0.008, cooldownMinutes: 180 }],
+    solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziewięć godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze II rozwiązane",
+  },
+  slope3: {
+    opensAfter: "slope2",
+    ambientTemperature: -2,
+    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
+    solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze III rozwiązane",
+  },
   forestLair: {
     name: "Las — matecznik",
     region: "Las",

@@ -1,4 +1,5 @@
-// The maps that lie mushrooms and herbs: Las — wataha, Zbocze and Las — jar (task question Q2, D-449).
+// The maps that lie mushrooms and herbs: Las — wataha, Zbocze and Las — jar (task question Q2, D-449), and
+// the rungs of Zbocze, which have the resources of the map that opens them (D-464).
 // The mushroom and the herb are appended at the end of each of their lists (Choice C18), after the
 // resources the map had. The test reads the data alone: it checks which maps hold the two resources,
 // that each lies on tiles, and the order of the lists. It expects none of the numbers of a map, since
@@ -7,14 +8,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 
-const gatheringMaps = ["forestPack", "slope", "forestRavine"];
+const gatheringMaps = [
+  "forestPack",
+  "slope",
+  "slope2",
+  "slope3",
+  "forestRavine",
+];
 const gathered = ["mushroom", "herb"];
 
 /** The identifiers of the resources a map lists, in the order the list gives them. */
 const resourceIds = (mapId) =>
   MAPS[mapId].resources.map((resource) => resource.id);
 
-test("each of the three maps holds a mushroom and an herb, each on tiles with a stock and a renewal", () => {
+test("each of these maps holds a mushroom and an herb, each on tiles with a stock and a renewal", () => {
   for (const mapId of gatheringMaps)
     for (const resourceId of gathered) {
       const entry = MAPS[mapId].resources.find(({ id }) => id === resourceId);
@@ -40,11 +47,11 @@ test("no other map of the game holds a mushroom or an herb", () => {
       for (const resourceId of gathered)
         assert.ok(
           !resourceIds(mapId).includes(resourceId),
-          `${mapId} holds a ${resourceId}, which only the three maps of the task hold`,
+          `${mapId} holds a ${resourceId}, which only the maps of the task and the rungs of Zbocze hold`,
         );
 });
 
-test("the mushroom and the herb are the last two resources of each of the three maps", () => {
+test("the mushroom and the herb are the last two resources of each of these maps", () => {
   assert.deepEqual(resourceIds("forestPack"), [
     "stick",
     "berry",
@@ -61,11 +68,10 @@ test("the mushroom and the herb are the last two resources of each of the three 
     "mushroom",
     "herb",
   ]);
-  assert.deepEqual(resourceIds("slope"), [
-    "stone",
-    "stick",
-    "berry",
-    "mushroom",
-    "herb",
-  ]);
+  for (const mapId of ["slope", "slope2", "slope3"])
+    assert.deepEqual(
+      resourceIds(mapId),
+      ["stone", "stick", "berry", "mushroom", "herb"],
+      mapId,
+    );
 });
