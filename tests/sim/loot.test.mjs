@@ -4,7 +4,7 @@
 // together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
 // is not beaten leaves loot, and the event of the loot follows the events of the turns (D-340). Expected
 // values are written out here from the rows of the data and the decision's examples: a backpack of 15
-// pieces, a wolf of 8 kicks and a bear of 10 blows of a club.
+// pieces, a wolf of 8 kicks and a bear of 6 blows of a club.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
@@ -222,7 +222,7 @@ test("a beaten wolf with the backpack at the height the item worn on „Plecy”
 
 test("a beaten bear puts its fur into the backpack", () => {
   // decision: D-480 "A beaten attack leaves the loot the data of its creature give — from each wolf 1 skin and 1 fang, from the bear 1 fur, always — as pieces of counted items, which come by themselves at the beating, with no action of the character, into the backpack in the order of the creature's row of data."
-  // The club of 12 damage and 20 blows beats the bear's 120 health in 10 strikes; the bear's 20 damage a turn
+  // The club of 12 damage and 20 blows beats the bear's 70 health in 6 strikes; the bear's 12 damage a turn
   // needs the character's 300 health to last them, so the beating is the one this test reads.
   const { run, events } = resolve({
     program: CLUB,

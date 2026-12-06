@@ -13006,7 +13006,7 @@ mage stays where it stands.
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light
   other than the stick, „Zjedz” with a food other than the berry, „Zbierz” and „Obchód” with
-  mushrooms or herbs as the target and „Wyrzuć — {rzecz}”, which no test holds yet, an agent compares a change with the
+  mushrooms or herbs as the target and „Wyrzuć — {rzecz}”, which the case of `tests/view/scene-picture.test.mjs` named „„Wyrzuć — {rzecz}” leads the mage nowhere: it stays where it stands, as with „Zjedz” and „Wytwórz” with an item as the target” holds only as the mage staying where it stands, an agent compares a change with the
   part no test holds:
   - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zbierz — Grzyb”
     leaving it where it stands; „Wyrzuć — Patyk” leaving it where it stands

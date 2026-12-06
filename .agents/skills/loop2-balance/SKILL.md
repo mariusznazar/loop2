@@ -118,7 +118,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (35 programs, about 1
+   It prints one row for each map the overlay adds and each reference program (40 programs, about 1
    minute for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
    with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
@@ -419,9 +419,10 @@ for that same other measurement.
 - A `sweep` of 500 seeds takes a few seconds.
 - `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 30 reference
   programs took 56 seconds; on one thread, before the change, 284 seconds.
-- A run of `progression` over every map, or narrowed to a map that stands late in the data, has no
-  measured time: each map is measured with every map before it, and neither run has been timed so.
-  Run it in the background and note its time.
+- A run of `progression` over every map, on seeds 1-500 with the 40 reference programs, took 8 min
+  44 s on 18 threads (`--jobs 18`); on seeds 1-100 it took 4 min 50 s. A run narrowed to a map that
+  stands late in the data has no measured time: each map is measured with every map before it, so
+  run it in the background and note its time.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
   measurement of each map that another map opens, from its opener's character: a run that names
   `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`

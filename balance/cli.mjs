@@ -123,7 +123,8 @@ ${Object.entries(COMMAND_FLAGS)
 --chest       the pieces in the chest, as stick=8,berry=7
 --practice    the practice of the character's skills, as smallItemGathering=80
 --ranks       the bought ranks of the branches, as keenEye=3
---gear        the gear of the character at the start of each map run, as mainHand=stick (a slot and an item that fits it)
+--gear        the gear of the character at the start of each map run, as mainHand=stick (a slot and an item that fits it);
+              for progression, the gear a reference program names is put on over it
 --overlay    overlay files laid on the game's data for the measurement; repeat the flag or list them
 --cap         game minutes after which a map run is given up
 --hours       real hours of the loop's readings, as 8,24,72

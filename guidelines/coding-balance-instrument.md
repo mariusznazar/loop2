@@ -16,6 +16,7 @@ kodowania.
 | -------------------------- | -------- | -------- |
 | `balance/engine.mjs`       | exemplar | D-437    |
 | `balance/campaign.mjs`     | copy     | —        |
+| `balance/character.mjs`    | copy     | —        |
 | `balance/check-map.mjs`    | copy     | —        |
 | `balance/cli.mjs`          | copy     | —        |
 | `balance/describe.mjs`     | copy     | —        |
