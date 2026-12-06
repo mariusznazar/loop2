@@ -505,15 +505,17 @@ const ROWS = {
     completionText: "Zbocze rozwiązane",
     opensAfter: "forestDeep",
   },
-  // The wall of clothing (question 1.1): a map of frost with few sticks, where a body without clothes cools
-  // and the player must wear some to pass the streak. It holds no stone, so no club can be made here.
+  // The wall of clothing (question 1.1): a map with few sticks and a frost so deep that „Otul” alone does
+  // not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the cooling
+  // (D-58), it does. It never refuses a character without clothing (D-448), and the frost makes it
+  // harder than Zbocze, which opens it (D-448). It holds no stone, so no club can be made here.
   slopeRidge: {
     name: "Zbocze — grań",
     region: "Zbocze",
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 0,
+    ambientTemperature: -20,
     stepMinutes: 8,
     resources: [
       { id: "stick", density: 0.2, stock: 4, renewMinutes: 40 },
