@@ -236,8 +236,9 @@ test("with no map named the catalog holds the open maps alone, the solved ones f
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(newTeamOf("Ala")));
     assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Skraj lasu"]);
+    // Las holds ten maps of the game's data, from Skraj lasu to Las — jar in the order D-466 gives.
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 9",
+      "Las · 0 z 10",
     ]);
     assert.equal(
       text(page.root, ".maps-card-area"),
@@ -1021,7 +1022,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut",
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
   // decision: D-180 "The card of a map shows what of the plan enters"
-  // decision: D-188 "On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the character's carrying capacity"
+  // decision: D-188 "On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64)"
   const copy = structuredClone(MAPS.forest);
   try {
     MAPS.forest.carryIn = 5;

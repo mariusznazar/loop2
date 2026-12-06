@@ -462,7 +462,21 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     wayOnButtons(runOf({ mapId: "forestRavine", completion: { minute: 540 } })),
     [{ mapId: "deadZone", text: "Otwarte: Martwa strefa →" }],
   );
-  for (const mapId of ["forestLair", "slope", "wasteland", "deadZone"])
+  // Las — głębiej IV opens Las — wyręb, the map the data gives it (forestDeep4 in the maps' data, opensAfter).
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "forestDeep4", completion: { minute: 600 } })),
+    [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
+  );
+  // Pustkowie opens Pustkowie — legowisko, and Zbocze opens Zbocze — grań (their opensAfter in the maps' data, D-466).
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
+    [{ mapId: "wastelandDen", text: "Otwarte: Pustkowie — legowisko →" }],
+  );
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "slope", completion: { minute: 540 } })),
+    [{ mapId: "slopeRidge", text: "Otwarte: Zbocze — grań →" }],
+  );
+  for (const mapId of ["forestLair", "deadZone"])
     assert.deepEqual(
       wayOnButtons(runOf({ mapId, completion: { minute: 600 } })),
       [],
