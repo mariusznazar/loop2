@@ -68,7 +68,7 @@ export function HintsSection() {
         </figure>
         <p className="hint-reasons">
           {reason(
-            "Wyłączony: nie dotyczy, stojącą podpowiedź zawsze da się zamknąć (D-482).",
+            "Wyłączony: ramka nie jest przyciskiem i nie ma stanu wyłączenia; jej „✕” jest poza zasięgiem, gdy okno reguły albo grupy reguł zakrywa go w całości, więc wtedy nie widać go i nie ma wyglądu wyłączenia; zakryty tylko w części zostaje w zasięgu (D-482).",
           )}{" "}
           {reason("Błąd: nie dotyczy, ramka nie ma wpisu.")}{" "}
           {reason(
