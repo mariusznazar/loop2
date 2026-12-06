@@ -6318,18 +6318,18 @@ Pustkowie is let through as the one map that is not harder than the map that ope
 
 ### D-449 — Which numbers of a map are requirements of the game?
 
-A number of a map is a requirement of the game only where a decision or an invariant of the foundation names it, for that map or for every map, the order of maps that the decision on how a map may differ from the map that opens it gives and the solving that D-438 gives included. Beyond those, the share of a map's runs that is solved, with the thing a wall asks for or without it, and what its earning loop takes from the chest and puts into it are no requirement of the game.
+A number of a map is a requirement of the game only where a decision or an invariant of the foundation names it, for that map or for every map, the order of maps that the decision on how a map may differ from the map that opens it gives and the solving that D-438 gives included. Beyond those, the share of a map's runs that is solved, with the thing a wall asks for or without it, and what its earning loop takes from the chest and puts into it are no requirement of the game. A map already in the game keeps its numbers when a new map overturns the check of D-438 or D-448 for it: the new map is retuned or, where it stands in a line of rungs, that line is shortened.
 
 - **Scope:** simulation · balance-tools
 - **Based on:** none
 - **Relations:** derives from D-448 · derives from D-438
 - **Verification:** an agent compares a change with the decision:
-  - complies: the resources of a new map set by the change as its check needs them, with no decision or invariant naming them and no test expecting them; a test of the simulation that expects the numbers D-388 names for Las and Las — głębiej
-  - violates: a test or a decision that expects the share of a map's runs solved, or what its earning loop takes from the chest and puts into it, where no decision or invariant names that number; a new map whose number a decision or an invariant names changed with no change of that decision or invariant
+  - complies: the resources of a new map set by the change as its check needs them, with no decision or invariant naming them and no test expecting them; a test of the simulation that expects the numbers D-388 names for Las and Las — głębiej; a rung that makes the check of D-448 fail for a map standing after it in the data, retuned or dropped from its line of rungs, the numbers of that map left as they are
+  - violates: a test or a decision that expects the share of a map's runs solved, or what its earning loop takes from the chest and puts into it, where no decision or invariant names that number; a new map whose number a decision or an invariant names changed with no change of that decision or invariant; a map already in the game made harder or easier in its numbers only so that the check of D-438 or D-448 passes for it after a new map has been added before it
 - **Origin:** none
 
-*Rationale:* a map has to stand in an order of growing difficulty and to be solvable, and the numbers that a decision or an invariant names are what tests may expect, as D-388 holds the numbers of Las and Las — głębiej; all other numbers of a map are data of the moment. Tuning the share solved, the resources or the balance of the earning loop of each map while the game has few maps costs work that the maps added later overturn, so the game optimises them when its maps are many. Accepted with it: a map may enter the game hard for the character built from what the maps before it gave, which nothing in the foundation checks and which shows only in play.
-*Rejected:* a share of a map's runs that the map must reach as a requirement, of 90 % of the seeds already, measured with what the game gives when the map enters — each change would tune its map to the items of the day, which later changes alter anyway, and a wall that enters before its thing would have to be easy without it; the resources of Las — wataha fixed as a requirement, its moss absent or present — no cost to the product known.
+*Rationale:* a map has to stand in an order of growing difficulty and to be solvable, and the numbers that a decision or an invariant names are what tests may expect, as D-388 holds the numbers of Las and Las — głębiej; all other numbers of a map are data of the moment. Tuning the share solved, the resources or the balance of the earning loop of each map while the game has few maps costs work that the maps added later overturn, so the game optimises them when its maps are many. A map already in the game keeps its numbers when a new map overturns its check, because an old map made harder only so that the instrument passes it is made harder for the measure, not for the player (D-438), so it is the new map that is retuned, or its line shortened. Accepted with it: a map may enter the game hard for the character built from what the maps before it gave, which nothing in the foundation checks and which shows only in play; and a line of rungs may come out shorter than its place in the ladder would give it, where the check of a map after it allows no longer one.
+*Rejected:* a share of a map's runs that the map must reach as a requirement, of 90 % of the seeds already, measured with what the game gives when the map enters — each change would tune its map to the items of the day, which later changes alter anyway, and a wall that enters before its thing would have to be easy without it; the resources of Las — wataha fixed as a requirement, its moss absent or present — no cost to the product known; the numbers of a map already in the game changed only as far as the check needs, every change listed — old maps change, against the human's remark on the first version of an earlier task that an old map is not made harder to please the instrument.
 
 ### D-464 — How does a rung stand in the game's data?
 
@@ -6377,6 +6377,21 @@ A new map stands in the order of the game maps' data right after the last map th
 
 *Rationale:* after a completion of Las — głębiej the view „Dokąd” of the catalog and the end-of-run window show Las — wataha first and Las — głębiej II under it, and after a completion of the wolf pack „Dokąd” shows the rung in progress above the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order.
 *Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands under the rung in „Dokąd” and in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack „Dokąd” shows the lair, which no program solves until the change that sets its numbers (D-438), above the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks.
+
+### D-485 — How many rungs does a line of rungs have that grows from a wall or from a map with a new rule?
+
+A line of rungs (D-465) that grows from a wall, or from a map that brings a new rule into its solving condition (D-448), has from one to three rungs.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-448 · derives from D-465
+- **Verification:** an agent compares a change with the decision:
+  - complies: Las — głębiej, which brought combat into its solving condition, with its line of the three rungs II, III and IV; a line of one rung growing from a wall; a wall with no line of rungs yet, which this decision leaves as it is
+  - violates: a line of four rungs or more growing from a wall or from a map that brings a new rule into its solving condition, as a rung Las — głębiej V added behind the three rungs of Las — głębiej while this decision stands as it is
+- **Origin:** none
+
+*Rationale:* the ladder is made of stages of growing numbers between the walls, and a wall, which asks for something new (D-448), has to come again after a few maps. A short line behind each wall and each map that brings a new rule gives the player stages of numbers alone and then the next map that asks for something new, where a long line in one place would hold the walls far apart and make that stretch of the ladder monotonous. Accepted with it: the ladder holds more lines than a few long ones would, each rung a row written by hand (D-464) and a check of its own (D-448), so the tuning costs more; and a line stops at three rungs where its check would allow a fourth.
+*Rejected:* long lines of rungs in a few places — cheaper tuning, but a monotonous ladder and no wall every few maps; the length of each line left to the work that adds it, bound only by the total number of maps — no cost to the product known.
 
 ## Team, body, death and resurrection
 
@@ -14160,7 +14175,8 @@ the drawing of the map jump in a map run, at a fast pace too, and back when its 
 line of the screen of a map run held for the hints — its height is taken with no hint too, which
 pushes the map lower on the phone, and a hint does not stand at the place it speaks of; a „✕” out
 of reach under a window over any part of its frame and not shown while it is so, in place of one
-that works while it is seen — no cost to the product known.
+that works while it is seen — a button that is seen has to work, and hiding it hides from the player
+the closing of a hint that is still seen.
 
 ## Withdrawn identifiers
 
