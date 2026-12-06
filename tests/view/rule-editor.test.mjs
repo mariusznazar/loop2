@@ -1769,7 +1769,9 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
     assert.equal(timeOf("Obchód"), "40 min");
     assert.equal(timeOf("Wyrzuć"), "1 min");
     assert.equal(
-      cellNamed(panel, "Wyrzuć").querySelector(".icon-mask").style.getPropertyValue("--icon"),
+      cellNamed(panel, "Wyrzuć")
+        .querySelector(".icon-mask")
+        .style.getPropertyValue("--icon"),
       'url("/icons/trash-can.svg")',
     );
     assert.equal(timeOf("Opatrz"), `${ACTIONS.tend.minutes} min`);
@@ -1901,11 +1903,18 @@ test("„Wyrzuć” with an item as the target shows no price at its cell, one p
 
 test("a „Wyrzuć — {rzecz}” rule of the copy with none of the thing in the backpack names the lack in its row during a map run", async () => {
   // decision: D-380 "„Wyrzuć — {rzecz}” with none in the backpack reads „brakuje 1 × {rzecz}”."
-  const created = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+  const created = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ala",
+  ).state;
   const program = twoGroups();
   program.groups[0].rules = [rule(1, ALWAYS, { kind: "drop", item: "stick" })];
   const set = setProgram(created, program).state;
-  const sent = send(set, { mapId: "forest", characterId: 1 }, 1760000000000).state;
+  const sent = send(
+    set,
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
   await withPage(async (page) => {
     await mount(page, sent.run.copy.program, {
       state: sent,

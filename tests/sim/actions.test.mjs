@@ -939,7 +939,7 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
     practice: {},
     death: undefined,
   });
-  const nothing ={ conditions: [], creatures: [], trees: [], items: [] };
+  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
   const gathering = discover(
     { ...nothing, actions: ["craft"] },
     minuteRun(36, { fiber: 0 }),
