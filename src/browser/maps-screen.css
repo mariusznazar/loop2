@@ -406,10 +406,12 @@
  * The space under the heading keeps the frame of hint 1, which grows upward from the list „Program:” of
  * the first character (`.maps-who-program > .hint-place` below), off the heading also where that
  * character runs no earning loop, so that its name and resurrection line alone stand under the frame.
- * It stands with no hint too, since a hint moves nothing (D-482).
+ * It stands with no hint too, since a hint moves nothing (D-482). The step `--space-l` also keeps the focus
+ * outline of the heading, which reaches 4 px below it (`--focus-width` and `--focus-offset`), wholly above
+ * that frame, in both layouts.
  */
 .maps-who-heading {
-  margin: 0 0 var(--space-m);
+  margin: 0 0 var(--space-l);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-label);
