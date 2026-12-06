@@ -969,6 +969,54 @@ test("„Wejdzie: …” is what a send takes from the chest, at an unsolved map
 });
 
 // D-188: no map of the data cuts a plan today, so the case gives Las an entry cap for its length.
+test("the height of the backpack, raised by the item worn on „Plecy”, is what „Wejdzie: …” and the clipped-plan warning read", async () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
+  await withPage(async (page) => {
+    const map = MAPS.forest;
+    MAPS.forest = { ...map, carryIn: 18 };
+    try {
+      const plan = { take: [{ item: "stick", count: 20 }], bring: [] };
+      const bare = withPlan(withChest(teamOf("Ala"), { stick: 25 }), plan);
+      const wearing = {
+        ...bare,
+        team: {
+          ...bare.team,
+          characters: bare.team.characters.map((character) => ({
+            ...character,
+            gear: { ...character.gear, back: "hideCarrier" },
+          })),
+        },
+      };
+      const enters = () => text(page.root, ".maps-who-enters");
+      const warning = () =>
+        page.root.querySelector(".maps-who-member .trip-warning")?.textContent;
+      const { screen } = await mount(page, propsOf(bare, "forest"));
+      assert.equal(
+        enters(),
+        "Wejdzie: patyk 15",
+        "bare, the height is the carrying capacity",
+      );
+      assert.equal(
+        warning(),
+        undefined,
+        "the map's cap 18 is above 15, so no line",
+      );
+      await inAct(() => screen.update(propsOf(wearing, "forest")));
+      assert.equal(
+        enters(),
+        "Wejdzie: patyk 18",
+        "worn, the height is 20, and the map lets 18 in",
+      );
+      assert.equal(
+        warning(),
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+      );
+    } finally {
+      MAPS.forest = map;
+    }
+  });
+});
+
 test("a map that cuts the plan shows the clipped-plan line and what enters cut", async () => {
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"

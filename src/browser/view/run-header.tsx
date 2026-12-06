@@ -11,6 +11,7 @@
  * areas are not its. Nothing runs when the module is imported.
  */
 import type { CSSProperties } from "react";
+import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS } from "../sim/data/maps.js";
 import { solvingRequirements } from "../sim/run.js";
@@ -72,7 +73,7 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
   const requirements = solvingRequirements(run, map);
   const warning = tripWarning(
     run.copy.program.tripPlan,
-    run.character.traits.carryingCapacity,
+    backpackCap(run.character),
     map,
   );
   return (

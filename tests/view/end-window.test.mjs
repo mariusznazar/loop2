@@ -665,6 +665,41 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
   });
 });
 
+// Catches the warning of a cut trip plan that reads the carrying capacity where the backpack's
+// height, which the item worn on „Plecy” raises, is the cap (D-64, D-188).
+test("the warning of a cut trip plan reads the height of the backpack, raised by the item worn on „Plecy”", async () => {
+  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
+  await withPage(async ({ document }) => {
+    const map = MAPS.forest;
+    MAPS.forest = { ...map, carryIn: 18 };
+    try {
+      const worn = {
+        ...DIED,
+        run: {
+          ...DIED.run,
+          character: {
+            ...DIED.run.character,
+            gear: { ...DIED.run.character.gear, back: "hideCarrier" },
+          },
+        },
+      };
+      const cut = setProgram(worn, {
+        ...worn.run.copy.program,
+        tripPlan: { take: [{ item: "stick", count: 20 }], bring: [] },
+      }).state;
+      const { container, show } = await draw(document, cut);
+      assert.equal(
+        container.querySelector(".trip-warning")?.textContent,
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+      );
+      await show(DIED);
+      assert.equal(container.querySelector(".trip-warning"), null);
+    } finally {
+      MAPS.forest = map;
+    }
+  });
+});
+
 // Catches a button that asks for the wrong act, for two, or for none, and „Otwarte: …” that does
 // not name its map (D-368, D-313).
 test("„✕”, „Restart”, „Zakończ”, „Otwarte: …” and „Dodaj regułę z tym” ask for their own control and nothing else", async () => {

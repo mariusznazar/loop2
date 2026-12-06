@@ -25,6 +25,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { backpackCap } from "../sim/character.js";
 import { HINTS, type HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
@@ -259,7 +260,7 @@ function CharacterRow({
   const program = rowProgram(state, id);
   const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
-  const capacity = character.traits.carryingCapacity;
+  const capacity = backpackCap(character);
   const resurrection = resurrectionLine(state.team, nowMs);
   const warning = tripWarning(plan, capacity, map);
   const emptyLoop = solved ? emptyLoopMark(plan) : null;

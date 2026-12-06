@@ -14,6 +14,7 @@
  * after a DOM module's pattern (D-265). Nothing runs when the module is imported.
  */
 import { useEffect, useId, useRef, type CSSProperties } from "react";
+import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { ADD_RULE_REASON } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/game.js";
@@ -109,7 +110,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const shares = timeShares(run);
   const warning = tripWarning(
     run.copy.program.tripPlan,
-    run.character.traits.carryingCapacity,
+    backpackCap(run.character),
     map,
   );
   const paragraph = run.lastCombat === null ? null : combatText(run.lastCombat);
