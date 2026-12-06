@@ -715,6 +715,50 @@ const ROWS = {
       "renewSpell",
     ],
   },
+  // The rungs of Martwa strefa keep its suppressed spells and its heat, as every rung keeps what its opener
+  // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number
+  // of attacks to beat grows with the streak and moves the share little, since the wolves come often enough
+  // that the streak is what a character must live through. They stand after Martwa strefa and before the
+  // rungs of Las — jar, which opens it (D-466).
+  deadZone2: {
+    opensAfter: "deadZone",
+    attackers: [{ id: "wolf", chancePerMinute: 0.036, cooldownMinutes: 28 }],
+    solving: { streak: 570, defeatedAttacks: 4 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i cztery pokonane wilki.",
+    completionText: "Martwa strefa II rozwiązana",
+  },
+  deadZone3: {
+    opensAfter: "deadZone2",
+    attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 26 }],
+    solving: { streak: 600, defeatedAttacks: 5 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści wilka",
+    goalText: "Dziesięć godzin bez zmiany programu i pięć pokonanych wilków.",
+    completionText: "Martwa strefa III rozwiązana",
+  },
+  // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.
+  forestRavine2: {
+    opensAfter: "forestRavine",
+    attackers: [{ id: "fox", chancePerMinute: 0.02, cooldownMinutes: 70 }],
+    solving: { streak: 570, defeatedAttacks: 3 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i trzy pokonane lisy.",
+    completionText: "Las — jar II rozwiązany",
+  },
+  forestRavine3: {
+    opensAfter: "forestRavine2",
+    attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
+    solving: { streak: 600, defeatedAttacks: 4 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
+    goalText: "Dziesięć godzin bez zmiany programu i cztery pokonane lisy.",
+    completionText: "Las — jar III rozwiązany",
+  },
 } as const satisfies Record<string, MapRow>;
 
 /**

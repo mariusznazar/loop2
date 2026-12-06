@@ -122,6 +122,10 @@ test("each map's data name its region, and the region stands in the list of regi
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
+    deadZone2: "Pustkowie",
+    deadZone3: "Pustkowie",
+    forestRavine2: "Las",
+    forestRavine3: "Las",
   });
   for (const region of Object.values(regionOf)) {
     assert.ok(REGIONS.includes(region), region);
@@ -156,6 +160,10 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestLair",
     "forestRavine",
     "deadZone",
+    "deadZone2",
+    "deadZone3",
+    "forestRavine2",
+    "forestRavine3",
   ]);
   assert.equal(MAPS.forestEdge.opensAfter, undefined);
   for (let at = 1; at < ids.length; at += 1) {
@@ -164,7 +172,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań and its own line of rungs, each line of rungs growing by one rung after another, and the wolf pack opens the lair and Las — jar", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań and its own line of rungs, each line of rungs growing by one rung after another, the wolf pack opens the lair and Las — jar, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -193,8 +201,12 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   assert.deepEqual(openedBy("slope2"), ["slope3"]);
   assert.deepEqual(openedBy("slope3"), []);
   assert.deepEqual(openedBy("forestLair"), []);
-  assert.deepEqual(openedBy("forestRavine"), ["deadZone"]);
-  assert.deepEqual(openedBy("deadZone"), []);
+  assert.deepEqual(openedBy("forestRavine"), ["deadZone", "forestRavine2"]);
+  assert.deepEqual(openedBy("deadZone"), ["deadZone2"]);
+  assert.deepEqual(openedBy("deadZone2"), ["deadZone3"]);
+  assert.deepEqual(openedBy("deadZone3"), []);
+  assert.deepEqual(openedBy("forestRavine2"), ["forestRavine3"]);
+  assert.deepEqual(openedBy("forestRavine3"), []);
 });
 
 /** A made-up map that opens made-up rungs: its numbers are the test's, not the game's. */
@@ -438,6 +450,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III rozwiązane",
     slope2: "Zbocze II rozwiązane",
     slope3: "Zbocze III rozwiązane",
+    deadZone2: "Martwa strefa II rozwiązana",
+    deadZone3: "Martwa strefa III rozwiązana",
+    forestRavine2: "Las — jar II rozwiązany",
+    forestRavine3: "Las — jar III rozwiązany",
   };
   const names = {
     forestDeep2: "Las — głębiej II",
@@ -451,6 +467,10 @@ test("the rungs of the game are named after the first map of their line with the
     slopeRidge3: "Zbocze — grań III",
     slope2: "Zbocze II",
     slope3: "Zbocze III",
+    deadZone2: "Martwa strefa II",
+    deadZone3: "Martwa strefa III",
+    forestRavine2: "Las — jar II",
+    forestRavine3: "Las — jar III",
   };
   for (const [id, name] of Object.entries(names)) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
@@ -475,6 +495,10 @@ test("each rung of the game has the resources in the same order, the attackers, 
     "slopeRidge3",
     "slope2",
     "slope3",
+    "deadZone2",
+    "deadZone3",
+    "forestRavine2",
+    "forestRavine3",
   ];
   for (const id of rungs) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
@@ -490,6 +514,7 @@ test("each rung of the game has the resources in the same order, the attackers, 
     );
     assert.equal(rung.region, opener.region, id);
     assert.equal(rung.recordCreature, opener.recordCreature, id);
+    assert.deepEqual(rung.suppresses, opener.suppresses, id);
     for (const resource of rung.resources) {
       assert.ok(
         resource.density > 0,
