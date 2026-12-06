@@ -765,12 +765,12 @@ function piece(value: unknown): Piece {
 
 /**
  * The pieces of a chest or a backpack, in the order they came into it: a list of pieces, no more of
- * them than `capacity`, as each piece counts as one (D-50, D-64). Whether the counts beside them hold
- * them is not compared here.
+ * them than `limit`, the chest's capacity or the backpack's height, as each piece counts as one
+ * (D-50, D-64). Whether the counts beside them hold them is not compared here.
  */
-function pieceList(value: unknown, capacity: number): Piece[] {
+function pieceList(value: unknown, limit: number): Piece[] {
   const pieces = list(value).map(piece);
-  if (pieces.length > capacity) refuse();
+  if (pieces.length > limit) refuse();
   return pieces;
 }
 
