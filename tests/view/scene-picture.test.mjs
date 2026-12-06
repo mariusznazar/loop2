@@ -173,6 +173,12 @@ test("Wytwórz and Opatrz with an item as the target leave the mage where it sta
   assert.deepEqual(goalOf(doing({ kind: "tend", item: "bandage" })), STAYS);
 });
 
+test("„Wyrzuć — {rzecz}” leads the mage nowhere: it stays where it stands, as with „Zjedz” and „Wytwórz” with an item as the target", () => {
+  // decision: D-318 "„Wyrzuć — {rzecz}” leads it nowhere either, and the mage stays where it stands"
+  assert.deepEqual(goalOf(doing({ kind: "drop", item: "stick" })), STAYS);
+  assert.deepEqual(goalOf(doing({ kind: "drop", item: "bandage" })), STAYS);
+});
+
 test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", () => {
   // decision: D-318 "Where its action leads nowhere"
   assert.deepEqual(
@@ -815,6 +821,21 @@ test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering,
     effectOf("stick", 2, 3, [finished(STICK), finished(tend)]),
     null,
     "tend beside a gathering",
+  );
+});
+
+// D-367. Catches „Wyrzuć” left out of the actions that take pieces out of the backpack: it takes one
+// piece too, so a gathering that ends with it in the same reading has no net change that tells a hit.
+test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the other actions that take pieces out do", () => {
+  // decision: D-367 "The scene shows an effect of the end of a gathering"
+  // decision: D-367 "Any other reading starts none"
+  assert.equal(
+    effectOf("stick", 2, 3, [
+      finished(STICK),
+      finished({ kind: "drop", item: "stick" }),
+    ]),
+    null,
+    "drop beside a gathering",
   );
 });
 
