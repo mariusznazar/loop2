@@ -372,7 +372,7 @@ export const BRANCHES = {
     name: "Ucisk",
     description:
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
-    costs: [3],
+    costs: [1],
     effect: { kind: "action", action: "pressure" },
   },
   strongBinding: {

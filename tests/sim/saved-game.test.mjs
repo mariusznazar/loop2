@@ -4736,8 +4736,8 @@ Object.assign(CRAFTED, {
     document.game.run.minutesByAction.gather -= 1;
   },
   // The ranks of the branches of „Opatrywanie małych ran” (D-191, D-379), practice 110 giving 4 points.
-  // „Ucisk” has the one price of 3, so it has no second rank; the points would still suffice (1 and 3),
-  // so only the check of the prices refuses it.
+  // „Ucisk” has the one price of 1, so it has no second rank; the points would still suffice (practice
+  // 110 gives 4), so only the check of the prices refuses it.
   "a rank of „Ucisk” above its price": (document) =>
     (tendingOf(ala(document)).ranks.pressure = 2),
   // „Mocniejszy zwój” has the prices 1, 1 and 2, which a fourth rank would pass by one point.
@@ -4745,8 +4745,8 @@ Object.assign(CRAFTED, {
     (tendingOf(ala(document)).ranks = { strongerRoll: 4 }),
   "a rank of „Wprawna dłoń” above its prices": (document) =>
     (tendingOf(ala(document)).ranks = { deftHand: 4 }),
-  "a rank of „Ucisk” bought with two points": (document) =>
-    (ala(document).skills.tending = { practice: 28, ranks: { pressure: 1 } }),
+  "a rank of „Ucisk” bought with practice 9, below its one point": (document) =>
+    (ala(document).skills.tending = { practice: 9, ranks: { pressure: 1 } }),
   "a rank of „Ucisk” bought with no practice": (document) =>
     (ala(document).skills.tending = { practice: 0, ranks: { pressure: 1 } }),
   "a rank of „Ucisk” of a branch of another tree": (document) =>
@@ -4761,7 +4761,7 @@ Object.assign(CRAFTED, {
     (document) =>
       (document.game.run.character.skills = {
         ...document.game.run.character.skills,
-        tending: { practice: 60, ranks: { pressure: 1, strongerRoll: 1 } },
+        tending: { practice: 10, ranks: { pressure: 1, strongerRoll: 1 } },
       }),
   "an earning loop's character with the rank of „Ucisk” and no practice": (
     document,
@@ -5507,14 +5507,14 @@ test("the document of the current version holds counts of blows, a strike that b
 });
 
 // invariant: save-version
-test("the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its three points, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges", () => {
+test("the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its one point, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges", () => {
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   const edges = {
-    "„Ucisk” bought with exactly its price, the points of practice 60": (
+    "„Ucisk” bought with exactly its price, the point of practice 10": (
       document,
     ) =>
       (ala(document).skills.tending = {
-        practice: 60,
+        practice: 10,
         ranks: { pressure: 1 },
       }),
     "the last rank of „Mocniejszy zwój” with all four points": (document) => {
