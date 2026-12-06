@@ -58,7 +58,10 @@ innej części nie importuje.
 - **Bad:** Tryb zapisuje program wzorcowy w swoim pliku albo czyta go z pliku danych na dysku.
 
 Programy wzorcowe przyrząd czyta z `tests/sim/reference-programs.mjs` i nie
-trzyma własnej kopii żadnego.
+trzyma własnej kopii żadnego. Z tego samego pliku czyta mapę, dla której program
+napisano (`REFERENCE_PROGRAM_MAPS`), tam, gdzie wybiera najlepszy program mapy
+(D-438), i nie trzyma jej w swoim kodzie. Powód: mapa stoi obok programu, więc
+przegląd widzi, od której mapy program się liczy.
 
 ### Liczba gry
 

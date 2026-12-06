@@ -173,7 +173,10 @@ npm run --silent balance -- progression --out .runs/<name>.md
 ```
 
 It measures every reference program on each map on seeds 1-500, the map counting by its best
-program, the one that solves the largest share of the seeds. Each map is measured from the state the
+program, the one that solves the largest share of the seeds among the programs written for that map or
+for a map before it in the order of the data (D-438, below, "What a reference program names"). A
+program written for a later map is measured and printed on the map too, and counts for nothing there:
+neither as its best program nor in what the map gives the maps after it. Each map is measured from the state the
 maps before it give. The maps before a map are those that stand before it in the order of the rows of
 the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not (D-438), so Zbocze
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
@@ -198,8 +201,17 @@ its comment may tell, is not bought: read such a row as measured without it.
 
 ### What a reference program names
 
-A reference program names the passive branches and the gear it needs in `REFERENCE_PROGRAM_NEEDS`, the
-second export of `tests/sim/reference-programs.mjs`, by the program's identifier; the program itself
+Every reference program names the map it is written for in `REFERENCE_PROGRAM_MAPS`, an export of
+`tests/sim/reference-programs.mjs`, by the program's identifier: the first map, in the order of the
+rows of the game maps' data, that it was written or needed for (D-427). A new reference program gets
+its line there in the same change; `progression` refuses a program it measures whose map the game's
+data lack, and a test of the balance part fails for a program with no line. The program counts on that
+map and on every map after it in the order of the data, so a program written for a later map never
+makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
+counts every program.
+
+A reference program names the passive branches and the gear it needs in `REFERENCE_PROGRAM_NEEDS`,
+another export of the same file, by the program's identifier; the program itself
 stays a program of the game:
 
 ```js
@@ -272,8 +284,9 @@ let through a map that a player without an equally good program passes more rare
 
 `--maps` and `--programs` narrow the rows; a map measured alone still goes through every map that
 stands before it in the order of the data, and the best program of each is picked among the programs
-named. So `--programs` makes a run that is no cut of the whole table. A map the game's data lacks and a
-program that is no reference program stop the command before any measurement.
+named that count on it. So `--programs` makes a run that is no cut of the whole table. A map the game's
+data lacks, a program that is no reference program, and programs none of which counts on a map
+measured, which the refusal names, stop the command before any measurement.
 
 ### Comparing a wall with and without its thing
 
@@ -285,8 +298,9 @@ npm run --silent balance -- progression --maps forestRavine --thing-program <id>
 ```
 
 Under its two tables the command then prints a third, with two rows for each map of `--maps`: first
-the best of the programs other than the one named and the holders named with `--holder-programs`, then
-the program named, each by its label alone.
+the best of the programs other than the one named and the holders named with `--holder-programs`, of
+those that count on the wall, then the program named, whatever map it is written for, each by its label
+alone. The command stops before any measurement where no program of the first row counts on a wall.
 
 The holders are the other reference programs that hold the thing the wall asks for as well: the
 content of a program does not say whether it holds a thing, so the caller names them. A holder stays
