@@ -1344,10 +1344,9 @@ export const slopeRidgeTunic = ridgeProgram();
  * character that bought „Ucisk”. Outside a fight it dresses below 70 health with a bandage of the
  * backpack, which it makes from the moss of the map while it holds none. It lives with „Otul” and no
  * campfire, and keeps eight berries and two sticks. Its list of what it takes names one stone, which
- * the entry cap keeps out of Las — matecznik: where the runs of Zbocze, the one map that lays stone,
- * bring none out from an empty chest, the balance instrument brings it in a fed attempt of Zbocze,
- * which brings the club too (D-477); where those runs bring stone out, no fed attempt is made, and
- * the club, which no other run brings, does not reach the program's stock.
+ * the entry cap keeps out of Las — matecznik. The club it wears comes to its stock from a fed attempt
+ * of Zbocze, whose runs make it of the fibre their supplier brings, since no map lays the club
+ * (D-477).
  */
 export const forestLairClub = program({
   take: [["stone", 1]],

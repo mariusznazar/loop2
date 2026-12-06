@@ -23,6 +23,7 @@ import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_MAPS,
   always,
+  craft,
   eat,
   explore,
   gather,
@@ -103,6 +104,21 @@ const FEED_MAPS = {
     name: "Wall",
     resources: [STICKS, BERRIES],
     solving: { streak: 240 },
+  },
+  feedLoom: {
+    ...MADE_UP_MAP,
+    name: "Loom",
+    resources: [
+      { id: "fiber", density: 1, stock: 6, renewMinutes: 60 },
+      STICKS,
+    ],
+    solving: { streak: 100 },
+  },
+  feedForge: {
+    ...MADE_UP_MAP,
+    name: "Forge",
+    resources: [STONES, STICKS],
+    solving: { streak: 100 },
   },
 };
 const PRACTICE = { smallItemGathering: 160 };
@@ -252,6 +268,73 @@ test("an item laid only on a map whose best program cannot live through it from 
   assert.deepEqual(stock.chestPieces, []);
   assert.equal(stock.mapId, "feedQuarry");
   assert.equal(stock.feederMapId, "feedLarder");
+});
+
+// Loom lays fibre and Forge stone and sticks, and both are solved by a streak short enough to need no
+// food. The program of Loom gathers three fibres and brings them out. The program of Forge takes three
+// fibres, makes a rope of them and the club of the rope, a stone and a stick, gathers two stones, and
+// brings the club and the stones out: from an empty chest it brings stone and no club, since no map it
+// runs on lays fibre. No map lays the club.
+const LOOM_PROGRAM = program({
+  bring: [["fiber", 3]],
+  groups: [
+    {
+      name: "Program",
+      rules: [
+        [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("fiber", 3), walkTo("fiber")],
+        [always, explore],
+        [always, wander],
+      ],
+    },
+  ],
+});
+const FORGE_PROGRAM = program({
+  take: [["fiber", 3]],
+  bring: [
+    ["club", 1],
+    ["stone", 2],
+  ],
+  groups: [
+    {
+      name: "Program",
+      rules: [
+        [itemBelow("club", 1), craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+        [itemBelow("stone", 2), gather("stone")],
+        [itemBelow("stick", 1), gather("stick")],
+        [itemBelow("stone", 2), walkTo("stone")],
+        [itemBelow("stick", 1), walkTo("stick")],
+        [always, explore],
+        [always, wander],
+      ],
+    },
+  ],
+});
+
+// Catches a fed attempt left out where the item missing is one no map lays, which the candidate's runs
+// make from what its supplier brings, while those runs bring the item of its map from an empty chest.
+// decision: D-477 "An item of the list that no map of the game's data lays, at a density above 0, and that the list „Wynieś” of a candidate's best program names is an own item of that candidate too"
+test("an item no map lays, which a candidate's best program makes and brings out, reaches the stock by a fed attempt, though the candidate's runs from an empty chest bring the item of its map", () => {
+  const loom = { mapId: "feedLoom", program: LOOM_PROGRAM, feed: null };
+  const take = { stone: 1, club: 1 };
+  const unfed = stockOf(take, [
+    loom,
+    { mapId: "feedForge", program: FORGE_PROGRAM, feed: null },
+  ]);
+  assert.ok(unfed.chest.stone >= 1, "precondition: Forge's runs bring stone");
+  assert.equal(unfed.chest.club ?? 0, 0, "precondition: and no club");
+  const stock = stockOf(take, [
+    loom,
+    fedBy(loom, "feedForge", FORGE_PROGRAM, { fiber: 3 }),
+  ]);
+  // A run of Loom brings three fibres, and the run of Forge makes the club of them and brings it out
+  // with two stones.
+  assert.equal(stock.complete, true);
+  assert.equal(stock.runs, 2);
+  assert.equal(stock.mapId, "feedForge");
+  assert.equal(stock.feederMapId, "feedLoom");
+  assert.equal(stock.chest.club, 1);
 });
 
 // Catches a fed attempt whose state opens only the maps that open the candidate, so that the game

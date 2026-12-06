@@ -20,7 +20,8 @@
 // numbers and wear as they stand (D-469). The gear the program names is then put on from that stock,
 // and its trip plan takes from what stays (`balance/character.mjs`, D-438). Each solved map is first
 // tried alone from an empty chest, and only where no such attempt holds the whole list, a map that
-// lays a missing item is tried fed too, by manual runs of the map that supplied its own stock (D-477).
+// lays a missing item, or whose best program makes and brings out a missing item that no map lays, is
+// tried fed too, by manual runs of the map that supplied its own stock (D-477).
 // The runs of a stock wear the gear the caller gives and buy the ranks of the program of their map.
 // The character that brings out the stock and the one measured buy ranks from the same practice, so
 // its points are spent twice. Each map run of the measurement itself is stepped by the engine, so
@@ -166,17 +167,25 @@ function withProgram(state, { program, branches }, practice) {
   return setProgram({ ...state, team }, program).state;
 }
 
+/** Whether the map `mapId` lays `item`, at a density above 0. */
+function lays(mapId, item) {
+  return MAPS[mapId].resources.some(
+    ({ id, density }) => id === item && density > 0,
+  );
+}
+
 /**
- * The entries of the take list whose item the map lays, at a density above 0, and `chest` holds fewer
- * of than the entry asks: the own items of a candidate of that map.
+ * The entries of the take list that `chest` holds fewer of than the entry asks and whose item is an own
+ * item of `candidate` (D-477): one its map lays, at a density above 0, or one that no map of the game's
+ * data lays and that the list „Wynieś” of its best program names, which its runs make.
  */
-function ownItemsOf(mapId, take, chest) {
+function ownItemsOf({ mapId, program }, take, chest) {
+  const madeHere = (item) =>
+    program.tripPlan.bring.some((entry) => entry.item === item) &&
+    !Object.keys(MAPS).some((each) => lays(each, item));
   return take.filter(
     ({ item, count }) =>
-      (chest[item] ?? 0) < count &&
-      MAPS[mapId].resources.some(
-        ({ id, density }) => id === item && density > 0,
-      ),
+      (chest[item] ?? 0) < count && (lays(mapId, item) || madeHere(item)),
   );
 }
 
@@ -245,8 +254,8 @@ function bestAttempt(attempts, take) {
  * passive branches it names), with the character's `practice`: the attempt on one map from an empty
  * chest that holds the whole list in the fewest runs, the earliest of equals. Only where none holds
  * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best
- * program and the passive branches it names, and the list a fill brings the chest to) and whose map
- * lays an own item, one the nearest of those attempts lacks, is tried fed too,
+ * program and the passive branches it names, and the list a fill brings the chest to) and that has an
+ * own item, as `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too,
  * and the stock is the attempt that comes best of all, those from an empty chest standing first
  * (D-477). Gives `{ runs, complete, chest, chestPieces, mapId }`, and `feederMapId` where the stock
  * came from a fed attempt; the chest's counts and, beside them, the pieces of the kinds kept piece by
@@ -278,7 +287,7 @@ export function stockFor({
   if (nearest.complete) return nearest;
   const attempts = [nearest];
   for (const candidate of candidates) {
-    const ownItems = ownItemsOf(candidate.mapId, take, nearest.chest);
+    const ownItems = ownItemsOf(candidate, take, nearest.chest);
     if (candidate.feed && ownItems.length > 0)
       attempts.push(fedAttempt({ ...shared, candidate, ownItems }));
   }
