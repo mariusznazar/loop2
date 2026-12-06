@@ -1,8 +1,9 @@
 /**
  * The section „Wyposażenie” of the screen Postać (D-461, D-454, D-462, D-287, D-445): the heading, the
  * sentence of the character's situation, where one stands, and under it the figure of the character
- * with the tiles of the eight slots of its gear around it — on its left „Głowa”, „Tułów” and „Nogi”, on
- * its right „Ręka główna” and „Druga ręka”, under it a row of the three pockets. Each tile is a tile of
+ * with the tiles of the nine slots of its gear around it — on its left „Głowa”, „Tułów” and „Nogi”, on
+ * its right „Ręka główna”, „Druga ręka” and, under „Druga ręka”, „Plecy” (D-456), under the figure a row
+ * of the three pockets. Each tile is a tile of
  * the shared button (D-44): the icon of the piece its slot holds, or the pale name of its place where
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
  * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
@@ -65,14 +66,21 @@ export type CharacterGearProps = {
   onTakeOff: (slot: GearSlot) => void;
 };
 
-/** The places whose tiles stand on the left of the figure, top to bottom, and on its right (D-461). */
+/**
+ * The places whose tiles stand on the left of the figure, top to bottom, and on its right (D-461). The back
+ * stands last on the right, under the second hand, so that three tiles stand on each side (D-456).
+ */
 const LEFT_PLACES: readonly GearPlace[] = ["head", "torso", "legs"];
-const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand"];
+const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand", "back"];
 /** The place whose tiles stand in a row under the figure. */
 const POCKETS_PLACE: GearPlace = "pocket";
-/** The places that can give a line of wear under the tiles, in the order of the lines: the hands first, the pockets last. */
+/**
+ * The places that can give a line of wear under the tiles, in the order of the lines: the hands first, the
+ * pockets last. The back is left out: what stands on it is counted in pieces and does not wear (D-456, D-461).
+ */
 const WEAR_LINE_PLACES: readonly GearPlace[] = [
-  ...RIGHT_PLACES,
+  "mainHand",
+  "secondHand",
   ...LEFT_PLACES,
   POCKETS_PLACE,
 ];
