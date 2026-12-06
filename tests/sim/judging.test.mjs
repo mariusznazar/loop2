@@ -266,7 +266,7 @@ test("the same judging twice gives the same twelve lines, whatever the last seed
   assert.deepEqual(judgeOnSeeds(sent, asked("forestEdge")), first);
 });
 
-test("the take list is cut by the chest, the carrying capacity and the map's entry, none of it leaves the chest, and all twelve runs start with the same", () => {
+test("the take list is cut by the chest, the height of the backpack and the map's entry, none of it leaves the chest, and all twelve runs start with the same", () => {
   // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
   // decision: D-179 "Reality cuts the trip plan down and never up: what the chest lacks does not go into the backpack, what the backpack lacks does not come back, and where items compete for one budget — the backpack, the map's cap, the free room in the chest — as many go in from the top of the list as fit"
   const eaterWith = (chest) => game(EATER, chest);

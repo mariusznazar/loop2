@@ -471,7 +471,7 @@ test("zero map entry cap still allows gathering, and completion clips that minut
     assert.equal(
       result.run.character.backpack.stick,
       3,
-      "gathering uses carrying capacity, not either map cap",
+      "gathering uses the backpack's height, not either map cap",
     );
     assert.deepEqual(result.run.deposited, [entry("stick", 1)]);
     assert.equal(result.team.chest.pieces.stick, 11);
@@ -583,7 +583,7 @@ function aboutToComplete(state) {
   return { ...state, run: { ...state.run, streak: 479 } };
 }
 
-test("a manual run of a solved map takes its take list from the chest, cut by its stock and the capacity, as any run does", () => {
+test("a manual run of a solved map takes its take list from the chest, cut by its stock and the height of its backpack, as any run does", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
   // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
   // The chest of `equipped` holds stick 10, berry 10, moss 2; the take list asks stick 8 and berry 9,
@@ -608,7 +608,7 @@ test("a manual run of a solved map takes its take list from the chest, cut by it
   const fromChest = sent(absent);
   assert.equal(fromChest.run.character.backpack.stick, 0);
   assert.deepEqual(fromChest.team.chest.pieces, { berry: 1 });
-  // The chest holds 10 berries, fewer than the capacity of 15 that the take of 40 is cut by.
+  // The chest holds 10 berries, fewer than the height of 15 that the take of 40 is cut by.
   const greedy = editProgram(solvedForest(), 1, {
     ...emptyProgram(),
     tripPlan: { take: [entry("berry", 40)], bring: [] },
@@ -630,7 +630,7 @@ test("a run records at its start whether its map was solved, and a restart after
   const restarted = restart(completed).state;
   assert.equal(restarted.run.solvedMapRun, true);
   // The restart takes from the chest as it stands after the completion, which holds stick 10,
-  // berry 10, moss 2. The take asks 8 sticks and 9 berries; capacity 15 leaves room for 7 berries,
+  // berry 10, moss 2. The take asks 8 sticks and 9 berries; height 15 leaves room for 7 berries,
   // so 8 sticks and 7 berries go out.
   assert.deepEqual(restarted.team.chest.pieces, {
     stick: 2,
@@ -737,11 +737,11 @@ test("a death on a manual run of a solved map takes what the character carried a
 });
 
 // What a send takes is one function (D-189): every start, a solved map's included, passes the chest.
-// The expected entries below are worked out by hand from the chest, the carrying capacity and the
+// The expected entries below are worked out by hand from the chest, the height of the backpack and the
 // map's entry cap, in list order.
 
-test("sendTake at an unsolved map takes each entry cut by the chest's stock, then by the carrying capacity", () => {
-  // Chest stick 5, berry 10; capacity 15, no entry cap. Stick: min(8, 5, 15) = 5, room 10 left.
+test("sendTake at an unsolved map takes each entry cut by the chest's stock, then by the height of the backpack", () => {
+  // Chest stick 5, berry 10; height 15, no entry cap. Stick: min(8, 5, 15) = 5, room 10 left.
   // Berry: min(9, 10, 10) = 9.
   const chest = { pieces: { stick: 5, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
@@ -751,8 +751,8 @@ test("sendTake at an unsolved map takes each entry cut by the chest's stock, the
   ]);
 });
 
-test("sendTake at an unsolved map shares one capacity of 12 down the list, a partial row included", () => {
-  // Chest stick 10, berry 10; capacity 12. Stick: min(8, 10, 12) = 8, room 4 left. Berry:
+test("sendTake at an unsolved map shares one height of 12 down the list, a partial row included", () => {
+  // Chest stick 10, berry 10; height 12. Stick: min(8, 10, 12) = 8, room 4 left. Berry:
   // min(9, 10, 4) = 4.
   const chest = { pieces: { stick: 10, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
@@ -764,7 +764,7 @@ test("sendTake at an unsolved map shares one capacity of 12 down the list, a par
 
 test("sendTake at an unsolved map is cut by the map's entry cap of 4 before the chest's stock", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // Entry cap 4 under capacity 15 gives a budget of 4: stick min(8, 10, 4) = 4, room 0 left.
+  // Entry cap 4 under height 15 gives a budget of 4: stick min(8, 10, 4) = 4, room 0 left.
   const chest = { pieces: { stick: 10, berry: 10 } };
   const plan = { take: [entry("stick", 8), entry("berry", 9)], bring: [] };
   assert.deepEqual(sendTake(plan, chest, 15, { ...MAPS.forest, carryIn: 4 }), [
