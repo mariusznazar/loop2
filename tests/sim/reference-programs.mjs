@@ -1175,18 +1175,21 @@ export const wastelandDenGust = program({
 
 /**
  * For Las — wyręb: the program that makes „nosidło ze skóry” and „kaftan ze skóry” from the hides of
- * the wolves it beats and brings them out, so that the maps after it can wear them. It lives with
- * „Otul” and no campfire and fights as `wastelandDenFight` does. It makes the rope of the carrier from
- * the fibre of the map and throws out the fangs of the wolves, which keeps room in the backpack. It
- * takes eight berries and two sticks, gathers up to as many of each and up to three fibres, and wears
- * neither of what it makes.
+ * the wolves it beats and brings them out, so that the maps after it can wear them, and bandages from
+ * the moss of the map, so that Las — matecznik can carry them in its pockets. It lives with „Otul” and
+ * no campfire and fights as `wastelandDenFight` does. It makes the rope of the carrier from the fibre
+ * of the map and throws out the fangs of the wolves, which keeps room in the backpack. It makes a
+ * bandage while it holds none and the backpack holds the moss for it, and gathers moss, and walks to
+ * moss it knows, below its gathering of berries, sticks and fibres. It takes eight berries and two
+ * sticks, gathers up to as many of each and up to three fibres, brings out up to three bandages, and
+ * wears neither of what it makes.
  */
 export const forestClearcutMaker = program({
   take: [
     ["berry", 8],
     ["stick", 2],
   ],
-  bring: [["hideCarrier", 1], ["leatherTunic", 1], ...ALL_OUT],
+  bring: [["hideCarrier", 1], ["leatherTunic", 1], ["bandage", 3], ...ALL_OUT],
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
     { name: "Walka", rules: SPARK_FIGHT },
@@ -1210,12 +1213,19 @@ export const forestClearcutMaker = program({
     },
     { name: "Łup", rules: [[always, drop("wolfFang")]] },
     {
+      name: "Opatrunki",
+      when: itemBelow("bandage", 1),
+      rules: [[always, craft("bandage")]],
+    },
+    {
       name: "Zapasy",
       rules: [
         [always, explore],
         [itemBelow("berry", 8), gather("berry")],
         [itemBelow("stick", 2), gather("stick")],
         [itemBelow("fiber", 3), gather("fiber")],
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
         [itemBelow("berry", 8), walkTo("berry")],
         [itemBelow("fiber", 3), walkTo("fiber")],
         [itemBelow("berry", 8), wander],
@@ -1230,14 +1240,20 @@ export const forestClearcutMaker = program({
  * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, and gathers
  * stone up to ten, keeping them to the end. While it holds fewer than ten stones it throws the loot of
  * a wolf out with „Wyrzuć — skóra wilka” and „Wyrzuć — kieł wilka”, so that the loot leaves room for
- * the stones. It takes four berries and two sticks, keeps four berries and brings stone out.
+ * the stones. While it holds no club it makes one, the rope for it from the fibre the chest holds,
+ * since Zbocze lays none, and brings the club out for the maps after it. It takes three fibres, five
+ * berries and two sticks, keeps five berries and brings the club and stone out.
  */
 export const slopeStoneCarrier = program({
   take: [
-    ["berry", 4],
+    ["fiber", 3],
+    ["berry", 5],
     ["stick", 2],
   ],
-  bring: [["stone", 15]],
+  bring: [
+    ["club", 1],
+    ["stone", 15],
+  ],
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
     { name: "Walka", rules: SPARK_FIGHT },
@@ -1255,14 +1271,22 @@ export const slopeStoneCarrier = program({
       ],
     },
     {
+      name: "Tłuk",
+      when: itemBelow("club", 1),
+      rules: [
+        [always, craft("club")],
+        [itemBelow("rope", 1), craft("rope")],
+      ],
+    },
+    {
       name: "Zapasy",
       rules: [
-        [itemBelow("berry", 4), gather("berry")],
+        [itemBelow("berry", 5), gather("berry")],
         [itemBelow("stone", 10), gather("stone")],
         [always, explore],
-        [itemBelow("berry", 4), walkTo("berry")],
+        [itemBelow("berry", 5), walkTo("berry")],
         [itemBelow("stone", 10), walkTo("stone")],
-        [itemBelow("berry", 4), wander],
+        [itemBelow("berry", 5), wander],
         [itemBelow("stone", 10), wander],
       ],
     },
@@ -1322,6 +1346,61 @@ export const slopeRidgeFire = ridgeProgram();
 /** `ridgeProgram` that wears „kaftan ze skóry”, as its needs below name. */
 export const slopeRidgeTunic = ridgeProgram();
 
+/**
+ * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand and a
+ * bandage in each pocket, as its needs below name, and strikes the bear with the club first, with
+ * „Iskra” where it cannot strike with the club, with a stick where it has no energy for the spell, and
+ * with a kick where it has neither. Below 50 health it presses a bandage of a pocket on the wound in a
+ * fight, with a rule that acts only for a character that bought „Ucisk”. Outside a fight it dresses
+ * below 70 health with a bandage of the backpack, which it makes from the moss of the map while it
+ * holds none. It lives with „Otul” and no campfire, and keeps eight berries and two sticks. Its list
+ * of what it takes names one stone: the entry cap keeps it out of Las — matecznik, and it makes the
+ * balance instrument bring stone out of Zbocze, the one map that lays it, in the same fed attempt
+ * that brings the club (D-477).
+ */
+export const forestLairClub = program({
+  take: [["stone", 1]],
+  bring: ALL_OUT,
+  groups: [
+    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    {
+      name: "Walka",
+      rules: [
+        [healthBelow(50), pressure("bandage")],
+        [always, strikeWith("club")],
+        ...SPARK_FIGHT,
+      ],
+    },
+    {
+      name: "Otul",
+      when: temperatureBelow(36.5),
+      rules: [[always, wrap]],
+    },
+    DRESSING,
+    {
+      name: "Opatrunki",
+      when: itemBelow("bandage", 1),
+      rules: [
+        [always, craft("bandage")],
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [always, explore],
+        [itemBelow("berry", 8), gather("berry")],
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 8), walkTo("berry")],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 8), wander],
+        [itemBelow("stick", 2), wander],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -1363,6 +1442,7 @@ export const REFERENCE_PROGRAMS = {
   slopeStoneCarrier,
   slopeRidgeFire,
   slopeRidgeTunic,
+  forestLairClub,
 };
 
 /**
@@ -1388,5 +1468,9 @@ export const REFERENCE_PROGRAM_NEEDS = {
   slopeRidgeTunic: {
     branches: ["secondSkin", "strongerSpark"],
     gear: ["leatherTunic"],
+  },
+  forestLairClub: {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["club", "bandage", "bandage", "bandage"],
   },
 };
