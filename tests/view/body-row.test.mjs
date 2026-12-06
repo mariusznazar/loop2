@@ -5,6 +5,7 @@
 // lasts (D-337); health and nature energy stand with none.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { newGear } from "../../dist/browser/sim/character.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
@@ -30,12 +31,13 @@ function runOf(body, natureEnergy = 100, fields = {}) {
   return { ...state.run, body, natureEnergy, ...fields };
 }
 
-/** The character of a map run with the given backpack and carrying capacity. */
+/** The character of a map run with the given backpack and carrying capacity, and the empty gear of the data. */
 function character(backpack, carryingCapacity = 15) {
   return {
     id: 1,
     at: { q: 0, r: 0 },
     traits: { carryingCapacity },
+    gear: newGear(),
     backpack: { stick: 0, berry: 0, moss: 0, fiber: 0, ...backpack },
   };
 }

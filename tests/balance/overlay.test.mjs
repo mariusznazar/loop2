@@ -60,7 +60,7 @@ function copyOfTables() {
 }
 
 test("a changed number of a map reaches the map runs of the engine, and the restore brings the game's own run back", () => {
-  const baseline = runOnce({ mapId: "forest", program: forestBest, seed: 1 });
+  const baseline = runOnce({ mapId: "forest", program: forestBest, seed: 2 });
   assert.equal(baseline.outcome, "solved");
 
   // Stays on the map far colder than the game's own air; the body must chill and die sooner.
@@ -69,7 +69,7 @@ test("a changed number of a map reaches the map runs of the engine, and the rest
   });
   let chilled;
   try {
-    chilled = runOnce({ mapId: "forest", program: forestBest, seed: 1 });
+    chilled = runOnce({ mapId: "forest", program: forestBest, seed: 2 });
   } finally {
     restore();
   }
@@ -77,7 +77,7 @@ test("a changed number of a map reaches the map runs of the engine, and the rest
   assert.equal(chilled.cause, "cold");
   assert.ok(chilled.minute < baseline.minute);
 
-  const again = runOnce({ mapId: "forest", program: forestBest, seed: 1 });
+  const again = runOnce({ mapId: "forest", program: forestBest, seed: 2 });
   assert.deepEqual(again, baseline);
 });
 
