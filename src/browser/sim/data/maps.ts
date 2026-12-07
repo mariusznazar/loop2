@@ -436,6 +436,11 @@ const ROWS = {
     completionText: "Las — wyręb rozwiązany",
     opensAfter: "forestDeep4",
   },
+  // The line of Las — wyręb stops at this one rung: a second would pay the practice of „Otul” that lifts the
+  // character of Zbocze over the third threshold of that spell, and the margin by which Zbocze — grań, which
+  // stands after this line, measures harder than Zbocze fell from 219 to 1 run of 500 in the measurement of a
+  // second rung. That margin still read „yes”; it was taken as the check overturned, so the line is
+  // shortened (D-449, D-485).
   forestClearcut2: {
     opensAfter: "forestClearcut",
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],

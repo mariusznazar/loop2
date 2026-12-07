@@ -452,7 +452,8 @@ for that same other measurement.
   last line of two rungs, with nothing beside it, took 22 min 27 s. A run narrowed to a map that stands
   late in the data takes nearly as long, since each map is measured with every map before it:
   `--maps forestLair` on seeds 1-500 took 13 min 31 s when the data held fewer maps, and a run naming
-  four of the last maps of the 29, 19 min 25 s. Run it in the background and note its time.
+  a run that measured four maps at the end of a ladder of 29, one rung and three variants of the next
+  laid by an overlay, 19 min 25 s. Run it in the background and note its time.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
   measurement of each map that another map opens, from its opener's character: a run that names
   `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
