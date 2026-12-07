@@ -296,7 +296,11 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
     const places = all(page.root, ".maps-catalog-empty-place");
     // Las holds fifteen maps in the data (seven maps and the eight rungs of Las, D-466), two of them known.
-    assert.equal(places.length, 13, "thirteen maps of the region are not opened");
+    assert.equal(
+      places.length,
+      13,
+      "thirteen maps of the region are not opened",
+    );
     assert.deepEqual(
       places.map((place) => place.textContent),
       Array(13).fill(""),
