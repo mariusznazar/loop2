@@ -236,9 +236,9 @@ test("with no map named the catalog holds the open maps alone, the solved ones f
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(newTeamOf("Ala")));
     assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Skraj lasu"]);
-    // Las holds ten maps of the game's data, from Skraj lasu to Las — jar in the order D-466 gives.
+    // Las holds fifteen maps of the game's data, the rungs counted in the region of their opener (D-464, D-466).
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 10",
+      "Las · 0 z 15",
     ]);
     assert.equal(
       text(page.root, ".maps-card-area"),

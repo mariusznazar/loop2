@@ -446,37 +446,54 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "slope", text: "Otwarte: Zbocze →" },
     ],
   );
-  // Las — wataha opens Las — matecznik and then Las — jar, in the data's order (D-466).
+  // Las — wataha opens Las — matecznik, Las — jar and then Las — wataha II, in the data's order (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestPack", completion: { minute: 540 } })),
     [
       { mapId: "forestLair", text: "Otwarte: Las — matecznik →" },
       { mapId: "forestRavine", text: "Otwarte: Las — jar →" },
+      { mapId: "forestPack2", text: "Otwarte: Las — wataha II →" },
     ],
   );
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestDeep2", completion: { minute: 600 } })),
     [{ mapId: "forestDeep3", text: "Otwarte: Las — głębiej III →" }],
   );
+  // Las — jar opens Martwa strefa and then Las — jar II, in the data's order (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestRavine", completion: { minute: 540 } })),
-    [{ mapId: "deadZone", text: "Otwarte: Martwa strefa →" }],
+    [
+      { mapId: "deadZone", text: "Otwarte: Martwa strefa →" },
+      { mapId: "forestRavine2", text: "Otwarte: Las — jar II →" },
+    ],
   );
   // Las — głębiej IV opens Las — wyręb, the map the data gives it (forestDeep4 in the maps' data, opensAfter).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestDeep4", completion: { minute: 600 } })),
     [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
   );
-  // Pustkowie opens Pustkowie — legowisko, and Zbocze opens Zbocze — grań (their opensAfter in the maps' data, D-466).
+  // Pustkowie opens Pustkowie — legowisko and then Pustkowie II, and Zbocze opens Zbocze — grań and then Zbocze II
+  // (their opensAfter in the maps' data, D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
-    [{ mapId: "wastelandDen", text: "Otwarte: Pustkowie — legowisko →" }],
+    [
+      { mapId: "wastelandDen", text: "Otwarte: Pustkowie — legowisko →" },
+      { mapId: "wasteland2", text: "Otwarte: Pustkowie II →" },
+    ],
   );
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "slope", completion: { minute: 540 } })),
-    [{ mapId: "slopeRidge", text: "Otwarte: Zbocze — grań →" }],
+    [
+      { mapId: "slopeRidge", text: "Otwarte: Zbocze — grań →" },
+      { mapId: "slope2", text: "Otwarte: Zbocze II →" },
+    ],
   );
-  for (const mapId of ["forestLair", "deadZone"])
+  // Martwa strefa opens Martwa strefa II, which opens Martwa strefa III (D-466).
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "deadZone", completion: { minute: 600 } })),
+    [{ mapId: "deadZone2", text: "Otwarte: Martwa strefa II →" }],
+  );
+  for (const mapId of ["forestLair", "deadZone3"])
     assert.deepEqual(
       wayOnButtons(runOf({ mapId, completion: { minute: 600 } })),
       [],

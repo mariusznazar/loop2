@@ -33,6 +33,8 @@ import { newMapRun } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   branchActionAvailable,
+  branchRank,
+  buyBranch,
   skillsGrowing,
 } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
@@ -61,7 +63,7 @@ const EMPTY_GEAR = {
   back: null,
 };
 const NO_PIECES = { stick: 0, berry: 0, moss: 0, fiber: 0, bandage: 0 };
-/** The skills of a mage that bought „Ucisk”: 60 practice of the tree give the 3 points it costs. */
+/** The skills of a mage that bought „Ucisk”: 60 practice of the tree give 3 points, the 1 it costs and more. */
 const BOUGHT = { tending: { practice: 60, ranks: { pressure: 1 } } };
 
 /** A map run of Las at its start at `health`, with `skills`, the pieces of `backpack` and `gear`. */
@@ -163,15 +165,15 @@ test("the program check takes „Ucisk” with a target of healing and refuses i
     );
 });
 
-test("the branch „Ucisk” of „Opatrywanie małych ran” costs 3 points and opens the action to the character that bought it alone", () => {
-  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 3."
+test("the branch „Ucisk” of „Opatrywanie małych ran” costs 1 point and opens the action to the character that bought it alone", () => {
+  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 1."
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.deepEqual(BRANCHES.pressure, {
     skill: "tending",
     name: "Ucisk",
     description:
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
-    costs: [3],
+    costs: [1],
     effect: { kind: "action", action: "pressure" },
   });
   assert.equal(branchActionAvailable({}, "pressure"), false);
@@ -183,6 +185,40 @@ test("the branch „Ucisk” of „Opatrywanie małych ran” costs 3 points and
     false,
   );
   assert.equal(branchActionAvailable(BOUGHT, "pressure"), true);
+});
+
+test("a mage buys „Ucisk” with the first point of „Opatrywanie małych ran”, which 10 practice give, and 9 practice give no purchase", () => {
+  // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 1."
+  const created = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ala",
+  ).state;
+  const withPractice = (practice) => ({
+    ...created,
+    team: {
+      ...created.team,
+      characters: created.team.characters.map((character) => ({
+        ...character,
+        skills: {
+          ...character.skills,
+          tending: { practice, ranks: {} },
+        },
+      })),
+    },
+  });
+  const characterId = created.team.characters[0].id;
+  const bought = buyBranch(withPractice(10), characterId, "pressure").state;
+  assert.equal(
+    branchRank(bought.team.characters[0].skills, "pressure"),
+    1,
+    "10 practice, one point, buy the one rank",
+  );
+  const refused = withPractice(9);
+  assert.equal(
+    buyBranch(refused, characterId, "pressure").state,
+    refused,
+    "9 practice give no point",
+  );
 });
 
 test("„Ucisk” grows „Opatrywanie małych ran” with the bandage and with every other target of healing", () => {

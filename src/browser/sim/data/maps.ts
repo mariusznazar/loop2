@@ -436,12 +436,27 @@ const ROWS = {
     completionText: "Las — wyręb rozwiązany",
     opensAfter: "forestDeep4",
   },
+  // The line of Las — wyręb stops at this one rung: in the measurement of a second rung, on the data of that
+  // moment, the second paid the practice of „Otul” that lifted the character of Zbocze over the third
+  // threshold of that spell, and the margin by which Zbocze — grań, which stands after this line, measures
+  // harder than Zbocze fell from 168, its margin with this one rung, to 1 run of 500. That margin still read
+  // „yes”; it was taken as the check overturned, so the line is shortened (D-449, D-485).
+  forestClearcut2: {
+    opensAfter: "forestClearcut",
+    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],
+    solving: { streak: 840, defeatedAttacks: 7 },
+    solvingText:
+      "840 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
+    goalText:
+      "Czternaście godzin bez zmiany programu i siedem pokonanych wilków.",
+    completionText: "Las — wyręb II rozwiązany",
+  },
   // Pustkowie asks for Otul: frost, no stick on the map, and a cap on what is carried in. Without Otul
   // the map is passed with wood carried in. The cap of 10 pieces carried in is the predecessor game's;
-  // there is no cap carried out. The numbers are those of the predecessor game's map of this name but
-  // two: the map lays no stone, which lies on Zbocze alone, and its streak, 196 game minutes, is shorter
-  // than that game's 480. Its programs with Otul solve it more often than the best program of Las, which
-  // opens it, solves Las, so it is the one map let through as not harder than its opener (D-448).
+  // there is no cap carried out. The map lays no stone, which lies on Zbocze alone, and its streak, 196
+  // game minutes, is shorter than the predecessor game's 480. Its frost, -5 degrees, is what makes it
+  // harder than Las, which opens it: the best program with Otul, played with the character built for Las,
+  // solves fewer of its map runs than the best program of Las solves of Las (D-448).
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
@@ -449,7 +464,7 @@ const ROWS = {
     width: 5,
     height: 5,
     entrance: null,
-    ambientTemperature: 5,
+    ambientTemperature: -5,
     stepMinutes: 5,
     resources: [{ id: "berry", density: 0.3, stock: 6, renewMinutes: 60 }],
     solving: { streak: 196 },
@@ -482,6 +497,46 @@ const ROWS = {
       "Cztery godziny bez jednej zmiany programu, na mrozie, z niedźwiedziem w legowisku.",
     completionText: "Pustkowie — legowisko rozwiązane",
     opensAfter: "wasteland",
+  },
+  // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
+  // the character of Zbocze over the third threshold of that spell, with the line of Pustkowie as it stands
+  // here, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
+  // fell to 1 run of 500 in the measurement of a second rung. That margin still read „yes”; it was taken
+  // as the check overturned, so the line is shortened (D-449, D-485). Its bears come oftener and sooner
+  // than the legowisko's, and its streak is longer.
+  wastelandDen2: {
+    opensAfter: "wastelandDen",
+    attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
+    solving: { streak: 250 },
+    solvingText:
+      "250 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Cztery godziny i dziesięć minut bez jednej zmiany programu, na mrozie, z niedźwiedziem w legowisku.",
+    completionText: "Pustkowie — legowisko II rozwiązane",
+  },
+  // The rungs of Pustkowie grow colder, one degree each: at -8 degrees the best program with „Otul” solves
+  // fewer map runs than at -5, and at -9 the best program is the one that carries wood in and lights a
+  // fire, which solves fewer than the best does at -8 (D-448). They stand after the line of the legowisko
+  // (D-466).
+  wasteland2: {
+    opensAfter: "wasteland",
+    ambientTemperature: -8,
+    solving: { streak: 210 },
+    solvingText:
+      "210 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Trzy godziny i trzydzieści minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+    completionText: "Pustkowie II rozwiązane",
+  },
+  wasteland3: {
+    opensAfter: "wasteland2",
+    ambientTemperature: -9,
+    solving: { streak: 225 },
+    solvingText:
+      "225 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Trzy godziny i czterdzieści pięć minut bez jednej zmiany programu, na mrozie i bez jednego patyka.",
+    completionText: "Pustkowie III rozwiązane",
   },
   slope: {
     name: "Zbocze",
@@ -531,6 +586,55 @@ const ROWS = {
       "Dziewięć godzin bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
     completionText: "Zbocze — grań rozwiązane",
     opensAfter: "slope",
+  },
+  // The rungs of Zbocze — grań grow colder, as the wall does: with no clothing the best program of the
+  // line, which lives with „Otul”, solves fewer of their map runs, and the program that wears „kaftan ze
+  // skóry” solves fewer of the colder one than of the one before it (D-448). The streak grows with the cold.
+  slopeRidge2: {
+    opensAfter: "slopeRidge",
+    ambientTemperature: -25,
+    solving: { streak: 570 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Dziewięć i pół godziny bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
+    completionText: "Zbocze — grań II rozwiązane",
+  },
+  slopeRidge3: {
+    opensAfter: "slopeRidge2",
+    ambientTemperature: -28,
+    solving: { streak: 600 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+    goalText:
+      "Dziesięć godzin bez jednej zmiany programu, na mrozie i z rzadkimi patykami.",
+    completionText: "Zbocze — grań III rozwiązane",
+  },
+  // The rungs of Zbocze keep the ten stones in the backpack at the completion: the best program of the
+  // line carries exactly ten, and a count above ten would stand unsolved until a program carries more. They
+  // grow harder by the cold and by the wolf, which comes oftener and sooner: the cold alone does not move
+  // that program, since the character built for the rung before has practice enough to keep warm.
+  slope2: {
+    opensAfter: "slope",
+    ambientTemperature: 0,
+    attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
+    solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziewięć godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze II rozwiązane",
+  },
+  slope3: {
+    opensAfter: "slope2",
+    ambientTemperature: -2,
+    attackers: [{ id: "wolf", chancePerMinute: 0.02, cooldownMinutes: 100 }],
+    solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 10 kamieni w plecaku w chwili rozwiązania",
+    goalText:
+      "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
+    completionText: "Zbocze III rozwiązane",
   },
   forestLair: {
     name: "Las — matecznik",
@@ -617,6 +721,73 @@ const ROWS = {
       "senseSpell",
       "renewSpell",
     ],
+  },
+  // The rungs of Martwa strefa keep its suppressed spells and its heat, as every rung keeps what its opener
+  // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number
+  // of attacks to beat grows with the streak and moves the share little, since the wolves come often enough
+  // that the streak is what a character must live through. They stand after Martwa strefa and before the
+  // rungs of Las — jar, which opens it (D-466).
+  deadZone2: {
+    opensAfter: "deadZone",
+    attackers: [{ id: "wolf", chancePerMinute: 0.036, cooldownMinutes: 28 }],
+    solving: { streak: 570, defeatedAttacks: 4 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i cztery pokonane wilki.",
+    completionText: "Martwa strefa II rozwiązana",
+  },
+  deadZone3: {
+    opensAfter: "deadZone2",
+    attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 26 }],
+    solving: { streak: 600, defeatedAttacks: 5 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści wilka",
+    goalText: "Dziesięć godzin bez zmiany programu i pięć pokonanych wilków.",
+    completionText: "Martwa strefa III rozwiązana",
+  },
+  // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.
+  forestRavine2: {
+    opensAfter: "forestRavine",
+    attackers: [{ id: "fox", chancePerMinute: 0.02, cooldownMinutes: 70 }],
+    solving: { streak: 570, defeatedAttacks: 3 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i trzy pokonane lisy.",
+    completionText: "Las — jar II rozwiązany",
+  },
+  forestRavine3: {
+    opensAfter: "forestRavine2",
+    attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
+    solving: { streak: 600, defeatedAttacks: 4 },
+    solvingText:
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
+    goalText: "Dziesięć godzin bez zmiany programu i cztery pokonane lisy.",
+    completionText: "Las — jar III rozwiązany",
+  },
+  // The rungs of Las — wataha grow harder by the wolves, which come oftener and sooner, by the streak and
+  // by the number of attacks to beat. They stand after the line of Las — jar, the last map that Las — wataha
+  // opens (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
+  forestPack2: {
+    opensAfter: "forestPack",
+    attackers: [{ id: "wolf", chancePerMinute: 0.017, cooldownMinutes: 80 }],
+    solving: { streak: 570, defeatedAttacks: 7 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i siedem pokonanych wilków.",
+    completionText: "Las — wataha II rozwiązany",
+  },
+  forestPack3: {
+    opensAfter: "forestPack2",
+    attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
+    solving: { streak: 630, defeatedAttacks: 10 },
+    solvingText:
+      "630 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dziesięć pokonanych napaści wilka",
+    goalText:
+      "Dziesięć i pół godziny bez zmiany programu i dziesięć pokonanych wilków.",
+    completionText: "Las — wataha III rozwiązany",
   },
 } as const satisfies Record<string, MapRow>;
 

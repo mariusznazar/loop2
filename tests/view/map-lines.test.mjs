@@ -83,7 +83,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
-  // The data's order of D-466, with the three walls Las — wyręb, Pustkowie — legowisko and Zbocze — grań.
+  // The data's order of D-466 for all 29 maps of the data, the rungs of D-464 and D-465 included.
   assert.deepEqual(sendMaps(), [
     "forestEdge",
     "forest",
@@ -93,13 +93,27 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestDeep3",
     "forestDeep4",
     "forestClearcut",
+    "forestClearcut2",
     "wasteland",
     "wastelandDen",
+    "wastelandDen2",
+    "wasteland2",
+    "wasteland3",
     "slope",
     "slopeRidge",
+    "slopeRidge2",
+    "slopeRidge3",
+    "slope2",
+    "slope3",
     "forestLair",
     "forestRavine",
     "deadZone",
+    "deadZone2",
+    "deadZone3",
+    "forestRavine2",
+    "forestRavine3",
+    "forestPack2",
+    "forestPack3",
   ]);
   assert.deepEqual(sendMaps([]), ["forestEdge"]);
   assert.deepEqual(sendMaps(["forestEdge"]), ["forestEdge", "forest"]);
@@ -120,7 +134,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "wasteland",
     "slope",
   ]);
-  // Las — wataha opens Las — matecznik and Las — jar, and they stand after Zbocze in the data's order.
+  // Las — wataha opens Las — matecznik, Las — jar and the rung Las — wataha II, and they stand after Zbocze
+  // in the data's order.
   assert.deepEqual(
     sendMaps(["forestEdge", "forest", "forestDeep", "forestPack"]),
     [
@@ -133,6 +148,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "slope",
       "forestLair",
       "forestRavine",
+      "forestPack2",
     ],
   );
   // Each rung opens the next one only once the one before it is solved.
@@ -171,6 +187,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   );
   // Each wall stands after the map that opens it, in the data's order: Las — wyręb after Las — głębiej IV,
   // Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze; Martwa strefa waits for Las — jar.
+  // The rungs that open with them stand in the same order: Pustkowie II after Pustkowie, Zbocze II after
+  // Zbocze, and Las — wataha II after Las — wataha.
   assert.deepEqual(
     sendMaps([
       "forestEdge",
@@ -194,10 +212,13 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestClearcut",
       "wasteland",
       "wastelandDen",
+      "wasteland2",
       "slope",
       "slopeRidge",
+      "slope2",
       "forestLair",
       "forestRavine",
+      "forestPack2",
     ],
   );
 });

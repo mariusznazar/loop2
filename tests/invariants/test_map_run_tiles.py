@@ -10,7 +10,9 @@ through the public functions `newGame`, `setProgram`, `send`, `advanceMinutes`, 
 The new game of each start has an Understanding that holds everything the built data
 modules list, as `KNOWING_GAME_JS` in `program_fixture.py` gives it, so that the rules of the
 program stay what the check drives. Its solved maps include Skraj lasu, Las, Las — głębiej and
-Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Pustkowie, Zbocze and Las — jar,
+Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb,
+Pustkowie, Pustkowie — legowisko, Pustkowie — legowisko II, Pustkowie II, Zbocze, Zbocze — grań, Zbocze — grań II,
+Zbocze II, Las — jar, Martwa strefa, Martwa strefa II, Las — jar II and Las — wataha II,
 the prerequisites for the maps of MAP_RESOURCES that the check sends to (D-149); this input opens the
 maps without changing their generated tiles.
 
@@ -111,8 +113,17 @@ MAP_RESOURCES = {
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
     ),
+    "forestClearcut2": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+    ),
     "wasteland": ({"id": "berry", "stock": 6},),
     "wastelandDen": ({"id": "berry", "stock": 6},),
+    "wastelandDen2": ({"id": "berry", "stock": 6},),
+    "wasteland2": ({"id": "berry", "stock": 6},),
+    "wasteland3": ({"id": "berry", "stock": 6},),
     "slope": (
         {"id": "stone", "stock": 15},
         {"id": "stick", "stock": 8},
@@ -123,6 +134,28 @@ MAP_RESOURCES = {
     "slopeRidge": (
         {"id": "stick", "stock": 4},
         {"id": "berry", "stock": 6},
+    ),
+    "slopeRidge2": (
+        {"id": "stick", "stock": 4},
+        {"id": "berry", "stock": 6},
+    ),
+    "slopeRidge3": (
+        {"id": "stick", "stock": 4},
+        {"id": "berry", "stock": 6},
+    ),
+    "slope2": (
+        {"id": "stone", "stock": 15},
+        {"id": "stick", "stock": 8},
+        {"id": "berry", "stock": 6},
+        {"id": "mushroom", "stock": 5},
+        {"id": "herb", "stock": 5},
+    ),
+    "slope3": (
+        {"id": "stone", "stock": 15},
+        {"id": "stick", "stock": 8},
+        {"id": "berry", "stock": 6},
+        {"id": "mushroom", "stock": 5},
+        {"id": "herb", "stock": 5},
     ),
     "forestLair": (
         {"id": "stick", "stock": 12},
@@ -143,6 +176,50 @@ MAP_RESOURCES = {
         {"id": "berry", "stock": 8},
         {"id": "moss", "stock": 6},
         {"id": "fiber", "stock": 6},
+    ),
+    "deadZone2": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+    ),
+    "deadZone3": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+    ),
+    "forestRavine2": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
+    ),
+    "forestRavine3": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
+    ),
+    "forestPack2": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
+    ),
+    "forestPack3": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
     ),
 }
 # The game maps whose resources lie on every tile: the density of each resource is 1 in the data.
@@ -193,7 +270,9 @@ for (const mapId of config.mapIds) {
     let state = game.setProgram(
       await newKnowingGame(game, join(simDirectory, 'game.js')), config.program).state;
     state = { ...state, solvedMaps: ['forestEdge', 'forest', 'forestDeep', 'forestPack',
-      'forestDeep2', 'forestDeep3', 'forestDeep4', 'wasteland', 'slope', 'forestRavine'] };
+      'forestDeep2', 'forestDeep3', 'forestDeep4', 'forestClearcut', 'wasteland',
+      'wastelandDen', 'wastelandDen2', 'wasteland2', 'slope', 'slopeRidge', 'slopeRidge2',
+      'slope2', 'forestRavine', 'deadZone', 'deadZone2', 'forestRavine2', 'forestPack2'] };
     state = game.createCharacter(state, config.characterName).state;
     const record = (how) => out.starts.push({ mapId, how, realMs,
       tiles: JSON.parse(JSON.stringify(state.run.tiles)) });

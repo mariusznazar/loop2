@@ -107,13 +107,27 @@ test("each map's data name its region, and the region stands in the list of regi
     forestDeep3: "Las",
     forestDeep4: "Las",
     forestClearcut: "Las",
+    forestClearcut2: "Las",
     wasteland: "Pustkowie",
     wastelandDen: "Pustkowie",
+    wastelandDen2: "Pustkowie",
+    wasteland2: "Pustkowie",
+    wasteland3: "Pustkowie",
     slope: "Zbocze",
     slopeRidge: "Zbocze",
+    slopeRidge2: "Zbocze",
+    slopeRidge3: "Zbocze",
+    slope2: "Zbocze",
+    slope3: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
+    deadZone2: "Pustkowie",
+    deadZone3: "Pustkowie",
+    forestRavine2: "Las",
+    forestRavine3: "Las",
+    forestPack2: "Las",
+    forestPack3: "Las",
   });
   for (const region of Object.values(regionOf)) {
     assert.ok(REGIONS.includes(region), region);
@@ -133,13 +147,27 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestDeep3",
     "forestDeep4",
     "forestClearcut",
+    "forestClearcut2",
     "wasteland",
     "wastelandDen",
+    "wastelandDen2",
+    "wasteland2",
+    "wasteland3",
     "slope",
     "slopeRidge",
+    "slopeRidge2",
+    "slopeRidge3",
+    "slope2",
+    "slope3",
     "forestLair",
     "forestRavine",
     "deadZone",
+    "deadZone2",
+    "deadZone3",
+    "forestRavine2",
+    "forestRavine3",
+    "forestPack2",
+    "forestPack3",
   ]);
   assert.equal(MAPS.forestEdge.opensAfter, undefined);
   for (let at = 1; at < ids.length; at += 1) {
@@ -148,7 +176,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, and the wolf pack opens the lair and Las — jar", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań and its own line of rungs, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -162,12 +190,33 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   assert.deepEqual(openedBy("forestDeep2"), ["forestDeep3"]);
   assert.deepEqual(openedBy("forestDeep3"), ["forestDeep4"]);
   assert.deepEqual(openedBy("forestDeep4"), ["forestClearcut"]);
-  assert.deepEqual(openedBy("wasteland"), ["wastelandDen"]);
-  assert.deepEqual(openedBy("forestPack"), ["forestLair", "forestRavine"]);
-  assert.deepEqual(openedBy("slope"), ["slopeRidge"]);
+  assert.deepEqual(openedBy("forestClearcut"), ["forestClearcut2"]);
+  assert.deepEqual(openedBy("forestClearcut2"), []);
+  assert.deepEqual(openedBy("wasteland"), ["wastelandDen", "wasteland2"]);
+  assert.deepEqual(openedBy("wasteland2"), ["wasteland3"]);
+  assert.deepEqual(openedBy("wasteland3"), []);
+  assert.deepEqual(openedBy("wastelandDen"), ["wastelandDen2"]);
+  assert.deepEqual(openedBy("wastelandDen2"), []);
+  assert.deepEqual(openedBy("forestPack"), [
+    "forestLair",
+    "forestRavine",
+    "forestPack2",
+  ]);
+  assert.deepEqual(openedBy("forestPack2"), ["forestPack3"]);
+  assert.deepEqual(openedBy("forestPack3"), []);
+  assert.deepEqual(openedBy("slope"), ["slopeRidge", "slope2"]);
+  assert.deepEqual(openedBy("slopeRidge"), ["slopeRidge2"]);
+  assert.deepEqual(openedBy("slopeRidge2"), ["slopeRidge3"]);
+  assert.deepEqual(openedBy("slopeRidge3"), []);
+  assert.deepEqual(openedBy("slope2"), ["slope3"]);
+  assert.deepEqual(openedBy("slope3"), []);
   assert.deepEqual(openedBy("forestLair"), []);
-  assert.deepEqual(openedBy("forestRavine"), ["deadZone"]);
-  assert.deepEqual(openedBy("deadZone"), []);
+  assert.deepEqual(openedBy("forestRavine"), ["deadZone", "forestRavine2"]);
+  assert.deepEqual(openedBy("deadZone"), ["deadZone2"]);
+  assert.deepEqual(openedBy("deadZone2"), ["deadZone3"]);
+  assert.deepEqual(openedBy("deadZone3"), []);
+  assert.deepEqual(openedBy("forestRavine2"), ["forestRavine3"]);
+  assert.deepEqual(openedBy("forestRavine3"), []);
 });
 
 /** A made-up map that opens made-up rungs: its numbers are the test's, not the game's. */
@@ -396,25 +445,77 @@ test("a rung whose opener is a map that is no rung, standing after rungs of anot
   );
 });
 
-test("the rungs of the game are named Las — głębiej II, III and IV, with a completion text that names the rung", () => {
+test("the rungs of the game are named after the first map of their line with the numeral of their place, with a completion text that names the rung", () => {
   // decision: D-465 "A line of rungs is a map that is no rung together with the rung it opens and each rung that a rung of the line opens, so the rung that Las — głębiej opens is „Las — głębiej II”, the rung that one opens „Las — głębiej III” and the next „Las — głębiej IV”, never „Las — głębiej II II”"
   // decision: D-464 "Its sentence of the solving condition (D-133), its one short sentence of what it demands (D-327) and its completion text (D-132) are written by hand in its row, the completion text naming the rung by the name the game composes (D-465), as „Las — głębiej II rozwiązany”"
+  const completed = {
+    forestDeep2: "Las — głębiej II rozwiązany",
+    forestDeep3: "Las — głębiej III rozwiązany",
+    forestDeep4: "Las — głębiej IV rozwiązany",
+    forestClearcut2: "Las — wyręb II rozwiązany",
+    wastelandDen2: "Pustkowie — legowisko II rozwiązane",
+    wasteland2: "Pustkowie II rozwiązane",
+    wasteland3: "Pustkowie III rozwiązane",
+    slopeRidge2: "Zbocze — grań II rozwiązane",
+    slopeRidge3: "Zbocze — grań III rozwiązane",
+    slope2: "Zbocze II rozwiązane",
+    slope3: "Zbocze III rozwiązane",
+    deadZone2: "Martwa strefa II rozwiązana",
+    deadZone3: "Martwa strefa III rozwiązana",
+    forestRavine2: "Las — jar II rozwiązany",
+    forestRavine3: "Las — jar III rozwiązany",
+    forestPack2: "Las — wataha II rozwiązany",
+    forestPack3: "Las — wataha III rozwiązany",
+  };
   const names = {
     forestDeep2: "Las — głębiej II",
     forestDeep3: "Las — głębiej III",
     forestDeep4: "Las — głębiej IV",
+    forestClearcut2: "Las — wyręb II",
+    wastelandDen2: "Pustkowie — legowisko II",
+    wasteland2: "Pustkowie II",
+    wasteland3: "Pustkowie III",
+    slopeRidge2: "Zbocze — grań II",
+    slopeRidge3: "Zbocze — grań III",
+    slope2: "Zbocze II",
+    slope3: "Zbocze III",
+    deadZone2: "Martwa strefa II",
+    deadZone3: "Martwa strefa III",
+    forestRavine2: "Las — jar II",
+    forestRavine3: "Las — jar III",
+    forestPack2: "Las — wataha II",
+    forestPack3: "Las — wataha III",
   };
   for (const [id, name] of Object.entries(names)) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
     assert.equal(MAPS[id].name, name, id);
-    assert.equal(MAPS[id].completionText, `${name} rozwiązany`, id);
+    assert.equal(MAPS[id].completionText, completed[id], id);
+    assert.ok(MAPS[id].completionText.startsWith(`${name} `), id);
   }
 });
 
 test("each rung of the game has the resources in the same order, the attackers, the kinds of solving condition, the region and the record creature of the map that opens it, and sentences of its own", () => {
   // decision: D-464 "A rung has the same resources in the same order, the same attackers and the same kinds of solving condition as the map that opens it"
   // decision: D-464 "Its sentence of the solving condition (D-133), its one short sentence of what it demands (D-327) and its completion text (D-132) are written by hand in its row, the completion text naming the rung by the name the game composes (D-465), as „Las — głębiej II rozwiązany”"
-  const rungs = ["forestDeep2", "forestDeep3", "forestDeep4"];
+  const rungs = [
+    "forestDeep2",
+    "forestDeep3",
+    "forestDeep4",
+    "forestClearcut2",
+    "wastelandDen2",
+    "wasteland2",
+    "wasteland3",
+    "slopeRidge2",
+    "slopeRidge3",
+    "slope2",
+    "slope3",
+    "deadZone2",
+    "deadZone3",
+    "forestRavine2",
+    "forestRavine3",
+    "forestPack2",
+    "forestPack3",
+  ];
   for (const id of rungs) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
     const rung = MAPS[id];
@@ -429,6 +530,13 @@ test("each rung of the game has the resources in the same order, the attackers, 
     );
     assert.equal(rung.region, opener.region, id);
     assert.equal(rung.recordCreature, opener.recordCreature, id);
+    assert.deepEqual(rung.suppresses, opener.suppresses, id);
+    for (const resource of rung.resources) {
+      assert.ok(
+        resource.density > 0,
+        `${id} gives ${resource.id} the density 0, which its card would show as „≈ 0 z {kafelki} kafelków”`,
+      );
+    }
     for (const sentence of ["solvingText", "goalText", "completionText"]) {
       assert.notEqual(rung[sentence], opener[sentence], `${id} ${sentence}`);
     }

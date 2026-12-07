@@ -424,7 +424,10 @@ Kontrolki odstępujące od tej listy stanów:
   w spoczynku — tło `panel`, tekst w `text-secondary`, ramka w `window-frame`, a „✕” jak zwykły
   przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
   przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
-  „✕”; ramka fokusu nie bierze. Disabled nie dotyczy, bo stojącą podpowiedź zawsze da się zamknąć;
+  „✕”; ramka fokusu nie bierze. Disabled — „✕” jest poza zasięgiem klawiatury i myszy, gdy okno reguły
+  albo grupy reguł zakrywa go w całości (D-482): wtedy nie jest widoczny i nie ma wyglądu wyłączenia —
+  jest poza zasięgiem, nie wyłączony, więc tekst w `text-disabled` go nie obejmuje; zakryty tylko
+  w części zostaje w zasięgu w zwykłym wyglądzie. Sama ramka nie jest przyciskiem i nie ma stanu wyłączenia;
   error nie dotyczy, bo ramka nie ma wpisu; empty nie dotyczy, bo ramka nie stoi bez tekstu i nie
   ma listy; loading nie dotyczy, bo ramka nie czeka na serwer. W układzie telefonu ramka ma
   szerokość swojego obszaru, tekst łamie się w niej, a „✕” trzyma cel dotyku `--touch-target-min`.
@@ -994,7 +997,7 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 ### The screen Mapy
 
-- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396
+- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396
 - **Invariant:** none
 - **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; w wierszu Zbocza, w jego regionie, za passą „10 × Kamień” w `text-secondary`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 z 70” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
 - **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; „10 × kamień” z małą literą albo po „⊘ wnosisz” w wierszu Zbocza; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
@@ -1041,7 +1044,9 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   map; w grupie najpierw rozwiązane. Wiersz zasobu ma ten sam wygląd co wiersz
   mapy, a jego fakty to „≈ {n} z {kafelki} · po {zapas}” i „+1 co {min} min”,
   albo „nie wraca” w `warning`.
-- „Postęp”: w regionie wiersze otwartych map, a za nimi po jednym pustym miejscu
+- „Postęp”: w regionie wiersze wszystkich map, które gracz już otworzył —
+  rozwiązanych i nierozwiązanych razem, w kolejności danych gry, bez osobnego
+  miejsca dla rozwiązanych (D-466) — a za nimi po jednym pustym miejscu
   na każdą mapę, której gracz jeszcze nie otworzył. Puste miejsce to przerywana
   kreska w `text-disabled`, bez nazwy, o trzech długościach po kolei; przy
   szukaniu go nie ma.
