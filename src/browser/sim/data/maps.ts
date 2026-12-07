@@ -759,6 +759,29 @@ const ROWS = {
     goalText: "Dziesięć godzin bez zmiany programu i cztery pokonane lisy.",
     completionText: "Las — jar III rozwiązany",
   },
+  // The rungs of Las — wataha grow harder by the wolves, which come oftener and sooner, by the streak and
+  // by the number of attacks to beat. They stand after the line of Las — jar, the last map that Las — wataha
+  // opens (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
+  forestPack2: {
+    opensAfter: "forestPack",
+    attackers: [{ id: "wolf", chancePerMinute: 0.017, cooldownMinutes: 80 }],
+    solving: { streak: 570, defeatedAttacks: 7 },
+    solvingText:
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
+    goalText:
+      "Dziewięć i pół godziny bez zmiany programu i siedem pokonanych wilków.",
+    completionText: "Las — wataha II rozwiązany",
+  },
+  forestPack3: {
+    opensAfter: "forestPack2",
+    attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
+    solving: { streak: 630, defeatedAttacks: 10 },
+    solvingText:
+      "630 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dziesięć pokonanych napaści wilka",
+    goalText:
+      "Dziesięć i pół godziny bez zmiany programu i dziesięć pokonanych wilków.",
+    completionText: "Las — wataha III rozwiązany",
+  },
 } as const satisfies Record<string, MapRow>;
 
 /**

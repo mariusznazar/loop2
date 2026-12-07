@@ -12,7 +12,7 @@ modules list, as `KNOWING_GAME_JS` in `program_fixture.py` gives it, so that the
 program stay what the check drives. Its solved maps include Skraj lasu, Las, Las — głębiej and
 Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb,
 Pustkowie, Pustkowie — legowisko, Pustkowie — legowisko II, Pustkowie II, Zbocze, Zbocze — grań, Zbocze — grań II,
-Zbocze II, Las — jar, Martwa strefa, Martwa strefa II and Las — jar II,
+Zbocze II, Las — jar, Martwa strefa, Martwa strefa II, Las — jar II and Las — wataha II,
 the prerequisites for the maps of MAP_RESOURCES that the check sends to (D-149); this input opens the
 maps without changing their generated tiles.
 
@@ -205,6 +205,22 @@ MAP_RESOURCES = {
         {"id": "mushroom", "stock": 6},
         {"id": "herb", "stock": 6},
     ),
+    "forestPack2": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
+    ),
+    "forestPack3": (
+        {"id": "stick", "stock": 12},
+        {"id": "berry", "stock": 8},
+        {"id": "moss", "stock": 6},
+        {"id": "fiber", "stock": 6},
+        {"id": "mushroom", "stock": 6},
+        {"id": "herb", "stock": 6},
+    ),
 }
 # The game maps whose resources lie on every tile: the density of each resource is 1 in the data.
 ON_EVERY_TILE = ("forestEdge",)
@@ -256,7 +272,7 @@ for (const mapId of config.mapIds) {
     state = { ...state, solvedMaps: ['forestEdge', 'forest', 'forestDeep', 'forestPack',
       'forestDeep2', 'forestDeep3', 'forestDeep4', 'forestClearcut', 'wasteland',
       'wastelandDen', 'wastelandDen2', 'wasteland2', 'slope', 'slopeRidge', 'slopeRidge2',
-      'slope2', 'forestRavine', 'deadZone', 'deadZone2', 'forestRavine2'] };
+      'slope2', 'forestRavine', 'deadZone', 'deadZone2', 'forestRavine2', 'forestPack2'] };
     state = game.createCharacter(state, config.characterName).state;
     const record = (how) => out.starts.push({ mapId, how, realMs,
       tiles: JSON.parse(JSON.stringify(state.run.tiles)) });

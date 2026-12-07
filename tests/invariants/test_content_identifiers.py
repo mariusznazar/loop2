@@ -76,6 +76,8 @@ ENTRIES = (
     {"kind": "map", "id": "deadZone3", "name": "Martwa strefa III"},
     {"kind": "map", "id": "forestRavine2", "name": "Las — jar II"},
     {"kind": "map", "id": "forestRavine3", "name": "Las — jar III"},
+    {"kind": "map", "id": "forestPack2", "name": "Las — wataha II"},
+    {"kind": "map", "id": "forestPack3", "name": "Las — wataha III"},
     {"kind": "resource", "id": "stick", "name": "patyk"},
     {"kind": "resource", "id": "berry", "name": "jagoda"},
     {"kind": "resource", "id": "moss", "name": "mech"},
