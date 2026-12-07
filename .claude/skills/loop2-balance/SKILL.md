@@ -39,15 +39,22 @@ or an unknown name stops the command with a sentence on standard error and exit 
 
 ## Flags
 
-- `--map <id>`: a map of the game, or a map an overlay adds. The game's maps are `forestEdge`
-  (Skraj lasu), `forest` (Las), `forestDeep` (Las — głębiej), `forestPack` (Las — wataha), `forestDeep2`,
-  `forestDeep3` and `forestDeep4` (Las — głębiej II, III and IV, the rungs of the ladder that Las —
-  głębiej opens; the game composes their names from the first map of their line), `forestClearcut`
-  (Las — wyręb, which Las — głębiej IV opens), `slope` (Zbocze, which Las — głębiej opens),
-  `slopeRidge` (Zbocze — grań, which Zbocze opens), `forestLair` (Las — matecznik), `forestRavine`
-  (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `wasteland` (Pustkowie, which
-  Las opens), `wastelandDen` (Pustkowie — legowisko, which Pustkowie opens) and `deadZone` (Martwa
-  strefa, which Las — jar opens), named as the game shows them.
+- `--map <id>`: a map of the game, or a map an overlay adds. The game's maps, in the order of their
+  data, are `forestEdge` (Skraj lasu), `forest` (Las), `forestDeep` (Las — głębiej), `forestPack`
+  (Las — wataha), `forestDeep2`, `forestDeep3` and `forestDeep4` (Las — głębiej II, III and IV),
+  `forestClearcut` (Las — wyręb, which Las — głębiej IV opens), `forestClearcut2` (Las — wyręb II),
+  `wasteland` (Pustkowie, which Las opens), `wastelandDen` (Pustkowie — legowisko, which Pustkowie
+  opens), `wastelandDen2` (Pustkowie — legowisko II), `wasteland2` and `wasteland3` (Pustkowie II and
+  III), `slope` (Zbocze, which Las — głębiej opens),
+  `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
+  and III), `slope2` and `slope3` (Zbocze II and III), `forestLair` (Las — matecznik), `forestRavine`
+  (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
+  Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
+  `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III),
+  named as the game shows them. An identifier that ends in a number is a rung, opened by the map of the
+  same identifier with the number before it (`forestDeep2` by `forestDeep`, `forestDeep3` by
+  `forestDeep2`); the game composes its name from the first map of its line, a space and the Roman
+  numeral (D-465).
 - `--program <id or path>`: an identifier of the reference programs (`npm run --silent balance -- programs`
   lists them), or the path of a program file of the game's shape.
 - `--seeds <list>`: a range `1-500`, a list `3,7,12`, or both `1-5,9`. Default `1-100`; `trace`
@@ -118,9 +125,9 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (40 programs, about 1
-   minute for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`, or write the table
-   with `--out <path>` outside the tracked files.
+   It prints one row for each map the overlay adds and each reference program (42 programs, about 1
+   minute 20 seconds for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`,
+   or write the table with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
    seeds 1-500, the median game minutes of the solved runs, the deaths by cause and the runs at the
    cap, and the earning loop over 24 real hours on seeds 1-100, the loop starting with the full
@@ -281,8 +288,7 @@ item. A map can be solved where its best
 program, with the character built from what the maps before it gave, solves one seed or more of
 1-500. A map is harder than the map that opens it where, measured with the opener's character, its best
 program solves a smaller share of the seeds than the best program of the map that opens it does (D-448).
-Pustkowie reads `no` there and is let through, the one map D-448 names, until a change of its numbers
-makes it harder than Las (a program of Las that casts „Otul” does not); any other `no` is a failure.
+Every `no` there is a failure.
 Read the share of each map's best
 row from the table. A failure of the best program says the map needs an earning loop; a pass can
 let through a map that a player without an equally good program passes more rarely.
@@ -437,12 +443,14 @@ on one core beside each. The times on one thread before the change were each mea
 for that same other measurement.
 
 - A `sweep` of 500 seeds takes a few seconds.
-- `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 30 reference
-  programs took 56 seconds; on one thread, before the change, 284 seconds.
-- A run of `progression` over every map, on seeds 1-500 with the 40 reference programs, took 8 min
-  44 s on 18 threads (`--jobs 18`); on seeds 1-100 it took 4 min 50 s. A run narrowed to a map that
-  stands late in the data has no measured time: each map is measured with every map before it, so
-  run it in the background and note its time.
+- `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 42 reference
+  programs took 1 min 20 s, measured later through `npm run`; with 30 programs it took 56 seconds, and
+  on one thread, before the change, 284 seconds.
+- A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 42 reference
+  programs, took 26 min 1 s on 19 threads (the default), measured later through `npm run` with other
+  tests running beside it for much of the time. A run narrowed to a map that stands late in the data
+  has no measured time: each map is measured with every map before it, so run it in the background and
+  note its time.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
   measurement of each map that another map opens, from its opener's character: a run that names
   `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
