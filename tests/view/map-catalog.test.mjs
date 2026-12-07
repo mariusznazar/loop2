@@ -113,14 +113,14 @@ test("the catalog opens on „Dokąd” among three buttons of a group, with the
       "Szukaj mapy albo zasobu",
     );
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
-      "9 poznanych · 4 rozwiązane",
+      "10 poznanych · 4 rozwiązane",
     ]);
-    // The counts follow the data: Las holds ten maps (seven in maps.ts and the rungs Las — głębiej II to IV, D-466),
-    // Zbocze two and Pustkowie three, Martwa strefa included (maps.ts, rows of the three regions).
+    // The counts follow the data: Las holds fifteen maps (seven in maps.ts and the eight rungs of its lines, D-466),
+    // Zbocze six and Pustkowie eight, Martwa strefa and its rungs included (maps.ts, rows of the three regions).
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 4 z 10",
-      "Zbocze · 0 z 2",
-      "Pustkowie · 0 z 3",
+      "Las · 4 z 15",
+      "Zbocze · 0 z 6",
+      "Pustkowie · 0 z 8",
     ]);
   });
 });
@@ -242,9 +242,9 @@ test("a region with no solved map has no fold row", async () => {
     await mount(page, { solvedMaps: [], selected: null });
     assert.deepEqual(names(page.root), ["Skraj lasu"]);
     assert.equal(fold(page.root), null);
-    // Las holds ten maps in the data (maps.ts and the rungs of Las, D-466).
+    // Las holds fifteen maps in the data (maps.ts and the rungs of Las, D-466).
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 10",
+      "Las · 0 z 15",
     ]);
   });
 });
@@ -287,24 +287,24 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
-    // Las holds ten maps in the data (maps.ts and the rungs of Las, D-466).
+    // Las holds fifteen maps in the data (maps.ts and the rungs of Las, D-466).
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 10"],
+      ["Las · 1 z 15"],
       "the counter counts the maps not yet opened too",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
     const places = all(page.root, ".maps-catalog-empty-place");
-    // Las holds ten maps in the data (maps.ts: seven maps and the rungs of Las — głębiej II to IV; D-466), two of them known.
-    assert.equal(places.length, 8, "eight maps of the region are not opened");
+    // Las holds fifteen maps in the data (seven maps and the eight rungs of Las, D-466), two of them known.
+    assert.equal(places.length, 13, "thirteen maps of the region are not opened");
     assert.deepEqual(
       places.map((place) => place.textContent),
-      ["", "", "", "", "", "", "", ""],
+      Array(13).fill(""),
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      ["true", "true", "true", "true", "true", "true", "true", "true"],
+      Array(13).fill("true"),
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
@@ -376,11 +376,12 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
       "Las — głębiej II",
       "Las — matecznik",
       "Las — jar",
+      "Las — wataha II",
       "Zbocze",
       "Pustkowie",
     ]);
     await typeInto(field(page.root), "  WATA ");
-    assert.deepEqual(names(page.root), ["Las — wataha"]);
+    assert.deepEqual(names(page.root), ["Las — wataha II", "Las — wataha"]);
     assert.equal(
       field(page.root).value,
       "  WATA ",
@@ -393,6 +394,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
         "Las — głębiej II",
         "Las — matecznik",
         "Las — jar",
+        "Las — wataha II",
         "Skraj lasu",
         "Las",
         "Las — głębiej",
@@ -405,7 +407,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
     await press(fold(page.root));
     assert.deepEqual(
       names(page.root),
-      ["Las — głębiej II", "Las — matecznik", "Las — jar"],
+      ["Las — głębiej II", "Las — matecznik", "Las — jar", "Las — wataha II"],
       "the fold row folds the matches",
     );
     assert.equal(fold(page.root).getAttribute("aria-expanded"), "false");
@@ -414,6 +416,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
       "Las — głębiej II",
       "Las — matecznik",
       "Las — jar",
+      "Las — wataha II",
       "Skraj lasu",
       "Las",
       "Las — głębiej",
@@ -435,6 +438,7 @@ test("a typed text finds the open maps by the name of the map or of a resource, 
       "Las — głębiej II",
       "Las — matecznik",
       "Las — jar",
+      "Las — wataha II",
       "Zbocze",
       "Pustkowie",
     ]);
@@ -572,6 +576,7 @@ test("every row, of every view, is a link to the address of its map", async () =
         ["A", "#/mapy/forestDeep2"],
         ["A", "#/mapy/forestLair"],
         ["A", "#/mapy/forestRavine"],
+        ["A", "#/mapy/forestPack2"],
         ["A", "#/mapy/forestDeep"],
         ["A", "#/mapy/slope"],
         ["A", "#/mapy/wasteland"],
@@ -583,6 +588,7 @@ test("every row, of every view, is a link to the address of its map", async () =
       ["A", "#/mapy/forestDeep2"],
       ["A", "#/mapy/forestLair"],
       ["A", "#/mapy/forestRavine"],
+      ["A", "#/mapy/forestPack2"],
       ["A", "#/mapy/forestEdge"],
       ["A", "#/mapy/forest"],
       ["A", "#/mapy/forestDeep"],
@@ -601,6 +607,7 @@ test("every row, of every view, is a link to the address of its map", async () =
         "#/mapy/forestDeep2",
         "#/mapy/forestLair",
         "#/mapy/forestRavine",
+        "#/mapy/forestPack2",
         "#/mapy/slope",
         "#/mapy/wasteland",
       ],
@@ -683,9 +690,9 @@ test("the three walls stand in their regions, and each region lists its maps in 
     await mount(page, { solvedMaps: everyMap, selected: null });
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 10 z 10",
-      "Zbocze · 2 z 2",
-      "Pustkowie · 3 z 3",
+      "Las · 10 z 15",
+      "Zbocze · 2 z 6",
+      "Pustkowie · 3 z 8",
     ]);
     assert.deepEqual(
       all(page.root, ".maps-catalog-region").map((region) =>
@@ -701,11 +708,21 @@ test("the three walls stand in their regions, and each region lists its maps in 
           "Las — głębiej III",
           "Las — głębiej IV",
           "Las — wyręb",
+          "Las — wyręb II",
           "Las — matecznik",
           "Las — jar",
+          "Las — jar II",
+          "Las — wataha II",
         ],
-        ["Zbocze", "Zbocze — grań"],
-        ["Pustkowie", "Pustkowie — legowisko", "Martwa strefa"],
+        ["Zbocze", "Zbocze — grań", "Zbocze — grań II", "Zbocze II"],
+        [
+          "Pustkowie",
+          "Pustkowie — legowisko",
+          "Pustkowie — legowisko II",
+          "Pustkowie II",
+          "Martwa strefa",
+          "Martwa strefa II",
+        ],
       ],
       "the walls: Las — wyręb after the rungs of Las, Zbocze — grań after Zbocze, Pustkowie — legowisko after Pustkowie",
     );
