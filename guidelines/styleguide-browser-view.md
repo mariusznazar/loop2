@@ -425,9 +425,9 @@ Kontrolki odstępujące od tej listy stanów:
   przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
   przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
   „✕”; ramka fokusu nie bierze. Disabled — „✕” jest poza zasięgiem klawiatury i myszy, gdy okno reguły
-  albo grupy reguł zakrywa go w całości (D-482): wtedy nie jest widoczny, więc jego wygląd wyłączenia,
-  tekst w `text-disabled`, nie stoi na ekranie; zakryty tylko w części zostaje w zasięgu w zwykłym
-  wyglądzie. Sama ramka nie jest przyciskiem i nie ma stanu wyłączenia;
+  albo grupy reguł zakrywa go w całości (D-482): wtedy nie jest widoczny i nie ma wyglądu wyłączenia —
+  jest poza zasięgiem, nie wyłączony, więc tekst w `text-disabled` go nie obejmuje; zakryty tylko
+  w części zostaje w zasięgu w zwykłym wyglądzie. Sama ramka nie jest przyciskiem i nie ma stanu wyłączenia;
   error nie dotyczy, bo ramka nie ma wpisu; empty nie dotyczy, bo ramka nie stoi bez tekstu i nie
   ma listy; loading nie dotyczy, bo ramka nie czeka na serwer. W układzie telefonu ramka ma
   szerokość swojego obszaru, tekst łamie się w niej, a „✕” trzyma cel dotyku `--touch-target-min`.

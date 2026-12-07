@@ -448,9 +448,11 @@ for that same other measurement.
   on one thread, before the change, 284 seconds.
 - A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 42 reference
   programs, took 26 min 1 s on 19 threads (the default), measured later through `npm run` with other
-  tests running beside it for much of the time. A run narrowed to a map that stands late in the data
-  has no measured time: each map is measured with every map before it, so run it in the background and
-  note its time.
+  tests running beside it for much of the time; a run of the same kind over the 27 maps the data held before its
+  last line of two rungs, with nothing beside it, took 22 min 27 s. A run narrowed to a map that stands
+  late in the data takes nearly as long, since each map is measured with every map before it:
+  `--maps forestLair` on seeds 1-500 took 13 min 31 s when the data held fewer maps, and a run naming
+  four of the last maps of the 29, 19 min 25 s. Run it in the background and note its time.
 - `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
   measurement of each map that another map opens, from its opener's character: a run that names
   `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`

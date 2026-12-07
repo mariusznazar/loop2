@@ -673,7 +673,9 @@ test("the record is drawn among the facts of the lair's row in „Dokąd” and 
 // a region out of the order of the regions, and a map out of the data's order inside its region.
 test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
-  const everyMap = [
+  // The fifteen maps this case solves, of the twenty-nine of the data; the other fourteen stand unsolved, so
+  // the counters of the regions read 10 of 15, 2 of 6 and 3 of 8.
+  const solvedMaps = [
     "forestEdge",
     "forest",
     "forestDeep",
@@ -691,7 +693,7 @@ test("the three walls stand in their regions, and each region lists its maps in 
     "deadZone",
   ];
   await withPage(async (page) => {
-    await mount(page, { solvedMaps: everyMap, selected: null });
+    await mount(page, { solvedMaps, selected: null });
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
       "Las · 10 z 15",

@@ -494,9 +494,11 @@ const ROWS = {
     opensAfter: "wasteland",
   },
   // The line of the legowisko stops at this one rung: a second would pay the practice of „Otul” that lifts
-  // the character of Zbocze over the third threshold of that spell, and Zbocze — grań, which stands after
-  // this line, would then no longer measure harder than Zbocze (D-449, D-485). Its bears come oftener
-  // and sooner than the legowisko's, and its streak is longer.
+  // the character of Zbocze over the third threshold of that spell, with the line of Pustkowie as it stands
+  // here, and the margin by which Zbocze — grań, which stands after this line, measures harder than Zbocze
+  // fell to 1 run of 500 in the measurement of a second rung. That margin still read „yes”; it was taken
+  // as the check overturned, so the line is shortened (D-449, D-485). Its bears come oftener and sooner
+  // than the legowisko's, and its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
     attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
