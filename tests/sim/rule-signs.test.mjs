@@ -1185,14 +1185,20 @@ test("a change of the program during the action changes Potem at once, and Teraz
   });
 });
 
+// The explore under way stays the current action after a death or a completion, since no pick follows
+// them; the program is then changed so that wander wins now. A forecast that did not stop at the death
+// or the completion would name the explore under way, so these tests tell the two apart.
 test("a death of cold before the end of the action gives the rule that wins now, which the pick would not take", () => {
   // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
-  // The explore would end in 20 minutes, but the cold kills the character in the next minute.
-  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
+  const edited = setProgram(
+    started,
+    program(group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])),
+  ).state;
   const dying = {
-    ...started,
+    ...edited,
     run: {
-      ...started.run,
+      ...edited.run,
       body: { temperature: 34, satiety: 100, health: 0.1 },
     },
   };
@@ -1201,21 +1207,121 @@ test("a death of cold before the end of the action gives the rule that wins now,
     "cold",
     "precondition",
   );
+  assert.equal(ruleSigns(dying).judgement.winner.id, 8, "precondition");
+  assert.equal(dying.run.current.activity.ruleId, 7, "precondition");
   assert.deepEqual(nowAndNext(dying).next, {
+    kind: "rule",
+    ruleId: 8,
+    action: act("wander"),
+  });
+});
+
+test("a completion before the end of the action gives the rule that wins now, which the pick would not take", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
+  const edited = setProgram(
+    started,
+    program(group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])),
+  ).state;
+  const nearly = { ...edited, run: { ...edited.run, streak: 479 } };
+  const completed = advanceMinutes(nearly, 1).state;
+  assert.notEqual(completed.run.completion, null, "precondition");
+  assert.equal(ruleSigns(nearly).judgement.winner.id, 8, "precondition");
+  assert.equal(nearly.run.current.activity.ruleId, 7, "precondition");
+  assert.deepEqual(nowAndNext(nearly).next, {
+    kind: "rule",
+    ruleId: 8,
+    action: act("wander"),
+  });
+});
+
+test("a death in the minutes between the end of the action and the end of the forecast from a later minute gives the rule that wins now", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  // The explore runs from minute 0 to 20; at minute 12 the forecast spans the 8 minutes left. A death
+  // at a minute from 21 to 32 lies outside that span, so the forecast names the wander, while a span
+  // counted as the end of the action plus the minute now (32 minutes) would fall back.
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
+  const later = advanceMinutes(started, 12).state;
+  assert.equal(later.run.minute, 12, "precondition");
+  assert.equal(later.run.current.endMinute, 20, "precondition");
+  // At 34 degrees the health sets when the cold kills; the search takes the first health, in tenths
+  // from 1.0 up, whose cold death falls in that span.
+  const chilled = (health) => ({
+    ...later,
+    run: { ...later.run, body: { temperature: 34, satiety: 100, health } },
+  });
+  let found = null;
+  for (let tenths = 10; tenths <= 100 && found === null; tenths += 1) {
+    const death = advanceMinutes(chilled(tenths / 10), 32).state.run.death;
+    if (death !== null && death.minute > 20 && death.minute <= 32)
+      found = tenths / 10;
+  }
+  assert.notEqual(found, null, "precondition: a death after minute 20");
+  assert.deepEqual(nowAndNext(chilled(found)).next, {
+    kind: "rule",
+    ruleId: 8,
+    action: act("wander"),
+  });
+});
+
+test("a wait names the pick of the next minute, which differs from the rule that wins now", () => {
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
+  // A rule holds once the body is below 36.5 degrees; at 37 degrees none holds now, and one minute of
+  // cooling brings the body under it, so the next minute's pick names the rule.
+  const waiting = sentWith([
+    group(1, ALWAYS, [
+      rule(7, { kind: "temperatureBelow", value: 36.5 }, act("explore")),
+    ]),
+  ]);
+  // The search takes the first temperature, in hundredths of a degree from 36.50 up, that the next
+  // minute's cooling takes under 36.5: none holds now, the rule holds one minute on.
+  let cold = null;
+  for (
+    let hundredths = 3650;
+    hundredths <= 3700 && cold === null;
+    hundredths += 1
+  ) {
+    const candidate = {
+      ...waiting,
+      run: {
+        ...waiting.run,
+        body: { ...waiting.run.body, temperature: hundredths / 100 },
+      },
+    };
+    if (advanceMinutes(candidate, 1).state.run.body.temperature < 36.5)
+      cold = candidate;
+  }
+  assert.notEqual(
+    cold,
+    null,
+    "precondition: a cooling under 36.5 in one minute",
+  );
+  assert.equal(cold.run.current.activity.kind, "wait", "precondition");
+  assert.equal(ruleSigns(cold).judgement.winner, null, "precondition");
+  assert.deepEqual(nowAndNext(cold).next, {
     kind: "rule",
     ruleId: 7,
     action: act("explore"),
   });
 });
 
-test("a completion before the end of the action gives the rule that wins now, which the pick would not take", () => {
-  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
-  // The streak of 480 solves the map in the next minute; after the completion no pick is made.
-  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
-  const nearly = { ...started, run: { ...started.run, streak: 479 } };
-  const completed = advanceMinutes(nearly, 1).state;
-  assert.notEqual(completed.run.completion, null, "precondition");
-  assert.deepEqual(nowAndNext(nearly).next, {
+test("the minute an attack resolves names the rule of the action that started in it, though the forecast from the next minute names another", () => {
+  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the action that the game started in that minute"
+  // The explore that starts at the resolution minute, minute 186, ends in 20 minutes; the wander the
+  // pick takes then is not the rule the action at 186 carries.
+  let state = fighting([
+    group(1, ALWAYS, [
+      rule(11, ALWAYS, act("kick")),
+      EXPLORE_RULE,
+      WANDER_RULE,
+    ]),
+  ]);
+  state = advanceMinutes(state, 5).state;
+  assert.equal(state.run.minute, 186, "precondition: the resolution minute");
+  assert.equal(state.run.activeCombat, null, "precondition");
+  assert.equal(state.run.current.startMinute, 186, "precondition");
+  assert.equal(state.run.current.activity.ruleId, 7, "precondition");
+  assert.deepEqual(nowAndNext(state).next, {
     kind: "rule",
     ruleId: 7,
     action: act("explore"),

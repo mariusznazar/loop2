@@ -263,15 +263,14 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * action starts in the latter, the creature fought; otherwise the action under way, as the pick that
  * started it left it in `current` (D-147). The game minutes left to an action run from the game minute
  * of the map run to its end, so a paused map run reads as a running one at the same minute, and its
- * minutes in all from its start to its end; a wait names no rule and no minutes. „Potem” is the winner
- * of the judgement `ruleSigns` gives for the same state, the combat rule the turn would choose in the
- * minutes of an attack and the rule that wins at the stopped minute after the end, or none (D-308,
- * D-309). „Potem” (D-335) names the rule the game picks in the minute the action under way ends: the
- * forecast runs the game's own minutes on the state, up to and including that minute, with the
- * generators the state holds, and reads the pick there; the state is not changed. Where an attack, a
- * discovery, a death or the completion falls in those minutes, or the map run has ended, „Potem” is
- * the winner of the judgement `ruleSigns` gives for the state now. In the minute an attack resolves,
- * it is the rule of the action that started in that minute.
+ * minutes in all from its start to its end; a wait names no rule and no minutes. „Potem” (D-335) names
+ * the rule the game picks in the minute the action under way ends: the forecast runs the game's own
+ * minutes on the state, up to and including that minute, with the generators the state holds, and
+ * reads the pick there; the state is not changed. Where an attack, a discovery, a death or the
+ * completion falls in those minutes, or the map run has ended, „Potem” is the winner of the judgement
+ * `ruleSigns` gives for the state now, the combat rule the turn would choose in the minutes of an
+ * attack (D-308, D-309). In the minute an attack resolves, it is the rule of the action that started in
+ * that minute.
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const run = state.run;
