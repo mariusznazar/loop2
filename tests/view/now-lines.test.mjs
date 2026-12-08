@@ -204,8 +204,8 @@ test("Teraz after a completion says the text of the map in the role positive", (
 
 // Catches a label other than „Potem”, an icon of the target in place of the action, or a number that
 // does not follow the editor's.
-test("Potem names the rule that wins with its icon, the words of its row and, at the right, its number", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+test("Potem names the rule with its icon, the words of its row and, at the right, its number", () => {
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   assert.equal(NEXT_LABEL, "Potem");
   assert.deepEqual(nextOf(NEXT_9), {
@@ -225,7 +225,7 @@ test("Potem names the rule that wins with its icon, the words of its row and, at
 // Catches the line of no winner in a role other than `warning` (D-335: not `danger`), or with an
 // icon or a number.
 test("Potem with no winning rule says the character will stand, in the role warning", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   assert.deepEqual(nextOf(NO_NEXT), {
     icon: null,
     text: "żadna reguła nie pasuje — postać stanie",
@@ -236,7 +236,7 @@ test("Potem with no winning rule says the character will stand, in the role warn
 
 // Catches a Potem that follows Teraz, or goes empty, after an end: it is drawn from its own part.
 test("Potem does not depend on what Teraz says: after a death it still names the winning rule", () => {
-  // decision: D-335 "The row says the state of the current game minute"
+  // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
   const rows = nowRows(
     { now: { kind: "death", cause: "cold" }, next: NEXT_9 },
     PROGRAM,
@@ -250,7 +250,7 @@ test("Potem does not depend on what Teraz says: after a death it still names the
 // a price in brackets in them, or the icon of the target in place of the icon of the verb.
 test("Teraz and Potem name „Wytwórz” and „Opatrz” with their target in the words of the rule's row, with the icon of the verb and no price", () => {
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   assert.deepEqual(
     nowOf({

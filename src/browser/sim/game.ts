@@ -32,12 +32,7 @@ import {
   zeroCounts,
 } from "./programs.js";
 import { mixSeed } from "./random.js";
-import {
-  nowLine,
-  type NowAndNext,
-  type NowLine,
-  type NextLine,
-} from "./now-next.js";
+import { nowLine, type NowAndNext, type NextLine } from "./now-next.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";
 import {
   mapRunEnded,
@@ -47,12 +42,9 @@ import {
   type GameEvent,
 } from "./run.js";
 import type {
-  Action,
   Character,
   CharacterId,
   CharacterSkills,
-  CreatureId,
-  DeathCause,
   DeathSettlement,
   GameMapRun,
   GameState,
@@ -273,18 +265,64 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * of the map run to its end, so a paused map run reads as a running one at the same minute, and its
  * minutes in all from its start to its end; a wait names no rule and no minutes. „Potem” is the winner
  * of the judgement `ruleSigns` gives for the same state, the combat rule the turn would choose in the
- * minutes of an attack and the rule that wins at the stopped minute after the end, or none; it is
- * taken from that one judgement, never from a second pick (D-308, D-309). Inputs are not changed.
+ * minutes of an attack and the rule that wins at the stopped minute after the end, or none (D-308,
+ * D-309). „Potem” (D-335) names the rule the game picks in the minute the action under way ends: the
+ * forecast runs the game's own minutes on the state, up to and including that minute, with the
+ * generators the state holds, and reads the pick there; the state is not changed. Where an attack, a
+ * discovery, a death or the completion falls in those minutes, or the map run has ended, „Potem” is
+ * the winner of the judgement `ruleSigns` gives for the state now. In the minute an attack resolves,
+ * it is the rule of the action that started in that minute.
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const run = state.run;
   const signs = ruleSigns(state);
   if (!run || !signs) return null;
+  return { now: nowLine(run), next: nextLine(state, run, signs) };
+}
+
+/** What „Potem” names, as `nowAndNext` gives it: the forecast of the pick, or the winner now. */
+function nextLine(
+  state: GameState,
+  run: GameMapRun,
+  signs: RuleSigns,
+): NextLine {
+  const current = run.current;
   const winner = signs.judgement.winner;
-  const next: NextLine = winner
+  const winnerNow: NextLine = winner
     ? { kind: "rule", ruleId: winner.id, action: { ...winner.action } }
     : { kind: "none" };
-  return { now: nowLine(run), next };
+  if (mapRunEnded(run) || run.activeCombat) return winnerNow;
+  if (
+    run.lastCombat?.result &&
+    run.lastCombat.resolveMinute === run.minute &&
+    current?.startMinute === run.minute
+  )
+    return pickedLine(current);
+  const minutes = current ? current.endMinute - run.minute : 0;
+  if (!current || minutes < 1) return winnerNow;
+  const forecast = advanceMinutes(state, minutes);
+  const after = forecast.state.run;
+  if (
+    !after ||
+    mapRunEnded(after) ||
+    forecast.events.some(
+      (event) => event.kind === "attacked" || event.kind === "discovered",
+    ) ||
+    after.current?.startMinute !== current.endMinute
+  )
+    return winnerNow;
+  return pickedLine(after.current);
+}
+
+/** The rule an activity picked by the game carries out, or none where it is a wait. */
+function pickedLine(current: GameMapRun["current"]): NextLine {
+  return current?.activity.kind === "rule"
+    ? {
+        kind: "rule",
+        ruleId: current.activity.ruleId,
+        action: { ...current.activity.action },
+      }
+    : { kind: "none" };
 }
 
 /**

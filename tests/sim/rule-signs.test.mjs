@@ -25,6 +25,7 @@ import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
   editorRepertoire,
   knownRepertoire,
+  newUnderstanding,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
@@ -979,7 +980,7 @@ test("an action picked in the minute the last one ended has all its minutes left
 
 test("Teraz names a wait without a rule or minutes, and Potem names no rule", () => {
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   const waiting = sentWith([
     group(1, ALWAYS, [rule(7, NEVER, act("explore"))]),
   ]);
@@ -1006,6 +1007,12 @@ test("Teraz names the creature fought in every minute of an attack, the minute o
   assert.equal(state.run.current.startMinute, 186, "precondition");
   assert.equal(state.run.current.activity.ruleId, 12, "precondition");
   assert.deepEqual(nowAndNext(state).now, NOW_WOLF);
+  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight"
+  assert.deepEqual(nowAndNext(state).next, {
+    kind: "rule",
+    ruleId: 12,
+    action: act("wander"),
+  });
   const after = advanceMinutes(state, 1).state;
   assert.equal(after.run.minute, 187);
   assert.deepEqual(nowAndNext(after).now, {
@@ -1134,15 +1141,37 @@ test("Teraz names the completion with the text of the map, also while an action 
   );
 });
 
-test("Potem names the winner of the judgement the signs show: the rule that wins now, which is not the rule under way", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
-  // decision: D-335 "The row says the state of the current game minute"
-  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
-  assert.deepEqual(nowAndNext(started).next, {
-    kind: "rule",
-    ruleId: 7,
-    action: act("explore"),
+test("Potem names the rule the pick takes when the action under way ends, which differs from the rule that wins now", () => {
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // Explore takes 20 game minutes and reveals the tile, which turns the rule below it, wander, on: the
+  // rule that wins now is explore, the rule the pick takes at minute 20 is wander.
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
+  assert.equal(ruleSigns(started).judgement.winner.id, 7, "precondition");
+  assert.deepEqual(nowAndNext(started), {
+    now: {
+      kind: "action",
+      ruleId: 7,
+      action: act("explore"),
+      minutesLeft: 20,
+      minutes: 20,
+    },
+    next: { kind: "rule", ruleId: 8, action: act("wander") },
   });
+});
+
+test("Potem names no rule where the pick at the end of the action finds none, while Teraz names the action under way", () => {
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
+  // Once explore has revealed the tile, no rule of the copy can start: the pick at minute 20 waits.
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
+  assert.equal(ruleSigns(started).judgement.winner.id, 7, "precondition");
+  assert.equal(nowAndNext(started).now.ruleId, 7);
+  assert.deepEqual(nowAndNext(started).next, { kind: "none" });
+});
+
+test("a change of the program during the action changes Potem at once, and Teraz stays with the rule that started", () => {
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
+  assert.deepEqual(nowAndNext(started).next, { kind: "none" }, "precondition");
   const edited = setProgram(
     started,
     program(group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])),
@@ -1154,12 +1183,114 @@ test("Potem names the winner of the judgement the signs show: the rule that wins
     ruleId: 8,
     action: act("wander"),
   });
-  assert.equal(named.next.ruleId, ruleSigns(edited).judgement.winner.id);
+});
+
+test("a death of cold before the end of the action gives the rule that wins now, which the pick would not take", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  // The explore would end in 20 minutes, but the cold kills the character in the next minute.
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
+  const dying = {
+    ...started,
+    run: {
+      ...started.run,
+      body: { temperature: 34, satiety: 100, health: 0.1 },
+    },
+  };
+  assert.equal(
+    advanceMinutes(dying, 1).state.run.death?.cause,
+    "cold",
+    "precondition",
+  );
+  assert.deepEqual(nowAndNext(dying).next, {
+    kind: "rule",
+    ruleId: 7,
+    action: act("explore"),
+  });
+});
+
+test("a completion before the end of the action gives the rule that wins now, which the pick would not take", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  // The streak of 480 solves the map in the next minute; after the completion no pick is made.
+  const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
+  const nearly = { ...started, run: { ...started.run, streak: 479 } };
+  const completed = advanceMinutes(nearly, 1).state;
+  assert.notEqual(completed.run.completion, null, "precondition");
+  assert.deepEqual(nowAndNext(nearly).next, {
+    kind: "rule",
+    ruleId: 7,
+    action: act("explore"),
+  });
+});
+
+test("a discovery in the minute the action ends gives the rule that wins now, the end minute included", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  // With nothing yet in the Understanding, explore discovers the tile's contents at its last minute.
+  const started = sentWith(
+    [group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])],
+    newUnderstanding(),
+  );
+  const span = advanceMinutes(started, 20);
+  assert.ok(
+    span.events.some(
+      (event) => event.kind === "discovered" && event.minute === 20,
+    ),
+    "precondition: a discovery at the end minute",
+  );
+  assert.deepEqual(nowAndNext(started).next, {
+    kind: "rule",
+    ruleId: 7,
+    action: act("explore"),
+  });
+});
+
+test("an attack drawn from the generator before the end of the action gives the rule that wins now", () => {
+  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+  // The attack is a draw of the generator the state holds; the seeds are tried in order, the first that
+  // attacks within the explore's 20 minutes is taken, so the test does not depend on one fixed number.
+  const deep = send(
+    {
+      ...setProgram(
+        createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
+          .state,
+        program(group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])),
+      ).state,
+    },
+    { mapId: "forestDeep", characterId: 1 },
+    T0,
+  ).state;
+  let attacking = null;
+  for (let seed = 1; seed < 400 && attacking === null; seed += 1) {
+    const candidate = {
+      ...deep,
+      run: {
+        ...deep.run,
+        attackRandom: seed * 7919 + 1,
+        attackCooldownStart: -1000,
+      },
+    };
+    if (
+      advanceMinutes(candidate, 20).events.some(
+        (event) => event.kind === "attacked",
+      )
+    )
+      attacking = candidate;
+  }
+  assert.notEqual(
+    attacking,
+    null,
+    "precondition: an attack within the explore",
+  );
+  assert.equal(ruleSigns(attacking).judgement.winner.id, 7, "precondition");
+  assert.deepEqual(nowAndNext(attacking).next, {
+    kind: "rule",
+    ruleId: 7,
+    action: act("explore"),
+  });
 });
 
 test("Potem names no rule where none wins, in the minutes of an attack too", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   const idle = sentWith([group(1, ALWAYS, [rule(7, NEVER, act("explore"))])]);
   assert.deepEqual(nowAndNext(idle).next, { kind: "none" });
   const fight = fighting([group(1, ALWAYS, [rule(7, ALWAYS, act("explore"))])]);
@@ -1170,7 +1301,7 @@ test("Potem names no rule where none wins, in the minutes of an attack too", () 
 
 test("in the minutes of an attack Potem names the combat rule the turn would choose, not the rule an ordinary pick would take", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   const state = fighting([
     group(1, ALWAYS, [
       rule(11, ALWAYS, act("explore")),
@@ -1198,7 +1329,7 @@ test("in the minutes of an attack Potem names the combat rule the turn would cho
 });
 
 test("after a death Potem names the rule that wins at the stopped minute", () => {
-  // decision: D-335 "The row says the state of the current game minute"
+  // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
   const fallen = diedOfCold();
   const edited = setProgram(
     fallen,

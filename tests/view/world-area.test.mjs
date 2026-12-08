@@ -215,7 +215,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
   // decision: D-201 "Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”"
   // decision: D-201 "On a manual run of a solved map, which pays no practice (D-189), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   await withPage(async ({ document }) => {
@@ -401,12 +401,12 @@ const textsOf = (row) => ({
   icon: row.querySelector(".icon-mask")?.style.getPropertyValue("--icon"),
 });
 
-// Catches rows that name a rule other than the one under way and the one that wins, an icon of the
+// Catches rows that name a rule other than the one under way and the one the pick takes when it ends, an icon of the
 // wrong file, minutes that do not follow the game minute, a label of Potem other than its word, or a
 // Teraz that grows a progress bar (D-334: none).
-test("Teraz and Potem name the action under way with its rule and minutes and the rule that wins, and follow the game minute", async () => {
+test("Teraz and Potem name the action under way with its rule and minutes and the rule the pick takes when it ends, and follow the game minute", async () => {
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
   await withPage(async ({ document }) => {
     const rules = [
       { condition: ALWAYS, action: { kind: "explore" } },
@@ -421,10 +421,11 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
       icon: 'url("/icons/binoculars.svg")',
     });
     assert.equal(next.querySelector(".next-label").textContent, "Potem");
+    // Explore ends in 20 minutes, and the rule the pick then takes is wander (D-335).
     assert.deepEqual(textsOf(next), {
-      text: "Eksploruj",
-      right: "reguła 1.1",
-      icon: 'url("/icons/binoculars.svg")',
+      text: "Wędruj",
+      right: "reguła 1.2",
+      icon: 'url("/icons/hiking.svg")',
     });
     assert.equal(
       now.querySelector("progress, [role='progressbar'], .bar"),
@@ -448,7 +449,7 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
 // not hold; and the line of no winner in a role other than `warning` (D-335).
 test("Teraz says the wait alone, and Potem with no winning rule says the character will stand in the role warning", async () => {
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   await withPage(async ({ document }) => {
     const never = { kind: "hereBelow", resource: r[0], value: 0 };
     const { container } = await draw(
@@ -478,7 +479,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
   // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
   // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
-  // decision: D-335 "The row says the state of the current game minute"
+  // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
   await withPage(async ({ document }) => {
     const rules = [{ condition: ALWAYS, action: { kind: "explore" } }];
     const { container, show } = await draw(document, sentUnder(...rules));
@@ -513,7 +514,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
 test("in the minutes of an attack Teraz says the fight alone and Potem names the combat rule the turn would choose", async () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
   // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that wins now"
+  // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   await withPage(async ({ document }) => {
     const state = withRun(
       sentUnder(
