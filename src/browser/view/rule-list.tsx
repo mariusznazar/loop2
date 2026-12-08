@@ -253,12 +253,22 @@ type ListParts = {
   edits: ListEdits;
 };
 
-/** The drop line, drawn where the drag in hand would land. */
-function DropLine() {
+/**
+ * The drop line, drawn where the drag in hand would land: an item of the list of rules where it stands
+ * among rows, a block elsewhere. It takes the drag's events itself and keeps the landing it shows, so
+ * the line, which moves the rows below it, does not move away from under a pointer standing still.
+ */
+function DropLine({ drag, item = false }: { drag: RuleDrag; item?: boolean }) {
+  const Line = item ? "li" : "div";
   return (
-    <div className="drop-line" aria-hidden="true">
+    <Line
+      className="drop-line"
+      aria-hidden="true"
+      onDragOver={drag.overLine}
+      onDrop={drag.dropOnLine}
+    >
       tu wyląduje
-    </div>
+    </Line>
   );
 }
 
@@ -512,9 +522,7 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
     group.rules.some((each) => each.id === open.ruleId);
   const rows = group.rules.flatMap((each, index) => [
     lands && lineAt === each.id ? (
-      <li key={`line-${each.id}`} className="drop-line" aria-hidden="true">
-        tu wyląduje
-      </li>
+      <DropLine key={`line-${each.id}`} drag={drag} item />
     ) : null,
     <RuleRow
       key={each.id}
@@ -538,7 +546,7 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
       ) : null}
       {isFolded ? (
         lands ? (
-          <DropLine />
+          <DropLine drag={drag} />
         ) : null
       ) : (
         <>
@@ -548,9 +556,7 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
           <ol className="rule-list-rules">
             {rows}
             {lands && lineAt === undefined ? (
-              <li className="drop-line" aria-hidden="true">
-                tu wyląduje
-              </li>
+              <DropLine drag={drag} item />
             ) : null}
           </ol>
           <div className="rule-list-actions">
@@ -740,7 +746,7 @@ export function RuleListView({
   const children = program.groups.flatMap((group, index) => [
     groupLanding && groupLine === group.id ? (
       <div key={`line-${group.id}`}>
-        <DropLine />
+        <DropLine drag={drag} />
       </div>
     ) : null,
     <GroupSection
@@ -775,7 +781,7 @@ export function RuleListView({
       {children}
       {groupLanding && groupLine === undefined ? (
         <div>
-          <DropLine />
+          <DropLine drag={drag} />
         </div>
       ) : null}
       <div className="rule-list-actions">

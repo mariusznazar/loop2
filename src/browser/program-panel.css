@@ -406,15 +406,15 @@
 
 /*
  * The drop line, where the dragged rule or group would land: its text „tu wyląduje” in `text-strong`
- * and the line itself in the colour of that text (D-279). It lets the pointer through, so it does not
- * take the drag's events from the row under it.
+ * and the line itself in the colour of that text (D-279). It stands in the flow of the list and takes
+ * the drag's events where it lies under the pointer, keeping the landing it shows (`rule-list.tsx`), so
+ * a pointer that the line, moving the rows below it, comes to lie over moves it nowhere.
  */
 .drop-line {
   list-style: none;
   color: var(--text-strong);
   font-size: var(--font-size-label);
   border-top: var(--bar-width) solid currentColor;
-  pointer-events: none;
 }
 
 /*
