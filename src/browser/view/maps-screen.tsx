@@ -2,7 +2,8 @@
  * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): two areas of their own, on the
  * left the catalog of the maps (`map-catalog.tsx`) and on the right the card of the map the address
  * names with, under it, the section „Kto idzie”. Before a map is named the right area says to pick
- * one. The card is drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
+ * one. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz postać”, which stands
+ * while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
  * stands with its lines, the two buttons that send it and the button of a judging of its program, whose
  * result unfolds under it (D-329, D-243, D-244, D-287, D-326, D-439, D-440). „Puść w pętlę” judges the
  * program anew first, starts the earning loop at once where all twelve seeds are solved, and otherwise
@@ -54,6 +55,7 @@ import {
   unsolvedSentence,
 } from "./judging-lines.js";
 import { MapCard } from "./map-card.js";
+import { ChooseBar } from "./maps-choose-bar.js";
 import { sendMaps } from "./map-lines.js";
 import { MapCatalog } from "./map-catalog.js";
 import { screenAddress } from "./screen-address.js";
@@ -481,6 +483,7 @@ function MapsView({
   const alive = useRef(false);
   const cardMap = useRef(mapId);
   const whoHeading = useRef<HTMLHeadingElement>(null);
+  const whoSection = useRef<HTMLElement>(null);
 
   // Another map of the list is leaving the card: no result of a judging stands past it (D-329).
   if (shownOn !== mapId) {
@@ -626,11 +629,10 @@ function MapsView({
               mapId={open}
               solved={state.solvedMaps.includes(open)}
               record={props.readMapRecord(open)}
-              onChoose={() => whoHeading.current?.focus()}
             />
-            <section className="maps-who">
-              {/* The heading takes the focus from „Wejdź — wybierz postać”, which brings it into view, and
-                  stands outside the keyboard's order otherwise. */}
+            <section className="maps-who" ref={whoSection}>
+              {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
+                  view, and stands outside the keyboard's order otherwise. */}
               <h3 className="maps-who-heading" tabIndex={-1} ref={whoHeading}>
                 Kto idzie
               </h3>
@@ -662,6 +664,9 @@ function MapsView({
           </>
         )}
       </section>
+      {open === null ? null : (
+        <ChooseBar section={whoSection} heading={whoHeading} />
+      )}
     </div>
   );
 }
