@@ -10932,7 +10932,8 @@ walce”. A rule with „Załóż”, which D-140 lets be carried out in combat,
 *Rationale:* in the minutes of an attack the simulation chooses no ordinary action, and it resolves the
 turns together at the end of those minutes with the program as it stands then (D-141), so what the
 first turn would choose now is what the program does. Fixing it once keeps every sign that names the
-rule that wins now, „Potem” among them, from counting those minutes in its own way. In a pause the
+rule that wins now, and „Potem” in the minutes of an attack, from counting those minutes in its own
+way; outside them „Potem” names the rule the pick takes when the action ends (D-335). In a pause the
 player sees at once whether a rule just written would start the fight, and the words are those of
 loop. „Załóż” is carried out in a turn as well as outside combat, so its rule is neither one that
 combat refuses nor a combat rule that waits for a fight, and the turn may choose it. Accepted with it: the turns that follow may choose another rule, and

@@ -1235,8 +1235,8 @@ test("a completion before the end of the action gives the rule that wins now, wh
   });
 });
 
-test("a death in the minutes between the end of the action and the end of the forecast from a later minute gives the rule that wins now", () => {
-  // decision: D-335 "Where an attack, a discovery, the death of the character or the completion of the map falls in the minutes up to that end, the end minute included"
+test("a death after the end of the action leaves the forecast in force, counted from a later minute of the action", () => {
+  // decision: D-335 "The rule is counted on a copy of the state rewound to the minute the action ends"
   // The explore runs from minute 0 to 20; at minute 12 the forecast spans the 8 minutes left. A death
   // at a minute from 21 to 32 lies outside that span, so the forecast names the wander, while a span
   // counted as the end of the action plus the minute now (32 minutes) would fall back.
@@ -1299,6 +1299,50 @@ test("a wait names the pick of the next minute, which differs from the rule that
   assert.equal(cold.run.current.activity.kind, "wait", "precondition");
   assert.equal(ruleSigns(cold).judgement.winner, null, "precondition");
   assert.deepEqual(nowAndNext(cold).next, {
+    kind: "rule",
+    ruleId: 7,
+    action: act("explore"),
+  });
+});
+
+test("after a won fight an action that starts later names the rule the pick takes when it ends, not the action itself", () => {
+  // decision: D-335 "The rule is counted on a copy of the state rewound to the minute the action ends"
+  // decision: D-335 "In the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the action that the game started in that minute"
+  // The fight's result stays in the map run after its resolution minute (D-147). In the minute 206 the
+  // explore that started at 186 has ended and the wander starts; the row must name what the pick takes
+  // when that wander ends, the explore on the tile the wander reached, and not the wander itself.
+  let state = fighting([
+    group(1, ALWAYS, [
+      rule(11, ALWAYS, act("kick")),
+      EXPLORE_RULE,
+      WANDER_RULE,
+    ]),
+  ]);
+  state = advanceMinutes(state, 25).state;
+  assert.equal(state.run.minute, 206, "precondition: a later minute");
+  assert.equal(state.run.death, null, "precondition");
+  assert.equal(state.run.activeCombat, null, "precondition");
+  assert.notEqual(
+    state.run.lastCombat.result,
+    null,
+    "precondition: a fight with a result lies behind",
+  );
+  assert.equal(state.run.lastCombat.resolveMinute, 186, "precondition");
+  assert.equal(
+    state.run.current.startMinute,
+    206,
+    "precondition: an action starts in this minute",
+  );
+  assert.equal(state.run.current.activity.ruleId, 8, "precondition");
+  assert.equal(ruleSigns(state).judgement.winner.id, 8, "precondition");
+  const wanderEnd = state.run.current.endMinute;
+  const afterWander = advanceMinutes(state, wanderEnd - 206).state;
+  assert.equal(
+    afterWander.run.current.activity.ruleId,
+    7,
+    "precondition: the pick at the end of the wander",
+  );
+  assert.deepEqual(nowAndNext(state).next, {
     kind: "rule",
     ruleId: 7,
     action: act("explore"),
