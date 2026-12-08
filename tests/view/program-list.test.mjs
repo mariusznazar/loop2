@@ -39,6 +39,9 @@ async function mount({ root }, props) {
       onCreate: () => {
         calls.push(["create"]);
       },
+      onCopy: (programId) => {
+        calls.push(["copy", programId]);
+      },
       onRename: (programId, name) => {
         calls.push(["rename", programId, name]);
       },
@@ -130,6 +133,34 @@ test("Usuń hands the chosen program's number to the page, and Nowy program hand
   });
 });
 
+// Catches „Kopiuj” standing elsewhere than after „Nowy program” and before „Zmień nazwę”, drawn other than
+// as a plain button, handing the page another program than the chosen one or nothing, and acting where no
+// program is chosen.
+test("„Kopiuj” stands between „Nowy program” and „Zmień nazwę” as a plain button, hands the chosen program's number to the page, and is inactive with none chosen", async () => {
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”"
+  await withPage(async (page) => {
+    const { calls } = await mount(page, propsOf(TWO, 3));
+    const copy = buttonNamed(page.root, "Kopiuj");
+    assert.deepEqual(
+      [...copy.parentElement.querySelectorAll("button")].map(
+        (each) => each.textContent,
+      ),
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń"],
+    );
+    assert.equal(copy.className, "button");
+    assert.equal(copy.disabled, false);
+    await press(copy);
+    assert.deepEqual(calls, [["copy", 3]]);
+  });
+  await withPage(async (page) => {
+    const { calls } = await mount(page, propsOf(TWO, null));
+    const copy = buttonNamed(page.root, "Kopiuj");
+    assert.equal(copy.disabled, true);
+    await press(copy);
+    assert.deepEqual(calls, []);
+  });
+});
+
 // --- the pull of the previous save (D-401, D-167) ---------------------------------------------
 
 const PULL_TEXT = "Wciągnij programy z poprzedniego zapisu";
@@ -170,7 +201,7 @@ test("at rest the pull is a plain enabled button, among the list's acts, and a p
       [...button.parentElement.querySelectorAll("button")].map(
         (each) => each.textContent,
       ),
-      ["Nowy program", "Zmień nazwę", "Usuń", PULL_TEXT],
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", PULL_TEXT],
     );
     await press(button);
     assert.deepEqual(calls, [["pull"]]);
@@ -409,7 +440,7 @@ test("at rest the reset is an enabled destructive button beside the pull, and a 
       [...button.parentElement.querySelectorAll("button")].map(
         (each) => each.textContent,
       ),
-      ["Nowy program", "Zmień nazwę", "Usuń", RESET_TEXT],
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", RESET_TEXT],
     );
     assert.equal(confirmation(page.root), null);
     await press(button);
