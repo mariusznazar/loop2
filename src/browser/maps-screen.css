@@ -408,10 +408,12 @@
  * character runs no earning loop, so that its name and resurrection line alone stand under the frame.
  * It stands with no hint too, since a hint moves nothing (D-482). The step `--space-l` also keeps the focus
  * outline of the heading, which reaches 4 px below it (`--focus-width` and `--focus-offset`), wholly above
- * that frame, in both layouts.
+ * that frame, in both layouts. The bar „Wejdź — wybierz postać” brings the heading to the top of the
+ * window with a step of space above it, so the focus outline drawn round it stays in the window.
  */
 .maps-who-heading {
   margin: 0 0 var(--space-l);
+  scroll-margin-top: var(--space-m);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-label);
