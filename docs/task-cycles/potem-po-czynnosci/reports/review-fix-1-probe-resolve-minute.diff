@@ -1,0 +1,13 @@
+﻿diff --git a/src/browser/sim/game.ts b/src/browser/sim/game.ts
+index 441e175f..e3fbfbb7 100644
+--- a/src/browser/sim/game.ts
++++ b/src/browser/sim/game.ts
+@@ -293,7 +293,7 @@ function nextLine(
+   if (mapRunEnded(run) || run.activeCombat) return winnerNow;
+   if (
+     run.lastCombat?.result &&
+-    run.lastCombat.resolveMinute === run.minute &&
++    run.lastCombat.resolveMinute <= run.minute &&
+     current?.startMinute === run.minute
+   )
+     return pickedLine(current);
