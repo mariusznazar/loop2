@@ -189,7 +189,7 @@ test("a new game holds its first program at content revision 0, and a created pr
 });
 
 test("a program pulled from a previous save whose item held the content revision 7 is made at 0: what the reader gives, appended, starts at 0 and keeps the program", () => {
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
   const document = {
     version: 9,
     game: {
@@ -225,7 +225,7 @@ test("a program pulled from a previous save whose item held the content revision
 for (const [change, program] of Object.entries(CHANGES)) {
   for (const [save, run] of Object.entries(SAVES)) {
     test(`${change} and saved by ${save} raises the content revision by one and changes nothing else of the saved program`, () => {
-      // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
+      // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
       const saved = run(program).programs[0];
       assert.deepEqual(saved, {
         id: 1,
@@ -238,7 +238,7 @@ for (const [change, program] of Object.entries(CHANGES)) {
 }
 
 test("the first chill writes the rule of D-123 into the program of the copy and raises its content revision by one, and no other program's", () => {
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) included"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) included"
   const empty = {
     groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
     tripPlan: { take: [], bring: [] },
@@ -272,7 +272,7 @@ test("the first chill writes the rule of D-123 into the program of the copy and 
 });
 
 test("a program changed to another content and back is raised twice, and its content is the first again", () => {
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were"
   const there = editProgram(seeded(), 1, CHANGES["two rules swapped"]).state;
   const back = editProgram(there, 1, BASE).state;
   assert.equal(there.programs[0].contentRevision, 4);

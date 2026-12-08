@@ -999,8 +999,8 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 - **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396
 - **Invariant:** none
-- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; w wierszu Zbocza, w jego regionie, za passą „10 × Kamień” w `text-secondary`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a po prawej „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 z 70” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
-- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; „10 × kamień” z małą literą albo po „⊘ wnosisz” w wierszu Zbocza; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
+- **Good:** Wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; w wierszu Zbocza, w jego regionie, za passą „10 × Kamień” w `text-secondary`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a w nagłówku żadnego przycisku; przy karcie przewiniętej tak, że żadnej części „Kto idzie” nie widać w oknie, u dołu okna pasek na `panel` z tekstem w `text` i cienką linią w `divider` u góry, a w nim po prawej zwykły wspólny przycisk „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 z 70” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
+- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; „10 × kamień” z małą literą albo po „⊘ wnosisz” w wierszu Zbocza; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; „Wejdź — wybierz postać” w nagłówku karty albo w pasku, choć nagłówek „Kto idzie” albo któraś postać tej sekcji stoi w oknie; pasek, który przy pojawieniu się albo zniknięciu przesuwa treść ekranu, albo zakrywa koniec ekranu, którego żadne przewinięcie spod niego nie wyciąga; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
 
 Ekran Mapy (`#/mapy` i `#/mapy/{map}`, D-325, D-331) ma dwa obszary: w układzie
 komputera po lewej katalog map, po prawej kartę wybranej mapy, a w układzie
@@ -1086,9 +1086,8 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   a przy mapie otwieranej przez inną mapę po „ · ” „odsłania ją {mapa}” w
   `text-secondary`; znacznik, „ · ” i „odsłania ją {mapa}” przechodzą razem do
   linii pod nazwą, gdy obok niej się nie mieszczą, na przykład w wąskim
-  nagłówku układu telefonu (D-327); obok nazwy i znacznika stoi ikona każdego stworzenia, które napada na mapie, rysowana maską w kolorze tekstu obok, czyli w `text-strong` nazwy, a mapa bez napastnika ikony nie ma (D-327, D-43); po prawej stronie nagłówka zwykły wspólny przycisk „Wejdź —
-  wybierz postać” (D-44), który przenosi fokus na nagłówek „Kto idzie”, a
-  przeglądarka pokazuje go na ekranie. Pod nagłówkiem jedno krótkie zdanie tego,
+  nagłówku układu telefonu (D-327); obok nazwy i znacznika stoi ikona każdego stworzenia, które napada na mapie, rysowana maską w kolorze tekstu obok, czyli w `text-strong` nazwy, a mapa bez napastnika ikony nie ma (D-327, D-43); w nagłówku nie ma przycisku, bo
+  „Wejdź — wybierz postać” stoi w pasku u dołu ekranu (punkt niżej). Pod nagłówkiem jedno krótkie zdanie tego,
   czego mapa żąda, pisane ręcznie w danych mapy, jak w starej grze, w `text`
   („Osiem godzin bez jednej zmiany programu.”). Pod nim dwie
   kolumny: po lewej „Żąda” i „Teren”, po prawej „Czyha”, „Leży tu” i „Odbiera”;
@@ -1134,6 +1133,23 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   „Wróć do niego i je zakończ, żeby wysłać postać.”, jest odnośnikiem do ekranu
   tego przejścia (D-281), tego samego w każdym wierszu, w tej samej roli
   `text-secondary`.
+- Pasek „Wejdź — wybierz postać” (D-327, D-44, D-40): przypięty do dołu okna, stoi tylko wtedy, gdy
+  żadna część sekcji „Kto idzie” — ani jej nagłówek, ani żadna postać — nie leży w oknie, w obu
+  układach i w każdym oknie, także w telefonie obróconym bokiem, w tablecie i w niskim oknie komputera;
+  gdy choć część sekcji widać, paska nie ma, więc przycisk nigdy nie stoi tam, gdzie jego kliknięcie
+  niczego by nie ruszyło. Pasek to blok na tle `panel` z tekstem w `text` i cienką linią w `divider`
+  u góry, bo kończy się nad nim ekran, który pasek przykrywa (D-40); leży nad ekranem i jego
+  warstwami, ramkami podpowiedzi też. Po prawej stronie paska, w szerokości treści pod paskiem menu,
+  stoi zwykły wspólny przycisk „Wejdź — wybierz postać” (D-44); jego kliknięcie albo dotknięcie
+  przewija nagłówek „Kto idzie” na górę okna i przenosi na niego fokus. Miejsce paska stoi na końcu
+  ekranu, przez wszystkie jego kolumny, czy pasek stoi, czy nie, i jest tak wysokie jak pasek w
+  układzie telefonu, więc pojawienie się i zniknięcie paska niczego na ekranie nie przesuwa, a koniec
+  ekranu da się przewinąć spod paska. W układzie telefonu pasek trzyma boczny odstęp strony tego
+  układu, a przycisk cel dotyku `--touch-target-min`, jak każdy przycisk. Wysokość miejsca to suma
+  tokenów, a szerokość rzędu przycisku — wymiar układu, którego D-43 nie liczy; pasek nie wnosi nowej
+  roli, wartości tokenu ani znaczenia roli. Kiedy pasek stoi, mówi przeglądarce jej obserwator tego,
+  co leży w oknie (`IntersectionObserver`), więc reguły paska nie sprawdza test układu, tylko agent w
+  przeglądarce (reguła A change is checked in both layouts).
 - Ocena programu przy postaci (D-439, D-440, D-329, D-243): przycisk „Oceń na
   12 ziarnach” stoi obok „Wejdź” przy każdej postaci, na mapie rozwiązanej
   i nierozwiązanej, jako zwykły wspólny przycisk — nie w głównym wyglądzie — a na

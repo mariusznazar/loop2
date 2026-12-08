@@ -756,7 +756,7 @@ const chooseButtons = (root) =>
 // a click that neither brings the heading to the top nor gives it the focus, and a heading that stands in
 // the keyboard's order.
 test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only while no part of „Kto idzie” lies in the window, and its click brings the heading of „Kto idzie” to the top and gives it the focus", async () => {
-  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window — a phone held upright or turned sideways, a tablet, a low window of a computer — only while no part of the section „Kto idzie” lies in the window, so never while its heading or one of its characters is in sight; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -805,7 +805,7 @@ test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only
 // D-327: the bar's coming and going moves nothing of the screen. Catches a bar drawn in the flow of the
 // screen, which pushes what stands under it, and a place for it that stands only while the bar does.
 test("the bar of „Wejdź — wybierz postać” comes and goes in a place at the end of the screen that stands either way, and no other part of the screen changes", async () => {
-  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window — a phone held upright or turned sideways, a tablet, a low window of a computer — only while no part of the section „Kto idzie” lies in the window, so never while its heading or one of its characters is in sight; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
   await withPage(async (page) => {
     const watch = watchOfWindow(page.window);
     await mount(page, propsOf(teamOf("Ala"), "forest"));

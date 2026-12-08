@@ -5024,10 +5024,11 @@ test("„Nowy program” of the list shows the new program with a new entry of t
 });
 
 // D-167, D-281. Catches „Kopiuj” leaving the copy unshown, putting it anywhere but at the end of the
-// list, without an entry of the history, and copying another program than the one shown.
+// list, without an entry of the history, copying another program than the one shown, and a line that
+// tells its result.
 test("„Kopiuj” of the list appends the copy of the program shown at the end and shows it with a new entry of the history", async () => {
-  // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list, named as D-169 gives, and opens it, as „Nowy program” opens the program it makes"
-  // decision: D-169 "a program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
+  // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list, named as D-169 gives, and opens it, as „Nowy program” opens the program it makes; no line tells its result"
+  // decision: D-169 "A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = await reloadedAt(held, "#/programy/2", twoPrograms());
@@ -5040,6 +5041,13 @@ test("„Kopiuj” of the list appends the copy of the program shown at the end 
         ["Program 2", null],
         ["Program 2 (2)", "page"],
       ],
+    );
+    assert.equal(
+      byClass(programsScreenOf(root), "program-actions")[0].querySelectorAll(
+        ".form-note, .form-warning",
+      ).length,
+      0,
+      "no line tells the result",
     );
   });
 });

@@ -93,7 +93,7 @@ test("a second created program is named „Program 2” and takes the number 2",
 });
 
 test("a created program holds the empty group „Program” under „Zawsze”, at the end, and takes the next number", () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   const { state, events } = createProgram(team());
@@ -574,7 +574,7 @@ test("the append changes nothing passed to it", () => {
 test("„Kopiuj” appends at the end of the list a program with the saved content of the program copied, the next number, the content revision 0 and the name with „(2)”", () => {
   // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
-  // decision: D-442 "0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401)"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401)"
   const before = pickProgram(
     team({
       programs: [
@@ -601,7 +601,7 @@ test("„Kopiuj” appends at the end of the list a program with the saved conte
 // Catches a copy named by another rule than the pull's (a word „kopia”, a number counted from 1, the
 // first free „Program n”), and a taken name compared with its letter case.
 test("the name of a copy is the name copied with „(n)” for the smallest n from 2 that is free, letter case ignored, and a name ending in (2) gets another (2)", () => {
-  // decision: D-169 "a program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
+  // decision: D-169 "A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
   const base = team({ programs: listed("Las", "Las (2)", "LAS (3)", "Noc") });
   const named = (state, id) =>
     copyProgram(state, id).state.programs.at(-1).name;
