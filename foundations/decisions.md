@@ -10932,7 +10932,8 @@ walce”. A rule with „Załóż”, which D-140 lets be carried out in combat,
 *Rationale:* in the minutes of an attack the simulation chooses no ordinary action, and it resolves the
 turns together at the end of those minutes with the program as it stands then (D-141), so what the
 first turn would choose now is what the program does. Fixing it once keeps every sign that names the
-rule that wins now, „Potem” among them, from counting those minutes in its own way. In a pause the
+rule that wins now, and „Potem” in the minutes of an attack, from counting those minutes in its own
+way; outside them „Potem” follows D-335. In a pause the
 player sees at once whether a rule just written would start the fight, and the words are those of
 loop. „Załóż” is carried out in a turn as well as outside combat, so its rule is neither one that
 combat refuses nor a combat rule that waits for a fight, and the turn may choose it. Accepted with it: the turns that follow may choose another rule, and
@@ -11788,35 +11789,63 @@ death — it reads as something the mage still does, and the cause then stood no
 ### D-335 — What does „Potem” say on the screen of a map run?
 
 Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule
-that wins now and at its right its number, such as „reguła 2.1”; in the minutes of an attack that
-rule is the combat rule the turn would choose, as D-309 gives, and while no rule wins the row reads
-„żadna reguła nie pasuje — postać stanie” in the role `warning`. The row says the state of the
-current game minute, which may change before the action in progress ends, and on the screen after
-the end of a map run it names the rule that wins at the stopped game minute, as the background
-`rule-winning` does (D-308).
+that the game picks when the action under way ends, and at its right its number, such as „reguła
+2.1”. Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role
+`warning`.
+
+The rule is counted on a copy of the state rewound to the minute the action ends, with the generators
+the state holds, and the state itself does not change. Where an attack, a discovery, the death of the character
+or the completion of the map falls in the minutes up to that end, the end minute included, the row
+names the rule that wins now, as the background `rule-winning` shows it (D-308).
+
+In the minutes of an attack the row names the combat rule the turn would choose, as D-309 gives. In
+the minute an attack resolves, where „Teraz” still reads the fight, the row names the rule of the
+action that the game started in that minute.
+
+The row says what comes after the action in progress, so it may name another rule than the
+background `rule-winning` of D-308 marks at the current game minute. On the screen after the end of
+a map run it names the rule that wins at the stopped game minute, as the background `rule-winning`
+does (D-308).
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-311 · derives from D-308 · derives from D-309 · derives from D-291 · derives from D-292
+- **Relations:** derives from D-311 · derives from D-308 · derives from D-309 · derives from D-291 · derives from D-292 · derives from D-22 · derives from D-20 · derives from D-118
 - **Verification:** invariants: rule-state-from-pick. tests: under „Teraz” the row „Potem” with its
-  word, the icon and the words of the program rule that wins now and at the right its number as the
-  editor numbers it, such as „reguła 2.1”; in the minutes of an attack the combat rule the turn would
-  choose; while no rule wins „żadna reguła nie pasuje — postać stanie” in `warning`; the rule that
-  wins at the current game minute, which may be another than the rule whose action goes on, and the
-  same rule the signs show as winning; after a death the rule that wins at the stopped game minute,
-  the row standing after a death and after a completion.
+  word, the icon and the words of the rule the pick takes when the action under way ends, and at the
+  right its number as the editor numbers it, such as „reguła 2.1”, the rule that wins now being
+  another where the action changes the state; no rule picked, „żadna reguła nie pasuje — postać
+  stanie” in `warning`; the row at once after a change of the program during the action; an attack,
+  a discovery, a death or a completion up to the end minute giving the rule that wins now; in the
+  minutes of an attack the combat rule the turn would choose; in the minute an attack resolves the
+  rule of the action started then; after a death the rule that wins at the stopped game minute, the
+  row standing after a death and after a completion.
 - **Origin:** none
 
-*Rationale:* beside what the character does, the player reads what it would start now, and the row
-names the rule the program shows as winning, so the two never disagree; the line for no winning rule
-stands in the colour of a warning, as in loop. After the end it names what
-the program shows at the stopped game minute, as the row did in loop, which drew it after the end
-too. Accepted with it: after a
-death „Potem: Zbierz — Patyk” may read as something still to happen, the cost the background of the
-rule that wins already carries.
+*Rationale:* beside what the character does, the player reads what the program does next, once the
+action in progress ends. An action that changes the state, such as a gathering that fills the
+backpack or changes a count a condition reads, can make the rule that wins now differ from the rule
+the pick takes at its end; a row naming the rule that wins now would then show a rule the program
+drops, and the player would take the row for an error. The pick is taken from the game's own minutes
+on a copy of the state, so the row names the rule the game then takes, with the same generators. The
+panel of the program says what starts now (D-308) and the row says what comes after, so the two may
+name different rules. An attack, a discovery, a death or a completion before that end changes what
+the game does in a way the copy cannot show in advance, so the row keeps the rule that wins now there
+and gives no hint of the change before it comes. The line for no winning rule stands in the colour of
+a warning, as in loop. After the end it names what the program shows at the stopped game minute, as
+the row did in loop, which drew it after the end too. Accepted with it: a drawing of the row runs the
+minutes up to the end of the action again; after a death „Potem: Zbierz — Patyk” may read as something
+still to happen, the cost the background of the rule that wins already carries.
 *Rejected:* no „Potem” after the end of a map run — the world area after the end would lose a row
 its layout holds; „Potem” only where it differs from „Teraz” — the row goes and comes back, and the
-player cannot tell „the same” from „nothing”.
+player cannot tell „the same” from „nothing”; the forecast through an attack or a discovery — the row
+would betray an attack minutes before it comes, so the player could write a fight rule in time, and
+could name a rule not yet discovered, which is a real advantage and a spoiled surprise; the forecast
+through a death or a completion — the row would show the end before it comes; the average or the
+worst of the forecast results — it needs the same rewinding and still errs, since the result is known
+exactly; a note saying what would be picked now, such as „Gdyby wybierał teraz: …” — it stays in step
+with the panel, but the player still does not learn what the character does after the action in
+progress; the rule after the action that starts in the minute an attack resolves — that action stands
+in no row, so the row would skip a step.
 
 ### D-336 — What does a click on „Teraz” or „Potem” do?
 
