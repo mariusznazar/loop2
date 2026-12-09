@@ -152,7 +152,7 @@ export function measureProgram(measurement) {
  * The stock of the take list of the program `programId`, with one piece of each item of the gear it
  * names, from `candidates`, with the character's `practiceIn`.
  */
-export function programStock({ programId, practiceIn, candidates, gear }) {
+function programStock({ programId, practiceIn, candidates, gear }) {
   return programStocks({
     programIds: [programId],
     practiceIn,

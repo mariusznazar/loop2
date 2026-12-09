@@ -225,11 +225,14 @@ async function measureRowInChunks(run, sizes, options) {
 
 /**
  * Runs `work` with the measurements the modes count on threads, `measureProgram`, `programStocks` and
- * `measureRow`, each giving a promise of what the function of that name gives for the same input. On one thread
- * they are those functions, counted in the calling thread as before the instrument counted on
- * threads; on more, each is counted in chunks by a pool of that many worker threads, each with the
- * `overlays` laid, which ends when `work` has ended, the chunks at most `sizes` seeds: `runs` of map
- * runs and `loops` of earning loops. Gives what `work` gives.
+ * `measureRow`, each giving a promise of what the function of that name gives for the same input, but
+ * for one case: on more than one thread, `measureProgram` takes the stock of a measurement only from
+ * the measurement's `stock`, as every measurement of the mode `progression` holds one, and for a
+ * measurement without it gives no row but a rejected promise, where the function of that name brings
+ * the stock out itself. On one thread they are those functions, counted in the calling thread as before
+ * the instrument counted on threads; on more, each is counted in chunks by a pool of that many worker
+ * threads, each with the `overlays` laid, which ends when `work` has ended, the chunks at most `sizes`
+ * seeds: `runs` of map runs and `loops` of earning loops. Gives what `work` gives.
  */
 export async function withThreads(
   {
