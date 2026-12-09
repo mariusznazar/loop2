@@ -371,7 +371,7 @@ const ITEM_ROWS = {
     plural: { few: "futra niedźwiedzia", many: "futer niedźwiedzia" },
     icon: "paw",
     iconTitle: "Paw icon",
-    description: "Gęste futro, materiał na najcieplejsze ubranie.",
+    description: "Gęste futro, materiał na ciepłe ubranie.",
     revealedBy: { kind: "beaten", creature: "bear" },
     keeping: "counted",
   },
@@ -542,7 +542,7 @@ const ITEM_ROWS = {
     plural: { few: "toporki", many: "toporków" },
     icon: "hatchet",
     iconTitle: "Hatchet icon",
-    description: "Narzędzie, które przyspiesza zbieranie.",
+    description: "Narzędzie, które przyspiesza zbieranie jednego zasobu.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     recipe: {

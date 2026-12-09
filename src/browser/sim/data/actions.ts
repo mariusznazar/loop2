@@ -341,7 +341,7 @@ export const ACTIONS = {
     combat: { losesTurns: 2 },
     icon: "whirlwind",
     iconTitle: "Whirlwind icon",
-    description: "Czar walki, który odbiera stworzeniu jego następne tury.",
+    description: "Czar walki, który na chwilę odbiera stworzeniu ruch.",
   },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
