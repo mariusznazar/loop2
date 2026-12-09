@@ -22,12 +22,12 @@ import type { ProgramPanelControls } from "./program-panel.js";
 import type { StateStore } from "./state-store.js";
 
 /**
- * The acts of the program panels, made over the store of the game, with the setting of the switch
- * „Opisy” where the page gives one.
+ * The acts of the program panels, made over the store of the game, with the page's setting of the
+ * switch „Opisy”, which the game always gives, so that no caller leaves the windows without it (D-486).
  */
 export function createProgramPanelActs(
   store: Pick<StateStore, "act" | "get" | "hints">,
-  descriptions?: DescriptionsSetting,
+  descriptions: DescriptionsSetting,
 ): ProgramPanelControls {
   return {
     hints: store.hints,
