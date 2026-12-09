@@ -2,6 +2,17 @@ import { MAPS } from "../sim/data/maps.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 
 /**
+ * Whether the character is in the camp (D-447): neither in an earning loop nor the character of the
+ * manual map run the game holds, in which a stopped earning loop leaves it. Pure.
+ */
+export function inCamp(state: GameState, characterId: CharacterId): boolean {
+  return (
+    state.loops[characterId] === undefined &&
+    (state.run === null || state.run.character.id !== characterId)
+  );
+}
+
+/**
  * The first line of the frame of what a character does, on the screen Postać (D-447): „W obozie” where
  * the character is neither the character of the manual map run nor in an earning loop; „Przejście:
  * {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, ended by „ · postać

@@ -4572,7 +4572,7 @@ bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar 
 the screen of a map run the menu bar marks no item; „Zatrzymaj” and „Odbierz” on that card are buttons of their own and open no screen. A player reaches a first map run from Siedziba in
 at most three clicks: the item „Mapy” of the menu bar, the map's row and „Wejdź”.
 
-The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396.
+The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396. The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too.
 
 An account with the owner role (D-410) has one more screen, the list of accounts (D-411), of the same content width, which is no item of the bar: the menu „Konto” of such an account holds, after the address and before its buttons, the link „Panel właściciela” to `#/konta` (D-281). The items of the bar and the bar itself are the same for a player and for an account with the owner role, and the menu „Konto” of a player holds no such link.
 
@@ -4591,7 +4591,8 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   character's name, and „Zatrzymaj” and „Odbierz” on it opening no screen; the header of a map run
   beginning, whether the map run goes on, waits or has ended, with the link „← {imię postaci}” to
   the screen Postać of its character, which opens it with the map run paused, and „← Siedziba” at the
-  top of the screen Postać, above its areas, a link to Siedziba; the menu bar marking
+  top of the screen Postać, above its areas, a link to Siedziba, and „Wybierz mapę →” in the frame of
+  a character in the camp a link from Postać to `#/mapy`; the menu bar marking
   Siedziba on Postać, Mapy on `#/mapy` and on `#/mapy/{map}`, and no item on the screen of a map run;
   a player with one character reaching the first map run from Siedziba by „Mapy”, the row of a map
   and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
@@ -5001,6 +5002,8 @@ Under the facts of a character (D-446) stands, always and with no heading, a fra
 
 The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245).
 
+Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245
@@ -5010,12 +5013,14 @@ The card of a character on Siedziba shows that same line, always, under the char
   waits in a pause, with „ · postać zginęła” after a death and „ · mapa rozwiązana” after a completion,
   at the minute of its end; the line of the earning loop with „Zatrzymaj” in place of the first line;
   „W obozie” with the line of the stop under it after a stop; no button in the frame but „Zatrzymaj”;
-  the same line at every card on Siedziba, „W obozie” with the line of the stop under it after a
+  the link „Wybierz mapę →” to `#/mapy` as the last line of the frame at a character in the camp,
+  under the line of a stop, and at no character in a manual map run or in an earning loop, nor on a
+  card on Siedziba; the same line at every card on Siedziba, „W obozie” with the line of the stop under it after a
   stop, and the card drawn anew at each minute, death and completion of its character's map run.
 - **Origin:** none
 
-*Rationale:* the screen did not say what a character in the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that in a frame under the facts of the character. The frame always stands, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the frame takes no button of its own; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the frame does not say which action the character carries out now; with several characters in the camp each card repeats „W obozie”.
-*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop, the way back to the map run, the pick of a map and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do.
+*Rationale:* the screen did not say what a character in the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that in a frame under the facts of the character. The frame always stands, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the frame takes no button of its own; at a character in the camp, the one that can be sent, it ends in the link to that screen, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the frame does not say which action the character carries out now; with several characters in the camp each card repeats „W obozie”.
+*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop, the way back to the map run, the pick of a map and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do; a link „Mapy →” at the top of the screen, beside „← Siedziba” and always there — it changes only D-280, but at a character in a map run or in an earning loop it leads to a screen from which the character cannot be sent.
 
 ## Look of the browser view: styleguide, controls, pictures and fonts
 

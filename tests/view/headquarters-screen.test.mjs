@@ -419,6 +419,7 @@ test("a running earning loop shows its line with „Zatrzymaj”, which asks the
 // than the one of the frame of the screen Postać, and a card not drawn anew when the minute of the
 // map run, its death or its completion changes while nothing else does (D-447).
 test("each card shows what its character does: „W obozie”, „Przejście: {mapa} · minuta {m}” with its end, drawn anew at each minute, death and completion", async () => {
+  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   // decision: D-447 "The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245)."
   await withPage(async (page) => {
     const state = teamOf(2);
@@ -427,6 +428,11 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
       text(rowOf(page.root, name), ".team-member-state");
     assert.equal(stateOf("Ala"), "W obozie");
     assert.equal(stateOf("Ola"), "W obozie");
+    assert.equal(
+      page.root.querySelector('a[href="#/mapy"]'),
+      null,
+      "the card of a character in the camp holds no link to the maps",
+    );
 
     const entered = sentInto(state, 2);
     await inAct(() => screen.update(propsOf(entered)));
