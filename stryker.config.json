@@ -35,6 +35,7 @@
       "tests/sim/data.test.mjs",
       "tests/sim/dead-zone-program.test.mjs",
       "tests/sim/death.test.mjs",
+      "tests/sim/descriptions.test.mjs",
       "tests/sim/discovery.test.mjs",
       "tests/sim/drop.test.mjs",
       "tests/sim/eating-time.test.mjs",

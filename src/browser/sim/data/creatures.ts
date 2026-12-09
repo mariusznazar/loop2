@@ -15,6 +15,8 @@ export type CreatureDef = {
   icon: string;
   /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
   iconTitle: string;
+  /** One short sentence of what the creature is, with no number its other fields hold (D-487). */
+  description: string;
   /** The event that reveals the creature to the player. */
   revealedBy: { kind: "attacked"; creature: string };
   health: number;
@@ -31,6 +33,7 @@ export const CREATURES = {
     nameWith: "wilkiem",
     icon: "wolf-head",
     iconTitle: "Wolf head icon",
+    description: "Zwinny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
     strikeDamage: 7,
@@ -51,6 +54,7 @@ export const CREATURES = {
     nameWith: "niedźwiedziem",
     icon: "bear-head",
     iconTitle: "Bear head icon",
+    description: "Ciężki i groźny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "bear" },
     // Weaker than in the predecessor game (120 health, strike 20), so that Las — matecznik can be solved
     // with what the maps before it gave (D-438); the same bear is the attacker of Pustkowie — legowisko.
@@ -65,6 +69,7 @@ export const CREATURES = {
     nameWith: "lisem",
     icon: "fox-head",
     iconTitle: "Fox head icon",
+    description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
     health: 36,
     strikeDamage: 8,

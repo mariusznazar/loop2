@@ -12,6 +12,16 @@ import { newMapRun } from "../../dist/browser/sim/run.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 
+/**
+ * A row of the data without its description, which the case of the descriptions holds
+ * (`descriptions.test.mjs`): this file reads the other fields of a row whole.
+ */
+function withoutDescription(row) {
+  const copy = { ...row };
+  delete copy.description;
+  return copy;
+}
+
 const mapId = "forest";
 
 /** A map run of a character whose program is one rule, „Zawsze → {action}”. */
@@ -52,7 +62,7 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
   // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
-  assert.deepEqual(CREATURES.fox, {
+  assert.deepEqual(withoutDescription(CREATURES.fox), {
     name: "lis",
     nameWith: "lisem",
     icon: "fox-head",

@@ -1,6 +1,7 @@
 /**
  * The words and the lists of the screen Wiedza (D-416): the things of the Understanding in their
- * three groups, the counters, and the skill trees the player knows with their branches, the prices of
+ * three groups, each with its description and, for an item and the campfire, where it comes from and
+ * its base values (D-487), the counters, and the skill trees the player knows with their branches, the prices of
  * each rank and the line of the steps of a branch whose data give a number, all drawn from the data
  * and from what the Understanding holds. Nothing here draws or
  * changes anything; each function is pure and nothing runs when the module is imported.
@@ -19,9 +20,26 @@ import {
 import type { Understanding } from "../sim/types.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
+import {
+  campfireBaseValues,
+  campfireOrigins,
+  itemBaseValues,
+  itemOrigins,
+} from "./knowledge-facts.js";
 
-/** One thing of the Understanding: what keys it in its list, its icon file and its name from the data. */
-export type KnownThing = { key: string; icon: string; name: string };
+/**
+ * One thing of the Understanding: what keys it in its list, its icon file, its name and its
+ * description from the data, and, for an item and the campfire, the lines of where it comes from and of
+ * its base values (`knowledge-facts.ts`); an action and a creature have none of the two.
+ */
+export type KnownThing = {
+  key: string;
+  icon: string;
+  name: string;
+  description: string;
+  origins: string[];
+  values: string | null;
+};
 
 /** A group of the left area: its heading with the number of its things, and the things. */
 export type KnownGroup = { heading: string; things: KnownThing[] };
@@ -90,24 +108,44 @@ export function stepsCounter(count: number): string {
 /**
  * The groups of the left area, each in the order of discovery, which is the order of the lists of
  * the Understanding, so the newest thing stands last; a group with no thing is left out. The
- * campfire stands among the items, as the Understanding records it. Names and icons come from the
- * data. Pure.
+ * campfire stands among the items, as the Understanding records it. Names, icons and descriptions come
+ * from the data, and an item and the campfire carry where they come from and their base values. Pure.
  */
 export function knownGroups(understanding: Understanding): KnownGroup[] {
   const actions = understanding.actions.map((kind) => ({
     key: kind,
     icon: ACTIONS[kind].icon,
     name: ACTIONS[kind].label,
+    description: ACTIONS[kind].description,
+    origins: [],
+    values: null,
   }));
   const items = understanding.items.map((id) =>
     id === CAMPFIRE.id
-      ? { key: id, icon: CAMPFIRE.icon, name: CAMPFIRE.name }
-      : { key: id, icon: ITEMS[id].icon, name: ITEMS[id].name },
+      ? {
+          key: id,
+          icon: CAMPFIRE.icon,
+          name: CAMPFIRE.name,
+          description: CAMPFIRE.description,
+          origins: campfireOrigins(),
+          values: campfireBaseValues(),
+        }
+      : {
+          key: id,
+          icon: ITEMS[id].icon,
+          name: ITEMS[id].name,
+          description: ITEMS[id].description,
+          origins: itemOrigins(id),
+          values: itemBaseValues(id),
+        },
   );
   const creatures = understanding.creatures.map((id) => ({
     key: id,
     icon: CREATURES[id].icon,
     name: CREATURES[id].name,
+    description: CREATURES[id].description,
+    origins: [],
+    values: null,
   }));
   return [
     { heading: "Czynności", things: actions },

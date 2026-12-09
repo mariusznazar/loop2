@@ -27,6 +27,11 @@ export type CombatEffect =
 
 export type ActionDef = {
   label: string;
+  /**
+   * One short sentence of what the action does, which holds no number and no origin that another field
+   * of the data holds (D-487); the window of a rule shows it under the name of its cell (D-486).
+   */
+  description: string;
   /** The group of the program editor's pick the action stands in; a new action names one. */
   group: ActionGroupId;
   /** Status text; for walkTo the resource name follows it. */
@@ -117,6 +122,8 @@ export const ACTIONS = {
     minutes: 20,
     icon: "binoculars",
     iconTitle: "Binoculars icon",
+    description:
+      "Odkrywa kafelek, na którym stoi postać, i to, co na nim leży.",
   },
   wander: {
     label: "Wędruj",
@@ -126,6 +133,8 @@ export const ACTIONS = {
     revealedBy: { kind: "chilled" },
     icon: "hiking",
     iconTitle: "Hiking icon",
+    description:
+      "Przechodzi na sąsiedni kafelek, najchętniej jeszcze nieodkryty.",
   },
   walkTo: {
     label: "Idź",
@@ -135,6 +144,8 @@ export const ACTIONS = {
     revealedBy: { kind: "explored" },
     icon: "direction-sign",
     iconTitle: "Direction sign icon",
+    description:
+      "Idzie do najbliższego znanego kafelka, na którym leży wybrany zasób.",
   },
   walkToCampfire: {
     label: "Idź — ognisko",
@@ -144,6 +155,7 @@ export const ACTIONS = {
     revealedBy: { kind: "campfireCrafted" },
     icon: "direction-sign",
     iconTitle: "Direction sign icon",
+    description: "Idzie do najbliższego ogniska.",
   },
   gather: {
     label: "Zbierz",
@@ -153,6 +165,8 @@ export const ACTIONS = {
     revealedBy: { kind: "explored" },
     icon: "grab",
     iconTitle: "Grab icon",
+    description:
+      "Zbiera z kafelka postaci wybrany zasób do plecaka, czasem chybiając.",
   },
   patrol: {
     label: "Obchód",
@@ -162,6 +176,8 @@ export const ACTIONS = {
     revealedBy: { kind: "treeDiscovered", skill: "smallItemGathering" },
     icon: "grab",
     iconTitle: "Grab icon",
+    description:
+      "Zbiera z kafelka postaci kilka sztuk wybranego zasobu naraz, bez chybień.",
   },
   // „Wyrzuć” takes every item as its target, by the mark of keeping that each row carries, and takes one
   // piece of its target out of the backpack, which is lost (D-484).
@@ -174,6 +190,7 @@ export const ACTIONS = {
     revealedBy: { kind: "backpackFull" },
     icon: "trash-can",
     iconTitle: "Trash can icon",
+    description: "Wyrzuca sztukę przedmiotu z plecaka; wyrzucona przepada.",
   },
   craftCampfire: {
     label: "Wytwórz — ognisko",
@@ -183,6 +200,7 @@ export const ACTIONS = {
     revealedBy: { kind: "gathered", item: "stick" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
+    description: "Stawia ognisko na kafelku postaci.",
   },
   // „Zapal — ognisko” and „Zapal” with a thing as its target are the spell Płomyk, paid with nature
   // energy besides their pieces.
@@ -195,6 +213,7 @@ export const ACTIONS = {
     natureEnergy: 10,
     icon: "match-tip",
     iconTitle: "Match tip icon",
+    description: "Zapala ognisko na kafelku postaci czarem Płomyk.",
   },
   // „Zapal” takes the targets of the items that can be lit, and uses up a piece of its target.
   lightItem: {
@@ -207,6 +226,8 @@ export const ACTIONS = {
     natureEnergy: 10,
     icon: "match-tip",
     iconTitle: "Match tip icon",
+    description:
+      "Zapala czarem Płomyk przedmiot, który potem pali się sam i grzeje postać.",
   },
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
@@ -218,6 +239,8 @@ export const ACTIONS = {
     revealedBy: { kind: "lit" },
     icon: "logging",
     iconTitle: "Logging icon",
+    description:
+      "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
   },
   // „Zjedz” takes the targets of the items that are food, uses up a piece of its target, and takes its
   // minutes from the food row of that target (D-387).
@@ -230,6 +253,7 @@ export const ACTIONS = {
     revealedBy: { kind: "gathered", item: "berry" },
     icon: "meal",
     iconTitle: "Meal icon",
+    description: "Zjada przedmiot, który syci postać.",
   },
   // „Opatrz” takes the targets of the items that hold a healing property and its own minutes.
   tend: {
@@ -241,6 +265,8 @@ export const ACTIONS = {
     revealedBy: { kind: "crafted", item: "bandage" },
     icon: "bandage-roll",
     iconTitle: "Bandage roll icon",
+    description:
+      "Poza walką opatruje rany przedmiotem, który przywraca zdrowie.",
   },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.
@@ -254,6 +280,7 @@ export const ACTIONS = {
     combat: { strikes: "target" },
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
+    description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
   },
   kick: {
     label: "Kopnij",
@@ -264,6 +291,7 @@ export const ACTIONS = {
     combat: { damage: 3 },
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
+    description: "W walce kopie stworzenie, bez żadnej broni.",
   },
   dodge: {
     label: "Odskocz",
@@ -274,6 +302,7 @@ export const ACTIONS = {
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
     iconTitle: "Dodge icon",
+    description: "W walce odskakuje, osłabiając następny cios stworzenia.",
   },
   // The spells of combat (D-144): „Iskra” deals its own damage; „Podmuch” ends the encounter in flight
   // (D-146); „Zawierucha” takes the creature's next two turns (D-140). Each takes no target.
@@ -287,6 +316,7 @@ export const ACTIONS = {
     combat: { damage: 6 },
     icon: "spark-spirit",
     iconTitle: "Spark spirit icon",
+    description: "Czar walki, który rani stworzenie iskrą.",
   },
   gust: {
     label: "Podmuch",
@@ -298,6 +328,8 @@ export const ACTIONS = {
     combat: { endsInFlight: true },
     icon: "wind-slap",
     iconTitle: "Wind slap icon",
+    description:
+      "Czar walki, który kończy starcie ucieczką, bez pokonania stworzenia.",
   },
   gale: {
     label: "Zawierucha",
@@ -309,6 +341,7 @@ export const ACTIONS = {
     combat: { losesTurns: 2 },
     icon: "whirlwind",
     iconTitle: "Whirlwind icon",
+    description: "Czar walki, który na chwilę odbiera stworzeniu ruch.",
   },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
@@ -322,6 +355,8 @@ export const ACTIONS = {
     combat: { heals: "target", place: "pocket" },
     icon: "bandage-roll",
     iconTitle: "Bandage roll icon",
+    description:
+      "W walce uciska ranę przedmiotem z kieszeni pasa, przywracając zdrowie.",
   },
   // „Załóż” takes the targets of the items whose row names a place of the gear, and uses nothing up.
   equip: {
@@ -334,6 +369,8 @@ export const ACTIONS = {
     alsoInCombat: true,
     icon: "gloves",
     iconTitle: "Gloves icon",
+    description:
+      "Zakłada przedmiot z plecaka na jego miejsce wyposażenia, także w walce.",
   },
   // „Wytwórz” takes the targets of the items that hold a recipe, and its minutes from that recipe; it
   // is revealed by the first piece of an item a recipe uses to enter the backpack.
@@ -346,6 +383,7 @@ export const ACTIONS = {
     revealedBy: { kind: "ingredientCollected" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
+    description: "Wytwarza przedmiot z rzeczy w plecaku według jego przepisu.",
   },
   // „Napraw” takes the targets of the items that carry the mark of repair, and in the main hand gives
   // back the blows that mark names, using up the piece it names (D-145).
@@ -358,6 +396,7 @@ export const ACTIONS = {
     revealedBy: { kind: "treeDiscovered", skill: "toolmaking" },
     icon: "auto-repair",
     iconTitle: "Auto repair icon",
+    description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.
@@ -371,6 +410,7 @@ export const ACTIONS = {
     revealedBy: { kind: "chilled" },
     icon: "heat-haze",
     iconTitle: "Heat haze icon",
+    description: "Czar, który na pewien czas otula ciało ciepłem.",
   },
   sense: {
     label: "Wyczuj",
@@ -382,6 +422,7 @@ export const ACTIONS = {
     revealedBy: { kind: "explored" },
     icon: "radar-sweep",
     iconTitle: "Radar sweep icon",
+    description: "Czar, który odkrywa w pobliżu kafelek z wybraną rzeczą.",
   },
   renew: {
     label: "Odnów",
@@ -394,5 +435,6 @@ export const ACTIONS = {
     revealedBy: { kind: "crafted", item: "club" },
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",
+    description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
 } as const satisfies Record<string, ActionDef>;

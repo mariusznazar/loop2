@@ -38,6 +38,11 @@ export type ItemDef = {
   icon: string;
   /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
   iconTitle: string;
+  /**
+   * One short sentence of what the item is and what it is for, one of its words (D-444), which holds no
+   * number and no origin that another field of the data holds (D-487).
+   */
+  description: string;
   /** The event that reveals the item to the player. */
   revealedBy: Revelation;
   /**
@@ -172,10 +177,13 @@ export type TargetProperty =
   | "fuel"
   | "lightable";
 
-/** The words of an item that is a resource, taken from its resource row, so no word stands twice. */
+/**
+ * The words of an item that is a resource, its description among them, taken from its resource row, so
+ * no word stands twice (D-444).
+ */
 function wordsOf(resource: ResourceId) {
-  const { name, plural, icon, iconTitle } = RESOURCES[resource];
-  return { name, plural, icon, iconTitle };
+  const { name, plural, icon, iconTitle, description } = RESOURCES[resource];
+  return { name, plural, icon, iconTitle, description };
 }
 
 /**
@@ -235,6 +243,7 @@ const ITEM_ROWS = {
     plural: { few: "sznury", many: "sznurów" },
     icon: "rope-coil",
     iconTitle: "Rope coil icon",
+    description: "Mocny sznur do wiązania narzędzi i do napraw.",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "counted",
     recipe: { uses: [{ item: "fiber", count: 3 }], minutes: 10 },
@@ -244,6 +253,7 @@ const ITEM_ROWS = {
     plural: { few: "tłuki", many: "tłuków" },
     icon: "wood-club",
     iconTitle: "Wood club icon",
+    description: "Ciężka broń do walki wręcz.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     recipe: {
@@ -269,6 +279,7 @@ const ITEM_ROWS = {
     plural: { few: "opatrunki", many: "opatrunków" },
     icon: "first-aid-kit",
     iconTitle: "First aid kit icon",
+    description: "Opatrunek na rany, który przywraca zdrowie.",
     revealedBy: { kind: "gathered", item: "moss" },
     keeping: "counted",
     recipe: { uses: [{ item: "moss", count: 2 }], minutes: 10 },
@@ -280,6 +291,7 @@ const ITEM_ROWS = {
     plural: { few: "suszone jagody", many: "suszonych jagód" },
     icon: "berries-bowl",
     iconTitle: "Berries bowl icon",
+    description: "Sycąca przekąska na dłuższą wyprawę.",
     revealedBy: { kind: "gathered", item: "berry" },
     keeping: "counted",
     food: { satiety: 75, minutes: 5 },
@@ -296,6 +308,7 @@ const ITEM_ROWS = {
     plural: { few: "szczapy", many: "szczap" },
     icon: "log",
     iconTitle: "Log icon",
+    description: "Gruby kawałek drewna, który długo podtrzymuje ognisko.",
     revealedBy: { kind: "gathered", item: "stick" },
     keeping: "counted",
     fuel: { burnMinutes: 40 },
@@ -306,6 +319,7 @@ const ITEM_ROWS = {
     plural: { few: "pochodnie", many: "pochodni" },
     icon: "primitive-torch",
     iconTitle: "Primitive torch icon",
+    description: "Pochodnia, która po zapaleniu pali się sama i grzeje postać.",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "counted",
     lightable: { burnMinutes: 6, warmth: 0.2 },
@@ -327,6 +341,7 @@ const ITEM_ROWS = {
     plural: { few: "okłady z ziół", many: "okładów z ziół" },
     icon: "arm-bandage",
     iconTitle: "Arm bandage icon",
+    description: "Ziołowy okład na rany, który przywraca zdrowie.",
     revealedBy: { kind: "gathered", item: "herb" },
     keeping: "counted",
     recipe: { uses: [{ item: "herb", count: 2 }], minutes: 15 },
@@ -338,6 +353,7 @@ const ITEM_ROWS = {
     plural: { few: "skóry wilka", many: "skór wilka" },
     icon: "animal-hide",
     iconTitle: "Animal hide icon",
+    description: "Wyprawiona skóra, materiał do ubrań i tarcz.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "counted",
   },
@@ -346,6 +362,7 @@ const ITEM_ROWS = {
     plural: { few: "kły wilka", many: "kłów wilka" },
     icon: "saber-tooth",
     iconTitle: "Saber tooth icon",
+    description: "Ostry kieł, materiał na nóż.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "counted",
   },
@@ -354,6 +371,7 @@ const ITEM_ROWS = {
     plural: { few: "futra niedźwiedzia", many: "futer niedźwiedzia" },
     icon: "paw",
     iconTitle: "Paw icon",
+    description: "Gęste futro, materiał na ciepłe ubranie.",
     revealedBy: { kind: "beaten", creature: "bear" },
     keeping: "counted",
   },
@@ -362,6 +380,7 @@ const ITEM_ROWS = {
     plural: { few: "kamienne noże", many: "kamiennych noży" },
     icon: "plain-dagger",
     iconTitle: "Plain dagger icon",
+    description: "Ostry nóż do walki.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "stone", count: 2 }], minutes: 10 },
@@ -378,6 +397,7 @@ const ITEM_ROWS = {
     plural: { few: "włócznie", many: "włóczni" },
     icon: "stone-spear",
     iconTitle: "Stone spear icon",
+    description: "Długa broń do walki.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     recipe: {
@@ -402,6 +422,7 @@ const ITEM_ROWS = {
     plural: { few: "noże z kła", many: "noży z kła" },
     icon: "bone-knife",
     iconTitle: "Bone knife icon",
+    description: "Ostry i poręczny nóż do walki.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "wolfFang", count: 1 }], minutes: 10 },
@@ -417,6 +438,7 @@ const ITEM_ROWS = {
     plural: { few: "czapki z włókna", many: "czapek z włókna" },
     icon: "winter-hat",
     iconTitle: "Winter hat icon",
+    description: "Czapka, która chroni głowę przed chłodem.",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "fiber", count: 4 }], minutes: 10 },
@@ -433,6 +455,7 @@ const ITEM_ROWS = {
     plural: { few: "kaftany z włókna", many: "kaftanów z włókna" },
     icon: "poncho",
     iconTitle: "Poncho icon",
+    description: "Kaftan, który chroni tułów przed chłodem.",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "fiber", count: 8 }], minutes: 20 },
@@ -448,6 +471,7 @@ const ITEM_ROWS = {
     plural: { few: "nogawice z włókna", many: "nogawic z włókna" },
     icon: "trousers",
     iconTitle: "Trousers icon",
+    description: "Nogawice, które chronią nogi przed chłodem.",
     revealedBy: { kind: "gathered", item: "fiber" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "fiber", count: 6 }], minutes: 15 },
@@ -463,6 +487,7 @@ const ITEM_ROWS = {
     plural: { few: "kaftany ze skóry", many: "kaftanów ze skóry" },
     icon: "leather-vest",
     iconTitle: "Leather vest icon",
+    description: "Skórzany kaftan, który chroni tułów przed chłodem.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "wolfHide", count: 2 }], minutes: 20 },
@@ -478,6 +503,7 @@ const ITEM_ROWS = {
     plural: { few: "kaftany z futra", many: "kaftanów z futra" },
     icon: "fur-shirt",
     iconTitle: "Fur shirt icon",
+    description: "Futrzany kaftan, który chroni tułów przed chłodem.",
     revealedBy: { kind: "beaten", creature: "bear" },
     keeping: "piece-by-piece",
     recipe: { uses: [{ item: "bearFur", count: 1 }], minutes: 25 },
@@ -493,6 +519,7 @@ const ITEM_ROWS = {
     plural: { few: "tarcze ze skóry", many: "tarcz ze skóry" },
     icon: "tribal-shield",
     iconTitle: "Tribal shield icon",
+    description: "Tarcza, która osłabia ciosy stworzenia.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "piece-by-piece",
     recipe: {
@@ -515,6 +542,7 @@ const ITEM_ROWS = {
     plural: { few: "toporki", many: "toporków" },
     icon: "hatchet",
     iconTitle: "Hatchet icon",
+    description: "Narzędzie, które przyspiesza zbieranie jednego zasobu.",
     revealedBy: { kind: "gathered", item: "stone" },
     keeping: "piece-by-piece",
     recipe: {
@@ -544,6 +572,7 @@ const ITEM_ROWS = {
     plural: { few: "nosidła ze skóry", many: "nosideł ze skóry" },
     icon: "knapsack",
     iconTitle: "Knapsack icon",
+    description: "Nosidło, które zwiększa pojemność plecaka.",
     revealedBy: { kind: "beaten", creature: "wolf" },
     keeping: "counted",
     recipe: {

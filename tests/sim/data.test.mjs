@@ -19,6 +19,16 @@ import { TRAITS } from "../../dist/browser/sim/data/traits.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
+/**
+ * A row of the data without its description, which the case of the descriptions holds
+ * (`descriptions.test.mjs`): this file reads the other fields of a row whole.
+ */
+function withoutDescription(row) {
+  const copy = { ...row };
+  delete copy.description;
+  return copy;
+}
+
 test("the map Las has the size, entrance, step and resources of D-388", () => {
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-388 "The resources of both maps, each with its density, its stock per tile and the game minutes to renew one piece"
@@ -654,7 +664,7 @@ test("each resource's data gives its icon's title as the icon's page on game-ico
 
 test("actions carry their labels, status texts and the fixed explore duration", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature, and a condition or an action the Understanding holds from the start of a new game has none there"
-  assert.deepEqual(ACTIONS.explore, {
+  assert.deepEqual(withoutDescription(ACTIONS.explore), {
     label: "Eksploruj",
     group: "move",
     status: "Eksploruje",
@@ -662,7 +672,7 @@ test("actions carry their labels, status texts and the fixed explore duration", 
     icon: "binoculars",
     iconTitle: "Binoculars icon",
   });
-  assert.deepEqual(ACTIONS.wander, {
+  assert.deepEqual(withoutDescription(ACTIONS.wander), {
     label: "Wędruj",
     group: "move",
     status: "Wędruje",
@@ -671,7 +681,7 @@ test("actions carry their labels, status texts and the fixed explore duration", 
     icon: "hiking",
     iconTitle: "Hiking icon",
   });
-  assert.deepEqual(ACTIONS.walkTo, {
+  assert.deepEqual(withoutDescription(ACTIONS.walkTo), {
     label: "Idź",
     group: "move",
     status: "Idzie po",
@@ -712,7 +722,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  assert.deepEqual(ACTIONS.strike, {
+  assert.deepEqual(withoutDescription(ACTIONS.strike), {
     label: "Uderz",
     group: "foodAndCombat",
     status: "Uderza",
@@ -723,7 +733,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
   });
-  assert.deepEqual(ACTIONS.kick, {
+  assert.deepEqual(withoutDescription(ACTIONS.kick), {
     label: "Kopnij",
     group: "foodAndCombat",
     status: "Kopie",
@@ -733,7 +743,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
   });
-  assert.deepEqual(ACTIONS.dodge, {
+  assert.deepEqual(withoutDescription(ACTIONS.dodge), {
     label: "Odskocz",
     group: "foodAndCombat",
     status: "Odskakuje",
@@ -751,7 +761,7 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
-  assert.deepEqual(CREATURES.wolf, {
+  assert.deepEqual(withoutDescription(CREATURES.wolf), {
     name: "wilk",
     nameWith: "wilkiem",
     icon: "wolf-head",
@@ -778,7 +788,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
   // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
-  assert.deepEqual(CREATURES.bear, {
+  assert.deepEqual(withoutDescription(CREATURES.bear), {
     name: "niedźwiedź",
     nameWith: "niedźwiedziem",
     icon: "bear-head",
@@ -856,7 +866,7 @@ test("conditions carry labels and the value range of hereBelow", () => {
   // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   assert.equal(CONDITIONS.always.label, "Zawsze");
-  assert.deepEqual(CONDITIONS.hereBelow, {
+  assert.deepEqual(withoutDescription(CONDITIONS.hereBelow), {
     label: "Tu leży mniej niż",
     section: "world",
     place: 2,
@@ -901,7 +911,7 @@ test("health conditions use the approved thresholds and are revealed by an attac
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
-  assert.deepEqual(CONDITIONS.healthBelow, {
+  assert.deepEqual(withoutDescription(CONDITIONS.healthBelow), {
     label: "Zdrowie poniżej",
     section: "body",
     place: 3,
@@ -912,7 +922,7 @@ test("health conditions use the approved thresholds and are revealed by an attac
     max: 100,
     step: 1,
   });
-  assert.deepEqual(CONDITIONS.opponentHealthBelow, {
+  assert.deepEqual(withoutDescription(CONDITIONS.opponentHealthBelow), {
     label: "Przeciwnik ma poniżej",
     section: "opponent",
     place: 1,
@@ -1017,7 +1027,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   for (const blows of [stickBlows, clubBlows])
     assert.ok(Number.isInteger(blows) && blows >= 1, `blows ${blows}`);
   assert.deepEqual(
-    { ...ITEMS.stick, weapon: stickWeapon },
+    withoutDescription({ ...ITEMS.stick, weapon: stickWeapon }),
     {
       name: "patyk",
       plural: { few: "patyki", many: "patyków" },
@@ -1031,7 +1041,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
       weapon: { damage: 6 },
     },
   );
-  assert.deepEqual(ITEMS.berry, {
+  assert.deepEqual(withoutDescription(ITEMS.berry), {
     name: "jagoda",
     plural: { few: "jagody", many: "jagód" },
     icon: "berry-bush",
@@ -1040,7 +1050,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     keeping: "counted",
     food: { satiety: 25, minutes: 5 },
   });
-  assert.deepEqual(ITEMS.moss, {
+  assert.deepEqual(withoutDescription(ITEMS.moss), {
     name: "mech",
     plural: { few: "mchy", many: "mchów" },
     icon: "fern",
@@ -1048,7 +1058,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     revealedBy: { kind: "tileHolds", item: "moss" },
     keeping: "counted",
   });
-  assert.deepEqual(ITEMS.fiber, {
+  assert.deepEqual(withoutDescription(ITEMS.fiber), {
     name: "włókno",
     plural: { few: "włókna", many: "włókien" },
     icon: "flax",
@@ -1056,7 +1066,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     revealedBy: { kind: "tileHolds", item: "fiber" },
     keeping: "counted",
   });
-  assert.deepEqual(ITEMS.stone, {
+  assert.deepEqual(withoutDescription(ITEMS.stone), {
     name: "kamień",
     plural: { few: "kamienie", many: "kamieni" },
     icon: "rock",
@@ -1066,7 +1076,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   });
   // The numbers of the rope's and the club's recipes are held by the tests of „Wytwórz”.
   const { recipe: ropeRecipe, ...ropeWords } = ITEMS.rope;
-  assert.deepEqual(ropeWords, {
+  assert.deepEqual(withoutDescription(ropeWords), {
     name: "sznur",
     plural: { few: "sznury", many: "sznurów" },
     icon: "rope-coil",
@@ -1076,27 +1086,24 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
   });
   assert.ok(ropeRecipe !== undefined, "the rope has a recipe");
   const { recipe: clubRecipe, drawn: clubDrawn, ...clubWords } = ITEMS.club;
-  assert.deepEqual(
-    { ...clubWords, weapon: clubWeapon },
-    {
-      name: "tłuk",
-      plural: { few: "tłuki", many: "tłuków" },
-      icon: "wood-club",
-      iconTitle: "Wood club icon",
-      revealedBy: { kind: "gathered", item: "stone" },
-      keeping: "piece-by-piece",
-      fits: "mainHand",
-      weapon: { damage: 12 },
-      binding: true,
-      repair: { uses: { item: "rope", count: 1 }, blows: 10 },
-    },
-  );
+  assert.deepEqual(withoutDescription({ ...clubWords, weapon: clubWeapon }), {
+    name: "tłuk",
+    plural: { few: "tłuki", many: "tłuków" },
+    icon: "wood-club",
+    iconTitle: "Wood club icon",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    fits: "mainHand",
+    weapon: { damage: 12 },
+    binding: true,
+    repair: { uses: { item: "rope", count: 1 }, blows: 10 },
+  });
   assert.ok(clubRecipe !== undefined, "the club has a recipe");
   assert.ok(clubDrawn !== undefined, "the club has the draws of its numbers");
   // The bandage's numbers of its recipe and its healing are balance figures, read from its row by
   // shape here; the row holds them, and a change of the data alone changes them.
   const { recipe, healing, ...words } = ITEMS.bandage;
-  assert.deepEqual(words, {
+  assert.deepEqual(withoutDescription(words), {
     name: "opatrunek",
     plural: { few: "opatrunki", many: "opatrunków" },
     icon: "first-aid-kit",
@@ -1368,7 +1375,7 @@ test("every recipe uses at least one piece of an item of the data, and every hea
 // D-387.
 test("the campfire holds its name, costs, burning minutes, warmth and icon", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  assert.deepEqual(CAMPFIRE, {
+  assert.deepEqual(withoutDescription(CAMPFIRE), {
     id: "campfire",
     name: "ognisko",
     revealedBy: { kind: "gathered", item: "stick" },

@@ -490,6 +490,18 @@
   gap: var(--space-s);
 }
 
+/*
+ * At the right end of the heading the switch „Opisy” and „✕” (D-486, D-288): the switch, a shared button
+ * selected in its group while on, before „✕”, which stays last; the two stand together on the line of
+ * the heading, whose text breaks before them where the window is narrow.
+ */
+.rule-panel-top-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 /* The heading names the group, a name typed by the player: a name with no space breaks inside the window
  * (styleguide rule "A name typed by the player breaks in its row"). */
 .rule-panel-heading {
