@@ -308,43 +308,6 @@ test("a click on a tab reaches the screen's handler, and the screen's selection 
   });
 });
 
-// Breaks: a disabled button that does not name the element giving its reason by aria-describedby, so
-// that a reader of the screen hears no reason, or one that names an element where it is given none.
-test("a button given the id of the element with its reason carries it as aria-describedby, and one given none carries none", async () => {
-  await withPage(async ({ document }) => {
-    const reasoned = drawnElement(
-      await drawn(
-        document,
-        createElement(ReactButton, {
-          text: "Dodaj regułę z tym",
-          disabled: true,
-          describedBy: "reason-1",
-        }),
-      ),
-    );
-    assert.deepEqual(attributesOf(reasoned), {
-      type: "button",
-      class: "button",
-      disabled: "",
-      "aria-describedby": "reason-1",
-    });
-    const unreasoned = drawnElement(
-      await drawn(
-        document,
-        createElement(ReactButton, {
-          text: "Dodaj regułę z tym",
-          disabled: true,
-        }),
-      ),
-    );
-    assert.deepEqual(attributesOf(unreasoned), {
-      type: "button",
-      class: "button",
-      disabled: "",
-    });
-  });
-});
-
 test("a button given aria-expanded carries it as given, and one given none carries none", async () => {
   await withPage(async ({ document }) => {
     const opened = drawnElement(
@@ -2336,6 +2299,36 @@ test("the place of the stack takes no height in the stylesheets, so the stack mo
     assert.ok(
       ["0", "0px"].includes(lastDeclared(document, place, "height")),
       "the place is of no height",
+    );
+  });
+});
+
+// Breaks: a hint on the grey of `panel`, which blends with the game under it, or its text left in
+// `text-secondary`, as the grey the hint stood in before, or its frame in a role other than `window-frame`.
+test("a hint is drawn on the background hint with its text in text and its frame in window-frame", async () => {
+  // decision: D-40 "A hint of the tutorial (D-482) lies on the background `hint`, a hue that no other background and no signal colour has, with its text in `text`."
+  // decision: D-40 "`window-frame` means that this block is a window lying over the screen beneath it, the frame of a hint (D-482) or a rule's or rule group's window (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42)."
+  const ReactHints = await hintFrame();
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const place = drawnElement(
+      await drawn(document, createElement(ReactHints, stack({}))),
+    );
+    const aside = place.children[0];
+    assert.equal(
+      lastDeclared(document, aside, "background-color", "background"),
+      "var(--hint)",
+    );
+    assert.equal(lastDeclared(document, aside, "color"), "var(--text)");
+    const frame = [...document.styleSheets[0].cssRules].find(
+      (rule) => rule.selectorText === ".hint::before",
+    );
+    assert.ok(frame, "the frame is the pseudo-element of the block");
+    assert.match(
+      frame.style.getPropertyValue("border"),
+      /var\(--window-frame\)/,
     );
   });
 });

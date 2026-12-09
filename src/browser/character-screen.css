@@ -52,8 +52,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* „← Siedziba” stands by itself as a control, so it holds the touch target, its text in the middle of its height. */
-  .character-screen-back {
+  /* „← Siedziba” and „Wybierz mapę →” stand by themselves as controls, so they hold the touch target, their text in the middle of their height. */
+  .character-screen-back,
+  .character-screen-maps-link {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -64,7 +65,8 @@
 
 /* A device that does not hover keeps no `highlight` on „← Siedziba” once it is touched (D-396). */
 @media (width < 1280px) and (hover: none) {
-  .character-screen-back:hover {
+  .character-screen-back:hover,
+  .character-screen-maps-link:hover {
     background: transparent;
   }
 }
@@ -251,7 +253,8 @@
 /*
  * The frame of what the character does (D-447): always there, with no heading, a rectangle outlined by
  * a thin line in `divider` inside the left area. Its first line, the state, in `text`; the earning loop's
- * line in `text` with „Zatrzymaj” (D-244); the stopped line in `text-secondary` (D-245).
+ * line in `text` with „Zatrzymaj” (D-244); the stopped line in `text-secondary` (D-245); and, for a
+ * character in the camp, the link „Wybierz mapę →” last (D-447, D-280).
  */
 .character-screen-status {
   display: flex;
@@ -281,6 +284,26 @@
 .character-screen-stopped {
   margin: 0;
   color: var(--text-secondary);
+}
+
+/*
+ * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
+ * stands by itself, its text in `text` with no underline, under the pointer on `highlight` with the role
+ * of its text kept, as „← Siedziba” stands; it keeps to its own width in the column of the frame, its
+ * text on the left edge of the lines above it, the padding of the link reaching out of the column; the
+ * focus is the one :focus-visible rule of styles.css (D-47). The phone layout's touch target is in the
+ * rule of „← Siedziba” above.
+ */
+.character-screen-maps-link {
+  align-self: flex-start;
+  margin-left: calc(var(--space-xs) * -1);
+  padding: var(--space-2xs) var(--space-xs);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.character-screen-maps-link:hover {
+  background: var(--highlight);
 }
 
 /*

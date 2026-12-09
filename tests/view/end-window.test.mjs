@@ -1,5 +1,5 @@
 // The end-of-run window in React (D-368, D-370, D-132, D-133,
-// D-135, D-185, D-216, D-122, D-147, D-188, D-313, D-44, D-39) on jsdom through
+// D-135, D-185, D-216, D-122, D-147, D-188, D-44, D-39) on jsdom through
 // tests/view/page-document.mjs (D-264): the title after a death and after a completion in its
 // role, the sections only where they have content and in their order, the paragraph of the last
 // encounter once and in a section of its own, the shared buttons in their order with „Otwarte: …”
@@ -111,7 +111,6 @@ function controlsNoting(asked) {
     restart: () => asked.push(["restart"]),
     end: () => asked.push(["end"]),
     openMap: (mapId) => asked.push(["openMap", mapId]),
-    addRule: () => asked.push(["addRule"]),
   };
 }
 
@@ -228,13 +227,12 @@ test("nothing is drawn for a state without an ended map run", async () => {
 // Catches a middle part in another order than what happened, what it cost, why; a streak drawn as
 // anything but the bar of the header's requirement; a discovery that keeps „Wznów”; a sentence in
 // the wrong role (D-135, D-185, D-216, D-122, D-39).
-test("the scrolling part opens with the longest streak as the bar of the header's requirement, then the discovery with „Dodaj regułę z tym” and no „Wznów”, then the cost line", async () => {
-  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until „Restart” or „Zakończ”, and the band does not stand"
+test("the scrolling part opens with the longest streak as the bar of the header's requirement, then the discovery with no button and no „Wznów”, then the cost line", async () => {
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button, until „Restart” or „Zakończ”, and the band does not stand"
   // decision: D-135 "A manual map run keeps the longest streak it reached, and the end-of-run window (D-368) shows it against the map's condition, as „najdłuższa passa {longest}/{required}” with its bar in the form of the bar of the solving condition in the header (D-133)"
   // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.”"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   // decision: D-368 "When a manual map run ends in a character's death or a completion, the end-of-run window opens of itself over the screen of the map run"
-  // decision: D-313 "The same button stands in the end-of-run window"
   await withPage(async ({ document }) => {
     const state = { ...DIED, discovery: DISCOVERED };
     const { container } = await draw(document, state);
@@ -256,7 +254,7 @@ test("the scrolling part opens with the longest streak as the bar of the header'
       discovery.querySelector(".end-window-discovery-text").textContent,
       "Odkryto: Eksploruj.",
     );
-    assert.deepEqual(labels(discovery), ["Dodaj regułę z tym"]);
+    assert.deepEqual(labels(discovery), []);
     const cost = body.querySelector(".end-window-cost");
     assert.equal(
       cost.textContent,
@@ -279,11 +277,10 @@ test("the scrolling part opens with the longest streak as the bar of the header'
   });
 });
 
-test("a streak that meets the map's condition is drawn in positive, a cost that is a loss in danger, and a discovery whose rule cannot be built has its button disabled", async () => {
+test("a streak that meets the map's condition is drawn in positive, and a cost that is a loss in danger", async () => {
   // decision: D-135 "A manual map run keeps the longest streak it reached, and the end-of-run window (D-368) shows it against the map's condition, as „najdłuższa passa {longest}/{required}” with its bar in the form of the bar of the solving condition in the header (D-133)"
   // decision: D-185 "After completion the line „Do skrzynki: {item} {count}, ….” or „Do skrzynki nic nie trafiło.” in `text-secondary` stands in the section of the end-of-run window (D-368) saying what the end gave, until „Restart” or „Zakończ”"
   // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.”"
-  // decision: D-313 "Where the copy holds no rule group, the button is disabled"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(document, SOLVED);
     assert.equal(
@@ -311,21 +308,6 @@ test("a streak that meets the map's condition is drawn in positive, a cost that 
       "Wskrzeszenie drużyny nie miało żadnego użycia: postać straciła całą wprawę i wykupione stopnie. Teraz to pokolenie 3.",
     );
     assert.equal(cost.classList.contains("danger"), true);
-    const noGroups = {
-      ...lost,
-      discovery: DISCOVERED,
-      run: {
-        ...lost.run,
-        copy: {
-          ...lost.run.copy,
-          program: { ...lost.run.copy.program, groups: [] },
-        },
-      },
-    };
-    await show(noGroups);
-    assert.equal(buttonNamed(container, "Dodaj regułę z tym").disabled, true);
-    await show({ ...lost, discovery: DISCOVERED });
-    assert.equal(buttonNamed(container, "Dodaj regułę z tym").disabled, false);
   });
 });
 
@@ -593,8 +575,8 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
     );
     assert.deepEqual(
       labels(bodyOf(container)),
-      ["Dodaj regułę z tym"],
-      "the scrolling part holds no button of the way on",
+      [],
+      "the scrolling part holds no button, the discovery's included",
     );
     const kinds = (name) => buttonNamed(container, name).className;
     assert.equal(kinds("Restart"), "button destructive");
@@ -702,13 +684,12 @@ test("the warning of a cut trip plan reads the height of the backpack, raised by
 });
 
 // Catches a button that asks for the wrong act, for two, or for none, and „Otwarte: …” that does
-// not name its map (D-368, D-313).
-test("„✕”, „Restart”, „Zakończ”, „Otwarte: …” and „Dodaj regułę z tym” ask for their own control and nothing else", async () => {
+// not name its map (D-368).
+test("„✕”, „Restart”, „Zakończ” and „Otwarte: …” ask for their own control and nothing else", async () => {
   // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-368 "The window scrolls in itself while its buttons"
-  // decision: D-313 "The same button stands in the end-of-run window"
   await withPage(async ({ document }) => {
-    const { container, asked, show } = await draw(document, SOLVED);
+    const { container, asked } = await draw(document, SOLVED);
     for (const [name, expected] of [
       ["✕", ["close"]],
       ["Restart", ["restart"]],
@@ -719,10 +700,6 @@ test("„✕”, „Restart”, „Zakończ”, „Otwarte: …” and „Dodaj 
       await click(buttonNamed(container, name));
       assert.deepEqual(asked, [expected], name);
     }
-    await show({ ...SOLVED, discovery: DISCOVERED });
-    asked.length = 0;
-    await click(buttonNamed(container, "Dodaj regułę z tym"));
-    assert.deepEqual(asked, [["addRule"]]);
   });
 });
 

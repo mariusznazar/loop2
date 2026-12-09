@@ -6,4 +6,4 @@ In a file of the part `browser-view` other than `src/browser/tokens.css`, write 
 
 The invariant `browser-view-token-values` in `foundations/invariants.md` guards this rule; a value the text of a file does not show, such as a colour a module computes from numbers, is left to review.
 
-This holds with a human present and without one. A value the token file does not hold yet, and a changed value of one it holds, enter it only with their source settled with the human, as the styleguide's rule "Every value with its source" gives; without a human, name the missing or changed value in your report instead of choosing one.
+This holds with a human present and without one. A value the token file does not hold yet, and a changed value of one it holds, enter it only with their source settled as the styleguide's rule "Every value with its source" gives, and that rule also says what an agent without a human does.

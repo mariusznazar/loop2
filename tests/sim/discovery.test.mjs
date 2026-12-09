@@ -10,8 +10,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { backpackCap } from "../../dist/browser/sim/character.js";
+import { backpackCap, newGear } from "../../dist/browser/sim/character.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -26,9 +28,12 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { sameHex, tileAt } from "../../dist/browser/sim/hex.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
-import { stepMinute } from "../../dist/browser/sim/run.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { chillRuleGroupName } from "../../dist/browser/sim/understanding.js";
+import {
+  chillRuleGroupName,
+  discover,
+} from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -462,7 +467,8 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "stick" }),
     }),
-    actions: ["craftCampfire", "lightCampfire", "lightItem"],
+    // D-121: with the first piece of the stick, an item a recipe uses, comes „Wytwórz”.
+    actions: ["craftCampfire", "lightCampfire", "lightItem", "craft"],
     conditions: [],
     // D-121: the first gathered stick brings the campfire and the firewood; the items of the data come first.
     items: ["firewood", "campfire"],
@@ -476,7 +482,8 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "berry" }),
     }),
-    actions: ["eat"],
+    // D-121: the berry is a piece a recipe uses, so „Wytwórz” comes with it.
+    actions: ["eat", "craft"],
     conditions: ["satietyBelow"],
     // D-121: the first gathered berry brings the dried berry.
     items: ["driedBerry"],
@@ -484,32 +491,35 @@ const ROWS = [
     creatures: [],
   },
   {
-    // D-121: the rope, the torch and the garments bring no action, no condition and no tree of their own.
+    // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it, and „Napraw” with the tree
+    // of simple tools that the rope's pair with „Wytwórz” enters (D-195); the torch's pair brings the tree
+    // of the campfire's making in the same minute.
     name: "the first gathered fibre",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { fiber: 5 } }),
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
-    actions: [],
+    actions: ["craft", "repair"],
     conditions: [],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
-    trees: [],
+    trees: ["campfireCrafting", "toolmaking"],
     creatures: [],
   },
   {
-    // D-121: the first gathered herb brings the poultice and no action of its own.
+    // D-121: the first gathered herb brings the poultice, and „Wytwórz” with the herb, which a recipe
+    // uses; the poultice's pair with „Wytwórz” enters the tree of tending, which brings „Ucisk” (D-195).
     name: "the first gathered herb",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { herb: 5 } }),
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "herb" }),
     }),
-    actions: [],
+    actions: ["pressure", "craft"],
     conditions: [],
     items: ["poultice"],
-    trees: [],
+    trees: ["tending"],
     creatures: [],
   },
   {
@@ -519,12 +529,14 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "stone" }),
     }),
-    actions: [],
+    // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of simple
+    // tools that the club's pair with „Wytwórz” enters (D-195).
+    actions: ["craft", "repair"],
     conditions: [],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
     // it brings the hatchet as well.
     items: ["club", "stoneKnife", "spear", "stoneHatchet"],
-    trees: [],
+    trees: ["toolmaking"],
     creatures: [],
   },
   {
@@ -611,6 +623,199 @@ for (const row of ROWS) {
   });
 }
 
+// D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack, by
+// „Zbierz”, by „Obchód” or from a beaten creature. The items the recipes of the data use, as the data
+// list them: the stick, the berry, the moss, the fibre, the herb and the stone gathered, the rope
+// crafted, and the wolf's skin and fang and the bear's fur left by a creature.
+for (const resource of ["stick", "berry", "moss", "fiber", "herb", "stone"]) {
+  test(`the first gathered ${resource}, a piece a recipe uses, brings „Wytwórz” though no moss was gathered before`, () => {
+    // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+    const state = prepared(START, (run) => ({
+      tiles: onStandingTile(run, { revealed: true, stock: { [resource]: 5 } }),
+      gatherRandom: gatherRandomOf(true),
+      current: ending(run, { kind: "gather", resource }),
+    }));
+    const result = advanceMinutes(state, 1);
+    assert.equal(result.state.run.character.backpack[resource], 1, "gathered");
+    assert.ok(result.state.understanding.actions.includes("craft"));
+  });
+}
+
+test("the first gathered mushroom, which no recipe uses, brings no „Wytwórz”", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  const state = prepared(START, (run) => ({
+    tiles: onStandingTile(run, { revealed: true, stock: { mushroom: 5 } }),
+    gatherRandom: gatherRandomOf(true),
+    current: ending(run, { kind: "gather", resource: "mushroom" }),
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.equal(result.state.run.character.backpack.mushroom, 1, "gathered");
+  assert.ok(!result.state.understanding.actions.includes("craft"));
+});
+
+// A map run of the fields the revealing events read, holding `backpack` in counts.
+function runHolding(backpack) {
+  return {
+    body: { temperature: 37 },
+    character: {
+      backpack,
+      gear: newGear(),
+      traits: { carryingCapacity: 15 },
+    },
+    campfires: [],
+    tiles: [],
+    practice: {},
+    death: undefined,
+  };
+}
+
+test("a patrol that brings a stone into the backpack brings „Wytwórz”, and one that brings no piece brings none", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  const patrol = [
+    {
+      kind: "activityFinished",
+      minute: 1,
+      activity: {
+        kind: "rule",
+        action: { kind: "patrol", resource: "stone" },
+      },
+    },
+  ];
+  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+  const brought = discover(
+    { ...nothing, actions: [] },
+    runHolding({ stone: 0 }),
+    runHolding({ stone: 1 }),
+    patrol,
+  );
+  assert.ok(brought.revealed.actions.includes("craft"));
+  const empty = discover(
+    { ...nothing, actions: [] },
+    runHolding({ stone: 0 }),
+    runHolding({ stone: 0 }),
+    patrol,
+  );
+  assert.equal(empty, null);
+});
+
+test("a piece that a recipe uses only beside another item brings „Wytwórz”, as one a recipe of its own uses does", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // No gatherable item of the data is used only in a recipe of several kinds, so a recipe of a mushroom and a stick is laid on a new item.
+  assert.ok(!Object.hasOwn(ITEMS, "splint"), "precondition: no item splint");
+  ITEMS.splint = {
+    name: "szyna",
+    plural: { few: "szyny", many: "szyn" },
+    icon: "first-aid-kit",
+    iconTitle: "First aid kit icon",
+    revealedBy: { kind: "chilled" },
+    recipe: {
+      uses: [
+        { item: "mushroom", count: 1 },
+        { item: "stick", count: 1 },
+      ],
+      minutes: 5,
+    },
+  };
+  try {
+    const gathering = [
+      {
+        kind: "activityFinished",
+        minute: 1,
+        activity: {
+          kind: "rule",
+          action: { kind: "gather", resource: "mushroom" },
+        },
+      },
+    ];
+    const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+    const brought = discover(
+      { ...nothing, actions: [] },
+      runHolding({ mushroom: 0 }),
+      runHolding({ mushroom: 1 }),
+      gathering,
+    );
+    assert.ok(brought.revealed.actions.includes("craft"));
+  } finally {
+    delete ITEMS.splint;
+  }
+});
+
+/** The game minute in which a wolf is beaten, the backpack holding `backpack` before it. */
+function beatenWolfMinute(backpack) {
+  const kick = programFromRules({
+    condition: { kind: "always" },
+    action: { kind: "kick" },
+  });
+  const { run } = newMapRun(MAPS.forest, 1, kick, {
+    mapId: "forest",
+    characterId: 1,
+  });
+  const before = {
+    ...run,
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, ...backpack },
+    },
+    activeCombat: { creatureId: "wolf", attackMinute: 0, resolveMinute: 1 },
+  };
+  const { run: after, events } = stepMinute(before, MAPS.forest, kick);
+  return { before, after, events };
+}
+
+// What the first beaten wolf brings, as D-121 gives it, whether or not the backpack had room for its loot.
+const WOLF_ITEMS = [
+  "wolfHide",
+  "wolfFang",
+  "fangKnife",
+  "leatherTunic",
+  "hideShield",
+  "hideCarrier",
+];
+
+test("a wolf beaten with room in the backpack brings „Wytwórz” with its skin and fang, and one whose loot is lost for want of room brings the skin and the fang but not „Wytwórz”", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // decision: D-128 "The first beaten attack of a creature is such a kind too, read in the game minute in which the turns of its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480)"
+  const rooms = beatenWolfMinute({});
+  assert.equal(rooms.after.character.backpack.wolfFang, 1, "precondition");
+  const withRoom = discover(START, rooms.before, rooms.after, rooms.events);
+  assert.deepEqual(withRoom.revealed.items, WOLF_ITEMS);
+  assert.ok(withRoom.revealed.actions.includes("craft"));
+
+  const full = beatenWolfMinute({ mushroom: 15 });
+  assert.equal(full.after.character.backpack.wolfFang, 0, "precondition");
+  assert.equal(full.after.character.backpack.wolfHide, 0, "precondition");
+  const lost = discover(START, full.before, full.after, full.events);
+  assert.deepEqual(lost.revealed.items, WOLF_ITEMS);
+  assert.ok(!lost.revealed.actions.includes("craft"));
+});
+
+test("loot that holds a piece no recipe uses beside one a recipe uses brings „Wytwórz” where the second is taken, and not where only the first is taken for want of room", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // No row of the data leaves a piece no recipe uses beside one that a recipe uses, so a row of a mushroom and a fang is laid on the wolf.
+  const row = CREATURES.wolf.loot;
+  CREATURES.wolf.loot = [
+    { item: "mushroom", count: 1 },
+    { item: "wolfFang", count: 1 },
+  ];
+  try {
+    const room = beatenWolfMinute({});
+    assert.equal(room.after.character.backpack.wolfFang, 1, "precondition");
+    const both = discover(START, room.before, room.after, room.events);
+    assert.ok(both.revealed.actions.includes("craft"), "the fang is taken");
+
+    const tight = beatenWolfMinute({ stone: 14 });
+    assert.equal(tight.after.character.backpack.mushroom, 1, "precondition");
+    assert.equal(tight.after.character.backpack.wolfFang, 0, "precondition");
+    const first = discover(START, tight.before, tight.after, tight.events);
+    assert.ok(
+      !first.revealed.actions.includes("craft"),
+      "only the mushroom is taken",
+    );
+  } finally {
+    CREATURES.wolf.loot = row;
+  }
+});
+
 test("a gathering that misses reveals nothing", () => {
   // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
@@ -650,7 +855,7 @@ test("a crafting that puts no campfire on the tile, for want of sticks, reveals 
 test("a known item and its actions, revealed again, reveal nothing", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const known = {
-    actions: ["craftCampfire", "lightCampfire", "lightItem"],
+    actions: ["craftCampfire", "lightCampfire", "lightItem", "craft"],
     conditions: ["always"],
     items: ["campfire", "firewood"],
     trees: ["campfireCrafting", "flameSpell"],
@@ -680,7 +885,7 @@ test("a gathering ending in the minute of the character's death reveals nothing,
   assert.equal(control.state.run.character.backpack.stick, 1);
   assert.deepEqual(
     discoveries(control.events).map((event) => event.actions),
-    [["craftCampfire", "lightCampfire", "lightItem"]],
+    [["craftCampfire", "lightCampfire", "lightItem", "craft"]],
   );
 
   const dead = advanceMinutes(dying(0.2), 1);
@@ -815,7 +1020,7 @@ test("a revealing event reveals what of its row is still new, though its actions
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   // Gathering a stick: only Zapal — Patyk, the campfire and the firewood are new, the rest of the row is known.
   const known = {
-    actions: ["craftCampfire", "lightCampfire"],
+    actions: ["craftCampfire", "lightCampfire", "craft"],
     conditions: ["always"],
     items: [],
     trees: ["campfireCrafting", "flameSpell"],
@@ -898,7 +1103,7 @@ test("a span that meets no discovery leaves the game unpaused and holding no dis
 });
 
 test("real time passed across the first chill ends at minute 84 paused with no carry, moves nothing more until the player goes on, and going on clears the discovery", () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   for (const realMs of [84500, 100000]) {
     const stopped = passRealTime(sentNew(), realMs);
     assert.equal(stopped.state.run.minute, 84, `real time ${realMs}`);
@@ -917,7 +1122,7 @@ test("real time passed across the first chill ends at minute 84 paused with no c
 });
 
 test("a pause the player sets keeps what the last minute revealed, and going on clears it", () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   const stopped = advanceMinutes(sentNew(), 100).state;
   const pausing = setPaused(stopped, true);
   const held = pausing.state;
@@ -929,7 +1134,7 @@ test("a pause the player sets keeps what the last minute revealed, and going on 
 });
 
 test("restart, end and send clear what the last minute revealed, and a new game holds none", () => {
-  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until „Restart” or „Zakończ”"
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button, until „Restart” or „Zakończ”"
   assert.equal(newGame().discovery, null);
   const stopped = advanceMinutes(sentNew(), 100).state;
   assert.deepEqual(stopped.discovery, CHILL_REVEALED);

@@ -1,6 +1,6 @@
 /**
  * The end-of-run window in React (D-368, D-132, D-133, D-135, D-185, D-216, D-122, D-147, D-188,
- * D-313, D-44, D-39): the window that opens over the
+ * D-44, D-39): the window that opens over the
  * screen of a map run when the map run ends in a death or a completion. It is a column in a
  * `section` with `role="dialog"` named by its title: at the top the label „Koniec przejścia”, the
  * title and „✕”; in the middle the scrolling part, which answers in order what happened (the longest
@@ -16,7 +16,6 @@
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
-import { ADD_RULE_REASON } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
@@ -46,8 +45,6 @@ export type EndWindowControls = {
   end(): void;
   /** „Otwarte: {mapa} →”: ends the map run as „Zakończ” does and opens the card of the map named. */
   openMap(mapId: MapId): void;
-  /** „Dodaj regułę z tym”: adds the rule of the discovery and opens its panel (D-313). */
-  addRule(): void;
 };
 
 /** What the screen gives the window; every render gives it whole. */
@@ -59,32 +56,11 @@ export type EndWindowProps = {
   controls: EndWindowControls;
 };
 
-/**
- * The discovery the window names (D-122): its text, „Dodaj regułę z tym” (D-313) and, while that is
- * disabled, the reason under the button, which the button names by `aria-describedby`.
- */
-function EndWindowDiscovery({
-  discovery,
-  onAddRule,
-}: {
-  discovery: DiscoveryLine;
-  onAddRule: () => void;
-}) {
-  const reasonId = useId();
+/** The discovery the window names (D-122): its text, in the role `discovery`, and no control. */
+function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
   return (
     <div className="end-window-discovery">
       <p className="end-window-discovery-text">{discovery.text}</p>
-      <ReactButton
-        text="Dodaj regułę z tym"
-        disabled={!discovery.canAdd}
-        describedBy={discovery.canAdd ? undefined : reasonId}
-        onClick={() => onAddRule()}
-      />
-      {discovery.canAdd ? null : (
-        <p id={reasonId} className="end-window-discovery-reason">
-          {ADD_RULE_REASON.endWindow}
-        </p>
-      )}
     </div>
   );
 }
@@ -165,10 +141,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </div>
         )}
         {discovery === null ? null : (
-          <EndWindowDiscovery
-            discovery={discovery}
-            onAddRule={() => controls.addRule()}
-          />
+          <EndWindowDiscovery discovery={discovery} />
         )}
         {cost === null ? null : (
           <p

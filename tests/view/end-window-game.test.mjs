@@ -1,5 +1,5 @@
 // The end-of-run window in the game view (D-368, D-370, D-371,
-// D-311, D-62, D-132, D-173, D-122, D-313, D-212, D-53, D-323, D-324, D-322) on jsdom through
+// D-311, D-62, D-132, D-173, D-122, D-212, D-53, D-323, D-324, D-322) on jsdom through
 // tests/view/page-document.mjs (D-264): the game view is built as the page builds it, as in
 // tests/view/end-question.test.mjs, and the window is driven through the buttons the player presses
 // and the addresses the page follows. What the cases hold is when the window opens and closes, what
@@ -1015,33 +1015,26 @@ test("after „Wróć” a later „Zakończ” leads to Postać, not to the map
   });
 });
 
-// --- „Dodaj regułę z tym” -----------------------------------------------------------------------
+// --- the discovery the window names ------------------------------------------------------------
 
-// D-313, D-122. Catches a button that leaves the window over the rule panel, adds no
-// rule, adds it somewhere but the end of the first group, or opens no panel.
-test("„Dodaj regułę z tym” of the window closes it, adds the rule of the discovery at the end of the copy's first group and opens its panel", async () => {
-  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”"
-  // decision: D-313 "The same button stands in the end-of-run window"
+// D-122. Catches a control in the part of the window that names the discovery of the game minute of
+// the end, which would change the copy's program or open a rule panel from the window.
+test("the window that names the discovery of the game minute of the end holds no button in that part, and no rule is added to the copy", async () => {
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button"
   await onPage(async ({ root }) => {
     const ended = completed(atDiscovery());
     const { view } = await viewOf(ended);
     const before = ended.run.copy.program.groups[0].rules.length;
-    assert.ok(
-      byClass(expectWindow(root), "end-window-discovery")[0],
-      "precondition: the window names the discovery",
-    );
+    const discovery = byClass(expectWindow(root), "end-window-discovery")[0];
+    assert.ok(discovery, "precondition: the window names the discovery");
+    assert.equal(discovery.querySelectorAll("button").length, 0);
     assert.equal(
-      byClass(runScreenOf(root), "rule-panel").length,
+      byClass(runScreenOf(root), "rule-panel").filter(shown).length,
       0,
-      "precondition: no rule panel",
+      "no rule panel stands open",
     );
-    await press(windowButton(root, "Dodaj regułę z tym"));
-    assert.equal(windowOf(root), undefined, "the window is closed");
-    assert.ok(uncovered(root));
     const rules = (await heldState(view)).run.copy.program.groups[0].rules;
-    assert.equal(rules.length, before + 1, "one rule added at the end");
-    const panels = byClass(runScreenOf(root), "rule-panel").filter(shown);
-    assert.equal(panels.length, 1, "its panel stands open");
+    assert.equal(rules.length, before, "the copy holds the rules it held");
     await inAct(() => view.dispose());
   });
 });

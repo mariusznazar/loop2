@@ -450,6 +450,29 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
   });
 });
 
+// D-447, D-280. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of maps,
+// standing anywhere but last in the frame, and drawn in another role or under an underline.
+test("„Wybierz mapę →” is a link to the catalogue of maps, the last line of the frame of a character in the camp", async () => {
+  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
+  // decision: D-280 "The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too."
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith()));
+    const frame = page.root.querySelector(".character-screen-status");
+    const link = frame.lastElementChild;
+    assert.equal(link.localName, "a");
+    assert.equal(link.textContent, "Wybierz mapę →");
+    assert.equal(link.getAttribute("href"), "#/mapy");
+    assert.equal(
+      page.root.querySelectorAll('a[href="#/mapy"]').length,
+      1,
+      "no other link to the maps stands on the screen",
+    );
+    // The link is read in the role `text`, the role of the first line of the frame, and stands under no underline.
+    assert.equal(computed(link, "color"), "var(--text)");
+    assert.equal(computed(link, "text-decoration"), "none");
+  });
+});
+
 // D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
 // and leading anywhere but Siedziba.
 test("„← Siedziba” stands at the top of the screen, above its two areas, as a link to Siedziba", async () => {
@@ -586,11 +609,13 @@ test("the section „Wyposażenie” stands from the creation of the character, 
 
 // Catches a frame that stands only for an earning loop, as before, a character taken for the map run's
 // though another character makes it, a map run's line without its end, a minute other than the clock's
-// of its end, and a frame that offers buttons beside „Zatrzymaj”.
+// of its end, a frame that offers buttons beside „Zatrzymaj”, and the link „Wybierz mapę →” missing in
+// the camp, standing anywhere but last, or standing in a map run or an earning loop.
 test("the frame of what the character does stands always, with no heading: in the camp, in a map run going, paused or ended, in an earning loop and after its stop", async () => {
   // decision: D-447 "Under the facts of a character (D-446) stands, always and with no heading, a frame whose first line says in the role `text` what the character does: „W obozie” where the character is neither the character of a manual map run nor in an earning loop; „Przejście: {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, that line followed by „ · postać zginęła” or „ · mapa rozwiązana” once the map run has ended and waits for „Restart” or „Zakończ”, {m} being the minute the clock in the header of that map run writes; and the line of its earning loop with „Zatrzymaj” (D-244) while it is in one"
   // decision: D-447 "After a stop of its earning loop the frame reads „W obozie” with the line of the stop under it (D-245)"
   // decision: D-447 "The frame shows no current action of the character and holds no button but „Zatrzymaj”"
+  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   await withPage(async (page) => {
     const camp = stateWith();
     const { screen } = await mount(page, propsOf(camp));
@@ -606,7 +631,10 @@ test("the frame of what the character does stands always, with no heading: in th
       );
     const show = (state) => inAct(() => screen.update(propsOf(state)));
 
-    assert.deepEqual(lines(), [["character-screen-state", "W obozie"]]);
+    assert.deepEqual(lines(), [
+      ["character-screen-state", "W obozie"],
+      ["character-screen-maps-link", "Wybierz mapę →"],
+    ]);
     assert.equal(frame().querySelector("h2, h3, h4"), null, "no heading");
     assert.deepEqual(buttons(), []);
 
@@ -614,7 +642,10 @@ test("the frame of what the character does stands always, with no heading: in th
     const two = createCharacter(camp, "Ola").state;
     const theOther = send(two, { mapId: "forest", characterId: 2 }, 1).state;
     await show(theOther);
-    assert.deepEqual(lines(), [["character-screen-state", "W obozie"]]);
+    assert.deepEqual(lines(), [
+      ["character-screen-state", "W obozie"],
+      ["character-screen-maps-link", "Wybierz mapę →"],
+    ]);
 
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
     await show(started);
@@ -668,6 +699,7 @@ test("the frame of what the character does stands always, with no heading: in th
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
       ["character-screen-stopped", "Pętla zatrzymana · wprawa: Jedzenie +4"],
+      ["character-screen-maps-link", "Wybierz mapę →"],
     ]);
   });
 });

@@ -15,6 +15,11 @@ export type Revelation =
   | { kind: "tileHolds"; item: ItemId }
   /** The first piece of the item gathered. */
   | { kind: "gathered"; item: ItemId }
+  /**
+   * The first piece of any item that a recipe uses to enter the backpack: gathered, brought by a patrol
+   * or taken from the loot of a beaten creature (D-121, D-480).
+   */
+  | { kind: "ingredientCollected" }
   /** The first piece of the item crafted with „Wytwórz”. */
   | { kind: "crafted"; item: ItemId }
   /** The first campfire crafted. */

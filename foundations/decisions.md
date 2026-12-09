@@ -4572,7 +4572,7 @@ bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar 
 the screen of a map run the menu bar marks no item; „Zatrzymaj” and „Odbierz” on that card are buttons of their own and open no screen. A player reaches a first map run from Siedziba in
 at most three clicks: the item „Mapy” of the menu bar, the map's row and „Wejdź”.
 
-The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396.
+The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396. The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too.
 
 An account with the owner role (D-410) has one more screen, the list of accounts (D-411), of the same content width, which is no item of the bar: the menu „Konto” of such an account holds, after the address and before its buttons, the link „Panel właściciela” to `#/konta` (D-281). The items of the bar and the bar itself are the same for a player and for an account with the owner role, and the menu „Konto” of a player holds no such link.
 
@@ -4591,7 +4591,8 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   character's name, and „Zatrzymaj” and „Odbierz” on it opening no screen; the header of a map run
   beginning, whether the map run goes on, waits or has ended, with the link „← {imię postaci}” to
   the screen Postać of its character, which opens it with the map run paused, and „← Siedziba” at the
-  top of the screen Postać, above its areas, a link to Siedziba; the menu bar marking
+  top of the screen Postać, above its areas, a link to Siedziba, and „Wybierz mapę →” in the frame of
+  a character in the camp a link from Postać to `#/mapy`; the menu bar marking
   Siedziba on Postać, Mapy on `#/mapy` and on `#/mapy/{map}`, and no item on the screen of a map run;
   a player with one character reaching the first map run from Siedziba by „Mapy”, the row of a map
   and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
@@ -4618,7 +4619,7 @@ does, on which the menu bar marks Siedziba, as in loop; the character's name nam
 reader of the screen, and the buttons on the card stay buttons of their own. Accepted with it: a tap
 that misses „Zatrzymaj” by a few pixels opens the screen Postać, from which the player comes back.
 The first of the three clicks to a first map run is the item Mapy of the menu
-bar, so no button leading to the maps stands at a character; the cost accepted is that a player on
+bar, so no button leading to the maps stands at a character on Siedziba, whose card is a link to the screen Postać, and the link „Wybierz mapę →” of the frame there leads to the catalogue and picks no map; the cost accepted is that a player on
 Siedziba goes from a character to the maps through the menu. On the screen of a map run no item of
 the menu bar names the place the player is at, and D-277 has the bar mark that place, so it marks no
 item there. A player who leaves a map run keeps one way back to it, and a map run that has ended
@@ -5001,6 +5002,8 @@ Under the facts of a character (D-446) stands, always and with no heading, a fra
 
 The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245).
 
+Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245
@@ -5010,12 +5013,14 @@ The card of a character on Siedziba shows that same line, always, under the char
   waits in a pause, with „ · postać zginęła” after a death and „ · mapa rozwiązana” after a completion,
   at the minute of its end; the line of the earning loop with „Zatrzymaj” in place of the first line;
   „W obozie” with the line of the stop under it after a stop; no button in the frame but „Zatrzymaj”;
-  the same line at every card on Siedziba, „W obozie” with the line of the stop under it after a
+  the link „Wybierz mapę →” to `#/mapy` as the last line of the frame at a character in the camp,
+  under the line of a stop, and at no character in a manual map run or in an earning loop, nor on a
+  card on Siedziba; the same line at every card on Siedziba, „W obozie” with the line of the stop under it after a
   stop, and the card drawn anew at each minute, death and completion of its character's map run.
 - **Origin:** none
 
-*Rationale:* the screen did not say what a character in the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that in a frame under the facts of the character. The frame always stands, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the frame takes no button of its own; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the frame does not say which action the character carries out now; with several characters in the camp each card repeats „W obozie”.
-*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop, the way back to the map run, the pick of a map and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do.
+*Rationale:* the screen did not say what a character in the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that in a frame under the facts of the character. The frame always stands, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the frame takes no button of its own; at a character in the camp, the one that can be sent, it ends in the link to that screen, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. Accepted with it: the frame does not say which action the character carries out now; with several characters in the camp each card repeats „W obozie”.
+*Rejected:* the card on Siedziba with the line of an earning loop or of its stop alone — a character in a manual map run has no word on Siedziba; under the line of the state, in a map run and in an earning loop, the current action, the sentence of the row „Teraz” of the screen of a map run — it changes D-244, under which the player does not see what a character in an earning loop does, and the sentence would have to be built for the map run of an earning loop too, which the game shows nowhere; buttons as in loop, the way back to the map run, a button that picks a map in the frame, as against the link to the catalogue of maps that the frame holds, and the start of an earning loop — it changes D-280 and D-243, brings into this screen a part of the moving between screens that a later work gives whole, and makes a second way to what the menu bar and the screen Mapy already do; a link „Mapy →” at the top of the screen, beside „← Siedziba” and always there — it changes only D-280, but at a character in a map run or in an earning loop it leads to a screen from which the character cannot be sent.
 
 ## Look of the browser view: styleguide, controls, pictures and fonts
 
@@ -5093,7 +5098,7 @@ Loop2 adopts the styleguide template of its pinned the-way, with no departure, f
 
 ### D-39 — What do the signal colours of the browser view mean?
 
-In the browser view the role `positive` means that something works, is in order or is active now; `warning` means caution, that something is not carried out or is not saved, a wrong value typed into a field included; `danger` means that a character, progress or data may be lost; `discovery` means that something new was discovered; and `player-change` means that the player did it. Each of the five is a role of the kind text and stands as text on the backgrounds `page`, `panel`, `highlight`, `rule-winning` and `rule-running`.
+In the browser view the role `positive` means that something works, is in order or is active now; `warning` means caution, that something is not carried out or is not saved, a wrong value typed into a field included; `danger` means that a character, progress or data may be lost; `discovery` means that something new was discovered; and `player-change` means that the player did it. Each of the five is a role of the kind text and stands as text on the backgrounds `page`, `panel`, `highlight`, `rule-winning`, `rule-running` and `hint`.
 
 `positive` and `warning` also stand as the state bar of a program rule and of a rule group, which says the state of the rule, is no frame or bar at a text in the sense of D-279 and takes no colour from the text beside it.
 
@@ -5122,24 +5127,24 @@ The frame of the button of the temperature cell takes the role `warming-frame`, 
 
 ### D-40 — What do the neutral roles of the browser view mean?
 
-In the browser view the background `page` means that here is the game, `panel` a block set apart, and `highlight` that this row or track is marked or that this control is under the pointer, `rule-winning` that this program rule wins now, and `rule-running` that this program rule's action is being carried out; `divider` means that one section ends and the next begins, `control-border` that something can be clicked or typed into, `selected` that this is the one chosen in its group, and `condition-unmet` that the condition of this program rule or rule group does not hold. Of the roles of the kind text, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field or section, or a date, and `text-disabled` that this cannot be used now. Each of the five stands as text on `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, and `text` is the text each of these backgrounds is written with.
+In the browser view the background `page` means that here is the game, `panel` a block set apart, and `highlight` that this row or track is marked or that this control is under the pointer, `rule-winning` that this program rule wins now, and `rule-running` that this program rule's action is being carried out; `divider` means that one section ends and the next begins, `control-border` that something can be clicked or typed into, `selected` that this is the one chosen in its group, and `condition-unmet` that the condition of this program rule or rule group does not hold. Of the roles of the kind text, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field or section, or a date, and `text-disabled` that this cannot be used now. Each of the five stands as text on `page`, `panel`, `highlight`, `rule-winning`, `rule-running` and `hint`, and `text` is the text each of these backgrounds is written with.
 
-The badge over the mage's head stands on `panel` and the track of its progress bar in `highlight`, and the icon in the badge stands in `text-strong`, though it is no text and no text stands beside it; so does the icon flying to the mage, on its plaque in `panel`, and so do the icons of the drawing of the map, on `tile-revealed`, and so does the icon on each plaque of a discovery in the scene, where no text stands beside it either. The bar of a requirement of the solving condition in the header has its track in `highlight` and, while the requirement is not met, its fill in `text`, though it is no text. The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at a contrast ratio of at least 2:1 against `panel` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`.
+The badge over the mage's head stands on `panel` and the track of its progress bar in `highlight`, and the icon in the badge stands in `text-strong`, though it is no text and no text stands beside it; so does the icon flying to the mage, on its plaque in `panel`, and so do the icons of the drawing of the map, on `tile-revealed`, and so does the icon on each plaque of a discovery in the scene. The bar of a requirement of the solving condition in the header has its track in `highlight` and, while the requirement is not met, its fill in `text`, though it is no text. The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at a contrast ratio of at least 2:1 against `panel` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`.
 
-The bars of satiety, health and nature energy in the body row (D-337) have their track in `highlight`, as the bar of a requirement in the header has, and the fill of the bar of nature energy stands in `text-strong`, white, though it is no text. On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`, though it is no text, so that the marker tells from the gaps between the zones, each zone with a contrast ratio of at least 3:1 against `panel` and the dark sides of the marker against each zone (D-42). The button of a cell of the body row (D-44) takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open.
+The bars of satiety, health and nature energy in the body row (D-337) have their track in `highlight`, as the bar of a requirement in the header has, and the fill of the bar of nature energy stands in `text-strong`, white, though it is no text. On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`, though it is no text, so that the marker tells from the gaps between the zones (D-42). The button of a cell of the body row (D-44) takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open.
 
-`window-frame` means that this block is a window lying over the screen beneath it, the frame of a hint (D-482) or a rule's or rule group's window (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42).
+`window-frame` means that this block is a window lying over the screen beneath it, the frame of a hint (D-482) or a rule's or rule group's window (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42). A hint of the tutorial (D-482) lies on the background `hint`, a hue that no other background and no signal colour has, with its text in `text`.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the window of a rule framed in `window-frame` and casting no shadow, through the real stylesheet; the icons of the drawing of the map and the icon flying to the mage in `text-strong`, through the real stylesheet; the bar of a requirement of the solving condition in the header with its track in `highlight` and, while the requirement is not met, its fill in `text`; the bar of the practice of a tree on the screen Postać with its track in `text-disabled` and its fill in `text`, and the points of the tree in `text-strong`, through the real stylesheet; the bars of satiety, health and nature energy on a track in `highlight` and the fill of the bar of nature energy in `text-strong`; the zones of the scale of temperature in `chill-zone`, `safe-zone` and `danger` and its marker with dark sides in `scale-marker` and a light core in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; a hint of the tutorial lying over the screen with its frame in `window-frame`.
-  - violates: the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the icon in the badge over the mage's head written in `text`; a hint of the tutorial framed in `divider`, so that it reads as a part of what lies under it, or in the colour of its text.
+- **Verification:** invariants: design-token-contrast. tests: the block of a hint on `hint` with its text in `text` and its frame in `window-frame`, through the real stylesheet; the window of a rule framed in `window-frame` and casting no shadow, through the real stylesheet; the icons of the drawing of the map and the icon flying to the mage in `text-strong`, through the real stylesheet; the bar of a requirement of the solving condition in the header with its track in `highlight` and, while the requirement is not met, its fill in `text`; the bar of the practice of a tree on the screen Postać with its track in `text-disabled` and its fill in `text`, and the points of the tree in `text-strong`, through the real stylesheet; the bars of satiety, health and nature energy on a track in `highlight` and the fill of the bar of nature energy in `text-strong`; the zones of the scale of temperature in `chill-zone`, `safe-zone` and `danger` and its marker with dark sides in `scale-marker` and a light core in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
+  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; a hint of the tutorial on `hint`, whose hue no signal colour has.
+  - violates: a hint of the tutorial on `panel` or on a signal colour, or in the hue of one of them; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the icon in the badge over the mage's head written in `text`; a hint of the tutorial framed in `divider`, so that it reads as a part of what lies under it, or in the colour of its text.
 - **Origin:** none
 
-*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's. A hint of the tutorial lies over the screen beneath it as the window of a rule does, so its frame takes the role of that meaning, and it frames the block that lies there, not the text in it.
-*Rejected:* for the frame of the window, loop's own frame of a window over the screen, `#3f3f46` — 1.70:1 against `panel` and 1.43:1 against `highlight`, below the 3:1 of D-42; a lighter frame, the grey `#9f9fa9`, compared by its ratios alone, 6.75:1 against `panel` — farther from loop's darker frame than the darkest grey that keeps 3:1, which `control-border` already has; a shadow under the window, with the frame or without it, as loop's window over the screen casts — measured in the game, it darkened the labels of the rows under the window's lower edge, which stay in reach, to about 2.5:1 and their descriptions to about 3:1, below the 4.5:1 of their text; the track of the bars of the body row in `text-disabled`, as the track of the bar of practice of a tree — a sentence of this decision, and the blue and the red below 3:1 against that track, at 2.9:1 and 2.7:1, so lighter shades or a lower threshold in D-42 and its test; three greys for every neutral use — fewer roles, each grey carrying several meanings; the rule that wins marked by `highlight` — that background already says that a row is marked or under the pointer; the backgrounds of the two rules in loop's colours on the page background — on the panel the row comes out darker than its surroundings, like a greenish hole; a dark bar of a value visible on every background, at least 3:1 — a clear grey bar at most rules, a busier program and a departure from loop; the icon in the badge over the mage's head in `text` — darker than the icon in the row of a rule and than the icons on the map, though both values read well; the icon and the bar laid straight on the picture of the forest — on a light tree the icon could vanish, and no test would catch it; the line of a chosen tab in `positive`, as the current item of the menu in loop — `positive` is a colour of text that says that something works or is active, not that something is chosen; changing this decision to give frames and bars a place of their own — a line at a text is part of that text; writing nothing about frames and bars — the question would come up in the review of a change and could stop it; the icons of the drawing of the map in `text` — darker than the icon in the row of a rule and in the badge, with a contrast against `tile-revealed` of 3.27:1 in place of 4.39:1, though still over the 3:1 asked of an element that is no text.
+*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's. A hint of the tutorial lies over the screen beneath it as the window of a rule does, so its frame takes the role of that meaning, and it frames the block that lies there, not the text in it. The block takes a background of its own, a deep fuchsia, and its text the lighter `text`, since a hint on the grey of `panel` with its text in `text-secondary` read as one more block of the game beneath it and was missed; the hue is outside the signal colours, so that none of their meanings is read into it. Accepted with it: the background takes the thresholds of every text role and of the frame, so a later change of its colour is checked against all of them.
+*Rejected:* for the hint, the grey background kept with only its frame brighter, in a colour of its own, and a lighter text — the middle of the block still looks like an ordinary panel; for the hint, only a lighter text and a heading „Podpowiedź”, with no new colour — the block stays grey on grey, which does not remove what the player missed; for the frame of the window, loop's own frame of a window over the screen, `#3f3f46` — 1.70:1 against `panel` and 1.43:1 against `highlight`, below the 3:1 of D-42; a lighter frame, the grey `#9f9fa9`, compared by its ratios alone, 6.75:1 against `panel` — farther from loop's darker frame than the darkest grey that keeps 3:1, which `control-border` already has; a shadow under the window, with the frame or without it, as loop's window over the screen casts — measured in the game, it darkened the labels of the rows under the window's lower edge, which stay in reach, to about 2.5:1 and their descriptions to about 3:1, below the 4.5:1 of their text; the track of the bars of the body row in `text-disabled`, as the track of the bar of practice of a tree — a sentence of this decision, and the blue and the red below 3:1 against that track, at 2.9:1 and 2.7:1, so lighter shades or a lower threshold in D-42 and its test; three greys for every neutral use — fewer roles, each grey carrying several meanings; the rule that wins marked by `highlight` — that background already says that a row is marked or under the pointer; the backgrounds of the two rules in loop's colours on the page background — on the panel the row comes out darker than its surroundings, like a greenish hole; a dark bar of a value visible on every background, at least 3:1 — a clear grey bar at most rules, a busier program and a departure from loop; the icon in the badge over the mage's head in `text` — darker than the icon in the row of a rule and than the icons on the map, though both values read well; the icon and the bar laid straight on the picture of the forest — on a light tree the icon could vanish, and no test would catch it; the line of a chosen tab in `positive`, as the current item of the menu in loop — `positive` is a colour of text that says that something works or is active, not that something is chosen; changing this decision to give frames and bars a place of their own — a line at a text is part of that text; writing nothing about frames and bars — the question would come up in the review of a change and could stop it; the icons of the drawing of the map in `text` — darker than the icon in the row of a rule and in the badge, with a contrast against `tile-revealed` of 3.27:1 in place of 4.39:1, though still over the 3:1 asked of an element that is no text.
 
 ### D-41 — What do the roles of the terrain grid and of keyboard focus mean?
 
@@ -5158,7 +5163,7 @@ In the browser view `character` means that here is the character and here it is 
 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
-Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, and `text-disabled` has no threshold as text, while as the track of the bar of practice of a tree on the screen Postać it has a contrast ratio of at least 2:1 against `panel`, a pair of its own and a floor of the product that no criterion of WCAG sets. `control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches; `condition-unmet` has no threshold.
+Every screen of the browser view keeps four success criteria of WCAG 2.2, the W3C Recommendation of 12 December 2024 — 1.4.3 Contrast (Minimum), 1.4.11 Non-text Contrast, 2.3.1 Three Flashes or Below Threshold and 2.4.7 Focus Visible — and no other requirement of WCAG, with no date or event set for returning to it. Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning`, `rule-running` and `hint`, and `text-disabled` has no threshold as text, while as the track of the bar of practice of a tree on the screen Postać it has a contrast ratio of at least 2:1 against `panel`, a pair of its own and a floor of the product that no criterion of WCAG sets. `control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches; `condition-unmet` has no threshold.
 
 `window-frame` is also the frame of a hint of the tutorial (D-482), with a contrast ratio of at least 3:1 against the colours it touches.
 
@@ -8204,7 +8209,7 @@ fibre and stone included. The first gathered stick brings „Wytwórz — ognisk
 „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire
 or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first
 gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the
-bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”.
+bandage, and the first piece of the bandage crafted brings „Opatrz”.
 
 The first gathered fibre brings the rope, the first gathered stone brings the club, and the first
 attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree,
@@ -8216,6 +8221,8 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
 
 The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”.
 
+„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
@@ -8226,14 +8233,18 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   the first gathered berry — bringing exactly what this decision gives it, in the game minute in
   which it happens and in the data, and nothing where it does not happen or where what it brings is
   already known; each tile revealed later adding the items lying on it, moss, fibre and stone
-  included; the first gathered moss bringing the bandage and „Wytwórz” in the game minute of the
-  gathering, and neither „Opatrz” nor the condition „Zdrowie poniżej”; the first „Wytwórz” that ends
+  included; the first gathered moss bringing the bandage in the game minute of the gathering, and
+  neither „Opatrz” nor the condition „Zdrowie poniżej”; „Wytwórz” coming with the first piece of an
+  item a recipe uses that enters the backpack — a gathered stick, berry, moss, fibre, herb or
+  stone, a stone a patrol brings, the skin and the fang of a wolf beaten with room in the backpack
+  — in the game minute it enters, and not with a mushroom nor with loot lost for want of room; the first „Wytwórz” that ends
   with its effect on the bandage bringing „Opatrz” in that game minute, nothing before it and no
   condition, and a „Wytwórz” that ends with no effect, or a bandage crafted again, bringing nothing;
   the first gathered fibre bringing the rope and the first gathered stone the club, and neither the
   first rope nor the first club crafted bringing the club or any other item; the first attack of the
   fox bringing the fox alone, and an attack of the wolf not; „Napraw” entering with its tree, in the
-  game minute the first fibre is gathered, and not in a minute that brings no tree; the first chill
+  game minute the first fibre is gathered, with „Wytwórz” where that is not yet known, and not in a
+  minute that brings no tree; the first chill
   bringing „Otul” with its tree, „Rzucanie czaru Otulina”, in the minute of the chill and not a
   minute before, the first finished exploration „Wyczuj” with its tree, and not again the chill's
   „Otul”, the first club crafted „Odnów” with its tree in the minute the craft ends, and the first
@@ -8248,20 +8259,19 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   that reads the minute; the hide carrier standing in the data with the event of a beaten wolf;
   „Wyrzuć” standing in the data with the event of a full backpack, brought in
   the game minute of a gathering after which the backpack holds as many pieces as its height, not
-  by one that leaves a place free, and nothing again once it is known. For what reveals the mushroom
-  and the herb by a tile that holds them, for a wolf beaten with no room in the backpack, for the
+  by one that leaves a place free, and nothing again once it is known; the skin, the fang, the fang
+  knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
+  in the backpack. For what reveals the mushroom and the herb by a tile that holds them, for the
   discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack fills the
   backpack or a character enters a map with it full, and for the hide carrier brought in a map run,
   which no test holds yet, an agent compares a change with the part no invariant and no test holds:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a
-    wolf beaten by a character with a full backpack bringing the leather tunic and the shield; a bear
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
     the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
     other things in the game minute its turns resolve
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
-    tile that holds it; a wolf beaten by a character with a full backpack bringing nothing, since no
-    skin reached the backpack; „Wyrzuć” brought by a full backpack only where a gathering filled it;
+    tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it;
     the first wolf beaten in a manual map run bringing its other things and not the hide carrier
 - **Origin:** none
 
@@ -8272,10 +8282,12 @@ something to do from the first second instead of watching a game that looks brok
 minutes, and the first discovery comes with the first finished exploration. The condition on nature
 energy comes with the first finished lighting, the game minute in which the energy first falls, and
 in one discovery line with „Zasil”; the only weak point is that the line is longer, and
-the player learns the condition at the moment the energy first falls. The bandage and „Wytwórz” come
+the player learns the condition at the moment the energy first falls. The bandage comes
 with the first gathered moss, the moss being what the bandage is made of, and „Opatrz” with the
 first bandage crafted, so the player is given no action to dress wounds before having a bandage; the
-condition „Zdrowie poniżej” stays with the first wolf attack (D-143). A thing that is made comes
+condition „Zdrowie poniżej” stays with the first wolf attack (D-143). „Wytwórz” comes with the first
+piece of any item that a recipe uses, whatever it was that the player picked up first, a fang left by
+a wolf included, so a player who carries a piece has the action to make something of it. A thing that is made comes
 with the first piece of what it is made of, or of a thing akin to it, so the player sees its recipe
 before making it, and the loot and what is made of it come with the first beaten attack of the
 creature that leaves it, since no gathering and no attack before it gives the player a piece.
@@ -8304,12 +8316,12 @@ When something is discovered in a map run the player starts, the map run stops i
 as after „Pauza”: the clock in the header reads „Minuta {game minute} (pauza)”, and the player goes
 on with „Wznów”. A band in
 the role `discovery` above the program names what was discovered and the program rule the game
-wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose
+wrote, the discoveries of one game minute in one band, with „Wznów”, whose
 „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the
 scene keeping its colours, and what it named enters the chronicle. Where
 the map run ends in a completion or a character's death in the game minute of a discovery, the
 end-of-run window (D-368) takes the place of the pause and names that discovery in its part about
-what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until
+what happened, with the text of the band in the role `discovery` and with no button, until
 „Restart” or „Zakończ”, and the band does not stand.
 
 - **Scope:** simulation, browser-view
@@ -8318,12 +8330,12 @@ what happened, with the text of the band in the role `discovery` and with „Dod
 - **Verification:** invariants: player-map-run-pace. tests: at a stop at a discovery the clock
   reading „Minuta {game minute} (pauza)” and losing „ (pauza)” at „Wznów”; the band above the
   program, outside the world area and the area under it, naming what was discovered and the rule
-  the game wrote, one discovery for the game minute, with „Dodaj regułę z tym” and „Wznów”, whose
+  the game wrote, one discovery for the game minute, with „Wznów” alone, whose
   „Wznów” does what the header's does; the band standing until the player goes on, through a pause
   of the player and „Wróć”; the scene in its colours at the stop; the band's text entering the
   chronicle; a completion or a death in the game minute of a discovery leaving the discovery held
-  until „Restart” or „Zakończ”, the end-of-run window naming it with the band's text and „Dodaj
-  regułę z tym” and no „Wznów”, and no band standing. For the role of the band and of the window's
+  until „Restart” or „Zakończ”, the end-of-run window naming it with the band's text and no button,
+  „Wznów” included, and no band standing. For the role of the band and of the window's
   text of a discovery, an agent compares a change with the part no invariant and no test holds:
   - complies: the text of the band above the program and the text naming a discovery in the
     end-of-run window, both in the role `discovery`
@@ -8339,7 +8351,10 @@ coloured, motionless image. A discovery
 concerns the program, so it stands above the program, and the chronicle keeps it after the player
 goes on, as one entry for the band of one game minute, with the whole text of the band and no
 buttons, and the rule the game wrote after it; the cost is a long entry that wraps over several
-lines in the area of the chronicle. A map run that ends in the game minute of a discovery has nothing to go on to, so the
+lines in the area of the chronicle. The band and the window hold no button that writes a rule from the
+discovery: the game cannot know where in the player's program a rule made of what was just
+discovered makes sense, so the player writes it with „+ reguła” (D-124), at the place of their choice,
+and the band names only the rule the game wrote itself. A map run that ends in the game minute of a discovery has nothing to go on to, so the
 end-of-run window stands in place of the pause, and the player still reads what that game minute
 discovered, which enters the Understanding as any discovery does; only the window names it, so the
 same discovery does not stand on the screen twice, and a death is treated as a completion is. Accepted
@@ -8353,15 +8368,19 @@ the end the game has already discovered the first chill, exploration, a stick, a
 berry, since a chill and hunger reset the streak, and what is left in Las is the exploration that in
 the minute of the completion reveals for the first time a tile with moss or fibre (that the game
 knows the first campfire earlier too was estimated from the game's numbers, not checked).
-*Rejected:* a stop at a discovery as a game state of its own, with a button of its own for going
+*Rejected:* a button „Dodaj regułę z tym” in the band and in the window, writing a rule made of the
+discovery at the end of the copy's first rule group — it writes at a place the player did not
+choose and does not say what it does; the same button with the player choosing the group and the
+position of the rule — a new interaction to design, the dearest way; no button and a fixed sentence
+at each discovery that says to write the rule where it fits the program — it repeats the hint of the
+discovery (D-482) at every discovery and puts new text in the game's data; a stop at a discovery as a game state of its own, with a button of its own for going
 on; the end of a map run with no word of the discovery made in its game minute — the player
 would not learn what that game minute discovered, though the discovery would still enter the
 Understanding; the band standing as before, with no „Wznów”, and
 the window silent on the discovery — the end would not name the discovery of its own game minute, and
 after a death the player would learn of it only after closing the window, the two ends behaving
 differently; the window naming the discovery while the band stands too — the same discovery twice on
-the screen; the window naming the discovery without „Dodaj regułę z tym” — after the end the player
-adds a rule from the discovery only with the ordinary editor; the scene greyed at a stop at a discovery, as at a
+the screen; the scene greyed at a stop at a discovery, as at a
 pause — it would dim the moment of the reward; fire and mage going on moving at a stop at a
 discovery — the world would move while game time stands, which the game this one follows
 deliberately avoided; a separate entry in the chronicle for each thing of the band in the same game
@@ -8476,7 +8495,8 @@ its encounter resolve, whether or not the backpack had room for what the attack 
 - **Verification:** tests: what reveals each action, condition and item, the campfire and the wolf
   standing in the data beside it as one kind of revealing event — the first chill, the first
   finished exploration, a revealed tile that holds the item, the first gathered stick, berry or
-  moss, the first crafted campfire, the first piece of an item crafted, the first finished „Zapal”,
+  moss, the first piece of an item a recipe uses to enter the backpack, the first crafted campfire,
+  the first piece of an item crafted, the first finished „Zapal”,
   an attack of the wolf — and nothing standing there beside „Zawsze” and „Eksploruj”; the first
   beaten attack of a creature standing in the data as what reveals the wolf's skin and fang, the fang
   knife, the leather tunic and the hide shield, and the bear's fur and the fur tunic, the first beaten
@@ -8562,69 +8582,6 @@ rename; the copy's first rule group as it stands — false after another group i
 the group is deleted; a note in the game state that the game wrote the rule — it changes the shape
 of the saved game state, which raises its version and discards every saved game state of the
 players (D-206), for one sentence of the band.
-
-### D-313 — What does „Dodaj regułę z tym” do?
-
-„Dodaj regułę z tym” in the band of a discovery adds a program rule at the end of the copy's first
-rule group and opens the window of the rule on the field it filled from the discovery: where the
-discovery holds an action that takes no target or one the rule panel offers a target for, the rule is
-„Zawsze → {the first such action}” and the window opens on the action, the action's target, where it
-takes one, being the first target that matches an item of the same discovery, else the first target
-the rule panel offers for that action. Where the discovery holds no such action but a condition that
-takes no target or one the rule panel offers a target for, the rule is „{the first such condition}
-→ Eksploruj”, the condition's number and target being those a pick of that condition in the rule
-panel gives, and the window opens on the condition; where it holds neither, the button does what
-„+ reguła” does (D-124). Where the copy holds no rule group, the button is disabled.
-
-The same button
-stands in the end-of-run window where the window names a discovery of the game minute of the end
-(D-122), and there it closes the end-of-run window and does what it does in the band.
-
-Wherever the button is disabled, in the band or in the end-of-run window, a reason for it stands at
-the button for as long as it is disabled, its words in the game's data (D-18).
-
-- **Scope:** browser-view
-- **Based on:** none
-- **Relations:** derives from D-122 · derives from D-124 · derives from D-306
-- **Verification:** tests: the rule „Zawsze → {the first action}” added at the end of the copy's
-  first rule group, not to a group of its own nor to a saved program, its target the first item of
-  the discovery that matches it or else the first target the rule panel offers, an action no one
-  can pick a target for giving way to the next, and the window of the rule opened under the new rule
-  on the action; where the discovery holds no such action, „{the first condition} → Eksploruj” with
-  the number and target a pick of that condition gives, a condition no one can pick a target for
-  giving way to the next, and the window opened on the condition; „Zawsze → Eksploruj” with the
-  window on the condition where the discovery holds neither; the button disabled where the copy holds
-  no rule group, in the band and in the end-of-run window; the same button in the end-of-run window
-  that names a discovery, closing the end-of-run window and then adding the rule with its window
-  open; a reason at the disabled button, in the band under its buttons and in the end-of-run window,
-  which the button names, that of the window saying to close it, both the words of the game's data,
-  and none while the button is enabled. For where the words of the reason stand in the code, an
-  agent compares a change with the part no test holds:
-  - complies: the reason of the band and that of the end-of-run window read from the game's data
-  - violates: the words of the reason written in the code of a screen
-- **Origin:** none
-
-*Rationale:* the words „z tym” promise a rule made of what was just discovered, so the button writes
-the discovery into the rule and opens the panel where the player goes on writing, and „Odkryto:
-Zbierz, Patyk.” gives „Zawsze → Zbierz — patyk” at once. An action or condition that needs a target
-the rule panel offers none for gives way to the next one, because a rule without the target it needs
-cannot be written, and a button left greyed there would refuse a discovery for which the decision
-gives a rule; so the button writes only a rule the window of the rule can show filled. Accepted with it: a
-rule of acting on the list of discoveries, the adding setting the streak to zero as every change of the copy does
-(D-131); a player who deleted every rule group in the pause adds a group before using the button. The window
-offers the same button because the discovery of the game minute of an end is named there alone, and
-the end-of-run window closes so that the window of the rule it opens is seen under its row.
-*Rejected:* no reason at the disabled button, on the ground that „+ reguła” is never disabled
-(D-124) — the only disabled button that adds a rule would keep no reason; the button doing what „+ reguła” does — the words „z tym” promise more; the button left
-for later — the band would lack the button D-122 gives it; the target always the first of the grid,
-whatever was discovered — „Odkryto: Zbierz, Patyk.” could give „Zbierz — jagoda”; the window naming the
-discovery of the end without the button — after the end the player adds a rule from the discovery only
-with the ordinary editor; the band of the discovery left standing beside the window, so that the same
-discovery stands on the screen twice (D-122); the band left standing under the window and the window
-silent on the discovery after a death — the player learns of the discovery only after closing the
-window, and the two ends behave differently. A disabled button says why, so that a player who
-deleted every rule group learns what keeps the button off; the reason is no hint of the tutorial
-(D-482) and stays as long as the button is disabled.
 
 ## How a program runs: rules, actions and conditions
 
@@ -9131,10 +9088,12 @@ Deleting the program the copy of the map run belongs to leaves the map run going
 
 The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number. A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it. A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free.
 
+In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: „Program” for the program of a new game, and „Program 2”, „Program 3” and
+- **Verification:** tests: Enter in the name field saving the name as „Zapisz” does, for „Zmień nazwę” on Programy and on the screen of a map run and for „Zapisz jako nowy program”, and saving no name the rule refuses; „Program” for the program of a new game, and „Program 2”, „Program 3” and
   on for a new program by the first free number, letter case ignored; a typed name trimmed, refused
   when empty or when another program bears it in any letter case, and taken at any length; a pulled
   program keeping its name where it is free and otherwise taking „(n)” for the smallest free n from
@@ -9143,7 +9102,7 @@ The program of a new game is named „Program”, and a new program „Program 2
   from „Las (2)” reads „Las (2) (2)”.
 - **Origin:** none
 
-*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the card of a map, and two names that differ in letter case alone read there as one. A program pulled from the previous save is neither refused for a taken name nor put in place of the program that bears it, so the names stay unique and the player tells the copies apart. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. Accepted with it: the first program „Program” holds the rule group „Program”, so the panel shows the same word twice; a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
+*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the card of a map, and two names that differ in letter case alone read there as one. A program pulled from the previous save is neither refused for a taken name nor put in place of the program that bears it, so the names stay unique and the player tells the copies apart. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: the first program „Program” holds the rule group „Program”, so the panel shows the same word twice; a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
 *Rejected:* names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same.
 
 ### D-170 — Where does the player pick the program a character enters a map with, and which one stands there first?
@@ -10827,7 +10786,7 @@ leaving the field does. Accepted with it: in the phone layout a stray tap on a c
 of the copy at once and sets the streak of the map run to zero, where a window that kept its changes
 until they were confirmed would let the player drop it at no cost.
 *Rejected:* the window keeping its changes until „Gotowe” writes them into the program in one move
-and „✕” drops them — a move more at every edit, D-313 changed, and an edit giving one entry of the
+and „✕” drops them — a move more at every edit, and an edit giving one entry of the
 chronicle, for a mistaken pick that could be dropped before it resets the streak; the window closing by itself after the last field — a fix takes opening it again; greyed
 cells out of the keyboard's reach; the closing at a move to another group staying, with this
 decision naming it beside the deleting of a rule — two sentences and no change of the code, but the
@@ -14239,6 +14198,7 @@ the closing of a hint that is still seen.
 | D-80 | withdrawn: it repeated, for a game parameter, the rule of the testing guidelines that D-73 adopts and D-82 supplies, that an expectation never comes from what the code gives today; the rule stands in `guidelines/testing.md`, in "Where the expected value comes from" | none |
 | D-251 | withdrawn: a manual run of a solved map takes its equipment from the chest and brings its loot out to it as an earning loop does (D-189), so no rehearsal takes a supply the earning loop would not get, and the card of a map has nothing to mark | none |
 | D-254 | withdrawn when it was taken for an instruction to the agent; its question, how an agent operates the game as a player does, is answered again by D-417 | D-417 |
+| D-313 | withdrawn: the button „Dodaj regułę z tym” it describes is gone from the band of a discovery and from the end-of-run window, because the game cannot know where in the player's program a rule made of the discovery belongs; the player writes the rule with „+ reguła” (D-124) at the place of their choice | none |
 | D-357 | withdrawn when it was taken for an instruction to the agent; its question, where the screenshots a task cycle shows the human lie and how the request embeds them, is answered again by D-418 | D-418 |
 | D-358 | withdrawn when it was taken for an instruction to the agent; its question, who puts a screenshot into the repository for screenshots, is answered again by D-419 | D-419 |
 | D-359 | withdrawn when it was taken for an instruction to the agent; its question, from which session an agent may use Playwright MCP, is answered again by D-420 | D-420 |

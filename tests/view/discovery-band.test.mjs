@@ -1,6 +1,6 @@
-// The band of a discovery in React (D-122, D-312, D-313, D-44, D-279)
+// The band of a discovery in React (D-122, D-312, D-44, D-279)
 // on jsdom through tests/view/page-document.mjs (D-264): the text of the discovery, the sentence about
-// the rule the game wrote and the group it names, „Wznów” and „Dodaj regułę z tym”, the band gone
+// the rule the game wrote and the group it names, „Wznów” alone, the band gone
 // without a discovery and the band gone at the end of a map run, where the window of the end names
 // the discovery (D-122). Real events and
 // the look are checked in the browser (D-88). Every comparison is of plain data or of a handful of
@@ -108,7 +108,6 @@ async function draw(document, state) {
   const root = createRoot(container);
   const asked = [];
   const props = {
-    onAddRule: () => asked.push("addRule"),
     onResume: () => asked.push("resume"),
   };
   const show = (next) =>
@@ -140,7 +139,7 @@ const click = (element) =>
   });
 
 test("the first finished exploration of a tile with sticks and berries gives the band its text and no sentence about a rule", async () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”"
   // decision: D-312 "Where a band names the discovery at which the game wrote a program rule"
   await withPage(async ({ document }) => {
     const state = { ...chilled(), discovery: EXPLORED };
@@ -149,7 +148,7 @@ test("the first finished exploration of a tile with sticks and berries gives the
       textOf(container),
       "Odkryto: Idź, Zbierz, Patyk, Jagoda. W regułach można teraz sprawdzić: Tu leży mniej niż … szt., Zapas poniżej … szt.",
     );
-    assert.deepEqual(labels(container), ["Dodaj regułę z tym", "Wznów"]);
+    assert.deepEqual(labels(container), ["Wznów"]);
   });
 });
 
@@ -235,7 +234,7 @@ test("the rule deleted while the band stands leaves the text of the discovery wi
 });
 
 test("there is no band without a discovery, and none once the player goes on", async () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   await withPage(async ({ document }) => {
     const stopped = chilled();
     const { container, show } = await draw(document, {
@@ -258,9 +257,9 @@ test("there is no band without a discovery, and none once the player goes on", a
 });
 
 // Catches a band drawn once the map run has ended in a completion or a death: the window of the end
-// names the discovery of its game minute instead (D-122, „Dodaj regułę z tym” in the window, D-313).
+// names the discovery of its game minute instead (D-122).
 test("a discovery of an ended map run, in a completion or a death, draws no band, and a run that goes on keeps the band with „Wznów”", async () => {
-  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until „Restart” or „Zakończ”, and the band does not stand"
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button, until „Restart” or „Zakończ”, and the band does not stand"
   await withPage(async ({ document }) => {
     const discovery = {
       actions: ["explore"],
@@ -283,53 +282,25 @@ test("a discovery of an ended map run, in a completion or a death, draws no band
 
     await show({ ...running, paused: true, discovery });
     assert.equal(textOf(container), "Odkryto: Eksploruj.");
-    assert.deepEqual(labels(container), ["Dodaj regułę z tym", "Wznów"]);
+    assert.deepEqual(labels(container), ["Wznów"]);
   });
 });
 
-test("each button calls its own callback and nothing else", async () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”"
+test("„Wznów” calls its callback each time it is clicked, and nothing else", async () => {
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”"
   await withPage(async ({ document }) => {
     const { container, asked } = await draw(document, chilled());
     await click(buttonNamed(container, "Wznów"));
     assert.deepEqual(asked, ["resume"]);
-    await click(buttonNamed(container, "Dodaj regułę z tym"));
-    assert.deepEqual(asked, ["resume", "addRule"]);
     await click(buttonNamed(container, "Wznów"));
-    assert.deepEqual(asked, ["resume", "addRule", "resume"]);
+    assert.deepEqual(asked, ["resume", "resume"]);
   });
 });
 
-test("both buttons are the shared plain button (D-44)", async () => {
+test("„Wznów” is the shared plain button (D-44)", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, chilled());
-    for (const name of ["Dodaj regułę z tym", "Wznów"]) {
-      assert.equal(buttonNamed(container, name).className, "button", name);
-    }
-  });
-});
-
-test("„Dodaj regułę z tym” is disabled where the copy holds no rule group, and „Wznów” stays usable", async () => {
-  // decision: D-313 "Where the copy holds no rule group, the button is disabled"
-  await withPage(async ({ document }) => {
-    const first = chilled();
-    const { container, asked, show } = await draw(document, first);
-    assert.equal(buttonNamed(container, "Dodaj regułę z tym").disabled, false);
-
-    const bare = editedCopy(first, (program) => {
-      program.groups = [];
-    });
-    assert.deepEqual(
-      bare.run.copy.program.groups,
-      [],
-      "precondition: the copy holds no rule group",
-    );
-    await show(bare);
-    const add = buttonNamed(container, "Dodaj regułę z tym");
-    assert.equal(add.disabled, true);
-    assert.equal(buttonNamed(container, "Wznów").disabled, false);
-    await click(add);
-    assert.deepEqual(asked, []);
+    assert.equal(buttonNamed(container, "Wznów").className, "button");
   });
 });

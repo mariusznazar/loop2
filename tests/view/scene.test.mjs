@@ -358,7 +358,7 @@ function filterOf(element) {
 // whole scene instead of the mage, a completion that greys the mage, and an extinguished fire left
 // in colour. The two values are those D-322 and D-316 give.
 test("the greys: the whole scene at the player's pause, the mage after a death, the extinguished fire; every other stop in colour", async () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
   // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
   // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
@@ -442,7 +442,6 @@ test("a click on the scene, on any part of it, does nothing", async () => {
     const panel = {
       element: document.createElement("div"),
       update: () => {},
-      addDiscoveredRule: () => asked.push("addDiscoveredRule"),
     };
     const state = withFire(42, doing(GATHER_STICK));
     const screen = await inAct(() =>
@@ -826,7 +825,6 @@ test("the screen of a map run hands the events of each update to the scene", asy
     const panel = () => ({
       element: document.createElement("div"),
       update: () => {},
-      addDiscoveredRule: () => {},
     });
     const before = doingFrom({ kind: "gather", resource: "berry" }, 0, 4);
     const restarted = restart(before);
@@ -2145,7 +2143,7 @@ test("a discovery shows a plaque for each icon on the clearing, each coming from
 
 // D-322, D-122. Catches a discovery of conditions and trees alone that stands a layer of plaques of nothing.
 test("a discovery whose things have no icon shows no plaque, and the scene stays in colour", async () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   await withPage(async (page) => {
     const found = { conditions: ["always"], trees: ["exploration"] };
@@ -2404,7 +2402,6 @@ test("the screen of a map run tells the game view when the scene's effect has en
     const panel = {
       element: document.createElement("div"),
       update: () => {},
-      addDiscoveredRule: () => {},
     };
     const before = going();
     const after = dyingOf("cold");

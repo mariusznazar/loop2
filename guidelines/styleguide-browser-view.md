@@ -18,6 +18,7 @@ bez odstępstw zgodnie z D-38.
 | `highlight`       | background | Ten wiersz albo tor, także tor paska nad głową postaci, tor paska wymagania warunku mapy w nagłówku i tor pasków sytości, zdrowia i energii natury w wierszu ciała, jest zaznaczony albo ta kontrolka jest pod kursorem; przycisk komórki wiersza ciała nie dostaje go pod kursorem, bo w tym kolorze stoi tor jego paska.                                                                                                                                                                                                                   | `text`     | D-40     |
 | `rule-winning`    | background | Ta reguła programu wygrywa teraz.                                                                                                                                                                                                                                                                                                                                            | `text`     | D-40     |
 | `rule-running`    | background | Czynność tej reguły programu trwa teraz.                                                                                                                                                                                                                                                                                                                                     | `text`     | D-40     |
+| `hint`            | background | To jest podpowiedź samouczka, leżąca nad grą, a nie jej część: tło ramki podpowiedzi, w odcieniu, którego nie ma żadne inne tło ani kolor sygnałowy.                                                                                                                                                                                                                         | `text`     | D-40 · D-42 |
 | `divider`         | other      | Tu kończy się jedna sekcja, a zaczyna następna.                                                                                                                                                                                                                                                                                                                              | —          | D-40     |
 | `control-border`  | other      | To da się kliknąć albo wpisać.                                                                                                                                                                                                                                                                                                                                               | —          | D-40     |
 | `selected`        | other      | To jest wybrane w swojej grupie.                                                                                                                                                                                                                                                                                                                                             | —          | D-40     |
@@ -73,10 +74,10 @@ zmiany plików `browser-view` czyta użyte role wobec ich decyzji.
 
 Rolę rodzaju `background` zapisuj zawsze razem z rolą rodzaju `text`, która
 stoi na niej w tabeli Roles: element, któremu styl nadaje tło `page`, `panel`,
-`highlight`, `rule-winning` albo `rule-running`, dostaje kolor tekstu `text`,
+`highlight`, `rule-winning`, `rule-running` albo `hint`, dostaje kolor tekstu `text`,
 chyba że ma już inną rolę tekstu. Element albo jego część z inną rolą tekstu
-zachowuje ją na każdym z tych pięciu teł, bo każda rola rodzaju `text` stoi
-na wszystkich pięciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
+zachowuje ją na każdym z tych sześciu teł, bo każda rola rodzaju `text` stoi
+na wszystkich sześciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
 na `highlight` pod kursorem, a przycisk wybrany w grupie — w `text-strong`. Wartości każdej pary trzyma
 w kodzie reguła Contrast of every pair. Przegląd zmiany tabeli Roles czyta
 każde tło z jego tekstem. Tor paska postępu nad głową postaci (`highlight`)
@@ -175,15 +176,15 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 
 - **Decision:** D-39 · D-40 · D-41 · D-42
 - **Invariant:** design-token-contrast
-- **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
+- **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`, `rule-running` i `hint`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
 
 Kontrast każdej pary liczy się z wartości pliku tokenów według definicji
 współczynnika kontrastu z WCAG 2.2 (D-42):
 
 - każda rola rodzaju `text` poza `text-disabled`, kolory sygnałowe także, ma
-  co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`
-  i `rule-running`;
+  co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`,
+  `rule-running` i `hint`;
 - wypełnienie paska postępu nad głową postaci, `positive` na torze w `highlight`,
   nie dokłada pary ani progu: reguła sceny wymaga dla niego co najmniej 3:1
   wobec toru (D-39), a `positive` ma już 4,5:1 na `highlight` z pierwszego
@@ -200,13 +201,15 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem bloku; tekstu
   w `text-disabled` ten próg nie dotyczy (D-42, D-40);
 - `control-border`, `focus` i `window-frame`, ramka okna reguły i okna grupy oraz ramka
-  podpowiedzi samouczka, mają co najmniej 3:1 na tych samych pięciu tłach: okno stoi na `panel`,
+  podpowiedzi samouczka, mają co najmniej 3:1 na tych samych sześciu tłach: okno stoi na `panel`,
   dotyka wiersza otwartego na `highlight` i wierszy na `rule-winning` i `rule-running` pod swoją
   dolną krawędzią, a w układzie komputera bokiem `page` za kolumną; ramka podpowiedzi stoi
-  wewnątrz swojego bloku i z obu stron dotyka jego `panel` (D-42; reguła Hints of the tutorial);
+  wewnątrz swojego bloku i z obu stron dotyka jego `hint`, a „✕” w spoczynku ma swój tekst w `text`
+  i swoją ramkę w `control-border` na tym samym `hint`, pod kursorem na `highlight`, na którym obie
+  pary już stoją (D-42; reguła Hints of the tutorial);
 - `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
   progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
-  mają już próg 4,5:1 na pięciu tłach;
+  mają już próg 4,5:1 na sześciu tłach;
 - `character` ma co najmniej 3:1 na `tile-revealed` i na `tile-hidden`;
 - `tile-revealed` ma co najmniej 3:1 wobec `tile-hidden`;
 - wypełnienia pasków wiersza ciała — `positive` zdrowia, `satiety-fill` sytości
@@ -421,7 +424,7 @@ Kontrolki odstępujące od tej listy stanów:
 - `src/browser/view/controls/react-hint.tsx`
   — ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
   której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk. Default,
-  w spoczynku — tło `panel`, tekst w `text-secondary`, ramka w `window-frame`, a „✕” jak zwykły
+  w spoczynku — tło `hint`, tekst w `text`, ramka w `window-frame`, a „✕” jak zwykły
   przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
   przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
   „✕”; ramka fokusu nie bierze. Disabled — „✕” jest poza zasięgiem klawiatury i myszy, gdy okno reguły
@@ -566,7 +569,9 @@ wybranymi przez obejrzenie zbudowanej gry (2026-11-30):
 Wartość i jej źródło bierz z tego, co ustalono z człowiekiem — także z wyboru,
 który przyjęty tekst zadania zostawia agentowi, w granicach progu — nigdy
 z pamięci ani z makiety; nowa albo zmieniona wartość dostaje wpis swojego źródła w tej
-samej zmianie. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
+samej zmianie. Agent bez człowieka wybiera wartość tylko tam, gdzie przyjęty tekst zadania
+zostawia mu tę wartość, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
+brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
 prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
@@ -1250,8 +1255,8 @@ between them).
 
 - **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
 - **Invariant:** none
-- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku dziewięciu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki, czapki z włókna na kafelku „Głowa” i toporka na kafelku pierwszej kieszeni — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` cztery wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
-- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
+- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text` i pod nim odnośnikiem „Wybierz mapę →” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku dziewięciu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki, czapki z włókna na kafelku „Głowa” i toporka na kafelku pierwszej kieszeni — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` cztery wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
+- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; „Wybierz mapę →” w ramce postaci w przejściu albo w pętli, nad linią zatrzymanej pętli albo jako przycisk; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
 
 Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282), i każdy stoi w bloku
 `screen-area`, jak kolumny ekranów Siedziba, Mapy, Wiedza i Przejście: na tle `panel` z cienką ramką
@@ -1281,6 +1286,14 @@ wtedy nad „Umiejętnościami” prawego.
   cienką linią w `divider` wewnątrz bloku. Pierwszy wiersz w `text` — „W obozie”, „Przejście: …” albo
   wiersz pętli z przyciskiem niszczącym „Zatrzymaj” (D-244, D-44); po zatrzymaniu pętli pod „W obozie”
   wiersz „Pętla zatrzymana …” w `text-secondary` (D-245). Innych przycisków w ramce nie ma.
+- Ostatnią linią ramki postaci w obozie, pod „W obozie” i pod linią zatrzymanej pętli, gdy ta stoi, jest
+  odnośnik „Wybierz mapę →” do `#/mapy` (D-447, D-280): odnośnik, nie przycisk, bo ma adres, i stoi sam
+  jako kontrolka, jak „← Siedziba”: tekst w `text`, bez podkreślenia, pod kursorem tło `highlight`,
+  a rola tekstu zostaje; fokus rysuje reguła Visible focus bez dodatku (D-47). W układzie telefonu
+  trzyma cel dotyku `--touch-target-min` w bloku `@media (width < 1280px)` arkusza ekranu, razem z
+  „← Siedziba”, z tekstem pośrodku wysokości celu, a na urządzeniu, które nie najeżdża, nie dostaje
+  tła pod kursorem. W przejściu i w pętli go nie ma, bo z tych stanów postaci nie da się wysłać.
+  Karta postaci w Siedzibie, która pokazuje tę samą linię stanu, odnośnika nie ma.
 - Pod ramką sekcja „Wyposażenie” (D-461): nagłówek „Wyposażenie” w `text-label`, jak „Umiejętności”
   w prawym obszarze, ale sekcja stoi zawsze, od utworzenia postaci, bo każda postać ma wyposażenie
   — „Umiejętności” stoją dopiero, gdy gracz zna drzewo (D-199). Między nagłówkiem a kafelkami stoi,
@@ -1597,8 +1610,8 @@ layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją t
 
 - **Decision:** D-482 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396
 - **Invariant:** none
-- **Good:** Podpowiedź 6 w ramce w `window-frame` na `panel` tuż pod czterema komórkami wiersza ciała, z tekstem w `text-secondary` i „✕” na prawym końcu pierwszej linii; leży na plecaku, który stoi tam, gdzie stał, i po „✕” znów da się sięgnąć do tego, co pod ramką; przy obszarze strony 360 px ramka mieści się w szerokości ekranu.
-- **Bad:** Podpowiedź w przepływie strony, która spycha wiersz ciała; ramka w `divider`, w kolorze swojego tekstu albo z cieniem; dwie ramki jedna na drugiej; ramka podpowiedzi 1 na „Wejdź”; ramka, która zakrywa pasek menu albo „Pauza” w nagłówku przejścia; ekran z własną ramką podpowiedzi zamiast wspólnej kontrolki; Tab, który trafia w przycisk pod ramką; stos ramek nad oknem reguły, który zakrywa jego „✕”.
+- **Good:** Podpowiedź 6 w ramce w `window-frame` na tle `hint` tuż pod czterema komórkami wiersza ciała, z tekstem w `text` i „✕” na prawym końcu pierwszej linii; leży na plecaku, który stoi tam, gdzie stał, i po „✕” znów da się sięgnąć do tego, co pod ramką; przy obszarze strony 360 px ramka mieści się w szerokości ekranu.
+- **Bad:** Podpowiedź w przepływie strony, która spycha wiersz ciała; podpowiedź na tle `panel` albo na tle koloru sygnałowego; ramka w `divider`, w kolorze swojego tekstu albo z cieniem; dwie ramki jedna na drugiej; ramka podpowiedzi 1 na „Wejdź”; ramka, która zakrywa pasek menu albo „Pauza” w nagłówku przejścia; ekran z własną ramką podpowiedzi zamiast wspólnej kontrolki; Tab, który trafia w przycisk pod ramką; stos ramek nad oknem reguły, który zakrywa jego „✕”.
 
 Podpowiedź to tu podpowiedź samouczka (D-482), a nie napis w pustym polu. Leży w ramce nad
 ekranem, przy elemencie, którego dotyczy, i niczego nie przesuwa: zakrywa część tego, co pod nią,
@@ -1610,9 +1623,10 @@ Wygląd. Ekran buduje każdą podpowiedź ze wspólnej kontrolki, ramki podpowie
 stoi w `src/browser/styles.css` (D-265), jej stany podaje reguła States of shared controls, a jej
 próbkę reguła The kitchen-sink page.
 
-- Tło `panel`, ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst w
-  `text-secondary`, jako wyjaśnienie.
-- Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `panel` i
+- Tło `hint`, własny odcień, którego nie ma żadne inne tło ani kolor sygnałowy, żeby blok nie zlewał
+  się z grą pod nim; ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst
+  w `text`.
+- Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `hint` i
   trzyma ona próg kontrastu także tam, gdzie blok leży na obrazie sceny, jak podpowiedź 2 na górze
   świata; ramka wprost na krawędzi bloku dotykałaby tam kolorów obrazu, wobec których progu nie
   trzyma (D-42).
@@ -1633,8 +1647,10 @@ przy następnej, nie tylko przy pierwszej w grze (D-482).
   wartości, pod nim; leży na plecaku i wierszach pod nim.
 - 4 (pasek odkrycia) i 7 (pasek odkrycia, który nazywa ognisko), obie przy pasku odkrycia,
   8 (zmiana kopii) i 5 (dwie reguły w kopii): w jednym stosie w kolumnie programu, tuż pod
-  nagłówkiem kopii i jej linią „Niezapisane zmiany.” z przyciskami, przed „sprawdzane od
-  góry”, na liście reguł, w kolejności 4, 7, 8, 5.
+  nagłówkiem kopii i jej linią „Niezapisane zmiany.” z przyciskami, a gdy „Zapisz jako nowy
+  program” otwarło pole nazwy, pod tym polem, przed „sprawdzane od góry”, na liście reguł, w
+  kolejności 4, 7, 8, 5. Pole nazwy stoi przed stosem, nad nim, więc żadna ramka go nie zakrywa i
+  gracz wpisuje nazwę bez zamykania podpowiedzi „✕”.
 - 7 w drugim miejscu, po przywróceniu podpowiedzi: w oknie reguły, tuż pod jego nagłówkiem,
   a w oknie kopii pod zdaniem D-302, na polach okna; kiedy tam stoi, podaje reguła The window of a
   rule and of a rule group.
@@ -2251,10 +2267,10 @@ w pliku tokenów, a kod kroniki w `src/browser/view/tabs-area.tsx`.
 
 ### The end-of-run window
 
-- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-313 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279 · D-396
+- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279 · D-396
 - **Invariant:** none
-- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”; przy kopii bez grupy reguł pod wyłączonym „Dodaj regułę z tym” w `text-secondary` powód, który każe zamknąć okno i dodać grupę, a w pasku odkrycia pod jego przyciskami powód o „+ dodaj grupę”.
-- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie; wyłączony „Dodaj regułę z tym” bez powodu, z powodem w `warning` albo z powodem, który znika, gdy przycisk dalej jest wyłączony.
+- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”; odkrycie z końca przejścia nazwane w oknie samym tekstem w `discovery`, bez przycisku.
+- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie; przycisk przy tekście odkrycia w oknie.
 
 Okno końca przejścia, `src/browser/view/end-window.tsx`, jest pierwszym oknem
 nad ekranem gry. Otwiera się samo, gdy przejście ręczne kończy się śmiercią
@@ -2299,8 +2315,6 @@ Jak się zamyka i otwiera:
   zamiast tego zamykają okno i stawiają pytanie „Zapisać, odrzucić, wrócić?”
   w panelu kopii; okno nie stoi, póki pytanie stoi, i po „Wróć” zostaje
   zamknięte, aż gracz otworzy je przyciskiem „Koniec przejścia” (D-173).
-- „Dodaj regułę z tym” zamyka okno i otwiera okno reguły pod wierszem reguły
-  (D-313).
 
 Jak role, czcionka i wspólne kontrolki składają okno; żadna część nie dostaje
 nowej roli ani wartości:
@@ -2311,8 +2325,8 @@ nowej roli ani wartości:
   zadziałały ani razu” w `text-label`.
 - Wiersz tego, co koniec dał albo kosztował, jest w `text-secondary`, a w
   `danger`, gdy wskrzeszenie nie miało żadnego użycia (D-185, D-216). Odkrycie stoi w
-  `discovery` z belką w kolorze tego tekstu (D-279), jak pasek odkrycia, i ze
-  wspólnymi przyciskami (D-122, D-313).
+  `discovery` z belką w kolorze tego tekstu (D-279), jak pasek odkrycia, i bez
+  przycisku (D-122).
 - „Ostatnie minuty” i akapit ostatniego starcia stoją czcionką Geist Mono jak
   kronika (D-46), minuta w `text-label`, a tekst wpisu w roli swojego rodzaju
   jak w kronice (reguła The chronicle of a map run). Reszta okna stoi czcionką
@@ -2327,22 +2341,14 @@ nowej roli ani wartości:
   nie `--bar-width`. Kawałki mają jeden kolor, `text`, i odróżnia je kolejność,
   szczelina, długość i legenda pod paskiem w tej samej kolejności co kawałki;
   serii wypełnień ani koloru przy pozycji legendy nie ma.
-- Wszystkie przyciski okna — „✕”, „Restart”, „Zakończ”, „Otwarte: …” i „Dodaj
-  regułę z tym” — to wspólne przyciski `ReactButton` (D-44): okno nie tworzy
-  własnego elementu `<button>`, nie ustawia ich czcionki i nie zmienia ich
-  wyglądu. „Restart” i „Zakończ” są przyciskami niszczącymi, pozostałe zwykłymi;
-  „Dodaj regułę z tym” jest wyłączony, gdy kopia nie ma grupy reguł, a w oknie
-  nie ma akcji pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym
-  planie wyprawy stoi obok „Restart” w `warning` (D-188).
-- Dopóki „Dodaj regułę z tym” jest wyłączony, w pasku odkrycia nad programem
-  (D-122) i w tym oknie, w sekcji odkrycia, stoi przy nim powód (D-313): pod
-  rzędem przycisków odkrycia, w pasku pod „Dodaj regułę z tym” i „Wznów”, w oknie
-  pod „Dodaj regułę z tym”, w `text-secondary`, jak powód wyszarzonej kontrolki,
-  nie w `warning`. Przycisk nazywa powód swoim opisem (`aria-describedby`). Tekst
-  powodu stoi w danych gry, a powód nie jest podpowiedzią samouczka: nie ma „✕”
-  i nie znika, póki przycisk jest wyłączony. W oknie „+ dodaj grupę” jest zakryte,
-  a przycisk okna najpierw je zamyka, więc powód w oknie mówi o zamknięciu okna.
-  W obu układach powód stoi tak samo (D-396).
+- Wszystkie przyciski okna — „✕”, „Restart”, „Zakończ” i „Otwarte: …” — to
+  wspólne przyciski `ReactButton` (D-44): okno nie tworzy własnego elementu
+  `<button>`, nie ustawia ich czcionki i nie zmienia ich wyglądu. „Restart” i
+  „Zakończ” są przyciskami niszczącymi, pozostałe zwykłymi; w oknie nie ma akcji
+  pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym planie wyprawy
+  stoi obok „Restart” w `warning` (D-188). Przy tekście odkrycia nie stoi żaden
+  przycisk, bo grze nie wiadomo, w którym miejscu programu gracza reguła z tego,
+  co odkryto, ma sens; regułę gracz dopisuje przez „+ reguła” (D-122, D-124).
 
 Fokus:
 

@@ -338,6 +338,45 @@ test("Zapisz hands a name the name rule takes to the page and closes the field",
   });
 });
 
+/** Sends a key to `target` inside act, as the keyboard does. */
+function key(target, name) {
+  const { KeyboardEvent } = target.ownerDocument.defaultView;
+  return inAct(() =>
+    target.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+      }),
+    ),
+  );
+}
+
+// Catches a player who types a name and presses Enter and sees nothing happen: the key must do what
+// „Zapisz” does, and where the name rule refuses the name, refuse it as „Zapisz” does.
+test("Enter in the name field hands the name to the page as Zapisz does, and hands nothing on for a name the rule refuses", async () => {
+  // decision: D-169 "In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”."
+  await withPage(async (page) => {
+    const { calls } = await mount(page, propsOf(TWO, 3));
+    await press(buttonNamed(page.root, "Zmień nazwę"));
+    await typeInto(nameField(page.root), "program");
+    await key(nameField(page.root), "Enter");
+    assert.deepEqual(calls, [], "a name another program bears is refused");
+    assert.notEqual(nameField(page.root), null);
+    await typeInto(nameField(page.root), "   ");
+    await key(nameField(page.root), "Enter");
+    assert.deepEqual(calls, [], "an empty name is refused");
+    await typeInto(nameField(page.root), "Las zimą");
+    await key(nameField(page.root), "Enter");
+    assert.deepEqual(calls, [["rename", 3, "Las zimą"]]);
+    assert.equal(nameField(page.root), null);
+    assert.equal(
+      page.document.activeElement,
+      buttonNamed(page.root, "Zmień nazwę"),
+    );
+  });
+});
+
 test("a chosen program keeps its own name, letter case changed, without a refusal", async () => {
   // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length"
   await withPage(async (page) => {

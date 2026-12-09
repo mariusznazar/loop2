@@ -1,8 +1,8 @@
 /**
- * The program panel in React (D-36, D-166 to D-174, D-180, D-282, D-288, D-295, D-302, D-313). One
+ * The program panel in React (D-36, D-166 to D-174, D-180, D-282, D-288, D-295, D-302). One
  * panel serves the two screens that edit programs, behind the boundary `createProgramPanel` that
  * `createAccountCard` and `createProgramList` give the page: an element of its own, a first render
- * that is synchronous, `update(state, events)`, `showProgram`, `addDiscoveredRule` and `dispose()`,
+ * that is synchronous, `update(state, events)`, `showProgram` and `dispose()`,
  * called from an event handler or the continuation of an answer, never from render or an effect. On
  * the screen of a map run the panel also draws the question „Zapisać, odrzucić, wrócić?” of
  * „Zakończ” (D-173), just above the heading of the copy, while the state of the screen Przejście
@@ -55,7 +55,6 @@ import {
   type SelectOption,
 } from "./controls/react-select-list.js";
 import { ReactTextField } from "./controls/react-text-field.js";
-import { discoveryRule } from "./discovery-rule.js";
 import {
   copyLacksSentence,
   EndQuestion,
@@ -187,16 +186,6 @@ export type ProgramPanel = {
    * yet committed goes to the program it was typed into first. Showing what is shown changes nothing.
    */
   showProgram(programId: ProgramId): void;
-  /**
-   * „Dodaj regułę z tym” (D-313), for the screen of a map run to call from an event handler: the rule
-   * the discovery held by the game state last given writes (`discoveryRule`) goes to the copy through
-   * `editCopy`, as every edit of the copy goes, so the streak goes to zero (D-131); the copy is shown
-   * where a saved program was, and the rule panel opens under the new rule's row on the field the
-   * discovery filled, with the focus on that field.
-   * Where the game holds no discovery or the copy no rule group, and in the panel of Programy, it does
-   * nothing.
-   */
-  addDiscoveredRule(): void;
   /**
    * A click on „Teraz” or „Potem” (D-336), for the screen of a map run to call from an event handler:
    * scrolls the program once so that the row of the rule numbered `ruleId` stands in the middle of the
@@ -429,8 +418,7 @@ function ColumnHints({
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
       over={over}
-      // „+ reguła” and „Dodaj regułę z tym” open a window over the stack within the act whose edit
-      // draws it.
+      // „+ reguła” opens a window over the stack within the act whose edit draws it.
       countsNextFrame
     />
   );
@@ -470,11 +458,6 @@ type ProgramPanelViewProps = {
   folding: Folding;
   /** The source of the question of „Zakończ” in a panel of a map run; null where the panel draws none. */
   endQuestion?: EndQuestionSource | null;
-  /**
-   * A rule the boundary asks to open, „Dodaj regułę z tym”'s; each request a new object, opened at
-   * the first draw that gives it, as a click on its row would open it.
-   */
-  opening?: RulePanelOpen | null;
   /** The tracker of the hints of the tutorial; left out, the panel draws none. */
   hints?: PanelHints;
 };
@@ -524,8 +507,9 @@ type RunHeadProps = {
 
 /**
  * The head of the screen of a map run: the list „Program:” with the switch of the character, the
- * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
- * and the name field above the editor. A component of its own, so that ProgramPanelView stays under
+ * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons,
+ * the name field where one is open, and under them the stack of the hints of the column, over the
+ * editor. A component of its own, so that ProgramPanelView stays under
  * the threshold of a function; it holds no state, and it asks for every change through its props.
  */
 function RunHead({
@@ -648,9 +632,17 @@ function RunHead({
           </div>
         </div>
       ) : null}
-      {hintStack}
       {naming === null ? null : (
-        <div className="program-name">
+        <div
+          className="program-name"
+          onKeyDown={(event) => {
+            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
+            if (event.key !== "Enter" || event.target !== nameInput.current)
+              return;
+            event.preventDefault();
+            onSaveName();
+          }}
+        >
           <ReactTextField
             label="Nazwa programu"
             hint="Nazwa programu"
@@ -662,6 +654,8 @@ function RunHead({
           <ReactButton text="Zapisz" onClick={onSaveName} />
         </div>
       )}
+      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
+      {hintStack}
     </>
   );
 }
@@ -705,12 +699,10 @@ export function ProgramPanelView({
   actions,
   folding,
   endQuestion = null,
-  opening = null,
   hints,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
   const [openState, setOpen] = useState<OpenRule | null>(null);
-  const [openingSeen, setOpeningSeen] = useState(opening);
   const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
   const [questionSeen, setQuestionSeen] = useState(question);
   const memory = useSyncExternalStore(folding.subscribe, folding.snapshot);
@@ -767,14 +759,6 @@ export function ProgramPanelView({
 
   // The open rule belongs to the program shown: another shown leaves it.
   let open = openState;
-  // A request of the boundary opens its rule under the program shown, once.
-  if (opening !== openingSeen) {
-    setOpeningSeen(opening);
-    if (opening !== null) {
-      open = { key, target: opening };
-      setOpen(open);
-    }
-  }
   // The question „Zapisać, odrzucić, wrócić?” closes the window as it appears, so that it is seen and
   // takes the focus.
   if (question !== questionSeen) {
@@ -923,8 +907,6 @@ export function createProgramPanel(
   let state: GameState | null = null;
   let shown: ShownProgram = { kind: "saved", programId: 1 };
   let disposed = false;
-  // The rule „Dodaj regułę z tym” asked the view to open last; null until it asks.
-  let opening: RulePanelOpen | null = null;
   // Set while a switch of the character runs, so the update it makes sees a new copy (D-294).
   let switching = false;
 
@@ -940,7 +922,6 @@ export function createProgramPanel(
           actions={actions}
           folding={folding}
           endQuestion={endQuestion}
-          opening={opening}
           hints={controls.hints}
         />,
       );
@@ -1023,21 +1004,6 @@ export function createProgramPanel(
         state === null || mode !== "run" ? saved : asPlayed(state, saved);
       if (shownValue(resolved) === shownValue(shown)) return;
       show(resolved);
-    },
-    addDiscoveredRule(): void {
-      if (mode !== "run" || state === null) return;
-      // Text typed and not yet committed goes first to the program it was typed into, so the rule
-      // is built on the copy that holds it.
-      commitEditor();
-      const found = discoveryRule(state);
-      if (found === null) return;
-      shown = { kind: "copy" };
-      controls.editCopy(found.program);
-      // Asked after the edit: the act's reading of the clock may draw the panel before the edit
-      // lands, and a rule not yet in the program would close the panel asked for. A new object at
-      // each call, which the view opens once, at the draw that first gives it.
-      opening = found.open;
-      draw();
     },
     scrollToRule(ruleId: RuleId): void {
       if (mode !== "run" || state === null || shown.kind !== "copy") return;

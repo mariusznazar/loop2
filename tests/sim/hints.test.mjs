@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ADD_RULE_REASON, HINTS } from "../../dist/browser/sim/data/hints.js";
+import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { markHintShown, restoreHints } from "../../dist/browser/sim/hints.js";
 import { newGame } from "../../dist/browser/sim/game.js";
 
@@ -103,17 +103,6 @@ test("hint 7 names the campfire and brings the three actions of the campfire bac
       );
     }
   }
-});
-
-test("the two reasons of a disabled „Dodaj regułę z tym” are written out", () => {
-  assert.equal(
-    ADD_RULE_REASON.band,
-    "Program nie ma grupy reguł — dodaj ją przyciskiem „+ dodaj grupę”.",
-  );
-  assert.equal(
-    ADD_RULE_REASON.endWindow,
-    "Program nie ma grupy reguł — zamknij okno i dodaj ją przyciskiem „+ dodaj grupę”.",
-  );
 });
 
 test("marking a hint shown adds it once, after those already shown", () => {

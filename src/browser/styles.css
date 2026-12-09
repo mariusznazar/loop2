@@ -1058,10 +1058,10 @@ header .failure-line {
 /*
  * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
  * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
- * block on `panel` laid over the screen as a layer, with its frame in `window-frame`, its text in
- * `text-secondary` and its „✕” at the right end of its first line, and no shadow; it is as wide as the area
- * it lies in. The frame stands `--space-2xs` inside the edges of the block, so `panel` lies on both its sides
- * and it keeps its contrast also where the block lies over the picture of the scene (D-42); it takes no
+ * block on `hint` laid over the screen as a layer, with its frame in `window-frame`, its text in `text`
+ * and its „✕” at the right end of its first line, and no shadow; it is as wide as the area it lies in. The
+ * frame stands `--space-2xs` inside the edges of the block, so `hint` lies on both its sides and it keeps its
+ * contrast also where the block lies over the picture of the scene (D-42); it takes no
  * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
  * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1), which
  * the window of a rule over the stack, drawn later in the same layer, covers in turn (z-index 1 of
@@ -1081,8 +1081,8 @@ header .failure-line {
   box-sizing: border-box;
   min-width: 0;
   padding: calc(var(--space-2xs) + var(--frame-width) + var(--space-m));
-  background: var(--panel);
-  color: var(--text-secondary);
+  background: var(--hint);
+  color: var(--text);
 }
 
 .hint::before {

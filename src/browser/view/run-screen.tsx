@@ -1,5 +1,5 @@
 /**
- * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122, D-313,
+ * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
  * layout can rearrange, in this order in the document: the world, the program, the band of a
@@ -15,8 +15,8 @@
  * shows it: the header and the three areas are then `hidden`, which keeps them in the tree with
  * their state, so the window covers the screen with its header and the menu bar of the page,
  * outside the game view, stays above it; the screen gives the window the entries of „Ostatnie
- * minuty” its chronicle memory holds, and carries out the window's „✕”, Escape and „Dodaj regułę z
- * tym” itself, asking the game view for the rest. The page holds the screen behind one boundary,
+ * minuty” its chronicle memory holds, and carries out the window's „✕” and Escape itself, asking the
+ * game view for the rest. The page holds the screen behind one boundary,
  * `createRunScreen`, as it holds the screen Postać: an element of its own for the page to place, a
  * first render that is synchronous, `update(state, run, events)` and the focus methods, called from
  * an event handler or the clock, never from render or an effect. The screen takes its map run as a parameter and reads
@@ -123,7 +123,7 @@ export type RunScreen = {
 /** What the screen needs of the program panel of the screen of a map run. */
 export type RunScreenPanel = Pick<
   ProgramPanel,
-  "element" | "update" | "addDiscoveredRule" | "scrollToRule"
+  "element" | "update" | "scrollToRule"
 >;
 
 /**
@@ -183,8 +183,6 @@ type RunScreenViewProps = {
   panelElement: HTMLElement;
   /** The chronicle memory of the map run, which the area under the drawing reads and tells the picks (D-346). */
   chronicle: Chronicle;
-  /** „Dodaj regułę z tym” of the band. */
-  onAddRule: () => void;
   /** A click on „Teraz” or „Potem”: the program panel scrolls to the rule the row names (D-336). */
   onShowRule: (ruleId: RuleId) => void;
 };
@@ -204,7 +202,6 @@ function RunScreenView({
   windowControls,
   panelElement,
   chronicle,
-  onAddRule,
   onShowRule,
 }: RunScreenViewProps) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -283,7 +280,6 @@ function RunScreenView({
           {state === null ? null : (
             <DiscoveryBand
               state={state}
-              onAddRule={onAddRule}
               onResume={() => controls.togglePause()}
             />
           )}
@@ -316,10 +312,8 @@ function RunScreenView({
  * its program's area and updates with its map run (the game view holds a second program panel, for
  * Programy); the panel draws its rule panel under the row it changes. The header's controls go to
  * the game view, which turns each into a simulation call; „Wznów” of the band is the header's
- * `togglePause`, and „Dodaj regułę z tym” the panel's `addDiscoveredRule`; the same button in the
- * window first asks the game view to close the window and then calls `addDiscoveredRule`, so the
- * panel it opens is drawn on the uncovered screen, and „✕” of the window and Escape ask for the
- * closing and move the focus to „Koniec przejścia” in the header. The chronicle memory is
+ * `togglePause`, and „✕” of the window and Escape ask for the closing and move the focus to „Koniec
+ * przejścia” in the header. The chronicle memory is
  * the game view's: the area with the tabs reads it and tells it the tab and the filter picked, and
  * the game view records into it (D-339). `reading` is the state of the screen Przejście, which the
  * screen reads to show the window; given none, the screen shows none. The render is synchronous, so
@@ -334,7 +328,6 @@ export function createRunScreen(
   const element = document.createElement("section");
   element.className = "screen run-screen";
   element.tabIndex = -1;
-  const onAddRule = () => panel.addDiscoveredRule();
   const onShowRule = (ruleId: RuleId) => panel.scrollToRule(ruleId);
   const root = createRoot(element);
 
@@ -352,10 +345,6 @@ export function createRunScreen(
     restart: () => controls.restart(),
     end: () => controls.end(),
     openMap: (mapId) => controls.openMap(mapId),
-    addRule() {
-      controls.closeWindow();
-      panel.addDiscoveredRule();
-    },
   };
 
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
@@ -369,7 +358,6 @@ export function createRunScreen(
           windowControls={windowControls}
           panelElement={panel.element}
           chronicle={chronicle}
-          onAddRule={onAddRule}
           onShowRule={onShowRule}
         />,
       );

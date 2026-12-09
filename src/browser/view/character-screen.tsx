@@ -4,7 +4,8 @@
  * two areas side by side, as the columns of Mapy and Wiedza. The narrow left area holds, from the top,
  * the character's name, the line of its generation and archetype with the archetype's icon, and its
  * resurrection line; under them the frame of what the character does: its state, the line of its
- * earning loop with „Zatrzymaj”, or the line of a stopped earning loop; and under the frame the section
+ * earning loop with „Zatrzymaj”, or the line of a stopped earning loop, and for a character in the camp
+ * the link „Wybierz mapę →” to the catalogue of maps as its last line; and under the frame the section
  * „Wyposażenie”, from the creation of the character, with the figure of the character and the tiles of
  * its gear in it (`character-gear.tsx`). The wide
  * right area holds the section „Umiejętności” once a tree is known. The page holds the screen behind one
@@ -27,7 +28,7 @@ import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear } from "./character-gear.js";
-import { statusLine } from "./character-status.js";
+import { inCamp, statusLine } from "./character-status.js";
 import { CharacterTrees } from "./character-trees.js";
 import { screenAddress } from "./screen-address.js";
 import {
@@ -175,6 +176,14 @@ function CharacterView({
                 {stoppedLoopLine(stoppedPractice)}
               </p>
             )}
+            {inCamp(state, characterId) ? (
+              <a
+                className="character-screen-maps-link"
+                href={screenAddress({ kind: "maps" })}
+              >
+                Wybierz mapę →
+              </a>
+            ) : null}
           </div>
           <CharacterGear
             character={character}
