@@ -1,3 +1,0 @@
-progression --maps forestDeep --seeds 1-10 --jobs 1
-progression --maps wasteland --seeds 1-10
-check-map --overlay balance/overlays/example.json --programs forestBest,forestNaive --jobs 1

@@ -1,8 +1,0 @@
-forestEdge/own programs 42 stock 0.0s runs 3.6s stockRunsOfBest? 0
-forest/own programs 42 stock 12.3s runs 2.8s stockRunsOfBest? 888
-forestDeep/own programs 42 stock 27.7s runs 3.2s stockRunsOfBest? 888
-forestDeep2/opener programs 42 stock 0.0s runs 3.3s stockRunsOfBest? 0
-forestPack/own programs 42 stock 47.4s runs 3.2s stockRunsOfBest? 888
-forestDeep2/own programs 42 stock 70.1s runs 3.3s stockRunsOfBest? 888
-total 176.9s stock 157.4s runs 19.4s
-[{"mapId":"forestDeep2","bestProgramId":"forestDeepSparkBest","bestShare":90,"manualRuns":6,"stockMapId":"forestEdge","practiceIn":{"exploration":7,"smallItemGathering":148,"campfireCrafting":5,"eating":68,"flameSpell":29,"oneHandedCombat":32}}]

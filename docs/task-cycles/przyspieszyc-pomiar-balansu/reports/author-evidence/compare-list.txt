@@ -1,9 +1,0 @@
-sweep --map forestDeep2 --program forestDeepSparkBest --seeds 1-200 --practice smallItemGathering=200,sparkSpell=40
-trace --map forestPack --program forestDeepSparkBest --seeds 7 --practice sparkSpell=40
-loop --map forest --program forestLoopWithStock --seeds 1-5 --hours 8 --chest stick=8,berry=7
-campaign --player edge-daily-decent --seeds 1-3
-check-map --overlay balance/overlays/example.json --programs forestBest,forestNaive,forestDeepSparkBest
-progression --maps forestDeep2 --seeds 1-20
-progression --maps forest,forestDeep --programs forestBest,forestDeepSettledPatrol,forestLoopWithStock,emptyProgram --seeds 1-30
-progression --maps forestPack --seeds 1-10 --thing-program forestDeepSettledPatrol --holder-programs forestBest
-progression --maps forestDeep --seeds 1-10 --gear mainHand=stick --jobs 3
