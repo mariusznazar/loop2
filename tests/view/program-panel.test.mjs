@@ -1298,6 +1298,47 @@ test("„Zapisz jako nowy program” offers the first free name, refuses a taken
   });
 });
 
+// Catches a player who types a name and presses Enter and sees nothing happen: the key must do what
+// „Zapisz” does in both uses of the field, and refuse what the name rule refuses.
+test("Enter in the name field saves the name as Zapisz does, for „Zmień nazwę” and for „Zapisz jako nowy program”, and saves no name the rule refuses", async () => {
+  // decision: D-169 "In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”."
+  await withPage(async (page) => {
+    const game = await wiredPanel(page);
+    await click(actionButton(game.root, "Nowy program"));
+    await click(actionButton(game.root, "Zmień nazwę"));
+    await typeName(game.root, "program");
+    await key(nameInput(game.root), "Enter");
+    assert.equal(nameOpen(game.root), true, "a taken name is refused");
+    await typeName(game.root, "   ");
+    await key(nameInput(game.root), "Enter");
+    assert.equal(nameOpen(game.root), true, "an empty name is refused");
+    assert.ok(!game.acts.some(([act]) => act === "renameProgram"));
+    await typeName(game.root, " Las nocą ");
+    await key(nameInput(game.root), "Enter");
+    assert.equal(nameOpen(game.root), false);
+    assert.deepEqual(positions(programList(game.root)), [
+      "Program",
+      "Las nocą",
+    ]);
+    assert.equal(
+      page.document.activeElement,
+      actionButton(game.root, "Zmień nazwę"),
+    );
+  });
+  await withPage(async (page) => {
+    const game = await editedCopyGame(page);
+    await click(copyButton(game.root, "Zapisz jako nowy program"));
+    await typeName(game.root, "PROGRAM");
+    await key(nameInput(game.root), "Enter");
+    assert.equal(nameOpen(game.root), true, "a taken name is refused");
+    assert.ok(!game.acts.some(([act]) => act === "saveCopyAsNew"));
+    await typeName(game.root, " Las ");
+    await key(nameInput(game.root), "Enter");
+    assert.deepEqual(game.acts.at(-1), ["saveCopyAsNew", " Las "]);
+    assert.equal(nameOpen(game.root), false);
+  });
+});
+
 // D-171, D-169. Catches the suggestion ignoring the names taken, the field staying
 // open after the copy lost its changes, and the same action not leaving the field.
 test("„Zapisz jako nowy program” suggests „Program 3” beside „Program 2”, and its field leaves at the same action again", async () => {

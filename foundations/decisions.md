@@ -9088,10 +9088,12 @@ Deleting the program the copy of the map run belongs to leaves the map run going
 
 The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number. A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it. A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free.
 
+In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: „Program” for the program of a new game, and „Program 2”, „Program 3” and
+- **Verification:** tests: Enter in the name field saving the name as „Zapisz” does, for „Zmień nazwę” on Programy and on the screen of a map run and for „Zapisz jako nowy program”, and saving no name the rule refuses; „Program” for the program of a new game, and „Program 2”, „Program 3” and
   on for a new program by the first free number, letter case ignored; a typed name trimmed, refused
   when empty or when another program bears it in any letter case, and taken at any length; a pulled
   program keeping its name where it is free and otherwise taking „(n)” for the smallest free n from
@@ -9100,7 +9102,7 @@ The program of a new game is named „Program”, and a new program „Program 2
   from „Las (2)” reads „Las (2) (2)”.
 - **Origin:** none
 
-*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the card of a map, and two names that differ in letter case alone read there as one. A program pulled from the previous save is neither refused for a taken name nor put in place of the program that bears it, so the names stay unique and the player tells the copies apart. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. Accepted with it: the first program „Program” holds the rule group „Program”, so the panel shows the same word twice; a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
+*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the card of a map, and two names that differ in letter case alone read there as one. A program pulled from the previous save is neither refused for a taken name nor put in place of the program that bears it, so the names stay unique and the player tells the copies apart. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: the first program „Program” holds the rule group „Program”, so the panel shows the same word twice; a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
 *Rejected:* names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same.
 
 ### D-170 — Where does the player pick the program a character enters a map with, and which one stands there first?

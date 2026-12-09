@@ -633,7 +633,16 @@ function RunHead({
         </div>
       ) : null}
       {naming === null ? null : (
-        <div className="program-name">
+        <div
+          className="program-name"
+          onKeyDown={(event) => {
+            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
+            if (event.key !== "Enter" || event.target !== nameInput.current)
+              return;
+            event.preventDefault();
+            onSaveName();
+          }}
+        >
           <ReactTextField
             label="Nazwa programu"
             hint="Nazwa programu"
