@@ -785,12 +785,12 @@ test("a save, a save as a new program, a switch and a discard each give their en
   // „Program” holds one rule after the first save, so the rule added after the switch is its second.
   const change = (text) => entry(50, "change", text, "player-change");
   assert.deepEqual(rowsOf(chronicle, "change"), [
-    change("Porzucono zmiany kopii"),
+    change("Porzucono niezapisane zmiany"),
     change("Dodano regułę 1.2: Zawsze → Eksploruj"),
     change("Przełączono postać na program „Program”"),
-    change("Zapisano kopię jako nowy program „Nowy”"),
+    change("Zapisano jako nowy program „Nowy”"),
     change("Dodano regułę 1.2: Zawsze → Eksploruj"),
-    change("Zapisano kopię w programie „Program”"),
+    change("Zapisano zmiany w programie „Program”"),
     change("Dodano regułę 1.1: Zawsze → Eksploruj"),
   ]);
 });

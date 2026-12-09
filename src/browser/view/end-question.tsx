@@ -21,8 +21,8 @@ import { ReactButton } from "./controls/react-button.js";
  */
 export function copyLacksSentence(name: string, unsaved: boolean): string {
   return unsaved
-    ? `Program ${name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.`
-    : `Program ${name} ma zmiany, których nie ma w tej kopii.`;
+    ? `Zapisany program ${name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.`
+    : `Zapisany program ${name} ma zmiany, których nie ma w tym przejściu.`;
 }
 
 /** What the three answers of the question ask for; the game view turns each into its act. */

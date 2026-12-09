@@ -1633,7 +1633,7 @@ przy następnej, nie tylko przy pierwszej w grze (D-482).
   wartości, pod nim; leży na plecaku i wierszach pod nim.
 - 4 (pasek odkrycia) i 7 (pasek odkrycia, który nazywa ognisko), obie przy pasku odkrycia,
   8 (zmiana kopii) i 5 (dwie reguły w kopii): w jednym stosie w kolumnie programu, tuż pod
-  nagłówkiem kopii i jej linią „Niezapisane zmiany w kopii.” z przyciskami, przed „sprawdzane od
+  nagłówkiem kopii i jej linią „Niezapisane zmiany.” z przyciskami, przed „sprawdzane od
   góry”, na liście reguł, w kolejności 4, 7, 8, 5.
 - 7 w drugim miejscu, po przywróceniu podpowiedzi: w oknie reguły, tuż pod jego nagłówkiem,
   a w oknie kopii pod zdaniem D-302, na polach okna; kiedy tam stoi, podaje reguła The window of a

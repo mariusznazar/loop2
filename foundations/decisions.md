@@ -3109,7 +3109,7 @@ The browser constructs the game only after the server confirms the session and t
 - **Origin:** none
 
 *Rationale:* An account provides the entry to the game and Siedziba its starting place. The first screen says what the game is in one sentence and shows a picture of it, and one card holds every state, so a visitor sees one form at a time; the third state, the request for a reset link, costs the screen two new buttons. A player who signs in again or opens the game at an address with no fragment comes back to a manual map run as it stood, and a reload keeps the screen its address leads to, since the map run waits safely in its pause and „Wróć do przejścia” leads back to it. The map run returns at the minute of the save, stopped by the pause, at the pace of the save, and the time away does not move it; the player starts it with „Wznów”. Accepted with it: one click after each load that finds a map run in progress, and one click of „Wróć do przejścia” after a reload. A page opened by a password-reset link shows its form even to a player signed in in that browser, in place of the game and the account forms, since the link itself entitles to the change. A game built before the server has answered about the saved game state would save itself over the real one at its first save, and an error of the code in the load says nothing about the saved game state, so it costs the player a retry and never the state. A player whose saved game state is discarded learns that it was and why, and a saved game state of a wrong shape has a sentence of its own, since the version is not the cause; accepted with it: one more message in the code and in the tests.
-*Rejected:* two wide forms side by side — a page of paperwork that says nothing of the game; anonymous play before registration — adds a second entry and later reconciliation of local progress; waiting for email confirmation — blocks the accepted immediate entry; a third form standing for good beside the others — the entry screen of every visitor would have three forms, and a mistake between them is easier; the headquarters after signing in with a way back to a waiting manual map run — when it was weighed, it took the player to the headquarters in place of the map run that waits for him and needed a state of the screen the code did not know, the headquarters visible while a map run waits, and a new button, and with them a rule for what the player may do in Siedziba while the map run waits, such as setting up characters or sending another; every reload leading to the map run the saved game state holds — a player writing a program would lose the place at each reload; the address winning after signing in too — another account in the same tab would land at the previous player's address; a new game when the saved game state cannot be downloaded — its first save overwrites the saved state on the server, so the player loses progress through a passing failure; discarding a saved game state without a word — the player sees an empty team with no explanation and may take it for an error; the sentence about another version for a saved game state of a wrong shape too — the player gets a false reason and, reporting the problem, speaks of a version when it is an error; leaving an error of the code in the load as it was, with a line in the console — the player plays on and loses the saved game state; the map run returning in the state of the save and going on if it was going — a player signing in on another device could miss a discovery, an attack or the death of the character in the first seconds; the time away moving the manual map run too — a map run the player solves like a puzzle and watches would close or end in the character's death while the player is away, and at the pace of 1× closing the card for 8 minutes would end the map run of Las; closing an ended map run at loading as „Zakończ” does — it changes three decisions, D-62, D-132 and D-173, and needs code that closes the map run at loading, and a reload after a death or a completion would lose the copy's unsaved changes, without the line „Niezapisane zmiany w kopii.” that warns before „Zakończ”, and „Restart” on the same seed.
+*Rejected:* two wide forms side by side — a page of paperwork that says nothing of the game; anonymous play before registration — adds a second entry and later reconciliation of local progress; waiting for email confirmation — blocks the accepted immediate entry; a third form standing for good beside the others — the entry screen of every visitor would have three forms, and a mistake between them is easier; the headquarters after signing in with a way back to a waiting manual map run — when it was weighed, it took the player to the headquarters in place of the map run that waits for him and needed a state of the screen the code did not know, the headquarters visible while a map run waits, and a new button, and with them a rule for what the player may do in Siedziba while the map run waits, such as setting up characters or sending another; every reload leading to the map run the saved game state holds — a player writing a program would lose the place at each reload; the address winning after signing in too — another account in the same tab would land at the previous player's address; a new game when the saved game state cannot be downloaded — its first save overwrites the saved state on the server, so the player loses progress through a passing failure; discarding a saved game state without a word — the player sees an empty team with no explanation and may take it for an error; the sentence about another version for a saved game state of a wrong shape too — the player gets a false reason and, reporting the problem, speaks of a version when it is an error; leaving an error of the code in the load as it was, with a line in the console — the player plays on and loses the saved game state; the map run returning in the state of the save and going on if it was going — a player signing in on another device could miss a discovery, an attack or the death of the character in the first seconds; the time away moving the manual map run too — a map run the player solves like a puzzle and watches would close or end in the character's death while the player is away, and at the pace of 1× closing the card for 8 minutes would end the map run of Las; closing an ended map run at loading as „Zakończ” does — it changes three decisions, D-62, D-132 and D-173, and needs code that closes the map run at loading, and a reload after a death or a completion would lose the copy's unsaved changes, without the line „Niezapisane zmiany.” that warns before „Zakończ”, and „Restart” on the same seed.
 
 ### D-97 — What does the player's logout do?
 
@@ -4282,8 +4282,8 @@ the pace of a manual map run at 1× a map run of Las ends after 8 minutes away, 
 earning loop after 8 hours; loading that closes an ended map run as „Zakończ” does, the player
 landing in the headquarters — changes of D-62, D-132 and D-173, code closing the map run at loading,
 and after each reload following a death or a completion the loss of the copy's unsaved changes
-without the line „Niezapisane zmiany w kopii.” that warns before „Zakończ”, and of „Restart” on the
-same seed.
+without the line „Niezapisane zmiany.” that warns before „Zakończ”, and of „Restart” on the same
+seed.
 
 ### D-386 — Which game states does the load of a saved game state admit?
 
@@ -9063,7 +9063,9 @@ Each program of the player carries a number the game gives it when the program i
 
 ### D-166 — Where does the player see the player's programs and pick the one to edit?
 
-The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone. On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it.
+The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there, the editor standing under the list in the phone layout (D-282, D-396). That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone.
+
+On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list. The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program, whose saved content the player reads and changes on Programy.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -9072,9 +9074,11 @@ The screen Programy holds on the left the list of the player's programs and on t
   the program picked there, by the list or by the address; that program always a saved one, with
   „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” above the editor while a map run goes on,
   is paused or has ended and waits, and „Przełącz postać na ten program” on the screen of a map run
-  alone; the program panel of the screen of a map run showing the copy, its select list holding
-  „Kopia w przejściu” at its top and the saved programs below it. For where the list and the editor
-  stand on Programy, an agent compares a change with the part no test holds:
+  alone; the program panel of the screen of a map run showing the copy, its select list holding at
+  its top the program the copy belongs to under its name, with „ — niezapisane zmiany” while the
+  copy has unsaved changes, and below it the other saved programs in their order, that program
+  standing once and shown as the copy alone, after „Usuń” of the program shown too. For where the
+  list and the editor stand on Programy, an agent compares a change with the part no test holds:
   - complies: in the computer layout the list of programs in the left column of Programy and the
     program editor in the right one; in the phone layout the list of programs with the program
     editor under it
@@ -9082,8 +9086,8 @@ The screen Programy holds on the left the list of the player's programs and on t
     right in the computer layout
 - **Origin:** none
 
-*Rationale:* the player writes a program outside a map run on a screen of its own, and during a map run one list reaches both the copy and the saved programs, the copy first as what the map run carries out. An address on Programy always names a saved program. Accepted with it: a fix made on Programy reaches a waiting map run only if the player switches the character, which sets the streak to zero; a saved change of a program does not reach the copy of the map run going on, so editing a saved program touches neither the copy nor the streak nor the counters. Programy keeps two columns, the list and the editor, and the window of a rule opens under its row (D-288), so the editor opens it in one way on both screens; Programy did not lack width when this was chosen (2026-11-08), so opening the window under its row there gains it no width.
-*Rejected:* a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; „Kopia w przejściu” on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor.
+*Rationale:* the player writes a program outside a map run on a screen of its own, and during a map run one list reaches both the program the character plays and the other saved programs, that program first as what the map run carries out, and once: to the player it is the program the player picked, and two positions of one program would ask the player to tell them apart. An address on Programy always names a saved program. Accepted with it: a fix made on Programy reaches a waiting map run only if the player switches the character, which sets the streak to zero; a saved change of a program does not reach the copy of the map run going on, so editing a saved program touches neither the copy nor the streak nor the counters; and during a map run the player reads and changes the saved content of the program the character plays on Programy alone, and renames or deletes that program there alone. Programy keeps two columns, the list and the editor, and the window of a rule opens under its row (D-288), so the editor opens it in one way on both screens; Programy did not lack width when this was chosen (2026-11-08), so opening the window under its row there gains it no width.
+*Rejected:* a panel standing beside every screen — the program mixes with everything else; a list during a map run on which the copy stands below the saved programs; the copy on the list of Programy — the list and the address would have to handle the copy, though a fix would then work from every place; „Programy” leading to the screen of a waiting map run — the player could not write a saved program while a map run waits; the panel of a rule beside the editor on Programy — the editor would have two ways of opening the panel, by screen, the player would see the same rule edited once beside and once on the list, and in a narrow window the panel would still land under the whole editor; on the screen of a map run, the program the character plays at its place in the order of the list, not at the top — the player looks for the program played in a long list, and a program deleted during a map run has no place in that order, so it would stand at the top all the same, as an exception; two positions for the program the character plays, the first under a name without the word „kopia”, such as „Las — w tym przejściu” — the player still sees one program twice and has to grasp the difference.
 
 ### D-167 — What can the player do with the list of programs?
 
@@ -9107,7 +9111,7 @@ The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę�
 
 ### D-168 — What becomes of a map run whose copy's program the player deletes?
 
-Deleting the program the copy of the map run belongs to leaves the map run going on with the copy, whose heading keeps the name the program had. „Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program.
+Deleting the program the copy of the map run belongs to leaves the map run going on with the copy, whose heading keeps the name the program had. „Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -9115,11 +9119,12 @@ Deleting the program the copy of the map run belongs to leaves the map run going
 - **Verification:** tests: the deletion of the copy's program leaving the map run going on with the
   copy, its content and its counts, under a heading that keeps the program's name; „Zapisz w
   programie” and „Porzuć zmiany” then gone and refused, and the copy counting as holding unsaved
-  changes, with „Niezapisane zmiany w kopii.” standing and „Zapisz jako nowy program” active until
-  the copy is saved as a new program.
+  changes, with „Niezapisane zmiany.” standing, the top position of the list „Program:” reading the
+  name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” active until the
+  copy is saved as a new program.
 - **Origin:** none
 
-*Rationale:* the copy belongs to the map run, so the map run goes on with it, and a save as a new program keeps the player's work in it, while a save into the program and a discard have no program left to refer to. Once its program is gone, no program of the list holds the copy's content, so the copy counts as unsaved and the one save left can keep it; the heading keeps the name by which the player knew the program.
+*Rationale:* the copy belongs to the map run, so the map run goes on with it, and a save as a new program keeps the player's work in it, while a save into the program and a discard have no program left to refer to. Once its program is gone, no program of the list holds the copy's content, so the copy counts as unsaved and the one save left can keep it; the heading and the top position of the list keep the name by which the player knew the program.
 *Rejected:* the deletion ending the map run — an act on the list would end the attempt; „Usuń” refused for the program of a running copy — the player would end the map run before deleting; the two buttons left standing — they would have nothing to do; the copy measured against the deleted program's content — a copy with no edit of its own would leave „Zapisz jako nowy program” inactive, and the copy would be lost at „Zakończ”.
 
 ### D-169 — How is a program named?
@@ -9161,39 +9166,46 @@ The player picks the program a character enters a map with on the select list be
 
 ### D-171 — How does the program panel show the copy and its unsaved changes?
 
-During a map run the program panel shows the copy under the heading „Kopia: {program name}”. While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive; a copy whose program is gone shows as D-168 gives. „Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last.
+During a map run the program panel shows the copy under the heading „{program name}”. While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive; a copy whose program is gone shows as D-168 gives. „Zapisz jako nowy program” offers the first free name of a program, and after that save the copy belongs to the new program, which becomes the program the character used last.
+
+No text of the game calls the program a character plays in a map run „kopia”, in any form of the word: the player reads of the program the player picked and of its unsaved changes. This is no ban of the word elsewhere: „Kopiuj” on Programy (D-167), which names no program a character plays, stays as it is.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39
-- **Verification:** invariants: copy-save. tests: the copy shown under „Kopia: {program name}”;
+- **Verification:** invariants: copy-save. tests: the copy shown under „{program name}”;
   while the copy differs from its program as it was taken from it or last saved into it,
-  „Niezapisane zmiany w kopii.” under the heading and „Zapisz w programie”, „Zapisz jako nowy
+  „Niezapisane zmiany.” under the heading and „Zapisz w programie”, „Zapisz jako nowy
   program” and „Porzuć zmiany” active, and while it is the same, the line gone and the three buttons
   inactive and their acts refused; „Zapisz jako nowy program” offering the first free name, after
-  which the copy belongs to the new program, which becomes the program the character used last. For
-  the role of the line, an agent compares a change with the part no test and no invariant holds:
-  - complies: „Niezapisane zmiany w kopii.” drawn in the colour of the role `warning`
-  - violates: the line drawn in the colour of plain text or of another role
+  which the copy belongs to the new program, which becomes the program the character used last; no
+  word of the program panel of a map run naming the program played „kopia”. For the role of the line
+  and for a text of the game the tests do not reach, an agent compares a change with the part no
+  test and no invariant holds:
+  - complies: „Niezapisane zmiany.” drawn in the colour of the role `warning`; a new entry of the
+    chronicle about the program played that reads „Cofnięto niezapisane zmiany”; „Kopiuj” on
+    Programy
+  - violates: the line drawn in the colour of plain text or of another role; a new entry of the
+    chronicle or a new sentence of a hint that reads „Cofnięto zmiany kopii”
 - **Origin:** none
 
-*Rationale:* the player sees during a map run what the map run carries out and whether it holds work not yet saved, and the buttons act where there is something to save or to discard. After a save as a new program the copy belongs to the program that holds its content, so the next save and the next discard refer to that program.
+*Rationale:* the player sees during a map run what the map run carries out and whether it holds work not yet saved, and the buttons act where there is something to save or to discard. After a save as a new program the copy belongs to the program that holds its content, so the next save and the next discard refer to that program. The copy is a mechanism the player does not need to know of: to the player the program the character plays is the program picked, and „kopia” beside it leaves a new player asking what a copy is and what it serves.
 *Rejected:* the three buttons active whatever the copy holds — a save or a discard that does nothing; the copy kept with its former program after a save as a new program — the next save would overwrite the program the player kept apart.
 
 ### D-172 — How does the game announce a save of the copy over a program that changed?
 
-While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone.
+While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39
-- **Verification:** tests: the line „Program {name} ma zmiany, których nie ma w tej kopii — zapis w
-  programie je zastąpi.” standing while the copy's program holds changes made since the copy was
-  taken from it or last saved into it and the copy holds unsaved changes; „Zapisz w programie” then
+- **Verification:** tests: the line „Zapisany program {name} ma zmiany, których nie ma w tym
+  przejściu — zapis w programie je zastąpi.” standing while the copy's program holds changes made
+  since the copy was taken from it or last saved into it and the copy holds unsaved changes; „Zapisz w programie” then
   saving at the first click, replacing those changes, and the line gone after it; the short line
-  „Program {name} ma zmiany, których nie ma w tej kopii.” standing, with „Zapisz w programie”
-  inactive, where the copy holds no unsaved changes. For where the line stands and its role, an
-  agent compares a change with the part no test holds:
+  „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” standing, with „Zapisz
+  w programie” inactive, where the copy holds no unsaved changes. For where the line stands and its
+  role, an agent compares a change with the part no test holds:
   - complies: the line standing beside „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć
     zmiany”, in the colour of the role `warning`
   - violates: the line standing away from the save buttons, or drawn in the colour of plain text
@@ -9234,39 +9246,40 @@ On the screens after a character's death and after a completion, editing the cop
 - **Origin:** none
 
 *Rationale:* the screens after an end show the state that explains it, which is where the player finds the fix, so the copy stays open to editing and saving until the player leaves it. Unsaved changes can be the very rule that won the map, and their silent loss costs far more than one click, so „Zakończ” asks wherever there is something to lose. The question stands just above the heading of the copy it concerns, under the band of a discovery, so it stays at that copy through the map run and after its end, wherever the end buttons stand, and nothing already standing moves but the copy and its rules. The window covers that panel, so it closes while the question stands and stays closed after „Wróć”, and the question remembers which button asked it, since the player lands where that button leads. „Zapisz” keeps the player's work in one click, also where the program was deleted, so a name is no second step, and where the program changed since the copy was taken from it, the line of D-172 says what the save replaces. „Odrzuć” loses work, so it is a destructive button, as every button that can drop work is (D-44). Accepted with it: one more click at every end of a map run holding unsaved changes; a program saved under a name the game chose, which the player changes on Programy with „Zmień nazwę”; the eye going from „Zakończ” to the band in the program panel and, at a pause on a discovery, two bands standing at once, the question one band farther from „Zakończ”; the end out of the player's sight while the question stands and after it, until „Koniec przejścia” in the header opens it; one sentence more in the question in the rare case where the program the copy belongs to holds changes the copy lacks.
-*Rejected:* „Zakończ” acting at once with unsaved changes, the line „Niezapisane zmiany w kopii.” alone warning of it — a winning program lost without a word; the copy closed to saving once the map run ends — a fix found after a death would be made anew in the program; „Zapisz” opening a field for a name, as „Zapisz jako nowy program” does, the map run ending after that name is saved — a second step in the question, the field, the refusal of a taken name and „Zapisz”, so more to build and check, though the player names the program at once; no „Zapisz” in the question where the program was deleted, only „Odrzuć” and „Wróć” — the question would have two answers in one case and three in another, and the player would have to find where to save; „Zapisz” replacing the changes of the program with no word in the question — a player who does not see the panel of the copy loses, without warning, changes made in the program; two ways of saving in the question, „Zapisz w programie” and „Zapisz jako nowy program” — more to build, and the question would have four answers; the question in the place of „Zakończ” in the header, three buttons instead of the one while it stands — the row of the header is long already and the bar of the solving condition joins it, so in a narrower window the row may break, and the question would have to follow „Zakończ” wherever the end of a map run moves it, though the answer would stand where the player clicked; the question in a window over the screen, or in the end-of-run window above its buttons — it hides the screen, the copy included, and is a second place of the question, far from the copy it concerns, to build and check with what D-324 gives while the question stands; the window opening again of itself after „Wróć” — one more state, the window remembering that the question closed it, and a player who wanted to correct the copy after „Wróć” has to close the window again; a link to the card of the opened map that ends no map run — the map run stands and waits for „Restart” or „Zakończ”, so „Wejdź” on the card of the new map is inactive (D-55) and the player has to go back and end the map run; the question above the band of a discovery — the band of a discovery moves down by the height of the question while it stands, though the question would stand nearer the header with „Zakończ”.
+*Rejected:* „Zakończ” acting at once with unsaved changes, the line „Niezapisane zmiany.” alone warning of it — a winning program lost without a word; the copy closed to saving once the map run ends — a fix found after a death would be made anew in the program; „Zapisz” opening a field for a name, as „Zapisz jako nowy program” does, the map run ending after that name is saved — a second step in the question, the field, the refusal of a taken name and „Zapisz”, so more to build and check, though the player names the program at once; no „Zapisz” in the question where the program was deleted, only „Odrzuć” and „Wróć” — the question would have two answers in one case and three in another, and the player would have to find where to save; „Zapisz” replacing the changes of the program with no word in the question — a player who does not see the panel of the copy loses, without warning, changes made in the program; two ways of saving in the question, „Zapisz w programie” and „Zapisz jako nowy program” — more to build, and the question would have four answers; the question in the place of „Zakończ” in the header, three buttons instead of the one while it stands — the row of the header is long already and the bar of the solving condition joins it, so in a narrower window the row may break, and the question would have to follow „Zakończ” wherever the end of a map run moves it, though the answer would stand where the player clicked; the question in a window over the screen, or in the end-of-run window above its buttons — it hides the screen, the copy included, and is a second place of the question, far from the copy it concerns, to build and check with what D-324 gives while the question stands; the window opening again of itself after „Wróć” — one more state, the window remembering that the question closed it, and a player who wanted to correct the copy after „Wróć” has to close the window again; a link to the card of the opened map that ends no map run — the map run stands and waits for „Restart” or „Zakończ”, so „Wejdź” on the card of the new map is inactive (D-55) and the player has to go back and end the map run; the question above the band of a discovery — the band of a discovery moves down by the height of the question while it stands, though the question would stand nearer the header with „Zakończ”.
 
 ### D-174 — How does the player switch the character to another program during a map run?
 
-During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again. Beside the program the copy belongs to, the button is gone.
+During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to. Beside the program the copy belongs to, the button is gone.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164
 - **Verification:** tests: during a map run a saved program picked on the panel's list opened for
   editing with no switch; „Przełącz postać na ten program” standing while the panel shows a saved
-  program other than the copy's, and gone beside the copy, beside the copy's program, beside the new
-  program after „Zapisz jako nowy program” and after a death; its click switching the character at
-  once to a fresh copy of that program, a copy whose program is gone included, and the panel showing
-  „Kopia w przejściu” again. For where the button stands, an agent compares a change with the part no
+  program other than the copy's, and gone beside the copy, the copy saved as a new program included,
+  and after a death; its click switching the character at once to a fresh copy of that program, a copy
+  whose program is gone included, and the panel showing the top position of its list again, now with
+  that program. For where the button stands, an agent compares a change with the part no
   test holds:
   - complies: „Przełącz postać na ten program” standing under the list „Program:” of the panel
   - violates: the button standing in the header of the screen of a map run, or under the program's
     rules
 - **Origin:** none
 
-*Rationale:* the panel's list opens programs for editing during a map run, so the switch is an act of its own, standing beside the program it switches to. A save as a new program is no switch, so the button stands beside the program the copy was taken from and is gone beside the program the copy now belongs to. A switch takes a fresh copy of the program, so the unsaved changes of the old copy are lost without a question, the line „Niezapisane zmiany w kopii.” having warned of them, and the streak is set to zero (D-131). After a death or a completion the button is gone, because the map run has ended. Accepted with it: two moves, a pick on the list and the button, and one button more in the panel.
+*Rationale:* the panel's list opens programs for editing during a map run, so the switch is an act of its own, standing beside the program it switches to. A save as a new program is no switch, so the button stands beside the program the copy was taken from and is gone beside the program the copy now belongs to. A switch takes a fresh copy of the program, so the unsaved changes of the old copy are lost without a question, the line „Niezapisane zmiany.” having warned of them, and the streak is set to zero (D-131). After a death or a completion the button is gone, because the map run has ended. Accepted with it: two moves, a pick on the list and the button, and one button more in the panel.
 *Rejected:* the panel's list switching the character, as in loop — the list would stop opening a program for editing during a map run; the button standing beside every saved program other than the one the copy was taken from — after a save as a new program it would stand beside the program the copy belongs to, and its click would set the streak to zero though that save is no switch.
 
 ### D-384 — Which program does the program panel show when the one it showed is gone?
 
-Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list: after „Usuń” of the program shown; after „Zakończ” or „Otwarte: {mapa} →”, when the program the copy belonged to was deleted; and on Programy, when the address names a program the list does not hold (D-281).
+Where the program the program panel shows is gone from the player's list, or the number asked for names no program, the panel shows the first program of the list: after „Usuń” of the program shown; after „Zakończ” or „Otwarte: {mapa} →”, when the program the copy belonged to was deleted; and on Programy, when the address names a program the list does not hold (D-281). On the screen of a map run, where that first program is the one the copy belongs to, the panel shows the copy, as D-166 gives.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-166 · derives from D-167 · derives from D-173 · derives from D-281
 - **Verification:** tests: the panel showing the first program of the list after „Usuń” of the
-  program shown, on Programy and during a map run, after „Zakończ” when the copy's program was
+  program shown, on Programy and during a map run, where it shows the copy when that first program is
+  the copy's, after „Zakończ” when the copy's program was
   deleted, during the map run or on Programy after it, and on Programy when the number asked for
   names no program. For „Otwarte: {mapa} →”, an agent compares a change with the part no test holds:
   - complies: „Otwarte: Las — głębiej →” after the copy's program „Program 2” was deleted, the
@@ -12524,9 +12537,9 @@ Each change of the copy a map run carries out gives an entry of the chronicle in
 `player-change`, an entry about a program rule naming its number and its sentence at the moment of
 the change and one about a rule group its name: „Dodano regułę 2.3: Zawsze → Wędruj”, „Usunięto
 regułę 1.2: …”, „Zmieniono regułę 2.1: „…” na „…””, „Przesunięto regułę 2.1 na 1.3: …”, and for
-rule groups „Dodano grupę „Ogień””, „Usunięto grupę „…””, „Zmieniono grupę „…”” and „Przesunięto grupę „…””, with no numbers, „Zmieniono plan wyprawy”, „Porzucono zmiany
-kopii”, „Zapisano kopię w programie „…””, „Zapisano kopię jako nowy program „…”” and „Przełączono
-postać na program „…””. Such entries are given after the end of the map run too, until „Restart” or
+rule groups „Dodano grupę „Ogień””, „Usunięto grupę „…””, „Zmieniono grupę „…”” and „Przesunięto grupę „…””, with no numbers, „Zmieniono plan wyprawy”, „Porzucono
+niezapisane zmiany”, „Zapisano zmiany w programie „…””, „Zapisano jako nowy program „…”” and
+„Przełączono postać na program „…””. Such entries are given after the end of the map run too, until „Restart” or
 „Zakończ”, at the game minute of the end, and an edit of a saved program, which changes no map run,
 gives none.
 

@@ -280,8 +280,12 @@ export function copyChangeTexts(
   return texts;
 }
 
-/** The name of the program the copy of the state's map run belongs to, or had when it was deleted. */
-function copyProgramName(state: GameState): string {
+/**
+ * The name of the program the copy of the state's map run belongs to, or had when it was deleted: the
+ * name the player knows the program played by, in the chronicle and in the program panel. The state
+ * holds a map run.
+ */
+export function copyProgramName(state: GameState): string {
   const copy = state.run!.copy;
   return (
     state.programs.find((saved) => saved.id === copy.programId)?.name ??
@@ -293,8 +297,8 @@ function copyProgramName(state: GameState): string {
 /**
  * The entries of an act of the player on the copy, in the role `player-change`, at the game minute
  * of the map run after the act, which after its end is the minute of the end (D-342):
- * for an edit, one entry for each change `copyChangeTexts` finds; for a discard „Porzucono zmiany
- * kopii” alone; for a save, a save as a new program and a switch the sentence with the name of the
+ * for an edit, one entry for each change `copyChangeTexts` finds; for a discard „Porzucono
+ * niezapisane zmiany” alone; for a save, a save as a new program and a switch the sentence with the name of the
  * program the copy belongs to after the act. None without a map run. Pure.
  */
 export function actEntries(
@@ -312,13 +316,13 @@ export function actEntries(
         : [];
       break;
     case "discard":
-      texts = ["Porzucono zmiany kopii"];
+      texts = ["Porzucono niezapisane zmiany"];
       break;
     case "save":
-      texts = [`Zapisano kopię w programie „${copyProgramName(after)}”`];
+      texts = [`Zapisano zmiany w programie „${copyProgramName(after)}”`];
       break;
     case "saveAsNew":
-      texts = [`Zapisano kopię jako nowy program „${copyProgramName(after)}”`];
+      texts = [`Zapisano jako nowy program „${copyProgramName(after)}”`];
       break;
     case "switch":
       texts = [`Przełączono postać na program „${copyProgramName(after)}”`];

@@ -408,7 +408,7 @@ test("the panel and its window of a rule draw a change of the tracker made with 
 
 // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
 // Catches hint 8 left standing after the copy is saved, discarded or undone, and hint 8 that stands while
-// the copy equals its program, the same measure the „Niezapisane zmiany w kopii.” line uses.
+// the copy equals its program, the same measure the „Niezapisane zmiany.” line uses.
 test("hint 8 stands while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change", async () => {
   // Hint 5 stands too at a second rule of the copy, so the case reads the frame of hint 8 alone.
   const addRule = (game) => click(buttonNamed(game.root, "+ reguła"));

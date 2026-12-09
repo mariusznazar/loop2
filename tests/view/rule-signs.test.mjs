@@ -13,6 +13,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { copyProgram } from "../../dist/browser/sim/programs.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import {
   newKnowingGame,
@@ -189,7 +190,11 @@ test("a saved program picked during a map run and the screen Programy show no si
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   // decision: D-308 "A rule whose condition holds and whose action cannot be carried out names the reason, such as „tu nie leży mech”, and a bar at each program rule and rule group of the copy, below the winning rule too"
   await withPage(async (page) => {
-    const run = sentWith(group(1, ALWAYS, [EAT, EXPLORE]));
+    // Program 2, with the same rules, is a saved program the list offers beside the one played.
+    const run = copyProgram(
+      sentWith(group(1, ALWAYS, [EAT, EXPLORE])),
+      1,
+    ).state;
     const game = await wired(page, run);
     assert.ok(signed(game.root).length > 0, "precondition: the copy has signs");
     const list = game.root.querySelector('select[aria-label="Program:"]');
@@ -199,9 +204,10 @@ test("a saved program picked during a map run and the screen Programy show no si
       "value",
     );
     await inAct(() => {
-      set.call(list, "1");
+      set.call(list, "2");
       list.dispatchEvent(new Event("change", { bubbles: true }));
     });
+    assert.equal(list.value, "2", "precondition: a saved program is picked");
     assert.ok(rowOf(game.root, 7), "precondition: a saved program is shown");
     assert.deepEqual(signed(game.root), []);
   });

@@ -23,7 +23,7 @@ const WORDS = {
   campfire:
     "Ognisko najpierw się wytwarza, potem zapala, a gdy się dopala — zasila. Każdy z tych kroków coś zużywa; co i ile, podaje panel reguły przy czynności.",
   copyChange:
-    "Zmieniasz kopię programu tego przejścia. Program na liście zmieni się dopiero po „Zapisz w programie”.",
+    "Zmiana działa już w tym przejściu. Zapisany program zmieni się dopiero po „Zapisz w programie”.",
 };
 
 // The places and the moments the closed lists of data/hints.ts allow, and the place and moment each

@@ -301,7 +301,7 @@ test("the line of D-172 stands under the sentence only while the copy's program 
     const [note] = byClass(lacks.host, "end-question-note");
     assert.equal(
       note.textContent,
-      "Program Program ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.",
+      "Zapisany program Program ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.",
     );
     const row = byClass(lacks.host, "end-question-row")[0];
     assert.ok(
@@ -329,7 +329,7 @@ test("the line of D-172 stands under the sentence only while the copy's program 
     );
     assert.match(
       byClass(named.host, "end-question-note")[0].textContent,
-      /^Program Program 2 ma zmiany/,
+      /^Zapisany program Program 2 ma zmiany/,
     );
     await named.unmount();
   });
@@ -443,7 +443,7 @@ test("„Zapisz” saves the copy into its program, replacing what the program h
     await press(headerButton(root, "Zakończ"));
     assert.equal(
       noteOf(root).textContent,
-      "Program Program ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.",
+      "Zapisany program Program ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.",
     );
     await press(answer(root, "Zapisz"));
     const saved = await heldState(view);
@@ -831,7 +831,7 @@ function placeOf(root) {
 // the list „Program:” and „Nowy program” (the program panel's first controls, which stay where
 // they were), under the heading of the copy, or not under the band after a completion in the minute
 // of a discovery, where no band stands at the end (D-122): the question stands in the panel, just above
-// the heading of the copy „Kopia: …” and its line.
+// the heading of the copy, the program's name, and its line.
 test("the question stands under the band of a discovery and directly above the heading of the copy, after the list „Program:” and „Nowy program”, also after a completion in the minute of a discovery", async () => {
   // decision: D-122 "A band in the role `discovery` above the program"
   // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until „Restart” or „Zakończ”, and the band does not stand"
@@ -855,7 +855,7 @@ test("the question stands under the band of a discovery and directly above the h
     );
     const question = questionOf(root);
     const heading = byClass(place.panelElement, "copy-heading")[0];
-    assert.equal(heading.textContent, "Kopia: Program");
+    assert.equal(heading.textContent, "Program");
     assert.ok(
       question.nextElementSibling.contains(heading),
       "the heading of the copy is the next thing under the question",
