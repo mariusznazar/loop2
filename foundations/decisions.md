@@ -8204,7 +8204,7 @@ fibre and stone included. The first gathered stick brings „Wytwórz — ognisk
 „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire
 or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first
 gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the
-bandage and „Wytwórz”, and the first piece of the bandage crafted brings „Opatrz”.
+bandage, and the first piece of the bandage crafted brings „Opatrz”.
 
 The first gathered fibre brings the rope, the first gathered stone brings the club, and the first
 attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree,
@@ -8216,6 +8216,8 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
 
 The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”.
 
+„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
@@ -8226,14 +8228,18 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   the first gathered berry — bringing exactly what this decision gives it, in the game minute in
   which it happens and in the data, and nothing where it does not happen or where what it brings is
   already known; each tile revealed later adding the items lying on it, moss, fibre and stone
-  included; the first gathered moss bringing the bandage and „Wytwórz” in the game minute of the
-  gathering, and neither „Opatrz” nor the condition „Zdrowie poniżej”; the first „Wytwórz” that ends
+  included; the first gathered moss bringing the bandage in the game minute of the gathering, and
+  neither „Opatrz” nor the condition „Zdrowie poniżej”; „Wytwórz” coming with the first piece of an
+  item a recipe uses that enters the backpack — a gathered stick, berry, moss, fibre, herb or
+  stone, a stone a patrol brings, the skin and the fang of a wolf beaten with room in the backpack
+  — in the game minute it enters, and not with a mushroom nor with loot lost for want of room; the first „Wytwórz” that ends
   with its effect on the bandage bringing „Opatrz” in that game minute, nothing before it and no
   condition, and a „Wytwórz” that ends with no effect, or a bandage crafted again, bringing nothing;
   the first gathered fibre bringing the rope and the first gathered stone the club, and neither the
   first rope nor the first club crafted bringing the club or any other item; the first attack of the
   fox bringing the fox alone, and an attack of the wolf not; „Napraw” entering with its tree, in the
-  game minute the first fibre is gathered, and not in a minute that brings no tree; the first chill
+  game minute the first fibre is gathered, with „Wytwórz” where that is not yet known, and not in a
+  minute that brings no tree; the first chill
   bringing „Otul” with its tree, „Rzucanie czaru Otulina”, in the minute of the chill and not a
   minute before, the first finished exploration „Wyczuj” with its tree, and not again the chill's
   „Otul”, the first club crafted „Odnów” with its tree in the minute the craft ends, and the first
@@ -8248,20 +8254,19 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   that reads the minute; the hide carrier standing in the data with the event of a beaten wolf;
   „Wyrzuć” standing in the data with the event of a full backpack, brought in
   the game minute of a gathering after which the backpack holds as many pieces as its height, not
-  by one that leaves a place free, and nothing again once it is known. For what reveals the mushroom
-  and the herb by a tile that holds them, for a wolf beaten with no room in the backpack, for the
+  by one that leaves a place free, and nothing again once it is known; the skin, the fang, the fang
+  knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
+  in the backpack. For what reveals the mushroom and the herb by a tile that holds them, for the
   discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack fills the
   backpack or a character enters a map with it full, and for the hide carrier brought in a map run,
   which no test holds yet, an agent compares a change with the part no invariant and no test holds:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a
-    wolf beaten by a character with a full backpack bringing the leather tunic and the shield; a bear
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
     the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
     other things in the game minute its turns resolve
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
-    tile that holds it; a wolf beaten by a character with a full backpack bringing nothing, since no
-    skin reached the backpack; „Wyrzuć” brought by a full backpack only where a gathering filled it;
+    tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it;
     the first wolf beaten in a manual map run bringing its other things and not the hide carrier
 - **Origin:** none
 
@@ -8272,10 +8277,12 @@ something to do from the first second instead of watching a game that looks brok
 minutes, and the first discovery comes with the first finished exploration. The condition on nature
 energy comes with the first finished lighting, the game minute in which the energy first falls, and
 in one discovery line with „Zasil”; the only weak point is that the line is longer, and
-the player learns the condition at the moment the energy first falls. The bandage and „Wytwórz” come
+the player learns the condition at the moment the energy first falls. The bandage comes
 with the first gathered moss, the moss being what the bandage is made of, and „Opatrz” with the
 first bandage crafted, so the player is given no action to dress wounds before having a bandage; the
-condition „Zdrowie poniżej” stays with the first wolf attack (D-143). A thing that is made comes
+condition „Zdrowie poniżej” stays with the first wolf attack (D-143). „Wytwórz” comes with the first
+piece of any item that a recipe uses, whatever it was that the player picked up first, a fang left by
+a wolf included, so a player who carries a piece has the action to make something of it. A thing that is made comes
 with the first piece of what it is made of, or of a thing akin to it, so the player sees its recipe
 before making it, and the loot and what is made of it come with the first beaten attack of the
 creature that leaves it, since no gathering and no attack before it gives the player a piece.
@@ -8483,7 +8490,8 @@ its encounter resolve, whether or not the backpack had room for what the attack 
 - **Verification:** tests: what reveals each action, condition and item, the campfire and the wolf
   standing in the data beside it as one kind of revealing event — the first chill, the first
   finished exploration, a revealed tile that holds the item, the first gathered stick, berry or
-  moss, the first crafted campfire, the first piece of an item crafted, the first finished „Zapal”,
+  moss, the first piece of an item a recipe uses to enter the backpack, the first crafted campfire,
+  the first piece of an item crafted, the first finished „Zapal”,
   an attack of the wolf — and nothing standing there beside „Zawsze” and „Eksploruj”; the first
   beaten attack of a creature standing in the data as what reveals the wolf's skin and fang, the fang
   knife, the leather tunic and the hide shield, and the bear's fur and the fur tunic, the first beaten

@@ -1647,11 +1647,19 @@ const ROWS = [
     items: ["driedBerry"],
   },
   {
-    // D-121: the first gathered moss brings the bandage and „Wytwórz”.
+    // D-121: the first gathered moss brings the bandage; „Wytwórz” comes with the first piece of any
+    // item a recipe uses, not with the moss alone.
     event: { kind: "gathered", item: "moss" },
-    actions: ["craft"],
+    actions: [],
     conditions: [],
     items: ["bandage"],
+  },
+  {
+    // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack.
+    event: { kind: "ingredientCollected" },
+    actions: ["craft"],
+    conditions: [],
+    items: [],
   },
   {
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.

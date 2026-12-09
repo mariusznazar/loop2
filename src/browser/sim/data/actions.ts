@@ -335,14 +335,15 @@ export const ACTIONS = {
     icon: "gloves",
     iconTitle: "Gloves icon",
   },
-  // „Wytwórz” takes the targets of the items that hold a recipe, and its minutes from that recipe.
+  // „Wytwórz” takes the targets of the items that hold a recipe, and its minutes from that recipe; it
+  // is revealed by the first piece of an item a recipe uses to enter the backpack.
   craft: {
     label: "Wytwórz",
     group: "crafting",
     status: "Wytwarza",
     minutes: { fromTarget: "recipe" },
     itemTargets: { property: "recipe" },
-    revealedBy: { kind: "gathered", item: "moss" },
+    revealedBy: { kind: "ingredientCollected" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
   },

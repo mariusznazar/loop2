@@ -414,6 +414,13 @@ function tileHoldings(
     .map((item): Revelation => ({ kind: "tileHolds", item }));
 }
 
+/** Whether some recipe of the data uses the item. */
+function usedByARecipe(item: ItemId): boolean {
+  return Object.values(ITEMS).some((def) =>
+    def.recipe?.uses.some((use) => use.item === item),
+  );
+}
+
 /** Whether the backpack holds as many pieces as its height. */
 function backpackIsFull(run: MapRun): boolean {
   return backpackCount(run.character.backpack) >= backpackCap(run.character);
@@ -427,7 +434,9 @@ function backpackIsFull(run: MapRun): boolean {
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); a gathering
  * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
  * „Wytwórz” from the piece of its target that entered the backpack; a lighting from its successful
- * effect. The effect of an action takes hold only where the character
+ * effect; a piece of an item some recipe uses from the pieces that entered the backpack by a gathering
+ * or a patrol, or that the loot of a beaten creature took into it, and not from loot lost for want of
+ * room (D-121, D-480). The effect of an action takes hold only where the character
  * lives, so in the minute of death only the body's event happens.
  */
 function happened(
@@ -447,6 +456,9 @@ function happened(
   const resolved = eventOf(events, "combatEnded");
   if (resolved?.outcome === "creatureDefeated" && after.lastCombat)
     found.push({ kind: "beaten", creature: after.lastCombat.creatureId });
+  const looted = eventOf(events, "looted");
+  if (looted?.taken.some((piece) => usedByARecipe(piece.item)))
+    found.push({ kind: "ingredientCollected" });
 
   const finished = eventOf(events, "activityFinished");
   if (finished?.activity.kind !== "rule") return found;
@@ -460,9 +472,14 @@ function happened(
       break;
     case "gather":
     case "patrol":
-      for (const item of Object.keys(ITEMS) as ItemId[]) {
-        if (after.character.backpack[item] > before.character.backpack[item])
-          found.push({ kind: "gathered", item });
+      {
+        const entered = (Object.keys(ITEMS) as ItemId[]).filter(
+          (item) =>
+            after.character.backpack[item] > before.character.backpack[item],
+        );
+        for (const item of entered) found.push({ kind: "gathered", item });
+        if (entered.some(usedByARecipe))
+          found.push({ kind: "ingredientCollected" });
       }
       break;
     case "craftCampfire":

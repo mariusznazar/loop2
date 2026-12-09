@@ -970,6 +970,24 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
     "toolmaking",
   ]);
   assert.deepEqual(gathering.revealed.actions, ["repair"]);
+  // Without „Wytwórz” held, the fibre, a piece a recipe uses, brings it in that same minute, and „Napraw”
+  // with it.
+  const first = discover(
+    { ...nothing, actions: [] },
+    minuteRun(36, { fiber: 0 }),
+    minuteRun(36, { fiber: 1 }),
+    [
+      {
+        kind: "activityFinished",
+        minute: 1,
+        activity: {
+          kind: "rule",
+          action: { kind: "gather", resource: "fiber" },
+        },
+      },
+    ],
+  );
+  assert.deepEqual(first.revealed.actions, ["craft", "repair"]);
   const chill = discover(
     { ...nothing, actions: ["craft"] },
     minuteRun(36, {}),
