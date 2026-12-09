@@ -31,7 +31,7 @@ with it standard output holds the result alone.
 | `campaign` | Plays one player from an empty account through the game's own actions | header and summary; with `--out` also the log of each campaign |
 | `programs` | Lists the reference programs in the words the game shows the player, each headed by its label `P1`, `P2`... and its identifier: the key to the labels of the map check's table | the list; with `--out DIR` one `<identifier>.json` per program and one file of all of them in words |
 | `check-map` | Checks the maps an overlay adds against every reference program (below) | one Markdown table |
-| `progression` | Measures each map of the game against every reference program, from what the maps before it gave, with no earning loop (below) | one Markdown table, one sentence under it, and a second table that sets each map beside its opener; with `--thing-program` a third table, the comparison of each wall, and one sentence under it |
+| `progression` | Measures each map of the game against every reference program, from what the maps before it gave, with no earning loop (below) | one Markdown table, one sentence under it, a second table that sets each map beside its opener, and one line under it with the result of the check of the rules; with `--thing-program` a third table, the comparison of each wall, and one sentence under it |
 | `help` | Lists each command's flags | the usage text |
 
 Each command takes only its own flags. A flag of another command, a missing value, a repeated flag
@@ -59,6 +59,10 @@ or an unknown name stops the command with a sentence on standard error and exit 
   lists them), or the path of a program file of the game's shape.
 - `--seeds <list>`: a range `1-500`, a list `3,7,12`, or both `1-5,9`. Default `1-100`; `trace`
   takes one seed, default 1; `progression` defaults to `1-500`.
+- `--tuning-seeds <list>`: for `progression` with `--maps` only, seeds written as `--seeds` takes
+  them. The maps of `--maps` and the maps that open them are measured on these seeds, each with the
+  character the maps before it give, measured on `--seeds` (below, "Adding a rung of the ladder and
+  checking it").
 - `--chest <pairs>`: the pieces in the chest at the start, as `stick=12,berry=3`. `sweep`, `trace`
   and `loop` take the chest only from this flag; `check-map` takes it from each program's take list.
 - `--practice <pairs>` and `--ranks <pairs>`: the practice of the character's skills and the bought
@@ -289,6 +293,20 @@ program, with the character built from what the maps before it gave, solves one 
 1-500. A map is harder than the map that opens it where, measured with the opener's character, its best
 program solves a smaller share of the seeds than the best program of the map that opens it does (D-448).
 Every `no` there is a failure.
+
+A map fails too where its best program has a rule whose action a branch opens that the character built
+for the map did not buy, whether or not that rule fires in a map run (D-488): the rule does nothing, so
+the program is measured weaker than it is written. The check reads the content of the program and the
+ranks of the character, for each map of the second table, and needs no map run of its own. Under the
+second table the command always prints one line with its result, the maps checked and the maps that
+failed, named, and no branch or skill:
+
+```
+Every rule of the best program usable by the character built for its map: 29 maps checked, none failed.
+```
+
+A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
+`no` of the second table is.
 Read the share of each map's best
 row from the table. A failure of the best program says the map needs an earning loop; a pass can
 let through a map that a player without an equally good program passes more rarely.
@@ -308,10 +326,10 @@ thing gives, name the walls and the reference program that holds the thing:
 npm run --silent balance -- progression --maps forestRavine --thing-program <id> --out .runs/<name>.md
 ```
 
-Under its two tables the command then prints a third, with two rows for each map of `--maps`: first
-the best of the programs other than the one named and the holders named with `--holder-programs`, of
-those that count on the wall, then the program named, whatever map it is written for, each by its label
-alone. The command stops before any measurement where no program of the first row counts on a wall.
+Under its two tables and the line under them the command then prints a third, with two rows for
+each map of `--maps`: first the best of the programs other than the one named and the holders named
+with `--holder-programs`, of those that count on the wall, then the program named, whatever map it is
+written for, each by its label alone. The command stops before any measurement where no program of the first row counts on a wall.
 
 The holders are the other reference programs that hold the thing the wall asks for as well: the
 content of a program does not say whether it holds a thing, so the caller names them. A holder stays
@@ -378,25 +396,55 @@ npm run --silent balance -- progression --out .runs/<name>.md
 ```
 
 Run it on the data of the branch, with no overlay, every reference program and the seeds 1-500 that
-are the default. The rung passes where both hold in the two tables:
+are the default. The rung passes where all three hold:
 
 - its `Can be solved` is `yes`: its best program solves one seed or more of the 500;
-- its `Harder than the opener` is `yes`.
+- its `Harder than the opener` is `yes`;
+- the line under the second table does not name it (D-488).
 
-While tuning, narrow the run with `--maps <id>` (for example `--maps forestDeep2`, which still
-measures every map that stands before it in the data) and `--seeds 1-100`; make one full run with every map and the seeds
-1-500 at the end. Where the rung fails, change its numbers only as far as the check needs, and say in
-the request for the merge which numbers changed and why. The description of that request holds the two
-tables with their labels `P1`, `P2`... only; the programs and the attempts stay with the agent (D-428,
-D-429).
+While tuning, narrow the run with `--maps <id>` and `--tuning-seeds 1-100`:
+
+```sh
+npm run --silent balance -- progression --maps forestDeep2 --tuning-seeds 1-100 --out .runs/<name>.md
+```
+
+The run still measures every map that stands before the rung in the data, on the seeds 1-500, so the
+rung and the map that opens it are measured with the same character as in the full run: the same best
+programs of the maps before them, the same practice and the same stock. Only the rung and its opener
+are measured on the seeds 1-100. Their shares then lie near those of the full run: a share on 100 of
+the 500 seeds lies within about 9 percentage points either way of the share on all 500 for a share
+near 50 %, and within less near 0 % or 100 % (two standard deviations of a draw of 100 seeds out of
+500). Do not narrow with `--seeds 1-100`: it measures the maps before the rung on those seeds too, so
+their best programs, the practice their first solvings pay and the stocks they bring out can differ
+from the full run's, and the rung is read with another character. Make one full run with every map
+and the seeds 1-500 at the end. Where the rung fails, change its numbers only as far as the check
+needs, and say in the request for the merge which numbers changed and why. The description of that
+request holds the two tables with their labels `P1`, `P2`... only; the programs and the attempts stay
+with the agent (D-428, D-429).
+
+## Changes that need a full measurement before the merge
+
+A change of the curves of practice or the prices of the branches (D-379), of healing — the items that
+heal, „Opatrz”, „Ucisk” and the health a character regains by itself — or of the reference programs,
+`tests/sim/reference-programs.mjs`, needs before its merge one full run of `progression`, as a new
+rung does above, in which every map passes every condition: each `Can be solved` and each `Harder than
+the opener` is `yes`, and the line under the second table names no map. Such a change can move what
+the character built for a later map holds, as the practice that buys „Ucisk” for the reference program
+of Las — matecznik, with no test of the gate failing.
 
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, and the measurement of a map with its
-opener's character beside the maps that follow the opener. A map waits for every map before it, since
-it is measured with what they gave, so `progression` measures the maps one after another. The other
-commands count on one thread. The result is the same on any number of threads, to the character.
+its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a map
+candidate by candidate, and the measurement of a map with its opener's character beside the maps that
+follow the opener. A map waits for every map before it, since it is measured with what they gave, so
+`progression` measures the maps one after another; the stocks and the programs of the next map go to
+the threads before the measurements with an opener's character, which no map waits for. The manual
+runs of one candidate do not depend on the take list, so one line of them serves the stocks of every
+program of the map, each stock the one its list would get alone. Of the measurement of a map with its
+opener's character only the best program counting on the map is read, so the programs written for a
+later map are left out of it. The other commands count on one thread. The result is the same on any
+number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
 a program on the computer (`os.availableParallelism()`, here its 20 logical processors) less one, and
