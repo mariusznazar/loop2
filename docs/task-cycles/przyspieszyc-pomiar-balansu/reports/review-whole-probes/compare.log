@@ -1,4 +1,0 @@
-1 [DIFF base=0 17s new=0 6s] progression --maps forestDeep --seeds 1-10 --jobs 1
-2 [DIFF base=0 109s new=0 35s] progression --maps wasteland --seeds 1-10
-3 [same base=0 28s new=0 16s] check-map --overlay balance/overlays/example.json --programs forestBest,forestNaive --jobs 1
-done
