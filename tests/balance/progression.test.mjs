@@ -424,41 +424,66 @@ test("a map whose best program solves one seed of eight, a share far below a fif
 });
 
 // Catches a map that passes though its best program has a rule its built character cannot use, a map
-// that fails though the character bought the branch, and the line under the two tables that leaves out
-// the maps checked, the maps failed or the name of a failed map. The patrol program is the best of
-// Las — głębiej here, as the empty program solves nothing, and the branch its patrol needs costs three
-// points, which 160 practice of gathering buys and no practice does not.
+// that fails though the character bought the branch, a check that reads the practice given to the
+// measurement in place of the practice of the character built for the map, and the line under the two
+// tables that leaves out the maps checked, the maps failed or the names of the failed maps. The patrol
+// program is the best of Las — głębiej and Las — wataha here, as the other two programs solve nothing
+// there, and the branch its patrol needs costs three points, which 160 practice of gathering buys: the
+// 100 given buy none alone, and do with what Skraj lasu and Las pay by forestBest.
 // decision: D-488 "In one measurement of the balance instrument in its mode `progression`, a map fails where its best reference program has in its content a rule whose action a branch opens that the character built for the map did not buy"
 // decision: D-488 "Under the two tables of the measurement the mode always prints one line with the result of this check"
 test("a map fails where its best program has a rule whose action a branch opens that the character built for it did not buy, and the line under the two tables says so", async () => {
-  const measured = async (practice) => {
+  const patrolRank = (practice) =>
+    skillsFor(forestDeepSettledPatrol, practice).smallItemGathering.ranks
+      .patrol ?? 0;
+  const measured = async (practice, mapIds) => {
     const result = await measureProgression({
-      mapIds: ["forestDeep"],
+      mapIds,
       seeds: SEEDS,
-      programIds: ["forestDeepSettledPatrol", "emptyProgram"],
+      programIds: ["forestDeepSettledPatrol", "forestBest", "emptyProgram"],
       practice,
     });
-    const [deep] = result.maps;
-    assert.equal(deep.bestProgramId, "forestDeepSettledPatrol", "precondition");
+    for (const map of result.maps)
+      assert.equal(
+        map.bestProgramId,
+        "forestDeepSettledPatrol",
+        "precondition",
+      );
     const line = renderProgression(result).trimEnd().split("\n").at(-1);
-    const ranks = skillsFor(forestDeepSettledPatrol, deep.practiceIn)
-      .smallItemGathering.ranks;
-    return { deep, line, patrol: ranks.patrol ?? 0 };
+    return { maps: result.maps, line };
   };
-  const without = await measured({});
-  assert.equal(without.patrol, 0, "precondition: the rank is not bought");
-  assert.equal(without.deep.usesEveryRule, false);
-  assert.match(without.line, /1 map checked, 1 failed: Las — głębiej\.$/);
-  const bought = await measured({ smallItemGathering: 160 });
-  assert.equal(bought.patrol, 1, "precondition: the rank is bought");
-  assert.equal(bought.deep.usesEveryRule, true);
+  const without = await measured({}, ["forestDeep", "forestPack"]);
+  for (const map of without.maps) {
+    assert.equal(patrolRank(map.practiceIn), 0, "precondition: not bought");
+    assert.equal(map.usesEveryRule, false, map.mapName);
+  }
+  assert.match(
+    without.line,
+    /2 maps checked, 2 failed: Las — głębiej, Las — wataha\.$/,
+  );
+  const given = { smallItemGathering: 100 };
+  const bought = await measured(given, ["forestDeep"]);
+  const [deep] = bought.maps;
+  assert.equal(
+    patrolRank(given),
+    0,
+    "precondition: the practice given buys none",
+  );
+  assert.equal(
+    patrolRank(deep.practiceIn),
+    1,
+    "precondition: the built one does",
+  );
+  assert.equal(deep.usesEveryRule, true);
   assert.match(bought.line, /1 map checked, none failed\.$/);
 });
 
 // Catches tuning seeds that reach the maps before a tuned map, so that its character is built from
-// fewer seeds than the measurement's, and a tuned map or its opener measured on other seeds than them.
+// fewer seeds than the measurement's, and a tuned map, its measurement with the opener's character or
+// its opener measured on other seeds than them. On the seeds 9 to 11 Skraj lasu, which opens Las, and
+// Las with its character give other shares than on the measurement's seeds 1 to 8.
 test("with tuning seeds a map and its opener are measured on them, with the character the maps before it give on the measurement's seeds", async () => {
-  const tuningSeeds = seedRange(1, 4);
+  const tuningSeeds = seedRange(9, 11);
   const options = { mapIds: ["forest"], seeds: SEEDS, programIds: FEW };
   const plain = await measureProgression(options);
   const tuned = await measureProgression({ ...options, tuningSeeds });
@@ -470,11 +495,11 @@ test("with tuning seeds a map and its opener are measured on them, with the char
     forest.practiceIn,
     "precondition: the maps before measured on the tuning seeds give another character",
   );
-  const shareOn = (mapId, programId, practice, chest) =>
+  const shareOn = (mapId, programId, practice, chest, seeds = tuningSeeds) =>
     sweep({
       mapId,
       program: REFERENCE_PROGRAMS[programId],
-      seeds: tuningSeeds,
+      seeds,
       skills: skillsFor(REFERENCE_PROGRAMS[programId], practice),
       chest,
     }).summary.solvedShare;
@@ -486,14 +511,33 @@ test("with tuning seeds a map and its opener are measured on them, with the char
       row.programLabel,
     );
   }
-  // Skraj lasu, which opens Las, has no map before it, so its character holds no practice and no stock.
-  const edgeShares = ["forestBest", "emptyProgram"].map((programId) =>
-    shareOn("forestEdge", programId, {}, {}),
+  // Skraj lasu, which opens Las, has no map before it, so its character holds no practice and no
+  // stock, and the programs that count on it are those written for it.
+  const openerBest = (mapId, programIds, seeds) =>
+    Math.max(
+      ...programIds.map((programId) =>
+        shareOn(mapId, programId, {}, {}, seeds),
+      ),
+    );
+  const onEdge = ["forestBest", "emptyProgram"];
+  assert.notEqual(
+    openerBest("forestEdge", onEdge, tuningSeeds),
+    openerBest("forestEdge", onEdge, SEEDS),
+    "precondition: the opener's share differs on the tuning seeds",
   );
-  assert.equal(forest.openerBestShare, Math.max(...edgeShares));
+  assert.notEqual(
+    openerBest("forest", FEW, tuningSeeds),
+    openerBest("forest", FEW, SEEDS),
+    "precondition: the share of Las with the opener's character differs on the tuning seeds",
+  );
+  assert.equal(
+    forest.openerBestShare,
+    openerBest("forestEdge", onEdge, tuningSeeds),
+  );
+  assert.equal(forest.withOpenerShare, openerBest("forest", FEW, tuningSeeds));
   assert.deepEqual(tuned.seeds, tuningSeeds);
   const text = renderProgression(tuned);
-  assert.ok(text.includes("| Solved (seeds 1-4) |"), text);
+  assert.ok(text.includes("| Solved (seeds 9-11) |"), text);
   assert.ok(text.includes("before it, measured on seeds 1-8,"), text);
 });
 
