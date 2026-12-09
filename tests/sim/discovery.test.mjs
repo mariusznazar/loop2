@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { backpackCap, newGear } from "../../dist/browser/sim/character.js";
 import {
@@ -743,6 +744,33 @@ test("a wolf beaten with room in the backpack brings „Wytwórz” with its ski
   const lost = discover(START, full.before, full.after, full.events);
   assert.deepEqual(lost.revealed.items, WOLF_ITEMS);
   assert.ok(!lost.revealed.actions.includes("craft"));
+});
+
+test("loot that holds a piece no recipe uses beside one a recipe uses brings „Wytwórz” where the second is taken, and not where only the first is taken for want of room", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // No row of the data leaves a piece no recipe uses beside one that a recipe uses, so a row of a mushroom and a fang is laid on the wolf.
+  const row = CREATURES.wolf.loot;
+  CREATURES.wolf.loot = [
+    { item: "mushroom", count: 1 },
+    { item: "wolfFang", count: 1 },
+  ];
+  try {
+    const room = beatenWolfMinute({});
+    assert.equal(room.after.character.backpack.wolfFang, 1, "precondition");
+    const both = discover(START, room.before, room.after, room.events);
+    assert.ok(both.revealed.actions.includes("craft"), "the fang is taken");
+
+    const tight = beatenWolfMinute({ stone: 14 });
+    assert.equal(tight.after.character.backpack.mushroom, 1, "precondition");
+    assert.equal(tight.after.character.backpack.wolfFang, 0, "precondition");
+    const first = discover(START, tight.before, tight.after, tight.events);
+    assert.ok(
+      !first.revealed.actions.includes("craft"),
+      "only the mushroom is taken",
+    );
+  } finally {
+    CREATURES.wolf.loot = row;
+  }
 });
 
 test("a gathering that misses reveals nothing", () => {
