@@ -351,9 +351,8 @@
 
 /*
  * The band of a discovery above the program on the screen of a map run (D-122): its text in the role
- * `discovery` (D-39) with a bar at its left in the colour of that text (D-279), then the two shared
- * buttons, and under them, while „Dodaj regułę z tym” is disabled, the reason (D-313). The end-of-run
- * window writes the same band in its own classes (D-313).
+ * `discovery` (D-39) with a bar at its left in the colour of that text (D-279), then the shared
+ * button „Wznów”. The end-of-run window writes the same text in its own classes.
  */
 .discovery-band,
 .end-window-discovery {
@@ -374,19 +373,6 @@
   padding-left: var(--space-s);
   border-left: var(--bar-width) solid currentColor;
   color: var(--discovery);
-}
-
-/*
- * The reason at the disabled „Dodaj regułę z tym” (D-313) stands under the row of the buttons, on a
- * line of its own, in `text-secondary` as the reason of any disabled control (styleguide, D-289, D-40),
- * not in `warning`.
- */
-.discovery-band-reason,
-.end-window-discovery-reason {
-  flex: 0 0 100%;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 /*

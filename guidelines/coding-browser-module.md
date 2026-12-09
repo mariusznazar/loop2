@@ -40,7 +40,6 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/credits.ts`                      | copy        | —        |
 | `src/browser/view/discovery-band-text.ts`          | copy        | —        |
 | `src/browser/view/discovery-band.tsx`              | copy        | —        |
-| `src/browser/view/discovery-rule.ts`               | copy        | —        |
 | `src/browser/view/email-confirmation.ts`           | copy        | —        |
 | `src/browser/view/email-status.ts`                 | copy        | —        |
 | `src/browser/view/end-question.tsx`                | copy        | —        |

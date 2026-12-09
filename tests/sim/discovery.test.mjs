@@ -898,7 +898,7 @@ test("a span that meets no discovery leaves the game unpaused and holding no dis
 });
 
 test("real time passed across the first chill ends at minute 84 paused with no carry, moves nothing more until the player goes on, and going on clears the discovery", () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   for (const realMs of [84500, 100000]) {
     const stopped = passRealTime(sentNew(), realMs);
     assert.equal(stopped.state.run.minute, 84, `real time ${realMs}`);
@@ -917,7 +917,7 @@ test("real time passed across the first chill ends at minute 84 paused with no c
 });
 
 test("a pause the player sets keeps what the last minute revealed, and going on clears it", () => {
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   const stopped = advanceMinutes(sentNew(), 100).state;
   const pausing = setPaused(stopped, true);
   const held = pausing.state;
@@ -929,7 +929,7 @@ test("a pause the player sets keeps what the last minute revealed, and going on 
 });
 
 test("restart, end and send clear what the last minute revealed, and a new game holds none", () => {
-  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until „Restart” or „Zakończ”"
+  // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button, until „Restart” or „Zakończ”"
   assert.equal(newGame().discovery, null);
   const stopped = advanceMinutes(sentNew(), 100).state;
   assert.deepEqual(stopped.discovery, CHILL_REVEALED);

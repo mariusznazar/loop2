@@ -8304,12 +8304,12 @@ When something is discovered in a map run the player starts, the map run stops i
 as after „Pauza”: the clock in the header reads „Minuta {game minute} (pauza)”, and the player goes
 on with „Wznów”. A band in
 the role `discovery` above the program names what was discovered and the program rule the game
-wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose
+wrote, the discoveries of one game minute in one band, with „Wznów”, whose
 „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the
 scene keeping its colours, and what it named enters the chronicle. Where
 the map run ends in a completion or a character's death in the game minute of a discovery, the
 end-of-run window (D-368) takes the place of the pause and names that discovery in its part about
-what happened, with the text of the band in the role `discovery` and with „Dodaj regułę z tym”, until
+what happened, with the text of the band in the role `discovery` and with no button, until
 „Restart” or „Zakończ”, and the band does not stand.
 
 - **Scope:** simulation, browser-view
@@ -8318,12 +8318,12 @@ what happened, with the text of the band in the role `discovery` and with „Dod
 - **Verification:** invariants: player-map-run-pace. tests: at a stop at a discovery the clock
   reading „Minuta {game minute} (pauza)” and losing „ (pauza)” at „Wznów”; the band above the
   program, outside the world area and the area under it, naming what was discovered and the rule
-  the game wrote, one discovery for the game minute, with „Dodaj regułę z tym” and „Wznów”, whose
+  the game wrote, one discovery for the game minute, with „Wznów” alone, whose
   „Wznów” does what the header's does; the band standing until the player goes on, through a pause
   of the player and „Wróć”; the scene in its colours at the stop; the band's text entering the
   chronicle; a completion or a death in the game minute of a discovery leaving the discovery held
-  until „Restart” or „Zakończ”, the end-of-run window naming it with the band's text and „Dodaj
-  regułę z tym” and no „Wznów”, and no band standing. For the role of the band and of the window's
+  until „Restart” or „Zakończ”, the end-of-run window naming it with the band's text and no button,
+  „Wznów” included, and no band standing. For the role of the band and of the window's
   text of a discovery, an agent compares a change with the part no invariant and no test holds:
   - complies: the text of the band above the program and the text naming a discovery in the
     end-of-run window, both in the role `discovery`
@@ -8339,7 +8339,10 @@ coloured, motionless image. A discovery
 concerns the program, so it stands above the program, and the chronicle keeps it after the player
 goes on, as one entry for the band of one game minute, with the whole text of the band and no
 buttons, and the rule the game wrote after it; the cost is a long entry that wraps over several
-lines in the area of the chronicle. A map run that ends in the game minute of a discovery has nothing to go on to, so the
+lines in the area of the chronicle. The band and the window hold no button that writes a rule from the
+discovery: the game cannot know where in the player's program a rule made of what was just
+discovered makes sense, so the player writes it with „+ reguła” (D-124), at the place of their choice,
+and the band names only the rule the game wrote itself. A map run that ends in the game minute of a discovery has nothing to go on to, so the
 end-of-run window stands in place of the pause, and the player still reads what that game minute
 discovered, which enters the Understanding as any discovery does; only the window names it, so the
 same discovery does not stand on the screen twice, and a death is treated as a completion is. Accepted
@@ -8353,15 +8356,19 @@ the end the game has already discovered the first chill, exploration, a stick, a
 berry, since a chill and hunger reset the streak, and what is left in Las is the exploration that in
 the minute of the completion reveals for the first time a tile with moss or fibre (that the game
 knows the first campfire earlier too was estimated from the game's numbers, not checked).
-*Rejected:* a stop at a discovery as a game state of its own, with a button of its own for going
+*Rejected:* a button „Dodaj regułę z tym” in the band and in the window, writing a rule made of the
+discovery at the end of the copy's first rule group — it writes at a place the player did not
+choose and does not say what it does; the same button with the player choosing the group and the
+position of the rule — a new interaction to design, the dearest way; no button and a fixed sentence
+at each discovery that says to write the rule where it fits the program — it repeats the hint of the
+discovery (D-482) at every discovery and puts new text in the game's data; a stop at a discovery as a game state of its own, with a button of its own for going
 on; the end of a map run with no word of the discovery made in its game minute — the player
 would not learn what that game minute discovered, though the discovery would still enter the
 Understanding; the band standing as before, with no „Wznów”, and
 the window silent on the discovery — the end would not name the discovery of its own game minute, and
 after a death the player would learn of it only after closing the window, the two ends behaving
 differently; the window naming the discovery while the band stands too — the same discovery twice on
-the screen; the window naming the discovery without „Dodaj regułę z tym” — after the end the player
-adds a rule from the discovery only with the ordinary editor; the scene greyed at a stop at a discovery, as at a
+the screen; the scene greyed at a stop at a discovery, as at a
 pause — it would dim the moment of the reward; fire and mage going on moving at a stop at a
 discovery — the world would move while game time stands, which the game this one follows
 deliberately avoided; a separate entry in the chronicle for each thing of the band in the same game
@@ -8562,69 +8569,6 @@ rename; the copy's first rule group as it stands — false after another group i
 the group is deleted; a note in the game state that the game wrote the rule — it changes the shape
 of the saved game state, which raises its version and discards every saved game state of the
 players (D-206), for one sentence of the band.
-
-### D-313 — What does „Dodaj regułę z tym” do?
-
-„Dodaj regułę z tym” in the band of a discovery adds a program rule at the end of the copy's first
-rule group and opens the window of the rule on the field it filled from the discovery: where the
-discovery holds an action that takes no target or one the rule panel offers a target for, the rule is
-„Zawsze → {the first such action}” and the window opens on the action, the action's target, where it
-takes one, being the first target that matches an item of the same discovery, else the first target
-the rule panel offers for that action. Where the discovery holds no such action but a condition that
-takes no target or one the rule panel offers a target for, the rule is „{the first such condition}
-→ Eksploruj”, the condition's number and target being those a pick of that condition in the rule
-panel gives, and the window opens on the condition; where it holds neither, the button does what
-„+ reguła” does (D-124). Where the copy holds no rule group, the button is disabled.
-
-The same button
-stands in the end-of-run window where the window names a discovery of the game minute of the end
-(D-122), and there it closes the end-of-run window and does what it does in the band.
-
-Wherever the button is disabled, in the band or in the end-of-run window, a reason for it stands at
-the button for as long as it is disabled, its words in the game's data (D-18).
-
-- **Scope:** browser-view
-- **Based on:** none
-- **Relations:** derives from D-122 · derives from D-124 · derives from D-306
-- **Verification:** tests: the rule „Zawsze → {the first action}” added at the end of the copy's
-  first rule group, not to a group of its own nor to a saved program, its target the first item of
-  the discovery that matches it or else the first target the rule panel offers, an action no one
-  can pick a target for giving way to the next, and the window of the rule opened under the new rule
-  on the action; where the discovery holds no such action, „{the first condition} → Eksploruj” with
-  the number and target a pick of that condition gives, a condition no one can pick a target for
-  giving way to the next, and the window opened on the condition; „Zawsze → Eksploruj” with the
-  window on the condition where the discovery holds neither; the button disabled where the copy holds
-  no rule group, in the band and in the end-of-run window; the same button in the end-of-run window
-  that names a discovery, closing the end-of-run window and then adding the rule with its window
-  open; a reason at the disabled button, in the band under its buttons and in the end-of-run window,
-  which the button names, that of the window saying to close it, both the words of the game's data,
-  and none while the button is enabled. For where the words of the reason stand in the code, an
-  agent compares a change with the part no test holds:
-  - complies: the reason of the band and that of the end-of-run window read from the game's data
-  - violates: the words of the reason written in the code of a screen
-- **Origin:** none
-
-*Rationale:* the words „z tym” promise a rule made of what was just discovered, so the button writes
-the discovery into the rule and opens the panel where the player goes on writing, and „Odkryto:
-Zbierz, Patyk.” gives „Zawsze → Zbierz — patyk” at once. An action or condition that needs a target
-the rule panel offers none for gives way to the next one, because a rule without the target it needs
-cannot be written, and a button left greyed there would refuse a discovery for which the decision
-gives a rule; so the button writes only a rule the window of the rule can show filled. Accepted with it: a
-rule of acting on the list of discoveries, the adding setting the streak to zero as every change of the copy does
-(D-131); a player who deleted every rule group in the pause adds a group before using the button. The window
-offers the same button because the discovery of the game minute of an end is named there alone, and
-the end-of-run window closes so that the window of the rule it opens is seen under its row.
-*Rejected:* no reason at the disabled button, on the ground that „+ reguła” is never disabled
-(D-124) — the only disabled button that adds a rule would keep no reason; the button doing what „+ reguła” does — the words „z tym” promise more; the button left
-for later — the band would lack the button D-122 gives it; the target always the first of the grid,
-whatever was discovered — „Odkryto: Zbierz, Patyk.” could give „Zbierz — jagoda”; the window naming the
-discovery of the end without the button — after the end the player adds a rule from the discovery only
-with the ordinary editor; the band of the discovery left standing beside the window, so that the same
-discovery stands on the screen twice (D-122); the band left standing under the window and the window
-silent on the discovery after a death — the player learns of the discovery only after closing the
-window, and the two ends behave differently. A disabled button says why, so that a player who
-deleted every rule group learns what keeps the button off; the reason is no hint of the tutorial
-(D-482) and stays as long as the button is disabled.
 
 ## How a program runs: rules, actions and conditions
 
@@ -10827,7 +10771,7 @@ leaving the field does. Accepted with it: in the phone layout a stray tap on a c
 of the copy at once and sets the streak of the map run to zero, where a window that kept its changes
 until they were confirmed would let the player drop it at no cost.
 *Rejected:* the window keeping its changes until „Gotowe” writes them into the program in one move
-and „✕” drops them — a move more at every edit, D-313 changed, and an edit giving one entry of the
+and „✕” drops them — a move more at every edit, and an edit giving one entry of the
 chronicle, for a mistaken pick that could be dropped before it resets the streak; the window closing by itself after the last field — a fix takes opening it again; greyed
 cells out of the keyboard's reach; the closing at a move to another group staying, with this
 decision naming it beside the deleting of a rule — two sentences and no change of the code, but the
@@ -14239,6 +14183,7 @@ the closing of a hint that is still seen.
 | D-80 | withdrawn: it repeated, for a game parameter, the rule of the testing guidelines that D-73 adopts and D-82 supplies, that an expectation never comes from what the code gives today; the rule stands in `guidelines/testing.md`, in "Where the expected value comes from" | none |
 | D-251 | withdrawn: a manual run of a solved map takes its equipment from the chest and brings its loot out to it as an earning loop does (D-189), so no rehearsal takes a supply the earning loop would not get, and the card of a map has nothing to mark | none |
 | D-254 | withdrawn when it was taken for an instruction to the agent; its question, how an agent operates the game as a player does, is answered again by D-417 | D-417 |
+| D-313 | withdrawn: the button „Dodaj regułę z tym” it describes is gone from the band of a discovery and from the end-of-run window, because the game cannot know where in the player's program a rule made of the discovery belongs; the player writes the rule with „+ reguła” (D-124) at the place of their choice | none |
 | D-357 | withdrawn when it was taken for an instruction to the agent; its question, where the screenshots a task cycle shows the human lie and how the request embeds them, is answered again by D-418 | D-418 |
 | D-358 | withdrawn when it was taken for an instruction to the agent; its question, who puts a screenshot into the repository for screenshots, is answered again by D-419 | D-419 |
 | D-359 | withdrawn when it was taken for an instruction to the agent; its question, from which session an agent may use Playwright MCP, is answered again by D-420 | D-420 |

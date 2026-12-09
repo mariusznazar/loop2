@@ -2251,10 +2251,10 @@ w pliku tokenów, a kod kroniki w `src/browser/view/tabs-area.tsx`.
 
 ### The end-of-run window
 
-- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-313 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279 · D-396
+- **Decision:** D-368 · D-311 · D-322 · D-173 · D-132 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-44 · D-45 · D-275 · D-276 · D-285 · D-370 · D-39 · D-40 · D-43 · D-46 · D-47 · D-279 · D-396
 - **Invariant:** none
-- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”; przy kopii bez grupy reguł pod wyłączonym „Dodaj regułę z tym” w `text-secondary` powód, który każe zamknąć okno i dodać grupę, a w pasku odkrycia pod jego przyciskami powód o „+ dodaj grupę”.
-- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie; wyłączony „Dodaj regułę z tym” bez powodu, z powodem w `warning` albo z powodem, który znika, gdy przycisk dalej jest wyłączony.
+- **Good:** Okno po śmierci z tytułem „Mag zamarzł” w `text-strong` na `panel`, nad nim pasek menu i wiersz ostrzeżeń, pod nim przyciski „Restart”, „Zakończ” i „Otwarte: …” stojące w polu widzenia, gdy sekcje się przewijają; Escape zamyka okno, a nagłówek ekranu ma wtedy „Koniec przejścia”; odkrycie z końca przejścia nazwane w oknie samym tekstem w `discovery`, bez przycisku.
+- **Bad:** Okno przykrywające pasek menu; okno z zasłoną za sobą; przycisk zrobiony w oknie osobnym `<button>` albo z czcionką Geist Mono; pasek czasu w roli, której nie ma w tabeli Roles; Escape czytany na dokumencie; przycisk przy tekście odkrycia w oknie.
 
 Okno końca przejścia, `src/browser/view/end-window.tsx`, jest pierwszym oknem
 nad ekranem gry. Otwiera się samo, gdy przejście ręczne kończy się śmiercią
@@ -2299,8 +2299,6 @@ Jak się zamyka i otwiera:
   zamiast tego zamykają okno i stawiają pytanie „Zapisać, odrzucić, wrócić?”
   w panelu kopii; okno nie stoi, póki pytanie stoi, i po „Wróć” zostaje
   zamknięte, aż gracz otworzy je przyciskiem „Koniec przejścia” (D-173).
-- „Dodaj regułę z tym” zamyka okno i otwiera okno reguły pod wierszem reguły
-  (D-313).
 
 Jak role, czcionka i wspólne kontrolki składają okno; żadna część nie dostaje
 nowej roli ani wartości:
@@ -2311,8 +2309,8 @@ nowej roli ani wartości:
   zadziałały ani razu” w `text-label`.
 - Wiersz tego, co koniec dał albo kosztował, jest w `text-secondary`, a w
   `danger`, gdy wskrzeszenie nie miało żadnego użycia (D-185, D-216). Odkrycie stoi w
-  `discovery` z belką w kolorze tego tekstu (D-279), jak pasek odkrycia, i ze
-  wspólnymi przyciskami (D-122, D-313).
+  `discovery` z belką w kolorze tego tekstu (D-279), jak pasek odkrycia, i bez
+  przycisku (D-122).
 - „Ostatnie minuty” i akapit ostatniego starcia stoją czcionką Geist Mono jak
   kronika (D-46), minuta w `text-label`, a tekst wpisu w roli swojego rodzaju
   jak w kronice (reguła The chronicle of a map run). Reszta okna stoi czcionką
@@ -2327,22 +2325,14 @@ nowej roli ani wartości:
   nie `--bar-width`. Kawałki mają jeden kolor, `text`, i odróżnia je kolejność,
   szczelina, długość i legenda pod paskiem w tej samej kolejności co kawałki;
   serii wypełnień ani koloru przy pozycji legendy nie ma.
-- Wszystkie przyciski okna — „✕”, „Restart”, „Zakończ”, „Otwarte: …” i „Dodaj
-  regułę z tym” — to wspólne przyciski `ReactButton` (D-44): okno nie tworzy
-  własnego elementu `<button>`, nie ustawia ich czcionki i nie zmienia ich
-  wyglądu. „Restart” i „Zakończ” są przyciskami niszczącymi, pozostałe zwykłymi;
-  „Dodaj regułę z tym” jest wyłączony, gdy kopia nie ma grupy reguł, a w oknie
-  nie ma akcji pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym
-  planie wyprawy stoi obok „Restart” w `warning` (D-188).
-- Dopóki „Dodaj regułę z tym” jest wyłączony, w pasku odkrycia nad programem
-  (D-122) i w tym oknie, w sekcji odkrycia, stoi przy nim powód (D-313): pod
-  rzędem przycisków odkrycia, w pasku pod „Dodaj regułę z tym” i „Wznów”, w oknie
-  pod „Dodaj regułę z tym”, w `text-secondary`, jak powód wyszarzonej kontrolki,
-  nie w `warning`. Przycisk nazywa powód swoim opisem (`aria-describedby`). Tekst
-  powodu stoi w danych gry, a powód nie jest podpowiedzią samouczka: nie ma „✕”
-  i nie znika, póki przycisk jest wyłączony. W oknie „+ dodaj grupę” jest zakryte,
-  a przycisk okna najpierw je zamyka, więc powód w oknie mówi o zamknięciu okna.
-  W obu układach powód stoi tak samo (D-396).
+- Wszystkie przyciski okna — „✕”, „Restart”, „Zakończ” i „Otwarte: …” — to
+  wspólne przyciski `ReactButton` (D-44): okno nie tworzy własnego elementu
+  `<button>`, nie ustawia ich czcionki i nie zmienia ich wyglądu. „Restart” i
+  „Zakończ” są przyciskami niszczącymi, pozostałe zwykłymi; w oknie nie ma akcji
+  pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym planie wyprawy
+  stoi obok „Restart” w `warning` (D-188). Przy tekście odkrycia nie stoi żaden
+  przycisk, bo grze nie wiadomo, w którym miejscu programu gracza reguła z tego,
+  co odkryto, ma sens; regułę gracz dopisuje przez „+ reguła” (D-122, D-124).
 
 Fokus:
 

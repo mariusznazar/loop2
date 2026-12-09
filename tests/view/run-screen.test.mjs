@@ -1,4 +1,4 @@
-// The screen of a map run in React (D-311, D-281, D-282, D-19, D-122, D-313) on jsdom through
+// The screen of a map run in React (D-311, D-281, D-282, D-19, D-122) on jsdom through
 // tests/view/page-document.mjs (D-264): the header over three areas — the world, the program with
 // the band of a discovery above the program panel, and third the area under the drawing with the
 // tabs „Kronika” and „Teren” and the chronicle or the table of revealed tiles (D-346) — drawn from
@@ -38,10 +38,6 @@ const REAL_MS = 1760000000000;
 const ALWAYS_EXPLORE = {
   condition: { kind: "always" },
   action: { kind: "explore" },
-};
-const ALWAYS_WANDER = {
-  condition: { kind: "always" },
-  action: { kind: "wander" },
 };
 
 const all = (root) => [root, ...root.querySelectorAll("*")];
@@ -434,74 +430,11 @@ test("an open rule panel stands in the program under its header, the tabs and th
   });
 });
 
-// D-313, D-131. Catches „Dodaj regułę z tym”
-// not reaching the panel, the rule added to a saved program or to a group of its own, the panel
-// opened outside the program, not under the new rule's row, or on the condition, the tabs taken away
-// by it, and the streak left as it stood.
-test("at the first chill „Dodaj regułę z tym” adds „Zawsze → Wędruj” at the end of the copy's group, opens its panel in the program under the new rule on the action, the tabs stand, and the streak goes to zero", async () => {
-  // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
-  // decision: D-311 "The screen of a map run has two columns under one header"
-  // decision: D-313 "„Dodaj regułę z tym” in the band of a discovery adds a program rule at the end of the copy's first rule group"
-  await withPage(async (page) => {
-    const chilled = firstChill();
-    assert.deepEqual(
-      chilled.run.copy.program.groups[0].rules.map(({ condition, action }) => ({
-        condition,
-        action,
-      })),
-      [ALWAYS_EXPLORE],
-      "precondition: the copy holds the rule the game wrote",
-    );
-    // The cold of the first chill has already set the real streak to zero, so a streak set by hand
-    // shows that the button itself zeroes it (D-131).
-    const game = await wiredScreen(page, {
-      ...chilled,
-      run: { ...chilled.run, streak: 40 },
-    });
-    const [, program, area] = areasOf(game.screen.element);
-    await press(buttonNamed(program, "Dodaj regułę z tym"));
-
-    assert.deepEqual(game.acts, ["editCopy"]);
-    const group = game.state.run.copy.program.groups[0];
-    assert.equal(game.state.run.copy.program.groups.length, 1, "no new group");
-    assert.deepEqual(
-      group.rules.map(({ condition, action }) => ({ condition, action })),
-      [ALWAYS_EXPLORE, ALWAYS_WANDER],
-    );
-    assert.equal(game.state.run.streak, 0);
-    const panel = byClass(program, "rule-panel")[0];
-    assert.ok(panel && shown(panel), "the panel stands in the program");
-    assert.equal(
-      panel.querySelector(".rule-panel-heading")?.textContent,
-      "Reguła 1.2 w grupie „Program”",
-    );
-    assert.ok(
-      program
-        .querySelector('[data-rule="2"]')
-        .nextElementSibling.contains(panel),
-      "right under the row of the new rule",
-    );
-    assert.equal(
-      byClass(area, "rule-panel").length,
-      0,
-      "not in the tabs' area",
-    );
-    assert.ok(byClass(area, "tabs").find(shown), "the tabs stand beside it");
-    const focused = page.document.activeElement;
-    assert.ok(panel.contains(focused), "the focus is in the panel");
-    assert.equal(
-      focused.closest('[role="group"]')?.getAttribute("aria-label"),
-      "Czynność",
-      "the panel is open on the action",
-    );
-  });
-});
-
 // D-122. Catches the band's „Wznów” doing anything other than the header's one
 // resumption, and the band standing after it.
 test("„Wznów” of the band goes on as the header's „Wznów” does, and the band goes", async () => {
   // decision: D-122 "When something is discovered in a map run the player starts, the map run stops in the same pause as after „Pauza”: the clock in the header reads „Minuta {game minute} (pauza)”, and the player goes on with „Wznów”"
-  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Dodaj regułę z tym” and „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on"
   await withPage(async (page) => {
     const game = await wiredScreen(page, firstChill());
     const [, program] = areasOf(game.screen.element);
@@ -1122,38 +1055,6 @@ test("the buttons of the window ask for „Restart”, „Zakończ” and the op
     await inAct(() => again.screenState.entered());
     await press(buttonNamed(expectWindowIn(again.screen), "Restart"));
     assert.deepEqual(again.acts, ["restart"]);
-  });
-});
-
-// D-313. Catches the window left standing over the rule panel „Dodaj regułę z tym”
-// opens, and the rule added before the window closes, which would give the panel no room to focus.
-test("„Dodaj regułę z tym” of the window closes the window and then does what the panel's button does: the rule is added and its panel stands open", async () => {
-  // decision: D-313 "The same button stands in the end-of-run window"
-  await withPage(async (page) => {
-    const chilled = firstChill();
-    const game = await wiredScreen(page, completedRun(chilled));
-    await inAct(() => game.screenState.entered());
-    const discovery = byClass(
-      expectWindowIn(game.screen),
-      "end-window-discovery",
-    )[0];
-    assert.ok(discovery, "precondition: the window names the discovery");
-    await press(buttonNamed(discovery, "Dodaj regułę z tym"));
-    assert.deepEqual(game.acts, ["closeWindow", "editCopy"], "in this order");
-    assert.equal(windowIn(game.screen), undefined);
-    assert.equal(coveredState(game.screen), false);
-    const [, program] = areasOf(game.screen.element);
-    assert.equal(
-      game.state.run.copy.program.groups[0].rules.length,
-      2,
-      "one rule added",
-    );
-    const panel = byClass(program, "rule-panel")[0];
-    assert.ok(panel && shown(panel), "its panel stands open in the program");
-    assert.ok(
-      panel.contains(page.document.activeElement),
-      "the focus is in the panel, not on the header",
-    );
   });
 });
 

@@ -361,7 +361,7 @@ test("a pick of „Wytwórz” moves on to the field of its target, the bandage 
     await press(rowOf(page.root, 1).querySelector(".rule-condition"));
     await press(cellNamed(panelOf(page.root), "Zawsze"));
     await press(cellNamed(panelOf(page.root), "Wytwórz"));
-    // The verb takes the first target the pick offers, the rope (D-313), and the pick moves on to its field.
+    // The verb takes the first target the pick offers, the rope, and the pick moves on to its field.
     assert.deepEqual(editor.commits[0].groups[0].rules[0].action, CRAFT_ROPE);
     const targets = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
     assert.equal(

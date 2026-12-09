@@ -124,8 +124,6 @@ type ReactButtonCommon = {
   expanded?: boolean;
   /** The id of the block the button opens and closes, while that block stands; left out, it names none. */
   controls?: string;
-  /** The id of the element that gives the reason the button is disabled; left out, it names none. */
-  describedBy?: string;
   /**
    * Given, the button is one of a group and says whether it is the selected one; left out, it
    * belongs to no group and says nothing of selection.
@@ -193,7 +191,6 @@ export function ReactButton(props: ReactButtonProps) {
     submit,
     expanded,
     controls,
-    describedBy,
     selected,
     waitingText,
     disabled,
@@ -215,7 +212,6 @@ export function ReactButton(props: ReactButtonProps) {
       }
       aria-expanded={expanded}
       aria-controls={controls}
-      aria-describedby={describedBy}
       aria-pressed={selected === undefined ? undefined : selected}
       aria-busy={waiting ? "true" : undefined}
       disabled={waiting || disabled}

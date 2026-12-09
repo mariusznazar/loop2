@@ -90,10 +90,3 @@ export const HINTS = {
 } as const satisfies Record<string, HintDef>;
 
 export type HintId = keyof typeof HINTS;
-
-/** Why „Dodaj regułę z tym” is disabled, where it stands: the band of a discovery and the end-of-run window. */
-export const ADD_RULE_REASON = {
-  band: "Program nie ma grupy reguł — dodaj ją przyciskiem „+ dodaj grupę”.",
-  endWindow:
-    "Program nie ma grupy reguł — zamknij okno i dodaj ją przyciskiem „+ dodaj grupę”.",
-} as const;

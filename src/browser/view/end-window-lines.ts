@@ -12,7 +12,6 @@ import { solvingRequirements } from "../sim/run.js";
 import type { GameMapRun, GameState, MinuteKind } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
-import { discoveryRule } from "./discovery-rule.js";
 import { deathText } from "./now-lines.js";
 import { ruleNumber, ruleSentence } from "./program-editor.js";
 import { requirementShare, requirementText } from "./status-row.js";
@@ -31,8 +30,8 @@ export type StreakLine = {
   role: "text" | "positive";
 };
 
-/** The text of a discovery and whether its rule „Dodaj regułę z tym” can be built (D-313). */
-export type DiscoveryLine = { text: string; canAdd: boolean };
+/** The text of a discovery (D-122). */
+export type DiscoveryLine = { text: string };
 
 /** A rule of the copy that fired in no game minute of the map run (D-93). */
 export type UnfiredRule = { number: string; text: string };
@@ -152,14 +151,11 @@ export function endRenewalLine(state: GameState): EndLine | null {
   };
 }
 
-/**
- * The text of the discovery the state holds and whether its rule can be built; null where no
- * discovery names anything.
- */
+/** The text of the discovery the state holds; null where no discovery names anything. */
 export function discoveryLine(state: GameState): DiscoveryLine | null {
   const text = discoveryBandText(state);
   if (!text) return null;
-  return { text, canAdd: discoveryRule(state) !== null };
+  return { text };
 }
 
 /**
