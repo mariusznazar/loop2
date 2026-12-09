@@ -1227,7 +1227,9 @@ between them).
   czynności, przedmiotów i stworzeń z danych także wtedy, gdy gracz ich jeszcze nie odkrył; potem
   jedna linia wartości bazowych, „Bazowo, bez wprawy i umiejętności: ” i części oddzielone „ · ”, na
   przykład „+25 % sytości · jedzenie 5 min”, liczby z przecinkiem dziesiętnym i rzeczownikami
-  odmienionymi przez liczbę. Linie pochodzenia i wartości stoją w `text-secondary` w rozmiarze
+  odmienionymi przez liczbę; liczba i jej jednostka albo rzeczownik stoją razem, złączone twardą
+  spacją, jak stopień linii stopni jest jednym kawałkiem, więc wąska kolumna ich nie rozdziela.
+  Ognisko ma wśród wartości bazowych także minuty swojego wytwarzania, jak przedmiot z przepisem. Linie pochodzenia i wartości stoją w `text-secondary` w rozmiarze
   szczegółu, jak szczegół wiersza „Leży tu” na karcie mapy; przedmiot, którego dane nie trzymają
   żadnej liczby, linii wartości nie ma, a czynność i stworzenie mają sam opis. Każda linia łamie się
   między słowami w kolumnie swojej rzeczy i nie wychodzi poza nią.

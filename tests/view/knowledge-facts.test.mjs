@@ -31,6 +31,9 @@ function thingOf(held, key) {
 
 const BASE = "Bazowo, bez wprawy i umiejętności: ";
 
+/** `text` with each „_” a no-break space, the one that joins a number to its unit or noun. */
+const joined = (text) => text.replaceAll("_", "\u00a0");
+
 // Catches a thing that shows its name again, or another thing's words, in place of its description,
 // and an item that is a resource reading a description of its item row instead of its resource row.
 test("each thing shows the description of its own row: an action, an item, a resource, the campfire and a creature", () => {
@@ -113,8 +116,9 @@ test("the line of where a thing comes from names an action, an item and a creatu
 });
 
 // Catches a number of the data left out of the line or another field read in its place, a value that
-// takes in a bought branch, a decimal point in place of a comma, a count in the wrong form, and a line
-// for an item whose data hold no number the player feels.
+// takes in a bought branch, a decimal point in place of a comma, a count in the wrong form, a number
+// parted from its unit or noun by a space a line may break at, the minutes of making the campfire left
+// out, and a line for an item whose data hold no number the player feels.
 test("an item and the campfire give their base values from the data, saying they are base, and an item with none gives no line", () => {
   // decision: D-416 "Under that an item and the campfire show their base values: each number the game's data hold for the thing that the player feels in the game, computed from those data, with no practice or skill counted in, which the line says."
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
@@ -134,35 +138,50 @@ test("an item and the campfire give their base values from the data, saying they
     ],
   });
   const cases = [
-    ["berry", `${BASE}+25 % sytości · jedzenie 5 min`],
-    ["driedBerry", `${BASE}+75 % sytości · jedzenie 5 min · wytwarzanie 5 min`],
+    ["berry", joined(`${BASE}+25_% sytości · jedzenie 5_min`)],
+    [
+      "driedBerry",
+      joined(`${BASE}+75_% sytości · jedzenie 5_min · wytwarzanie 5_min`),
+    ],
     [
       "stick",
-      `${BASE}w ognisku +20 min palenia · po zapaleniu pali się 3 min · grzeje 0,15 °C na minutę · 6 obrażeń na cios · wytrzymuje 8 ciosów`,
+      joined(
+        `${BASE}w ognisku +20_min palenia · po zapaleniu pali się 3_min · grzeje 0,15_°C na minutę · 6_obrażeń na cios · wytrzymuje 8_ciosów`,
+      ),
     ],
     [
       "campfire",
-      `${BASE}pali się 60 min · grzeje 0,5 °C na minutę na swoim kafelku · zapalenie zużywa 2 patyki`,
+      joined(
+        `${BASE}pali się 60_min · grzeje 0,5_°C na minutę na swoim kafelku · zapalenie zużywa 2_patyki · wytwarzanie 20_min`,
+      ),
     ],
     ["moss", null],
-    ["bandage", `${BASE}+25 zdrowia · wytwarzanie 10 min`],
+    ["bandage", joined(`${BASE}+25_zdrowia · wytwarzanie 10_min`)],
     [
       "club",
-      `${BASE}12 obrażeń na cios · wytrzymuje 20 ciosów · Napraw oddaje 10 ciosów · wytwarzanie 15 min`,
+      joined(
+        `${BASE}12_obrażeń na cios · wytrzymuje 20_ciosów · Napraw oddaje 10_ciosów · wytwarzanie 15_min`,
+      ),
     ],
     [
       "fiberCap",
-      `${BASE}−8 % chłodu · wytrzymuje 480 min noszenia · wytwarzanie 10 min`,
+      joined(
+        `${BASE}−8_% chłodu · wytrzymuje 480_min noszenia · wytwarzanie 10_min`,
+      ),
     ],
     [
       "hideShield",
-      `${BASE}zdejmuje 2 obrażenia z ciosu · wytrzymuje 20 ciosów · wytwarzanie 15 min`,
+      joined(
+        `${BASE}zdejmuje 2_obrażenia z ciosu · wytrzymuje 20_ciosów · wytwarzanie 15_min`,
+      ),
     ],
     [
       "stoneHatchet",
-      `${BASE}Zbierz — Patyk o 4 min szybciej · wytrzymuje 30 użyć · wytwarzanie 15 min`,
+      joined(
+        `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · wytwarzanie 15_min`,
+      ),
     ],
-    ["hideCarrier", `${BASE}+5 miejsc w plecaku · wytwarzanie 20 min`],
+    ["hideCarrier", joined(`${BASE}+5_miejsc w plecaku · wytwarzanie 20_min`)],
   ];
   for (const [key, values] of cases)
     assert.equal(thingOf(held, key).values, values, key);

@@ -23,17 +23,28 @@ export const BASE_VALUES_LEAD = "Bazowo, bez wprawy i umiejętności: ";
 /** The words that open each line of where a thing comes from. */
 const ORIGIN_LEAD = "Skąd: ";
 
+/**
+ * The space that joins a number to its unit or its noun, so that a narrow column never breaks the
+ * two apart: „+25 %”, „5 min”, „6 obrażeń” stay one piece, as each step of the line of steps does.
+ */
+const NUMBER_SPACE = "\u00a0";
+
 /** A number as the game writes it, with a decimal comma: 0.15 as „0,15”. */
 function plain(value: number): string {
   return String(Number(value.toFixed(6))).replace(".", ",");
 }
 
-/** A count with its noun in the form the count takes: „1 cios”, „3 ciosy”, „8 ciosów”. */
+/** A number and its unit, joined so that they do not break apart: „5 min”, „+25 %”, „0,5 °C”. */
+function withUnit(number: string | number, unit: string): string {
+  return `${number}${NUMBER_SPACE}${unit}`;
+}
+
+/** A count with its noun in the form the count takes, joined: „1 cios”, „3 ciosy”, „8 ciosów”. */
 function counted(
   count: number,
   forms: { one: string; few: string; many: string },
 ): string {
-  return `${count} ${countedName(count, forms)}`;
+  return withUnit(count, countedName(count, forms));
 }
 
 const BLOWS = { one: "cios", few: "ciosy", many: "ciosów" };
@@ -75,18 +86,18 @@ function useParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.food !== undefined)
     parts.push(
-      `+${plain(row.food.satiety)} % sytości`,
-      `jedzenie ${row.food.minutes} min`,
+      `+${withUnit(plain(row.food.satiety), "%")} sytości`,
+      `jedzenie ${withUnit(row.food.minutes, "min")}`,
     );
   if (row.fuel !== undefined)
-    parts.push(`w ognisku +${row.fuel.burnMinutes} min palenia`);
+    parts.push(`w ognisku +${withUnit(row.fuel.burnMinutes, "min")} palenia`);
   if (row.lightable !== undefined)
     parts.push(
-      `po zapaleniu pali się ${row.lightable.burnMinutes} min`,
-      `grzeje ${plain(row.lightable.warmth)} °C na minutę`,
+      `po zapaleniu pali się ${withUnit(row.lightable.burnMinutes, "min")}`,
+      `grzeje ${withUnit(plain(row.lightable.warmth), "°C")} na minutę`,
     );
   if (row.healing !== undefined)
-    parts.push(`+${plain(row.healing.health)} zdrowia`);
+    parts.push(`+${withUnit(plain(row.healing.health), "zdrowia")}`);
   if (row.carries !== undefined)
     parts.push(`+${counted(row.carries.pieces, PLACES)} w plecaku`);
   return parts;
@@ -102,8 +113,8 @@ function gearParts(row: ItemDef): string[] {
     );
   if (row.clothing !== undefined)
     parts.push(
-      `−${row.clothing.insulation} % chłodu`,
-      `wytrzymuje ${row.clothing.minutes} min noszenia`,
+      `−${withUnit(row.clothing.insulation, "%")} chłodu`,
+      `wytrzymuje ${withUnit(row.clothing.minutes, "min")} noszenia`,
     );
   if (row.shield !== undefined)
     parts.push(
@@ -116,7 +127,7 @@ function gearParts(row: ItemDef): string[] {
         ? ""
         : `${ACTIONS[row.serves.verb].label} — ${targetName(ITEMS[row.serves.target].name)} `;
     parts.push(
-      `${served}o ${row.tool.shortening} min szybciej`,
+      `${served}o ${withUnit(row.tool.shortening, "min")} szybciej`,
       `wytrzymuje ${counted(row.tool.uses, USES)}`,
     );
   }
@@ -136,21 +147,23 @@ export function itemBaseValues(id: ItemId): string | null {
   const row: ItemDef = ITEMS[id];
   const parts = [...useParts(row), ...gearParts(row)];
   if (row.recipe !== undefined)
-    parts.push(`wytwarzanie ${row.recipe.minutes} min`);
+    parts.push(`wytwarzanie ${withUnit(row.recipe.minutes, "min")}`);
   return parts.length === 0 ? null : `${BASE_VALUES_LEAD}${parts.join(" · ")}`;
 }
 
 /**
  * The base values of the campfire: the minutes a lit campfire burns, how much it warms the character
- * on its tile and the pieces its lighting uses up, each a number its row holds. Pure.
+ * on its tile and the pieces its lighting uses up, each a number its row holds, and the minutes of
+ * its making, which the row of „Wytwórz — ognisko” holds, as an item with a recipe shows its own. Pure.
  */
 export function campfireBaseValues(): string {
   const { item, count } = CAMPFIRE.light;
   const { name, plural } = ITEMS[item];
   const parts = [
-    `pali się ${CAMPFIRE.burnMinutes} min`,
-    `grzeje ${plain(CAMPFIRE.warmth)} °C na minutę na swoim kafelku`,
+    `pali się ${withUnit(CAMPFIRE.burnMinutes, "min")}`,
+    `grzeje ${withUnit(plain(CAMPFIRE.warmth), "°C")} na minutę na swoim kafelku`,
     `zapalenie zużywa ${counted(count, { one: name, ...plural })}`,
+    `wytwarzanie ${withUnit(ACTIONS.craftCampfire.minutes, "min")}`,
   ];
   return `${BASE_VALUES_LEAD}${parts.join(" · ")}`;
 }

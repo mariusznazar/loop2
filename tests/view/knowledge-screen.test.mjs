@@ -159,7 +159,7 @@ test("under the name of each thing stands its description with no click, and und
         ["knowledge-thing-fact", "Skąd: Wytwórz — ognisko (6 patyków)"],
         [
           "knowledge-thing-fact",
-          "Bazowo, bez wprawy i umiejętności: pali się 60 min · grzeje 0,5 °C na minutę na swoim kafelku · zapalenie zużywa 2 patyki",
+          "Bazowo, bez wprawy i umiejętności: pali się 60\u00a0min · grzeje 0,5\u00a0°C na minutę na swoim kafelku · zapalenie zużywa 2\u00a0patyki · wytwarzanie 20\u00a0min",
         ],
       ],
       [
