@@ -23,6 +23,7 @@ kodowania.
 | `balance/loop.mjs`         | copy     | —        |
 | `balance/overlay.mjs`      | copy     | —        |
 | `balance/progression.mjs`  | copy     | —        |
+| `balance/stock.mjs`        | copy     | —        |
 | `balance/threads.mjs`      | copy     | —        |
 | `balance/trace.mjs`        | copy     | —        |
 | `balance/worker.mjs`       | copy     | —        |

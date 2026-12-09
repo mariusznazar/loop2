@@ -96,7 +96,8 @@ function reaches(
 
 /**
  * Sum the purchased effects that apply to this action and its target, without storing derived
- * values.
+ * values. The branches are walked in the order of their data with no list made of them, since the
+ * map runs of the game and of the balance instrument ask this at almost every game minute.
  */
 export function skillBonus(
   skills: CharacterSkills,
@@ -104,16 +105,17 @@ export function skillBonus(
   action?: Action["kind"],
   item?: ItemId,
 ): number {
-  return Object.entries(BRANCHES).reduce((sum, [id, branch]) => {
+  let sum = 0;
+  for (const id in BRANCHES) {
+    const branch: BranchDef = BRANCHES[id as BranchId];
     const effect: BranchEffect = branch.effect;
     if (effect.kind !== kind || !reaches(branch, effect, action, item))
-      return sum;
-    return (
-      sum +
+      continue;
+    sum +=
       branchRank(skills, id as BranchId) *
-        ("amount" in effect ? effect.amount : 1)
-    );
-  }, 0);
+      ("amount" in effect ? effect.amount : 1);
+  }
+  return sum;
 }
 
 /**

@@ -25,6 +25,7 @@ import {
   renderProgression,
   skillsFor,
   stockFor,
+  stocksFor,
 } from "../../balance/progression.mjs";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
@@ -156,6 +157,32 @@ test("the stock of a take list is brought out by manual runs of a solved map, co
   const pieces = Object.values(stock.chest).reduce((sum, n) => sum + n, 0);
   assert.ok(pieces <= BALANCE.chestCapacity);
   assert.deepEqual(stockFor({ take, candidates, practice: {} }), stock);
+});
+
+// Catches the lists of one line of manual runs ending where another list ends, or taking the chest of
+// the last run in place of the run at which their own attempt ends.
+test("the stocks of several lists brought out together by the runs of the same maps are each the stock of its list brought out alone", () => {
+  const candidates = [
+    { mapId: "forestEdge", program: forestBest },
+    { mapId: "forest", program: forestBest },
+  ];
+  const takes = [
+    [{ item: "stick", count: 2 }],
+    [
+      { item: "stick", count: 8 },
+      { item: "berry", count: 7 },
+    ],
+    [{ item: "moss", count: 5 }],
+    [{ item: "moss", count: 200 }],
+  ];
+  const options = { candidates, practice: {}, maxRuns: 6 };
+  const together = stocksFor({ ...options, takes });
+  const alone = takes.map((take) => stockFor({ ...options, take }));
+  assert.ok(
+    new Set(alone.map((stock) => stock.runs)).size > 1,
+    "precondition: the lists end at different runs",
+  );
+  assert.deepEqual(together, alone);
 });
 
 test("an empty take list needs no run, and one the chest cannot hold or the maps do not give is not complete", () => {
@@ -396,6 +423,80 @@ test("a map whose best program solves one seed of eight, a share far below a fif
   assert.equal(maps[0].solvable, true);
 });
 
+// Catches a map that passes though its best program has a rule its built character cannot use, a map
+// that fails though the character bought the branch, and the line under the two tables that leaves out
+// the maps checked, the maps failed or the name of a failed map. The patrol program is the best of
+// Las — głębiej here, as the empty program solves nothing, and the branch its patrol needs costs three
+// points, which 160 practice of gathering buys and no practice does not.
+// decision: D-488 "In one measurement of the balance instrument in its mode `progression`, a map fails where its best reference program has in its content a rule whose action a branch opens that the character built for the map did not buy"
+// decision: D-488 "Under the two tables of the measurement the mode always prints one line with the result of this check"
+test("a map fails where its best program has a rule whose action a branch opens that the character built for it did not buy, and the line under the two tables says so", async () => {
+  const measured = async (practice) => {
+    const result = await measureProgression({
+      mapIds: ["forestDeep"],
+      seeds: SEEDS,
+      programIds: ["forestDeepSettledPatrol", "emptyProgram"],
+      practice,
+    });
+    const [deep] = result.maps;
+    assert.equal(deep.bestProgramId, "forestDeepSettledPatrol", "precondition");
+    const line = renderProgression(result).trimEnd().split("\n").at(-1);
+    const ranks = skillsFor(forestDeepSettledPatrol, deep.practiceIn)
+      .smallItemGathering.ranks;
+    return { deep, line, patrol: ranks.patrol ?? 0 };
+  };
+  const without = await measured({});
+  assert.equal(without.patrol, 0, "precondition: the rank is not bought");
+  assert.equal(without.deep.usesEveryRule, false);
+  assert.match(without.line, /1 map checked, 1 failed: Las — głębiej\.$/);
+  const bought = await measured({ smallItemGathering: 160 });
+  assert.equal(bought.patrol, 1, "precondition: the rank is bought");
+  assert.equal(bought.deep.usesEveryRule, true);
+  assert.match(bought.line, /1 map checked, none failed\.$/);
+});
+
+// Catches tuning seeds that reach the maps before a tuned map, so that its character is built from
+// fewer seeds than the measurement's, and a tuned map or its opener measured on other seeds than them.
+test("with tuning seeds a map and its opener are measured on them, with the character the maps before it give on the measurement's seeds", async () => {
+  const tuningSeeds = seedRange(1, 4);
+  const options = { mapIds: ["forest"], seeds: SEEDS, programIds: FEW };
+  const plain = await measureProgression(options);
+  const tuned = await measureProgression({ ...options, tuningSeeds });
+  const [forest] = tuned.maps;
+  assert.deepEqual(forest.practiceIn, plain.maps[0].practiceIn);
+  assert.notDeepEqual(
+    (await measureProgression({ ...options, seeds: tuningSeeds })).maps[0]
+      .practiceIn,
+    forest.practiceIn,
+    "precondition: the maps before measured on the tuning seeds give another character",
+  );
+  const shareOn = (mapId, programId, practice, chest) =>
+    sweep({
+      mapId,
+      program: REFERENCE_PROGRAMS[programId],
+      seeds: tuningSeeds,
+      skills: skillsFor(REFERENCE_PROGRAMS[programId], practice),
+      chest,
+    }).summary.solvedShare;
+  for (const row of tuned.rows) {
+    assert.equal(row.runs, tuningSeeds.length);
+    assert.equal(
+      row.solvedShare,
+      shareOn("forest", row.programId, forest.practiceIn, row.stock.chest),
+      row.programLabel,
+    );
+  }
+  // Skraj lasu, which opens Las, has no map before it, so its character holds no practice and no stock.
+  const edgeShares = ["forestBest", "emptyProgram"].map((programId) =>
+    shareOn("forestEdge", programId, {}, {}),
+  );
+  assert.equal(forest.openerBestShare, Math.max(...edgeShares));
+  assert.deepEqual(tuned.seeds, tuningSeeds);
+  const text = renderProgression(tuned);
+  assert.ok(text.includes("| Solved (seeds 1-4) |"), text);
+  assert.ok(text.includes("before it, measured on seeds 1-8,"), text);
+});
+
 test("the same measurement gives the same result twice", async () => {
   const options = { mapIds: ["forest"], seeds: SEEDS, programIds: FEW };
   assert.deepEqual(
@@ -499,7 +600,11 @@ test("one sentence under the table says with what each map was measured, the num
   const text = renderProgression(result);
   const [table, sentence, ...rest] = text.trimEnd().split("\n\n");
   assert.ok(table.startsWith("|"));
-  assert.equal(rest.length, 1, "the second table follows the sentence");
+  assert.equal(
+    rest.length,
+    2,
+    "the second table follows the sentence, and the line of the check of the rules the table",
+  );
   assert.ok(rest[0].startsWith("| Map | Best share"), rest[0]);
   assert.equal(sentence.split("\n").length, 1, "one line");
   const forest = result.maps.find((map) => map.mapId === "forest");
@@ -869,8 +974,12 @@ test("with a thing program the text adds under its two tables a table of two row
   const result = await trialWall();
   const text = renderProgression(result);
   const parts = text.trimEnd().split("\n\n");
-  assert.equal(parts.length, 5, "three tables and two sentences");
-  const [header, ...lines] = cellsOf(parts[3]);
+  assert.equal(
+    parts.length,
+    6,
+    "three tables, two sentences and the line of the check of the rules",
+  );
+  const [header, ...lines] = cellsOf(parts[4]);
   assert.deepEqual(header, [
     "Map",
     "Program",
@@ -888,7 +997,7 @@ test("with a thing program the text adds under its two tables a table of two row
       ["Wall", "P13", `${withThing.solvedShare} %`],
     ],
   );
-  const sentence = parts[4];
+  const sentence = parts[5];
   assert.equal(sentence.split("\n").length, 1, "one line");
   assert.equal(sentence.match(/\./g).length, 1, "one sentence");
   assert.ok(sentence.includes("P13"), sentence);

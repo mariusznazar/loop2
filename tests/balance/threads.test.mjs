@@ -178,18 +178,20 @@ const PROGRESSION = {
   thingProgramId: "forestDeepSettledPatrol",
 };
 
-/** The progression measured on `threads` threads, each program of a map counted by the pool. */
+/** The progression measured on `threads` threads, the stocks and each program of a map counted by the pool. */
 function progressionOn(threads) {
   return withThreads({ threads, overlays: [], sizes: SMALL }, (measure) =>
     measureProgression({
       ...PROGRESSION,
       runProgram: measure.measureProgram,
+      runStocks: measure.programStocks,
     }),
   );
 }
 
-// Catches a result put back in another place than its program's, a chunk measured with other data in
-// a worker, and a map or its comparisons measured otherwise when the programs are counted side by side.
+// Catches a result or a stock put back in another place than its program's, a chunk measured with other
+// data in a worker, and a map or its comparisons measured otherwise when the programs and the attempts of
+// their stocks are counted side by side.
 // invariant: balance-instrument-threads
 test("the progression gives the same result on one thread and on three, its comparison of a wall included", async () => {
   const one = await progressionOn(1);

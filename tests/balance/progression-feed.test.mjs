@@ -18,6 +18,7 @@ import {
   renderProgression,
   skillsFor,
   stockFor,
+  stocksFor,
 } from "../../balance/progression.mjs";
 import {
   REFERENCE_PROGRAMS,
@@ -525,6 +526,44 @@ test("a fed attempt that holds no more of the list than an attempt from an empty
   assert.equal(stock.mapId, "feedLarder");
   assert.equal(stock.runs, 3);
   assert.equal(Object.hasOwn(stock, "feederMapId"), false);
+});
+
+// Catches the stocks of several lists brought out together where a list's attempt ends at a run other
+// than its own, takes another list's chest, or is fed with the closing fill of another list that shares
+// its own items. The first three lists share their own item, two stones, and differ in what the closing
+// fill brings; the fourth asks more stone than the bound of the candidate's runs gives; the fifth, empty,
+// and the sixth, more than the chest holds, need no run.
+test("the stocks of several lists brought out together are each the stock of its list brought out alone, fed attempts that share their own items included", () => {
+  const supplier = larder([["berry", 5]]);
+  const candidates = [
+    supplier,
+    fedBy(supplier, "feedQuarry", quarryProgram(), { berry: 5 }),
+  ];
+  const takes = [
+    { stone: 2 },
+    { stone: 2, berry: 5 },
+    { stone: 2, berry: 5, moss: 1 },
+    { stone: 20, berry: 5 },
+    {},
+    { berry: 61 },
+  ];
+  const together = withFeedMaps(() =>
+    stocksFor({
+      takes: takes.map(listOf),
+      candidates,
+      practice: PRACTICE,
+      maxRuns: 4,
+    }),
+  );
+  assert.deepEqual(
+    together.map((stock) => stock.feederMapId ?? null),
+    ["feedLarder", "feedLarder", "feedLarder", "feedLarder", null, null],
+    "precondition: the first four lists are fed",
+  );
+  assert.deepEqual(
+    together,
+    takes.map((take) => stockOf(take, candidates, 4)),
+  );
 });
 
 /** One manual map run of the n-th seed by `runProgram`, played with the game's own functions. */
