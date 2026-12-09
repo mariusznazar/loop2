@@ -450,8 +450,8 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
   });
 });
 
-// D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
-// and leading anywhere but Siedziba.
+// D-447, D-280. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of maps,
+// standing anywhere but last in the frame, and drawn in another role or under an underline.
 test("„Wybierz mapę →” is a link to the catalogue of maps, the last line of the frame of a character in the camp", async () => {
   // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   // decision: D-280 "The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too."
@@ -473,6 +473,8 @@ test("„Wybierz mapę →” is a link to the catalogue of maps, the last line 
   });
 });
 
+// D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
+// and leading anywhere but Siedziba.
 test("„← Siedziba” stands at the top of the screen, above its two areas, as a link to Siedziba", async () => {
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba"
   await withPage(async (page) => {

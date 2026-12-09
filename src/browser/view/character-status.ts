@@ -26,8 +26,10 @@ export function statusLine(
   characterId: CharacterId,
 ): string | null {
   if (state.loops[characterId] !== undefined) return null;
+  if (inCamp(state, characterId)) return "W obozie";
   const run = state.run;
-  if (run === null || run.character.id !== characterId) return "W obozie";
+  // Not in the camp, so the character is the map run's; the check narrows the type.
+  if (run === null) return null;
   const minute = run.death?.minute ?? run.completion?.minute ?? run.minute;
   const line = `Przejście: ${MAPS[run.mapId].name} · minuta ${minute}`;
   if (run.death !== null) return `${line} · postać zginęła`;
