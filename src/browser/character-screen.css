@@ -289,12 +289,14 @@
 /*
  * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
  * stands by itself, its text in `text` with no underline, under the pointer on `highlight` with the role
- * of its text kept, as „← Siedziba” stands; it keeps to its own width in the column of the frame; the
+ * of its text kept, as „← Siedziba” stands; it keeps to its own width in the column of the frame, its
+ * text on the left edge of the lines above it, the padding of the link reaching out of the column; the
  * focus is the one :focus-visible rule of styles.css (D-47). The phone layout's touch target is in the
  * rule of „← Siedziba” above.
  */
 .character-screen-maps-link {
   align-self: flex-start;
+  margin-left: calc(var(--space-xs) * -1);
   padding: var(--space-2xs) var(--space-xs);
   color: var(--text);
   text-decoration: none;
