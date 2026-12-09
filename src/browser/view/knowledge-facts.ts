@@ -1,0 +1,156 @@
+/**
+ * The facts the screen Wiedza writes under the description of an item and of the campfire (D-416,
+ * D-487): where each comes from and its base values, both computed from the game's data and never
+ * from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is a
+ * resource, from „Wytwórz” with the pieces of its recipe where it has one, and from a beaten attack of
+ * each creature whose loot holds it; the campfire from „Wytwórz — ognisko” with its price. The names
+ * of actions, items and creatures in these lines come from the data whether or not the player has
+ * discovered them (D-487). The base values are the numbers the data hold for the thing that the player
+ * feels in the game, before any practice and skill. Pure; nothing runs when the module is imported.
+ */
+import { ACTIONS } from "../sim/data/actions.js";
+import { CAMPFIRE } from "../sim/data/campfire.js";
+import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
+import { RESOURCES } from "../sim/data/resources.js";
+import { actionPrice } from "../sim/program.js";
+import { countedName } from "./counted-name.js";
+import { priceText, targetName } from "./item-target-pick.js";
+
+/** The words that open the line of the base values, which say that no practice or skill is in them. */
+export const BASE_VALUES_LEAD = "Bazowo, bez wprawy i umiejętności: ";
+
+/** The words that open each line of where a thing comes from. */
+const ORIGIN_LEAD = "Skąd: ";
+
+/** A number as the game writes it, with a decimal comma: 0.15 as „0,15”. */
+function plain(value: number): string {
+  return String(Number(value.toFixed(6))).replace(".", ",");
+}
+
+/** A count with its noun in the form the count takes: „1 cios”, „3 ciosy”, „8 ciosów”. */
+function counted(
+  count: number,
+  forms: { one: string; few: string; many: string },
+): string {
+  return `${count} ${countedName(count, forms)}`;
+}
+
+const BLOWS = { one: "cios", few: "ciosy", many: "ciosów" };
+const DAMAGE = { one: "obrażenie", few: "obrażenia", many: "obrażeń" };
+const USES = { one: "użycie", few: "użycia", many: "użyć" };
+const PLACES = { one: "miejsce", few: "miejsca", many: "miejsc" };
+
+/**
+ * Where an item comes from, one line for each way the data give, in this order: gathered as a
+ * resource, made by its recipe, left by the creatures whose loot holds it. Empty for an item the data
+ * give no way to. Pure.
+ */
+export function itemOrigins(id: ItemId): string[] {
+  const lines: string[] = [];
+  if (Object.hasOwn(RESOURCES, id))
+    lines.push(`${ORIGIN_LEAD}${ACTIONS.gather.label} z kafelków mapy`);
+  const price = priceText(actionPrice("craft", {}, id));
+  if (ITEMS[id].recipe !== undefined && price !== null)
+    lines.push(`${ORIGIN_LEAD}${ACTIONS.craft.label} (${price})`);
+  const creatures = (Object.values(CREATURES) as CreatureDef[]).filter(
+    (creature) => creature.loot.some((entry) => entry.item === id),
+  );
+  if (creatures.length > 0)
+    lines.push(
+      `${ORIGIN_LEAD}łup po pokonanym ataku — ${creatures.map((creature) => creature.name).join(", ")}`,
+    );
+  return lines;
+}
+
+/** Where the campfire comes from: „Wytwórz — ognisko” with the pieces it uses up. Pure. */
+export function campfireOrigins(): string[] {
+  const price = priceText(actionPrice("craftCampfire", {}));
+  const action = ACTIONS.craftCampfire.label;
+  return [`${ORIGIN_LEAD}${price === null ? action : `${action} (${price})`}`];
+}
+
+/** The parts of the base values of what the item gives as food, fuel, a thing to light and a healing. */
+function useParts(row: ItemDef): string[] {
+  const parts: string[] = [];
+  if (row.food !== undefined)
+    parts.push(
+      `+${plain(row.food.satiety)} % sytości`,
+      `jedzenie ${row.food.minutes} min`,
+    );
+  if (row.fuel !== undefined)
+    parts.push(`w ognisku +${row.fuel.burnMinutes} min palenia`);
+  if (row.lightable !== undefined)
+    parts.push(
+      `po zapaleniu pali się ${row.lightable.burnMinutes} min`,
+      `grzeje ${plain(row.lightable.warmth)} °C na minutę`,
+    );
+  if (row.healing !== undefined)
+    parts.push(`+${plain(row.healing.health)} zdrowia`);
+  if (row.carries !== undefined)
+    parts.push(`+${counted(row.carries.pieces, PLACES)} w plecaku`);
+  return parts;
+}
+
+/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and its repair. */
+function gearParts(row: ItemDef): string[] {
+  const parts: string[] = [];
+  if (row.weapon !== undefined)
+    parts.push(
+      `${counted(row.weapon.damage, DAMAGE)} na cios`,
+      `wytrzymuje ${counted(row.weapon.blows, BLOWS)}`,
+    );
+  if (row.clothing !== undefined)
+    parts.push(
+      `−${row.clothing.insulation} % chłodu`,
+      `wytrzymuje ${row.clothing.minutes} min noszenia`,
+    );
+  if (row.shield !== undefined)
+    parts.push(
+      `zdejmuje ${counted(row.shield.reduction, DAMAGE)} z ciosu`,
+      `wytrzymuje ${counted(row.shield.blows, BLOWS)}`,
+    );
+  if (row.tool !== undefined) {
+    const served =
+      row.serves === undefined
+        ? ""
+        : `${ACTIONS[row.serves.verb].label} — ${targetName(ITEMS[row.serves.target].name)} `;
+    parts.push(
+      `${served}o ${row.tool.shortening} min szybciej`,
+      `wytrzymuje ${counted(row.tool.uses, USES)}`,
+    );
+  }
+  if (row.repair !== undefined)
+    parts.push(
+      `${ACTIONS.repair.label} oddaje ${counted(row.repair.blows, BLOWS)}`,
+    );
+  return parts;
+}
+
+/**
+ * The base values of an item, as the line that says they are base: what it gives in its uses, as gear,
+ * and the minutes of its making, each a number its row holds; null for an item whose row holds none.
+ * Pure.
+ */
+export function itemBaseValues(id: ItemId): string | null {
+  const row: ItemDef = ITEMS[id];
+  const parts = [...useParts(row), ...gearParts(row)];
+  if (row.recipe !== undefined)
+    parts.push(`wytwarzanie ${row.recipe.minutes} min`);
+  return parts.length === 0 ? null : `${BASE_VALUES_LEAD}${parts.join(" · ")}`;
+}
+
+/**
+ * The base values of the campfire: the minutes a lit campfire burns, how much it warms the character
+ * on its tile and the pieces its lighting uses up, each a number its row holds. Pure.
+ */
+export function campfireBaseValues(): string {
+  const { item, count } = CAMPFIRE.light;
+  const { name, plural } = ITEMS[item];
+  const parts = [
+    `pali się ${CAMPFIRE.burnMinutes} min`,
+    `grzeje ${plain(CAMPFIRE.warmth)} °C na minutę na swoim kafelku`,
+    `zapalenie zużywa ${counted(count, { one: name, ...plural })}`,
+  ];
+  return `${BASE_VALUES_LEAD}${parts.join(" · ")}`;
+}

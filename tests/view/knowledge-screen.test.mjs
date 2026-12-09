@@ -5,6 +5,10 @@
 // button, which a browser presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
@@ -124,6 +128,51 @@ test("the left area lists the discovered actions, items and creatures in three g
       0,
       "no tree known",
     );
+  });
+});
+
+// Catches a description that waits for a click, stands away from its thing or before its name, and an
+// item or the campfire drawn with no line of where it comes from or of its base values.
+test("under the name of each thing stands its description with no click, and under that of an item and of the campfire where it comes from and its base values", async () => {
+  // decision: D-416 "Under the name of each thing of the left area stands, always and with no click, its description from the game's data, and under the description of an item and of the campfire stands where it comes from (D-487)."
+  // decision: D-416 "Under that an item and the campfire show their base values: each number the game's data hold for the thing that the player feels in the game, computed from those data, with no practice or skill counted in, which the line says."
+  await withPage(async (page) => {
+    await mount(
+      page,
+      stateKnowing({
+        actions: ["explore"],
+        items: ["campfire", "moss"],
+        creatures: ["wolf"],
+      }),
+    );
+    const words = all(page.root, ".knowledge-thing-words").map((thing) =>
+      [...thing.children].map((line) => [line.className, line.textContent]),
+    );
+    assert.deepEqual(words, [
+      [
+        ["knowledge-thing-name", "Eksploruj"],
+        ["knowledge-thing-description", ACTIONS.explore.description],
+      ],
+      [
+        ["knowledge-thing-name", "ognisko"],
+        ["knowledge-thing-description", CAMPFIRE.description],
+        ["knowledge-thing-fact", "Skąd: Wytwórz — ognisko (6 patyków)"],
+        [
+          "knowledge-thing-fact",
+          "Bazowo, bez wprawy i umiejętności: pali się 60 min · grzeje 0,5 °C na minutę na swoim kafelku · zapalenie zużywa 2 patyki",
+        ],
+      ],
+      [
+        ["knowledge-thing-name", "mech"],
+        ["knowledge-thing-description", RESOURCES.moss.description],
+        ["knowledge-thing-fact", "Skąd: Zbierz z kafelków mapy"],
+      ],
+      [
+        ["knowledge-thing-name", "wilk"],
+        ["knowledge-thing-description", CREATURES.wolf.description],
+      ],
+    ]);
+    assert.equal(all(page.root, "button").length, 0, "nothing to click");
   });
 });
 

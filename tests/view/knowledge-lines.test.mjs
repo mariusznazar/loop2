@@ -60,7 +60,12 @@ test("the groups list the actions, items and creatures in the order of discovery
     items: ["campfire", "stick"],
     creatures: ["wolf"],
   });
-  assert.deepEqual(knownGroups(held), [
+  // What each thing says under its name has cases of its own below; this one reads the lists.
+  const listed = knownGroups(held).map(({ heading, things }) => ({
+    heading,
+    things: things.map(({ key, icon, name }) => ({ key, icon, name })),
+  }));
+  assert.deepEqual(listed, [
     {
       heading: "Czynności · 2",
       things: [

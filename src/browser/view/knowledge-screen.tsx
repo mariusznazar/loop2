@@ -1,7 +1,8 @@
 /**
  * The screen Wiedza (D-416, D-281, D-282; `#/wiedza`): under its heading two areas of their own, on
  * the left the Understanding, the actions, items and creatures the player has discovered in three
- * groups, each in the order of discovery with the newest last, and on the right the skill trees the
+ * groups, each in the order of discovery with the newest last and each with its description under its
+ * name, an item and the campfire with where they come from and their base values too, and on the right the skill trees the
  * player knows, in the order of the data, each a folded row across the area that a click anywhere
  * on it opens to its branches with their descriptions, the price of every rank and, for a branch
  * whose data give a number, the line of its steps. The screen shows what the player knows and
@@ -20,7 +21,9 @@
  * `screen`); `knowledge-understanding` and `knowledge-skills` the two areas, each with a
  * `knowledge-area-head` holding `knowledge-area-name` and `knowledge-area-count`; `knowledge-group`
  * a group, with `knowledge-group-name` and `knowledge-things`, whose `knowledge-thing` holds an
- * `icon-mask` and `knowledge-thing-name`; `knowledge-trees` the list of trees, each
+ * `icon-mask` and `knowledge-thing-words` — `knowledge-thing-name`, `knowledge-thing-description` and,
+ * for an item and the campfire, a `knowledge-thing-fact` for each line of where it comes from and one
+ * for its base values; `knowledge-trees` the list of trees, each
  * `knowledge-tree` holding its `knowledge-tree-row` — the fold, `knowledge-tree-name` and
  * `knowledge-tree-branches` — with `knowledge-branches` after it where it stands open, each branch a
  * `knowledge-branch` with `knowledge-branch-head` over `knowledge-branch-name` and
@@ -42,6 +45,7 @@ import {
   thingsCounter,
   treesCounter,
   type KnownBranch,
+  type KnownThing,
   type KnownTree,
 } from "./knowledge-lines.js";
 
@@ -104,7 +108,7 @@ function KnowledgeView({ props }: { props: KnowledgeScreenProps }) {
                         } as CSSProperties
                       }
                     />
-                    <span className="knowledge-thing-name">{thing.name}</span>
+                    <ThingWords thing={thing} />
                   </li>
                 ))}
               </ul>
@@ -132,6 +136,27 @@ function KnowledgeView({ props }: { props: KnowledgeScreenProps }) {
           </section>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The words of a thing beside its icon: its name and, always under it, its description from the data,
+ * and for an item and the campfire the lines of where it comes from and of its base values (D-416).
+ */
+function ThingWords({ thing }: { thing: KnownThing }) {
+  return (
+    <div className="knowledge-thing-words">
+      <span className="knowledge-thing-name">{thing.name}</span>
+      <span className="knowledge-thing-description">{thing.description}</span>
+      {thing.origins.map((line) => (
+        <span key={line} className="knowledge-thing-fact">
+          {line}
+        </span>
+      ))}
+      {thing.values === null ? null : (
+        <span className="knowledge-thing-fact">{thing.values}</span>
+      )}
     </div>
   );
 }
