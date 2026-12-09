@@ -81,6 +81,7 @@ import {
   GROUP_CONDITION_SENTENCE,
   RuleWindowBar,
   ruleWindowHeading,
+  RuleWindowTop,
   useCoverBelow,
   type WindowHint,
 } from "./rule-window.js";
@@ -853,21 +854,13 @@ export function RulePanelView({
         close();
       }}
     >
-      <div className="rule-panel-top">
-        <h3 className="rule-panel-heading" id={headingId}>
-          {ruleWindowHeading(groupIndex, group.name, index)}
-        </h3>
-        <span className="rule-panel-top-controls">
-          {descriptions === undefined ? null : (
-            <ReactButton
-              text="Opisy"
-              selected={described}
-              onClick={() => descriptions.set(!described)}
-            />
-          )}
-          <ReactButton text="✕" label="Zamknij okno" onClick={close} />
-        </span>
-      </div>
+      <RuleWindowTop
+        headingId={headingId}
+        heading={ruleWindowHeading(groupIndex, group.name, index)}
+        descriptions={descriptions}
+        described={described}
+        onClose={close}
+      />
       {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
       {hint?.frame}
       {index === null ? (

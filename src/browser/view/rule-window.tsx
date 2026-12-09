@@ -1,6 +1,7 @@
 /**
  * What makes the rule panel a window of a rule or of a rule group (D-288, D-296, D-306, D-44): the
- * heading that names the rule or the group with the name of its group, the sentence of what the
+ * heading that names the rule or the group with the name of its group, with the switch „Opisy” and „✕”
+ * beside it (D-486), the sentence of what the
  * condition of a group does, the bar of the phone layout with „↑”, „↓” and the deletion, the Hook
  * that keeps the rows the window lies over out of the reach of the keyboard and the mouse while it
  * stands, and the hint of the tutorial the window of a rule holds in its second place (D-482). The
@@ -22,6 +23,7 @@ import { mapRunEnded } from "../sim/run.js";
 import type { GameState, GroupId, Program } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
   focusClearOfHints,
   liesUnder,
@@ -64,6 +66,44 @@ export function ruleWindowHeading(
   return named
     ? `Reguła ${number} w grupie „${groupName}”`
     : `Reguła ${number}`;
+}
+
+/**
+ * The top of the window: its heading and, at its right end, the switch „Opisy” (D-486), where the page
+ * gives the window its setting, and „✕”, which asks the window to close. The switch is the shared
+ * button selected in its group while it stands on; pressing it changes the setting alone, never the
+ * rule, the field open or the window's place.
+ */
+export function RuleWindowTop({
+  headingId,
+  heading,
+  descriptions,
+  described,
+  onClose,
+}: {
+  headingId: string;
+  heading: string;
+  descriptions: DescriptionsSetting | undefined;
+  described: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div className="rule-panel-top">
+      <h3 className="rule-panel-heading" id={headingId}>
+        {heading}
+      </h3>
+      <span className="rule-panel-top-controls">
+        {descriptions === undefined ? null : (
+          <ReactButton
+            text="Opisy"
+            selected={described}
+            onClick={() => descriptions.set(!described)}
+          />
+        )}
+        <ReactButton text="✕" label="Zamknij okno" onClick={onClose} />
+      </span>
+    </div>
+  );
 }
 
 /** The bit of `compareDocumentPosition` that says a node stands after the one asked (`Node.DOCUMENT_POSITION_FOLLOWING`). */
