@@ -507,8 +507,9 @@ type RunHeadProps = {
 
 /**
  * The head of the screen of a map run: the list „Program:” with the switch of the character, the
- * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
- * and the name field above the editor. A component of its own, so that ProgramPanelView stays under
+ * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons,
+ * the name field where one is open, and under them the stack of the hints of the column, over the
+ * editor. A component of its own, so that ProgramPanelView stays under
  * the threshold of a function; it holds no state, and it asks for every change through its props.
  */
 function RunHead({
@@ -631,7 +632,6 @@ function RunHead({
           </div>
         </div>
       ) : null}
-      {hintStack}
       {naming === null ? null : (
         <div className="program-name">
           <ReactTextField
@@ -645,6 +645,8 @@ function RunHead({
           <ReactButton text="Zapisz" onClick={onSaveName} />
         </div>
       )}
+      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
+      {hintStack}
     </>
   );
 }

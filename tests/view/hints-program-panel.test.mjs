@@ -457,6 +457,39 @@ test("hint 8 stands while the copy differs from its program, and goes after „Z
   }
 });
 
+// decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+// A frame lies over what follows its place in the page, so a field that must stay in reach stands before
+// the stack. jsdom lays nothing out, so the case holds the order in the page, which decides what a frame
+// covers; the real layout is the browser check's (D-88). Catches the field of „Zapisz jako nowy program”
+// standing under the frame of hint 8, out of reach until the player closes the hint.
+test("the name field that „Zapisz jako nowy program” opens stands before the stack of hints in the column of the program, so that no frame lies over it, and it stays in reach", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(
+      page,
+      send(gameWithRule(), SENT, REAL_MS).state,
+      "run",
+    );
+    await click(buttonNamed(game.root, "+ reguła"));
+    assert.ok(
+      frameOf(game.root, "copyChange"),
+      "precondition: hint 8 stands at the copy's change",
+    );
+    await click(buttonNamed(game.root, "Zapisz jako nowy program"));
+    const field = game.root.querySelector(".program-name input");
+    assert.ok(field, "the name field stands");
+    const stack = game.root.querySelector(".hint-place");
+    assert.ok(stack, "precondition: the stack stands");
+    assert.equal(
+      (field.compareDocumentPosition(stack) &
+        page.window.Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0,
+      true,
+      "the stack follows the field in the page",
+    );
+    assert.equal(field.closest("[inert]"), null, "the field is in reach");
+  });
+});
+
 // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
 // Catches hint 5 counting the copy's rules per group only, leaving out the rule the game wrote at the first
 // chill, standing from the second rule the player adds but not from a copy that starts with two, and
