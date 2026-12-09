@@ -1623,7 +1623,7 @@ próbkę reguła The kitchen-sink page.
 
 - Tło `hint`, własny odcień, którego nie ma żadne inne tło ani kolor sygnałowy, żeby blok nie zlewał
   się z grą pod nim; ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst
-  w `text`, jaśniejszy niż `text-secondary`, którym podpowiedź była pisana, gdy stała na `panel`.
+  w `text`.
 - Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `hint` i
   trzyma ona próg kontrastu także tam, gdzie blok leży na obrazie sceny, jak podpowiedź 2 na górze
   świata; ramka wprost na krawędzi bloku dotykałaby tam kolorów obrazu, wobec których progu nie
