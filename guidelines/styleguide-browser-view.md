@@ -1229,8 +1229,9 @@ between them).
   przykład „+25 % sytości · jedzenie 5 min”, liczby z przecinkiem dziesiętnym i rzeczownikami
   odmienionymi przez liczbę; liczba i jej jednostka albo rzeczownik stoją razem, złączone twardą
   spacją, jak stopień linii stopni jest jednym kawałkiem, więc wąska kolumna ich nie rozdziela.
-  Ognisko ma wśród wartości bazowych także minuty swojego wytwarzania, jak przedmiot z przepisem. Linie pochodzenia i wartości stoją w `text-secondary` w rozmiarze
-  szczegółu, jak szczegół wiersza „Leży tu” na karcie mapy; przedmiot, którego dane nie trzymają
+  Ognisko ma wśród wartości bazowych także minuty swojego wytwarzania, jak przedmiot z przepisem.
+  Linie pochodzenia i wartości stoją w `text-secondary` w rozmiarze szczegółu, jak szczegół wiersza
+  „Leży tu” na karcie mapy; przedmiot, którego dane nie trzymają
   żadnej liczby, linii wartości nie ma, a czynność i stworzenie mają sam opis. Każda linia łamie się
   między słowami w kolumnie swojej rzeczy i nie wychodzi poza nią.
 - Rzeczy grupy stoją w kolumnach, w obu układach tyle, ile zmieści szerokość obszaru, i co
@@ -1549,8 +1550,8 @@ Przegląd zmiany edytora czyta role każdej jego części wobec tej reguły.
 - **Bad:** Okno w ramce `divider`, które czyta się jak ciąg dalszy kolumny programu; cień okna, który przyciemnia wiersze pod jego dolną krawędzią poniżej progu ich tekstu; okno z przygaszoną zasłoną albo z `aria-modal`; Tab, który trafia w przycisk wiersza pod oknem; okno na środku ekranu albo nad światem; wiersze pod oknem zepchnięte w dół; okno, które wychodzi poza obszar programu na zakładki „Kronika” i „Teren”; „✕” jako przycisk, który usuwa grupę w jej oknie; strzałki albo „Usuń” w oknie w układzie komputera; podpowiedź 7 w oknie otwartym na regule, która już zapala ognisko, bez wyboru gracza, albo znikająca z okna, gdy gracz wybierze potem inną czynność.
 
 Okno reguły i okno grupy to `section.rule-panel` z `src/browser/view/rule-panel.tsx`; to, co
-czyni z niego okno — nagłówek, zdanie grupy, dolny pasek i wyłączenie wierszy pod nim — stoi
-w `src/browser/view/rule-window.tsx`, a jego wygląd w `src/browser/program-panel.css`.
+czyni z niego okno — nagłówek z przełącznikiem „Opisy” i „✕”, zdanie grupy, dolny pasek
+i wyłączenie wierszy pod nim — stoi w `src/browser/view/rule-window.tsx`, a jego wygląd w `src/browser/program-panel.css`.
 
 Gdzie stoi i co przykrywa:
 

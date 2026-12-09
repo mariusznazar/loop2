@@ -4907,8 +4907,9 @@ The line of steps of „Szybki posiłek” writes „do ” before each value ab
   sentence in an area that holds no thing; under the name of each thing its description from its
   own row with no click, and under that of an item and of the campfire where it comes from and its
   base values, those of food, fuel, a thing to light, a healing, a weapon, clothing, a shield, a
-  tool, a raise of the backpack and a repair and the minutes of a making read from the data in the
-  forms their counts take, after the words that say they are base, and no such line for an item
+  tool, a raise of the backpack and a repair and the minutes of a making, the campfire's included,
+  read from the data in the forms their counts take, each number joined to its unit or noun by a
+  no-break space, after the words that say they are base, and no such line for an item
   whose data hold no number, an action or a creature; the right area with its heading and its counter, the
   known trees in the order of the data as folded rows with their names and numbers of branches and
   a fold at their start, opened by a click anywhere on the row and folded again by a click on the
@@ -11045,9 +11046,9 @@ The switch works alike in the computer layout and in the phone layout, so that t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-306
-- **Verification:** invariants: descriptions-setting-reading. tests: the switch „Opisy” in the window of a rule and in the window of a rule group, before „✕”, pressed where the browser holds no setting; while it is on, the description of its data under the name of each cell of the pick of a condition and of an action, of an item as the target of an action and of a resource as the target of an action and of a condition, and none at a place of the gear; turning it off taking the descriptions out of the cells of every window with no change of the rule, no window closed and the same field open, and the setting read anew off, and on again, from the browser's lasting storage. For the phone layout and the touch, which the tests on a document imitation do not show, an agent compares a change with the part no test holds:
-  - complies: at a page area 360 px wide with touch, a tap on „Opisy” taking the descriptions out of the cells of the open pick and a second tap bringing them back, each description standing under the name of its cell before any pick and breaking in its cell
-  - violates: a description that stands only under the pointer or only after a pick; the switch drawn in the computer layout alone; a tap on „Opisy” that picks a cell or moves the window to another field
+- **Verification:** invariants: descriptions-setting-reading. tests: the switch „Opisy” in the window of a rule and in the window of a rule group, before „✕”, pressed where the browser holds no setting; while it is on, the description of its data under the name of each cell of the pick of a condition and of an action, of an item as the target of an action and of a resource as the target of an action and of a condition, and none at a place of the gear; turning it off taking the descriptions out of the cells of every window with no change of the rule, no window closed and the same field open, and the setting read anew off, and on again, from the browser's lasting storage; in the game, the window of a rule opened on Programy holding the switch pressed and a description in a cell with nothing stored, and the switch off with no description where the browser stored it off. For the phone layout and the touch, which the tests on a document imitation do not show, an agent compares a change with the part no test holds:
+  - complies: at a page area 360 px wide with touch, „Opisy” standing in the heading of the window with the touch target of the phone layout, and each description standing under the name of its cell at rest, before any pick, and breaking in its cell
+  - violates: a description that the phone layout shows only under the pointer or hides; the switch drawn in the computer layout alone
 - **Origin:** none
 
 *Rationale:* a player new to the game does not know what an action does or what an item is, and without a word on it learns that only by writing the action into a program and watching what happens. Each pick in the window changes the rule at once and moves on (D-306), and in a map run a change of the copy sets the streak to zero (D-131), so the player has to read the description before the pick, on a phone too, where no pointer reaches a cell before it is tapped. The descriptions are on at the start, for the new player who needs them, and the switch drops them for a player who knows the game; the setting is one for both windows and the browser keeps it, so the player sets it once. Accepted with it: with the switch on, the pick of the actions stands several times higher, and each description is one short sentence so that the window grows no more than it has to.
