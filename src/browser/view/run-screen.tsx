@@ -15,8 +15,8 @@
  * shows it: the header and the three areas are then `hidden`, which keeps them in the tree with
  * their state, so the window covers the screen with its header and the menu bar of the page,
  * outside the game view, stays above it; the screen gives the window the entries of „Ostatnie
- * minuty” its chronicle memory holds, and carries out the window's „✕”, Escape and „Dodaj regułę z
- * tym” itself, asking the game view for the rest. The page holds the screen behind one boundary,
+ * minuty” its chronicle memory holds, and carries out the window's „✕” and Escape itself, asking the
+ * game view for the rest. The page holds the screen behind one boundary,
  * `createRunScreen`, as it holds the screen Postać: an element of its own for the page to place, a
  * first render that is synchronous, `update(state, run, events)` and the focus methods, called from
  * an event handler or the clock, never from render or an effect. The screen takes its map run as a parameter and reads
