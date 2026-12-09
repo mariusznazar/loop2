@@ -21,13 +21,7 @@
  * rule is the page's, by `open`. The window takes no backdrop, marks itself as no modal dialog and
  * traps no focus (D-370 is its pattern). Nothing runs when the module is imported.
  */
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { FocusEvent, KeyboardEvent, RefObject } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { MoveHint } from "./chronicle-entries.js";
@@ -82,6 +76,8 @@ import {
   RuleWindowBar,
   ruleWindowHeading,
   RuleWindowTop,
+  closeConfirmingTyped,
+  useDescribed,
   useCoverBelow,
   type WindowHint,
 } from "./rule-window.js";
@@ -114,11 +110,6 @@ export type RulePanelHandlers = {
   /** Called when the player asks to close the panel, by „✕” or Escape. */
   onClose: () => void;
 };
-
-/** The subscription of a window given no setting of the switch „Opisy”, which never changes. */
-function hearNothing(): () => void {
-  return () => undefined;
-}
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 const FIELD_LABELS: Record<RuleField, string> = {
@@ -745,10 +736,7 @@ export function RulePanelView({
   const own = useRef<HTMLElement>(null);
   const headingId = useId();
   useCoverBelow(own);
-  const described = useSyncExternalStore(
-    descriptions?.subscribe ?? hearNothing,
-    () => descriptions?.on() ?? false,
-  );
+  const described = useDescribed(descriptions);
   // The field the focus goes to once it stands drawn: the one opened, or the next after a pick.
   const pendingFocus = useRef<RuleField | null>(null);
   const focusedKey = useRef<string | null>(null);
@@ -827,20 +815,7 @@ export function RulePanelView({
     if (next !== null) onCommit(next);
   }
 
-  /**
-   * „✕” and Escape: the field typed into that holds the focus — the number or the group's name — first
-   * confirms what was typed into it, as leaving it does (D-306), and then the page closes the window.
-   */
-  function close(): void {
-    const focused = own.current?.ownerDocument.activeElement;
-    if (
-      focused instanceof HTMLElement &&
-      focused.matches("input") &&
-      own.current?.contains(focused) === true
-    )
-      focused.blur();
-    onClose();
-  }
+  const close = () => closeConfirmingTyped(own, onClose);
 
   return (
     <section

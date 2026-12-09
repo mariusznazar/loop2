@@ -17,6 +17,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { HINTS, type HintDef, type HintId } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/run.js";
@@ -66,6 +67,43 @@ export function ruleWindowHeading(
   return named
     ? `Reguła ${number} w grupie „${groupName}”`
     : `Reguła ${number}`;
+}
+
+/** The subscription of a window given no setting of the switch „Opisy”, which never changes. */
+function hearNothing(): () => void {
+  return () => undefined;
+}
+
+/**
+ * Whether the switch „Opisy” of the window stands on (D-486), read from the page's setting so that a
+ * change in one window shows in every other; false for a window given no setting.
+ */
+export function useDescribed(
+  descriptions: DescriptionsSetting | undefined,
+): boolean {
+  return useSyncExternalStore(
+    descriptions?.subscribe ?? hearNothing,
+    () => descriptions?.on() ?? false,
+  );
+}
+
+/**
+ * „✕” and Escape: the field typed into that holds the focus in the window `own` — the number or the
+ * group's name — first confirms what was typed into it, as leaving it does (D-306), and then
+ * `onClose` asks the page to close the window.
+ */
+export function closeConfirmingTyped(
+  own: RefObject<HTMLElement | null>,
+  onClose: () => void,
+): void {
+  const focused = own.current?.ownerDocument.activeElement;
+  if (
+    focused instanceof HTMLElement &&
+    focused.matches("input") &&
+    own.current?.contains(focused) === true
+  )
+    focused.blur();
+  onClose();
 }
 
 /**
