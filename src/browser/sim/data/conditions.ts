@@ -3,6 +3,11 @@ import type { Revelation } from "./revelations.js";
 
 export type ConditionDef = {
   label: string;
+  /**
+   * One short sentence of when the condition holds, which holds no number that another field of the
+   * data holds (D-487); the window of a rule shows it under the name of its cell (D-486).
+   */
+  description: string;
   /** The section of the program editor's pick the condition stands in; a new condition names one. */
   section: ConditionSectionId;
   /** Its place in that section, counted up from 1; the pick sets the section's conditions by it. */
@@ -45,9 +50,16 @@ export type ConditionSectionId = (typeof CONDITION_SECTIONS)[number];
  * simulation reads the nearest campfire, or the one on the character's tile.
  */
 export const CONDITIONS = {
-  always: { label: "Zawsze", section: "start", place: 1 },
+  always: {
+    label: "Zawsze",
+    description: "Spełniony zawsze.",
+    section: "start",
+    place: 1,
+  },
   hereBelow: {
     label: "Tu leży mniej niż",
+    description:
+      "Spełniony, gdy na kafelku postaci leży mniej sztuk zasobu, niż podano.",
     section: "world",
     place: 2,
     revealedBy: { kind: "explored" },
@@ -59,6 +71,7 @@ export const CONDITIONS = {
   },
   temperatureBelow: {
     label: "Temperatura poniżej",
+    description: "Spełniony, gdy ciało postaci jest chłodniejsze, niż podano.",
     section: "body",
     place: 1,
     revealedBy: { kind: "chilled" },
@@ -70,6 +83,7 @@ export const CONDITIONS = {
   },
   satietyBelow: {
     label: "Sytość poniżej",
+    description: "Spełniony, gdy sytość postaci spadła poniżej podanej.",
     section: "body",
     place: 2,
     revealedBy: { kind: "gathered", item: "berry" },
@@ -81,6 +95,7 @@ export const CONDITIONS = {
   },
   natureEnergyBelow: {
     label: "Energia natury poniżej",
+    description: "Spełniony, gdy postać ma mniej energii natury, niż podano.",
     section: "body",
     place: 4,
     revealedBy: { kind: "lit" },
@@ -92,6 +107,8 @@ export const CONDITIONS = {
   },
   itemBelow: {
     label: "Zapas poniżej",
+    description:
+      "Spełniony, gdy w plecaku jest mniej sztuk przedmiotu, niż podano.",
     section: "world",
     place: 1,
     revealedBy: { kind: "explored" },
@@ -104,6 +121,8 @@ export const CONDITIONS = {
   },
   campfireLeftBelow: {
     label: "Zostało mniej niż — ognisko",
+    description:
+      "Spełniony, gdy najbliższemu ognisku zostało mniej minut palenia, niż podano.",
     section: "world",
     place: 3,
     revealedBy: { kind: "campfireCrafted" },
@@ -115,6 +134,7 @@ export const CONDITIONS = {
   },
   healthBelow: {
     label: "Zdrowie poniżej",
+    description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
     section: "body",
     place: 3,
     revealedBy: { kind: "attacked", creature: "wolf" },
@@ -126,6 +146,8 @@ export const CONDITIONS = {
   },
   opponentHealthBelow: {
     label: "Przeciwnik ma poniżej",
+    description:
+      "Spełniony w walce, gdy stworzenie ma mniej zdrowia, niż podano.",
     section: "opponent",
     place: 1,
     revealedBy: { kind: "attacked", creature: "wolf" },
@@ -137,12 +159,14 @@ export const CONDITIONS = {
   },
   awayFromCampfire: {
     label: "Z dala od — ognisko",
+    description: "Spełniony, gdy na kafelku postaci nie stoi ognisko.",
     section: "world",
     place: 4,
     revealedBy: { kind: "campfireCrafted" },
   },
   emptyPlace: {
     label: "Puste",
+    description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
     section: "body",
     place: 5,
     revealedBy: { kind: "attacked", creature: "wolf" },

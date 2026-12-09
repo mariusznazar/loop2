@@ -15,6 +15,12 @@ export type ResourceDef = {
    * "Wood stick icon" holds the resource identifier `stick` as a word.
    */
   iconTitle: string;
+  /**
+   * One short sentence of what the thing is and what it is for, one of its words, so the item of this
+   * resource takes it from here as it takes its name (D-444). It holds no number and no origin that
+   * another field of the data holds (D-487).
+   */
+  description: string;
 };
 
 export const RESOURCES = {
@@ -23,42 +29,49 @@ export const RESOURCES = {
     plural: { few: "patyki", many: "patyków" },
     icon: "wood-stick",
     iconTitle: "Wood stick icon",
+    description: "Sucha gałązka: paliwo do ognia i najprostsza broń.",
   },
   berry: {
     name: "jagoda",
     plural: { few: "jagody", many: "jagód" },
     icon: "berry-bush",
     iconTitle: "Berry bush icon",
+    description: "Leśny owoc, który postać może zjeść, gdy jest głodna.",
   },
   moss: {
     name: "mech",
     plural: { few: "mchy", many: "mchów" },
     icon: "fern",
     iconTitle: "Fern icon",
+    description: "Miękki leśny mech, materiał do opatrywania ran.",
   },
   fiber: {
     name: "włókno",
     plural: { few: "włókna", many: "włókien" },
     icon: "flax",
     iconTitle: "Flax icon",
+    description: "Włókna roślin, materiał do wiązania i do ubrań.",
   },
   stone: {
     name: "kamień",
     plural: { few: "kamienie", many: "kamieni" },
     icon: "rock",
     iconTitle: "Rock icon",
+    description: "Twardy kamień, materiał do narzędzi i broni.",
   },
   mushroom: {
     name: "grzyb",
     plural: { few: "grzyby", many: "grzybów" },
     icon: "mushrooms",
     iconTitle: "Mushrooms icon",
+    description: "Jadalny leśny grzyb na szybki posiłek.",
   },
   herb: {
     name: "zioło",
     plural: { few: "zioła", many: "ziół" },
     icon: "herbs-bundle",
     iconTitle: "Herbs bundle icon",
+    description: "Lecznicze zioło, materiał do okładów na rany.",
   },
 } as const satisfies Record<string, ResourceDef>;
 

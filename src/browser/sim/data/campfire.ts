@@ -9,6 +9,11 @@ export type CampfireDef = {
   id: string;
   /** Name shown to the player. */
   name: string;
+  /**
+   * One short sentence of what the campfire is and what it is for, which holds no number and no origin
+   * that another field of the data holds (D-487).
+   */
+  description: string;
   /** The event that reveals the campfire to the player. */
   revealedBy: Revelation;
   /** What crafting a campfire uses up. */
@@ -37,6 +42,7 @@ export type CampfireDef = {
 export const CAMPFIRE = {
   id: "campfire",
   name: "ognisko",
+  description: "Ognisko, które po zapaleniu grzeje postać na swoim kafelku.",
   revealedBy: { kind: "gathered", item: "stick" },
   craft: { item: "stick", count: 6 },
   light: { item: "stick", count: 2 },
