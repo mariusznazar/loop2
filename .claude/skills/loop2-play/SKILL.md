@@ -277,10 +277,11 @@ handled, and the screen then says „Coś w grze się zepsuło — odśwież str
 
 The line gives the kind of the error, its code and the place that handled it, never its text, so
 reproduce the error from the steps that led to it. The same line stands once until the page is
-reloaded. Entries the browser makes itself for a failed request are no failure of the game: a
-`Failed to load resource … 401 (Unauthorized)` for the account request before anyone has signed in,
-or a 404 for the favicon, are ordinary; only a line that begins `uncaught` or `saved-game-load` is
-the game's own.
+reloaded. An entry the browser makes itself for a failed request is no failure of the game: a
+`Failed to load resource … 401 (Unauthorized)` for the account request before anyone has signed in
+is the server's answer to a browser with no session, and ordinary; only a line that begins
+`uncaught` or `saved-game-load` is the game's own. The page names an icon of its own, so a 404 for
+`/favicon.ico` is no longer ordinary.
 
 ## Compose a game state
 

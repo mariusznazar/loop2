@@ -11139,9 +11139,10 @@ The heading holds no button. „Wejdź — wybierz postać” stands in a bar pi
   and „otwarta” before, and „odsłania ją {mapa}” with the opener's name from the data; the icon of
   each creature that attacks on the map in the heading, and none in the heading of a map without an
   attacker; no button on the card; the bar „Wejdź — wybierz postać” pinned at the bottom of the
-  screen standing while the window's watch tells that no part of „Kto idzie” lies in the window and
-  gone once it tells that a part does, its click bringing the heading of „Kto idzie” to the top and
-  giving it the focus, and the place of the bar at the end of the screen standing whether the bar
+  screen standing while the browser reports that no part of „Kto idzie” lies in the window and gone
+  once it reports that a part does, its click bringing the heading of „Kto idzie” to the top and
+  giving it the focus, the focus going to that heading where the bar leaves while it holds the focus,
+  and the bar fixed to the window in a place at the end of the screen that stands whether the bar
   stands or not, the rest of the screen as it was; the short sentence of the map's demand from its
   data under the heading,
   and the sentence of the solving condition from the data closing „Żąda”; „Żąda” and „Teren” in the
@@ -11162,23 +11163,23 @@ The heading holds no button. „Wejdź — wybierz postać” stands in a bar pi
   cap, and, on a map that suppresses no skill, nothing else; a part the map lacks drawn nowhere. For
   the colours the marks and the words of the card are drawn in, the size of its title, the two
   columns standing one under the other in the phone layout, the place of the tag in the phone layout,
-  and the bar as a browser shows it, an agent compares a change with the part no test holds:
+  and the bar as a real browser reports the window, an agent compares a change with the part no test
+  holds:
   - complies: the name of the map at 22 px and the body weight, as the title of the predecessor's
     card; „rozwiązana” in the heading in `positive` and „otwarta” in `text-secondary`, „odsłania ją
     Las” and „— drożej niż zwykle” in `text-secondary`, and „nie odnawia się”, „wnosisz najwyżej 5”
     and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Czyha” and „Leży tu”
     standing under „Teren”, and the tag „otwarta” in the heading, beside the name or on the line
     under it; at a page area 360 px wide with the card of Las scrolled to its top, „Wejdź — wybierz
-    postać” in a bar at the bottom of the window, the content standing where it stood before the bar
-    came, and a tap on it bringing „Kto idzie” to the top of the window; in a window of 1280 × 720 px
+    postać” in a bar at the bottom of the window, and a tap on it bringing „Kto idzie” to the top of
+    the window; in a window of 1280 × 720 px
     with a part of „Kto idzie” in sight, no bar
   - violates: the name of the map at the 15 px of the title of a map run's header; „nie odnawia
     się”, a cap or a line „gasi:” drawn in `text` or `danger`; „rozwiązana” in the heading drawn in
     `text-secondary`, or „otwarta” in `positive`; „odsłania ją {mapa}” drawn in `text-strong`; the
-    two columns side by side at a page area 360 px wide; „Wejdź — wybierz postać” in the heading of
-    the card, or in the bar while the heading of „Kto idzie” or one of its characters is in the
-    window; the content of the screen moving as the bar comes or goes; the end of the screen lying
-    under the bar with no scroll that brings it out
+    two columns side by side at a page area 360 px wide; at a page area 360 px wide a bar standing
+    over a character of „Kto idzie” in the window, or no bar with the card of Las scrolled to its top
+    and „Kto idzie” below the window
 - **Origin:** none
 
 *Rationale:* the player reads on the card what a map asks before sending a character, and a number such as „bez ognia 33 min” tells the player that without supplies the fire will not be made in time, where otherwise the player would find it out by losing progress. The card follows the card of the predecessor game, its model; the numbers come from the data of the map, and a part that the map lacks stands nowhere. On a side-by-side of the two screens the predecessor's card read clearer than a card of one column with a long sentence and lines of label and value run together: its title with the tag of the state, one sentence under it, „Żąda” and „Teren” as tables of a label and a value and „Czyha” and „Leży tu” in a second column are read at a glance; so the card takes them. Its heading holds the icon of the creature that attacks, as the predecessor's heading does, since without it the card would lack a visible thing of the predecessor's card. On a phone the predecessor puts the tag of the state in a bar above the card, which the product's own reading of the predecessor's code found, a record not open to a reader of the repository, and its button in a bar pinned at the bottom of the screen; this card keeps the tag at its top in either layout, and the list of departures names it. The name of the map takes the size and weight of the predecessor's card title, read from its running page, and the sentence under it is written by hand for each map, as the predecessor's is, short enough to read at a glance, while the whole sentence of the condition still stands in „Żąda”. The button leads to „Kto idzie” since each character stands there with its program, what enters and its own „Wejdź”, which a picker of a character would repeat. It stands in every window, a phone held upright or turned sideways, a tablet and a low window of a computer among them, only while no part of „Kto idzie” is in sight. Where the heading of the section stands in the window, its click moves nothing and the player reads the button as one that does nothing: Mariusz, after a walk through the game on 2026-12-06, remarked that at the top right of the card „przycisk wejdź - wybierz postać i ten przycisk zupełnie nic nie robi”, and on 2026-12-08 chose to keep it, in place of taking it away, for a card that runs below the window, as on a phone, where one tap takes the player to the characters. Where one of the characters stands in the window, the player is at the characters already, and the button would only take the player back to their heading. It stands in a bar pinned at the bottom of the screen so that its coming and going moves nothing under the pointer. „Odbiera” names each skill the map suppresses, as the predecessor's card does, so the player reads before sending a character which skills will not act on the map, where otherwise the player would learn it only from a map run. The row of the pieces to hold in the backpack, with the icon of the item, and the sentence under it stand as on the predecessor's card, so the player reads before sending a character that the stock counts in the minute the streak closes and is to be kept, not gathered once. Accepted with it: the game computes new numbers from the map's data — the minutes without fire, the approximate number of tiles that hold a resource and the mean gap between attacks with the quiet time — which follow a change of balance by themselves; „≈ 11 z 16” and „≈ 280 min” are means, so a given map run may fall out otherwise; the card runs to a dozen or so lines; the player knows the health and the blow of the wolf before its first attack; the streak stands twice, in the sentence in minutes and in „Żąda” in hours; the bar covers the bottom of the window while it stands, and the screen ends with an empty strip as tall as the bar, so that the bar never covers the last of the screen; a window that tells nothing of what lies in it shows no bar.
