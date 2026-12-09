@@ -1,0 +1,25 @@
+﻿oklch(29.3% 0.136 325.661) -> #4b004f
+hint #4b004f hue 297.0
+positive #00bc7d hue 159.9 dist 137.1
+warning #fe9a00 hue 36.4 dist 99.4
+danger #ff6467 hue 358.8 dist 61.9
+discovery #ffd230 hue 47.0 dist 110.0
+player-change #c4b4ff hue 252.8 dist 44.2
+selected #d4d4d8 hue 240.0 dist 57.0
+rule-winning #152a26 hue 168.6 dist 128.4
+rule-running #152a37 hue 202.9 dist 94.0
+page #09090b hue 240.0 dist 57.0
+panel #18181b hue 240.0 dist 57.0
+highlight #27272a hue 240.0 dist 57.0
+ratio text-strong on hint 13.53
+ratio text on hint 10.06
+ratio text-secondary on hint 5.67
+ratio text-label on hint 4.52
+ratio positive on hint 6.01
+ratio warning on hint 6.97
+ratio danger on hint 5.15
+ratio discovery on hint 10.28
+ratio player-change on hint 8.02
+ratio control-border on hint 3.08
+ratio focus on hint 13.53
+ratio window-frame on hint 3.08
