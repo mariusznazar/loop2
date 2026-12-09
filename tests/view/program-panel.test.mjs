@@ -130,6 +130,15 @@ function gameWithRule() {
   return createCharacter(programmed, "Ala").state;
 }
 
+/** `gameWithRule` with „Program 2”, which holds „Zawsze → Eksploruj” too. */
+function gameWithTwoPrograms() {
+  return editProgram(
+    createProgram(gameWithRule()).state,
+    2,
+    programFromRules(ALWAYS_EXPLORE),
+  ).state;
+}
+
 /** Clicks inside act, as a browser clicks it. */
 function click(target) {
   assert.ok(target, "what the case clicks stands");
@@ -172,6 +181,10 @@ const headerOf = (root, id) =>
 function pick(root, value) {
   const list = programList(root);
   assert.ok(list, "the list „Program:” stands");
+  assert.ok(
+    [...list.options].some((option) => option.value === value),
+    `the list offers ${value}`,
+  );
   const { Event } = list.ownerDocument.defaultView;
   const { set } = Object.getOwnPropertyDescriptor(
     Object.getPrototypeOf(list),
@@ -467,12 +480,12 @@ test("„+ reguła” adds the rule and opens its panel on the condition", async
 // that follows a pick of another program to a rule that is not there, and one that a minute closes.
 test("the open rule stays through the game's minutes and goes when the program shown changes", async () => {
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule(), "run");
+    const game = await wiredPanel(page, gameWithTwoPrograms(), "run");
     await game.change(send(game.state, SENT, REAL_MS));
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
     await game.change(advanceMinutes(game.state, 3));
     assert.equal(classed(game.root, "rule-panel").length, 1, "still open");
-    await pick(game.root, "1");
+    await pick(game.root, "2");
     assert.equal(classed(game.root, "rule-panel").length, 0, "another program");
     await pick(game.root, "copy");
     assert.equal(
@@ -488,13 +501,13 @@ test("the open rule stays through the game's minutes and goes when the program s
 test("the rule panel of the copy says „Zmiana zeruje passę tego przejścia.”; that of a saved program and of Programy does not", async () => {
   // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, and it says nothing of the firing counts"
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule(), "run");
+    const game = await wiredPanel(page, gameWithTwoPrograms(), "run");
     await game.change(send(game.state, SENT, REAL_MS));
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
     const note = () =>
       game.root.querySelector(".rule-panel-note")?.textContent ?? null;
     assert.equal(note(), "Zmiana zeruje passę tego przejścia.");
-    await pick(game.root, "1");
+    await pick(game.root, "2");
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
     assert.equal(note(), null, "a saved program's panel says nothing");
   });
@@ -520,7 +533,7 @@ test("a group folded on one screen stays folded on the other for the same progra
     const folding = createFolding();
     const programs = await wiredPanel(
       page,
-      gameWithRule(),
+      gameWithTwoPrograms(),
       "programs",
       folding,
     );
@@ -538,7 +551,7 @@ test("a group folded on one screen stays folded on the other for the same progra
       "false",
     );
 
-    await run.change(send(run.state, SENT, REAL_MS));
+    await run.change(send(run.state, { ...SENT, programId: 2 }, REAL_MS));
     assert.equal(programList(run.root).value, "copy");
     assert.equal(rulesOf(run), 1, "the copy has a folding of its own");
     await click(run.root.querySelector('button[aria-label="Zwiń grupę"]'));
@@ -614,7 +627,7 @@ test("a send after the copy's group was folded shows the new copy with every gro
 // group unfolded too. Catches the copy's folding kept across a switch.
 test("a switch of the character after the copy's group was folded shows the new copy with every group unfolded", async () => {
   // decision: D-294 "Each new copy, made at a send and at a switch of the character to another program, has every rule group unfolded, the foldings of the copy before it passing to it no more"
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
@@ -805,15 +818,15 @@ test("„Usuń” of the shown program shows the first program of the list, and 
 // the list, rename or delete offered for the copy, counts beside a saved program during a map run,
 // a pick changing the game state, and an edit reaching the wrong program.
 test("during a map run the copy stands first and is shown with counts; a saved program picked shows none and takes its own edits", async () => {
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
   // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule());
+    const game = await wiredPanel(page, gameWithTwoPrograms());
     await game.change(send(game.state, SENT, REAL_MS));
     const list = programList(game.root);
-    assert.deepEqual(positions(list), ["Kopia w przejściu", "Program"]);
+    assert.deepEqual(positions(list), ["Program", "Program 2"]);
     assert.equal(list.value, "copy");
     assert.equal(actionButton(game.root, "Zmień nazwę"), undefined);
     assert.equal(actionButton(game.root, "Usuń"), undefined);
@@ -822,7 +835,7 @@ test("during a map run the copy stands first and is shown with counts; a saved p
     assert.deepEqual(counts(game.root), ["Wykonano 1×"]);
 
     const before = game.state;
-    await pick(game.root, "1");
+    await pick(game.root, "2");
     assert.equal(game.state, before, "picking changes no game state");
     assert.ok(actionButton(game.root, "Zmień nazwę"));
     assert.ok(actionButton(game.root, "Usuń"));
@@ -830,9 +843,9 @@ test("during a map run the copy stands first and is shown with counts; a saved p
 
     const copy = game.state.run.copy.program;
     await click(buttonNamed(game.root, "+ dodaj grupę"));
-    assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
+    assert.deepEqual(game.acts.at(-1), ["editProgram", 2]);
     assert.equal(game.state.run.copy.program, copy);
-    assert.equal(groupCount(game.state.programs[0].program), 2);
+    assert.equal(groupCount(game.state.programs[1].program), 2);
 
     await pick(game.root, "copy");
     await click(buttonNamed(game.root, "+ dodaj grupę"));
@@ -920,7 +933,7 @@ test("an edit of a saved program, a move included, carries no hint", async () =>
 // D-212, a loaded map run's copy open to editing. Catches a
 // game built on a state with a map run showing a saved program instead of the copy.
 test("a panel whose first state holds a map run shows the copy, as after a load", async () => {
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
@@ -937,7 +950,7 @@ test("a panel whose first state holds a map run shows the copy, as after a load"
 // program, dropping the counts or putting them beside another program.
 test("„Restart” and a death show the copy with counts; „Zakończ” shows the copy's program with them", async () => {
   // decision: D-93 "Before the game's first manual map run the rules show no counts; after a manual map run ends in death or in a completion its counts remain beside the copy's rules, and after „Zakończ” beside the rules of the program the copy belongs to"
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
   // decision: D-173 "„Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and leaves the map run as it was"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule());
@@ -957,7 +970,7 @@ test("„Restart” and a death show the copy with counts; „Zakończ” shows 
     };
     await game.change({ state: died, events: [] });
     assert.equal(programList(game.root).value, "copy");
-    assert.equal(positions(programList(game.root))[0], "Kopia w przejściu");
+    assert.equal(positions(programList(game.root))[0], "Program");
     assert.deepEqual(counts(game.root), ["Wykonano 1×"]);
 
     await pick(game.root, "2");
@@ -988,11 +1001,11 @@ test("„Zakończ” after the copy's program was deleted shows the first progra
     ).state;
     const game = await wiredPanel(page, start);
     await game.change(send(game.state, { ...SENT, programId: 1 }, REAL_MS));
-    await pick(game.root, "1");
-    await click(actionButton(game.root, "Usuń"));
-    assert.equal(programList(game.root).value, "2");
+    // Deleted on Programy: the screen of a map run offers no „Usuń” for the program played.
+    await game.change(deleteProgram(game.state, 1));
+    assert.equal(programList(game.root).value, "copy");
     assert.deepEqual(positions(programList(game.root)), [
-      "Kopia w przejściu",
+      "Program — niezapisane zmiany",
       "Program 2",
     ]);
     await game.change(end(game.state));
@@ -1018,7 +1031,7 @@ async function typeInFocused(input, text) {
 // name field or an editor field the player is typing into, or moving focus.
 test("time passing keeps what is typed in the name field and in an editor field, and the focus", async () => {
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule());
+    const game = await wiredPanel(page, gameWithTwoPrograms());
     await game.change(send(game.state, SENT, REAL_MS));
     const groupName = await openGroupName(game.root);
     await typeInFocused(groupName, "Niezatwierdzona");
@@ -1031,7 +1044,7 @@ test("time passing keeps what is typed in the name field and in an editor field,
     assert.equal(groupName.value, "Niezatwierdzona");
     assert.equal(page.document.activeElement, groupName);
 
-    await pick(game.root, "1");
+    await pick(game.root, "2");
     await click(actionButton(game.root, "Zmień nazwę"));
     await typeName(game.root, "Las");
     await game.change(advanceMinutes(game.state, 3));
@@ -1212,14 +1225,14 @@ test("with a saved program shown on the list „Program:”, „Dodaj regułę z
   // decision: D-313 "„Dodaj regułę z tym” in the band of a discovery adds a program rule at the end of the copy's first rule group"
   // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it"
   await withPage(async (page) => {
-    const game = await wiredPanel(page, firstChill());
-    await pick(game.root, "1");
-    assert.equal(programList(game.root).value, "1", "precondition");
-    const saved = game.state.programs[0].program;
+    const game = await wiredPanel(page, createProgram(firstChill()).state);
+    await pick(game.root, "2");
+    assert.equal(programList(game.root).value, "2", "precondition");
+    const saved = game.state.programs[1].program;
     await inAct(() => game.panel.addDiscoveredRule());
 
     assert.deepEqual(game.acts, [["editCopy"]]);
-    assert.equal(game.state.programs[0].program, saved, "no saved edit");
+    assert.equal(game.state.programs[1].program, saved, "no saved edit");
     assert.equal(game.state.run.copy.program.groups[0].rules.length, 2);
     assert.equal(programList(game.root).value, "copy");
     assert.equal(
@@ -1270,15 +1283,15 @@ test("with no discovery held, and on Programy, „Dodaj regułę z tym” change
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
-      send(gameWithRule(), SENT, REAL_MS).state,
+      send(gameWithTwoPrograms(), SENT, REAL_MS).state,
     );
     assert.equal(game.state.discovery, null, "precondition: no discovery");
-    await pick(game.root, "1");
+    await pick(game.root, "2");
     const before = game.state;
     await inAct(() => game.panel.addDiscoveredRule());
     assert.deepEqual(game.acts, []);
     assert.equal(game.state, before);
-    assert.equal(programList(game.root).value, "1", "the program shown stays");
+    assert.equal(programList(game.root).value, "2", "the program shown stays");
     assert.equal(classed(game.root, "rule-panel").length, 0);
   });
   await withPage(async (page) => {
@@ -1311,21 +1324,18 @@ const copyButton = (root, text) =>
 // D-171. Catches the line
 // missing or standing without a change, and the three buttons active when the copy equals its
 // program or inactive when it differs.
-test("the copy shows its heading; an edit of the copy brings „Niezapisane zmiany w kopii.” and activates the three buttons", async () => {
-  // decision: D-171 "During a map run the program panel shows the copy under the heading „Kopia: {program name}”"
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+test("the copy shows its heading; an edit of the copy brings „Niezapisane zmiany.” and activates the three buttons", async () => {
+  // decision: D-171 "During a map run the program panel shows the copy under the heading „{program name}”"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule());
     await game.change(send(game.state, SENT, REAL_MS));
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program"]);
+    assert.deepEqual(copyTexts(game.root), ["Program"]);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, true, text);
 
     await click(buttonNamed(game.root, "+ dodaj grupę"));
-    assert.deepEqual(copyTexts(game.root), [
-      "Kopia: Program",
-      "Niezapisane zmiany w kopii.",
-    ]);
+    assert.deepEqual(copyTexts(game.root), ["Program", "Niezapisane zmiany."]);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, false, text);
   });
@@ -1361,7 +1371,7 @@ async function editedCopyGame(page) {
 // D-171. Catches the save writing something other than the copy into the
 // program, the line staying after the save, and the buttons staying active.
 test("„Zapisz w programie” writes the copy into its program, and the line and the activity go", async () => {
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   await withPage(async (page) => {
     const game = await editedCopyGame(page);
@@ -1369,7 +1379,7 @@ test("„Zapisz w programie” writes the copy into its program, and the line an
     await click(copyButton(game.root, "Zapisz w programie"));
     assert.deepEqual(game.acts.at(-1), ["saveCopy"]);
     assert.equal(game.state.programs[0].program, copy);
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program"]);
+    assert.deepEqual(copyTexts(game.root), ["Program"]);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, true, text);
     assert.equal(page.document.activeElement, programList(game.root));
@@ -1379,33 +1389,32 @@ test("„Zapisz w programie” writes the copy into its program, and the line an
 // D-172. Catches the line missing when the program changed and the
 // copy has no changes, the line staying after the save, and a wrong program name in it.
 test("the line of a changed program stands with and without unsaved changes, and goes after „Zapisz w programie”", async () => {
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule());
     await game.change(send(game.state, SENT, REAL_MS));
-    await pick(game.root, "1");
-    await click(actionButton(game.root, "Zmień nazwę"));
-    await typeName(game.root, "Las");
-    await click(nameSave(game.root));
-    // The program, not the copy, gets a group.
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
-    await pick(game.root, "copy");
+    // The program, not the copy, is renamed and changed, as on Programy.
+    await game.change(renameProgram(game.state, 1, "Las"));
+    await game.change(
+      editProgram(game.state, 1, programFromRules(ALWAYS_WANDER)),
+    );
     // Without unsaved changes the line promises no save (D-172); with some it names the save.
-    const lacksPlain = "Program Las ma zmiany, których nie ma w tej kopii.";
+    const lacksPlain =
+      "Zapisany program Las ma zmiany, których nie ma w tym przejściu.";
     const lacks =
-      "Program Las ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.";
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Las", lacksPlain]);
+      "Zapisany program Las ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.";
+    assert.deepEqual(copyTexts(game.root), ["Las", lacksPlain]);
     assert.equal(copyButton(game.root, "Zapisz w programie").disabled, true);
 
     await click(buttonNamed(game.root, "+ dodaj grupę"));
     assert.deepEqual(copyTexts(game.root), [
-      "Kopia: Las",
-      "Niezapisane zmiany w kopii.",
+      "Las",
+      "Niezapisane zmiany.",
       lacks,
     ]);
     await click(copyButton(game.root, "Zapisz w programie"));
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Las"]);
+    assert.deepEqual(copyTexts(game.root), ["Las"]);
     assert.equal(groupCount(game.state.programs[0].program), 2);
   });
 });
@@ -1413,16 +1422,16 @@ test("the line of a changed program stands with and without unsaved changes, and
 // D-172. Catches the full sentence, with its promise of a save, standing beside the inactive „Zapisz w
 // programie” of a copy with no unsaved changes, and the short line missing there.
 test("a copy with no unsaved changes whose program was changed reads the short line, with „Zapisz w programie” inactive", async () => {
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule());
     await game.change(send(game.state, SENT, REAL_MS));
-    await pick(game.root, "1");
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
-    await pick(game.root, "copy");
+    await game.change(
+      editProgram(game.state, 1, programFromRules(ALWAYS_WANDER)),
+    );
     assert.deepEqual(copyTexts(game.root), [
-      "Kopia: Program",
-      "Program Program ma zmiany, których nie ma w tej kopii.",
+      "Program",
+      "Zapisany program Program ma zmiany, których nie ma w tym przejściu.",
     ]);
     assert.equal(copyButton(game.root, "Zapisz w programie").disabled, true);
   });
@@ -1450,12 +1459,8 @@ test("„Zapisz jako nowy program” offers the first free name, refuses a taken
     assert.deepEqual(game.acts.at(-1), ["saveCopyAsNew", " Las "]);
     assert.equal(nameOpen(game.root), false);
     assert.equal(programList(game.root).value, "copy");
-    assert.deepEqual(positions(programList(game.root)), [
-      "Kopia w przejściu",
-      "Program",
-      "Las",
-    ]);
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Las"]);
+    assert.deepEqual(positions(programList(game.root)), ["Las", "Program"]);
+    assert.deepEqual(copyTexts(game.root), ["Las"]);
     assert.equal(game.state.run.copy.programId, 2);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, true, text);
@@ -1485,14 +1490,14 @@ test("„Zapisz jako nowy program” suggests „Program 3” beside „Program 
 // D-171. Catches the discard leaving the copy's edit, the line staying, and
 // the discard not going to the simulation.
 test("„Porzuć zmiany” restores the copy's program and the line goes", async () => {
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
   await withPage(async (page) => {
     const game = await editedCopyGame(page);
     await click(copyButton(game.root, "Porzuć zmiany"));
     assert.deepEqual(game.acts.at(-1), ["discardCopy"]);
     assert.equal(groupCount(game.state.run.copy.program), 1);
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program"]);
+    assert.deepEqual(copyTexts(game.root), ["Program"]);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, true, text);
   });
@@ -1503,18 +1508,13 @@ test("„Porzuć zmiany” restores the copy's program and the line goes", async
 // „Zapisz jako nowy program” withdrawn.
 test("a copy whose program was deleted keeps its heading, offers only „Zapisz jako nowy program”, and it is active", async () => {
   // decision: D-168 "Deleting the program the copy of the map run belongs to leaves the map run going on with the copy, whose heading keeps the name the program had"
-  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program"
-  // decision: D-171 "During a map run the program panel shows the copy under the heading „Kopia: {program name}”"
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program"
+  // decision: D-171 "During a map run the program panel shows the copy under the heading „{program name}”"
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
-    await pick(game.root, "1");
-    await click(actionButton(game.root, "Usuń"));
-    await pick(game.root, "copy");
-    assert.deepEqual(copyTexts(game.root), [
-      "Kopia: Program",
-      "Niezapisane zmiany w kopii.",
-    ]);
+    await game.change(deleteProgram(game.state, 1));
+    assert.deepEqual(copyTexts(game.root), ["Program", "Niezapisane zmiany."]);
     assert.equal(copyButton(game.root, "Zapisz w programie"), undefined);
     assert.equal(copyButton(game.root, "Porzuć zmiany"), undefined);
     assert.equal(
@@ -1524,24 +1524,22 @@ test("a copy whose program was deleted keeps its heading, offers only „Zapisz 
     await click(copyButton(game.root, "Zapisz jako nowy program"));
     assert.equal(nameInput(game.root).value, "Program 3");
     await click(nameSave(game.root));
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program 3"]);
+    assert.deepEqual(copyTexts(game.root), ["Program 3"]);
   });
 });
 
 const SWITCH = "Przełącz postać na ten program";
 
 // D-174. Catches the button missing beside another program, shown
-// beside the copy's own program or the copy, and a click that does not switch and show the copy.
+// beside the copy, and a click that does not switch and show the copy at the top of the list.
 test("„Przełącz postać na ten program” stands beside another saved program only, and a click switches and shows the copy", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
     assert.equal(buttonNamed(game.root, SWITCH), undefined, "copy shown");
-    await pick(game.root, "1");
-    assert.equal(buttonNamed(game.root, SWITCH), undefined, "own program");
     await pick(game.root, "2");
     assert.ok(buttonNamed(game.root, SWITCH));
     assert.ok(
@@ -1555,7 +1553,11 @@ test("„Przełącz postać na ten program” stands beside another saved progra
     assert.equal(game.state.run.streak, 0);
     assert.deepEqual(counts(game.root), []);
     assert.equal(programList(game.root).value, "copy");
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program 2"]);
+    assert.deepEqual(positions(programList(game.root)), [
+      "Program 2",
+      "Program",
+    ]);
+    assert.deepEqual(copyTexts(game.root), ["Program 2"]);
     assert.equal(buttonNamed(game.root, SWITCH), undefined);
     assert.equal(page.document.activeElement, programList(game.root));
     await pick(game.root, "1");
@@ -1565,14 +1567,17 @@ test("„Przełącz postać na ten program” stands beside another saved progra
 
 // D-174. Catches the button standing beside the new program after
 // „Zapisz jako nowy program”, and not beside the program the copy was taken from.
-test("after „Zapisz jako nowy program” the switch button stands beside the first program and not beside the new one", async () => {
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+test("after „Zapisz jako nowy program” the switch button stands beside the first program and not beside the new one at the top", async () => {
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {
     const game = await editedCopyGame(page);
     await click(copyButton(game.root, "Zapisz jako nowy program"));
     await click(nameSave(game.root));
-    await pick(game.root, "2");
+    assert.deepEqual(positions(programList(game.root)), [
+      "Program 2",
+      "Program",
+    ]);
     assert.equal(buttonNamed(game.root, SWITCH), undefined);
     await pick(game.root, "1");
     assert.ok(buttonNamed(game.root, SWITCH));
@@ -1583,7 +1588,7 @@ test("after „Zapisz jako nowy program” the switch button stands beside the f
 // and the copy's buttons not working there.
 test("on the screen after a death the copy's buttons work and there is no switch button", async () => {
   // decision: D-173 "On the screens after a character's death and after a completion, editing the copy, „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” act as during the map run until the player picks „Restart” or ends the map run with „Zakończ” or „Otwarte: {mapa} →”"
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
@@ -1597,7 +1602,7 @@ test("on the screen after a death the copy's buttons work and there is no switch
     });
     await click(copyButton(game.root, "Zapisz w programie"));
     assert.deepEqual(game.acts.at(-1), ["saveCopy"]);
-    assert.deepEqual(copyTexts(game.root), ["Kopia: Program"]);
+    assert.deepEqual(copyTexts(game.root), ["Program"]);
     await pick(game.root, "2");
     assert.equal(buttonNamed(game.root, SWITCH), undefined);
   });
@@ -1612,6 +1617,121 @@ test("after „Zakończ” with unsaved changes the copy's section is gone", asy
     await game.change(end(game.state));
     assert.deepEqual(copyTexts(game.root), []);
     assert.equal(copyButton(game.root, "Zapisz w programie"), undefined);
+  });
+});
+
+// --- the list of the screen of a map run ---------------------------------------------------------
+
+/** Ala's map run on the copy of program 2 of two, so the program she plays is not first on the list. */
+function runOnSecondProgram() {
+  return send(
+    createProgram(gameWithRule()).state,
+    { ...SENT, programId: 2 },
+    REAL_MS,
+  ).state;
+}
+
+// D-166. Catches the program the character plays standing at its own place on the list, standing a
+// second time as a saved program, a mark of unsaved changes missing or left after the discard, and
+// a pick of the top position that does not bring back the copy with its changes.
+test("the list holds the program the character plays at its top, once, marked while it has unsaved changes", async () => {
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, runOnSecondProgram());
+    const list = programList(game.root);
+    assert.deepEqual(positions(list), ["Program 2", "Program"]);
+    assert.equal(list.value, "copy");
+
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    const marked = ["Program 2 — niezapisane zmiany", "Program"];
+    assert.deepEqual(positions(list), marked);
+
+    await pick(game.root, "1");
+    assert.deepEqual(positions(list), marked, "the same with another shown");
+    await pick(game.root, "copy");
+    assert.deepEqual(copyTexts(game.root), [
+      "Program 2",
+      "Niezapisane zmiany.",
+    ]);
+    assert.equal(classed(game.root, "rule-list-header").length, 2);
+
+    await click(copyButton(game.root, "Porzuć zmiany"));
+    assert.deepEqual(positions(list), ["Program 2", "Program"]);
+  });
+});
+
+// D-168. Catches a deleted program dropping off the top of the list, losing its name or its mark.
+test("a program deleted during a map run stays at the top of the list under the name it had, marked", async () => {
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany”"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, runOnSecondProgram());
+    // Deleted on Programy: the screen of a map run offers no „Usuń” for the program played.
+    await game.change(deleteProgram(game.state, 2));
+    const list = programList(game.root);
+    assert.deepEqual(positions(list), [
+      "Program 2 — niezapisane zmiany",
+      "Program",
+    ]);
+    assert.equal(list.value, "copy");
+  });
+});
+
+// D-384, D-166. Catches „Usuń” of the program shown opening the program the character plays as a
+// saved one, which has no position on the list, and the focus lost with the „Usuń” that goes.
+test("„Usuń” of the program shown, where the first of the list is the one the character plays, shows it at the top position with its unsaved changes", async () => {
+  // decision: D-384 "On the screen of a map run, where that first program is the one the copy belongs to, the panel shows the copy"
+  // decision: D-166 "The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, createProgram(gameWithRule()).state);
+    await game.change(send(game.state, SENT, REAL_MS));
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await pick(game.root, "2");
+    await click(actionButton(game.root, "Usuń"));
+
+    const list = programList(game.root);
+    assert.equal(list.value, "copy");
+    assert.deepEqual(positions(list), ["Program — niezapisane zmiany"]);
+    assert.deepEqual(copyTexts(game.root), ["Program", "Niezapisane zmiany."]);
+    assert.equal(actionButton(game.root, "Usuń"), undefined);
+    assert.equal(page.document.activeElement, list);
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    assert.deepEqual(game.acts.at(-1), ["editCopy"]);
+  });
+});
+
+// D-166. Catches `showProgram` of a panel of a map run giving the program the character plays as a
+// saved one, with an edit then landing in the saved program and no mark on the list.
+test("showProgram of the panel of a map run shows the program the character plays as the copy, and another program as a saved one", async () => {
+  // decision: D-166 "The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, runOnSecondProgram());
+    await inAct(() => game.panel.showProgram(1));
+    assert.equal(programList(game.root).value, "1");
+    assert.deepEqual(copyTexts(game.root), []);
+    await inAct(() => game.panel.showProgram(2));
+    assert.deepEqual(copyTexts(game.root), ["Program 2"]);
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    assert.deepEqual(game.acts.at(-1), ["editCopy"]);
+  });
+});
+
+// D-171. Catches any word of the screen of a map run, on its list, heading, lines or buttons, that
+// calls the program the character plays „kopia”, in any of its forms.
+test("no word of the panel of a map run calls the program the character plays „kopia”", async () => {
+  // decision: D-171 "No text of the game calls the program a character plays in a map run „kopia”, in any form of the word"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, createProgram(gameWithRule()).state);
+    await game.change(send(game.state, SENT, REAL_MS));
+    const word = () => game.root.textContent.match(/kopi\S*/i)?.[0] ?? null;
+    assert.equal(word(), null, "unchanged");
+    await game.change(editProgram(game.state, 1, programFromRules()));
+    assert.equal(word(), null, "the saved program changed");
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    assert.equal(word(), null, "unsaved changes and a changed program");
+    await click(copyButton(game.root, "Zapisz jako nowy program"));
+    assert.equal(word(), null, "the name field of a save as new");
+    await game.change(deleteProgram(game.state, 1));
+    assert.equal(word(), null, "the program deleted");
   });
 });
 
@@ -1712,13 +1832,13 @@ test("the panel of a map run's screen holds the sentence of Programy nowhere", a
   // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule());
+    const game = await wiredPanel(page, gameWithTwoPrograms());
     await game.change(send(game.state, SENT, REAL_MS));
     assert.deepEqual(runNotes(game.root), []);
-    await pick(game.root, "1");
-    assert.deepEqual(runNotes(game.root), []);
     assert.equal(buttonNamed(game.root, SWITCH), undefined);
-    assert.equal(programList(game.root).value, "1");
+    await pick(game.root, "2");
+    assert.deepEqual(runNotes(game.root), []);
+    assert.equal(programList(game.root).value, "2");
   });
 });
 

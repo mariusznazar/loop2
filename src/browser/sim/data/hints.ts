@@ -83,7 +83,7 @@ export const HINTS = {
     },
   },
   copyChange: {
-    text: "Zmieniasz kopię programu tego przejścia. Program na liście zmieni się dopiero po „Zapisz w programie”.",
+    text: "Zmiana działa już w tym przejściu. Zapisany program zmieni się dopiero po „Zapisz w programie”.",
     place: { kind: "programColumn" },
     moment: { kind: "copyChanged" },
   },

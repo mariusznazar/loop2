@@ -326,8 +326,8 @@ test("the question stands in the program panel, directly above the heading of th
 // panel with the copy included, drawing the map run of the game state beside the one it was given.
 test("the screen draws the map run it was given, the copy of that map run in its program panel, not the game state's", async () => {
   // decision: D-281 "The screen of a map run takes its map run as a parameter and reads no map run of the game state by itself"
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it"
-  // decision: D-171 "During a map run the program panel shows the copy under the heading „Kopia: {program name}”"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
+  // decision: D-171 "During a map run the program panel shows the copy under the heading „{program name}”"
   await withPage(async (page) => {
     // The game state holds Ala's map run on the copy of „Program” at game minute 0; the screen is
     // given her map run on the copy of „Program 2” at game minute 7, as a second map run would be.
@@ -346,7 +346,7 @@ test("the screen draws the map run it was given, the copy of that map run in its
     const element = screen.element;
     assert.equal(
       textOf(element, "copy-heading"),
-      "Kopia: Program 2",
+      "Program 2",
       "the panel shows the copy of the map run the screen was given",
     );
     const list = all(element).find(
@@ -963,8 +963,16 @@ test("while the program panel shows a saved program a click on Teraz scrolls not
   // decision: D-336 "While the program panel shows a saved program in place of the copy"
   await withPage(async (page) => {
     const scrolls = recordScrolls(page.window);
-    const game = await wiredScreen(page, diverged());
-    await inAct(() => game.panel.showProgram(1));
+    // Program 2, a second saved program holding the same rule numbers as the one the character plays.
+    const run = diverged();
+    const [played] = run.programs;
+    const other = { ...played, id: 2, name: "Drugi" };
+    const game = await wiredScreen(page, {
+      ...run,
+      programs: [played, other],
+      nextProgramId: 3,
+    });
+    await inAct(() => game.panel.showProgram(2));
     assert.ok(
       byClass(game.screen.element, "rule-list-row").length > 0,
       "precondition: the saved program's rows are drawn",

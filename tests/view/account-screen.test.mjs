@@ -4885,10 +4885,10 @@ const groupsOf = (sent, id) =>
 // D-166. Catches the program panel still standing beside Siedziba, Programy holding
 // the select list „Program:” or the copy beside its own list, the sentence missing above the editor
 // of Programy beside a waiting map run, and the sentence standing on the screen of the map run.
-test("Siedziba holds no program panel; Programy holds the list and a panel with the sentence; Przejście holds the select list with the copy first and no sentence", async () => {
+test("Siedziba holds no program panel; Programy holds the list and a panel with the sentence; Przejście holds the select list with the program played first and no sentence", async () => {
   // decision: D-166 "The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there"
   // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
-  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds „Kopia w przejściu” at its top and the player's saved programs below it"
+  // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await reloadedAt(held, "#/programy", pausedRun());
@@ -4916,7 +4916,12 @@ test("Siedziba holds no program panel; Programy holds the list and a panel with 
     const list = listLabelled(run, "Program:");
     assert.deepEqual(
       [...list.options].map((option) => option.textContent),
-      ["Kopia w przejściu", "Program", "Program 2"],
+      ["Program", "Program 2"],
+    );
+    assert.deepEqual(
+      [...list.options].map((option) => option.value),
+      ["copy", "2"],
+      "the program played stands once, as the copy",
     );
     assert.equal(list.value, "copy");
     assert.deepEqual(runNotes(run), []);
@@ -4978,33 +4983,33 @@ test("the address picks the program on the list and in the panel, an edit on Pro
 // shown: the one panel that moved between the screens would carry what a pick on one into the other.
 test("the program each panel shows stays its own: a pick on the select list of Przejście does not move Programy", async () => {
   // decision: D-166 "The screen Programy holds on the left the list of the player's programs and on the right the program editor with the program picked there"
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   await onPage(async ({ root }) => {
     const held = heldClient();
-    const address = await reloadedAt(held, "#/programy/2", pausedRun());
+    const address = await reloadedAt(held, "#/programy/1", pausedRun());
     await follow(address, RUN_ADDRESS);
     const run = byClass(root, "run-screen")[0];
-    await inAct(() => pickOn(listLabelled(run, "Program:"), "1"));
+    await inAct(() => pickOn(listLabelled(run, "Program:"), "2"));
     await press(buttonNamed(run, "+ dodaj grupę"));
     await settle();
     const [onRun] = held.calls.filter((call) => call.name === "saveGame");
-    assert.equal(groupsOf(onRun.args[0], 1), 2, "Przejście edits program 1");
-    assert.equal(groupsOf(onRun.args[0], 2), 1);
+    assert.equal(groupsOf(onRun.args[0], 2), 2, "Przejście edits program 2");
+    assert.equal(groupsOf(onRun.args[0], 1), 1);
     await held.answer("saveGame", { kind: "saved", revision: 5 });
 
-    await follow(address, "#/programy/2");
+    await follow(address, "#/programy/1");
     await press(buttonNamed(programsScreenOf(root), "+ dodaj grupę"));
     await settle();
     const [onPrograms] = held.calls.filter((call) => call.name === "saveGame");
     assert.equal(
-      groupsOf(onPrograms.args[0], 2),
+      groupsOf(onPrograms.args[0], 1),
       2,
-      "Programy edits program 2",
+      "Programy edits program 1",
     );
-    assert.equal(groupsOf(onPrograms.args[0], 1), 2);
+    assert.equal(groupsOf(onPrograms.args[0], 2), 2);
     assert.equal(
       listLabelled(run, "Program:").value,
-      "1",
+      "2",
       "Przejście still shows the program it showed",
     );
   });

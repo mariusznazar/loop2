@@ -47,7 +47,7 @@ import type {
   ProgramNameRefusal,
   RuleId,
 } from "../sim/types.js";
-import type { MoveHint } from "./chronicle-entries.js";
+import { copyProgramName, type MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import {
@@ -118,8 +118,8 @@ type PanelHints = WindowHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
- * with „Kopia w przejściu” first, the copy with its buttons, the list's actions and „Przełącz postać
- * na ten program”, no trip plan. `programs` is the screen Programy: the saved program the page names,
+ * with the program the character plays first, shown as the copy with its buttons, the list's actions
+ * and „Przełącz postać na ten program”, no trip plan. `programs` is the screen Programy: the saved program the page names,
  * never the copy, under the sentence about a map run the game state holds, with its name above its
  * trip plan and its rules; the list of programs and its actions stand beside the panel, on the screen.
  */
@@ -182,8 +182,9 @@ export type ProgramPanel = {
   update(state: GameState, events: readonly GameEvent[]): void;
   /**
    * Shows the saved program numbered `programId`, as a pick on the list „Program:” does; one that
-   * is not on the list gives way to the first. Text typed into the editor and not yet committed goes
-   * to the program it was typed into first. Showing what is shown changes nothing.
+   * is not on the list gives way to the first. On the screen of a map run the program the character
+   * plays is shown as the copy, never as a saved program (D-166). Text typed into the editor and not
+   * yet committed goes to the program it was typed into first. Showing what is shown changes nothing.
    */
   showProgram(programId: ProgramId): void;
   /**
@@ -211,7 +212,8 @@ export type ProgramPanel = {
 
 /** The value of the copy's position on the list; a saved program's value is its number. */
 const COPY_VALUE = "copy";
-const COPY_TEXT = "Kopia w przejściu";
+/** What the copy's position reads after the program's name while the copy has unsaved changes. */
+const UNSAVED_MARK = " — niezapisane zmiany";
 const NO_GROUPS: readonly GroupId[] = [];
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
@@ -238,17 +240,29 @@ export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
 };
 
 /**
- * The positions of the list „Program:”: during a map run „Kopia w przejściu” first, then the
- * player's programs by name in list order. Pure.
+ * The positions of the list „Program:” (D-166, D-168): during a map run first the copy, under the name
+ * of the program it belongs to or had, marked while it has unsaved changes, then the player's other
+ * programs by name in list order; without a map run all the player's programs. Pure.
  */
 export function programListOptions(state: GameState): SelectOption[] {
+  const run = state.run;
+  const mark = copyHasUnsavedChanges(state) ? UNSAVED_MARK : "";
   return [
-    ...(state.run ? [[COPY_VALUE, COPY_TEXT] as const] : []),
-    ...state.programs.map((saved): SelectOption => [
-      String(saved.id),
-      saved.name,
-    ]),
+    ...(run ? [[COPY_VALUE, copyProgramName(state) + mark] as const] : []),
+    ...state.programs
+      .filter((saved) => saved.id !== run?.copy.programId)
+      .map((saved): SelectOption => [String(saved.id), saved.name]),
   ];
+}
+
+/**
+ * `shown`, with the saved program the copy of the map run belongs to given as the copy: the screen of
+ * a map run shows that program as the copy alone (D-166), and its list has no other position for it.
+ */
+function asPlayed(state: GameState, shown: ShownProgram): ShownProgram {
+  return shown.kind === "saved" && state.run?.copy.programId === shown.programId
+    ? { kind: "copy" }
+    : shown;
 }
 
 /**
@@ -257,7 +271,8 @@ export function programListOptions(state: GameState): SelectOption[] {
  * and the same for the first state shown when it holds a map run, as a loaded game state may
  * (D-212); at a map run's end, the copy's program, or the first of the list where it is gone; a copy
  * shown without a map run or a saved program gone from the list gives way to the first of the list;
- * otherwise what was shown. Pure.
+ * otherwise what was shown. During a map run the copy's program is never given as a saved one: it is
+ * the copy (D-166, D-384). Pure.
  */
 export function nextShown(
   shown: ShownProgram,
@@ -280,7 +295,10 @@ export function nextShown(
     return owner ? { kind: "saved", programId: owner.id } : first;
   }
   if (shown.kind === "copy") return state.run ? shown : first;
-  return programById(state.programs, shown.programId) ? shown : first;
+  return asPlayed(
+    state,
+    programById(state.programs, shown.programId) ? shown : first,
+  );
 }
 
 /**
@@ -318,7 +336,8 @@ function startsNewCopy(events: readonly GameEvent[]): boolean {
 
 /**
  * Whether „Przełącz postać na ten program” stands beside the saved program shown: a map run not
- * ended, and a program other than the one the copy belongs to (D-174).
+ * ended. The saved program shown there is never the one the copy belongs to, since the panel of a map
+ * run shows that one as the copy (`asPlayed`, D-166, D-174).
  */
 function canSwitchTo(
   state: GameState,
@@ -328,7 +347,6 @@ function canSwitchTo(
   return (
     run !== null &&
     !mapRunEnded(run) &&
-    run.copy.programId !== shown.programId &&
     programById(state.programs, shown.programId) !== undefined
   );
 }
@@ -592,12 +610,8 @@ function RunHead({
       )}
       {copyShown && run ? (
         <div className="copy-section">
-          <h2 className="copy-heading">
-            {`Kopia: ${owner ? owner.name : (run.copy.deletedName ?? "")}`}
-          </h2>
-          {unsaved ? (
-            <p className="copy-line">Niezapisane zmiany w kopii.</p>
-          ) : null}
+          <h2 className="copy-heading">{copyProgramName(state)}</h2>
+          {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}
           <div className="copy-save">
             {owner ? (
               <ReactButton
@@ -783,8 +797,10 @@ export function ProgramPanelView({
   function remove(): void {
     if (shown.kind !== "saved" || state.programs.length === 1) return;
     actions.deleteProgram(shown.programId);
-    // A disabled button loses focus: with one program left, focus goes to the list.
-    if (deleteButton.current?.disabled === true) list.current?.focus();
+    // A button gone, where the panel then shows the program the character plays, or disabled, with one
+    // program left, loses focus: focus goes to the list.
+    if (deleteButton.current === null || deleteButton.current.disabled)
+      list.current?.focus();
   }
 
   function closePanel(): void {
@@ -1002,7 +1018,9 @@ export function createProgramPanel(
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };
-      const resolved = state === null ? named : savedShown(state, named);
+      const saved = state === null ? named : savedShown(state, named);
+      const resolved =
+        state === null || mode !== "run" ? saved : asPlayed(state, saved);
       if (shownValue(resolved) === shownValue(shown)) return;
       show(resolved);
     },

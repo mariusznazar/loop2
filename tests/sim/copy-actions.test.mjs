@@ -108,8 +108,8 @@ test("„Zapisz w programie” after an edit of the copy gives the program the c
 });
 
 test("a copy just taken has no unsaved changes and its program no changes the copy lacks; without a map run both are false", () => {
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   const sent = sentWith(EXPLORING);
   assert.equal(copyHasUnsavedChanges(sent), false);
   assert.equal(programHasChangesCopyLacks(sent), false);
@@ -118,7 +118,7 @@ test("a copy just taken has no unsaved changes and its program no changes the co
 });
 
 test("an edit of the copy makes it unsaved, and an edit put back makes it equal again", () => {
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   const edited = setProgram(sentWith(EXPLORING), EXPLORING_THEN_WANDERING);
   assert.equal(copyHasUnsavedChanges(edited.state), true);
   assert.equal(programHasChangesCopyLacks(edited.state), false);
@@ -127,7 +127,7 @@ test("an edit of the copy makes it unsaved, and an edit put back makes it equal 
 });
 
 test("a rule added and then deleted still counts as an unsaved change, the identity counter having moved", () => {
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   const added = setProgram(sentWith(EXPLORING), EXPLORING_THEN_WANDERING);
   const deleted = setProgram(added.state, { ...EXPLORING, nextRuleId: 3 });
   assert.deepEqual(deleted.state.run.copy.program.groups, EXPLORING.groups);
@@ -135,7 +135,7 @@ test("a rule added and then deleted still counts as an unsaved change, the ident
 });
 
 test("an edit of the program the copy came from makes the program hold changes the copy lacks, and an edit put back does not", () => {
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   const sent = withOthers(sentWith(EXPLORING));
   const edited = editProgram(sent, 1, WANDERING).state;
   assert.equal(programHasChangesCopyLacks(edited), true);
@@ -147,7 +147,7 @@ test("an edit of the program the copy came from makes the program hold changes t
 });
 
 test("a copy whose program is deleted has unsaved changes and its program no changes the copy lacks", () => {
-  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program"
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program"
   const sent = send(
     withOthers(ready(EXPLORING)),
     { mapId: MAP_ID, characterId: 1, programId: 3 },
@@ -161,8 +161,8 @@ test("a copy whose program is deleted has unsaved changes and its program no cha
 
 test("„Zapisz w programie” leaves the copy, the streak, the beaten attacks and the counts, and the other programs", () => {
   // decision: D-93 "The count starts from zero at the start of each manual map run, a map run restart included, at a switch of the character to another program, and when the program rule's condition or action changes; it survives reordering the rule, moving it to another rule group, changing its group's condition or name, and a save of the copy"
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   const before = withOthers(editedAndRunning());
   assert.deepEqual(before.ruleCounts, { 1: 1, 2: 0 }, "precondition: counts");
   const { state } = saveCopyIntoProgram(before);
@@ -178,7 +178,7 @@ test("„Zapisz w programie” leaves the copy, the streak, the beaten attacks a
 
 test("„Zapisz w programie” replaces changes the copy lacks at once, without a confirmation", () => {
   // decision: D-164 "A change made during a map run goes into the copy and reaches the program only when the player saves it there or as a new program, or is dropped when the player discards it or switches the character to another program"
-  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Program {name} ma zmiany, których nie ma w tej kopii.” where the copy holds no unsaved changes and „Program {name} ma zmiany, których nie ma w tej kopii — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
+  // decision: D-172 "While the program the copy belongs to holds changes made since the copy was taken from it or last saved into it, a line in the role `warning` beside the save buttons reads „Zapisany program {name} ma zmiany, których nie ma w tym przejściu.” where the copy holds no unsaved changes and „Zapisany program {name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.” where it holds some; „Zapisz w programie” then saves at once, in one click, and after the save the line is gone"
   const before = editProgram(editedAndRunning(), 1, WANDERING).state;
   assert.equal(programHasChangesCopyLacks(before), true);
   const { state } = saveCopyIntoProgram(before);
@@ -194,8 +194,8 @@ test("„Zapisz w programie” is allowed after death and keeps the streak of th
 });
 
 test("„Zapisz w programie” is refused without a map run, without unsaved changes and with the program gone", () => {
-  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program"
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   assert.throws(() => saveCopyIntoProgram(newGame()), /no map run/);
   assert.throws(
     () => saveCopyIntoProgram(sentWith(EXPLORING)),
@@ -249,7 +249,7 @@ test("„Zapisz jako nowy program” is no switch: the streak, the beaten attack
 });
 
 test("„Zapisz jako nowy program” works where the program is gone and after death", () => {
-  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program"
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program"
   // decision: D-173 "On the screens after a character's death and after a completion, editing the copy, „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” act as during the map run until the player picks „Restart” or ends the map run with „Zakończ” or „Otwarte: {mapa} →”"
   const gone = deleteProgram(withOthers(editedAndRunning()), 1).state;
   assert.equal(gone.run.copy.deletedName, "Program");
@@ -263,7 +263,7 @@ test("„Zapisz jako nowy program” works where the program is gone and after d
 
 test("„Zapisz jako nowy program” is refused without a map run, without unsaved changes and on a name that is empty or taken", () => {
   // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length"
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   assert.throws(() => saveCopyAsNewProgram(newGame(), "Nowa"), /no map run/);
   assert.throws(
     () => saveCopyAsNewProgram(sentWith(EXPLORING), "Nowa"),
@@ -310,8 +310,8 @@ test("„Porzuć zmiany” after death leaves the streak of the ended map run", 
 });
 
 test("„Porzuć zmiany” is refused without a map run, without unsaved changes and with the program gone", () => {
-  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany w kopii.” stands and „Zapisz jako nowy program” is active until the copy is saved as a new program"
-  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany w kopii.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
+  // decision: D-168 "„Zapisz w programie” and „Porzuć zmiany” are then gone, and the copy counts as holding unsaved changes: the line „Niezapisane zmiany.” stands, the position at the top of the list „Program:” (D-166) reads the name the program had with „ — niezapisane zmiany” and „Zapisz jako nowy program” is active until the copy is saved as a new program"
+  // decision: D-171 "While the copy's program is on the player's list and the copy differs from it as the copy was taken from it or last saved into it, the line „Niezapisane zmiany.” stands under the heading in the role `warning` and „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć zmiany” are active, and while it is the same, the line is gone and the three buttons are inactive"
   assert.throws(() => discardCopyChanges(newGame()), /no map run/);
   assert.throws(
     () => discardCopyChanges(sentWith(EXPLORING)),
@@ -407,7 +407,7 @@ test("a switch is refused without a map run, after death, for a program not on t
 });
 
 test("a switch is allowed where the copy's program is gone, to any program of the list", () => {
-  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows „Kopia w przejściu” again"
+  // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   const gone = deleteProgram(withOthers(editedAndRunning()), 1).state;
   const { state } = switchProgram(gone, 4);
   assert.equal(state.run.copy.programId, 4);
