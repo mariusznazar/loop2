@@ -117,7 +117,7 @@ test("the line of where a thing comes from names an action, an item and a creatu
 // for an item whose data hold no number the player feels.
 test("an item and the campfire give their base values from the data, saying they are base, and an item with none gives no line", () => {
   // decision: D-416 "Under that an item and the campfire show their base values: each number the game's data hold for the thing that the player feels in the game, computed from those data, with no practice or skill counted in, which the line says."
-  // decision: D-387 "eating a berry lasts 5 game minutes, uses the berry and gives 25 satiety"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   const held = understanding({
     items: [
       "berry",

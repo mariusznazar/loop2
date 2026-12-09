@@ -2,7 +2,7 @@
 
 ## browser-view
 
-The part draws the game's screens in the browser, sends the browser's requests to the account and save server, reports to that server each distinct line its last-resort handling writes for an error nothing handled, keeps in the browser's lasting storage the lasting state it holds, the last judging of each character, program and map of a game and, for a map whose data name a creature for it, the record of the most health that creature lost in one fight of a judging, and holds the kitchen-sink page that shows the shared controls, roles and tiles in every state.
+The part draws the game's screens in the browser, sends the browser's requests to the account and save server, reports to that server each distinct line its last-resort handling writes for an error nothing handled, keeps in the browser's lasting storage the lasting state it holds, the last judging of each character, program and map of a game, for a map whose data name a creature for it, the record of the most health that creature lost in one fight of a judging, and the setting of the switch „Opisy” of the windows of a rule and of a rule group, and holds the kitchen-sink page that shows the shared controls, roles and tiles in every state.
 
 - **Files:** src/browser/*.ts
   src/browser/*.css
@@ -30,6 +30,7 @@ The part draws the game's screens in the browser, sends the browser's requests t
   src/browser/view/email-confirmation.ts
   src/browser/view/password-reset.ts
   src/browser/view/judging-cache.ts
+  src/browser/view/descriptions-setting.ts
 
 ## simulation
 

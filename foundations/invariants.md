@@ -1485,6 +1485,16 @@ A value the judging cache of the browser view reads from the browser's lasting s
 - **Part:** browser-view
 - **Violated:** no
 
+## descriptions-setting-reading
+
+The setting of the switch „Opisy” that the browser view reads from the browser's lasting storage reads off only where the value under its key is the one the view writes for off, every other value, no value and a storage that refuses or throws reading as on, and no value read from that storage, nor an exception of the storage, throws out of the reading or the writing of the setting.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-486
+- **Part:** browser-view
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
