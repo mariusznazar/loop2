@@ -1,0 +1,3 @@
+head as built: exit 0, pass 231, fail 0
+showProgram without asPlayed: exit 1, pass 230, fail 1
+  - showProgram of the panel of a map run shows the program the character plays as the copy, and another program as a saved one
