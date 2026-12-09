@@ -1,7 +1,7 @@
 // The threads of the balance instrument's modes `progression` and `check-map`: how many threads a
 // measurement counts on, and the pool of worker threads that counts the independent chunks of it
 // apart from the main thread (D-483): the manual runs of one candidate for the stocks of all the
-// programs of a map, a fed attempt, the stock of a program, the map runs of some of the seeds of a
+// programs of a map, a fed attempt, the map runs of some of the seeds of a
 // program measured on a map, and the earning loops of some of the seeds of a row of the map check. A
 // program's row, the stocks of a map and a row of the map check are put together in the main thread
 // from their chunks, the results in the order of the seeds, by the functions that put them together on
@@ -28,7 +28,6 @@ import { balanceRuns } from "./loop.mjs";
 import {
   measureProgram,
   programRow,
-  programStock,
   programStocks,
   programStocksInput,
   seedRunsOf,
@@ -44,7 +43,6 @@ export const BUDGET_TEXT = `${MEMORY_RESERVE_BYTES / 1024 ** 3} GB, at ${THREAD_
 
 /** The chunks a worker counts, by name: each a function the measurement on one thread calls too. */
 export const CHUNKS = {
-  programStock,
   ...STOCK_CHUNKS,
   runSeeds,
   balanceRuns,
@@ -176,13 +174,13 @@ async function inChunks(run, name, start, seeds, size, rank = RANKS.map) {
 }
 
 /**
- * What `measureProgram` gives, counted in chunks by `run`: the stock first, then the map runs of the
- * seeds, at most `sizes.runs` seeds a chunk, those of a measurement with the character of the map that
- * opens the measured map, marked `withOpener`, after those of the maps the next maps wait for.
+ * What `measureProgram` gives for a measurement that holds its `stock`, as every measurement of the
+ * mode does, counted in chunks by `run`: the map runs of the seeds, at most `sizes.runs` seeds a chunk,
+ * those of a measurement with the character of the map that opens the measured map, marked
+ * `withOpener`, after those of the maps the next maps wait for.
  */
 async function measureProgramInChunks(run, sizes, measurement) {
-  const stock =
-    measurement.stock ?? (await run("programStock", measurement, RANKS.stock));
+  const { stock } = measurement;
   const results = await inChunks(
     run,
     "runSeeds",

@@ -278,8 +278,8 @@ function candidatesOf(before) {
 /**
  * Every program of `programIds` measured on one map from `practiceIn` and `candidates`, each by
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
- * the best of those that count on the map with its results. `stocks`, where given, holds the stock of each program, brought
- * out from the same candidates with the same practice. A measurement with the character of the map that
+ * the best of those that count on the map with its results. `stocks` holds the stock of each program,
+ * brought out from the same candidates with the same practice. A measurement with the character of the map that
  * opens the measured map is marked `withOpener` for `runProgram`, which may count it after the others.
  */
 async function measureFrom({
@@ -304,7 +304,7 @@ async function measureFrom({
         seeds,
         labels,
         gear,
-        stock: stocks?.get(programId),
+        stock: stocks.get(programId),
         ...(withOpener && { withOpener }),
       }),
     ),
