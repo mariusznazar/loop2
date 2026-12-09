@@ -569,7 +569,9 @@ wybranymi przez obejrzenie zbudowanej gry (2026-11-30):
 Wartość i jej źródło bierz z tego, co ustalono z człowiekiem — także z wyboru,
 który przyjęty tekst zadania zostawia agentowi, w granicach progu — nigdy
 z pamięci ani z makiety; nowa albo zmieniona wartość dostaje wpis swojego źródła w tej
-samej zmianie. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
+samej zmianie. Agent bez człowieka wybiera wartość tylko tam, gdzie przyjęty tekst zadania
+zostawia mu tę wartość, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
+brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
 prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
