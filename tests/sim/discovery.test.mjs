@@ -11,6 +11,7 @@ import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { backpackCap, newGear } from "../../dist/browser/sim/character.js";
 import {
@@ -695,6 +696,48 @@ test("a patrol that brings a stone into the backpack brings „Wytwórz”, and 
     patrol,
   );
   assert.equal(empty, null);
+});
+
+test("a piece that a recipe uses only beside another item brings „Wytwórz”, as one a recipe of its own uses does", () => {
+  // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // No gatherable item of the data is used only in a recipe of several kinds, so a recipe of a mushroom and a stick is laid on a new item.
+  assert.ok(!Object.hasOwn(ITEMS, "splint"), "precondition: no item splint");
+  ITEMS.splint = {
+    name: "szyna",
+    plural: { few: "szyny", many: "szyn" },
+    icon: "first-aid-kit",
+    iconTitle: "First aid kit icon",
+    revealedBy: { kind: "chilled" },
+    recipe: {
+      uses: [
+        { item: "mushroom", count: 1 },
+        { item: "stick", count: 1 },
+      ],
+      minutes: 5,
+    },
+  };
+  try {
+    const gathering = [
+      {
+        kind: "activityFinished",
+        minute: 1,
+        activity: {
+          kind: "rule",
+          action: { kind: "gather", resource: "mushroom" },
+        },
+      },
+    ];
+    const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+    const brought = discover(
+      { ...nothing, actions: [] },
+      runHolding({ mushroom: 0 }),
+      runHolding({ mushroom: 1 }),
+      gathering,
+    );
+    assert.ok(brought.revealed.actions.includes("craft"));
+  } finally {
+    delete ITEMS.splint;
+  }
 });
 
 /** The game minute in which a wolf is beaten, the backpack holding `backpack` before it. */
