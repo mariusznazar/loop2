@@ -482,32 +482,35 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-The times below were measured after the instrument began to count on threads, on this computer:
-20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and 32 GB of
-memory, about 14.6 GB of it free. Each was measured once, outside the instrument, on
-`node balance/cli.mjs` after the game was built, so an `npm run` call costs about two seconds more
-for the build. The default came to 19 threads each time, and a measurement of another session ran
-on one core beside each. The times on one thread before the change were each measured alone, but
-for that same other measurement.
+The times of `progression` below were measured once each, through `npm run` (the build of about two
+seconds included), on this computer: 20 logical processors (6 performance cores of two threads each and
+8 efficiency cores) and 32 GB of memory, about 13 GB of it free, on 19 threads, the default, one run
+after another with no other measurement or test beside them; a browser and a notes app stayed open, a
+browser process taking up to about one core at times. The figures before the change were measured
+just before those after it, in the same conditions, by the instrument as it stood before the stocks of
+a map's programs were brought out together.
 
 - A `sweep` of 500 seeds takes a few seconds.
 - `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 42 reference
-  programs took 1 min 20 s, measured later through `npm run`; with 30 programs it took 56 seconds, and
-  on one thread, before the change, 284 seconds.
+  programs took 1 min 20 s on 19 threads, measured before the change, through `npm run`; with 30
+  programs it took 56 seconds, and on one thread 284 seconds.
 - A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 42 reference
-  programs, took 26 min 1 s on 19 threads (the default), measured later through `npm run` with other
-  tests running beside it for much of the time; a run of the same kind over the 27 maps the data held before its
-  last line of two rungs, with nothing beside it, took 22 min 27 s. A run narrowed to a map that stands
-  late in the data takes nearly as long, since each map is measured with every map before it:
-  `--maps forestLair` on seeds 1-500 took 13 min 31 s when the data held fewer maps, and a run that
-  measured four maps at the end of a ladder of 31, the 28 maps of the data before Las — wataha III and
-  three variants of it laid by an overlay, took 19 min 25 s; the four maps were Las — wataha II, the
-  last of the 28, and the three variants. Run it in the background and note its time.
-- `progression --maps forest` on seeds 1-100 took about 9 seconds. The second table adds one more
-  measurement of each map that another map opens, from its opener's character: a run that names
-  `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows of `forest`
-  only.
+  programs, took 6 min 36 s. The run before the change was stopped unfinished after 33 min, counting
+  on one core at its end; earlier it had taken 26 min 1 s beside other tests. Run it in the
+  background and note its time.
+- A run narrowed to a map that stands late in the data takes nearly as long as the maps before it,
+  since each map is measured with every map before it: `--maps forestLair` on seeds 1-500 took
+  3 min 48 s (13 min 10 s before the change).
+- Tuning: `--maps deadZone --tuning-seeds 1-100`, 22 maps on seeds 1-500 and Martwa strefa and Las —
+  jar on 1-100, took about 4 min, measured outside `npm run`; `--maps deadZone --seeds 1-100`, which
+  gives another character (above), about 3 min 30 s.
+- `progression --maps forest` on seeds 1-100 took about 9 seconds, measured before the change. The
+  second table adds one more measurement of each map that another map opens, from its opener's
+  character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
+  prints the rows of `forest` only.
 
-A measurement on 19 threads does not run 19 times faster than on one. On this computer 19 copies of
-one `sweep` started at once took 3.3 times as long as one copy alone, so 19 threads give about 5.7
-times the work of one thread, and a measurement beside other work gets less.
+A measurement on 19 threads does not run 19 times faster than on one. On this computer worker threads
+of one process count about three times the work of one thread, and no more at 19 threads than at 8:
+chunks of 25 map runs went at about 4 a second on one thread, 14 on 8 threads and 13 on 19. A
+measurement beside other work gets less. Most of a full run is the maps one after another, each
+waiting for the maps before it.
