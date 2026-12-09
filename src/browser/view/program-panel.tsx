@@ -182,8 +182,9 @@ export type ProgramPanel = {
   update(state: GameState, events: readonly GameEvent[]): void;
   /**
    * Shows the saved program numbered `programId`, as a pick on the list „Program:” does; one that
-   * is not on the list gives way to the first. Text typed into the editor and not yet committed goes
-   * to the program it was typed into first. Showing what is shown changes nothing.
+   * is not on the list gives way to the first. On the screen of a map run the program the character
+   * plays is shown as the copy, never as a saved program (D-166). Text typed into the editor and not
+   * yet committed goes to the program it was typed into first. Showing what is shown changes nothing.
    */
   showProgram(programId: ProgramId): void;
   /**
@@ -335,7 +336,8 @@ function startsNewCopy(events: readonly GameEvent[]): boolean {
 
 /**
  * Whether „Przełącz postać na ten program” stands beside the saved program shown: a map run not
- * ended, and a program other than the one the copy belongs to (D-174).
+ * ended. The saved program shown there is never the one the copy belongs to, since the panel of a map
+ * run shows that one as the copy (`asPlayed`, D-166, D-174).
  */
 function canSwitchTo(
   state: GameState,
@@ -345,7 +347,6 @@ function canSwitchTo(
   return (
     run !== null &&
     !mapRunEnded(run) &&
-    run.copy.programId !== shown.programId &&
     programById(state.programs, shown.programId) !== undefined
   );
 }
@@ -1017,7 +1018,9 @@ export function createProgramPanel(
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };
-      const resolved = state === null ? named : savedShown(state, named);
+      const saved = state === null ? named : savedShown(state, named);
+      const resolved =
+        state === null || mode !== "run" ? saved : asPlayed(state, saved);
       if (shownValue(resolved) === shownValue(shown)) return;
       show(resolved);
     },

@@ -1699,6 +1699,22 @@ test("„Usuń” of the program shown, where the first of the list is the one t
   });
 });
 
+// D-166. Catches `showProgram` of a panel of a map run giving the program the character plays as a
+// saved one, with an edit then landing in the saved program and no mark on the list.
+test("showProgram of the panel of a map run shows the program the character plays as the copy, and another program as a saved one", async () => {
+  // decision: D-166 "The program the copy belongs to stands on that list once: the panel of that screen shows it as the copy alone, never as the saved program"
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, runOnSecondProgram());
+    await inAct(() => game.panel.showProgram(1));
+    assert.equal(programList(game.root).value, "1");
+    assert.deepEqual(copyTexts(game.root), []);
+    await inAct(() => game.panel.showProgram(2));
+    assert.deepEqual(copyTexts(game.root), ["Program 2"]);
+    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    assert.deepEqual(game.acts.at(-1), ["editCopy"]);
+  });
+});
+
 // D-171. Catches any word of the screen of a map run, on its list, heading, lines or buttons, that
 // calls the program the character plays „kopia”, in any of its forms.
 test("no word of the panel of a map run calls the program the character plays „kopia”", async () => {

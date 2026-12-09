@@ -963,8 +963,16 @@ test("while the program panel shows a saved program a click on Teraz scrolls not
   // decision: D-336 "While the program panel shows a saved program in place of the copy"
   await withPage(async (page) => {
     const scrolls = recordScrolls(page.window);
-    const game = await wiredScreen(page, diverged());
-    await inAct(() => game.panel.showProgram(1));
+    // Program 2, a second saved program holding the same rule numbers as the one the character plays.
+    const run = diverged();
+    const [played] = run.programs;
+    const other = { ...played, id: 2, name: "Drugi" };
+    const game = await wiredScreen(page, {
+      ...run,
+      programs: [played, other],
+      nextProgramId: 3,
+    });
+    await inAct(() => game.panel.showProgram(2));
     assert.ok(
       byClass(game.screen.element, "rule-list-row").length > 0,
       "precondition: the saved program's rows are drawn",
