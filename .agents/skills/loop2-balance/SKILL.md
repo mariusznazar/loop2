@@ -411,10 +411,11 @@ npm run --silent balance -- progression --maps forestDeep2 --tuning-seeds 1-100 
 The run still measures every map that stands before the rung in the data, on the seeds 1-500, so the
 rung and the map that opens it are measured with the same character as in the full run: the same best
 programs of the maps before them, the same practice and the same stock. Only the rung and its opener
-are measured on the seeds 1-100. Their shares then lie near those of the full run: a share on 100 of
-the 500 seeds lies within about 9 percentage points either way of the share on all 500 for a share
-near 50 %, and within less near 0 % or 100 % (two standard deviations of a draw of 100 seeds out of
-500). Do not narrow with `--seeds 1-100`: it measures the maps before the rung on those seeds too, so
+are measured on the seeds 1-100. Their shares then differ from those of the full run by the seeds
+alone: for a share near 50 %, a share on 100 seeds drawn at random from the 500 lies within about 9
+percentage points either way of the share on all 500 in about 19 draws of 20 (two standard
+deviations), and nearer 0 % or 100 % within less. The seeds 1-100 are one fixed slice of the 500, not a
+draw, so read the 9 points as the size of the spread to expect, not as a bound. Do not narrow with `--seeds 1-100`: it measures the maps before the rung on those seeds too, so
 their best programs, the practice their first solvings pay and the stocks they bring out can differ
 from the full run's, and the rung is read with another character. Make one full run with every map
 and the seeds 1-500 at the end. Where the rung fails, change its numbers only as far as the check
@@ -498,9 +499,9 @@ a map's programs were brought out together.
   programs, took 6 min 36 s. The run before the change was stopped unfinished after 33 min, counting
   on one core at its end; earlier it had taken 26 min 1 s beside other tests. Run it in the
   background and note its time.
-- A run narrowed to a map that stands late in the data takes nearly as long as the maps before it,
-  since each map is measured with every map before it: `--maps forestLair` on seeds 1-500 took
-  3 min 48 s (13 min 10 s before the change).
+- A run narrowed to one map still measures every map that stands before it in the data, so a map
+  that stands late takes a large part of the full run's time: `--maps forestLair`, the 21st of the
+  29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the change).
 - Tuning: `--maps deadZone --tuning-seeds 1-100`, 22 maps on seeds 1-500 and Martwa strefa and Las —
   jar on 1-100, took about 4 min, measured outside `npm run`; `--maps deadZone --seeds 1-100`, which
   gives another character (above), about 3 min 30 s.
