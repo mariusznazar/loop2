@@ -689,6 +689,52 @@ test("the progression command prints the measurement's table and sentence, and w
   assert.deepEqual(written.files, [{ path: target, content: expected }]);
 });
 
+test("the progression command reads tuning seeds, needs --maps with them, and no other command takes the flag", async () => {
+  const flags = ["progression", "--maps", "forest", "--seeds", "1-4"];
+  const { options } = parseArgs([...flags, "--tuning-seeds", "1-2,5"]);
+  assert.deepEqual(options.tuningSeeds, [1, 2, 5]);
+  assert.equal(parseArgs(flags).options.tuningSeeds, undefined);
+  assert.throws(
+    () => parseArgs([...flags, "--tuning-seeds", "5-1"]),
+    /--tuning-seeds/,
+  );
+  assert.throws(
+    () => parseArgs(["sweep", ...SWEEP_FLAGS, "--tuning-seeds", "1-2"]),
+    /--tuning-seeds/,
+  );
+  await assert.rejects(
+    () =>
+      runCommand(
+        "progression",
+        parseArgs(["progression", "--tuning-seeds", "1-2"]).options,
+      ),
+    /--tuning-seeds needs --maps/,
+  );
+});
+
+test("the progression command with tuning seeds prints the measurement made with them", async () => {
+  const given = parseArgs([
+    "progression",
+    "--seeds",
+    "1-4",
+    "--tuning-seeds",
+    "1-2",
+    "--maps",
+    "forest",
+    "--programs",
+    "forestBest,emptyProgram",
+  ]).options;
+  const expected = renderProgression(
+    await measureProgression({
+      mapIds: ["forest"],
+      seeds: seedRange(1, 4),
+      tuningSeeds: seedRange(1, 2),
+      programIds: ["forestBest", "emptyProgram"],
+    }),
+  );
+  assert.equal((await runCommand("progression", given)).printed, expected);
+});
+
 test("the progression command reads the program of a wall's thing, and no other command takes the flag", () => {
   const { options } = parseArgs([
     "progression",
@@ -731,8 +777,8 @@ test("the progression command with the program of a wall's thing prints the meas
   );
   assert.equal(
     expected.trimEnd().split("\n\n").length,
-    5,
-    "precondition: the measurement gives the third table and its sentence",
+    6,
+    "precondition: the measurement gives the third table and its sentence, under the line of the check of the rules",
   );
   assert.equal((await runCommand("progression", given)).printed, expected);
 });

@@ -95,6 +95,7 @@ const COMMAND_FLAGS = {
   ],
   progression: [
     "seeds",
+    "tuning-seeds",
     "maps",
     "programs",
     "gear",
@@ -121,6 +122,9 @@ ${Object.entries(COMMAND_FLAGS)
 --map         a map of the game, or one an overlay adds
 --program     an identifier of the reference programs, or the path of a program file of the game's shape
 --seeds       a range (1-500), a list (3,7,12) or both (1-5,9); default ${DEFAULT_SEEDS.text}, for progression 1-500
+--tuning-seeds  for progression with --maps, seeds as --seeds gives them, on which the maps of --maps and
+              the maps that open them are measured, each with the character the maps before it give,
+              those maps measured on --seeds
 --chest       the pieces in the chest, as stick=8,berry=7
 --practice    the practice of the character's skills, as smallItemGathering=80
 --ranks       the bought ranks of the branches, as keenEye=3
@@ -164,7 +168,7 @@ function wholeNumber(text, from = 0) {
  * Seeds from a range (`1-500`), a list (`3,7,12`), one number (`40`) or a list whose items are
  * ranges (`1-5,9`), in the order written.
  */
-export function parseSeeds(text) {
+export function parseSeeds(text, flag = "--seeds") {
   const seeds = [];
   for (const part of String(text).split(",")) {
     const [from, to, ...extra] = part.split("-");
@@ -172,10 +176,10 @@ export function parseSeeds(text) {
     const end = to === undefined ? start : wholeNumber(to);
     if (start === null || end === null || extra.length > 0)
       throw new UsageError(
-        `--seeds: "${part}" is no whole number or range of whole numbers`,
+        `${flag}: "${part}" is no whole number or range of whole numbers`,
       );
     if (end < start)
-      throw new UsageError(`--seeds: the range "${part}" runs backwards`);
+      throw new UsageError(`${flag}: the range "${part}" runs backwards`);
     seeds.push(...seedRange(start, end));
   }
   return seeds;
@@ -247,6 +251,10 @@ function readOptions(raw) {
     program: raw.program,
     seeds: raw.seeds === undefined ? undefined : parseSeeds(raw.seeds),
     seedsText: raw.seeds,
+    tuningSeeds:
+      raw["tuning-seeds"] === undefined
+        ? undefined
+        : parseSeeds(raw["tuning-seeds"], "--tuning-seeds"),
     chest: parsePairs(raw.chest, "--chest"),
     practice: parsePairs(raw.practice, "--practice"),
     ranks: parsePairs(raw.ranks, "--ranks"),
@@ -644,6 +652,10 @@ async function runProgression(options, overlays) {
       throw new UsageError(
         `--programs: ${programId} is no reference program (the programs command lists them)`,
       );
+  if (options.tuningSeeds !== undefined && options.maps === undefined)
+    throw new UsageError(
+      "--tuning-seeds needs --maps: the maps measured on those seeds",
+    );
   checkThingProgram(options);
   checkCounting(options);
   const result = await withThreads(
@@ -657,6 +669,8 @@ async function runProgression(options, overlays) {
         thingProgramId: options.thingProgram,
         holderProgramIds: options.holderPrograms,
         runProgram: measure.measureProgram,
+        runStocks: measure.programStocks,
+        tuningSeeds: options.tuningSeeds,
       }),
   );
   return delivered(options, renderProgression(result));
