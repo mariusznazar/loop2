@@ -1,0 +1,11 @@
+16:08:18 (19388) INFO ProjectReader Found 1 of 816 file(s) to be mutated.
+16:08:18 (19388) INFO Instrumenter Instrumented 1 source file(s) with 11 mutant(s)
+16:08:18 (19388) INFO ConcurrencyTokenProvider Creating 4 test runner process(es).
+16:08:19 (19388) INFO Sandbox Running build command "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json" in ".runs/review-whole/head/.stryker-tmp/sandbox-kWGj7w".
+16:08:21 (19388) INFO DryRunExecutor Starting initial test run (tap test runner with "perTest" coverage analysis). This may take a while.
+16:09:59 (19388) INFO DryRunExecutor Initial test run succeeded. Ran 92 tests in 1 minute and 37 seconds (net 85745.712 ms, overhead 11674.288 ms).
+           | % Mutation score |          |           |            |          |          |
+ skills.ts | 100.00 |  100.00 |       11 |         0 |          0 |        0 |        0 |
+16:10:02 (19388) INFO JsonReporter Your report can be found at: file:///.runs/review-whole/head/.runs/stryker/mutation.json
+16:10:02 (19388) INFO MutationTestExecutor Done in 1 minute and 44 seconds.
+exit=0 end=16:10:02

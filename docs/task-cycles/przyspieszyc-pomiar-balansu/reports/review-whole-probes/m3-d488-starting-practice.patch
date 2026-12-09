@@ -1,0 +1,13 @@
+diff --git a/balance/progression.mjs b/balance/progression.mjs
+index 01bf4ccb..86ed9c35 100644
+--- a/balance/progression.mjs
++++ b/balance/progression.mjs
+@@ -360,7 +360,7 @@ async function measureMap({
+     bestLabel: best.programLabel,
+     bestShare: best.solvedShare,
+     solvable: best.solved >= SOLVABLE_SEEDS,
+-    usesEveryRule: usesEveryRule(best.programId, practiceIn),
++    usesEveryRule: usesEveryRule(best.programId, practice),
+     manualRuns: best.stock.runs,
+     stockComplete: best.stock.complete,
+     stockMapId: best.stock.mapId,

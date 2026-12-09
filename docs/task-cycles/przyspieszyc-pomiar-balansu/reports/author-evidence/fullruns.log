@@ -1,0 +1,11 @@
+a start 2026-12-09 14:54:39
+a end 2026-12-09 15:27:41 exit 1 seconds 1982
+b start 2026-12-09 15:27:41
+b end 2026-12-09 15:34:17 exit 0 seconds 396
+c1 start 2026-12-09 15:34:17
+c1 end 2026-12-09 15:47:27 exit 0 seconds 790
+c2 start 2026-12-09 15:47:27
+c2 end 2026-12-09 15:51:15 exit 0 seconds 228
+d start 2026-12-09 15:51:15
+d end 2026-12-09 15:55:18 exit 0 seconds 243
+all done

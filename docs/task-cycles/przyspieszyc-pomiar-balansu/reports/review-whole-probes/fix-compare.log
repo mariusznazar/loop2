@@ -1,0 +1,5 @@
+1 [DIFF 2 lines base=0 36s new=0 23s] progression --maps forestDeep2 --seeds 1-20
+2 [DIFF 2 lines base=0 24s new=0 7s] progression --maps forestPack --seeds 1-10 --thing-program forestDeepSettledPatrol --holder-programs forestBest --jobs 3
+3 [DIFF 2 lines base=0 125s new=0 32s] progression --maps wasteland --seeds 1-10 --jobs 4
+4 [same base=0 8s new=0 6s] check-map --overlay balance/overlays/example.json --programs forestBest,forestNaive,forestDeepSparkBest
+done
