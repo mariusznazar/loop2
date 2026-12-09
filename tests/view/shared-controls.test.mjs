@@ -1694,6 +1694,88 @@ test("a pick cell holds its name in an element of its own, after the icon and be
   });
 });
 
+const PICK_DESCRIPTION = "W walce kopie stworzenie, bez żadnej broni.";
+
+// Breaks: a description that stands before the name or after the reason, one read into the name of the
+// button, and a cell that names a description it does not draw.
+test("a pick cell with a description draws it under its name and before the reason, as the button's description and outside its name", async () => {
+  // decision: D-486 "While it is on, each cell of the pick of an action, a condition and an item, an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, the cells show no description."
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactPickCell, {
+          text: PICK_TEXT,
+          icon: PICK_ICON,
+          description: PICK_DESCRIPTION,
+          greyed: true,
+          reason: PICK_REASON,
+        }),
+      ),
+    );
+    assert.deepEqual(
+      [...cell.children].map((child) => child.getAttribute("class")),
+      [
+        "icon-mask",
+        "pick-cell-name",
+        "pick-cell-description",
+        "pick-cell-reason",
+      ],
+    );
+    const description = cell.querySelector(".pick-cell-description");
+    assert.equal(description.textContent, PICK_DESCRIPTION);
+    assert.equal(description.getAttribute("aria-hidden"), "true");
+    const id = description.getAttribute("id");
+    assert.ok(id !== null && id !== "", "the description has an id");
+    assert.equal(cell.getAttribute("aria-describedby"), id);
+  });
+});
+
+// Breaks: a cell that draws an empty description or names one it has not.
+test("a pick cell with no description, or with null, draws none and names none", async () => {
+  await withPage(async ({ document }) => {
+    for (const description of [undefined, null]) {
+      const cell = drawnElement(
+        await drawn(
+          document,
+          createElement(ReactPickCell, { text: PICK_TEXT, description }),
+        ),
+      );
+      assert.equal(cell.querySelector(".pick-cell-description"), null);
+      assert.equal(cell.hasAttribute("aria-describedby"), false);
+      assert.equal(cell.textContent, PICK_TEXT);
+    }
+  });
+});
+
+// Breaks: a description that greys with a greyed cell into `text-disabled`, which holds no contrast to
+// read it by, or that takes the size of the name. jsdom resolves the cascade, not the layout, so the
+// case reads which declarations the real stylesheets give the description.
+test("the stylesheets give the description of a pick cell a line of its own in text-secondary in the size of a detail, on a greyed cell too", async () => {
+  await withPage(async ({ document, window }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactPickCell, {
+          text: PICK_TEXT,
+          description: PICK_DESCRIPTION,
+          greyed: true,
+          reason: PICK_REASON,
+        }),
+      ),
+    );
+    const descriptionStyle = window.getComputedStyle(
+      cell.querySelector(".pick-cell-description"),
+    );
+    assert.equal(descriptionStyle.color, "var(--text-secondary)");
+    assert.equal(descriptionStyle.fontSize, "var(--font-size-detail)");
+    assert.equal(descriptionStyle.flexBasis, "100%");
+  });
+});
+
 // Breaks: the rules that let a name wrap and break inside its cell, deleted or overridden, bring
 // back the fault of a name crossing the frame of its cell in a narrow window. jsdom resolves the
 // cascade, not the layout, so the case reads which declarations the real stylesheets give.

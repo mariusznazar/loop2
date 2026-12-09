@@ -4,6 +4,7 @@ import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
 import { createCharacterEntry } from "./character-entry.js";
+import { openDescriptionsSetting } from "./descriptions-setting.js";
 import {
   readConfirmationToken,
   type PageAddress,
@@ -229,14 +230,17 @@ export function createGameView(options: GameViewOptions): GameView {
   // result the store takes; it is not part of the game state or the save (D-339).
   const folding = createFolding();
   const chronicle = createChronicle(options.state);
-  const acts = createProgramPanelActs(store);
-  // The one reach of the browser's storage: the cache of the judgings the browser remembers for this
-  // account and this game, which the game's moment names (D-441). Opening it removes what D-441 says.
+  // The one reach of the browser's storage, which two memories read: the cache of the judgings the
+  // browser remembers for this account and this game, which the game's moment names (D-441), and the
+  // setting of the switch „Opisy”, one for the browser, which both program panels read (D-486).
+  // Opening the cache removes what D-441 says.
+  const storage = lastingStorageOf(window);
+  const acts = createProgramPanelActs(store, openDescriptionsSetting(storage));
   const judgingCache = openJudgingCache({
     accountId: options.accountId,
     state: options.state,
     afterRefusedSave: options.afterConflict ?? false,
-    storage: lastingStorageOf(window),
+    storage,
   });
   const programsEntry = createProgramsEntry({
     store,

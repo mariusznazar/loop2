@@ -158,11 +158,16 @@ function cellSample(bar: CellBar) {
   };
 }
 
+/** The made-up description of the pick cell drawn with one (D-486). */
+const PICK_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
+
 /**
- * A pick cell of the rule panel in each state, chosen or not (D-288, D-289). Its action is a made-up
- * sample; the greyed state carries a reason of the panel, and the icon greys with the cell.
+ * A pick cell of the rule panel in each state, chosen or not (D-288, D-289), and with the description
+ * the switch „Opisy” puts under its name or with none (D-486). Its action and its description are
+ * made-up samples; the greyed state carries a reason of the panel, under the description where one
+ * stands, and the icon greys with the cell while the description keeps its colour.
  */
-function pickCellSample(chosen: boolean) {
+function pickCellSample(chosen: boolean, description: string | null = null) {
   return (state: State): ReactNode => {
     if (state === "error") return reason(NOT_APPLYING.pickError);
     if (state === "empty") return reason(NOT_APPLYING.pickEmpty);
@@ -173,6 +178,7 @@ function pickCellSample(chosen: boolean) {
         <ReactPickCell
           text="Zbierz"
           icon="grab"
+          description={description}
           chosen={chosen}
           greyed={greyed}
           reason={greyed ? "nie znasz jeszcze celu" : null}
@@ -411,6 +417,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
+  ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],
   [
     "Kafelek z przedmiotem",
     tileSample(ITEM_TILE, false, TILE_NOT_APPLYING.emptyItem),

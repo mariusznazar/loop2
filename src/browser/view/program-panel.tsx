@@ -48,6 +48,7 @@ import type {
   RuleId,
 } from "../sim/types.js";
 import { copyProgramName, type MoveHint } from "./chronicle-entries.js";
+import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { ReactButton } from "./controls/react-button.js";
 import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import {
@@ -110,6 +111,11 @@ export type ProgramPanelControls = {
    * which stood and were closed (D-482). A panel given none draws no hint.
    */
   readonly hints?: PanelHints;
+  /**
+   * The setting of the switch „Opisy” of the windows of a rule and of a rule group, one memory of the
+   * page for both panels (D-486). A panel given none draws no switch and no description in its cells.
+   */
+  readonly descriptions?: DescriptionsSetting;
 };
 
 /** What the panel asks of the tracker of the hints. */
@@ -460,6 +466,8 @@ type ProgramPanelViewProps = {
   endQuestion?: EndQuestionSource | null;
   /** The tracker of the hints of the tutorial; left out, the panel draws none. */
   hints?: PanelHints;
+  /** The setting of the switch „Opisy” of its windows; left out, none (D-486). */
+  descriptions?: DescriptionsSetting;
 };
 
 /**
@@ -700,6 +708,7 @@ export function ProgramPanelView({
   folding,
   endQuestion = null,
   hints,
+  descriptions,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
   const [openState, setOpen] = useState<OpenRule | null>(null);
@@ -818,6 +827,7 @@ export function ProgramPanelView({
         onCommit={actions.edit}
         onClose={closePanel}
         hint={windowHint}
+        descriptions={descriptions}
       />
     ) : null;
 
@@ -923,6 +933,7 @@ export function createProgramPanel(
           folding={folding}
           endQuestion={endQuestion}
           hints={controls.hints}
+          descriptions={controls.descriptions}
         />,
       );
     });

@@ -4,6 +4,7 @@
  * `tests/view/shared-controls.test.mjs` holds its states and its click. Nothing here runs when the
  * module is imported.
  */
+import { useId } from "react";
 import type { CSSProperties, MouseEventHandler } from "react";
 
 export type ReactPickCellProps = {
@@ -11,6 +12,11 @@ export type ReactPickCellProps = {
   text: string;
   /** File name in `assets/icons` of the action's icon, without the extension; left out, no icon. */
   icon?: string;
+  /**
+   * The description of what the cell names, drawn under its name and given to the button as its
+   * description, not as part of its name (D-486); null or left out, none.
+   */
+  description?: string | null;
   /** The cell is the one chosen in its group. */
   chosen?: boolean;
   /** The cell may not be picked now. */
@@ -23,16 +29,24 @@ export type ReactPickCellProps = {
   tabIndex?: number;
 };
 
-/** A pick cell of the rule panel: a button of its group, selected when chosen, greyed when not picked. */
+/**
+ * A pick cell of the rule panel: a button of its group, selected when chosen, greyed when not picked.
+ * Inside it, in this order, stand the icon, the name, the description and, on a greyed cell, the
+ * reason, which is part of the button's name; the description is hidden from the name and read as the
+ * button's description, so a reader of the screen hears the name of each cell first.
+ */
 export function ReactPickCell({
   text,
   icon,
+  description,
   chosen = false,
   greyed = false,
   reason,
   onPick,
   tabIndex,
 }: ReactPickCellProps) {
+  const descriptionId = useId();
+  const described = description !== undefined && description !== null;
   return (
     <button
       type="button"
@@ -46,6 +60,7 @@ export function ReactPickCell({
         .join(" ")}
       aria-pressed={chosen}
       aria-disabled={greyed ? "true" : undefined}
+      aria-describedby={described ? descriptionId : undefined}
       onClick={greyed ? undefined : onPick}
       tabIndex={tabIndex}
     >
@@ -57,6 +72,15 @@ export function ReactPickCell({
         />
       ) : null}
       <span className="pick-cell-name">{text}</span>
+      {described ? (
+        <span
+          className="pick-cell-description"
+          id={descriptionId}
+          aria-hidden="true"
+        >
+          {description}
+        </span>
+      ) : null}
       {greyed && reason ? (
         <span className="pick-cell-reason">{reason}</span>
       ) : null}

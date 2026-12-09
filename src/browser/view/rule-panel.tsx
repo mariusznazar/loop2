@@ -10,7 +10,9 @@
  * condition, action and target of the action, each standing only where the rule has it; for a group
  * its name and its condition with the condition's number and target. One field at a time shows its
  * pick, a grid of pick cells in the groups and sections of the data, the others their value, so the
- * pick comes in steps (D-282). Each pick hands the page a whole new program through `onCommit`, never
+ * pick comes in steps (D-282). Where the page gives it the setting of the switch „Opisy” (D-486), the
+ * switch stands beside „✕” and, while on, each cell of a pick of an action, a condition and an item
+ * shows under its name the description of its data. Each pick hands the page a whole new program through `onCommit`, never
  * the game state, and moves to the next field; a pick of the value held commits nothing and moves on
  * too. In a grid the arrow keys move among the cells, a greyed one included so that its reason can be
  * read, Enter picks and does nothing on a greyed cell, and only one cell of the grid is in the order
@@ -19,12 +21,19 @@
  * rule is the page's, by `open`. The window takes no backdrop, marks itself as no modal dialog and
  * traps no focus (D-370 is its pattern). Nothing runs when the module is imported.
  */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { FocusEvent, KeyboardEvent, RefObject } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
+import { ITEMS } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
@@ -40,6 +49,7 @@ import { ReactButton } from "./controls/react-button.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactTextField } from "./controls/react-text-field.js";
+import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { itemTargetTime, namesItem } from "./item-target-pick.js";
 import {
   actionFieldValue,
@@ -103,6 +113,11 @@ export type RulePanelHandlers = {
   /** Called when the player asks to close the panel, by „✕” or Escape. */
   onClose: () => void;
 };
+
+/** The subscription of a window given no setting of the switch „Opisy”, which never changes. */
+function hearNothing(): () => void {
+  return () => undefined;
+}
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 const FIELD_LABELS: Record<RuleField, string> = {
@@ -244,6 +259,31 @@ function cellTimes(
   return () => null;
 }
 
+/**
+ * The description each cell of the grid of `field` shows under its name while the switch „Opisy” is on
+ * (D-486): an action's or a condition's from its row of the data, and a target's from the row of its
+ * item, a resource's being the item's of the same identifier (D-444); none for a place of the gear,
+ * the target of „Puste”, whose data hold no description.
+ */
+function cellDescriptions(
+  field: RuleField,
+  condition: Condition,
+): (value: string) => string | null {
+  switch (field) {
+    case "condition":
+      return (value) => CONDITIONS[value as Condition["kind"]].description;
+    case "action":
+      return (value) => ACTIONS[value as Action["kind"]].description;
+    case "conditionTarget":
+      if (condition.kind === "emptyPlace") return () => null;
+      return (value) => ITEMS[value as ItemId].description;
+    case "actionTarget":
+      return (value) => ITEMS[value as ItemId].description;
+    case "number":
+      return () => null;
+  }
+}
+
 /** The cells of a grid, in the order of its sections, as the panel draws them. */
 function cellsOf(grid: HTMLElement | null): HTMLElement[] {
   return grid === null
@@ -373,6 +413,7 @@ function PickGrid({
   tabbable,
   gridRef,
   timeOf,
+  describe,
   onCursor,
   onChoose,
 }: {
@@ -382,6 +423,8 @@ function PickGrid({
   tabbable: number;
   gridRef: RefObject<HTMLDivElement | null>;
   timeOf: (value: string) => string | null;
+  /** The description of the cell of each value, where the switch „Opisy” is on; null where it is off. */
+  describe: ((value: string) => string | null) | null;
   onCursor: (at: number | null) => void;
   onChoose: (value: string) => void;
 }) {
@@ -453,6 +496,7 @@ function PickGrid({
                         ? ACTIONS[cell.value as Action["kind"]].icon
                         : undefined
                     }
+                    description={describe?.(cell.value) ?? null}
                     chosen={cell.chosen}
                     greyed={cell.greyed}
                     reason={cell.reason}
@@ -545,6 +589,8 @@ type FieldRowProps = {
   tabbable: number;
   grid: RefObject<HTMLDivElement | null>;
   numberInput: RefObject<HTMLInputElement | null>;
+  /** Whether the switch „Opisy” stands on, so the cells of a pick show their descriptions (D-486). */
+  described: boolean;
   moveTo: (field: RuleField) => void;
   onCursor: (at: number | null) => void;
   onChoose: (field: RuleField, value: string) => void;
@@ -563,6 +609,7 @@ function FieldRow({
   tabbable,
   grid,
   numberInput,
+  described,
   moveTo,
   onCursor,
   onChoose,
@@ -602,6 +649,7 @@ function FieldRow({
           tabbable={tabbable}
           gridRef={grid}
           timeOf={cellTimes(state, field, action)}
+          describe={described ? cellDescriptions(field, condition) : null}
           onCursor={onCursor}
           onChoose={(value) => onChoose(field, value)}
         />
@@ -625,6 +673,11 @@ type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
     hint?: WindowHint;
+    /**
+     * The setting of the switch „Opisy”, one for the windows of both program panels (D-486); left out,
+     * the window draws no switch and its cells no description.
+     */
+    descriptions?: DescriptionsSetting;
   };
 
 /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
@@ -636,6 +689,7 @@ export function RulePanelView({
   onCommit,
   onClose,
   hint,
+  descriptions,
 }: RulePanelViewProps) {
   const groupIndex =
     open === null
@@ -690,6 +744,10 @@ export function RulePanelView({
   const own = useRef<HTMLElement>(null);
   const headingId = useId();
   useCoverBelow(own);
+  const described = useSyncExternalStore(
+    descriptions?.subscribe ?? hearNothing,
+    () => descriptions?.on() ?? false,
+  );
   // The field the focus goes to once it stands drawn: the one opened, or the next after a pick.
   const pendingFocus = useRef<RuleField | null>(null);
   const focusedKey = useRef<string | null>(null);
@@ -799,7 +857,16 @@ export function RulePanelView({
         <h3 className="rule-panel-heading" id={headingId}>
           {ruleWindowHeading(groupIndex, group.name, index)}
         </h3>
-        <ReactButton text="✕" label="Zamknij okno" onClick={close} />
+        <span className="rule-panel-top-controls">
+          {descriptions === undefined ? null : (
+            <ReactButton
+              text="Opisy"
+              selected={described}
+              onClick={() => descriptions.set(!described)}
+            />
+          )}
+          <ReactButton text="✕" label="Zamknij okno" onClick={close} />
+        </span>
       </div>
       {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
       {hint?.frame}
@@ -825,6 +892,7 @@ export function RulePanelView({
           tabbable={tabbable}
           grid={grid}
           numberInput={numberInput}
+          described={described}
           moveTo={moveTo}
           onCursor={setCursor}
           onChoose={choose}
