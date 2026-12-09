@@ -1,7 +1,6 @@
 /**
  * The card of a map on the right of the screen Mapy (D-327, D-328): its heading with the name, the tag of
- * the state and the opener, the button that takes the player to „Kto idzie”, the one short sentence of
- * what the map demands, and the parts the map has in two columns, „Żąda” holding, after its table, the row
+ * the state and the opener, the one short sentence of what the map demands, and the parts the map has in two columns, „Żąda” holding, after its table, the row
  * of the pieces to hold in the backpack where the map asks them and closing with the whole sentence of
  * the solving condition, drawn from the pure lines of `map-lines.ts`. It names no map, resource or creature: every name comes from the data. Nothing here runs
  * when the module is imported.
@@ -10,7 +9,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { MapId } from "../sim/types.js";
-import { ReactButton } from "./controls/react-button.js";
 import {
   attackerLines,
   capLines,
@@ -23,9 +21,6 @@ import {
   terrainRows,
 } from "./map-lines.js";
 import type { TableRow } from "./map-lines.js";
-
-/** The button at the top of the card, which takes the player to „Kto idzie” to pick the character who enters. */
-const CHOOSE_TEXT = "Wejdź — wybierz postać";
 
 /** One line of a part of the card, `warning` where the lines say so. */
 function CardLine({ text, warning }: { text: string; warning: boolean }) {
@@ -109,8 +104,8 @@ function CardEntry({
 
 /**
  * The card of a map (D-327): a heading with the map's name, the icon of each creature that attacks on
- * the map, the tag of its state and its opener, and at
- * its right „Wejdź — wybierz postać”, which takes the player to „Kto idzie”; under it the one short
+ * the map, the tag of its state and its opener, and no button, since „Wejdź — wybierz postać” stands in a
+ * bar of its own (`maps-choose-bar.tsx`); under it the one short
  * sentence of what the map demands, written by hand in the map's data; then two columns, the tables
  * „Żąda” and „Teren” on the left, „Żąda” closing with the sentence of the solving condition (D-133), and
  * „Czyha”, „Leży tu” and „Odbiera” on the right, one under the other in the phone layout. A part the map
@@ -120,12 +115,10 @@ export function MapCard({
   mapId,
   solved,
   record,
-  onChoose,
 }: {
   mapId: MapId;
   solved: boolean;
   record: number | null;
-  onChoose: () => void;
 }) {
   const map = MAPS[mapId];
   const heading = cardHeading(map, solved);
@@ -134,37 +127,32 @@ export function MapCard({
   const hold = holdRow(map);
   return (
     <div className="maps-card">
-      <div className="maps-card-top">
-        <div className="maps-card-heading">
-          <h2 className="maps-card-name">{heading.name}</h2>
-          {heading.icons.map((icon, index) => (
-            <CardIcon
-              key={`${icon}|${index}`}
-              name={icon}
-              className="maps-card-heading-icon"
-            />
-          ))}
-          <span className="maps-card-tags">
-            <span
-              className={
-                heading.state.solved
-                  ? "maps-card-state solved"
-                  : "maps-card-state"
-              }
-            >
-              {heading.state.text}
-            </span>
-            {heading.openedBy === null ? null : (
-              <>
-                <span className="maps-card-sep"> · </span>
-                <span className="maps-card-opened-by">{heading.openedBy}</span>
-              </>
-            )}
+      <div className="maps-card-heading">
+        <h2 className="maps-card-name">{heading.name}</h2>
+        {heading.icons.map((icon, index) => (
+          <CardIcon
+            key={`${icon}|${index}`}
+            name={icon}
+            className="maps-card-heading-icon"
+          />
+        ))}
+        <span className="maps-card-tags">
+          <span
+            className={
+              heading.state.solved
+                ? "maps-card-state solved"
+                : "maps-card-state"
+            }
+          >
+            {heading.state.text}
           </span>
-        </div>
-        <div className="maps-card-go">
-          <ReactButton text={CHOOSE_TEXT} onClick={onChoose} />
-        </div>
+          {heading.openedBy === null ? null : (
+            <>
+              <span className="maps-card-sep"> · </span>
+              <span className="maps-card-opened-by">{heading.openedBy}</span>
+            </>
+          )}
+        </span>
       </div>
       <p className="maps-card-goal">{goalSentence(mapId)}</p>
       <div className="maps-card-columns">

@@ -221,8 +221,8 @@
 /*
  * The card of a map (D-327). At the top the heading — the name in `text-strong`, at the size of the title
  * of the predecessor's card of a map and at the body weight, as that title is, the icon of each creature that attacks on the map and the tag of its state beside it, „rozwiązana” in `positive` (D-134) or „otwarta” in
- * `text-secondary`, and „odsłania ją {mapa}” in `text-secondary` after a „ · ” — and at the right of the
- * heading the plain shared button „Wejdź — wybierz postać”. Under it the one short sentence of what the
+ * `text-secondary`, and „odsłania ją {mapa}” in `text-secondary` after a „ · ” — with no button: „Wejdź —
+ * wybierz postać” stands in the bar at the bottom of the screen, below. Under it the one short sentence of what the
  * map demands, written by hand in its data, in `text`; the whole sentence of the solving condition closes
  * „Żąda”, under its table, in `text-secondary` at the size of a detail. Then two columns, „Żąda” and „Teren” on the left and „Czyha”, „Leży tu” and
  * „Odbiera” on the right, each part with its name in `text-label` (D-40) over a thin `divider` line.
@@ -231,14 +231,6 @@
  * column of its own and its head in `text` over its detail in `text-secondary`; „nie odnawia się” and
  * the caps are what the player must not miss, so `warning` (D-39).
  */
-.maps-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-s) var(--space-l);
-}
-
 .maps-card-heading {
   display: flex;
   flex-wrap: wrap;
@@ -408,10 +400,12 @@
  * character runs no earning loop, so that its name and resurrection line alone stand under the frame.
  * It stands with no hint too, since a hint moves nothing (D-482). The step `--space-l` also keeps the focus
  * outline of the heading, which reaches 4 px below it (`--focus-width` and `--focus-offset`), wholly above
- * that frame, in both layouts.
+ * that frame, in both layouts. The bar „Wejdź — wybierz postać” brings the heading to the top of the
+ * window with a step of space above it, so the focus outline drawn round it stays in the window.
  */
 .maps-who-heading {
   margin: 0 0 var(--space-l);
+  scroll-margin-top: var(--space-m);
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-label);
@@ -602,6 +596,43 @@
 }
 
 /*
+ * „Wejdź — wybierz postać” (D-327): a bar pinned at the bottom of the window, standing only while no part
+ * of „Kto idzie” lies in the window, with the plain shared button at its right, as it stood at the right
+ * of the card's heading. The bar is a block on `panel` with its text in `text` and a thin `divider` line
+ * over it, where the screen it lies over ends for the eye (D-40), and it lies over the layers of the screen,
+ * the frames of hints among them. Its place, the dock, stands at the end of the screen across its columns
+ * whether the bar stands or not, as tall as the bar at its tallest — the touch target of its button in the
+ * phone layout, its padding and its line — so the bar's coming and going moves nothing of the screen, and
+ * the end of the screen scrolls out from under it. The width of its row is the width of the content under
+ * the menu bar, a layout dimension (D-280, D-43).
+ */
+.maps-choose-dock {
+  grid-column: 1 / -1;
+  min-height: calc(
+    var(--touch-target-min) + 2 * var(--space-s) + var(--frame-width)
+  );
+}
+
+.maps-choose-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  padding: var(--space-s) var(--space-l);
+  background: var(--panel);
+  color: var(--text);
+  border-top: var(--frame-width) solid var(--divider);
+}
+
+.maps-choose-bar-row {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 1344px;
+  margin: 0 auto;
+}
+
+/*
  * The phone layout of Mapy (D-396; styleguide rule "Everything is done by touch, and every control holds
  * the touch target"). The card stands in one column. Two links of this screen are controls by themselves and hold the minimum of the touch
  * target, `--touch-target-min`, high and wide: a row of the catalog, a whole-row link to the card of a
@@ -627,6 +658,11 @@
     align-items: center;
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
+  }
+
+  /* The bar keeps the side space of the page of the phone layout (styles.css). */
+  .maps-choose-bar {
+    padding-inline: var(--space-s);
   }
 }
 

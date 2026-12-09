@@ -1,7 +1,7 @@
 /**
  * The list of programs on the screen Programy (D-165, D-166, D-167, D-169), in its React form: the
  * player's programs in the list's order, each a link to its address with the chosen one marked, and
- * under them „Nowy program”, „Zmień nazwę” and the destructive „Usuń” of the chosen program, and,
+ * under them „Nowy program”, „Kopiuj”, „Zmień nazwę” and the destructive „Usuń” of the chosen program, and,
  * where the page gives it, „Wciągnij programy z poprzedniego zapisu” with the one line of its
  * result (D-167, D-401), and „Zacznij od zera” with its confirmation and the line of a failed reset
  * (D-402), with the name field under those where „Zmień nazwę” opened it. The page holds the state
@@ -11,7 +11,7 @@
  * `createProgramList` (D-36), as the menu bar and the character screen do: an element of its own for
  * the page to place, a first render that is synchronous, `update(props)` and `dispose()`. The page
  * calls them from an event handler or the continuation of an answer, never from render or an effect.
- * The list's acts go to the page through `onCreate`, `onRename`, `onDelete`, `onPull` and the three
+ * The list's acts go to the page through `onCreate`, `onCopy`, `onRename`, `onDelete`, `onPull` and the three
  * of the reset. The name field's
  * message is the one the program panel holds, for the same name rule. Nothing runs when the module
  * is imported.
@@ -83,6 +83,8 @@ export type ProgramListOptions = {
   onResetWithdraw: () => void;
   /** Called when the player asks for „Nowy program”. */
   onCreate: () => void;
+  /** Called with the chosen program's number when the player asks for „Kopiuj” (D-167). */
+  onCopy: (programId: ProgramId) => void;
   /** Called with a name the name rule takes, when the player saves „Zmień nazwę”. */
   onRename: (programId: ProgramId, name: string) => void;
   /** Called when the player asks for „Usuń” of the chosen program, only while the list holds more than one. */
@@ -113,6 +115,7 @@ function ProgramListView({
   onResetConfirm,
   onResetWithdraw,
   onCreate,
+  onCopy,
   onRename,
   onDelete,
   props,
@@ -240,6 +243,13 @@ function ProgramListView({
       <div className="program-actions">
         <ReactButton text="Nowy program" onClick={() => onCreate()} />
         <ReactButton
+          text="Kopiuj"
+          disabled={chosen === undefined}
+          onClick={() => {
+            if (chosen !== undefined) onCopy(chosen.id);
+          }}
+        />
+        <ReactButton
           text="Zmień nazwę"
           buttonRef={renameButton}
           disabled={chosen === undefined}
@@ -333,6 +343,7 @@ export function createProgramList(options: ProgramListOptions): ProgramList {
           onResetConfirm={options.onResetConfirm}
           onResetWithdraw={options.onResetWithdraw}
           onCreate={options.onCreate}
+          onCopy={options.onCopy}
           onRename={options.onRename}
           onDelete={options.onDelete}
           props={props}

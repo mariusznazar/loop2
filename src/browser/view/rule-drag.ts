@@ -45,6 +45,10 @@ export type RuleDrag = {
   ) => void;
   dragOver: (event: DragEvent<HTMLElement>, target: DropTarget) => void;
   drop: (event: DragEvent<HTMLElement>, target: DropTarget) => void;
+  /** A drag over the drop line itself: the line keeps the landing it shows. */
+  overLine: (event: DragEvent<HTMLElement>) => void;
+  /** A drop on the drop line itself: the drag lands where the line stands. */
+  dropOnLine: (event: DragEvent<HTMLElement>) => void;
   leave: (event: DragEvent<HTMLElement>) => void;
   overPanel: (event: DragEvent<HTMLElement>) => void;
   clearDrag: () => void;
@@ -199,18 +203,41 @@ export function useRuleDrag({
     setLanding((previous) => (sameLanding(previous, shown) ? previous : shown));
   }
 
+  /** Ends the drag in hand at `at`, handing the program it makes to `commit` where it makes one. */
+  function land(what: Dragged, at: Landing | null): void {
+    clearDrag();
+    const next = at === null ? null : droppedProgram(program, what, at);
+    if (next === null || at === null) return;
+    const after = afterDrop(what, at);
+    commit(next, after.focus, after.move);
+  }
+
   function drop(event: DragEvent<HTMLElement>, target: DropTarget): void {
     const what = dragged.current;
     if (what === null) return;
     if (target.over === "row" && what.kind === "group") return;
     event.preventDefault();
     event.stopPropagation();
-    const at = landingAt(program, what, event, target);
-    clearDrag();
-    const next = at === null ? null : droppedProgram(program, what, at);
-    if (next === null || at === null) return;
-    const after = afterDrop(what, at);
-    commit(next, after.focus, after.move);
+    land(what, landingAt(program, what, event, target));
+  }
+
+  // The line stands in the flow of the list, so the line drawn at a pointer standing still moves the
+  // rows below it and comes under the pointer itself. The line keeps the landing it shows: a drag over
+  // it changes nothing and a drop on it lands there, so the line moves only when the pointer reaches
+  // another half of a row or of a group, or another row.
+  function overLine(event: DragEvent<HTMLElement>): void {
+    if (dragged.current === null || landing === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "move";
+  }
+
+  function dropOnLine(event: DragEvent<HTMLElement>): void {
+    const what = dragged.current;
+    if (what === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    land(what, landing);
   }
 
   function leave(event: DragEvent<HTMLElement>): void {
@@ -226,5 +253,15 @@ export function useRuleDrag({
       setLanding(null);
   }
 
-  return { landing, startDrag, dragOver, drop, leave, overPanel, clearDrag };
+  return {
+    landing,
+    startDrag,
+    dragOver,
+    drop,
+    overLine,
+    dropOnLine,
+    leave,
+    overPanel,
+    clearDrag,
+  };
 }

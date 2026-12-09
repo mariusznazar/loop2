@@ -665,7 +665,7 @@ test("a restart keeps the folds of the copy it carries on", async () => {
 // D-166, D-167. Catches a list missing its program or the last
 // program left deletable.
 test("a new game's panel lists „Program”, shows it, and „Usuń” is disabled", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   await withPage(async (page) => {
@@ -684,7 +684,7 @@ test("a new game's panel lists „Program”, shows it, and „Usuń” is disab
 // D-167, D-169: „Nowy program” shows the new program. Catches the panel staying on
 // the old program and an editor edit landing in a program other than the one shown.
 test("„Nowy program” shows „Program 2”, makes „Usuń” active, and the editor edits program 2", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   await withPage(async (page) => {
     const game = await wiredPanel(page);

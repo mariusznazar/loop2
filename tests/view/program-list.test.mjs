@@ -39,6 +39,9 @@ async function mount({ root }, props) {
       onCreate: () => {
         calls.push(["create"]);
       },
+      onCopy: (programId) => {
+        calls.push(["copy", programId]);
+      },
       onRename: (programId, name) => {
         calls.push(["rename", programId, name]);
       },
@@ -121,12 +124,40 @@ test("Usuń is inactive while the list holds one program and active beside two (
 });
 
 test("Usuń hands the chosen program's number to the page, and Nowy program hands it the act", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     await press(buttonNamed(page.root, "Usuń"));
     await press(buttonNamed(page.root, "Nowy program"));
     assert.deepEqual(calls, [["delete", 3], ["create"]]);
+  });
+});
+
+// Catches „Kopiuj” standing elsewhere than after „Nowy program” and before „Zmień nazwę”, drawn other than
+// as a plain button, handing the page another program than the chosen one or nothing, and acting where no
+// program is chosen.
+test("„Kopiuj” stands between „Nowy program” and „Zmień nazwę” as a plain button, hands the chosen program's number to the page, and is inactive with none chosen", async () => {
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”"
+  await withPage(async (page) => {
+    const { calls } = await mount(page, propsOf(TWO, 3));
+    const copy = buttonNamed(page.root, "Kopiuj");
+    assert.deepEqual(
+      [...copy.parentElement.querySelectorAll("button")].map(
+        (each) => each.textContent,
+      ),
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń"],
+    );
+    assert.equal(copy.className, "button");
+    assert.equal(copy.disabled, false);
+    await press(copy);
+    assert.deepEqual(calls, [["copy", 3]]);
+  });
+  await withPage(async (page) => {
+    const { calls } = await mount(page, propsOf(TWO, null));
+    const copy = buttonNamed(page.root, "Kopiuj");
+    assert.equal(copy.disabled, true);
+    await press(copy);
+    assert.deepEqual(calls, []);
   });
 });
 
@@ -143,7 +174,7 @@ const sentences = (root) => [
 // Catches the button standing where the page gives none (an account without the privilege, or with
 // no previous save), and a line standing only with a button.
 test("with the pull away the list has no pull button and no line", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     await mount(page, propsOf(TWO, 3, { control: "away", line: null }));
     assert.equal(pullButton(page.root), undefined);
@@ -154,7 +185,7 @@ test("with the pull away the list has no pull button and no line", async () => {
 // Catches the button drawn destructive, main or disabled at rest, and a press that hands the page
 // nothing or a second act.
 test("at rest the pull is a plain enabled button, among the list's acts, and a press hands the page the pull", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     const { calls } = await mount(
       page,
@@ -170,7 +201,7 @@ test("at rest the pull is a plain enabled button, among the list's acts, and a p
       [...button.parentElement.querySelectorAll("button")].map(
         (each) => each.textContent,
       ),
-      ["Nowy program", "Zmień nazwę", "Usuń", PULL_TEXT],
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", PULL_TEXT],
     );
     await press(button);
     assert.deepEqual(calls, [["pull"]]);
@@ -409,7 +440,7 @@ test("at rest the reset is an enabled destructive button beside the pull, and a 
       [...button.parentElement.querySelectorAll("button")].map(
         (each) => each.textContent,
       ),
-      ["Nowy program", "Zmień nazwę", "Usuń", RESET_TEXT],
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", RESET_TEXT],
     );
     assert.equal(confirmation(page.root), null);
     await press(button);

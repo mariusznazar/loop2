@@ -8,11 +8,13 @@
  */
 import type { AccountClient } from "../account-api.js";
 import {
+  copyProgram,
   createProgram,
   deleteProgram,
   programById,
   renameProgram,
 } from "../sim/programs.js";
+import type { GameResult } from "../sim/game.js";
 import type { GameState, ProgramId } from "../sim/types.js";
 import { createProgramList, type PullView } from "./program-list.js";
 import {
@@ -85,6 +87,21 @@ export function createProgramsEntry(
         return programById(state.programs, named)
           ? named
           : state.programs[0].id;
+      }
+
+      /**
+       * Appends a program by `make` and opens its address, as „Nowy program” and „Kopiuj” do: the program
+       * made takes the number the game state held next (D-165).
+       */
+      function addAndOpen(make: (state: GameState) => GameResult): void {
+        const made: { id: ProgramId | null } = { id: null };
+        store.act((take) => {
+          made.id = store.get().nextProgramId;
+          take(make(store.get()));
+        });
+        const { id } = made;
+        if (id !== null && programById(store.get().programs, id))
+          port.show({ kind: "program", programId: id }, "go");
       }
 
       /** Gives the program panel and the list of Programy the program they show. */
@@ -162,14 +179,11 @@ export function createProgramsEntry(
         onResetConfirm: reset.confirm,
         onResetWithdraw: reset.withdraw,
         onCreate() {
-          const made: { id: ProgramId | null } = { id: null };
-          store.act((take) => {
-            made.id = store.get().nextProgramId;
-            take(createProgram(store.get()));
-          });
-          const { id } = made;
-          if (id !== null && programById(store.get().programs, id))
-            port.show({ kind: "program", programId: id }, "go");
+          addAndOpen((state) => createProgram(state));
+        },
+        // „Kopiuj” appends the program it makes at the end of the list and opens it, as „Nowy program” does (D-167).
+        onCopy(programId) {
+          addAndOpen((state) => copyProgram(state, programId));
         },
         onRename(programId, name) {
           store.act((take) =>

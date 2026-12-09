@@ -1042,6 +1042,72 @@ test("a group dragged by its handle can be dropped on a folded group too, before
   });
 });
 
+// The drop line stands in the flow of the list, so the line drawn at a pointer standing still moves the
+// rows under it and puts the line itself under the pointer: the browser then hands the next drag event
+// to the line. Catches a line that lets that event through to its group, which places the drag at the
+// end of the group and moves the line away, so that the row comes back under the pointer and the line
+// jumps back at the next event — the line blinking between two places with the pointer still — and a
+// line on which a drop lands nowhere.
+for (const [name, start, over, at, landed] of [
+  [
+    "a rule held at the border of two rows",
+    (root) => rowOf(root, 1).querySelector(".drag-handle"),
+    (root) => rowOf(root, 3),
+    (line, root) => line.nextElementSibling === rowOf(root, 3),
+    [[2], [1, 3], []],
+  ],
+  [
+    "a rule held at the border of a row and the end of its group",
+    (root) => rowOf(root, 3).querySelector(".drag-handle"),
+    (root) => rowOf(root, 2),
+    (line, root) =>
+      line.previousElementSibling === rowOf(root, 2) &&
+      line.nextElementSibling === null,
+    [[1, 2, 3], [], []],
+  ],
+  [
+    "a group held at the border of two groups",
+    (root) => headerOf(root, 3).querySelector(".drag-handle"),
+    (root) => sectionOf(root, 1),
+    (line, root) =>
+      line.parentElement.nextElementSibling === sectionOf(root, 1),
+    [3, 1, 2],
+  ],
+]) {
+  test(`${name}: the drag over the drop line keeps the line where it stands, and a drop on it lands there`, async () => {
+    // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
+    await withPage(async (page) => {
+      const { calls } = await mount(page, threeGroups());
+      // The lower half of a row, where a row is laid out; jsdom lays out nothing.
+      giveBox(rowOf(page.root, 2), 0, 100);
+      await drag(start(page.root), "dragstart");
+      await drag(over(page.root), "dragover", { clientY: 90 });
+      const [line] = dropLines(page.root);
+      assert.ok(line, "precondition: the line stands");
+      assert.ok(at(line, page.root), "precondition: the line stands in place");
+      for (let event = 0; event < 4; event += 1) {
+        const accepted = await drag(dropLines(page.root)[0], "dragover");
+        assert.equal(accepted, false, "the line takes the drag");
+        assert.equal(dropLines(page.root).length, 1);
+        assert.ok(
+          at(dropLines(page.root)[0], page.root),
+          "the line stays in its place",
+        );
+      }
+      await drag(dropLines(page.root)[0], "drop");
+      assert.equal(dropLines(page.root).length, 0);
+      assert.equal(calls.length, 1);
+      const made = calls[0][1];
+      assert.deepEqual(
+        typeof landed[0] === "number"
+          ? made.groups.map((group) => group.id)
+          : idsOf(made),
+        landed,
+      );
+    });
+  });
+}
+
 // --- the focus after an edit ---------------------------------------------------------------------
 
 test("after „↓” across a group border the focus stands on the moved rule's „↓” in its new group", async () => {

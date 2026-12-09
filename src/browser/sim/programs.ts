@@ -524,8 +524,9 @@ export function createProgram(state: GameState): GameResult {
 }
 
 /**
- * The name a pulled program takes on the list: its own name where no program of the list bears it,
- * letter case ignored, else the name, a space and „(n)” for the smallest n from 2 that makes it free.
+ * The name a pulled or a copied program takes on the list: its own name where no program of the list
+ * bears it, letter case ignored, else the name, a space and „(n)” for the smallest n from 2 that makes it
+ * free (D-169).
  */
 function freeName(taken: ReadonlySet<string>, name: string): string {
   if (!taken.has(name.toLowerCase())) return name;
@@ -558,6 +559,40 @@ export function appendPrograms(
     ...state,
     programs: [...state.programs, ...appended],
     nextProgramId: id,
+  };
+}
+
+/**
+ * „Kopiuj” (D-167): appends to the end of the list a new program holding the saved content of the
+ * program numbered `programId`, with the next program number (D-165) and the content revision 0
+ * (D-442), named as a pulled program is named against the list (D-169), so the program it makes from „Las”
+ * is „Las (2)” and the one it makes from „Las (2)” is „Las (2) (2)”. The two programs share no record that an
+ * act on one changes. The caller finds the new program's number as the previous `nextProgramId`. Throws on
+ * a program not on the list.
+ */
+export function copyProgram(
+  state: GameState,
+  programId: ProgramId,
+): GameResult {
+  const copied = requireProgram(state, programId, "copyProgram");
+  const taken = new Set(
+    state.programs.map((saved) => saved.name.toLowerCase()),
+  );
+  return {
+    state: {
+      ...state,
+      programs: [
+        ...state.programs,
+        {
+          id: state.nextProgramId,
+          name: freeName(taken, copied.name),
+          program: copied.program,
+          contentRevision: 0,
+        },
+      ],
+      nextProgramId: state.nextProgramId + 1,
+    },
+    events: [],
   };
 }
 

@@ -338,11 +338,24 @@ test("after „Puść w pętlę” with hint 1 over „Zatrzymaj” the focus go
 });
 
 // Catches the heading „Kto idzie”, which takes the focus from the script alone, taken out of reach as
-// a control under hint 1, so that „Wejdź — wybierz postać” neither moves the focus nor brings the
-// section into view.
+// a control under hint 1, so that „Wejdź — wybierz postać” of the bar at the bottom of the screen neither
+// moves the focus nor brings the section into view.
 test("with hint 1 over the heading Kto idzie, „Wejdź — wybierz postać” still gives that heading the focus", async () => {
   await withPage(async ({ document, root, window }) => {
     layOut(window, [...OVER_THE_LINES, [".maps-who-heading", [90, 110]]]);
+    // The browser's watch of the window, which jsdom lacks, telling the screen that „Kto idzie” lies out
+    // of the window, so that the bar stands.
+    const watches = [];
+    window.IntersectionObserver = class {
+      constructor(callback) {
+        this.callback = callback;
+        watches.push(this);
+      }
+      observe(target) {
+        this.target = target;
+      }
+      disconnect() {}
+    };
     const box = { state: teamOf("Ala") };
     const tracker = trackerOver(box);
     const screen = await mapsScreen(root, tracker, box.state, []);
@@ -353,7 +366,17 @@ test("with hint 1 over the heading Kto idzie, „Wejdź — wybierz postać” s
       true,
       "the heading is not taken out of reach",
     );
-    const choose = root.querySelector(".maps-card-go button");
+    await inAct(() => {
+      for (const watch of watches)
+        watch.callback(
+          [{ target: watch.target, isIntersecting: false }],
+          watch,
+        );
+    });
+    const choose = [...root.querySelectorAll(".maps-choose-bar button")].find(
+      (button) => button.textContent === "Wejdź — wybierz postać",
+    );
+    assert.ok(choose, "precondition: the bar stands");
     choose.focus();
     await press(choose);
     assert.equal(

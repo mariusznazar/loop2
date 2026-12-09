@@ -362,13 +362,14 @@ const columns = (root) =>
   );
 
 // D-327: the card of Skraj lasu, the map a new game opens on, with sticks and berries alone: the name
-// with the tag „otwarta”, no opener, the button at the top, the one short sentence of the demand, the
+// with the tag „otwarta”, no opener, no button, the one short sentence of the demand, the
 // tables „Żąda” and „Teren” on the left, „Żąda” closing with the whole sentence of the condition, and
 // „Leży tu” alone on the right.
-test("the card of Skraj lasu holds its heading with „otwarta” and the button, the short sentence of the demand, the tables „Żąda” with the condition and „Teren”, and its sticks and berries alone", async () => {
+test("the card of Skraj lasu holds its heading with „otwarta” and no button, the short sentence of the demand, the tables „Żąda” with the condition and „Teren”, and its sticks and berries alone", async () => {
   // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
+  // decision: D-327 "The heading holds no button."
   // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
   // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
   await withPage(async (page) => {
@@ -381,9 +382,9 @@ test("the card of Skraj lasu holds its heading with „otwarta” and the button
     );
     assert.equal(page.root.querySelector(".maps-card-opened-by"), null);
     assert.deepEqual(
-      texts(page.root, ".maps-card-go button"),
-      ["Wejdź — wybierz postać"],
-      "the button stands at the top of the card",
+      texts(page.root, ".maps-card button"),
+      [],
+      "no button stands on the card, at its top neither",
     );
     assert.equal(
       text(page.root, ".maps-card-goal"),
@@ -709,17 +710,156 @@ test("the card of Zbocze draws „10 × kamień w plecaku” with the stone's ic
   });
 });
 
-// D-327: the button at the top of the card takes the player to „Kto idzie”: its click moves the focus to
-// the heading of the section, which a browser brings into view. Catches a button that does nothing, and
-// a heading that stands in the keyboard's order.
-test("„Wejdź — wybierz postać” at the top of the card moves the focus to the heading of „Kto idzie”, which stands outside the keyboard's order", async () => {
-  // decision: D-327 "At the right of the heading stands „Wejdź — wybierz postać”, whose click takes the player to the section „Kto idzie”"
+/**
+ * The browser's watch of what lies in the window (IntersectionObserver), which jsdom lacks, put on
+ * `window`: each watch made is kept with its callback and its targets, `targets()` gives the targets of the
+ * watches not ended, and `tell(inWindow)` hands each such watch the entry of each of its targets, as the
+ * browser does when a target leaves the window or comes into it.
+ */
+function watchOfWindow(window) {
+  const made = [];
+  window.IntersectionObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+      this.targets = [];
+      this.ended = false;
+      made.push(this);
+    }
+    observe(target) {
+      this.targets.push(target);
+    }
+    disconnect() {
+      this.ended = true;
+    }
+  };
+  const live = () => made.filter((watch) => !watch.ended);
+  return {
+    targets: () => live().flatMap((watch) => watch.targets),
+    tell: (isIntersecting) =>
+      inAct(() => {
+        for (const watch of live())
+          watch.callback(
+            watch.targets.map((target) => ({ target, isIntersecting })),
+            watch,
+          );
+      }),
+  };
+}
+
+const CHOOSE = "Wejdź — wybierz postać";
+const chooseButtons = (root) =>
+  all(root, "button").filter((button) => button.textContent === CHOOSE);
+
+// D-327: „Wejdź — wybierz postać” stands only while the section „Kto idzie” lies wholly out of the window,
+// so it never stands where its click moves nothing. Catches a button that stands while the section is in
+// sight, one that stays after the section comes back, one that watches another element than the section,
+// a click that neither brings the heading to the top nor gives it the focus, and a heading that stands in
+// the keyboard's order.
+test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only while no part of „Kto idzie” lies in the window, and its click brings the heading of „Kto idzie” to the top and gives it the focus", async () => {
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
   await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const watch = watchOfWindow(page.window);
+    const scrolled = [];
+    page.window.Element.prototype.scrollIntoView = function scroll(options) {
+      scrolled.push([this.className, options]);
+    };
     await mount(page, propsOf(teamOf("Ala", "Ola"), "forest"));
     const heading = page.root.querySelector(".maps-who-heading");
     assert.equal(heading.getAttribute("tabindex"), "-1");
-    await press(page.root.querySelector(".maps-card-go button"));
+    const targets = watch.targets();
+    assert.equal(targets.length, 1);
+    assert.equal(
+      targets[0] === page.root.querySelector(".maps-who"),
+      true,
+      "the watch reads the section „Kto idzie”, its heading and its characters",
+    );
+    assert.deepEqual(
+      chooseButtons(page.root),
+      [],
+      "no bar before the window tells anything",
+    );
+    await watch.tell(false);
+    const [choose] = chooseButtons(page.root);
+    assert.ok(
+      choose,
+      "the bar stands while the section lies out of the window",
+    );
+    const bar = choose.closest(".maps-choose-bar");
+    assert.equal(page.window.getComputedStyle(bar).position, "fixed");
+    assert.equal(page.window.getComputedStyle(bar).bottom, "0px");
+    await press(choose);
+    assert.deepEqual(scrolled, [["maps-who-heading", { block: "start" }]]);
     assert.equal(page.document.activeElement, heading);
+    await watch.tell(true);
+    assert.deepEqual(
+      chooseButtons(page.root),
+      [],
+      "the bar is gone while any part of the section lies in the window",
+    );
+  });
+});
+
+// The styleguide rule "Focus does not fall to the page": the bar leaves the moment „Kto idzie” comes into the
+// window, by a scroll of the wheel or a finger too. Catches a bar that takes the focus of its button away with
+// it, and a focus given back with a scroll that moves the screen under the player's scroll.
+test("where „Kto idzie” comes into the window while the bar's button holds the focus, the focus goes to the heading of „Kto idzie”, with no scroll", async () => {
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window"
+  await withPage(async (page) => {
+    const watch = watchOfWindow(page.window);
+    const scrolled = [];
+    page.window.Element.prototype.scrollIntoView = function scroll(options) {
+      scrolled.push(options);
+    };
+    await mount(page, propsOf(teamOf("Ala"), "forest"));
+    await watch.tell(false);
+    const [choose] = chooseButtons(page.root);
+    choose.focus();
+    assert.equal(
+      page.document.activeElement,
+      choose,
+      "precondition: the button holds the focus",
+    );
+    await watch.tell(true);
+    assert.deepEqual(
+      chooseButtons(page.root),
+      [],
+      "precondition: the bar left",
+    );
+    assert.equal(
+      page.document.activeElement,
+      page.root.querySelector(".maps-who-heading"),
+    );
+    assert.deepEqual(scrolled, [], "nothing scrolled");
+  });
+});
+
+// D-327: the bar's coming and going moves nothing of the screen. Catches a bar drawn in the flow of the
+// screen, which pushes what stands under it, and a place for it that stands only while the bar does.
+test("the bar of „Wejdź — wybierz postać” comes and goes in a place at the end of the screen that stands either way, and no other part of the screen changes", async () => {
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
+  await withPage(async (page) => {
+    const watch = watchOfWindow(page.window);
+    await mount(page, propsOf(teamOf("Ala"), "forest"));
+    const screen = page.root.querySelector(".maps-screen");
+    const outsideTheDock = () =>
+      all(screen, "*")
+        .filter((element) => element.closest(".maps-choose-dock") === null)
+        .map((element) => element.className);
+    const before = outsideTheDock();
+    assert.equal(screen.lastElementChild.className, "maps-choose-dock");
+    await watch.tell(false);
+    assert.equal(screen.lastElementChild.className, "maps-choose-dock");
+    assert.ok(
+      screen.lastElementChild.querySelector(".maps-choose-bar"),
+      "precondition: the bar stands, in its place",
+    );
+    assert.deepEqual(outsideTheDock(), before);
+    await watch.tell(true);
+    assert.equal(screen.lastElementChild.className, "maps-choose-dock");
+    assert.deepEqual(outsideTheDock(), before);
   });
 });
 
