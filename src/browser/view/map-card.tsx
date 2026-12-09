@@ -127,34 +127,32 @@ export function MapCard({
   const hold = holdRow(map);
   return (
     <div className="maps-card">
-      <div className="maps-card-top">
-        <div className="maps-card-heading">
-          <h2 className="maps-card-name">{heading.name}</h2>
-          {heading.icons.map((icon, index) => (
-            <CardIcon
-              key={`${icon}|${index}`}
-              name={icon}
-              className="maps-card-heading-icon"
-            />
-          ))}
-          <span className="maps-card-tags">
-            <span
-              className={
-                heading.state.solved
-                  ? "maps-card-state solved"
-                  : "maps-card-state"
-              }
-            >
-              {heading.state.text}
-            </span>
-            {heading.openedBy === null ? null : (
-              <>
-                <span className="maps-card-sep"> · </span>
-                <span className="maps-card-opened-by">{heading.openedBy}</span>
-              </>
-            )}
+      <div className="maps-card-heading">
+        <h2 className="maps-card-name">{heading.name}</h2>
+        {heading.icons.map((icon, index) => (
+          <CardIcon
+            key={`${icon}|${index}`}
+            name={icon}
+            className="maps-card-heading-icon"
+          />
+        ))}
+        <span className="maps-card-tags">
+          <span
+            className={
+              heading.state.solved
+                ? "maps-card-state solved"
+                : "maps-card-state"
+            }
+          >
+            {heading.state.text}
           </span>
-        </div>
+          {heading.openedBy === null ? null : (
+            <>
+              <span className="maps-card-sep"> · </span>
+              <span className="maps-card-opened-by">{heading.openedBy}</span>
+            </>
+          )}
+        </span>
       </div>
       <p className="maps-card-goal">{goalSentence(mapId)}</p>
       <div className="maps-card-columns">

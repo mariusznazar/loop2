@@ -802,6 +802,40 @@ test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only
   });
 });
 
+// The styleguide rule "Focus does not fall to the page": the bar leaves the moment „Kto idzie” comes into the
+// window, by a scroll of the wheel or a finger too. Catches a bar that takes the focus of its button away with
+// it, and a focus given back with a scroll that moves the screen under the player's scroll.
+test("where „Kto idzie” comes into the window while the bar's button holds the focus, the focus goes to the heading of „Kto idzie”, with no scroll", async () => {
+  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window"
+  await withPage(async (page) => {
+    const watch = watchOfWindow(page.window);
+    const scrolled = [];
+    page.window.Element.prototype.scrollIntoView = function scroll(options) {
+      scrolled.push(options);
+    };
+    await mount(page, propsOf(teamOf("Ala"), "forest"));
+    await watch.tell(false);
+    const [choose] = chooseButtons(page.root);
+    choose.focus();
+    assert.equal(
+      page.document.activeElement,
+      choose,
+      "precondition: the button holds the focus",
+    );
+    await watch.tell(true);
+    assert.deepEqual(
+      chooseButtons(page.root),
+      [],
+      "precondition: the bar left",
+    );
+    assert.equal(
+      page.document.activeElement,
+      page.root.querySelector(".maps-who-heading"),
+    );
+    assert.deepEqual(scrolled, [], "nothing scrolled");
+  });
+});
+
 // D-327: the bar's coming and going moves nothing of the screen. Catches a bar drawn in the flow of the
 // screen, which pushes what stands under it, and a place for it that stands only while the bar does.
 test("the bar of „Wejdź — wybierz postać” comes and goes in a place at the end of the screen that stands either way, and no other part of the screen changes", async () => {

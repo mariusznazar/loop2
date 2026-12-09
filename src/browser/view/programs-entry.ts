@@ -181,7 +181,7 @@ export function createProgramsEntry(
         onCreate() {
           addAndOpen((state) => createProgram(state));
         },
-        // „Kopiuj” appends the copy at the end of the list and opens it, as „Nowy program” does (D-167).
+        // „Kopiuj” appends the program it makes at the end of the list and opens it, as „Nowy program” does (D-167).
         onCopy(programId) {
           addAndOpen((state) => copyProgram(state, programId));
         },

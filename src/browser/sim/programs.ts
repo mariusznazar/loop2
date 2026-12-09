@@ -565,9 +565,10 @@ export function appendPrograms(
 /**
  * „Kopiuj” (D-167): appends to the end of the list a new program holding the saved content of the
  * program numbered `programId`, with the next program number (D-165) and the content revision 0
- * (D-442), named as a pulled program is named against the list (D-169), so a copy of „Las” is „Las (2)”
- * and a copy of „Las (2)” is „Las (2) (2)”. The two programs share no record that an act on one changes.
- * The caller finds the copy's number as the previous `nextProgramId`. Throws on a program not on the list.
+ * (D-442), named as a pulled program is named against the list (D-169), so the program it makes from „Las”
+ * is „Las (2)” and the one it makes from „Las (2)” is „Las (2) (2)”. The two programs share no record that an
+ * act on one changes. The caller finds the new program's number as the previous `nextProgramId`. Throws on
+ * a program not on the list.
  */
 export function copyProgram(
   state: GameState,

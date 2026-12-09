@@ -231,14 +231,6 @@
  * column of its own and its head in `text` over its detail in `text-secondary`; „nie odnawia się” and
  * the caps are what the player must not miss, so `warning` (D-39).
  */
-.maps-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-s) var(--space-l);
-}
-
 .maps-card-heading {
   display: flex;
   flex-wrap: wrap;

@@ -568,7 +568,7 @@ test("the append changes nothing passed to it", () => {
 
 // --- „Kopiuj” (D-167, D-169, D-165, D-442) ----------------------------------------------------
 
-// Catches a copy put anywhere but at the end, a copy holding another content than the saved one of the
+// Catches a program „Kopiuj” makes put anywhere but at the end, one holding another content than the saved one of the
 // program copied, one that takes that program's number or its content revision, and an act that changes
 // anything of the game state beside the list and its counter.
 test("„Kopiuj” appends at the end of the list a program with the saved content of the program copied, the next number, the content revision 0 and the name with „(2)”", () => {
@@ -598,9 +598,9 @@ test("„Kopiuj” appends at the end of the list a program with the saved conte
   assert.deepEqual(events, []);
 });
 
-// Catches a copy named by another rule than the pull's (a word „kopia”, a number counted from 1, the
+// Catches a program „Kopiuj” makes named by another rule than the pull's (a word „kopia”, a number counted from 1, the
 // first free „Program n”), and a taken name compared with its letter case.
-test("the name of a copy is the name copied with „(n)” for the smallest n from 2 that is free, letter case ignored, and a name ending in (2) gets another (2)", () => {
+test("the name of the program „Kopiuj” makes is the name copied with „(n)” for the smallest n from 2 that is free, letter case ignored, and a name ending in (2) gets another (2)", () => {
   // decision: D-169 "A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
   const base = team({ programs: listed("Las", "Las (2)", "LAS (3)", "Noc") });
   const named = (state, id) =>
@@ -614,36 +614,50 @@ test("the name of a copy is the name copied with „(n)” for the smallest n fr
   );
 });
 
-// Catches a copy that shares its record with the program copied, so that an act on one reaches the other.
-test("a copy and the program copied are apart: an edit, a rename or a deletion of one leaves the other as it was", () => {
+// Catches a program „Kopiuj” makes that shares a record with the program it copies, so that an act on one
+// reaches the other. Each act starts from a list of its own, made of fresh records, and the values expected
+// are written out of other fresh records, so a record changed in place shows in them too.
+test("the program „Kopiuj” makes and the program it copies are apart: an edit, a rename or a deletion of one leaves the other as it was", () => {
   // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list"
-  const copied = copyProgram(team(), 3).state;
-  const original = copied.programs.find(({ id }) => id === 3);
-  const copy = copied.programs.find(({ id }) => id === 5);
-  const editedCopy = editProgram(copied, 5, EXPLORING).state;
+  const wandering = () => programFromRules(rule(ALWAYS, { kind: "wander" }));
+  const original = {
+    id: 3,
+    name: "Las",
+    program: wandering(),
+    contentRevision: 0,
+  };
+  const made = {
+    id: 5,
+    name: "Las (2)",
+    program: wandering(),
+    contentRevision: 0,
+  };
+  const copied = () =>
+    copyProgram(
+      team({
+        programs: [
+          { id: 1, name: "Program", program: EMPTY, contentRevision: 0 },
+          { id: 3, name: "Las", program: wandering(), contentRevision: 0 },
+        ],
+      }),
+      3,
+    ).state;
+  const found = (state, id) => state.programs.find((saved) => saved.id === id);
   assert.deepEqual(
-    editedCopy.programs.find(({ id }) => id === 3),
+    found(editProgram(copied(), 5, EXPLORING).state, 3),
     original,
   );
-  const editedOriginal = editProgram(copied, 3, EXPLORING).state;
+  assert.deepEqual(found(editProgram(copied(), 3, EXPLORING).state, 5), made);
   assert.deepEqual(
-    editedOriginal.programs.find(({ id }) => id === 5),
-    copy,
-  );
-  const renamed = renameProgram(copied, 3, "Las zimą").state;
-  assert.deepEqual(
-    renamed.programs.find(({ id }) => id === 5),
-    copy,
-  );
-  const deleted = deleteProgram(copied, 3).state;
-  assert.deepEqual(
-    deleted.programs.find(({ id }) => id === 5),
-    copy,
+    found(renameProgram(copied(), 3, "Las zimą").state, 5),
+    made,
   );
   assert.deepEqual(
-    deleteProgram(copied, 5).state.programs.find(({ id }) => id === 3),
+    found(renameProgram(copied(), 5, "Las zimą").state, 3),
     original,
   );
+  assert.deepEqual(found(deleteProgram(copied(), 3).state, 5), made);
+  assert.deepEqual(found(deleteProgram(copied(), 5).state, 3), original);
 });
 
 test("„Kopiuj” of a program not on the list throws, and the act changes nothing passed to it", () => {
@@ -654,7 +668,7 @@ test("„Kopiuj” of a program not on the list throws, and the act changes noth
   assert.deepEqual(frozen, state);
 });
 
-// Fault: a copy the game's own load refuses would discard the whole game at its next load (D-206, D-386).
+// Fault: a program of „Kopiuj” the game's own load refuses would discard the whole game at its next load (D-206, D-386).
 test("the game state after „Kopiuj” is saved and loaded again whole", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   const stamped = withSaveTime(

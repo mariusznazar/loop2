@@ -29,6 +29,7 @@ import {
 import { ABOUT } from "../../dist/browser/sim/data/about.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import {
+  copyProgram,
   createProgram,
   deleteProgram,
   discardCopyChanges,
@@ -2504,6 +2505,13 @@ const ACTS = [
     hash: "#/programy",
     act: (root) => fire(buttonNamed(root, "Nowy program"), "click"),
     expected: (start) => createProgram(start).state,
+  },
+  {
+    name: "„Kopiuj”",
+    start: twoPrograms,
+    hash: "#/programy/2",
+    act: (root) => fire(buttonNamed(root, "Kopiuj"), "click"),
+    expected: (start) => copyProgram(start, 2).state,
   },
   {
     // The name field of the list is a field of React: each step runs in an act of its own, since the
@@ -5026,7 +5034,7 @@ test("„Nowy program” of the list shows the new program with a new entry of t
 // D-167, D-281. Catches „Kopiuj” leaving the copy unshown, putting it anywhere but at the end of the
 // list, without an entry of the history, copying another program than the one shown, and a line that
 // tells its result.
-test("„Kopiuj” of the list appends the copy of the program shown at the end and shows it with a new entry of the history", async () => {
+test("„Kopiuj” of the list appends at the end a program with the content of the program shown and shows it with a new entry of the history", async () => {
   // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list, named as D-169 gives, and opens it, as „Nowy program” opens the program it makes; no line tells its result"
   // decision: D-169 "A program „Kopiuj” appends (D-167) takes the name of the program it copies, a space and „(n)” for the smallest n from 2 that makes the name free"
   await onPage(async ({ root }) => {

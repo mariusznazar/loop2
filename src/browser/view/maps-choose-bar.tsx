@@ -9,7 +9,7 @@
  * and going moves nothing of the screen and it covers nothing the player cannot scroll out from under
  * it. Nothing runs when the module is imported.
  */
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { ReactButton } from "./controls/react-button.js";
 
 /** The button of the bar, which takes the player to „Kto idzie” to pick the character who enters. */
@@ -17,9 +17,16 @@ const CHOOSE_TEXT = "Wejdź — wybierz postać";
 
 /**
  * Whether no part of the element of `target` lies in the window, as the window's watch last told it;
- * false before the watch has told anything, and always false where the window has no watch.
+ * false before the watch has told anything, and always false where the window has no watch. When the
+ * element comes back into the window while the focus stands in `bar`, which then leaves, the focus goes
+ * to `heading`, with no scroll, so it does not fall to the page (styleguide rule "Focus does not fall to
+ * the page").
  */
-function useOutOfWindow(target: RefObject<HTMLElement | null>): boolean {
+function useOutOfWindow(
+  target: RefObject<HTMLElement | null>,
+  bar: RefObject<HTMLElement | null>,
+  heading: RefObject<HTMLElement | null>,
+): boolean {
   const [out, setOut] = useState(false);
   useEffect(() => {
     const element = target.current;
@@ -32,13 +39,21 @@ function useOutOfWindow(target: RefObject<HTMLElement | null>): boolean {
       return;
     const watch = new view.IntersectionObserver((entries) => {
       const last = entries[entries.length - 1];
-      if (last !== undefined) setOut(!last.isIntersecting);
+      if (last === undefined) return;
+      const held = bar.current;
+      if (
+        last.isIntersecting &&
+        held !== null &&
+        held.contains(held.ownerDocument.activeElement)
+      )
+        heading.current?.focus({ preventScroll: true });
+      setOut(!last.isIntersecting);
     });
     watch.observe(element);
     return () => {
       watch.disconnect();
     };
-  }, [target]);
+  }, [target, bar, heading]);
   return out;
 }
 
@@ -61,11 +76,12 @@ export function ChooseBar({
   section: RefObject<HTMLElement | null>;
   heading: RefObject<HTMLElement | null>;
 }) {
-  const out = useOutOfWindow(section);
+  const bar = useRef<HTMLDivElement>(null);
+  const out = useOutOfWindow(section, bar, heading);
   return (
     <div className="maps-choose-dock">
       {out ? (
-        <div className="maps-choose-bar">
+        <div className="maps-choose-bar" ref={bar}>
           <div className="maps-choose-bar-row">
             <ReactButton
               text={CHOOSE_TEXT}
