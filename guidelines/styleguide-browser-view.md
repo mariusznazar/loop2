@@ -242,7 +242,7 @@ z jego testem.
 
 ### States of shared controls
 
-- **Decision:** D-38 · D-44 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482
+- **Decision:** D-38 · D-44 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42
 - **Invariant:** none
 - **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; „✕” ramki podpowiedzi pod kursorem dostaje tło `highlight`, a ramka się nie zmienia.
 - **Bad:** Lista wyboru bez pozycji, która na stronie wszystkich stanów nie ma ani próbki stanu pustego, ani powodu, że stan nie dotyczy.
@@ -385,7 +385,13 @@ Kontrolki odstępujące od tej listy stanów:
   wpisu, który mógłby być błędny; empty nie dotyczy, bo komórka jest jedną
   pozycją, nie listą; loading nie dotyczy, bo żaden formularz czekający na
   serwer jej nie ma. Ikona czynności w komórce jest rysowana maską w kolorze
-  tekstu obok (D-291, D-43), więc szarzeje razem z wyszarzoną komórką.
+  tekstu obok (D-291, D-43), więc szarzeje razem z wyszarzoną komórką. Komórka z opisem, który
+  stawia w niej przełącznik „Opisy” okna reguły (D-486), ma go pod nazwą, w osobnej linii, w
+  `text-secondary` w rozmiarze szczegółu, łamany między słowami, a w słowie tylko tam, gdzie samo
+  słowo jest szersze od komórki; w komórce wyszarzonej opis stoi między nazwą a powodem i zostaje
+  w `text-secondary`, bo gracz czyta go przed wyborem, a `text-disabled` nie ma progu kontrastu
+  (D-42). Opis nie należy do dostępnej nazwy przycisku: jest jego opisem (`aria-describedby`), a
+  powód należy do nazwy, jak dotąd, więc czytnik ekranu podaje najpierw nazwę każdej komórki.
 - `src/browser/view/controls/react-button.tsx`
   — przycisk komórki wiersza ciała, rodzaj `value-cell` (D-44, D-337, D-450): default — bez
   własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text`,
@@ -576,7 +582,7 @@ prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
 
-- **Decision:** D-38 · D-44 · D-45 · D-157 · D-269 · D-274 · D-276 · D-482
+- **Decision:** D-38 · D-44 · D-45 · D-157 · D-269 · D-274 · D-276 · D-482 · D-486
 - **Invariant:** application-build-kitchen-sink
 - **Good:** Strona zbudowana komendą `npm run kitchen-sink` i podawana tylko na komputerze dewelopera.
 - **Bad:** Strona składa ręcznie stan gry i rysuje z niego mapę gry albo trafia do wyniku `npm run build`.
@@ -587,7 +593,8 @@ komenda `npm run kitchen-sink`; nic, co pisze `npm run build`, a to trafia na
 serwer testowy, jej nie zawiera (D-45). Strona pokazuje każdą wspólną kontrolkę
 w jej postaci React (D-269), w każdym stanie albo z powodem, dla którego stan
 nie dotyczy — przycisk także w głównym wyglądzie (D-274), jako zakładkę
-wybraną i niewybraną (D-276), w `positive` (D-44, D-39), przerywany (D-44), przycisk niszczący
+wybraną i niewybraną (D-276), w `positive` (D-44, D-39), przerywany (D-44), komórkę wyboru także
+z opisem pod nazwą (D-486), przycisk niszczący
 w spoczynku, pod kursorem, przy fokusie i wyłączony, gdy czeka na serwer
 (D-44, D-402) — ramkę podpowiedzi samouczka (D-44, D-482) z tekstem zmyślonym: w spoczynku, z „✕”
 pod kursorem i przy fokusie, a przy pozostałych stanach z powodem, dla którego nie dotyczą (reguła
@@ -1193,7 +1200,7 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
 
 ### The screen Wiedza
 
-- **Decision:** D-416 · D-280 · D-281 · D-282 · D-291 · D-199 · D-200 · D-44 · D-39 · D-40 · D-43 · D-396
+- **Decision:** D-416 · D-487 · D-363 · D-280 · D-281 · D-282 · D-291 · D-199 · D-200 · D-44 · D-39 · D-40 · D-43 · D-396
 - **Invariant:** none
 - **Good:** Nagłówek „Wiedza” w `text-strong` nad dwoma obszarami; „Czynności · 18” w `text-label` nad rzeczami w dwóch kolumnach w układzie komputera i przy 360 px, a w sześciu w oknie układu telefonu szerokim na 1100 px, każda z ikoną w kolorze nazwy; wiersz drzewa na całą szerokość obszaru, pod cienką linią w `divider`, ze zwijakiem „▸” na początku, nazwą „Eksploracja” w `text-strong` i „3 gałęzie” w `text-secondary` przy prawym brzegu; po rozwinięciu gałąź „Długi krok · 3 stopnie” z „1 · 1 · 2 pkt” w kolumnie po prawej, pod nią „Krótsze przejście między polami” w `text-secondary`, a pod opisem linia stopni: „bez gałęzi” nad „5 min”, „I · 1 pkt” nad „3 min”, „II · 1 pkt” nad „1 min” i „III · 2 pkt” nad „1 min”; „Zwiad · 1 stopień” z samym opisem i „3 pkt”.
 - **Bad:** Przy drzewie albo gałęzi poziom, wprawa, punkty do wydania, kupiony stopień, „teraz → po kupnie” albo „Kup”; zdanie w obszarze, który nie ma jeszcze rzeczy; obszar „Umiejętności” przed pierwszym poznanym drzewem; nazwa rzeczy bez jej ikony; rzeczy Zrozumienia w jednej kolumnie; wiersz drzewa jako przycisk z ramką szeroki na swój napis albo rozwijany tylko zwijakiem; zwijak jako osobna kontrolka zamiast wspólnego przycisku; linia stopni schowana w układzie telefonu albo stopień przecięty między dwie linie; linia stopni przy „Zwiad”, „Obchód”, „Czysty płomień” albo „Ucisk”.
@@ -1211,6 +1218,19 @@ between them).
   ikona z danych gry i nazwa w `text`, a ikona jest rysowana maską w kolorze nazwy obok niej,
   jak ikona czynności w edytorze programu (D-291, D-43). Grupa bez rzeczy nie stoi, a obszar bez
   żadnej rzeczy ma sam nagłówek i licznik, bez zdania.
+- Pod nazwą każdej rzeczy stoi zawsze, bez klikania, jej opis z danych gry w `text-secondary`, jak
+  opis gałęzi w prawym obszarze (D-416). Pod opisem przedmiotu i ogniska stoją linie wyliczone z
+  danych gry, nie z tekstu opisu (D-487): najpierw po jednej na każdą drogę, którą rzecz się
+  bierze — „Skąd: Zbierz z kafelków mapy” przy zasobie, „Skąd: Wytwórz (3 jagody)” przy przedmiocie
+  z przepisem, ze sztukami przepisu zapisanymi jak cena czynności (D-363), „Skąd: łup po pokonanym
+  ataku — wilk” przy łupie i „Skąd: Wytwórz — ognisko (6 patyków)” przy ognisku — z nazwami
+  czynności, przedmiotów i stworzeń z danych także wtedy, gdy gracz ich jeszcze nie odkrył; potem
+  jedna linia wartości bazowych, „Bazowo, bez wprawy i umiejętności: ” i części oddzielone „ · ”, na
+  przykład „+25 % sytości · jedzenie 5 min”, liczby z przecinkiem dziesiętnym i rzeczownikami
+  odmienionymi przez liczbę. Linie pochodzenia i wartości stoją w `text-secondary` w rozmiarze
+  szczegółu, jak szczegół wiersza „Leży tu” na karcie mapy; przedmiot, którego dane nie trzymają
+  żadnej liczby, linii wartości nie ma, a czynność i stworzenie mają sam opis. Każda linia łamie się
+  między słowami w kolumnie swojej rzeczy i nie wychodzi poza nią.
 - Rzeczy grupy stoją w kolumnach, w obu układach tyle, ile zmieści szerokość obszaru, i co
   najmniej dwie: najmniejsza szerokość kolumny to 12em, szerokość, w której ikona i nazwa
   „Wytwórz — ognisko” stoją w jednej linii, a gdzie pół obszaru bez odstępu między kolumnami jest
@@ -1521,7 +1541,7 @@ Przegląd zmiany edytora czyta role każdej jego części wobec tej reguły.
 
 ### The window of a rule and of a rule group
 
-- **Decision:** D-288 · D-296 · D-306 · D-311 · D-350 · D-303 · D-302 · D-44 · D-370 · D-39 · D-40 · D-43 · D-47 · D-396 · D-482 · D-280 · D-173
+- **Decision:** D-288 · D-296 · D-306 · D-311 · D-350 · D-303 · D-302 · D-44 · D-370 · D-39 · D-40 · D-43 · D-47 · D-396 · D-482 · D-280 · D-173 · D-486
 - **Invariant:** none
 - **Good:** Dotknięcie wiersza „1.2” otwiera tuż pod nim okno „Reguła 1.2 w grupie „Ogień””, które leży na wierszach „1.3” i niżej, a wiersz „1.1” nad oknem i wiersze pod jego dolną krawędzią da się dotknąć; w układzie telefonu na dole okna, pod linią w `divider`, „↑” i „↓” z lewej i „Usuń” w `danger` z prawej, z dala od „✕” w nagłówku okna; Escape w polu liczby potwierdza wpisaną liczbę i zamyka okno, a fokus wraca na wiersz; po „Pokaż podpowiedzi od nowa” wybór „Zapal — ognisko” stawia pod nagłówkiem okna podpowiedź 7, która stoi w nim także po wyborze innej czynności, aż okno się zamknie.
 - **Bad:** Okno w ramce `divider`, które czyta się jak ciąg dalszy kolumny programu; cień okna, który przyciemnia wiersze pod jego dolną krawędzią poniżej progu ich tekstu; okno z przygaszoną zasłoną albo z `aria-modal`; Tab, który trafia w przycisk wiersza pod oknem; okno na środku ekranu albo nad światem; wiersze pod oknem zepchnięte w dół; okno, które wychodzi poza obszar programu na zakładki „Kronika” i „Teren”; „✕” jako przycisk, który usuwa grupę w jej oknie; strzałki albo „Usuń” w oknie w układzie komputera; podpowiedź 7 w oknie otwartym na regule, która już zapala ognisko, bez wyboru gracza, albo znikająca z okna, gdy gracz wybierze potem inną czynność.
@@ -1568,7 +1588,16 @@ Jak wygląda:
 - Nagłówek w `text-strong`: „Grupa {n} „{nazwa grupy}”” albo „Reguła {n.m} w grupie „{nazwa grupy}””,
   z nazwą zapisaną w grupie, a przy nazwie pustej albo z samych spacji „Grupa {n}” i „Reguła {n.m}”.
   Nazwę wpisał gracz, więc łamie się w nagłówku (reguła A name typed by the player breaks in its
-  row). Obok, na prawym końcu nagłówka, „✕” z etykietą „Zamknij okno”.
+  row). Obok, na prawym końcu nagłówka, przełącznik „Opisy” i za nim „✕” z etykietą „Zamknij okno”.
+- Przełącznik „Opisy” (D-486) to wspólny przycisk wybrany w grupie (D-44), z napisem „Opisy” i
+  `aria-pressed`: włączony ma ramkę w `selected` i tekst w `text-strong`, wyłączony wygląda jak zwykły
+  przycisk. To jedno ustawienie dla okna reguły i okna grupy w obu panelach programu, domyślnie
+  włączone i zapamiętane w przeglądarce. Włączony stawia pod nazwą każdej komórki wyboru czynności,
+  warunku i przedmiotu, także przedmiotu jako celu czynności albo warunku, jej opis z danych (reguła
+  States of shared controls); miejsca wyposażenia, cele „Puste”, opisu nie mają. Przełączenie nie
+  zmienia reguły, nie zamyka okna i nie przenosi go na inne pole. Stoi w nagłówku w obu układach, nie
+  w dolnym pasku układu telefonu, bo niczego w regule nie zmienia, a w układzie telefonu trzyma cel
+  dotyku jak każdy przycisk; nagłówek, który się nie mieści, łamie się przed nim.
 - Pod nagłówkiem okna kopii zdanie „Zmiana zeruje passę tego przejścia.” w `text-secondary`
   (D-302); okno grupy ma pod swoim warunkiem zdanie „Gdy warunek grupy nie jest spełniony, program
   pomija wszystkie jej reguły.” w `text-secondary`, jako wyjaśnienie (D-40).
