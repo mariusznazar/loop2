@@ -18,6 +18,7 @@ bez odstępstw zgodnie z D-38.
 | `highlight`       | background | Ten wiersz albo tor, także tor paska nad głową postaci, tor paska wymagania warunku mapy w nagłówku i tor pasków sytości, zdrowia i energii natury w wierszu ciała, jest zaznaczony albo ta kontrolka jest pod kursorem; przycisk komórki wiersza ciała nie dostaje go pod kursorem, bo w tym kolorze stoi tor jego paska.                                                                                                                                                                                                                   | `text`     | D-40     |
 | `rule-winning`    | background | Ta reguła programu wygrywa teraz.                                                                                                                                                                                                                                                                                                                                            | `text`     | D-40     |
 | `rule-running`    | background | Czynność tej reguły programu trwa teraz.                                                                                                                                                                                                                                                                                                                                     | `text`     | D-40     |
+| `hint`            | background | To jest podpowiedź samouczka, leżąca nad grą, a nie jej część: tło ramki podpowiedzi, w odcieniu, którego nie ma żadne inne tło ani kolor sygnałowy.                                                                                                                                                                                                                         | `text`     | D-40 · D-42 |
 | `divider`         | other      | Tu kończy się jedna sekcja, a zaczyna następna.                                                                                                                                                                                                                                                                                                                              | —          | D-40     |
 | `control-border`  | other      | To da się kliknąć albo wpisać.                                                                                                                                                                                                                                                                                                                                               | —          | D-40     |
 | `selected`        | other      | To jest wybrane w swojej grupie.                                                                                                                                                                                                                                                                                                                                             | —          | D-40     |
@@ -73,10 +74,10 @@ zmiany plików `browser-view` czyta użyte role wobec ich decyzji.
 
 Rolę rodzaju `background` zapisuj zawsze razem z rolą rodzaju `text`, która
 stoi na niej w tabeli Roles: element, któremu styl nadaje tło `page`, `panel`,
-`highlight`, `rule-winning` albo `rule-running`, dostaje kolor tekstu `text`,
+`highlight`, `rule-winning`, `rule-running` albo `hint`, dostaje kolor tekstu `text`,
 chyba że ma już inną rolę tekstu. Element albo jego część z inną rolą tekstu
-zachowuje ją na każdym z tych pięciu teł, bo każda rola rodzaju `text` stoi
-na wszystkich pięciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
+zachowuje ją na każdym z tych sześciu teł, bo każda rola rodzaju `text` stoi
+na wszystkich sześciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
 na `highlight` pod kursorem, a przycisk wybrany w grupie — w `text-strong`. Wartości każdej pary trzyma
 w kodzie reguła Contrast of every pair. Przegląd zmiany tabeli Roles czyta
 każde tło z jego tekstem. Tor paska postępu nad głową postaci (`highlight`)
@@ -175,15 +176,15 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 
 - **Decision:** D-39 · D-40 · D-41 · D-42
 - **Invariant:** design-token-contrast
-- **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
+- **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`, `rule-running` i `hint`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
 
 Kontrast każdej pary liczy się z wartości pliku tokenów według definicji
 współczynnika kontrastu z WCAG 2.2 (D-42):
 
 - każda rola rodzaju `text` poza `text-disabled`, kolory sygnałowe także, ma
-  co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`
-  i `rule-running`;
+  co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`,
+  `rule-running` i `hint`;
 - wypełnienie paska postępu nad głową postaci, `positive` na torze w `highlight`,
   nie dokłada pary ani progu: reguła sceny wymaga dla niego co najmniej 3:1
   wobec toru (D-39), a `positive` ma już 4,5:1 na `highlight` z pierwszego
@@ -200,13 +201,15 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem bloku; tekstu
   w `text-disabled` ten próg nie dotyczy (D-42, D-40);
 - `control-border`, `focus` i `window-frame`, ramka okna reguły i okna grupy oraz ramka
-  podpowiedzi samouczka, mają co najmniej 3:1 na tych samych pięciu tłach: okno stoi na `panel`,
+  podpowiedzi samouczka, mają co najmniej 3:1 na tych samych sześciu tłach: okno stoi na `panel`,
   dotyka wiersza otwartego na `highlight` i wierszy na `rule-winning` i `rule-running` pod swoją
   dolną krawędzią, a w układzie komputera bokiem `page` za kolumną; ramka podpowiedzi stoi
-  wewnątrz swojego bloku i z obu stron dotyka jego `panel` (D-42; reguła Hints of the tutorial);
+  wewnątrz swojego bloku i z obu stron dotyka jego `hint`, a „✕” w spoczynku ma swój tekst w `text`
+  i swoją ramkę w `control-border` na tym samym `hint`, pod kursorem na `highlight`, na którym obie
+  pary już stoją (D-42; reguła Hints of the tutorial);
 - `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
   progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
-  mają już próg 4,5:1 na pięciu tłach;
+  mają już próg 4,5:1 na sześciu tłach;
 - `character` ma co najmniej 3:1 na `tile-revealed` i na `tile-hidden`;
 - `tile-revealed` ma co najmniej 3:1 wobec `tile-hidden`;
 - wypełnienia pasków wiersza ciała — `positive` zdrowia, `satiety-fill` sytości
@@ -421,7 +424,7 @@ Kontrolki odstępujące od tej listy stanów:
 - `src/browser/view/controls/react-hint.tsx`
   — ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
   której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk. Default,
-  w spoczynku — tło `panel`, tekst w `text-secondary`, ramka w `window-frame`, a „✕” jak zwykły
+  w spoczynku — tło `hint`, tekst w `text`, ramka w `window-frame`, a „✕” jak zwykły
   przycisk w spoczynku. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
   przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
   „✕”; ramka fokusu nie bierze. Disabled — „✕” jest poza zasięgiem klawiatury i myszy, gdy okno reguły
@@ -1605,8 +1608,8 @@ layouts). Strona wszystkich stanów nie ma próbki okna; jego przyciski stoją t
 
 - **Decision:** D-482 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396
 - **Invariant:** none
-- **Good:** Podpowiedź 6 w ramce w `window-frame` na `panel` tuż pod czterema komórkami wiersza ciała, z tekstem w `text-secondary` i „✕” na prawym końcu pierwszej linii; leży na plecaku, który stoi tam, gdzie stał, i po „✕” znów da się sięgnąć do tego, co pod ramką; przy obszarze strony 360 px ramka mieści się w szerokości ekranu.
-- **Bad:** Podpowiedź w przepływie strony, która spycha wiersz ciała; ramka w `divider`, w kolorze swojego tekstu albo z cieniem; dwie ramki jedna na drugiej; ramka podpowiedzi 1 na „Wejdź”; ramka, która zakrywa pasek menu albo „Pauza” w nagłówku przejścia; ekran z własną ramką podpowiedzi zamiast wspólnej kontrolki; Tab, który trafia w przycisk pod ramką; stos ramek nad oknem reguły, który zakrywa jego „✕”.
+- **Good:** Podpowiedź 6 w ramce w `window-frame` na tle `hint` tuż pod czterema komórkami wiersza ciała, z tekstem w `text` i „✕” na prawym końcu pierwszej linii; leży na plecaku, który stoi tam, gdzie stał, i po „✕” znów da się sięgnąć do tego, co pod ramką; przy obszarze strony 360 px ramka mieści się w szerokości ekranu.
+- **Bad:** Podpowiedź w przepływie strony, która spycha wiersz ciała; podpowiedź na tle `panel` albo na tle koloru sygnałowego; ramka w `divider`, w kolorze swojego tekstu albo z cieniem; dwie ramki jedna na drugiej; ramka podpowiedzi 1 na „Wejdź”; ramka, która zakrywa pasek menu albo „Pauza” w nagłówku przejścia; ekran z własną ramką podpowiedzi zamiast wspólnej kontrolki; Tab, który trafia w przycisk pod ramką; stos ramek nad oknem reguły, który zakrywa jego „✕”.
 
 Podpowiedź to tu podpowiedź samouczka (D-482), a nie napis w pustym polu. Leży w ramce nad
 ekranem, przy elemencie, którego dotyczy, i niczego nie przesuwa: zakrywa część tego, co pod nią,
@@ -1618,9 +1621,10 @@ Wygląd. Ekran buduje każdą podpowiedź ze wspólnej kontrolki, ramki podpowie
 stoi w `src/browser/styles.css` (D-265), jej stany podaje reguła States of shared controls, a jej
 próbkę reguła The kitchen-sink page.
 
-- Tło `panel`, ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst w
-  `text-secondary`, jako wyjaśnienie.
-- Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `panel` i
+- Tło `hint`, własny odcień, którego nie ma żadne inne tło ani kolor sygnałowy, żeby blok nie zlewał
+  się z grą pod nim; ramka w `window-frame` o grubości `--frame-width`, bez cienia (D-40); tekst
+  w `text`, jaśniejszy niż `text-secondary`, którym podpowiedź była pisana, gdy stała na `panel`.
+- Ramka stoi o `--space-2xs` do środka od krawędzi bloku, więc po obu jej stronach jest `hint` i
   trzyma ona próg kontrastu także tam, gdzie blok leży na obrazie sceny, jak podpowiedź 2 na górze
   świata; ramka wprost na krawędzi bloku dotykałaby tam kolorów obrazu, wobec których progu nie
   trzyma (D-42).

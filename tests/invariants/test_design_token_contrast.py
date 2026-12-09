@@ -1,8 +1,8 @@
 """Invariant design-token-contrast: In `src/browser/tokens.css`, each of `text-strong`, `text`,
 `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has
-a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and
-`rule-running`, `control-border`, `focus` and `window-frame`, the frame of the window of a rule or
-of a rule group and of a hint of the tutorial, have at least 3:1 against each of those five,
+a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning`,
+`rule-running` and `hint`, `control-border`, `focus` and `window-frame`, the frame of the window of a
+rule or of a rule group and of a hint of the tutorial, have at least 3:1 against each of those six,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
@@ -59,7 +59,7 @@ import loop2_invariant_support as support
 
 TOKEN_FILE = "src/browser/tokens.css"
 
-BACKGROUNDS = ("page", "panel", "highlight", "rule-winning", "rule-running")
+BACKGROUNDS = ("page", "panel", "highlight", "rule-winning", "rule-running", "hint")
 TEXT_ROLES = (
     "text-strong",
     "text",
@@ -173,6 +173,7 @@ PASSING = {
     "highlight": "#000000",
     "rule-winning": "#000000",
     "rule-running": "#000000",
+    "hint": "#000000",
     **dict.fromkeys(TEXT_ROLES, "#808080"),
     # 2.817:1 on black: above the track's floor, below the thresholds of the text roles and of 3:1.
     "text-disabled": "#555555",
@@ -205,6 +206,7 @@ WHITE_BACKGROUNDS = {
     "highlight": "#ffffff",
     "rule-winning": "#ffffff",
     "rule-running": "#ffffff",
+    "hint": "#ffffff",
     **dict.fromkeys(TEXT_ROLES, "#000000"),
     "focus": "#000000",
 }
@@ -224,6 +226,26 @@ FLAGGED = {
         changed({"rule-running": "#ffffff"}),
         "on --rule-running #ffffff",
     ),
+    "text roles at 3.949:1 on hint": (
+        changed({"hint": "#ffffff"}),
+        "on --hint #ffffff",
+    ),
+    "a signal colour at 1:1 on hint": (
+        changed({"hint": "#808080", "warning": "#808080"}),
+        "--warning #808080 on --hint",
+    ),
+    "control-border at 1:1 on hint": (
+        changed({"hint": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
+        "--control-border #808080 on --hint",
+    ),
+    "focus at 1:1 on hint": (
+        changed({"hint": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
+        "--focus #808080 on --hint",
+    ),
+    "the frame of the window at 1.846:1 on hint": (
+        changed({"window-frame": "#3a3a3a"}),
+        "--window-frame #3a3a3a on --hint",
+    ),
     "a signal colour at 1:1 on rule-running": (
         changed({"rule-running": "#808080", "warning": "#808080"}),
         "--warning #808080 on --rule-running",
@@ -240,6 +262,7 @@ FLAGGED = {
         without("rule-winning"),
         "--rule-winning is declared 0 times",
     ),
+    "the background of a hint missing": (without("hint"), "--hint is declared 0 times"),
     "a signal colour at 1:1 on panel": (
         changed({"player-change": "#000000"}),
         "--player-change #000000 on --panel",
