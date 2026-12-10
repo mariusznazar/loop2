@@ -4,7 +4,7 @@
 // that came first where it names a kind alone, and puts the piece the slot held into the chest as its
 // last (D-461, D-474); taking off puts the piece into the chest as its last (D-461); a piece the map run
 // going on of an earning loop holds goes into no chest (D-460); each putting on, exchanging and taking
-// off counts one gear change (D-463). Every number is written out here.
+// off counts one judging reset (D-463). Every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
@@ -130,8 +130,8 @@ test("the club the hand held goes into the chest as its last piece when another 
   assert.equal(exchanged.team.chest.pieces.club, 2);
 });
 
-test("an exchange of a club for a club and a taking off each count one gear change", () => {
-  // decision: D-463 "The game state counts at each character, from 0, the gear changes the player makes on the screen Postać (D-461): each putting on, exchanging and taking off of a piece counts one"
+test("an exchange of a club for a club and a taking off each count one judging reset", () => {
+  // decision: D-463 "The game state counts at each character, from 0, the acts of the player on the screen Postać that erase the character's judgings: each putting on, exchanging and taking off of a piece (D-461) and each take-back of a rank (D-492) counts one"
   const put = putOnPiece(
     withChest({ club: 2 }, [FIRST, SECOND]),
     ANNA,
@@ -139,14 +139,14 @@ test("an exchange of a club for a club and a taking off each count one gear chan
     "club",
     { piece: FIRST, place: 0 },
   ).state;
-  assert.equal(anna(put).gearChanges, 1);
+  assert.equal(anna(put).judgingResets, 1);
   const exchanged = putOnPiece(put, ANNA, "mainHand", "club", {
     piece: SECOND,
     place: 0,
   }).state;
-  assert.equal(anna(exchanged).gearChanges, 2);
+  assert.equal(anna(exchanged).judgingResets, 2);
   const off = takeOffPiece(exchanged, ANNA, "mainHand").state;
-  assert.equal(anna(off).gearChanges, 3);
+  assert.equal(anna(off).judgingResets, 3);
 });
 
 test("taking a club off puts its piece into the chest as the last one, with its wear", () => {
@@ -202,7 +202,7 @@ test("a club taken from the front of the chest before the act leaves the touched
   assert.deepEqual(anna(result.state).gearPieces.mainHand, SECOND);
   assert.deepEqual(result.state.team.chestPieces, [THIRD]);
   assert.equal(result.state.team.chest.pieces.club, 1);
-  assert.equal(anna(result.state).gearChanges, 1);
+  assert.equal(anna(result.state).judgingResets, 1);
 });
 
 test("a touched club whose place the chest no longer reaches is found where it stands now", () => {
@@ -246,7 +246,7 @@ test("of two equal clubs, where the touched place holds another club, the first 
   assert.deepEqual(result.state.team.chestPieces, [THIRD, FIRST]);
 });
 
-// Catches an act that puts on another club where the touched one is gone, or one that counts a gear change
+// Catches an act that puts on another club where the touched one is gone, or one that counts a judging reset
 // for an act it refused.
 test("a touched club that no club of the chest equals is refused as not in the chest, and nothing changes", () => {
   // decision: D-461 "Of an item kept piece by piece the pick holds a cell for each piece of the chest that fits the slot, in place of one cell for the item, each with the icon, the name and the numbers of that piece, in the order the pieces came into the chest (D-474), and choosing a cell moves that piece."
@@ -260,7 +260,7 @@ test("a touched club that no club of the chest equals is refused as not in the c
     const result = putOnPiece(state, ANNA, "mainHand", "club", touched);
     assert.equal(result.refusal, "notInChest");
     assert.deepEqual(result.state, state);
-    assert.equal(anna(result.state).gearChanges, 0);
+    assert.equal(anna(result.state).judgingResets, 0);
   }
 });
 

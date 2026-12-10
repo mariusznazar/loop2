@@ -128,9 +128,12 @@ import type {
  * character has completed itself and, in a manual map run, whether its character had completed the map
  * when it started (D-489, D-490, D-214, D-206). Version 21 holds the conditions of a program rule and of
  * a rule group as one condition or a list of conditions with one connective, brackets among them, and
- * „Mam co najmniej” among the conditions (D-491, D-376, D-206).
+ * „Mam co najmniej” among the conditions (D-491, D-376, D-206). Version 22 holds the count of the acts
+ * that erase a character's judgings, `judgingResets`: the shape of the character holds it (D-463). It
+ * rises too because the tiers and the numbers of the dodge branches change what the rules make, so an
+ * old document describes a game the rules no longer make (D-206).
  */
-export const SAVED_GAME_VERSION = 21;
+export const SAVED_GAME_VERSION = 22;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -597,7 +600,7 @@ function resurrectionUses(
  * next returns. The chest's counts of the kinds kept piece by piece are the pieces it keeps of them.
  * Each character holds its gear and the pieces of it, which agree with the gear's slots, the slots of
  * the data the player changed, each once, which the game reads against the earning loops once it has
- * read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows lost by each
+ * read them, the count of its judging resets, a safe integer from 0 (D-463), and the blows lost by each
  * kind of weapon counted in pieces, below the limit of blows its data give (D-145). The maps a
  * character completed are maps of the data, each once, which the game reads against its solved maps
  * once it has read them.
@@ -626,7 +629,7 @@ function team(
       "gear",
       "gearPieces",
       "changedSlots",
-      "gearChanges",
+      "judgingResets",
       "wear",
       "completedMaps",
     ]);
@@ -648,7 +651,7 @@ function team(
       gear: held,
       gearPieces: heldPieces,
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
-      gearChanges: count(character.gearChanges),
+      judgingResets: count(character.judgingResets),
       wear: wear(character.wear),
       completedMaps: uniqueOf(character.completedMaps, MAPS),
     };

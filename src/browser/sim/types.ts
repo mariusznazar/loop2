@@ -641,8 +641,8 @@ export type Character = {
    * character's earning loop, each once (D-460); none at a character with no earning loop.
    */
   changedSlots: GearSlot[];
-  /** The gear changes the player made on the screen Postać, from 0; it never goes down (D-463). */
-  gearChanges: number;
+  /** The acts of the player on the screen Postać that erase the character's judgings, from 0; it never goes down (D-463). */
+  judgingResets: number;
   /**
    * The maps this character has completed itself, by identifier, in the order of its first
    * completion of each, each once; `[]` at creation. Only the game minute of a completion of its

@@ -496,7 +496,7 @@ export function characterName(text: string): string | null {
  * Creates a character named `name`, trimmed as `characterName` gives it, in the archetype of created
  * characters and with the traits of a new character, at the end of the team's list, bringing no
  * resurrection of its own (the team's is shared), with an empty gear holding no piece, no changed
- * slot, no gear change counted and no blow lost by any kind of weapon; throws on a name that is empty
+ * slot, no judging reset counted and no blow lost by any kind of weapon; throws on a name that is empty
  * once trimmed.
  */
 export function createCharacter(state: GameState, name: string): GameResult {
@@ -512,7 +512,7 @@ export function createCharacter(state: GameState, name: string): GameResult {
     gear: newGear(),
     gearPieces: newGearPieces(),
     changedSlots: [],
-    gearChanges: 0,
+    judgingResets: 0,
     wear: newWear(),
     completedMaps: [],
   };

@@ -38,13 +38,13 @@ export type JudgingCacheOpening = {
 export type JudgingCache = {
   /**
    * The record stored for the triple, or null where none is stored, the stored value is not one the cache
-   * wrote, or the count of the player's gear changes it holds (D-463) differs from the count the character
+   * wrote, or the count of the player's judging resets it holds (D-463) differs from the count the character
    * has in `state`, the game state at hand, or the character is not on the team in it: the judging does
    * not stand then.
    */
   read(ids: JudgingIds, state: GameState): JudgingRecord | null;
   /**
-   * Stores the record for the triple together with the count of the player's gear changes the character
+   * Stores the record for the triple together with the count of the player's judging resets the character
    * has in `state`, the game state the judging read (D-463), 0 where it is not on the team there; where the
    * storage refuses it, the open page still reads it.
    */
@@ -172,7 +172,7 @@ function readEquipment(list: unknown): TripEntry[] | null {
   return entries;
 }
 
-/** What a stored judging holds: the record and the count of the player's gear changes it read (D-463). */
+/** What a stored judging holds: the record and the count of the player's judging resets it read (D-463). */
 type HeldJudging = { record: JudgingRecord; gearChanges: number };
 
 /**
@@ -180,7 +180,7 @@ type HeldJudging = { record: JudgingRecord; gearChanges: number };
  * no JSON, not an object of exactly the six fields, results that are not one known letter for each seed
  * of a judging, an item the data lack or named twice, a count that is no safe integer from 1, a content
  * revision that is none from 0, a fingerprint that is no text of the form the simulation gives, a
- * generation that is none from 1 or a count of gear changes that is none from 0. Everything it returns is
+ * generation that is none from 1 or a count of judging resets that is none from 0. Everything it returns is
  * built here; nothing the parse made is handed on.
  */
 function readValue(value: unknown): HeldJudging | null {
@@ -247,10 +247,10 @@ function copyOf(record: JudgingRecord): JudgingRecord {
   };
 }
 
-/** The count of the player's gear changes the character has in the game state, or null where it is not on the team (D-463). */
-function gearChangesOf(state: GameState, characterId: number): number | null {
+/** The count of the player's judging resets the character has in the game state, or null where it is not on the team (D-463). */
+function judgingResetsOf(state: GameState, characterId: number): number | null {
   const character = state.team.characters.find(({ id }) => id === characterId);
-  return character === undefined ? null : character.gearChanges;
+  return character === undefined ? null : character.judgingResets;
 }
 
 /** What a record holds: the number and the two numbers of the creature it was made at (D-441). */
@@ -390,7 +390,7 @@ function isNotBelow(text: string | undefined, next: number): boolean {
  * Whether the opening removes the stored value of a triple of this game as one that can only come from a
  * save that never reached the server (D-441). It removes a triple whose program number or character
  * number the loaded game has not yet given; where the loaded game holds the triple's character, one whose
- * generation or whose count of the player's gear changes (D-463) stands above that character's; and where
+ * generation or whose count of the player's judging resets (D-463) stands above that character's; and where
  * it holds the triple's program, one whose content revision stands above that program's. Each of the last
  * two checks reads only what the loaded game holds, so a triple whose program the loaded game no longer
  * holds is still removed by its character's generation or count, and only a triple neither of whose
@@ -416,7 +416,7 @@ function isAboveLoaded(
   return (
     (character !== undefined &&
       (record.generation > character.generation ||
-        gearChanges > character.gearChanges)) ||
+        gearChanges > character.judgingResets)) ||
     (saved !== undefined && record.contentRevision > saved.contentRevision)
   );
 }
@@ -520,7 +520,7 @@ export function openJudgingCache(opening: JudgingCacheOpening): JudgingCache {
       if (held === null) return null;
       // The judging stands only while its character has the count it read (D-463); a value left in the
       // storage that no longer stands is neither removed nor given.
-      return gearChangesOf(state, ids.characterId) === held.gearChanges
+      return judgingResetsOf(state, ids.characterId) === held.gearChanges
         ? copyOf(held.record)
         : null;
     },
@@ -528,7 +528,7 @@ export function openJudgingCache(opening: JudgingCacheOpening): JudgingCache {
       const key = keyOf(accountId, madeAtMs, ids);
       const held = {
         record: copyOf(record),
-        gearChanges: gearChangesOf(state, ids.characterId) ?? 0,
+        gearChanges: judgingResetsOf(state, ids.characterId) ?? 0,
       };
       if (storage !== null && writeTo(storage, key, writeValue(held))) {
         memory.delete(key);

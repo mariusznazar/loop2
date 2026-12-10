@@ -2,7 +2,7 @@
 // gear of a new character, the gear a manual map run starts with, and the gear standing apart from the
 // backpack. The expectations come from D-456 (the nine slots, their places and what fits them), D-452
 // and D-187 (the gear belongs to the character and goes into a map run whole, whatever the map's entry
-// cap, outside the trip plan and the chest), D-463 (the count of the player's gear changes, from 0) and
+// cap, outside the trip plan and the chest), D-463 (the count of the player's judging resets, from 0) and
 // D-455 (the gear is no backpack) in foundations/decisions.md; every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -133,13 +133,13 @@ test("with no item fitting the second hand, the head, the torso, the legs or the
   });
 });
 
-test("a new character has an empty gear, no changed slot and no gear change counted", () => {
-  // decision: D-463 "The game state counts at each character, from 0, the gear changes the player makes on the screen Postać (D-461): each putting on, exchanging and taking off of a piece counts one"
+test("a new character has an empty gear, no changed slot and no judging reset counted", () => {
+  // decision: D-463 "The game state counts at each character, from 0, the acts of the player on the screen Postać that erase the character's judgings: each putting on, exchanging and taking off of a piece (D-461) and each take-back of a rank (D-492) counts one"
   const state = createCharacter(newKnowingGame(), "Ala").state;
   const [ala] = state.team.characters;
   assert.deepEqual(ala.gear, EMPTY_GEAR);
   assert.deepEqual(ala.changedSlots, []);
-  assert.equal(ala.gearChanges, 0);
+  assert.equal(ala.judgingResets, 0);
 });
 
 /**
