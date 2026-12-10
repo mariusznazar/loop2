@@ -213,8 +213,8 @@ test("the right area lists the known trees in the order of the data, each folded
         row.querySelector(".knowledge-tree-branches").textContent,
       ]),
       [
-        ["Eksploracja", "3 gałęzie"],
-        ["Zbieranie małych przedmiotów", "3 gałęzie"],
+        ["Eksploracja", "4 gałęzie"],
+        ["Zbieranie małych przedmiotów", "4 gałęzie"],
         ["Kopanie", "1 gałąź"],
       ],
     );
@@ -283,9 +283,15 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         description: "Zbiera do 12 sztuk bez losowania przez 40 minut",
         steps: [],
       },
+      {
+        head: "Zwinne palce · 2 stopnie",
+        costs: "1 · 1 pkt",
+        description: "Krótsze zbieranie",
+        steps: ["bez gałęzi 10 min", "I 8 min · 1 pkt", "II 6 min · 1 pkt"],
+      },
     ]);
     await press(rowNamed(page.root, "Eksploracja"));
-    assert.equal(all(page.root, ".knowledge-branch").length, 6, "both open");
+    assert.equal(all(page.root, ".knowledge-branch").length, 8, "both open");
     await press(gathering);
     assert.equal(gathering.getAttribute("aria-expanded"), "false");
     assert.deepEqual(branchesOf(page.root), [
@@ -317,10 +323,16 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         description: "Odkrywa również sąsiednie pola",
         steps: [],
       },
+      {
+        head: "Czujny krok · 1 stopień",
+        costs: "1 pkt",
+        description: "Jeszcze krótsza eksploracja",
+        steps: ["bez gałęzi 0 min skrócenia", "I 4 min skrócenia · 1 pkt"],
+      },
     ]);
     assert.equal(
       all(page.root, ".knowledge-branch .knowledge-steps").length,
-      2,
+      3,
       "no line of steps under Zwiad",
     );
   });
@@ -349,6 +361,7 @@ test("the line of steps writes the unit in the form of each value: 3 and 4 obra�
           "II 8 ciosów · 1 pkt",
           "III 10 ciosów · 1 pkt",
         ],
+        ["bez gałęzi 10 min", "I 7 min · 2 pkt", "II 4 min · 3 pkt"],
       ],
     );
   });

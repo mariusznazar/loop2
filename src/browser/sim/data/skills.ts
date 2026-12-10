@@ -161,6 +161,11 @@ export type BranchEffect =
    * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
    */
   | { kind: "spellEnergy"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Adds to the satiety the actions named give from their food, by `amount` for each rank, not above
+   * the starting satiety (D-379).
+   */
+  | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
   | {
       kind:
         | "gatherChance"
@@ -256,6 +261,15 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "action", action: "patrol" },
   },
+  nimbleFingers: {
+    skill: "smallItemGathering",
+    tier: 6,
+    name: "Zwinne palce",
+    description: "Krótsze zbieranie",
+    costs: [1, 1],
+    effect: { kind: "duration", actions: ["gather"], amount: 2 },
+    preview: { base: 10, step: -2, unit: "min", minimum: 1 },
+  },
   carefulFeeding: {
     skill: "campfireCrafting",
     tier: 1,
@@ -273,6 +287,15 @@ export const BRANCHES = {
     costs: [1, 2, 2],
     effect: { kind: "duration", actions: ["craftCampfire"], amount: 5 },
     preview: { base: 20, step: -5, unit: "min", minimum: 1 },
+  },
+  quickFeeding: {
+    skill: "campfireCrafting",
+    tier: 6,
+    name: "Szybkie dorzucanie",
+    description: "Krótsze dorzucanie do ogniska",
+    costs: [1, 1],
+    effect: { kind: "duration", actions: ["feedCampfire"], amount: 2 },
+    preview: { base: 5, step: -2, unit: "min", minimum: 1 },
   },
   quickHand: {
     skill: "flameSpell",
@@ -338,6 +361,15 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "scout" },
   },
+  waryStep: {
+    skill: "exploration",
+    tier: 7,
+    name: "Czujny krok",
+    description: "Jeszcze krótsza eksploracja",
+    costs: [1],
+    effect: { kind: "duration", actions: ["explore"], amount: 4 },
+    preview: { base: 0, step: 4, unit: "min skrócenia" },
+  },
   strongerStrike: {
     skill: "oneHandedCombat",
     tier: 1,
@@ -375,6 +407,15 @@ export const BRANCHES = {
     // A food of few minutes loses less than the ranks give, since its eating takes at least
     // `MINIMUM_ACTION_MINUTES`.
     preview: { base: 0, step: 1, unit: "min skrócenia", atMost: true },
+  },
+  nourishingMeal: {
+    skill: "eating",
+    tier: 4,
+    name: "Pożywny posiłek",
+    description: "Jedzenie syci bardziej",
+    costs: [2, 2],
+    effect: { kind: "nourishment", actions: ["eat"], amount: 5 },
+    preview: { base: 0, step: 5, unit: "% sytości więcej" },
   },
   strongerRoll: {
     skill: "tending",
@@ -478,6 +519,16 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "lastingWrap", blows: 3 },
   },
+  enduringWrap: {
+    skill: "wrapSpell",
+    tier: 6,
+    name: "Trwała otulina",
+    description: "Otulina trwa jeszcze dłużej",
+    costs: [2],
+    // Adds nothing under „Druga skóra”, which holds the Otulina by its blows and not by its time (D-379).
+    effect: { kind: "wrapMinutes", amount: 30 },
+    preview: { base: 0, step: 30, unit: "min dłużej" },
+  },
   strongerSpark: {
     skill: "sparkSpell",
     tier: 1,
@@ -571,6 +622,15 @@ export const BRANCHES = {
     costs: [1, 1, 1],
     effect: { kind: "renewBlows", amount: 2 },
     preview: { base: 4, step: 2, unit: BLOW_UNIT },
+  },
+  quickRenew: {
+    skill: "renewSpell",
+    tier: 5,
+    name: "Szybka odnowa",
+    description: "Krótsze rzucanie Odnowy",
+    costs: [2, 3],
+    effect: { kind: "duration", actions: ["renew"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "min", minimum: 1 },
   },
 } as const satisfies Record<string, BranchDef>;
 

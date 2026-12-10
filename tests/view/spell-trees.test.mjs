@@ -246,11 +246,11 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
   assert.deepEqual(
     trees.map((tree) => [tree.name, tree.branches]),
     [
-      ["Rzucanie czaru Otulina", "3 gałęzie"],
+      ["Rzucanie czaru Otulina", "4 gałęzie"],
       ["Rzucanie czaru Iskra", "3 gałęzie"],
       ["Rzucanie czaru Podmuch", "3 gałęzie"],
       ["Rzucanie czaru Wyczucie", "3 gałęzie"],
-      ["Rzucanie czaru Odnowa", "1 gałąź"],
+      ["Rzucanie czaru Odnowa", "2 gałęzie"],
     ],
   );
   assert.deepEqual(
@@ -289,6 +289,15 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
           },
         ],
         ["Druga skóra", "1 stopień", "3 pkt", null],
+        [
+          "Trwała otulina",
+          "1 stopień",
+          "2 pkt",
+          {
+            without: "0 min dłużej",
+            steps: [{ numeral: "I", value: "30 min dłużej", price: "2 pkt" }],
+          },
+        ],
       ],
       [
         [
@@ -394,6 +403,18 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
               { numeral: "I", value: "6 ciosów", price: "1 pkt" },
               { numeral: "II", value: "8 ciosów", price: "1 pkt" },
               { numeral: "III", value: "10 ciosów", price: "1 pkt" },
+            ],
+          },
+        ],
+        [
+          "Szybka odnowa",
+          "2 stopnie",
+          "2 · 3 pkt",
+          {
+            without: "10 min",
+            steps: [
+              { numeral: "I", value: "7 min", price: "2 pkt" },
+              { numeral: "II", value: "4 min", price: "3 pkt" },
             ],
           },
         ],

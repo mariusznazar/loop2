@@ -49,15 +49,18 @@ const TIERS = {
     ["keenEye", 1],
     ["fullHand", 4],
     ["patrol", 4],
+    ["nimbleFingers", 6],
   ],
   campfireCrafting: [
     ["carefulFeeding", 1],
     ["neatConstruction", 2],
+    ["quickFeeding", 6],
   ],
   exploration: [
     ["practicedStep", 1],
     ["longStep", 2],
     ["scout", 5],
+    ["waryStep", 7],
   ],
   flameSpell: [
     ["quickHand", 1],
@@ -67,7 +70,10 @@ const TIERS = {
   oneHandedCombat: [["strongerStrike", 1]],
   kicking: [["heavierKick", 1]],
   dodging: [["agileDodge", 1]],
-  eating: [["quickMeal", 1]],
+  eating: [
+    ["quickMeal", 1],
+    ["nourishingMeal", 4],
+  ],
   tending: [
     ["strongerRoll", 1],
     ["deftHand", 1],
@@ -83,6 +89,7 @@ const TIERS = {
     ["longerWrap", 1],
     ["cheaperWrap", 2],
     ["secondSkin", 4],
+    ["enduringWrap", 6],
   ],
   sparkSpell: [
     ["strongerSpark", 1],
@@ -99,7 +106,10 @@ const TIERS = {
     ["widerSense", 3],
     ["cheaperSense", 6],
   ],
-  renewSpell: [["deeperRenew", 1]],
+  renewSpell: [
+    ["deeperRenew", 1],
+    ["quickRenew", 5],
+  ],
 };
 
 test("each branch of today's trees holds the tier of D-496, and a tree stands by tier in today's order", () => {
@@ -131,9 +141,7 @@ test("every branch of the data holds a whole tier from level 1", () => {
 
 test("the first tier is reached at practice 0, and a tier opens at the threshold that gives its level", () => {
   // decision: D-494 "The level comes from practice and never from the points spent, a skill whose first threshold the practice has not reached standing at level 1"
-  // decision: D-495 "„Zbieranie małych przedmiotów” at 30, 80, 160, 280, 450, 680 and 980"
-  // decision: D-495 "„Eksploracja” at 15, 45, 100, 200, 340, 540 and 820"
-  // decision: D-495 "„Opatrywanie małych ran” at 10, 28, 60, 110, 180, 275, 400, 560 and 760"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const cases = [
     // [skill, branch, practice, reached]
     ["smallItemGathering", "keenEye", 0, true],
@@ -156,8 +164,8 @@ test("the first tier is reached at practice 0, and a tier opens at the threshold
 });
 
 test("a rank of a tier of level 4 is refused at level 3 with the points to pay it, and bought at level 4", () => {
-  // decision: D-494 "a rank of a branch of the tier of level 4 refused at level 3 with the points to pay it, and bought at level 4"
-  // decision: D-495 "„Opatrywanie małych ran” at 10, 28, 60, 110, 180, 275, 400, 560 and 760"
+  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const atLevelThree = characterAt("tending", 59);
   assert.equal(
     skillProgress(atLevelThree.team.characters[0].skills, "tending").level,
@@ -184,8 +192,8 @@ test("a rank of a tier of level 4 is refused at level 3 with the points to pay i
 
 test("the purchase refuses a branch whose tier is not reached although its points pay it, and buys it at the tier", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives, and below that level the game refuses the rank as it refuses one that the points do not pay"
-  // decision: D-496 "„Eksploracja” holds „Wprawny krok” 1, „Długi krok” 2, „Zwiad” 5 and „Czujny krok” 7"
-  // decision: D-495 "„Eksploracja” at 15, 45, 100, 200, 340, 540 and 820"
+  // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const below = characterAt("exploration", 199);
   assert.equal(
     skillProgress(below.team.characters[0].skills, "exploration").points,
@@ -203,8 +211,7 @@ test("the purchase refuses a branch whose tier is not reached although its point
 });
 
 test("the points bought in the tree open no tier: the level stays as practice made it", () => {
-  // decision: D-494 "The level comes from practice and never from the points spent"
-  // decision: D-494 "violates: a branch opened by the points spent in its tree"
+  // decision: D-494 "The level comes from practice and never from the points spent, a skill whose first threshold the practice has not reached standing at level 1"
   let state = characterAt("smallItemGathering", 160);
   assert.equal(
     skillProgress(state.team.characters[0].skills, "smallItemGathering").level,

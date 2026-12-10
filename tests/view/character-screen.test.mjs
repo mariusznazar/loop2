@@ -739,7 +739,7 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
         "Eksploracja",
     );
     await press(row.querySelector(".character-tree-level"));
-    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad"]);
+    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "true");
     assert.equal(fold("Eksploracja").textContent, "▾");
     assert.equal(
@@ -752,7 +752,7 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "false");
 
     await press(fold("Eksploracja"));
-    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad"]);
+    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     await inAct(() => screen.dispose());
     await mount(page, propsOf(knowingTwo()));
     assert.deepEqual(

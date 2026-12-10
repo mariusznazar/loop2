@@ -123,8 +123,8 @@ test("the known trees stand in the order of the data, each with its branches, th
   assert.deepEqual(
     trees.map((tree) => [tree.name, tree.branches]),
     [
-      ["Eksploracja", "3 gałęzie"],
-      ["Zbieranie małych przedmiotów", "3 gałęzie"],
+      ["Eksploracja", "4 gałęzie"],
+      ["Zbieranie małych przedmiotów", "4 gałęzie"],
       ["Kopanie", "1 gałąź"],
     ],
   );
@@ -154,6 +154,7 @@ test("the known trees stand in the order of the data, each with its branches, th
         "Zbiera do 12 sztuk bez losowania przez 40 minut",
         "3 pkt",
       ],
+      ["Zwinne palce", "2 stopnie", "Krótsze zbieranie", "1 · 1 pkt"],
     ],
   );
   assert.deepEqual(
@@ -162,6 +163,7 @@ test("the known trees stand in the order of the data, each with its branches, th
       ["Wprawny krok", "1 · 1 · 1 pkt"],
       ["Długi krok", "1 · 1 · 2 pkt"],
       ["Zwiad", "3 pkt"],
+      ["Czujny krok", "1 pkt"],
     ],
   );
   assert.deepEqual(knownTrees(understanding()), []);

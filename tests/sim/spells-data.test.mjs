@@ -282,6 +282,20 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       [1, 2],
       "Wyczucie kosztuje mniej energii natury",
     ],
+    [
+      "enduringWrap",
+      "wrapSpell",
+      "Trwała otulina",
+      [2],
+      "Otulina trwa jeszcze dłużej",
+    ],
+    [
+      "quickRenew",
+      "renewSpell",
+      "Szybka odnowa",
+      [2, 3],
+      "Krótsze rzucanie Odnowy",
+    ],
   ];
   for (const [id, skill, name, costs, description] of expected) {
     assert.equal(BRANCHES[id].skill, skill, id);
@@ -317,6 +331,8 @@ test("the numeric branches carry their unit and preview, the others none", () =>
       step: 2,
       unit: { one: "cios", few: "ciosy", many: "ciosów" },
     },
+    enduringWrap: { base: 0, step: 30, unit: "min dłużej" },
+    quickRenew: { base: 10, step: -3, unit: "min", minimum: 1 },
   };
   for (const id of Object.keys(previews))
     assert.deepEqual(BRANCHES[id].preview, previews[id], id);
