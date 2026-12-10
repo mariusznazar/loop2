@@ -34,10 +34,8 @@ import type {
   Program,
   ProgramRule,
   ResourceId,
-  RuleGroup,
 } from "../sim/types.js";
 
-import { tenths } from "./body-row.js";
 import {
   itemTargetPick,
   itemTargetTime,
@@ -46,6 +44,26 @@ import {
   priceText,
   targetName,
 } from "./item-target-pick.js";
+import { replaceRule, replaceRules } from "./condition-edits.js";
+import {
+  actionSentence,
+  namesResource,
+  takesResource,
+} from "./rule-sentence.js";
+export {
+  withConditionItem,
+  withConditionKind,
+  withConditionPlace,
+  withConditionResource,
+  withConditionValue,
+} from "./condition-edits.js";
+export {
+  actionSentence,
+  conditionSentence,
+  countText,
+  groupSummary,
+  ruleSentence,
+} from "./rule-sentence.js";
 
 type ConditionKind = Condition["kind"];
 type ActionKind = Action["kind"];
@@ -125,29 +143,6 @@ export function dropRule(
   rules.splice(at, 0, rule);
   return replaceRules(removed, groupId, rules);
 }
-/**
- * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, and „Wyczuj”, which takes
- * a resource as „Zbierz” does (D-289). No other action names a resource: a verb that takes an item
- * names the item, as the data of its kind say (D-443), and every remaining action names nothing —
- * „Idź — ognisko” and „Zapal — ognisko” among them, whose campfire the simulation picks — so the
- * editor offers it without a target.
- */
-type ResourceAction = Extract<Action, { resource: ResourceId }>;
-
-const RESOURCE_ACTION_KINDS: readonly ActionKind[] = [
-  "walkTo",
-  "gather",
-  "patrol",
-  "sense",
-];
-
-function takesResource(kind: ActionKind): kind is ResourceAction["kind"] {
-  return RESOURCE_ACTION_KINDS.includes(kind);
-}
-
-function namesResource(action: Action): action is ResourceAction {
-  return takesResource(action.kind);
-}
 
 /**
  * The items „Zapas poniżej” offers, in the data's order: the repertoire's items of the backpack,
@@ -195,35 +190,6 @@ export function readNumberField(
     Math.max(number.min, onStep(parsed, number)),
   );
   return { value, commit: value !== previous };
-}
-
-/** The program with only the named group's rules replaced. */
-function replaceRules(
-  program: Program,
-  groupId: GroupId,
-  rules: ProgramRule[],
-): Program {
-  return {
-    ...program,
-    groups: program.groups.map((group) =>
-      group.id === groupId ? { ...group, rules } : group,
-    ),
-  };
-}
-
-/** The program with one rule replaced; the input and rule identity are kept. */
-function replaceRule(
-  program: Program,
-  groupId: GroupId,
-  index: number,
-  rule: ProgramRule,
-): Program {
-  const group = program.groups.find((each) => each.id === groupId)!;
-  return replaceRules(
-    program,
-    groupId,
-    group.rules.map((each, at) => (at === index ? rule : each)),
-  );
 }
 
 /** „Dodaj regułę”: append „Zawsze → Eksploruj” to the named group with a fresh identity. */
@@ -369,98 +335,6 @@ export function dropGroup(
 }
 
 /**
- * A new condition of `kind`: a kind that takes a number starts with the data's default, one that
- * names a resource with the first of `resources`, „Zapas poniżej” with the item the data names as
- * its default where `items` holds it, otherwise with the first of `items`. Null where there is
- * nothing to name, and for a kind none of the cases names, so that a kind added to the data before
- * the editor names it gives no condition. „Puste” starts with the first place some item fits (D-459).
- */
-function newCondition(
-  kind: ConditionKind,
-  resources: readonly ResourceId[],
-  items: readonly ItemId[],
-): Condition | null {
-  if (kind === "always" || kind === "awayFromCampfire") return { kind };
-  if (kind === "emptyPlace") {
-    const place = fittedPlaces()[0];
-    return place === undefined ? null : { kind, place };
-  }
-  const value = conditionNumber(kind)?.defaultValue;
-  if (value === undefined) return null;
-  switch (kind) {
-    case "hereBelow": {
-      const resource = resources[0];
-      return resource === undefined ? null : { kind, resource, value };
-    }
-    case "itemBelow": {
-      const preferred = CONDITIONS.itemBelow.defaultItem;
-      const item = items.includes(preferred) ? preferred : items[0];
-      return item === undefined ? null : { kind, item, value };
-    }
-    case "temperatureBelow":
-    case "satietyBelow":
-    case "natureEnergyBelow":
-    case "campfireLeftBelow":
-    case "healthBelow":
-    case "opponentHealthBelow":
-      return { kind, value };
-    default:
-      return null;
-  }
-}
-
-/** A null row addresses the group's own condition, using the same controls as a rule. */
-function conditionAt(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-): Condition | undefined {
-  const group = program.groups.find((each) => each.id === groupId);
-  return index === null ? group?.condition : group?.rules[index]?.condition;
-}
-
-function replaceCondition(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  condition: Condition,
-): Program {
-  const group = program.groups.find((each) => each.id === groupId)!;
-  return index === null
-    ? {
-        ...program,
-        groups: program.groups.map((each) =>
-          each.id === groupId ? { ...each, condition } : each,
-        ),
-      }
-    : replaceRule(program, groupId, index, {
-        ...group.rules[index],
-        condition,
-      });
-}
-
-/**
- * The condition switched to `kind` (null index selects the group), with the data's default number;
- * a condition that names a resource takes the first of `resources`, „Zapas poniżej” the item the
- * data names as its default where `items` holds it, otherwise the first of `items`. Null when the
- * kind is already chosen or there is nothing to name.
- */
-export function withConditionKind(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  kind: ConditionKind,
-  resources: readonly ResourceId[],
-  items: readonly ItemId[],
-): Program | null {
-  const previous = conditionAt(program, groupId, index);
-  if (!previous || previous.kind === kind) return null;
-  const condition = newCondition(kind, resources, items);
-  if (!condition) return null;
-  return replaceCondition(program, groupId, index, condition);
-}
-
-/**
  * The rule's action switched to `kind`; an action that names a resource — „Idź”, „Zbierz” — takes
  * the first of `resources`, and one that names an item — „Wytwórz”, „Opatrz” — the first of the
  * action's targets that `items` holds, in the data's order. Null when the kind is already chosen,
@@ -494,62 +368,6 @@ export function withActionKind(
     ...rule,
     action: { kind, resource },
   });
-}
-
-/** The condition's resource; a null index selects the group. Null result when unchanged or absent. */
-export function withConditionResource(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  resource: ResourceId,
-): Program | null {
-  const previous = conditionAt(program, groupId, index);
-  if (
-    !previous ||
-    previous.kind !== "hereBelow" ||
-    previous.resource === resource
-  )
-    return null;
-  return replaceCondition(program, groupId, index, { ...previous, resource });
-}
-
-/** The condition's place of the gear; a null index selects the group. Null result when unchanged or absent. */
-export function withConditionPlace(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  place: GearPlace,
-): Program | null {
-  const previous = conditionAt(program, groupId, index);
-  if (!previous || previous.kind !== "emptyPlace" || previous.place === place)
-    return null;
-  return replaceCondition(program, groupId, index, { ...previous, place });
-}
-
-/** The condition's item; a null index selects the group. Null result when unchanged or absent. */
-export function withConditionItem(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  item: ItemId,
-): Program | null {
-  const previous = conditionAt(program, groupId, index);
-  if (!previous || previous.kind !== "itemBelow" || previous.item === item)
-    return null;
-  return replaceCondition(program, groupId, index, { ...previous, item });
-}
-
-/** The condition's number; a null index selects the group. Null result when unchanged or absent. */
-export function withConditionValue(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  value: number,
-): Program | null {
-  const previous = conditionAt(program, groupId, index);
-  if (!previous || !("value" in previous) || previous.value === value)
-    return null;
-  return replaceCondition(program, groupId, index, { ...previous, value });
 }
 
 /** The resource of the rule's action; null when unchanged or the action names none. */
@@ -942,79 +760,4 @@ export function groupNumber(groupIndex: number): string {
 /** The number of a rule: its group's and its own in the group, both counted from zero: „2.1”. */
 export function ruleNumber(groupIndex: number, ruleIndex: number): string {
   return `${groupIndex + 1}.${ruleIndex + 1}`;
-}
-
-/**
- * A condition as a part of a row's sentence: its name, its number with the unit of its data and its
- * target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number, as the band of a discovery
- * writes it; a number with a fraction, such as „36,5”, has the decimal comma the body row writes. Pure.
- */
-export function conditionSentence(condition: Condition): string {
-  const def: ConditionDef = CONDITIONS[condition.kind];
-  const unit = def.unit === undefined ? "" : ` ${def.unit}`;
-  const head =
-    "value" in condition
-      ? `${def.label} ${
-          Number.isInteger(condition.value)
-            ? condition.value
-            : tenths(condition.value)
-        }${unit}`
-      : def.label;
-  if (condition.kind === "hereBelow")
-    return `${head} · ${targetName(RESOURCES[condition.resource].name)}`;
-  if (condition.kind === "itemBelow")
-    return `${head} · ${targetName(ITEMS[condition.item].name)}`;
-  if (condition.kind === "emptyPlace")
-    return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
-  return head;
-}
-
-/** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
-export function actionSentence(action: Action): string {
-  const label = ACTIONS[action.kind].label;
-  if (namesResource(action))
-    return `${label} — ${targetName(RESOURCES[action.resource].name)}`;
-  return namesItem(action)
-    ? `${label} — ${targetName(ITEMS[action.item].name)}`
-    : label;
-}
-
-/** The two parts of a rule's row, the condition then the action; the row reads „{condition} → {action}”. */
-export function ruleSentence(rule: ProgramRule): {
-  condition: string;
-  action: string;
-} {
-  return {
-    condition: conditionSentence(rule.condition),
-    action: actionSentence(rule.action),
-  };
-}
-
-/** „Wykonano {n}×”, the form of a count beside a rule and, summed, beside its rule group (D-93). */
-export function countText(count: number): string {
-  return `Wykonano ${count}×`;
-}
-
-/**
- * What a rule group's header says: its name, its condition, the number of its rules and, where
- * counts stand, the sum of its rules' counts, a rule with no entry counting zero; null where none do.
- */
-export function groupSummary(
-  group: RuleGroup,
-  counts: GameState["ruleCounts"],
-): {
-  name: string;
-  condition: string;
-  ruleCount: number;
-  executed: number | null;
-} {
-  return {
-    name: group.name,
-    condition: conditionSentence(group.condition),
-    ruleCount: group.rules.length,
-    executed:
-      counts === null
-        ? null
-        : group.rules.reduce((sum, rule) => sum + (counts[rule.id] ?? 0), 0),
-  };
 }

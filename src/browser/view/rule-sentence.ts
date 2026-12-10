@@ -1,0 +1,123 @@
+/**
+ * The words of a rule's sentence in the program editor and in the lists that show a rule: a condition,
+ * an action, a rule, the count of its runs and the header of a rule group. Pure; nothing here draws.
+ */
+import { ACTIONS } from "../sim/data/actions.js";
+import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
+import { GEAR_PLACES } from "../sim/data/gear.js";
+import { ITEMS } from "../sim/data/items.js";
+import { RESOURCES } from "../sim/data/resources.js";
+import type {
+  Action,
+  Condition,
+  GameState,
+  ProgramRule,
+  ResourceId,
+  RuleGroup,
+} from "../sim/types.js";
+
+import { tenths } from "./body-row.js";
+import { namesItem, targetName } from "./item-target-pick.js";
+
+type ActionKind = Action["kind"];
+
+/**
+ * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, and „Wyczuj”, which takes
+ * a resource as „Zbierz” does (D-289). No other action names a resource: a verb that takes an item
+ * names the item, as the data of its kind say (D-443), and every remaining action names nothing —
+ * „Idź — ognisko” and „Zapal — ognisko” among them, whose campfire the simulation picks — so the
+ * editor offers it without a target.
+ */
+export type ResourceAction = Extract<Action, { resource: ResourceId }>;
+
+const RESOURCE_ACTION_KINDS: readonly ActionKind[] = [
+  "walkTo",
+  "gather",
+  "patrol",
+  "sense",
+];
+
+export function takesResource(
+  kind: ActionKind,
+): kind is ResourceAction["kind"] {
+  return RESOURCE_ACTION_KINDS.includes(kind);
+}
+
+export function namesResource(action: Action): action is ResourceAction {
+  return takesResource(action.kind);
+}
+
+/**
+ * A condition as a part of a row's sentence: its name, its number with the unit of its data and its
+ * target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number, as the band of a discovery
+ * writes it; a number with a fraction, such as „36,5”, has the decimal comma the body row writes. Pure.
+ */
+export function conditionSentence(condition: Condition): string {
+  const def: ConditionDef = CONDITIONS[condition.kind];
+  const unit = def.unit === undefined ? "" : ` ${def.unit}`;
+  const head =
+    "value" in condition
+      ? `${def.label} ${
+          Number.isInteger(condition.value)
+            ? condition.value
+            : tenths(condition.value)
+        }${unit}`
+      : def.label;
+  if (condition.kind === "hereBelow")
+    return `${head} · ${targetName(RESOURCES[condition.resource].name)}`;
+  if (condition.kind === "itemBelow")
+    return `${head} · ${targetName(ITEMS[condition.item].name)}`;
+  if (condition.kind === "emptyPlace")
+    return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
+  return head;
+}
+
+/** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
+export function actionSentence(action: Action): string {
+  const label = ACTIONS[action.kind].label;
+  if (namesResource(action))
+    return `${label} — ${targetName(RESOURCES[action.resource].name)}`;
+  return namesItem(action)
+    ? `${label} — ${targetName(ITEMS[action.item].name)}`
+    : label;
+}
+
+/** The two parts of a rule's row, the condition then the action; the row reads „{condition} → {action}”. */
+export function ruleSentence(rule: ProgramRule): {
+  condition: string;
+  action: string;
+} {
+  return {
+    condition: conditionSentence(rule.condition),
+    action: actionSentence(rule.action),
+  };
+}
+
+/** „Wykonano {n}×”, the form of a count beside a rule and, summed, beside its rule group (D-93). */
+export function countText(count: number): string {
+  return `Wykonano ${count}×`;
+}
+
+/**
+ * What a rule group's header says: its name, its condition, the number of its rules and, where
+ * counts stand, the sum of its rules' counts, a rule with no entry counting zero; null where none do.
+ */
+export function groupSummary(
+  group: RuleGroup,
+  counts: GameState["ruleCounts"],
+): {
+  name: string;
+  condition: string;
+  ruleCount: number;
+  executed: number | null;
+} {
+  return {
+    name: group.name,
+    condition: conditionSentence(group.condition),
+    ruleCount: group.rules.length,
+    executed:
+      counts === null
+        ? null
+        : group.rules.reduce((sum, rule) => sum + (counts[rule.id] ?? 0), 0),
+  };
+}
