@@ -59,6 +59,11 @@ export type KnownBranch = {
   name: string;
   /** „1 stopień”, „3 stopnie”, „5 stopni”. */
   steps: string;
+  /**
+   * „od poziomu 4” for a branch of a tier above the first, the tier from the data and not the
+   * character's level (D-416); null for a branch of the first tier.
+   */
+  tier: string | null;
   description: string;
   /** The price of each rank in turn, as „1 · 1 · 1 pkt”. */
   costs: string;
@@ -223,6 +228,7 @@ export function knownTrees(understanding: Understanding): KnownTree[] {
             id: branch,
             name,
             steps: stepsCounter(costs.length),
+            tier: def.tier > 1 ? `od poziomu ${def.tier}` : null,
             description,
             costs: `${costs.join(" · ")} pkt`,
             values: stepValues(def),

@@ -236,6 +236,29 @@ test("a branch with a number gives its value with no step bought and each step i
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
 });
 
+// Catches a branch of a higher tier with no word of its level, a branch of the first tier given one,
+// a level taken from the character instead of the tier of the data, and a level off by one.
+test("a branch of a tier above the first gives its level as „od poziomu {n}”, and a branch of the first tier gives none", () => {
+  // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
+  const tiersOf = (tree) =>
+    knownTrees(understanding({ trees: [tree] }))[0].branchList.map((branch) => [
+      branch.name,
+      branch.tier,
+    ]);
+  assert.deepEqual(tiersOf("exploration"), [
+    ["Wprawny krok", null],
+    ["Długi krok", "od poziomu 2"],
+    ["Zwiad", "od poziomu 5"],
+    ["Czujny krok", "od poziomu 7"],
+  ]);
+  assert.deepEqual(tiersOf("smallItemGathering"), [
+    ["Wprawne oko", null],
+    ["Pełna garść", "od poziomu 4"],
+    ["Obchód", "od poziomu 4"],
+    ["Zwinne palce", "od poziomu 6"],
+  ]);
+});
+
 // Catches a line of steps of „Szybki posiłek” that gives a bare number of minutes where the screen Postać
 // writes „do ” before it, and „do” before the value with no step bought.
 test("the line of steps of „Szybki posiłek” reads „do ” before the value of each step and „0 min skrócenia” with no step bought", () => {
