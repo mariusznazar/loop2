@@ -279,7 +279,6 @@ const JOINED = program({
 });
 
 test("a condition of several is described in one string, its parts joined by the word of its connective and a bracket in parentheses", () => {
-  // decision: D-288 "The chronicle gives the same sentence in one string."
   const lines = describeProgram("joined", JOINED)
     .split("\n")
     .map((line) => line.trim());

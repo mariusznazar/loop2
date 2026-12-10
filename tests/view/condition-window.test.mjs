@@ -1287,12 +1287,23 @@ test("the indent of a list in a list grows to the fourth list and no further; a 
       "poziom 5",
       "poziom 6",
     ]);
-    for (const list of brackets.slice(0, 3))
+    for (const list of brackets.slice(0, 3)) {
       assert.equal(
         declared(page, list, "margin-left"),
         "",
         "a list of the second to the fourth level is set in by its place",
       );
+      assert.match(
+        declared(page, list, "padding-left"),
+        /var\(--space-/,
+        "its parts are set in",
+      );
+      assert.match(
+        declared(page, list, "border-left"),
+        /var\(--bar-width\) solid var\(--/,
+        "a line at its left",
+      );
+    }
     for (const list of brackets.slice(3)) {
       assert.equal(
         declared(page, list, "margin-left"),

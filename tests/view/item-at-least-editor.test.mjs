@@ -74,6 +74,12 @@ test("„Mam co najmniej” starts with 1 piece of Patyk where the character kno
     item: "stick",
     value: 1,
   });
+  // Patyk wherever it stands among the items offered, not the first of them.
+  const later = withConditionKind(THREE, 1, 0, "itemAtLeast", LAS, [
+    "berry",
+    "stick",
+  ]);
+  assert.equal(ruleCondition(later).item, "stick");
 });
 
 test("„Mam co najmniej” without Patyk among the known items starts with the first of them in the data's order", () => {
@@ -178,6 +184,7 @@ test("„Mam co najmniej” has a number and a target in its fields, as „Zapas
 
 test("with no target to point at, „Mam co najmniej” stands greyed: „nie znasz jeszcze celu”", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
+  // decision: D-289 "„Mam co najmniej” with no target to point at stands greyed with „nie znasz jeszcze celu”, as „Zapas poniżej” does."
   const bare = cellsOf(conditionPick(knowing([]), ALWAYS));
   assert.equal(bare.itemAtLeast.greyed, true);
   assert.equal(bare.itemAtLeast.reason, NO_TARGET);

@@ -146,9 +146,9 @@ export function dropRule(
 }
 
 /**
- * The items „Zapas poniżej” offers, in the data's order: the repertoire's items of the backpack,
- * bound to no map, since an item can reach the backpack from elsewhere than the map's tiles. The
- * campfire is no item of the backpack. Pure.
+ * The items „Zapas poniżej” and „Mam co najmniej” offer, in the data's order: the repertoire's items
+ * of the backpack, bound to no map, since an item can reach the backpack from elsewhere than the
+ * map's tiles. The campfire is no item of the backpack. Pure.
  */
 export function offeredItems(state: GameState): ItemId[] {
   const { items } = editorRepertoire(state);
@@ -485,8 +485,9 @@ function sectionsOf<Value>(
 
 /**
  * The pick of the condition field, in the sections of the data: the conditions the Understanding
- * holds, and the held condition's kind where the Understanding does not hold it. „Tu leży mniej niż”
- * and „Zapas poniżej” with no target to name stand greyed, „nie znasz jeszcze celu”. Pure.
+ * holds, and the held condition's kind where the Understanding does not hold it. „Tu leży mniej niż”,
+ * „Zapas poniżej” and „Mam co najmniej” with no target to name stand greyed, „nie znasz jeszcze celu”.
+ * Pure.
  */
 export function conditionPick(
   state: GameState,

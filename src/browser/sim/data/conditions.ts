@@ -63,9 +63,9 @@ export const CONNECTIVES = {
 export type ConnectiveId = keyof typeof CONNECTIVES;
 
 /**
- * The closed list of conditions. „Tu leży mniej niż” names a resource of the map, „Zapas poniżej”
- * an item of the backpack, „Puste” a place of the gear; the conditions on the campfire name none — the
- * simulation reads the nearest campfire, or the one on the character's tile.
+ * The closed list of conditions. „Tu leży mniej niż” names a resource of the map, „Zapas poniżej” and
+ * „Mam co najmniej” an item of the backpack, „Puste” a place of the gear; the conditions on the
+ * campfire name none — the simulation reads the nearest campfire, or the one on the character's tile.
  */
 export const CONDITIONS = {
   always: {
