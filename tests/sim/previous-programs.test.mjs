@@ -70,6 +70,34 @@ const LAS = {
   },
 };
 
+/**
+ * LAS as the current version, version 21, writes it: the condition of its group 2 is a list with the
+ * connective „którykolwiek” of the temperature and a bracket, which holds „awayFromCampfire” beside
+ * „Mam co najmniej” for the berries (D-491).
+ */
+const LAS_JOINED = {
+  ...LAS,
+  groups: [
+    LAS.groups[0],
+    {
+      ...LAS.groups[1],
+      condition: {
+        connective: "any",
+        parts: [
+          { kind: "temperatureBelow", value: 35.5 },
+          {
+            connective: "all",
+            parts: [
+              { kind: "awayFromCampfire" },
+              { kind: "itemAtLeast", item: "berry", value: 2 },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+};
+
 /** The document of the current version, written out with every kind of program it can hold. */
 const DOCUMENT = {
   version: SAVED_GAME_VERSION,
@@ -312,17 +340,27 @@ const DOCUMENT_OF_VERSION = {
       hints: { shown: ["streak"], restored: false },
     },
   },
+  21: {
+    version: 21,
+    game: {
+      programs: [
+        { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
+        { id: 2, name: "Las nocą", program: LAS_JOINED, contentRevision: 3 },
+      ],
+      hints: { shown: ["streak"], restored: false },
+    },
+  },
 };
 
 // Versions 1 and 2 have programs with no trip plan; versions 3 to 8 have the trip plan; the items
-// of versions 9 to 19 and of version 20, the current version, carry the content revision beside
-// the other three keys, so the bound of the readable versions is read in as well.
+// of versions 9 to 21, the current version, carry the content revision beside the other three keys,
+// so the bound of the readable versions is read in as well.
 test("a document of each readable version, the current one included, gives its programs in order, a program without a trip plan skipped and named", () => {
   // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
   // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), and an account with the previous-save privilege (D-400) can append its programs one by one (D-401)"
   assert.equal(
     SAVED_GAME_VERSION,
-    20,
+    21,
     "precondition: the last document of the table is the current version",
   );
   assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[1]), {
@@ -369,7 +407,70 @@ test("a document of each readable version, the current one included, gives its p
       ],
     });
   }
+  // Version 20 is read with its conditions as they stand: one condition of the closed list is the form
+  // a list of conditions keeps for it, so nothing is translated and D-401 gets no sentence (D-491).
+  // The current version holds its joined conditions, which are read as they stand.
+  assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[21]), {
+    ok: true,
+    items: [
+      { kind: "read", name: "Program", program: EXPLORE },
+      { kind: "read", name: "Las nocą", program: LAS_JOINED },
+    ],
+  });
 });
+
+// invariant: previous-save-programs-reader
+test("a program whose conditions stand over the bound is skipped and named, a bracket 100 deep is read, and nothing throws", () => {
+  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
+  // decision: D-491 "A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition."
+  const withCondition = (condition) => ({
+    ...LAS_JOINED,
+    groups: [LAS_JOINED.groups[0], { ...LAS_JOINED.groups[1], condition }],
+  });
+  const document = {
+    version: SAVED_GAME_VERSION,
+    game: {
+      programs: [
+        { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
+        {
+          id: 2,
+          name: "Las nocą",
+          program: withCondition(listsDeep(101)),
+          contentRevision: 3,
+        },
+        {
+          id: 3,
+          name: "Las",
+          program: withCondition(listsDeep(100)),
+          contentRevision: 1,
+        },
+        {
+          id: 4,
+          name: "Las deep",
+          program: withCondition(listsDeep(100000)),
+          contentRevision: 1,
+        },
+      ],
+    },
+  };
+  assert.deepEqual(readPreviousPrograms(document), {
+    ok: true,
+    items: [
+      { kind: "read", name: "Program", program: EXPLORE },
+      { kind: "skipped", name: "Las nocą" },
+      { kind: "read", name: "Las", program: withCondition(listsDeep(100)) },
+      { kind: "skipped", name: "Las deep" },
+    ],
+  });
+});
+
+/** A condition of lists, `depth` of them, the list at the top counting as the first (D-491). */
+function listsDeep(depth) {
+  let value = { kind: "always" };
+  for (let level = 0; level < depth; level += 1)
+    value = { connective: "all", parts: [value, { kind: "always" }] };
+  return value;
+}
 
 // invariant: previous-save-programs-reader
 test("an item with a key besides those of the items of its version is skipped and named, and the others go on", () => {
