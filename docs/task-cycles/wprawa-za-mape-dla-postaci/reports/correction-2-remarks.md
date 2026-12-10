@@ -1,0 +1,1 @@
+Od doradcy dnia: start — uruchom pełną bramkę. Przed wypchnięciem dopisz znacznik odświeżenia także w pozostałych miejscach instrukcji, które każą odświeżyć stronę — to ta sama poprawka, drobna, bez osobnego zadania; potem wypchnij.
