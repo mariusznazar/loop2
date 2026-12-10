@@ -407,8 +407,17 @@ test("a document of each readable version, the current one included, gives its p
       ],
     });
   }
-  // Version 20 is read with its conditions as they stand: one condition of the closed list is the form
-  // a list of conditions keeps for it, so nothing is translated and D-401 gets no sentence (D-491).
+  // Version 20 is read and appended with its conditions as they stand: one condition of the closed
+  // list is the form a list of conditions keeps for it, so nothing is translated and D-401 gets no
+  // sentence (D-491).
+  const appended = appendPrograms(
+    newGame(),
+    readPreviousPrograms(DOCUMENT_OF_VERSION[20]).items,
+  );
+  assert.deepEqual(
+    appended.programs.slice(-2).map((each) => each.program),
+    [EXPLORE, LAS],
+  );
   // The current version holds its joined conditions, which are read as they stand.
   assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[21]), {
     ok: true,
@@ -1359,25 +1368,40 @@ test("the id of an item is neither used nor checked", () => {
 // document that should only be skipped. The expected result comes from D-213
 // and D-401: the reader refuses or skips and never throws.
 test("no value a document can hold, at any place of it, throws out of the reading, and the document is left as it was", () => {
-  const places = placesIn(DOCUMENT);
-  assert.ok(places.length > 40, "precondition: the sweep reaches the programs");
-  for (const path of places) {
-    const label = path.join(".");
-    for (const hostile of HOSTILE_VALUES) {
-      const document = editedAt(DOCUMENT, path, (holder, key) => {
-        holder[key] = structuredClone(hostile);
-      });
-      const before = structuredClone(document);
-      assert.doesNotThrow(() => readPreviousPrograms(document), label);
-      assert.deepEqual(document, before, label);
-    }
-    const removed = editedAt(DOCUMENT, path, (holder, key) => {
-      delete holder[key];
-    });
-    assert.doesNotThrow(
-      () => readPreviousPrograms(removed),
-      `${label} removed`,
+  const joined = DOCUMENT_OF_VERSION[21];
+  const reached = placesIn(joined).map((path) => path.join("."));
+  for (const place of [
+    "game.programs.1.program.groups.1.condition.connective",
+    "game.programs.1.program.groups.1.condition.parts.1.parts.1.item",
+  ])
+    assert.ok(
+      reached.includes(place),
+      `precondition: the sweep reaches ${place}`,
     );
+  for (const swept of [DOCUMENT, joined]) {
+    const places = placesIn(swept);
+    assert.ok(
+      places.length > 40,
+      "precondition: the sweep reaches the programs",
+    );
+    for (const path of places) {
+      const label = path.join(".");
+      for (const hostile of HOSTILE_VALUES) {
+        const document = editedAt(swept, path, (holder, key) => {
+          holder[key] = structuredClone(hostile);
+        });
+        const before = structuredClone(document);
+        assert.doesNotThrow(() => readPreviousPrograms(document), label);
+        assert.deepEqual(document, before, label);
+      }
+      const removed = editedAt(swept, path, (holder, key) => {
+        delete holder[key];
+      });
+      assert.doesNotThrow(
+        () => readPreviousPrograms(removed),
+        `${label} removed`,
+      );
+    }
   }
 });
 

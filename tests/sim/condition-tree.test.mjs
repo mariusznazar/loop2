@@ -318,3 +318,45 @@ test("the part named is the first outside the repertoire as the row reads, into 
 
   assert.equal(undiscoveredConditionPart(repertoire(), condition), "mech");
 });
+
+// Breaks: a condition whose kind is not held named by its target, as a held kind with a target not
+// held is, so that „Zapas poniżej 8 szt. · Patyk” of an undiscovered kind reads „patyk”.
+test("a kind with a target that is not held is named by its kind, whether its target is held or not", () => {
+  const knowing = frozen(
+    repertoireOf(
+      {
+        actions: [],
+        conditions: ["always"],
+        items: ["stick"],
+        creatures: [],
+        trees: [],
+      },
+      [],
+    ),
+  );
+  const outside = {
+    "„Zapas poniżej” of an item held": [itemBelow("stick", 8), "Zapas poniżej"],
+    "„Zapas poniżej” of an item not held": [
+      itemBelow("berry", 1),
+      "Zapas poniżej",
+    ],
+    "„Mam co najmniej” of an item held": [
+      itemAtLeast("stick", 5),
+      "Mam co najmniej",
+    ],
+    "„Mam co najmniej” of an item not held": [
+      itemAtLeast("berry", 1),
+      "Mam co najmniej",
+    ],
+    "„Tu leży mniej niż” of a resource not held": [
+      hereBelow("berry", 1),
+      "Tu leży mniej niż",
+    ],
+  };
+  for (const [name, [part, named]] of Object.entries(outside))
+    assert.equal(
+      undiscoveredConditionPart(knowing, frozen(any(ALWAYS, part))),
+      named,
+      name,
+    );
+});

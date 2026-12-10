@@ -2181,17 +2181,17 @@ function listsDeep(depth) {
 }
 
 /**
- * `program` written as version 21 writes it: its group 2 holds a bracket, its own condition beside a
- * list that holds „Mam co najmniej” for the stick; its rule 1 is joined with „Mam co najmniej” for the
- * berries and its rule 3 with one for the stick, both as lists of two. Every other rule and group is
- * copied as it stands.
+ * `program` written as version 21 writes it: its group `bracketed`, 2 unless named, holds a bracket,
+ * its own condition beside a list that holds „Mam co najmniej” for the stick; its rule 1 is joined with
+ * „Mam co najmniej” for the berries and its rule 3 with one for the stick, both as lists of two. Every
+ * other rule and group is copied as it stands.
  */
-function joinedProgram(program) {
+function joinedProgram(program, bracketed = 2) {
   return {
     ...program,
     groups: program.groups.map((group) => ({
       ...group,
-      ...(group.id === 2
+      ...(group.id === bracketed
         ? {
             condition: anyOf(
               group.condition,
@@ -2229,7 +2229,9 @@ function joinedProgram(program) {
 
 /**
  * The document of the current version, version 21: version 20 with the conditions of its programs,
- * its copy, its base and each earning loop's program written as lists of conditions (D-491). Ala has
+ * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
+ * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
+ * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has
  * completed Skraj lasu and Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map
  * run is on forestDeep, which she has not completed.
  */
@@ -2239,8 +2241,9 @@ const DOCUMENT = (() => {
   game.programs[1].program = joinedProgram(game.programs[1].program);
   for (const loop of Object.values(game.loops))
     loop.program = joinedProgram(loop.program);
-  game.run.copy.program = joinedProgram(game.run.copy.program);
-  game.run.copy.base = joinedProgram(game.run.copy.base);
+  game.run.copy.program = joinedProgram(game.run.copy.program, 1);
+  game.run.copy.base = joinedProgram(game.run.copy.base, 1);
+  game.understanding.conditions.push("itemAtLeast");
   return document;
 })();
 
@@ -2251,6 +2254,18 @@ test("a document of the current version loads into the state it describes", () =
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-482 "A hint that has been shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const { copy } = DOCUMENT.game.run;
+  for (const program of [copy.program, copy.base])
+    assert.ok(
+      program.groups.some((group) =>
+        group.condition.parts?.some((part) => "parts" in part),
+      ),
+      "precondition: the copy and its base hold a group with a bracket",
+    );
+  assert.ok(
+    DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
+    "precondition: the Understanding holds „Mam co najmniej”",
+  );
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -2942,8 +2957,9 @@ test("the document of version 20 is refused as version, whatever its game holds"
 });
 
 // A condition of several is a list with one connective, each part a condition of the closed list or
-// another list. The number 100 is the depth bound of the change's task, not a sentence of D-491, which
-// says only that a condition too deep to read is refused; the top list counts as the first.
+// another list. The number 100 is the depth the program check reads to, `CONDITION_DEPTH_BOUND` of
+// `src/browser/sim/programs.ts`, not a sentence of D-491, which says only that a condition too deep to
+// read is refused; the top list counts as the first.
 // invariant: save-version
 test("a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads", () => {
   // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
@@ -6186,6 +6202,10 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.loops.2.run.character.gear.back",
     "game.team.characters.0.completedMaps.0",
     "game.run.characterCompletedMap",
+    "game.programs.1.program.groups.1.condition.connective",
+    "game.programs.1.program.groups.1.condition.parts.1.parts.1.item",
+    "game.run.copy.program.groups.0.condition.parts.1.parts.0.kind",
+    "game.run.copy.base.groups.0.rules.0.condition.parts.1.value",
   ])
     assert.ok(
       reached.includes(place),
