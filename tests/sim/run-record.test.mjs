@@ -330,7 +330,7 @@ test("a map run entered with an empty backpack keeps an empty list", () => {
 });
 
 test("a map run of a solved map keeps what it took from the chest, as any map run does", () => {
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // decision: D-369 "A manual map run keeps, in the map run of the game state and so in the saved game state"
   // The chest holds 6 sticks and the take asks 4: the run takes 4 and the chest keeps 2.
   const state = sentWithChest(

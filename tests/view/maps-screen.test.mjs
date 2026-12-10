@@ -1009,7 +1009,7 @@ test("the characters stand in the order of their creation, each with its lines f
   // decision: D-180 "The card of a map shows what of the plan enters"
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   // decision: D-217 "The screen of a character, and that character in the section „Kto idzie” of the card of a map, show, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour."
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   await withPage(async (page) => {
     const state = solved(
       withChest(
@@ -1123,7 +1123,7 @@ test("the list „Program:” shows the program of the row in the order of the p
 test("„Wejdzie: …” is what a send takes from the chest, at an unsolved map and at a solved one alike, and „nic” where it takes none", async () => {
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-180 "The card of a map shows what of the plan enters"
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   await withPage(async (page) => {
     const plan = {
       take: [
@@ -1265,12 +1265,13 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut",
 });
 
 // D-243, D-274: „Wejdź” in the main look at each map, „Puść w pętlę” the plain button and only
-// at a solved map; both act with the program the row shows. „Puść w pętlę” judges the program first
+// at a map the character completed; both act with the program the row shows. „Puść w pętlę” judges the program first
 // (D-243), so the page is asked to judge before it is asked to start the earning loop.
-test("„Wejdź” is the main button at each map, „Puść w pętlę” the plain one at a solved map alone, and both hand the page the row's program", async () => {
+test("„Wejdź” is the main button at each map, „Puść w pętlę” the plain one at a map the character completed alone, and both hand the page the row's program", async () => {
+  // decision: D-490 "„Puść w pętlę” stands in the section „Kto idzie” of the card of a map only at such a character."
   // decision: D-274 "„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form, while „Puść w pętlę” beside it keeps the plain button"
   // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   await withPage(async (page) => {
     const unsolved = teamOf("Ala");
     const { screen, calls } = await mount(page, propsOf(unsolved, "forest"), {
@@ -2334,7 +2335,7 @@ const SECOND_CLICK = {
 // D-243: the click draws the button inactive with its own text before the page judges; where all twelve
 // seeds are solved the earning loop starts at once, with no sentence and no second click.
 test("„Puść w pętlę” judges the program the list shows on the map of the card with its text kept, and where all twelve seeds are solved starts the earning loop at once", async () => {
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands under the character."
   await withPage(async (page) => {
     const state = solved(teamOf("Ala", "Bob"));
@@ -2704,7 +2705,7 @@ test("a screen taken down while „Puść w pętlę” judges never asks the pag
 // before the judging is made has left that card, as one who leaves the screen, so the click asks the page
 // for nothing and the buttons of the new card wait for nothing.
 test("a click whose judging is not yet made when another map of the list opens asks the page to judge nothing and starts no earning loop", async () => {
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   await withPage(async (page) => {
     const state = solved(teamOf("Ala"));
     const { screen, calls } = await mount(page, propsOf(state, "forest"), {

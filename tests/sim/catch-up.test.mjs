@@ -266,7 +266,7 @@ function openGame(state, fromMs, minutes) {
 
 // `catch-up-minutes` at its smallest: the span of real time as whole minutes, the rest waiting.
 test("the span gives whole minutes and the clock's new value, the rest waiting, and a clock turned back gives none and the reading", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   const from = 5_000_000;
   assert.deepEqual(loopSpan(from, from + 90_000), {
@@ -311,7 +311,7 @@ test("a moment that is no safe integer is a RangeError in the span, the open gam
 
 // invariant: catch-up-minutes
 test("the catch-up passes an earning loop one game minute for each whole real minute from the save time, and the rest waits", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   const state = looping();
   const at90 = catchUp(state, S + 90_000);
   assert.equal(at90.clockMs, S + MIN);
@@ -379,7 +379,7 @@ test("with no earning loop, a save time of null or no whole minute the catch-up 
 });
 
 test("the open game passes no minute before a whole one: the very state, the clock where it stood", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   const state = looping();
   const result = passLoops(state, S, S + MIN - 1);
@@ -391,7 +391,7 @@ test("the open game passes no minute before a whole one: the very state, the clo
 // D-250: the catch-up reads neither the manual run nor the pause.
 test("the catch-up and the open game read neither the manual map run nor the pause, and leave them as they stand", () => {
   // decision: D-212 "No time that passed between the save and the load advances it, the computing of time away included"
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters go on through them"
   const manual = send(game(), FOREST, S).state;
   // Ola has an earning loop beside Ala's manual map run, which sits paused one minute in.

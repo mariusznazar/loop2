@@ -5368,7 +5368,7 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-56 "A map run names the team's character it carries by that number"
   // decision: D-221 "A load refuses a saved game state that holds a death unsettled"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on: the function that reaches its end deals with that end at once"
   // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
@@ -5804,7 +5804,7 @@ test("a completion depositing exactly the planned counts loads", () => {
 // deposits by the same rule: entries of the frozen bring plan in its order, each at most its planned
 // count (D-179, D-189). Berry 5 and stick 20 in the document, as in the case above.
 test("a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape", () => {
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // decision: D-179 "The trip plan is a field of the program, both its lists are bound at the start of a map run — the list of what comes out as a frozen snapshot — and at a completion only what that list names goes to the chest"
   const marked = (deposited) =>
     changed((document) => {
@@ -5909,7 +5909,7 @@ test("a program whose number is not below the next program number is refused as 
 // A map run ended in death keeps its mark: the map was solved when the run started, and the run
 // stays so to its end and after a load (D-214; one manual map run at a time, D-55).
 test("a map run ended in death whose mark disagrees with its map's being solved is refused as shape", () => {
-  // decision: D-214 "A manual map run is a manual run of a solved map by the state of its map when that map run starts, and it stays one to its end, on the screen after its end and after a load"
+  // decision: D-214 "A manual map run is judged by the state when it starts, both whether its character has completed its map, which decides whether it pays practice (D-489), and whether the map is solved, which decides whether its completion returns a use of the resurrection (D-190), and it stays so to its end, on the screen after its end and after a load."
   assertRefused(
     "a mark set on a death on an unsolved map",
     changed((document) => {

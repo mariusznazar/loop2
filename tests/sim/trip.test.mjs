@@ -79,10 +79,11 @@ function sent(state = equipped()) {
 
 // Catches a merge losing the skill snapshot, equipment, or either completion payment.
 test("a bought branch acts on entry equipment and completion pays practice and loot once", () => {
-  // decision: D-214 "A map run restart after the completion that solved the map is such a run: it takes its equipment from the chest and pays no practice."
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
-  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of the completion that first solves its map, while a manual run of a solved map keeps its practice with the run"
+  // decision: D-489 "A map opens for the whole account at its first completion by any of the account's characters, and a manual map run pays its practice to its character at that character's first completion of that map, once for each character and each map."
+  // decision: D-214 "A map run restart after the completion by which its character first completed the map is a run of a map its character has completed: it takes its equipment from the chest and pays no practice."
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
+  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of that character's first completion of its map (D-489), while a manual run of a map that character has already completed keeps its practice with the run"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   let state = equipped();
@@ -366,7 +367,7 @@ test("saved plan edits stay out of the copy; saves and overwrite detection inclu
 
 test("switching programs retains the entry snapshot, including on solved-map runs", () => {
   // invariant: trip-transfer
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   let state = equipped();
   state = { ...state, solvedMaps: ["forestEdge", "forest"] };
   state = createProgram(state).state;
@@ -589,7 +590,7 @@ function aboutToComplete(state) {
 
 test("a manual run of a solved map takes its take list from the chest, cut by its stock and the height of its backpack, as any run does", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // The chest of `equipped` holds stick 10, berry 10, moss 2; the take list asks stick 8 and berry 9,
   // so the chest keeps stick 2 and berry 3, as in the unsolved case above.
   const started = sent(solvedForest());
@@ -621,18 +622,25 @@ test("a manual run of a solved map takes its take list from the chest, cut by it
   assert.equal(sent(greedy).team.chest.pieces.berry, 0);
 });
 
-test("a run records at its start whether its map was solved, and a restart after the solving completion records it anew", () => {
+test("a run records at its start whether its map was solved and whether its character had completed it, and a restart after that completion records both anew", () => {
   // invariant: solved-map-manual-run
-  // decision: D-214 "A map run restart after the completion that solved the map is such a run: it takes its equipment from the chest and pays no practice."
+  // decision: D-214 "A map run restart after the completion by which its character first completed the map is a run of a map its character has completed: it takes its equipment from the chest and pays no practice."
   const unsolved = sent();
   assert.equal(unsolved.run.solvedMapRun, false);
+  assert.equal(unsolved.run.characterSolvedMapRun, false);
   assert.equal(sent(solvedForest()).run.solvedMapRun, true);
+  assert.equal(sent(solvedForest()).run.characterSolvedMapRun, true);
+  const byAnother = { ...equipped(), solvedMaps: ["forestEdge", "forest"] };
+  assert.equal(sent(byAnother).run.solvedMapRun, true);
+  assert.equal(sent(byAnother).run.characterSolvedMapRun, false);
   const completed = advanceMinutes(aboutToComplete(unsolved), 1).state;
   assert.ok(completed.run.completion);
   assert.deepEqual(completed.solvedMaps, ["forestEdge", "forest"]);
   assert.equal(completed.run.solvedMapRun, false, "the mark holds to the end");
+  assert.equal(completed.run.characterSolvedMapRun, false);
   const restarted = restart(completed).state;
   assert.equal(restarted.run.solvedMapRun, true);
+  assert.equal(restarted.run.characterSolvedMapRun, true);
   // The restart takes from the chest as it stands after the completion, which holds stick 10,
   // berry 10, moss 2. The take asks 8 sticks and 9 berries; height 15 leaves room for 7 berries,
   // so 8 sticks and 7 berries go out.
@@ -643,9 +651,9 @@ test("a run records at its start whether its map was solved, and a restart after
   });
 });
 
-test("completing a manual run of a solved map pays no practice and deposits its bring list, and the practice stays with the run", () => {
+test("completing a manual run of a map its character has completed pays no practice and deposits its bring list, and the practice stays with the run", () => {
   // invariant: solved-map-manual-run
-  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of the completion that first solves its map, while a manual run of a solved map keeps its practice with the run"
+  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of that character's first completion of its map (D-489), while a manual run of a map that character has already completed keeps its practice with the run"
   const started = sent(solvedForest());
   const fixture = aboutToComplete({
     ...started,
@@ -675,14 +683,14 @@ test("completing a manual run of a solved map pays no practice and deposits its 
   assert.deepEqual(completed.team.characters, fixture.team.characters);
   assert.deepEqual(completed.run.practice, { smallItemGathering: 7 });
   assert.deepEqual(completed.solvedMaps, ["forestEdge", "forest"]);
-  assert.equal(completed.run.solvedMapRun, true);
+  assert.equal(completed.run.characterSolvedMapRun, true);
   assert.deepEqual(fixture, before);
   assert.equal(advanceMinutes(completed, 10).state, completed);
 });
 
-test("a run started before another character solved the map still pays practice and deposits at its completion", () => {
-  // invariant: solved-map-manual-run
-  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of the completion that first solves its map, while a manual run of a solved map keeps its practice with the run"
+test("a run of a map that only another character completed, during the run, still pays practice and deposits at its completion", () => {
+  // decision: D-489 "A manual map run of a map its character has already completed pays no practice, whichever character completed the map first."
+  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of that character's first completion of its map (D-489), while a manual run of a map that character has already completed keeps its practice with the run"
   const started = sent();
   const fixture = aboutToComplete({
     ...started,

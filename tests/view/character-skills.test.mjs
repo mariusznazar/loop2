@@ -230,7 +230,7 @@ test("run practice omits zero values and disappears when nothing accrued", () =>
 // Catches the line of a run that pays its practice standing on a run that pays none, which reads as a
 // gain beside the sentence that the run pays no practice, and a line at zero on such a run.
 test("the practice of a run that pays none says what it is and that it will not enter the skills", () => {
-  // decision: D-201 "On a manual run of a solved map, which pays no practice (D-189), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
+  // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
   // decision: D-201 "Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”"
   assert.equal(practiceText({ exploration: 0 }, false), "");
   assert.equal(
