@@ -1,7 +1,8 @@
 /**
  * The list of a program's rule groups and rules in React (D-288, D-292, D-293, D-295, D-297). It
  * draws under the heading „sprawdzane od góry” the groups, each with a header and its rules, each
- * rule as a row read as a sentence, and it never writes the game state: each edit is a whole new
+ * rule as a row read as a sentence, a condition of several in lines in a row and a header alike
+ * (`RuleLines`, `ConditionLines`), and it never writes the game state: each edit is a whole new
  * program handed to `onCommit`, which the page puts into the game, and a click on a row or a
  * header, or a rule just added, is a request to open the panel, handed to `onOpen`. Which groups are
  * folded comes in the props and a change goes out through `onFoldedChange`, so the list holds no
@@ -34,7 +35,13 @@ import { createPortal } from "react-dom";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { RuleSigns } from "../sim/game.js";
 import { actionTarget } from "../sim/skills.js";
-import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
+import type {
+  GameState,
+  GroupId,
+  JoinedCondition,
+  Program,
+  RuleGroup,
+} from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import { focusClearOfHints } from "./controls/react-hint.js";
@@ -56,6 +63,7 @@ import {
 } from "./program-editor.js";
 import { useRuleDrag } from "./rule-drag.js";
 import type { RuleDrag } from "./rule-drag.js";
+import { conditionLines } from "./rule-sentence.js";
 
 /** What the page gives the list; every call of `update` gives it whole. */
 export type RuleListProps = {
@@ -272,6 +280,65 @@ function DropLine({ drag, item = false }: { drag: RuleDrag; item?: boolean }) {
   );
 }
 
+/**
+ * The lists of a condition that stand set in, a column each, the whole condition counting as the first,
+ * as many as the window sets in (`INDENTED_LEVELS` in `condition-field.tsx`): measured in a row at a
+ * page area 360 px wide, the text of the fourth list keeps 148 px, which holds on one line the name of
+ * every condition of the closed list but „Zostało mniej niż — ognisko”, and a fifth would keep 120 px,
+ * too narrow for „Temperatura poniżej” (D-396). A deeper list stands in the columns of the one it is
+ * in, its „(” opening its text.
+ */
+const INDENTED_LISTS = 4;
+
+/**
+ * A condition in lines (D-288): each line its columns — the word of a connective, „(” of a bracket or
+ * nothing, a bracket's column with a line at its left — then its text (`conditionLines`).
+ */
+function ConditionLines({ condition }: { condition: JoinedCondition }) {
+  return conditionLines(condition, INDENTED_LISTS).map((line, at) => (
+    <span className="rule-line" key={at}>
+      {line.cells.map((cell, place) => (
+        <span
+          className={cell === "(" ? "rule-line-cell opens" : "rule-line-cell"}
+          key={place}
+        >
+          {cell}
+        </span>
+      ))}
+      <span className="rule-line-text">{line.text}</span>
+    </span>
+  ));
+}
+
+/**
+ * The sentence of a rule's row (D-288): its condition in lines, a condition of one row on one line,
+ * and the action on the line under them, „→” in the column of the connectives' words, so the actions
+ * of all rules stand in one column. A rule of one condition takes two lines rather than „Zapas poniżej
+ * 8 szt. · Patyk → Zbierz — Patyk” on one, because at a page area 360 px wide such a line broke after
+ * „→” and put the action under the condition from the left of its text anyway, so the phone layout gave
+ * the two lines no taller a list, and the actions of every rule then read down one column. `action` is
+ * the action with what stands after it: its reason, time and count.
+ */
+function RuleLines({
+  condition,
+  action,
+}: {
+  condition: JoinedCondition;
+  action: ReactNode;
+}) {
+  return (
+    <span className="rule-sentence">
+      <span className="rule-condition">
+        <ConditionLines condition={condition} />
+      </span>
+      <span className="rule-line">
+        <span className="rule-line-cell rule-arrow">→</span>
+        <span className="rule-line-text rule-line-flow">{action}</span>
+      </span>
+    </span>
+  );
+}
+
 type RowProps = {
   parts: ListParts;
   group: RuleGroup;
@@ -340,29 +407,36 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
             ⋮⋮
           </span>
           <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
-          <span className="rule-condition">{sentence.condition}</span>
-          <span className="rule-arrow">→</span>
-          <span className="rule-action">
-            <span
-              className="icon-mask"
-              aria-hidden="true"
-              style={
-                {
-                  "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
-                } as CSSProperties
-              }
-            />
-            {sentence.action}
-          </span>
-          {judged?.reason == null ? null : (
-            <span className="rule-reason">{judged.reason}</span>
-          )}
-          {time === null ? null : <span className="rule-time">{time}</span>}
-          {counts === null ? null : (
-            <span className="rule-count">
-              {countText(counts[each.id] ?? 0)}
-            </span>
-          )}
+          <RuleLines
+            condition={each.condition}
+            action={
+              <>
+                <span className="rule-action">
+                  <span
+                    className="icon-mask"
+                    aria-hidden="true"
+                    style={
+                      {
+                        "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
+                      } as CSSProperties
+                    }
+                  />
+                  {sentence.action}
+                </span>
+                {judged?.reason == null ? null : (
+                  <span className="rule-reason">{judged.reason}</span>
+                )}
+                {time === null ? null : (
+                  <span className="rule-time">{time}</span>
+                )}
+                {counts === null ? null : (
+                  <span className="rule-count">
+                    {countText(counts[each.id] ?? 0)}
+                  </span>
+                )}
+              </>
+            }
+          />
         </RowText>
         <span className="rule-list-controls">
           <Gap onOpen={openRule} />
@@ -457,14 +531,22 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           ⋮⋮
         </span>
         <span className="rule-list-number">{groupNumber(groupIndex)}</span>
-        <span className="rule-list-name">{summary.name}</span>
-        <span className="rule-list-condition">{summary.condition}</span>
-        <span className="rule-list-size">
-          {ruleCountText(summary.ruleCount)}
+        <span className="rule-list-text">
+          <span className="rule-list-title">
+            <span className="rule-list-name">{summary.name}</span>
+            <span className="rule-list-size">
+              {ruleCountText(summary.ruleCount)}
+            </span>
+            {summary.executed === null ? null : (
+              <span className="rule-list-count">
+                {countText(summary.executed)}
+              </span>
+            )}
+          </span>
+          <span className="rule-list-condition">
+            <ConditionLines condition={group.condition} />
+          </span>
         </span>
-        {summary.executed === null ? null : (
-          <span className="rule-list-count">{countText(summary.executed)}</span>
-        )}
       </RowText>
       <span className="rule-list-controls">
         <Gap onOpen={openGroup} />
