@@ -90,7 +90,7 @@ test("„+{n} pkt czeka w pętli” stands where the practice waiting in the ear
 });
 
 test("numeric branch shows its current and next effect and price, while maximum keeps only current effect", () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(
@@ -112,7 +112,7 @@ test("numeric branch shows its current and next effect and price, while maximum 
 });
 
 test("the combat branches show their ranks from the data: Mocniejszy cios has four and Cięższy kop two, and a full branch ends at its last effect", () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const skilled = (id, practice, ranks) => ({
@@ -244,7 +244,7 @@ test("the practice of a run that pays none says what it is and that it will not 
 // of the decimal comma the sentence of a rule takes, and a branch with no number that shows a
 // before-and-after value it does not have.
 test("the four branches of „Opatrywanie małych ran” read their words, values and prices at each rank", () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”"
   // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order"
   const tended = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -307,7 +307,7 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
 // Catches a change to the numerical branches outside „Opatrywanie małych ran” that alters how they
 // read today: their words, their values and their prices as the data give them.
 test("the numerical branches of the other trees read as they do today", () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const skilled = (skill, practice, ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -366,7 +366,7 @@ test("the preview of „Szybki posiłek” reads „do ” before each value abo
 // Catches the words of the two numerical branches of the tree of simple tools, their numbers at each
 // rank and their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands.
 test("the two numerical branches of „Wytwarzanie prostych narzędzi” read their words, values and prices at each rank", () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
   const made = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -406,7 +406,7 @@ const skilledBy = (skill, practice, ranks) => ({
 // of the branches: the costs of „Długi krok” are 1, 1, 2 and those of „Zwiad” one rank at 3.
 test("a tile gives its name, the ranks bought and not bought as dots, its description, the value before and after the purchase, the price of the next rank and the heading of its tier", () => {
   // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
-  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description, „teraz → po kupnie” at a numerical branch, its price, „Kup” and „Cofnij”."
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description from data, „teraz → po kupnie” at a numerical branch, its price, „Kup”, disabled also where points are insufficient, all ranks are bought or the game refuses a purchase (D-200), and „Cofnij”."
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // A numerical branch part-bought: the value before and after and the price of the next rank.
   assert.deepEqual(branchCard(character(200, { longStep: 2 }), "longStep"), {

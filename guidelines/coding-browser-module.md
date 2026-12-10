@@ -282,10 +282,12 @@ Ekran nie wykonuje działań sam: kupno gałęzi, cofnięcie jej stopnia i zatrz
 wychodzą przez `onBuy`, `onTakeBack` i `onStop`, a wpis zamienia je na działania magazynu
 stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
 czasu, zatrzymanie przez `act`, który przed działaniem
-czyta zegar. Przycisk „Kup” idzie za tym, kiedy
-symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): jest wyłączony tylko wtedy, gdy przejście
-ręczne trwa, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
-stopień działa. Funkcje układające tekst, `loopLine` z `team-lines.ts`
+czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
+symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy przejście ręczne trwa, oba są
+wyłączone, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
+stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
+gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez
+kupionego stopnia. Funkcje układające tekst, `loopLine` z `team-lines.ts`
 i `branchTiers` z `character-skills.ts` (rzędy gałęzi drzewa ze słowami ich kafelków,
 które importuje sekcja „Umiejętności” z `character-trees.tsx`), są czystymi funkcjami; nic
 nie rysują, więc ekran może je importować; import czystych funkcji dopuszcza D-265

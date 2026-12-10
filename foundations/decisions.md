@@ -4891,7 +4891,9 @@ The line of steps of „Szybki posiłek” writes „do ” before each value ab
   together and the counters declining by their number; the unit of each value of the line of steps
   in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and
   „Głębsza odnowa” „4 ciosy”, „6 ciosów”; the line of steps of „Szybki posiłek” with „do ”
-  before the value of each step and „0 min skrócenia” with no step bought. For the keyboard
+  before the value of each step and „0 min skrócenia” with no step bought; „od poziomu {n}” in the
+  first line of a branch of a tier above the first, the level of its tier, and none at a branch of
+  the first tier. For the keyboard
   in a real browser, which the tests on a document imitation do not show, and for the layout,
   an agent compares a change
   with the part no test holds:
@@ -4905,12 +4907,6 @@ The line of steps of „Szybki posiłek” writes „do ” before each value ab
     native button; the row of a tree as wide as its text alone; the two areas drawn as one block
     that the phone layout cannot set apart; the line of steps hidden in the phone layout; the
     description of a thing hidden in the phone layout or crossing the column of its thing
-
-  For „od poziomu {n}” at a branch, which no test holds yet, an agent compares a change with the
-  part no test holds:
-  - complies: a branch of the fourth tier reading „od poziomu 4” to a character of level 1
-  - violates: a branch of a tier above the first with no word of its level; the level of the
-    character written in place of the level of the tier
 - **Origin:** none
 
 *Rationale:* the Understanding is the one gain a death never takes, and before this screen the player saw it nowhere, so after losing a character the player saw only what was lost and not what stayed. A branch of a higher tier says from which level it is bought, so the player who reads the trees knows what there is still to grow towards. The predecessor game, loop, has such a screen, with a count of the things known. The screen is for recalling what the player already knows, and with a description under each thing, and where an item and the campfire come from and what they give, it also says what the player knows of each thing, where the area has room for it. Buying stands on Postać, so the same rows do not stand on two screens. Accepted with it: one more screen, and with the discoveries the game has today the collection is short.
@@ -7291,8 +7287,14 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   whatever damage the other clubs of the character hold, „Kopnij” dealing 3 with no item and
   „Odskocz” setting a reduction of 5 for the next strike, each raised by the bought ranks of its
   branch, „Mocniejszy cios” with the stick and with the club, its ranks added to the damage of the
-  piece at the blow; repeated dodges keeping one refreshed reduction, and a strike taking it with
-  its damage floored at zero; the wolf's 24 health, its strike of 7, its rules „Zdrowie poniżej 8 →
+  piece at the blow; „Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie”
+  weakening the creature's next strike, and with no rank of their branch leaving the waiting
+  reduction of a dodge with its practice; a reduction set later replacing the waiting one with its
+  source, the weakening of a strike or a kick giving no practice of the dodge; „Odskocz” with a
+  bought „Kontra” hurting the creature at each dodge, not with a shield in the second hand, though
+  with one in the backpack or one broken earlier in the fight, that damage ending the encounter,
+  wearing no weapon and giving no practice beyond the dodge's; repeated dodges keeping one
+  refreshed reduction, and a strike taking it with its damage floored at zero; the wolf's 24 health, its strike of 7, its rules „Zdrowie poniżej 8 →
   Odskocz; Zawsze → Uderz” and its dodge giving up its action with no protection; a strike with its
   weapon in the main hand taking that weapon, one with an empty main hand and the weapon it names in
   the backpack taking that weapon into the hand and striking in the same turn, leaving the other
@@ -7321,9 +7323,9 @@ The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in comb
   - complies: a dodge of the character answered by a dodge of the wolf, the reduction then taking 5
     off the wolf's next bite; a reduction set in the last turn of an encounter gone at the first
     bite of the next; „Iskra” dealing 12 with the three ranks of „Mocniejsza iskra” bought; „Uderz —
-    Włócznia” dealing the damage of the spear piece in the main hand; the dodge of the character that follows „Uderz” with „Parowanie” giving the practice of „Unik przed ciosem” at the next blow, and „Uderz” with „Parowanie” that follows a dodge giving none
+    Włócznia” dealing the damage of the spear piece in the main hand
   - violates: a wolf dodge consuming the character’s reduction; a reduction left from one encounter
-    lowering the first bite of the next; „Iskra” asking for a target; „Kontra” hurting the creature at a dodge made with a shield in the second hand; two pending reductions added together
+    lowering the first bite of the next; „Iskra” asking for a target
 - **Origin:** none
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a single pending reduction describes the next strike rather than a store of protection. A shield takes a fixed number from a blow, as a dodge does, so the player reads its gain from the number of the piece; it takes it from what the dodge left, and the practice of the dodge grows only where the dodge itself removes damage (D-193). The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; with the rank of the dodge branch the dodge takes all of the wolf's strike but 1; later tuning is a change of data and tests. „Iskra” deals 6 damage as the stick does, and 12 with its branch bought in full, as much as the club of the data deals, so a mage with energy and no weapon strikes as the club does while its energy lasts; the 10 damage and the 3 a rank of the predecessor game would let a mage with no weapon strike harder than the stick and hardly weaker than the club, though a map asks for a weapon stronger than the stick. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are. „Parowanie”, „Podcięcie” and „Kontra” do something other than their trees' other branches, so that the choice of a branch in a combat tree means something. A blow or a kick that weakens the creature's strike is no dodge, so it grows no practice of the dodge. „Kontra” works with no shield alone, so that the player chooses between the shield and the counter.
@@ -7852,9 +7854,9 @@ With the bought branch „Zwiad”, exploration reveals the current tile and its
 
 The screen Postać shows the section „Umiejętności” after a tree is known, and before the first known tree the section is absent. Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli” where the practice waiting in the character's earning loop, the practice „Odbierz” would pay at that moment, gives the tree {n} new points to spend. The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded.
 
-Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”. A fully bought branch keeps its present value if numerical and omits the next value and price. A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch, and a unit that does not inflect, such as „min” or „energii natury”, stays one form.
+The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494). Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description from data, „teraz → po kupnie” at a numerical branch, its price, „Kup”, disabled also where points are insufficient, all ranks are bought or the game refuses a purchase (D-200), and „Cofnij”. „Cofnij”, which takes back the last bought rank of the branch (D-492), is an ordinary button beside „Kup”, standing at every branch and disabled at a branch with no bought rank and wherever the game refuses a purchase (D-200).
 
-The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494). Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description, „teraz → po kupnie” at a numerical branch, its price, „Kup” and „Cofnij”. „Cofnij”, which takes back the last bought rank of the branch (D-492), is an ordinary button beside „Kup”, standing at every branch and disabled at a branch with no bought rank and wherever the game refuses a purchase (D-200).
+A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”. A fully bought branch keeps its present value if numerical and omits the next value and price. A unit after a number that inflects takes its Polish form by the value shown, „1 cios”, „4 ciosy”, „6 ciosów”, „3 obrażenia”, „5 obrażeń”, the forms standing in the data of the branch, and a unit that does not inflect, such as „min” or „energii natury”, stays one form.
 
 The preview of „Szybki posiłek” writes „do ” before a value above 0, as „do 3 min skrócenia”, and its value with no rank bought as „0 min skrócenia”.
 
@@ -7867,10 +7869,15 @@ The preview of „Szybki posiłek” writes „do ” before a value above 0, as
   w pętli” after the name where the practice waiting in the earning loop gives new points, the
   practice of the map run going on included, and nowhere where it gives none or the character is in
   no earning loop; the trees folded at each building of the screen and opened and folded again by a
-  click on the row of a tree; each branch's name, rank and maximum rank and description, „teraz → po
-  kupnie · cena” for a numerical branch, the price alone for „Zwiad”, „Ucisk”, „Druga skóra”,
-  „Rozbłysk” and „Zawierucha” with no before-and-after value, and „Kup” disabled for too few
-  points and for a full branch; a full branch keeping its present value alone; each of the five
+  click on the row of a tree; the tiles of an open tree in tiers from the lowest, each tier under
+  „od poziomu {n}”, a tier the level does not reach greyed with that heading as its reason until the
+  level reaches it; the parts of a branch's tile, its name, ranks, description, „teraz → po kupnie”
+  and „cena {cena}”, as the view computes them, and the drawn tile with its ranks as dots read as
+  the count, „Kup” and „Cofnij”; the price alone for „Obchód”, „Zwiad”, „Ucisk”, „Druga skóra”,
+  „Rozbłysk” and „Zawierucha” with no before-and-after value; „Kup” disabled for too few points,
+  for a full branch and for a tier not reached; a full branch keeping its present value alone;
+  „Cofnij” beside „Kup” at every branch, disabled with no rank bought and while a manual map run
+  goes on, and taking the rank back; each of the five
   spell trees standing as a row at level 1 with its first threshold, a level and a point for each
   threshold reached and „najwyższy” after the last, and „+{n} pkt czeka w pętli” on a spell tree
   where the practice waiting reaches a threshold and nowhere else; the unit of a numerical branch
@@ -7882,19 +7889,19 @@ The preview of „Szybki posiłek” writes „do ” before a value above 0, as
   preview of „Szybki posiłek” with „do ” before each value above 0 and „0 min skrócenia” with no
   rank bought. For the
   heading of the section, the keyboard on the fold of a row in a real browser and the price alone
-  of „Obchód” and „Czysty płomień”, an agent compares a change with the part no test holds:
+  of „Czysty płomień”, an agent compares a change with the part no test holds:
   - complies: the section headed „Umiejętności”; Enter and Space on the fold of the row of a tree
-    opening the tree in the browser, as the browser's own click of a native button; „Obchód” at
-    rank 0 reading its description and „cena 3” with no before-and-after values
+    opening the tree in the browser, as the browser's own click of a native button; „Czysty
+    płomień” at rank 0 reading its description and „cena 3” with no before-and-after values
   - violates: the section standing with no heading „Umiejętności”; a key handler on the fold that
     stops Enter or Space; „false → true” beside „Czysty płomień”
 
-  For the tiles in tiers, the dots of the ranks and „Cofnij”, which no test holds yet, an agent
-  compares a change with the part no test holds:
-  - complies: a tier above the character's level standing greyed under „od poziomu {n}” with its
-    „Kup” inactive; „Cofnij” standing inactive at a branch with no bought rank
-  - violates: „Cofnij” standing only at a branch with a bought rank; the branches of a tree as one
-    list under no headings of tiers, or as a drawing of nodes and lines
+  For the layout of the tiles within a tier, which no test holds, an agent compares a change with
+  the part no test holds:
+  - complies: the three tiles of a tier standing side by side in a wide window and one under another
+    in the phone layout
+  - violates: the tiles of a tier standing side by side in the phone layout, or the screen scrolling
+    to the side there
 - **Origin:** none
 
 *Rationale:* The player sees the current effect and the cost and effect of the next purchase where points are spent. „Szybki posiłek” takes its minutes off the eating of a food only down to one game minute, so a food of few minutes loses less than the ranks give, and „do” keeps the preview from promising a number the game does not give. A tree read as one row in columns with a bar shows at once how far each tree is from its next point, and its words stand where the eye finds them in every row, as in the predecessor game, loop, whose screen of a character was the measure of this one. Folded trees keep all the rows and their bars in sight at once, with fifteen trees and forty-four branches. The mark of the practice waiting in an earning loop tells the player, at the tree, that a point is already earned and waits to be taken; its words say „czeka w pętli” and not „po zatrzymaniu”, as in loop, because „Odbierz” pays that practice too (D-189), and it stands in `text`, as the practice to take stands in the report of D-246, since green says that something works or is active (D-39). Accepted with it: to buy a rank the player opens the tree first, one click more than with the branches always shown; the mark in `text` is easier to miss than a green one; no preview of unknown trees, so a new character in a new game does not announce that it will develop skills; the preview „teraz → po kupnie” needs the value of every kind of effect written in the data; a unit that inflects needs its forms written in the data of the branch beside the one string of a unit that does not, and a branch whose value is a fraction keeps one form, since the Polish forms of a count hold for whole numbers; for a branch without a number the player reads what it gives from its description alone; and the tile of a fully bought branch holds less than the others. Tiles in tiers show what the character holds, what it can buy and what a further level opens, where a longer list of branches stays a list; „Cofnij” stands at every branch, so a tile does not change its shape after the first purchase.
@@ -8128,11 +8135,12 @@ The player takes back the last bought rank of a branch with a control at that br
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-200 · derives from D-493
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
-  - complies: a rank bought for 2 points taken back while a manual map run waits in a pause, the 2
-    points free again, the map run keeping the skills of its start
-  - violates: a take-back that costs practice or game time; one control that takes back every rank of
-    a tree at once
+- **Verification:** tests: the points of the rank taken back returning to the character, the
+  practice staying, and one branch of one character alone losing one rank; „Cofnij” at its branch
+  on the screen Postać, taken beside a map run that waits in a pause and refused while one goes on;
+  the take-back taken at a character whose map run waits or has ended, that map run and „Restart”
+  keeping the skills of its start and the next map run starting without the rank; and at a character
+  in an earning loop, the map run going on keeping the rank and the next one starting without it.
 - **Origin:** none
 
 *Rationale:* The points of a skill buy less than its whole tree, so a character specialises, and a pick that cannot be undone would make a wrong choice final. Taking back one rank works as the purchase does, in the other direction, and corrects one choice without rebuilding the tree. Taking back costs nothing, so the player tries layouts of branches freely; where play shows that a choice of a branch weighs nothing, a price comes in later.
@@ -8145,9 +8153,11 @@ The points that all the levels of a character skill give buy less than its whole
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
+- **Verification:** tests: in every tree of the data the points of all the levels buying less than
+  the whole tree. For the aim of about two thirds, which no test holds, an agent compares a change
+  with the decision:
   - complies: a tree whose branches cost 11 points in all getting 7 points over all its levels
-  - violates: a tree whose points from all its levels buy every rank of every branch
+  - violates: a new tree whose branches cost 9 points in all getting 2 points over all its levels
 - **Origin:** none
 
 *Rationale:* The game is to give variety and combinations; two characters of one archetype that end with the same tree give neither, and taking back a rank keeps a choice of a branch from being final.
@@ -8160,11 +8170,12 @@ A character buys a rank of a branch only while its level of the branch's charact
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-200
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
-  - complies: a rank of a branch of the tier of level 4 refused at level 3 with the points to pay it,
-    and bought at level 4
-  - violates: a branch opened by the points spent in its tree; a rank bought below the tier of its
-    branch; „Tańsza zawierucha” refused to a character without „Zawierucha”
+- **Verification:** tests: a rank refused below the level of its tier with the points to pay it, and
+  bought at that level; the level coming from practice, level 1 below the first threshold, and not
+  rising with the points spent. For the purchase of a branch without the branch it acts on, which no
+  test holds, an agent compares a change with the decision:
+  - complies: „Tańsza zawierucha” bought by a character without „Zawierucha”
+  - violates: „Tańsza zawierucha” refused to a character without „Zawierucha”
 - **Origin:** none
 
 *Rationale:* Tiers opened by the level of the skill make a tree deeper than a longer list of branches does: a further level opens something new, and the strong branches stand high. The level comes from practice, so taking back a rank never closes a branch bought higher, and the take-back works as the purchase does, in the other direction.
@@ -8196,10 +8207,9 @@ Each branch stands in the tier of the level of its character skill given after i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-494
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
-  - complies: „Zwiad” bought from level 5 of „Eksploracja” and refused at level 4
-  - violates: „Ucisk” bought at level 1; the level of a tier written into the code of the simulation
-    rather than into the data
+- **Verification:** tests: the level of the tier of each branch in the data of the character skills,
+  and the order of the branches of each tree by it; a rank of a branch refused below its tier and
+  bought at it.
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438).
@@ -8212,11 +8222,12 @@ Each rank of a branch below lowers the nature energy of the spell named, never b
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
-  - complies: two ranks of „Tańszy płomyk” making „Zapal — ognisko” cost 4 nature energy, with
-    „Czysty płomień” too
-  - violates: „Tańszy płomyk” leaving the price of „Zapal — ognisko” of a character with „Czysty
-    płomień” as it was; a spell whose price falls below 0
+- **Verification:** tests: the amount each rank of each of the five branches takes off its spell and
+  their prices in the data; „Tańszy płomyk” lowering „Zapal — ognisko” and „Zapal — {rzecz}”, with
+  „Czysty płomień” too, and „Zapal” with no target costing no nature energy. For the floor of 0,
+  which no test holds, an agent compares a change with the decision:
+  - complies: a spell whose price the ranks of a branch would take below 0 costing 0
+  - violates: a spell whose price falls below 0
 - **Origin:** none
 
 *Rationale:* these branches deepen the spell trees with numbers and no new action, and each takes a part of the price of one spell, as „Tańsza otulina” does for „Otul”, so a mage whose energy runs short carries out that spell more often.
@@ -8229,9 +8240,9 @@ Each rank of a branch gives the effect below, and the ranks of a branch cost the
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-144 · derives from D-191
-- **Verification:** an agent compares a change with the decision, which no test holds yet:
-  - complies: two ranks of „Parowanie” taking 4 damage off the wolf's blow after a strike
-  - violates: „Podcięcie” bought for 1 point; „Kontra” dealing 5 damage for each rank
+- **Verification:** tests: what one rank and two ranks of „Parowanie” and one rank of „Podcięcie”
+  take off the creature's blow, what one rank and two ranks of „Kontra” deal at a dodge, and the
+  amount of a rank of „Podcięcie” and the prices of the three branches in the data.
 - **Origin:** none
 
 *Rationale:* „Parowanie”, „Podcięcie” and „Kontra” do something other than the other branches of their trees, so that the choice of a branch in a combat tree means something. „Kontra” deals little beside a weapon, so that a dodge does not take the place of a strike.
@@ -13903,16 +13914,14 @@ On a map whose data name a creature for the record, the game remembers in the br
   change of the program and the death of a character, raised by a judging that took more and left
   as it was by one that took less, and showing nothing where the creature's health or blow differ
   from those it was made at; every judging of a character erased, on every map, by a change of its
-  gear that the player makes on the screen Postać. For a take-back of a rank, which no test holds
-  yet, and for what a change with which the character comes
-  back from a map run and the death of a character with no practice that takes its gear leave, an
-  agent compares a change with the part no test holds yet:
+  gear that the player makes on the screen Postać, and by a take-back of a rank, the same rank
+  bought again bringing none back. For what a change with which the character comes back from a map
+  run and the death of a character with no practice that takes its gear leave, which no test holds
+  yet, an agent compares a change with the part no test holds yet:
   - complies: a map run of an earning loop in which a strike took a stick into an empty hand, and
     the death of a character with no practice and no use of the resurrection left, erasing no
     judging of that character
-  - violates: a judging erased by a change with which the character came back from a map run; a
-    judging that stands after the player took back a rank of its character, or that stands again
-    after the rank is bought again
+  - violates: a judging erased by a change with which the character came back from a map run
 - **Origin:** none
 
 *Rationale:* the game remembers a judging so that its result stands at a return to the card with no judging again, and the card of a map has the result of each character and program judged to show. It is remembered for a character, since a judging depends on the character's bought ranks. The badge stands at twelve of twelve alone, since the earning loop draws further seeds and a program that does not solve one of the twelve meets seeds like it. A result judged with more of an item than the chest now holds promises what the earning loop will not get, so the badge goes out while the result stays and tells how the program did with that stock; more in the chest leaves it true. A change of the program makes the result speak of another program, and a death that takes all the practice makes it speak of another character, after which the badge would lie at the worst moment; the next judging replaces the result, so it needs no limit of time. A take-back removes a rank that the judged program may have rested on, so it erases as a change of gear does, and buying the rank back brings no erased judging back. Accepted with it: the badge and the count are missing on another device, in a browser whose data were cleared and, for the game whose save the server refused, in the refused browser, until the next judging there (D-441); a remembered result grows old with no sign when the character buys a rank, so what erases a judging is not symmetric; one more state of the result on the screen, the note on the stock; the player loses how the programs did with the character before a death that took its practice; one more place in the code that erases judgings. A change of the gear that the player makes on the screen Postać makes the result speak of gear the character no longer holds, so the badge does not stand beside a character that took off its stick; accepted with it: after each such change the player judges anew at each map, with one click on the card. A change with which the character comes back from a map run erases none, since otherwise the first map run of an earning loop in which a strike takes a stick into an empty hand, or a pocket is used, would take the badge „szczelny: 12 z 12” off the cards of the maps until a new judging; accepted with it: the badge may stand beside a result judged with full pockets while the character enters with empty ones, so the result promises more than the map run gets. The lair stands in the game with a number and not as a wall alone: the most of the bear's health that a program took is a measure of the game's own rules, grows with the player's work and pretends to no level to pass. The record is the most any judging took, so it does not fall when the player changes a program or a character dies, and it is bound to the creature's numbers, so it never stands beside a creature it was not made against. Accepted with it, for the record: it can show the result of a program that no longer exists; another device and a browser whose data were cleared show no number until a judging there (D-441); it does not say what the present program can do, which shows only at its judging in „Kto idzie”.
@@ -14183,14 +14192,14 @@ The count is a part of the stored form of a judging, whose version rises with it
   the character in the game state, and gone, on every map of that character and no other, after a
   change of the gear the player made; a value stored without the count, under the key of the version
   before, showing nothing; the opening removing the values of this game whose count stands above
-  that of their character in the loaded game. For a take-back, and for the counts that a purchase, a
-  refused change, a refill of a slot or a „Załóż” in a map run, the return of a character from a map
-  run and the death that takes its gear leave as they are, which no test holds yet, an agent
-  compares a change with the decision:
-  - complies: a take-back of a rank raising the count of its character by one; a map run of an
-    earning loop in which a strike took a stick into an empty hand leaving the count where it was
-  - violates: a count that rises at the purchase of a rank, at the return of a map run, at a refill
-    of a slot or at a refused act; a second count of take-backs beside this one
+  that of their character in the loaded game; one higher after each take-back of a rank, and none at
+  a purchase or a refused act. For the counts that a refill of a slot or a „Załóż” in a map run, the
+  return of a character from a map run and the death that takes its gear leave as they are, which no
+  test holds yet, an agent compares a change with the decision:
+  - complies: a map run of an earning loop in which a strike took a stick into an empty hand leaving
+    the count where it was
+  - violates: a count that rises at the return of a map run or at a refill of a slot; a second count
+    of take-backs beside this one
 - **Origin:** none
 
 *Rationale:* the badge beside a character must not stand after the player took off the stick the program was judged with (D-440), and it must not depend on which tab, device or page made the change. A take-back of a rank and a change of gear do the same to a judging, so they raise one count, and two counts would be held and compared with no difference that the player sees. A count that the game state holds and the stored judging carries is read against the game state at hand, as the content revision (D-442) and the generation number are, so a reload, another tab and another device give the same answer; the count only rises, so a value above the loaded game's own can come only from a save that never reached the server, and the opening removes it. Accepted with it: one more field in the game state and in each stored value; the version of the stored form rises, so the judgings stored before it show nothing once and the player judges anew at each map; an act that is later lost with a refused or an unsent save leaves a judging above the count, which the opening removes.

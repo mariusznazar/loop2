@@ -183,7 +183,8 @@ skrzyni z danych.
 Umiejętności postaci drużyny i postaci przebiegu czyta `characterSkills`:
 tylko umiejętności z predyspozycji archetypu postaci (dla postaci przebiegu
 archetyp jej postaci z drużyny), każda z wprawą od 0 i rangami gałęzi
-własnego drzewa, ranga od 1 do liczby cen gałęzi, kupiona tylko w drzewie,
+własnego drzewa, ranga od 1 do liczby cen gałęzi i tylko wtedy, gdy wprawa
+tej umiejętności sięga poziomu rzędu gałęzi (D-494), kupiona tylko w drzewie,
 które zawiera Zrozumienie, i nie więcej wydanych punktów, niż dały osiągnięte
 progi wprawy (D-191, D-200). Drzewa Zrozumienia i odkrycia (`trees`) są listą
 umiejętności z danych, każda raz (D-195). Wprawę przebiegu i walki czyta

@@ -436,7 +436,7 @@ gate failing.
 
 Where a map fails such a measurement, the change follows first the rule for such failures that the
 document of the change accepted. Without such a rule, or where it does not suffice, the change first
-changes the numbers it brings — thresholds, tiers, prices, branches and their tiers, also those of a map
+changes the numbers it brings — thresholds, prices, branches and their tiers, also those of a map
 it adds or changes — by the smallest change, and says so in the request for the merge. Where that does
 not suffice, the change stops in a blocked request and asks the human. The numbers of a map the change
 does not change, and a reference program beyond what the change itself changes, are never changed. This
