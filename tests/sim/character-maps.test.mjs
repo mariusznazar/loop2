@@ -86,7 +86,7 @@ test("a manual map run of a map another character completed pays its character a
   assert.deepEqual(characterOf(after, OLA).completedMaps, []);
   assert.deepEqual(after.solvedMaps, ["forestEdge", "forest"]);
 
-  // One use of the resurrection is spent, so a first completion of a new map would return it.
+  // One use of the resurrection is spent: a first completion of an unsolved map would return it.
   const spent = {
     ...after,
     team: {
