@@ -1137,8 +1137,12 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
   w `danger` (D-217); przy postaci w pętli zarobkowej wiersz
   pętli w `text` z „Zatrzymaj” (D-244); „Program:” w `text-label` z listą
   programów; „Wejdzie: …” i „Wejdzie: nic” w `text-secondary`; ostrzeżenie
-  o przyciętym planie w `warning` (D-188); „Wejdź” w głównym wyglądzie (D-274);
-  „Puść w pętlę” zwykłym przyciskiem, a obok „Pętla nic nie zarobi do
+  o przyciętym planie w `warning` (D-188); linia o wprawie za mapę w
+  `text-secondary` zaraz nad „Wejdź”, „Za pierwsze rozwiązanie tej mapy dostanie
+  wprawę.” albo „Tę mapę już rozwiązała: przejście nie da jej wprawy.” (D-329,
+  D-489); „Wejdź” w głównym wyglądzie (D-274);
+  „Puść w pętlę” zwykłym przyciskiem, tylko przy postaci, która mapę sama
+  rozwiązała (D-490), a obok „Pętla nic nie zarobi do
   skrzynki” w `warning`, gdy lista „Wynieś” jest pusta (D-326); zdanie
   o przejściu ręcznym, które czeka albo się skończyło, pod wyłączonymi
   przyciskami każdej postaci, w `text-secondary` (D-287); jego druga część,
