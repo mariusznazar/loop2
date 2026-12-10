@@ -496,6 +496,9 @@ function useOpenField(
     cursor: number | null,
     at: ConditionPath = row,
   ): void => setShown({ key: openKey, active, row: at, cursor });
+  // A row just added stands only once the page draws the program that holds it, a moment later on the
+  // screen of a map run; until then the window draws the first row, and the focus waits.
+  const settled = current.row === null || row.join() === current.row.join();
   return {
     openKey,
     requested,
@@ -504,6 +507,7 @@ function useOpenField(
     fields,
     active: current.active,
     cursor: current.cursor,
+    settled,
     show,
   };
 }
@@ -544,8 +548,9 @@ export function RulePanelView({
   const index = open?.ruleId === null ? null : ruleIndex;
   const condition = rule?.condition ?? group?.condition;
   const action = rule?.action ?? null;
+  const opened = useOpenField(open, condition, rule);
   const { openKey, requested, row, single, fields, active, cursor, show } =
-    useOpenField(open, condition, rule);
+    opened;
   // The name typed into the group's name field while it has the focus; null while it has none.
   const [name, setName] = useState<string | null>(null);
 
@@ -573,7 +578,7 @@ export function RulePanelView({
       pendingFocus.current = openKey === "" ? null : requested;
     }
     const wanted = pendingFocus.current;
-    if (wanted === null || wanted !== active) return;
+    if (wanted === null || wanted !== active || !opened.settled) return;
     const target =
       wanted === "number"
         ? numberInput.current

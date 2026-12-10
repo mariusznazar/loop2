@@ -48,9 +48,11 @@ function programWith(condition, action, groupCondition = ALWAYS) {
 /**
  * The window drawn in a root of its own and opened on `open`, as the program panel opens it, with a
  * page that takes each program the window hands over and draws the window again with it; `commits`
- * keeps those programs in order.
+ * keeps those programs in order. With `later`, the page draws the new program a moment after the
+ * window hands it over, as the screen of a map run does, so the window is drawn once more with the
+ * program before the change.
  */
-async function mountWindow({ root }, program, open) {
+async function mountWindow({ root }, program, open, { later = false } = {}) {
   const page = { program, commits: [], closed: 0 };
   const element = root.ownerDocument.createElement("div");
   const reactRoot = createRoot(element);
@@ -65,7 +67,8 @@ async function mountWindow({ root }, program, open) {
           onCommit(next) {
             page.commits.push(next);
             page.program = next;
-            draw(open);
+            if (later) setTimeout(() => draw(open));
+            else draw(open);
           },
           onClose() {
             page.closed += 1;
@@ -810,5 +813,47 @@ test("the indent of a list in a list grows to the fourth list and no further; a 
       declared(page, brackets[2], "border-left"),
       "its line is the line of a bracket",
     );
+  });
+});
+
+/** Lets a page that draws a moment later draw. */
+const drawnLater = () =>
+  inAct(() => new Promise((done) => setTimeout(done, 10)));
+
+// Breaks: a window whose page draws the new program a moment later, as the screen of a map run does,
+// opening the first row in the meantime and keeping it open once the new row stands, so the pick that
+// follows changes the first row; the focus going into the first row's pick and then to the page.
+test("where the page draws the new program a moment later, „+ warunek” and „+ nawias” still open the new row with the focus on its pick, and the pick that follows changes the new row", async () => {
+  // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(COLD, EXPLORE),
+      { groupId: 1, ruleId: 1 },
+      { later: true },
+    );
+    await press(addButton(topList(page.root), "+ warunek"));
+    await drawnLater();
+    assert.deepEqual(
+      openRows(page.root).map((row) => row.textContent),
+      ["Zawsze"],
+    );
+    assert.equal(openRows(page.root)[0], rowsOf(page.root)[1]);
+    assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
+    await press(cellNamed(openPart(page.root), "Sytość poniżej"));
+    await drawnLater();
+    assert.deepEqual(shown.commits.at(-1).groups[0].rules[0].condition, {
+      connective: "all",
+      parts: [COLD, { kind: "satietyBelow", value: 50 }],
+    });
+
+    await press(addButton(topList(page.root), "+ nawias"));
+    await drawnLater();
+    const [newRow] = openRows(page.root);
+    assert.ok(
+      newRow !== undefined && bracketsOf(page.root)[0].contains(newRow),
+      "the row of the new bracket stands open",
+    );
+    assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
   });
 });
