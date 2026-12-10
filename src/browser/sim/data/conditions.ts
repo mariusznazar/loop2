@@ -44,6 +44,24 @@ export const CONDITION_SECTIONS = [
 
 export type ConditionSectionId = (typeof CONDITION_SECTIONS)[number];
 
+export type ConnectiveDef = {
+  /** The label of its half of the switch of a list of conditions. */
+  label: string;
+  /** The word at the start of a line of a row of the list. */
+  word: string;
+};
+
+/**
+ * The two connectives of a list of conditions (D-491): „wszystkie” is AND, „którykolwiek” is OR.
+ * They are no conditions, so they stand beside the closed list and not in it.
+ */
+export const CONNECTIVES = {
+  all: { label: "wszystkie", word: "i" },
+  any: { label: "którykolwiek", word: "lub" },
+} as const satisfies Record<string, ConnectiveDef>;
+
+export type ConnectiveId = keyof typeof CONNECTIVES;
+
 /**
  * The closed list of conditions. „Tu leży mniej niż” names a resource of the map, „Zapas poniżej”
  * an item of the backpack, „Puste” a place of the gear; the conditions on the campfire name none — the

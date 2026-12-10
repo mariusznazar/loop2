@@ -52,6 +52,7 @@ import type {
   GroupId,
   Hex,
   ItemId,
+  JoinedCondition,
   MapRun,
   Program,
   ProgramRule,
@@ -320,6 +321,24 @@ export function conditionHolds(
     case "awayFromCampfire":
       return campfireHere(run) === undefined;
   }
+}
+
+/**
+ * Whether a condition of one or of several holds now (D-491): a list „wszystkie” where every part of
+ * it holds, a list „którykolwiek” where some part does, and a condition of the closed list as
+ * `conditionHolds` gives.
+ */
+export function joinedConditionHolds(
+  run: RunView,
+  condition: JoinedCondition,
+  context?: ConditionContext,
+): boolean {
+  if ("kind" in condition) return conditionHolds(run, condition, context);
+  const holds = (part: JoinedCondition) =>
+    joinedConditionHolds(run, part, context);
+  return condition.connective === "all"
+    ? condition.parts.every(holds)
+    : condition.parts.some(holds);
 }
 
 /** The tile a walk to a resource heads for: the nearest revealed tile holding some of it. */

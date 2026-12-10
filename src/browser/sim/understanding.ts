@@ -25,6 +25,7 @@ import type {
   Condition,
   GameState,
   ItemId,
+  JoinedCondition,
   MapId,
   MapRun,
   Program,
@@ -199,6 +200,55 @@ export function conditionInRepertoire(
 }
 
 /**
+ * Whether a condition of one or of several lies in the repertoire: every condition of the closed
+ * list in it, with its target, whatever the connectives (D-491, D-126, D-127).
+ */
+export function joinedConditionInRepertoire(
+  repertoire: Repertoire,
+  condition: JoinedCondition,
+): boolean {
+  return "kind" in condition
+    ? conditionInRepertoire(repertoire, condition)
+    : condition.parts.every((part) =>
+        joinedConditionInRepertoire(repertoire, part),
+      );
+}
+
+/**
+ * The name of what the repertoire lacks of a condition of the closed list, as the player sees it: its
+ * kind by its label, or, where the kind is held, its target by its name; null where it lies inside.
+ */
+function lackedByCondition(
+  repertoire: Repertoire,
+  condition: Condition,
+): string | null {
+  if (conditionInRepertoire(repertoire, condition)) return null;
+  if (repertoire.conditions.includes(condition.kind)) {
+    if (condition.kind === "hereBelow")
+      return RESOURCES[condition.resource].name;
+    if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
+      return ITEMS[condition.item].name;
+  }
+  return CONDITIONS[condition.kind].label;
+}
+
+/**
+ * The first part of a condition of one or of several that lies outside the repertoire, in the order
+ * the row reads, into brackets, named as the player sees it; null where the condition lies inside.
+ */
+export function undiscoveredConditionPart(
+  repertoire: Repertoire,
+  condition: JoinedCondition,
+): string | null {
+  if ("kind" in condition) return lackedByCondition(repertoire, condition);
+  for (const part of condition.parts) {
+    const lacked = undiscoveredConditionPart(repertoire, part);
+    if (lacked !== null) return lacked;
+  }
+  return null;
+}
+
+/**
  * Whether an action, with the resource or the item it names, lies in the repertoire; an action that
  * takes an item by its pair of verb and item, open to the predispositions of the repertoire.
  */
@@ -319,18 +369,8 @@ export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
  */
 function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
   const { condition, action } = rule;
-  if (!repertoire.conditions.includes(condition.kind))
-    return CONDITIONS[condition.kind].label;
-  if (
-    condition.kind === "hereBelow" &&
-    !repertoire.items.includes(condition.resource)
-  )
-    return RESOURCES[condition.resource].name;
-  if (
-    (condition.kind === "itemBelow" || condition.kind === "itemAtLeast") &&
-    !repertoire.items.includes(condition.item)
-  )
-    return ITEMS[condition.item].name;
+  const lacked = undiscoveredConditionPart(repertoire, condition);
+  if (lacked !== null) return lacked;
   if (!repertoire.actions.includes(action.kind))
     return ACTIONS[action.kind].label;
   if (
