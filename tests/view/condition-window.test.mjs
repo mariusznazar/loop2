@@ -1267,6 +1267,7 @@ function staircase(depth, level = 1) {
 // fourth level or above drawn as a deeper one.
 test("the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its line on that list's line, with its depth written at its top", async () => {
   // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, in the window with „poziom {n}” at its top."
   // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
   await withPage(async (page) => {
     await mountWindow(page, programWith(staircase(6), EXPLORE), {

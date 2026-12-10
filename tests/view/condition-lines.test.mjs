@@ -222,8 +222,9 @@ test("a rule of one condition draws it on a line and „→ …” under it, and
 });
 
 // Catches the indent of a deep bracket growing without end: the lines of two brackets past the limit
-// standing one column apart.
+// standing one column apart; and the indent stopping at another list than the fourth.
 test("in the row the indent stops growing: the lines of brackets past the limit share the columns of the one before", async () => {
+  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in"
   // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
   await withPage(async (page) => {
     let deep = all(STICKS, BERRIES);
@@ -241,6 +242,11 @@ test("in the row the indent stops growing: the lines of brackets past the limit 
       "the deepest line has fewer columns than lists",
     );
     assert.equal(widths.at(-1), widths.at(-3), "two levels apart, one column");
+    assert.deepEqual(
+      widths,
+      [1, 2, 3, 4, 4, 4, 4, 4, 4],
+      "the first row of each of eight lists, then the second of the last: a column for each list up to the fourth, none past it",
+    );
     assert.match(
       drawn(linesIn(rowOf(root, 1)).at(-3)).at(-1),
       /^\(/,

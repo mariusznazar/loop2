@@ -283,8 +283,8 @@ function DropLine({ drag, item = false }: { drag: RuleDrag; item?: boolean }) {
 /**
  * The lists of a condition that stand set in, a column each, the whole condition counting as the first,
  * as many as the window sets in (`INDENTED_LEVELS` in `condition-field.tsx`): measured in a row at a
- * page area 360 px wide, the text of the fourth list keeps 148 px, which holds on one line the name of
- * every condition of the closed list but „Zostało mniej niż — ognisko”, and a fifth would keep 120 px,
+ * page area 360 px wide, the text of the fourth list keeps 140 px, which holds on one line the name of
+ * every condition of the closed list but „Zostało mniej niż — ognisko”, and a fifth would keep 112 px,
  * too narrow for „Temperatura poniżej” (D-396). A deeper list stands in the columns of the one it is
  * in, its „(” opening its text.
  */
