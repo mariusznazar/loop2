@@ -1,0 +1,6 @@
+[32m09:58:41 (20792) INFO Instrumenter[39m Instrumented 3 source file(s) with 92 mutant(s)
+All files      | 100.00 |  100.00 |       89 |         3 |          0 |        0 |        0 |
+ game.ts       | 100.00 |  100.00 |       26 |         0 |          0 |        0 |        0 |
+ loop.ts       | 100.00 |  100.00 |       20 |         3 |          0 |        0 |        0 |
+ saved-game.ts | 100.00 |  100.00 |       43 |         0 |          0 |        0 |        0 |
+[32m10:06:51 (20792) INFO MutationTestExecutor[39m Done in 8 minutes and 12 seconds.
