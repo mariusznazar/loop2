@@ -63,8 +63,11 @@ test("a take-back returns the points of the last rank, and a branch with no rank
     skillProgress(character(state).skills, "smallItemGathering").points;
   assert.equal(points(start), 3, "precondition: three points at practice 160");
 
-  const twice = buyBranch(buyBranch(start, 1, "keenEye").state, 1, "keenEye")
-    .state;
+  const twice = buyBranch(
+    buyBranch(start, 1, "keenEye").state,
+    1,
+    "keenEye",
+  ).state;
   assert.equal(branchRank(character(twice).skills, "keenEye"), 2);
   assert.equal(points(twice), 1);
   const once = takeBackBranch(twice, 1, "keenEye").state;
@@ -83,16 +86,22 @@ test("a take-back returns the points of the last rank, and a branch with no rank
 
 // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
 test("a take-back is refused while a manual map run goes on, and changes nothing", () => {
-  const bought = buyBranch(characterAt("smallItemGathering", 160), 1, "keenEye")
-    .state;
+  const bought = buyBranch(
+    characterAt("smallItemGathering", 160),
+    1,
+    "keenEye",
+  ).state;
   const going = withRunGoing(bought);
   assert.equal(takeBackBranch(going, 1, "keenEye").state, going);
 });
 
 // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”"
 test("a take-back in a paused map run is taken, and the run keeps the skills of its start", () => {
-  const bought = buyBranch(characterAt("smallItemGathering", 160), 1, "keenEye")
-    .state;
+  const bought = buyBranch(
+    characterAt("smallItemGathering", 160),
+    1,
+    "keenEye",
+  ).state;
   const paused = { ...withRunGoing(bought), paused: true };
   const taken = takeBackBranch(paused, 1, "keenEye").state;
   assert.equal(branchRank(character(taken).skills, "keenEye"), 0);
@@ -131,4 +140,76 @@ test("the take-back changes the one character alone", () => {
     after.team.characters.filter((entry) => entry.id !== 1),
     others,
   );
+});
+
+// Catches a take-back that removes every rank of the tree, as `ranks = {}` would: D-492 rejects one
+// control that takes back every rank of a tree at once (its Verification names that as a violation).
+test("a take-back of one branch keeps the other branch of its tree bought", () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  let state = characterAt("smallItemGathering", 280);
+  assert.equal(
+    skillProgress(character(state).skills, "smallItemGathering").points,
+    4,
+    "precondition: four points at practice 280",
+  );
+  state = buyBranch(state, 1, "keenEye").state;
+  state = buyBranch(state, 1, "patrol").state;
+  assert.equal(
+    branchRank(character(state).skills, "patrol"),
+    1,
+    "precondition",
+  );
+
+  const taken = takeBackBranch(state, 1, "keenEye").state;
+  assert.equal(branchRank(character(taken).skills, "keenEye"), 0);
+  assert.equal(branchRank(character(taken).skills, "patrol"), 1);
+  assert.equal(
+    skillProgress(character(taken).skills, "smallItemGathering").points,
+    1,
+    "the rank of keenEye's one point comes back, and patrol's three stay spent",
+  );
+});
+
+// Catches a take-back that acts on the first character of the team whatever the id, since the take-back
+// names character 2 and character 1 holds no rank to take back.
+test("a take-back names its character: it takes back the rank of character 2 and leaves character 1", () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  const start = characterAt("smallItemGathering", 160);
+  const bought = buyBranch(start, 2, "keenEye").state;
+  assert.equal(
+    branchRank(character(bought, 2).skills, "keenEye"),
+    1,
+    "precondition",
+  );
+  assert.equal(
+    branchRank(character(bought, 1).skills, "keenEye"),
+    0,
+    "precondition",
+  );
+
+  const taken = takeBackBranch(bought, 2, "keenEye").state;
+  assert.equal(branchRank(character(taken, 2).skills, "keenEye"), 0);
+  assert.equal(character(taken, 2).judgingResets, 1);
+  assert.equal(character(taken, 1).judgingResets, 0);
+  assert.equal(
+    character(taken, 1),
+    character(bought, 1),
+    "character 1 is the same entry",
+  );
+});
+
+test("a take-back refuses an unknown character even where a rank is bought, and changes nothing", () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  const bought = buyBranch(
+    characterAt("smallItemGathering", 160),
+    1,
+    "keenEye",
+  ).state;
+  assert.equal(
+    branchRank(character(bought).skills, "keenEye"),
+    1,
+    "precondition",
+  );
+  assert.equal(takeBackBranch(bought, 99, "keenEye").state, bought);
+  assert.equal(branchRank(character(bought).skills, "keenEye"), 1);
 });
