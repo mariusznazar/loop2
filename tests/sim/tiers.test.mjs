@@ -67,8 +67,14 @@ const TIERS = {
     ["cleanFlame", 4],
     ["cheaperFlame", 5],
   ],
-  oneHandedCombat: [["strongerStrike", 1]],
-  kicking: [["heavierKick", 1]],
+  oneHandedCombat: [
+    ["strongerStrike", 1],
+    ["parry", 5],
+  ],
+  kicking: [
+    ["heavierKick", 1],
+    ["legSweep", 4],
+  ],
   dodging: [["agileDodge", 1]],
   eating: [
     ["quickMeal", 1],

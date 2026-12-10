@@ -158,6 +158,12 @@ export type BranchEffect =
   | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
   /**
+   * Weakens the creature's next damaging strike after the actions named carry out a blow, by `amount` for
+   * each rank, as „Odskocz” sets its reduction; the strike takes it, and it gives no practice of the dodge
+   * (D-144, D-498).
+   */
+  | { kind: "weakening"; actions: readonly ActionId[]; amount: number }
+  /**
    * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
    */
   | { kind: "spellEnergy"; actions: readonly ActionId[]; amount: number }
@@ -229,6 +235,13 @@ const DAMAGE_UNIT: UnitForms = {
   one: "obrażenie",
   few: "obrażenia",
   many: "obrażeń",
+};
+
+/** The unit of points of damage less after a number: 1 obrażenie mniej, 2 obrażenia mniej, 5 obrażeń mniej. */
+const DAMAGE_LESS_UNIT: UnitForms = {
+  one: "obrażenie mniej",
+  few: "obrażenia mniej",
+  many: "obrażeń mniej",
 };
 
 /** The unit of blows after a number: 1 cios, 2 ciosy, 5 ciosów. */
@@ -379,6 +392,15 @@ export const BRANCHES = {
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
   },
+  parry: {
+    skill: "oneHandedCombat",
+    tier: 5,
+    name: "Parowanie",
+    description: "Cios bronią osłabia następny cios stworzenia",
+    costs: [2, 3],
+    effect: { kind: "weakening", actions: ["strike"], amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
+  },
   heavierKick: {
     skill: "kicking",
     tier: 1,
@@ -387,6 +409,15 @@ export const BRANCHES = {
     costs: [1, 1],
     effect: { kind: "damage", actions: ["kick"], amount: 1 },
     preview: { base: 3, step: 1, unit: DAMAGE_UNIT },
+  },
+  legSweep: {
+    skill: "kicking",
+    tier: 4,
+    name: "Podcięcie",
+    description: "Kopnięcie osłabia następny cios stworzenia",
+    costs: [2, 2],
+    effect: { kind: "weakening", actions: ["kick"], amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
   },
   agileDodge: {
     skill: "dodging",

@@ -13,15 +13,18 @@ import type {
 } from "./types.js";
 
 /**
- * What the turns of an encounter carry from one to the next: the health of both sides, the reduction
- * a dodge left for the next damaging strike, the practice gathered, the character as its gear and
- * backpack stand, its nature energy and its Otulina, the creature's next actions „Zawierucha” takes
+ * What the turns of an encounter carry from one to the next: the health of both sides, the one reduction
+ * waiting for the next damaging strike with whether a dodge set it (D-144), the practice gathered, the
+ * character as its gear and backpack stand, its nature energy and its Otulina, the creature's next
+ * actions „Zawierucha” takes
  * that have not come yet (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
  */
 export type Fight = {
   characterHealth: number;
   creatureHealth: number;
   pendingReduction: number;
+  /** Whether the waiting reduction was set by „Odskocz”, the only one that gives practice of the dodge. */
+  pendingDodge: boolean;
   practice: Practice;
   character: RunCharacter;
   natureEnergy: number;

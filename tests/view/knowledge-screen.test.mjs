@@ -215,7 +215,7 @@ test("the right area lists the known trees in the order of the data, each folded
       [
         ["Eksploracja", "4 gałęzie"],
         ["Zbieranie małych przedmiotów", "4 gałęzie"],
-        ["Kopanie", "1 gałąź"],
+        ["Kopanie", "2 gałęzie"],
       ],
     );
     assert.deepEqual(
@@ -354,6 +354,11 @@ test("the line of steps writes the unit in the form of each value: 3 and 4 obra�
           "bez gałęzi 3 obrażenia",
           "I 4 obrażenia · 1 pkt",
           "II 5 obrażeń · 1 pkt",
+        ],
+        [
+          "bez gałęzi 0 obrażeń mniej",
+          "I 2 obrażenia mniej · 2 pkt",
+          "II 4 obrażenia mniej · 2 pkt",
         ],
         [
           "bez gałęzi 4 ciosy",

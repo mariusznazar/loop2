@@ -154,18 +154,37 @@ function creatureTurn(
   );
   const damage = Math.max(0, afterDodge - shieldReduction(fight.character));
   const characterHealth = Math.max(0, fight.characterHealth - damage);
-  const dodged = Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
+  const dodged =
+    fight.pendingDodge &&
+    Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
   return {
     fight: {
       ...fight,
       character: afterDodge > 0 ? shieldBlow(fight.character) : fight.character,
       characterHealth,
       pendingReduction: 0,
+      pendingDodge: false,
       wrap: struckWrap(fight.wrap),
       practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
     record: { kind: "strike", damage, characterHealth },
   };
+}
+
+/**
+ * The fight after a blow that a bought rank of its branch weakens (D-144, D-498): „Parowanie” after
+ * „Uderz”, „Podcięcie” after „Kopnij”. The weakening replaces the waiting reduction with its source, which
+ * is not a dodge and gives no practice of it. With no rank bought the fight is as it was, and the
+ * waiting reduction stays.
+ */
+function weakenedAfter(
+  fight: Fight,
+  skills: CharacterSkills,
+  action: CombatCharacterAction["action"],
+): Fight {
+  const weakening = skillBonus(skills, "weakening", action.kind);
+  if (weakening === 0) return fight;
+  return { ...fight, pendingReduction: weakening, pendingDodge: false };
 }
 
 /**
@@ -249,12 +268,14 @@ function characterTurn(
               )
             : fight.practice,
       };
+      next = weakenedAfter(next, skills, action);
     } else if ("reducesNextDamageBy" in effect) {
       next = {
         ...fight,
         character: armed.character,
         pendingReduction:
           effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
+        pendingDodge: true,
       };
     } else {
       throw new Error("combat: selected strike has no weapon to strike with");
@@ -353,6 +374,7 @@ export function resolveCombat(
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
     pendingReduction: 0,
+    pendingDodge: false,
     practice: {},
     character: acting.character,
     natureEnergy: run.natureEnergy,
