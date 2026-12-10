@@ -1658,8 +1658,14 @@ test("in a grid the arrow keys move among the cells, two columns of conditions, 
     await key(page.document.activeElement, "ArrowDown");
     assert.equal(at(), "Zapas poniżej");
     await key(page.document.activeElement, "ArrowRight");
-    // The cell is not yet taught to the editor, whose reason and pick for it come with the next slice,
-    // so here it only stands in the order of the grid; the walk goes on from it and leaves its pick out.
+    // „Mam co najmniej” has no item to name in this state: greyed with its reason, and Enter picks nothing.
+    assert.equal(at(), "Mam co najmniej");
+    assert.equal(
+      reasonOf(page.document.activeElement),
+      "nie znasz jeszcze celu",
+    );
+    await key(page.document.activeElement, "Enter");
+    assert.deepEqual(calls, []);
     assert.equal(at(), "Mam co najmniej");
     await key(page.document.activeElement, "ArrowLeft");
     assert.equal(at(), "Zapas poniżej");

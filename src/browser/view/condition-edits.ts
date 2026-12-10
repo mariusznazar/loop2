@@ -47,10 +47,11 @@ export function replaceRule(
 
 /**
  * A new condition of `kind`: a kind that takes a number starts with the data's default, one that
- * names a resource with the first of `resources`, „Zapas poniżej” with the item the data names as
- * its default where `items` holds it, otherwise with the first of `items`. Null where there is
- * nothing to name, and for a kind none of the cases names, so that a kind added to the data before
- * the editor names it gives no condition. „Puste” starts with the first place some item fits (D-459).
+ * names a resource with the first of `resources`, „Zapas poniżej” and „Mam co najmniej” with the item
+ * the data names as their default where `items` holds it, otherwise with the first of `items`. Null
+ * where there is nothing to name, and for a kind none of the cases names, so that a kind added to the
+ * data before the editor names it gives no condition. „Puste” starts with the first place some item
+ * fits (D-459).
  */
 function newCondition(
   kind: ConditionKind,
@@ -69,8 +70,9 @@ function newCondition(
       const resource = resources[0];
       return resource === undefined ? null : { kind, resource, value };
     }
-    case "itemBelow": {
-      const preferred = CONDITIONS.itemBelow.defaultItem;
+    case "itemBelow":
+    case "itemAtLeast": {
+      const preferred = CONDITIONS[kind].defaultItem;
       const item = items.includes(preferred) ? preferred : items[0];
       return item === undefined ? null : { kind, item, value };
     }
@@ -118,8 +120,9 @@ function replaceCondition(
 
 /**
  * The condition switched to `kind` (null index selects the group), with the data's default number;
- * a condition that names a resource takes the first of `resources`, „Zapas poniżej” the item the
- * data names as its default where `items` holds it, otherwise the first of `items`. Null when the
+ * a condition that names a resource takes the first of `resources`, „Zapas poniżej” and „Mam co
+ * najmniej” the item the data names as their default where `items` holds it, otherwise the first of
+ * `items`. Null when the
  * kind is already chosen or there is nothing to name.
  */
 export function withConditionKind(
@@ -175,7 +178,11 @@ export function withConditionItem(
   item: ItemId,
 ): Program | null {
   const previous = conditionAt(program, groupId, index);
-  if (!previous || previous.kind !== "itemBelow" || previous.item === item)
+  if (
+    !previous ||
+    (previous.kind !== "itemBelow" && previous.kind !== "itemAtLeast") ||
+    previous.item === item
+  )
     return null;
   return replaceCondition(program, groupId, index, { ...previous, item });
 }

@@ -495,13 +495,17 @@ export function conditionPick(
   const named = {
     hereBelow: knownResources(state).some((resource) => resource.onMap),
     itemBelow: offeredItems(state).length > 0,
+    itemAtLeast: offeredItems(state).length > 0,
   };
   const cells = (Object.keys(CONDITIONS) as ConditionKind[])
     .filter((kind) => known.includes(kind) || kind === held.kind)
     .map((kind) => {
       const def: ConditionDef = CONDITIONS[kind];
       const reason =
-        (kind === "hereBelow" || kind === "itemBelow") && !named[kind]
+        (kind === "hereBelow" ||
+          kind === "itemBelow" ||
+          kind === "itemAtLeast") &&
+        !named[kind]
           ? PICK_REASONS.noTarget
           : null;
       return {
@@ -609,7 +613,7 @@ function placePick(held: GearPlace): PickCell<GearPlace>[] {
 
 /**
  * The pick of the condition's target: the resources for „Tu leży mniej niż”, the items of the
- * backpack for „Zapas poniżej”, the places of the gear for „Puste”; null for a condition that names
+ * backpack for „Zapas poniżej” and „Mam co najmniej”, the places of the gear for „Puste”; null for a condition that names
  * none. Pure.
  */
 export function conditionTargetPick(
@@ -618,7 +622,7 @@ export function conditionTargetPick(
 ): PickCell<ItemId | GearPlace>[] | null {
   if (held.kind === "hereBelow") return resourcePick(state, held.resource);
   if (held.kind === "emptyPlace") return placePick(held.place);
-  if (held.kind !== "itemBelow") return null;
+  if (held.kind !== "itemBelow" && held.kind !== "itemAtLeast") return null;
   const known = offeredItems(state);
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))
@@ -652,6 +656,7 @@ export function conditionFields(
     ...(conditionNumber(condition.kind) ? (["number"] as const) : []),
     ...(condition.kind === "hereBelow" ||
     condition.kind === "itemBelow" ||
+    condition.kind === "itemAtLeast" ||
     condition.kind === "emptyPlace"
       ? (["conditionTarget"] as const)
       : []),

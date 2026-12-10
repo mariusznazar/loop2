@@ -65,7 +65,7 @@ export function conditionSentence(condition: Condition): string {
       : def.label;
   if (condition.kind === "hereBelow")
     return `${head} · ${targetName(RESOURCES[condition.resource].name)}`;
-  if (condition.kind === "itemBelow")
+  if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
     return `${head} · ${targetName(ITEMS[condition.item].name)}`;
   if (condition.kind === "emptyPlace")
     return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
