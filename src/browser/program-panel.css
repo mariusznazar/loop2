@@ -589,7 +589,8 @@
  * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
  * bracket, a list in a list, stands set in with a line at its left in `text-label`, the colour of the
  * words of the connectives beside it (D-279), up to the fourth list (the rules after the bracket give
- * a deeper one); under each list stand „+ warunek” and „+ nawias”.
+ * a deeper one); under each list stand „+ warunek” and „+ nawias”, and the controls of the rows and of
+ * the lists stand by the rules after them.
  */
 .condition-list {
   display: flex;
@@ -703,6 +704,26 @@
 }
 
 /*
+ * The controls of the rows of a condition, in every layout (D-288; styleguide rule "The window of a
+ * rule and of a rule group"), plain shared buttons and, for a deletion, destructive ones (D-44). At the
+ * end of what the open row unfolds, „↑”, „↓” and „W nawias” stand together and „Usuń warunek” after
+ * them; under the switch of a list of two parts or more its „W nawias”, and at the head of a bracket
+ * its „Usuń nawias”. A line too narrow for them puts the next under the one before.
+ */
+.condition-row-controls,
+.condition-row-moves,
+.condition-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.condition-row-controls {
+  gap: var(--space-xs) var(--space-s);
+}
+
+/*
  * The rows and headers of the rule list in the phone layout (D-396, D-288, D-296): a row of a rule and
  * the header of a group are controls the keyboard reaches, so each holds the touch target of the
  * minimum high and wide. A row is its text alone, and a header its text and „▾”, which folds the
@@ -723,7 +744,7 @@
  * The field „Warunek” in the phone layout: the halves of a switch share its width, the word of a
  * connective stands at the middle of the touch target of its row, and what the open row unfolds takes
  * the width of its list with the column of the words, so the cells of its pick are as wide as those of
- * the other fields.
+ * the other fields; the deletion of a row and of a bracket stands at the right end of its line.
  */
 @media (width < 1280px) {
   .rule-list-header,
@@ -819,6 +840,15 @@
   .condition-open {
     margin-left: calc(-1 * (var(--space-xl) + var(--space-xs)));
     padding-left: var(--space-s);
+  }
+
+  /*
+   * The deletion of a row and of a bracket stands at the right end of its line, apart from the arrows
+   * and „W nawias” at its left, as „Usuń” of the window's bar stands apart from its arrows (D-288).
+   */
+  .condition-row-controls > .destructive,
+  .condition-list-controls > .destructive {
+    margin-left: auto;
   }
 }
 

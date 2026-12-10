@@ -10,7 +10,8 @@
  * target, where it has one; for a group its name and the field „Warunek”. The field „Warunek” is a list
  * of rows (`condition-field.tsx`), one of them open at a time — the first in the order the sentence
  * reads, into brackets, when the window opens, and the one tapped or added by „+ warunek” or „+ nawias”
- * after that, a new row opening on its pick of a condition — with its fields under
+ * after that, a new row opening on its pick of a condition; the field, which makes the edits of the
+ * list, tells the window where the open row stands after „W nawias”, an arrow or a deletion — with its fields under
  * it: the pick of its condition, its number and its target, each only where it has one. The fields
  * follow as those of the open row, then the action and its target, so after a row's last field the
  * window of a rule goes on to the action, and that of a group stays on the row. One field at a time
@@ -45,13 +46,8 @@ import type {
   ProgramRule,
   ResourceId,
 } from "../sim/types.js";
-import type { ConnectiveId } from "../sim/data/conditions.js";
+import type { ConditionPath } from "./condition-edits.js";
 import {
-  type ConditionPath,
-  withConditionConnective,
-} from "./condition-edits.js";
-import {
-  addedPart,
   ConditionField,
   inRow,
   openRowOf,
@@ -637,24 +633,12 @@ export function RulePanelView({
     if (next !== null) onCommit(next);
   }
 
-  /** A half of the switch of the list at `path`: the chosen half changes nothing. */
-  function switchList(path: ConditionPath, connective: ConnectiveId): void {
-    const next = withConditionConnective(
-      program,
-      groupId,
-      index,
-      path,
-      connective,
-    );
-    if (next !== null) onCommit(next);
-  }
-
-  /** „+ warunek” or „+ nawias” of the list at `path`: the new row opens on its pick of a condition. */
-  function add(path: ConditionPath, bracket: boolean): void {
-    const added = addedPart(program, groupId, index, path, bracket);
-    if (added === null) return;
-    openRow(added.row);
-    onCommit(added.program);
+  /**
+   * The open row now at `path` after an edit of the list: on the field and the cell it stood on, or
+   * with `keep` false on its pick of a condition, the focus left where the field puts it.
+   */
+  function placeRow(path: ConditionPath, keep: boolean): void {
+    show(keep ? active : "condition", keep ? cursor : null, path);
   }
 
   const fieldRow = (field: RuleField) => (
@@ -720,9 +704,12 @@ export function RulePanelView({
       <ConditionField
         condition={condition}
         open={row}
+        program={program}
+        groupId={groupId}
+        index={index}
+        onCommit={onCommit}
         onOpenRow={openRow}
-        onSwitch={switchList}
-        onAdd={add}
+        onPlaceRow={placeRow}
       >
         {fields.filter(inRow).map(fieldRow)}
       </ConditionField>

@@ -217,10 +217,12 @@ test("the window of a rule reads „Reguła {n.m} w grupie „{nazwa}””, tha
 // backdrop or a modal mark, which would cut the rows above and below it off; the bar of the phone
 // layout drawn in the computer layout; the window framed in `divider`, on `panel` as the column it lies
 // on, so that it reads as a continuation of that column; a shadow of the window, which darkens the
-// text of the rows under its lower edge, which stay in reach, below the threshold of D-42.
-test("the window is a dialog named by its heading, not modal, laid over the rows from directly under its row in a frame of its role and with no shadow, and the computer layout draws no bar", async () => {
+// text of the rows under its lower edge, which stay in reach, below the threshold of D-42; the
+// controls of the rows of a condition hidden with the bar in the computer layout, where the window is
+// the one place a condition is composed.
+test("the window is a dialog named by its heading, not modal, laid over the rows from directly under its row in a frame of its role and with no shadow, and the computer layout draws no bar but draws the controls of the rows of a condition", async () => {
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
-  // decision: D-288 "In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule group in its header, and the window holds none of them."
+  // decision: D-288 "In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule group in its header, and the window holds none of them, while the controls of the rows of a condition stand in the window in every layout, under names other than those of the rule."
   // decision: D-40 "`window-frame` means that this block is a window lying over the screen beneath it"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
@@ -266,6 +268,23 @@ test("the window is a dialog named by its heading, not modal, laid over the rows
       buttonNamed(rowOf(game.root, 1), "Usuń"),
       "„Usuń” stays in the row",
     );
+    const rowControls = shown.querySelector(".condition-row-controls");
+    assert.ok(rowControls, "the open row of the condition has its controls");
+    const controls = [...rowControls.querySelectorAll("button")];
+    assert.deepEqual(
+      controls.map(
+        (button) => button.getAttribute("aria-label") ?? button.textContent,
+      ),
+      ["Warunek w górę", "Warunek w dół", "Warunek w nawias", "Usuń warunek"],
+    );
+    for (let part = rowControls; part !== shown; part = part.parentElement)
+      assert.notEqual(
+        view.getComputedStyle(part).display,
+        "none",
+        "nothing between the window and the controls is hidden",
+      );
+    for (const button of controls)
+      assert.notEqual(view.getComputedStyle(button).display, "none");
   });
 });
 

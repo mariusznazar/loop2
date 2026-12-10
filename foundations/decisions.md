@@ -10241,7 +10241,7 @@ move by a handle with a line showing where they land, by arrows, and between gro
 groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a
 rule do, in every layout; the drag by a handle is for the mouse of a computer.
 
-In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left.
+In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left. There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again.
 
 The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions. The chronicle gives the same sentence in one string.
 
@@ -10253,10 +10253,11 @@ window and below its lower edge stay in sight and are tapped and clicked as befo
 lies over are out of the reach of the keyboard and the mouse while it stands.
 
 In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule
-group in its header, and the window holds none of them. In the phone layout the row of a rule and
-the header of a rule group hold no arrow and no deletion: „↑”, „↓” and „Usuń” of a rule stand in the
-window of the rule, and „↑”, „↓” and the button that deletes the group (D-296) in the window of the
-group.
+group in its header, and the window holds none of them, while the controls of the rows of a
+condition stand in the window in every layout, under names other than those of the rule. In the
+phone layout the row of a rule and the header of a rule group hold no arrow and no deletion: „↑”, „↓”
+and „Usuń” of a rule stand in the window of the rule, and „↑”, „↓” and the button that deletes the
+group (D-296) in the window of the group.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -10279,7 +10280,12 @@ group.
   „Usuń” in the window of a rule and „↑”, „↓” and „Usuń z regułami” in the window of a group, its
   arrows moving the rule or the group one place, across the border of a group too, the window going
   with it, and the stylesheet drawing them in the computer layout in the row and the header and not
-  in the window. For the cells of actions and targets reached by the keyboard, for the phone
+  in the window; the controls of the rows of a condition in the window, in the computer layout too,
+  under names other than „W górę”, „W dół” and „Usuń”: „W nawias” of a row and of a list of two parts
+  or more putting it into a new bracket, the arrows of the open row moving it one place within its
+  list, past a bracket whole, and standing off at its ends, and „Usuń warunek” and „Usuń nawias”
+  deleting at once, the only row of a condition of one row kept. For the cells of actions and
+  targets reached by the keyboard, for the phone
   layout and, until a test holds them, for the field „Warunek” as a list and for a condition of
   several in lines, an agent compares a change with the part no invariant and no test holds:
   - complies: the arrow keys moving among the cells of the action and of its target as they do
@@ -10347,7 +10353,13 @@ panel opens in place all the same, so the editor has one way of opening it on bo
 condition of several stands in lines, since on one line wrapped by the width the border between two
 conditions shows only by the word of the connective. Accepted with it: a rule of several conditions
 is taller, so a program of many such rules is long, most on a phone, where the editor takes the
-whole screen.
+whole screen. The conditions of a rule are put together in its window alone, so the controls of
+their rows stand there in every layout, and they bear names of their own, since in the phone layout
+they stand in one window with the arrows and the deletion of the rule. A row is taken into a bracket
+and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczapa” is made from „Patyk
+i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”. Accepted with it: each
+of these controls lengthens the window on a phone, which a condition of several already makes long
+enough to scroll, and a row goes from one bracket to another only by its deletion and a new pick.
 *Rejected:* the panel beside the list, as in loop, in the column beside the rows on Programy and on
 the screen of a map run, and under the row in the phone layout — the column of the panel takes the
 width of the program on the screen of a map run, 174 px of a browser window 1280 px wide where it has 526
@@ -10386,7 +10398,14 @@ several as one sentence wrapped where the width ends — at a width of 360 px a 
 conditions wraps to four or five lines, an estimate and not a measurement, and the border between
 two conditions shows only by the word of the connective, cheap to undo; the first condition alone
 with „+ 2 warunki”, the whole condition only in the window — the list stays short, but the player
-does not see in it when a rule acts and the row no longer reads as a sentence, cheap to undo.
+does not see in it when a rule acts and the row no longer reads as a sentence, cheap to undo; rows
+of a condition only added and deleted — to take „Patyk i Jagoda” into a bracket the player deletes
+both rows, adds a bracket and picks Patyk and Jagoda again, each time the condition, the number and
+the item, and the order of the rows changes only by a deletion and a new pick, though buttons added
+later are cheap; besides, a row moved from one bracket to another, by a drag or by a button
+„Przenieś do…” — every rebuild done without picking again, at the most work and the most controls,
+and a drag at a width of 360 px already drew a remark from a walk through the game, of rules
+flickering as they were dragged, cheap to undo in the code.
 
 ### D-292 — How does the program editor number rule groups and program rules?
 

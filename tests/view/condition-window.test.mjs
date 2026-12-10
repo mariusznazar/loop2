@@ -19,6 +19,14 @@ const COLD = { kind: "temperatureBelow", value: 36.5 };
 const FIRE_LOW = { kind: "campfireLeftBelow", value: 20 };
 const ONE_STICK = { kind: "itemAtLeast", item: "stick", value: 1 };
 const HUNGRY = { kind: "satietyBelow", value: 40 };
+const FIVE_STICKS = { kind: "itemAtLeast", item: "stick", value: 5 };
+const TWO_BERRIES = { kind: "itemAtLeast", item: "berry", value: 2 };
+const CRAFT_FANG_KNIFE = { kind: "craft", item: "fangKnife" };
+/** „Temperatura poniżej 36,5 °C i (Zostało mniej niż — ognisko 20 min lub Sytość poniżej 40 %) i Mam co najmniej 1 szt. · Patyk”. */
+const ROW_BRACKET_ROW = {
+  connective: "all",
+  parts: [COLD, { connective: "any", parts: [FIRE_LOW, HUNGRY] }, ONE_STICK],
+};
 /** „(Temperatura poniżej 36,5 °C lub Zostało mniej niż — ognisko 20 min) i Mam co najmniej 1 szt. · Patyk”. */
 const COLD_OR_FIRE_AND_STICK = {
   connective: "all",
@@ -141,6 +149,35 @@ const addButton = (list, text) =>
   [...addsOf(list).querySelectorAll("button")].find(
     (button) => button.textContent === text,
   );
+/** A button of `element` by its accessible name: its label where it has one, else its text. */
+const named = (element, name) =>
+  [...(element?.querySelectorAll("button") ?? [])].find(
+    (button) =>
+      (button.getAttribute("aria-label") ?? button.textContent) === name,
+  );
+/** The controls of the open row, which stand in what it unfolds. */
+const rowControls = (root) =>
+  openPart(root)?.querySelector(".condition-row-controls") ?? null;
+const rowControl = (root, name) => named(rowControls(root), name);
+/** The controls of the list `list` as a whole, its own and not those of a bracket in it; null where it has none. */
+const listControls = (list) =>
+  [...list.children].find((child) =>
+    child.matches(".condition-list-controls"),
+  ) ?? null;
+/** What a case reads of a control: its text, its label, whether it is off and its classes. */
+const shape = (button) => [
+  button.textContent,
+  button.getAttribute("aria-label"),
+  button.disabled,
+  button.className,
+];
+/** The words of a row of the field: the sentence of its condition. */
+const textsOf = (rows) => rows.map((row) => row.textContent);
+/** The condition of rule 1 in the last program the window handed the page. */
+function changedCondition(shown) {
+  assert.ok(shown.commits.length > 0, "the window handed the page a program");
+  return shown.commits.at(-1).groups[0].rules[0].condition;
+}
 
 function key(target, name) {
   assert.ok(target, "what the case presses a key on stands");
@@ -705,6 +742,466 @@ test("in the window of a group „+ warunek” appends to the group's condition 
       ["Zawsze"],
     );
     assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
+  });
+});
+
+// Breaks: a control of the rows missing, standing at every row rather than at the open one, or at a
+// list of one part; a control named „W górę”, „W dół” or „Usuń” as those of the rule, which stand in
+// one window with them in the phone layout; „Usuń warunek” or „Usuń nawias” not destructive; an arrow
+// on at an end of its list; the deletion of the only row of a condition, or of a bracket that holds
+// the whole of it, left on.
+test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    assert.ok(rowControls(page.root), "the open row has its controls");
+    assert.deepEqual(
+      [...rowControls(page.root).querySelectorAll("button")].map(shape),
+      [
+        ["↑", "Warunek w górę", true, "button"],
+        ["↓", "Warunek w dół", false, "button"],
+        ["W nawias", "Warunek w nawias", false, "button"],
+        ["Usuń warunek", null, false, "button destructive"],
+      ],
+      "the first row of the bracket, open: its „↑” off",
+    );
+    assert.equal(
+      conditionField(page.root).querySelectorAll(".condition-row-controls")
+        .length,
+      1,
+      "the controls of a row stand at the open row alone",
+    );
+    const top = topList(page.root);
+    const [bracket] = bracketsOf(page.root);
+    assert.deepEqual(
+      [...listControls(top).querySelectorAll("button")].map(shape),
+      [["W nawias", "Lista w nawias", false, "button"]],
+      "the whole condition, which is no bracket, has no „Usuń nawias”",
+    );
+    assert.deepEqual(
+      [...listControls(bracket).querySelectorAll("button")].map(shape),
+      [
+        ["W nawias", "Lista w nawias", false, "button"],
+        ["Usuń nawias", null, false, "button destructive"],
+      ],
+    );
+    const names = [...conditionField(page.root).querySelectorAll("button")].map(
+      (button) => button.getAttribute("aria-label") ?? button.textContent,
+    );
+    for (const ruleName of ["W górę", "W dół", "Usuń"])
+      assert.ok(!names.includes(ruleName), `no control named „${ruleName}”`);
+
+    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    assert.deepEqual(
+      ["Warunek w górę", "Warunek w dół"].map(
+        (name) => rowControl(page.root, name).disabled,
+      ),
+      [false, true],
+      "the last part of the whole condition: its „↓” off",
+    );
+  });
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(COLD, EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    assert.deepEqual(
+      [...rowControls(page.root).querySelectorAll("button")].map(
+        (button) => button.disabled,
+      ),
+      [true, true, false, true],
+      "the only row: both arrows and its deletion off, „W nawias” on",
+    );
+    assert.equal(
+      listControls(topList(page.root)),
+      null,
+      "a condition of one row has no control of a list",
+    );
+  });
+  await withPage(async (page) => {
+    await mountWindow(
+      page,
+      programWith(ALWAYS, EXPLORE, {
+        connective: "all",
+        parts: [{ connective: "any", parts: [COLD, HUNGRY] }],
+      }),
+      { groupId: 1, ruleId: null },
+    );
+    assert.equal(
+      listControls(topList(page.root)),
+      null,
+      "the window of a group too; a list of one part has no „W nawias”",
+    );
+    const [bracket] = bracketsOf(page.root);
+    assert.deepEqual(
+      [...listControls(bracket).querySelectorAll("button")].map((button) => [
+        button.textContent,
+        button.disabled,
+      ]),
+      [
+        ["W nawias", false],
+        ["Usuń nawias", true],
+      ],
+      "the bracket that holds the whole condition cannot go",
+    );
+    assert.ok(
+      rowControls(page.root),
+      "the open row of a group has its controls",
+    );
+  });
+});
+
+// Breaks: „W nawias” at a row that takes its list or the whole condition, gives the bracket the
+// connective of the list it stands in, or leaves a list „wszystkie” around a single row missing; the
+// open row closed, opened on another field or left at its old address; the focus dropped on the page.
+test("„W nawias” at a row puts it alone into a bracket of the other connective, and the row stays open on the same field with the focus on its „W nawias”", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket"
+  // decision: D-491 "A list within a list is a bracket, to any depth, and AND and OR do not mix at one level."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
+      { groupId: 1, ruleId: 1, field: "number" },
+    );
+    await press(rowControl(page.root, "Warunek w nawias"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "all",
+      parts: [
+        {
+          connective: "any",
+          parts: [{ connective: "all", parts: [COLD] }, FIRE_LOW],
+        },
+        ONE_STICK,
+      ],
+    });
+    assert.equal(shown.commits.length, 1);
+    const [, inner] = bracketsOf(page.root);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Temperatura poniżej 36,5 °C",
+    ]);
+    assert.ok(inner.contains(openRows(page.root)[0]), "the row in its bracket");
+    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.equal(
+      openPart(page.root).querySelector(
+        '.rule-panel-pick[aria-label="Warunek"]',
+      ),
+      null,
+      "not opened anew on its pick of a condition",
+    );
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w nawias"),
+    );
+  });
+  await withPage(async (page) => {
+    const shown = await mountWindow(page, programWith(COLD, EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    await press(rowControl(page.root, "Warunek w nawias"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "all",
+      parts: [{ connective: "any", parts: [COLD] }],
+    });
+    const [bracket] = bracketsOf(page.root);
+    assert.ok(bracket.contains(openRows(page.root)[0]));
+    assert.equal(
+      openPart(page.root)
+        .querySelector(".rule-panel-pick")
+        ?.getAttribute("aria-label"),
+      "Warunek",
+      "still on its pick of a condition",
+    );
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w nawias"),
+    );
+    assert.deepEqual(
+      [
+        rowControl(page.root, "Usuń warunek").disabled,
+        named(listControls(bracket), "Usuń nawias").disabled,
+      ],
+      [true, true],
+      "the one row in the one bracket, and that bracket, cannot go: the condition is never left empty",
+    );
+  });
+});
+
+// Breaks: „W nawias” of a list that takes a single row or leaves the list where it stood, gives the
+// new list the connective of the list it takes in, or moves the open row elsewhere; „+ warunek” of
+// the new list that adds into the bracket and not beside it.
+test("„W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket"
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(
+        { connective: "all", parts: [FIVE_STICKS, TWO_BERRIES] },
+        CRAFT_FANG_KNIFE,
+      ),
+      { groupId: 1, ruleId: 1 },
+    );
+    await press(named(listControls(topList(page.root)), "Lista w nawias"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "any",
+      parts: [{ connective: "all", parts: [FIVE_STICKS, TWO_BERRIES] }],
+    });
+    const [bracket] = bracketsOf(page.root);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Mam co najmniej 5 szt. · Patyk",
+    ]);
+    assert.ok(bracket.contains(openRows(page.root)[0]), "the open row with it");
+    assert.equal(
+      page.document.activeElement,
+      named(listControls(bracket), "Lista w nawias"),
+      "the focus on „W nawias” of the list taken in",
+    );
+
+    await press(addButton(topList(page.root), "+ warunek"));
+    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
+    const number = numberIn(openPart(page.root));
+    await typeInto(number, "1");
+    await key(number, "Enter");
+    await press(
+      cellNamed(
+        openPart(page.root).querySelector(
+          '.rule-panel-pick[aria-label="Cel warunku"]',
+        ),
+        "Szczapa",
+      ),
+    );
+    assert.deepEqual(changedCondition(shown), {
+      connective: "any",
+      parts: [
+        { connective: "all", parts: [FIVE_STICKS, TWO_BERRIES] },
+        { kind: "itemAtLeast", item: "firewood", value: 1 },
+      ],
+    });
+    assert.deepEqual(connectivesOf(topList(page.root)), ["", "lub"]);
+    assert.deepEqual(
+      shown.commits.at(-1).groups[0].rules[0].action,
+      CRAFT_FANG_KNIFE,
+      "the action stays",
+    );
+  });
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
+    const [bracket] = bracketsOf(page.root);
+    await press(named(listControls(bracket), "Lista w nawias"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "all",
+      parts: [
+        {
+          connective: "all",
+          parts: [{ connective: "any", parts: [COLD, FIRE_LOW] }],
+        },
+        ONE_STICK,
+      ],
+    });
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Temperatura poniżej 36,5 °C",
+    ]);
+  });
+});
+
+// Breaks: an arrow that moves the row into a bracket, past one row of it, out of its own list or by
+// more than one place; a move committed as no change; the open row left at its old address, opened on
+// another field, or the focus dropped when the row stands in another place.
+test("an arrow moves the open row one place within its list, past a bracket whole, the row staying open on the same field and the focus on the arrow, or on the other where it stands off now", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list"
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ROW_BRACKET_ROW, GATHER_STICK),
+      { groupId: 1, ruleId: 1, field: "number" },
+    );
+    const condition = () => changedCondition(shown);
+    const bracket = ROW_BRACKET_ROW.parts[1];
+    await press(rowControl(page.root, "Warunek w dół"));
+    assert.deepEqual(condition(), {
+      connective: "all",
+      parts: [bracket, COLD, ONE_STICK],
+    });
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Temperatura poniżej 36,5 °C",
+    ]);
+    assert.ok(numberIn(openPart(page.root)), "on the same field");
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w dół"),
+    );
+    await press(rowControl(page.root, "Warunek w dół"));
+    assert.deepEqual(condition().parts, [bracket, ONE_STICK, COLD]);
+    assert.equal(rowControl(page.root, "Warunek w dół").disabled, true);
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w górę"),
+      "the arrow off now gives the focus to the other",
+    );
+    assert.equal(shown.commits.length, 2, "each move is a change of the rule");
+
+    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await press(rowControl(page.root, "Warunek w dół"));
+    assert.deepEqual(condition().parts[0], {
+      connective: "any",
+      parts: [HUNGRY, FIRE_LOW],
+    });
+    assert.deepEqual(condition().parts.slice(1), [ONE_STICK, COLD]);
+    assert.equal(rowControl(page.root, "Warunek w dół").disabled, true);
+  });
+});
+
+// Breaks: a deletion that asks first, closes the window or deletes another part; a bracket left empty,
+// or a list at the top left holding one row; the focus dropped on the page, or given to a part other
+// than the row in the place of the one deleted, else the row before it, else „+ warunek” of its list.
+test("„Usuń warunek” deletes the open row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ROW_BRACKET_ROW, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
+    const condition = () => changedCondition(shown);
+    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await press(rowControl(page.root, "Usuń warunek"));
+    assert.deepEqual(condition().parts[1], {
+      connective: "any",
+      parts: [HUNGRY],
+    });
+    assert.equal(shown.closed, 0, "the window stays");
+    const hungry = rowNamed(page.root, "Sytość poniżej 40 %");
+    assert.equal(page.document.activeElement, hungry, "the row in its place");
+    assert.deepEqual(textsOf(openRows(page.root)), ["Sytość poniżej 40 %"]);
+
+    await press(rowControl(page.root, "Usuń warunek"));
+    assert.deepEqual(condition(), {
+      connective: "all",
+      parts: [COLD, ONE_STICK],
+    });
+    assert.equal(bracketsOf(page.root).length, 0, "the bracket went with it");
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
+      "the row now in the bracket's place",
+    );
+
+    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await press(rowControl(page.root, "Usuń warunek"));
+    assert.deepEqual(condition(), COLD, "one row left stands alone");
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Temperatura poniżej 36,5 °C"),
+      "the row before it",
+    );
+    assert.equal(rowControl(page.root, "Usuń warunek").disabled, true);
+    assert.equal(shown.commits.length, 3);
+  });
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ROW_BRACKET_ROW, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Temperatura poniżej 36,5 °C",
+    ]);
+    await press(rowControl(page.root, "Usuń warunek"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "all",
+      parts: [ROW_BRACKET_ROW.parts[1], ONE_STICK],
+    });
+    assert.equal(
+      page.document.activeElement,
+      addButton(topList(page.root), "+ warunek"),
+      "a bracket in its place and nothing before it: „+ warunek” of its list",
+    );
+  });
+});
+
+// Breaks: „Usuń nawias” that keeps what the bracket holds, asks first, or leaves the focus on the
+// page; the row open outside the bracket closed or left at its old address.
+test("„Usuń nawias” deletes the bracket with what it holds at once, the row open outside it staying open on its field, and the focus going to the row now in its place", async () => {
+  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ROW_BRACKET_ROW, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
+    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
+    assert.ok(numberIn(openPart(page.root)), "precondition: on its number");
+    await press(named(listControls(bracketsOf(page.root)[0]), "Usuń nawias"));
+    assert.deepEqual(changedCondition(shown), {
+      connective: "all",
+      parts: [COLD, ONE_STICK],
+    });
+    assert.equal(shown.commits.length, 1);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Mam co najmniej 1 szt. · Patyk",
+    ]);
+    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
+    );
+  });
+});
+
+// Breaks: a window whose page draws the new program a moment later, as the screen of a map run does,
+// that loses the open row or the focus after „W nawias”, an arrow or a deletion, or gives the focus
+// to a control of the program before the change.
+test("where the page draws the new program a moment later, „W nawias”, an arrow and „Usuń warunek” keep the open row and give the focus where they do at once", async () => {
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ROW_BRACKET_ROW, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+      { later: true },
+    );
+    await press(rowControl(page.root, "Warunek w nawias"));
+    await drawnLater();
+    assert.equal(bracketsOf(page.root).length, 2);
+    assert.ok(bracketsOf(page.root)[0].contains(openRows(page.root)[0]));
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w nawias"),
+    );
+
+    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await press(rowControl(page.root, "Warunek w górę"));
+    await drawnLater();
+    assert.deepEqual(changedCondition(shown).parts[1], ONE_STICK);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Mam co najmniej 1 szt. · Patyk",
+    ]);
+    assert.equal(
+      page.document.activeElement,
+      rowControl(page.root, "Warunek w górę"),
+    );
+
+    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await press(rowControl(page.root, "Usuń warunek"));
+    await drawnLater();
+    assert.deepEqual(changedCondition(shown).parts[2], {
+      connective: "any",
+      parts: [HUNGRY],
+    });
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Sytość poniżej 40 %"),
+      "the row now in its place",
+    );
+    assert.deepEqual(textsOf(openRows(page.root)), ["Sytość poniżej 40 %"]);
   });
 });
 
