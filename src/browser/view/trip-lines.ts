@@ -31,6 +31,16 @@ export function entersLine(
 }
 
 /**
+ * The line above „Wejdź” at a character (D-329): whether its completion of the map of the card would
+ * still pay it practice, by whether it has completed that map itself (D-489). Pure.
+ */
+export function mapPracticeLine(completed: boolean): string {
+  return completed
+    ? "Tę mapę już rozwiązała: przejście nie da jej wprawy."
+    : "Za pierwsze rozwiązanie tej mapy dostanie wprawę.";
+}
+
+/**
  * The mark beside „Puść w pętlę” when the program's bring list is empty: the earning loop earns nothing for
  * the chest (D-326); null where the list holds an item. Pure.
  */
@@ -74,9 +84,12 @@ export function tripTexts(state: GameState): {
 }
 
 const SOLVED_RUN_TEXT =
-  "Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.";
+  "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.";
 
-/** The line of a run on a solved map, whatever its moment (D-215); null for any other run. */
+/**
+ * The line of a run of a map its character had completed when it started, whatever its moment
+ * (D-215); null for any other run.
+ */
 export function solvedRunText(state: GameState): string | null {
-  return state.run?.solvedMapRun ? SOLVED_RUN_TEXT : null;
+  return state.run?.characterSolvedMapRun ? SOLVED_RUN_TEXT : null;
 }
