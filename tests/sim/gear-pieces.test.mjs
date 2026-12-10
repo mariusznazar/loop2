@@ -14,7 +14,11 @@ import {
   takeOffPiece,
 } from "../../dist/browser/sim/gear.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const ANNA = 1;
@@ -262,7 +266,9 @@ test("a touched club that no club of the chest equals is refused as not in the c
 
 test("in an earning loop the club the map run holds goes into no chest when another is put on", () => {
   // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest, and needs no room in it, until this merge."
-  const start = withEdgeSolved(createCharacter(newKnowingGame(), "Anna").state);
+  const start = completedByAll(
+    withEdgeSolved(createCharacter(newKnowingGame(), "Anna").state),
+  );
   const state = withGear(
     {
       ...start,

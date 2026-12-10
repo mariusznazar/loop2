@@ -693,7 +693,7 @@ test("the combat resolution minute adds its successful strikes to the run's earl
 // A run that holds no mark pays even when its map has been solved since it started (D-194, D-214).
 // A marked run pays nothing: tests/sim/trip.test.mjs.
 test("completion pays this minute's practice once to the runner of a run begun before its map was solved; death and early exits pay nothing", () => {
-  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of the completion that first solves its map, while a manual run of a solved map keeps its practice with the run"
+  // decision: D-194 "A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of that character's first completion of its map (D-489), while a manual run of a map that character has already completed keeps its practice with the run"
   // decision: D-194 "A run cut short by „Restart” or „Zakończ” before completion leaves the character’s practice and bought ranks as they were"
   const sent = send(headquarters(), ids, 1).state;
   const fixture = {

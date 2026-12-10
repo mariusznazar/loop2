@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
-import { send } from "../../dist/browser/sim/game.js";
+import { advanceMinutes, send } from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import {
   DEFAULT_CAP_MINUTES,
   buildSkills,
@@ -37,6 +38,38 @@ test("the state of a measurement holds one character, a full Understanding, the 
     const sent = send(state, { mapId, characterId: 1 }, 1).state;
     assert.equal(sent.run.mapId, mapId);
   }
+});
+
+// The stocks of the mode `progression` come from manual runs of maps its states hold as solved
+// (D-477): a run that paid practice there would change the character the next runs are made with, and
+// the instrument would raise no error.
+test("the character of the state of a measurement has completed its solved maps, so a manual run of one pays it no practice and the game starts its earning loop on one", () => {
+  // invariant: solved-map-manual-run
+  // decision: D-489 "A manual map run of a map its character has already completed pays no practice, whichever character completed the map first."
+  const state = makeState({ program: forestBest, solvedMaps: ["forestEdge"] });
+  const [character] = state.team.characters;
+  assert.deepEqual(character.completedMaps, ["forestEdge"]);
+
+  let done;
+  for (let seed = 1; seed <= 20 && !done; seed += 1) {
+    const sent = send(
+      { ...state, lastSeed: seed },
+      { mapId: "forestEdge", characterId: character.id },
+      1,
+    ).state;
+    const ran = advanceMinutes(sent, DEFAULT_CAP_MINUTES).state;
+    if (ran.run.completion) done = ran;
+  }
+  assert.ok(done, "precondition: a run of one of the seeds completes");
+  assert.notDeepEqual(done.run.practice, {}, "precondition: it gathered some");
+  assert.deepEqual(done.team.characters[0].skills, character.skills);
+
+  const looping = startLoop(
+    state,
+    { mapId: "forestEdge", characterId: character.id },
+    1,
+  ).state;
+  assert.equal(looping.loops[character.id].run.mapId, "forestEdge");
 });
 
 test("a chest that names the club by its kind lets the game send the map with that piece taken into the backpack", () => {

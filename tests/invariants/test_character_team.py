@@ -245,7 +245,9 @@ async function apply(name, state, args) {
     return load(document);
   }
   const step = game[name] ?? loop[name];
-  return step(state, ...args).state;
+  const after = step(state, ...args).state;
+  // Each character completed Skraj lasu, the one solved map, so that its earning loop starts there.
+  return name === 'createCharacter' ? completedByAll(after) : after;
 }
 
 let state;

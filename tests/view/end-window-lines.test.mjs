@@ -164,7 +164,7 @@ test("the cost line after a completion is the deposit frozen at the completion, 
 // span other than the data's four hours, a line in the other role, or a line shown while the death is
 // unsettled (D-216, D-39). The data's count is 3 and its span 240 real minutes; the words are D-216's.
 test("after a death that spent a use the cost line gives the uses left in text-secondary, a missing one in danger with the generation, and nothing while the death is unsettled", () => {
-  // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.”"
+  // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.”"
   const dead = (deathSettlement) =>
     withRun(RUNNING, {
       minute: 312,
@@ -174,13 +174,13 @@ test("after a death that spent a use the cost line gives the uses left in text-s
   assert.deepEqual(
     endCostLine(dead({ kind: "resurrectionUsed", usesSpent: 1 })),
     {
-      text: "Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia 2 z 3; zużyte wracają po kolei, jedno co 4 godziny czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.",
+      text: "Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia 2 z 3; zużyte wracają po kolei, jedno co 4 godziny czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.",
       role: "text-secondary",
     },
   );
   assert.equal(
     endCostLine(dead({ kind: "resurrectionUsed", usesSpent: 3 })).text,
-    "Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia 0 z 3; zużyte wracają po kolei, jedno co 4 godziny czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.",
+    "Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia 0 z 3; zużyte wracają po kolei, jedno co 4 godziny czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.",
     "the last use spent leaves 0 of 3 in the same role",
   );
   assert.deepEqual(endCostLine(dead({ kind: "progressLost", generation: 3 })), {
@@ -193,7 +193,7 @@ test("after a death that spent a use the cost line gives the uses left in text-s
 // Catches the line of the death of a character with no practice standing in the other role, or with
 // a use spent or a generation in it (D-216, D-190, D-39).
 test("after the death of a character with no practice the cost line says the death spared the team's resurrection, in text-secondary", () => {
-  // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.”"
+  // decision: D-216 "After a character's death, in the section of the end-of-run window (D-368) saying what it cost, until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.”"
   const bare = withRun(RUNNING, {
     minute: 312,
     death: { minute: 312, cause: "cold" },

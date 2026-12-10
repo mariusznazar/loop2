@@ -1057,11 +1057,11 @@ The game loads no data from a saved game state whose version differs from the ga
 
 ## solved-map-manual-run
 
-A manual map run of a map already solved when the map run starts adds no practice to any character skill.
+A manual map run of a map its character has already completed when the map run starts adds no practice to any character skill.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-189 · D-214
+- **Derives from:** D-214 · D-489
 - **Part:** every
 - **Violated:** no
 

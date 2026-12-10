@@ -71,9 +71,13 @@ playwright-cli open https://127.0.0.1:53211
 playwright-cli snapshot
 playwright-cli fill <ref> "agent@example.test"
 playwright-cli click <ref>
-playwright-cli reload
+playwright-cli --raw eval "() => console.log('--- reload ---')" && playwright-cli reload
 playwright-cli eval "document.body.innerText.match(/Minuta[^\n]*/)[0]"
 ```
+
+Wherever this skill says to reload, reload with that whole line: it first writes the mark of the
+reload into the console (section "Save the console and the chronicle", which gives the way of
+Playwright MCP too).
 
 `snapshot` lists the page with a reference for each element; references change after a reload, so
 take a new snapshot before the next click. The session has no window and closes by itself after an
@@ -269,7 +273,8 @@ async (page) => {
 `playwright-cli console` lists the console of the open page; `playwright-cli console error` keeps
 the errors. The game writes one line of its own when something went wrong that no code of it
 handled, and the screen then says „Coś w grze się zepsuło — odśwież stronę.” under the menu bar
-(or in the card):
+(or in the card); save the console and the chronicle before you reload (section "Save the console
+and the chronicle"):
 
 ```text
 [ERROR] uncaught kind=TypeError code=none place=view/last-resort.installLastResort @ https://127.0.0.1:53211/main.js:8
@@ -282,6 +287,107 @@ reloaded. An entry the browser makes itself for a failed request is no failure o
 is the server's answer to a browser with no session, and ordinary; only a line that begins
 `uncaught` or `saved-game-load` is the game's own. The page names an icon of its own, so a 404 for
 `/favicon.ico` is no longer ordinary.
+
+## Save the console and the chronicle
+
+The chronicle and the console the page shows live until the page is reloaded, and a console file
+the browser tool writes lives until it is deleted. Right after you notice an error, before any
+reload, and at the end of a check, save the browser's whole console and the whole chronicle,
+scrolled to its oldest entry with no filter, to a file under `.runs/checks/`, outside the record of
+a task cycle, where it lives until the end of the task's cycle. Delete the files
+`.playwright-mcp/console-*.log` that Playwright MCP left only after the last save, once
+`browser_close` has closed the browser (D-347): a file deleted while the browser is open comes back
+at the next line of the console, holding only the lines after the deletion. The directory is the
+`.runs/checks/` of the root you run from; git ignores it. A line of the console may hold an
+account's number or a password-reset token, so the file goes into no commit and no request.
+
+The console: its lowest level, `debug`, gives the messages of every level, while the command with
+no level drops those of `debug`. The command answers with the messages since the page was last
+loaded, and with about the last 200 of them at most, so save beside its answer the console files
+the tool wrote under `.playwright-cli/`: they hold each message of level `info` and above, also
+from before a reload. A hash address of the game is no reload, so the console keeps its lines from
+one screen to the next.
+
+The copy writes each file's name before its lines; where the tool has written no file yet, it prints
+that there is nothing to copy and writes no file of them. A file starts anew at a `goto` of the
+tool, not at a `reload`, so one file may hold lines from both sides of a reload: the mark
+`--- reload ---`, which the reload line of "Operate the game with Playwright CLI" writes, shows where
+it fell.
+
+```sh
+mkdir -p .runs/checks
+playwright-cli --raw console debug > .runs/checks/<name>-console.txt
+dir=.playwright-cli
+if ls "$dir"/console-*.log > /dev/null 2>&1; then
+  for file in "$dir"/console-*.log; do
+    printf '== %s\n' "$file"
+    cat "$file"
+  done > .runs/checks/<name>-console-files.txt
+else
+  echo "Nothing to copy: no console file in $dir/."
+fi
+```
+
+The chronicle stands on the screen of a manual map run; „Wróć do przejścia” in the bar leads there
+with no reload. The list draws the newest entries and more at each scroll near its end, so this
+picks the tab „Kronika” and the filter „Wszystko” and scrolls until no entry is added. It does so
+also under the end-of-run window, which „✕” cannot close after an error. A page with no chronicle,
+as in an earning loop, says so in the file.
+
+```sh
+cat > .playwright-cli/chronicle.js <<'EOF'
+async (page) =>
+  page.evaluate(async () => {
+    const painted = () =>
+      new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+    const press = async (text) => {
+      [...document.querySelectorAll("button")]
+        .find((button) => button.textContent === text)
+        ?.click();
+      await painted();
+    };
+    await press("Kronika");
+    await press("Wszystko");
+    const list = document.querySelector(".chronicle-list");
+    if (list === null)
+      return (
+        document.querySelector(".chronicle-empty")?.textContent ??
+        "this page holds no chronicle"
+      );
+    for (let rows = 0; rows !== list.children.length; ) {
+      rows = list.children.length;
+      list.scrollTop = list.scrollHeight;
+      list.dispatchEvent(new Event("scroll"));
+      await painted();
+      await painted();
+    }
+    return [...list.children]
+      .map((row) => [...row.children].map((cell) => cell.textContent).join(" "))
+      .join("\n");
+  })
+EOF
+playwright-cli --raw run-code --filename .playwright-cli/chronicle.js \
+  | node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")))' \
+  > .runs/checks/<name>-chronicle.txt
+```
+
+On Playwright MCP, call `browser_console_messages` with `level` `debug`, `all` true, which gives
+the messages since the start of the session and not only since the last navigation, with the same
+limit of about 200, and `filename` `.runs/checks/<name>-console.txt`. Save the files
+`.playwright-mcp/console-*.log` beside it with the loop above and `dir=.playwright-mcp`. Write the
+mark of a reload with `browser_evaluate` and the function `() => console.log('--- reload ---')`,
+then reload with `browser_run_code_unsafe` and `async (page) => { await page.reload(); }`;
+`browser_navigate` is a `goto`, which starts a new console file. For the chronicle, give
+`browser_evaluate` the inner function of the code above, the one `page.evaluate` takes, as its
+function, and `.runs/checks/<name>-chronicle.json` as its filename. The tool writes the answer there
+as JSON, one line with `\n` between the entries, so make the lines of it, as the code above does, and
+delete the JSON file:
+
+```sh
+node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")))' \
+  < .runs/checks/<name>-chronicle.json > .runs/checks/<name>-chronicle.txt \
+  && rm .runs/checks/<name>-chronicle.json
+```
 
 ## Compose a game state
 
@@ -329,8 +435,8 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
 
    It answers `200 {"revision":…}`. On Playwright MCP, which takes no such file, give
    `browser_run_code_unsafe` the same function with the document pasted in as `saved`.
-5. `playwright-cli reload`. The team now holds „Agent”; click „Mapy”, the row „Skraj lasu” and „Wejdź” at
-   „Agent”. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
+5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”;
+   click „Mapy”, the row „Skraj lasu” and „Wejdź” at „Agent”. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
    open the window of that rule, which opens under its row and leaves the tabs as they were. Click
    the value of the field „Czynność”: its pick holds the cells „Uderz”, „Kopnij”, „Odskocz” and
    „Obchód”. A strike names its weapon as a target in the field „Cel czynności”, and a rule that
@@ -341,12 +447,15 @@ at once. A document the game refuses to load shows „Zapis był uszkodzony i ni
 a game that starts anew.
 
 **A character in an earning loop, and the report of a return.** The button „Puść w pętlę” stands
-only on a solved map, and a new account has none, so compose it: add the map to `solvedMaps` of the
-state, then start the loop with `startLoop(state, { mapId, characterId }, realMs)` of
-`src/browser/sim/loop.ts`, which refuses a map not among the solved ones. `loadSavedGame` refuses a
-document whose loop breaks the rules of `earningLoop` in `src/browser/sim/saved-game.ts`: the map must be solved,
-the run going on and the character's own, `completed` below `runNumber`, and `inARow` not above
-`loopRecord`, which is not above `completed`. To get the report of a return — the sentence „Bez ciebie …”
+only at a character that has completed the map itself (D-490), and a new character has completed
+none, so compose it: add the map to `solvedMaps` of the state and to the `completedMaps` of the
+character in `team.characters`, then start the loop with
+`startLoop(state, { mapId, characterId }, realMs)` of `src/browser/sim/loop.ts`, which refuses a
+map the character has not completed. `loadSavedGame` refuses a character that holds a map the state
+does not hold as solved, and a document whose loop breaks the rules of `earningLoop` in
+`src/browser/sim/saved-game.ts`: the map must be among those the character completed, the run going
+on and the character's own, `completed` below `runNumber`, and `inARow` not above `loopRecord`,
+which is not above `completed`. To get the report of a return — the sentence „Bez ciebie …”
 above „Drużyna” and its lines in the cards of the characters —
 stamp the document with a time hours back, `savedGame(withSaveTime(state, Date.now() - 6 * 3600 *
 1000))`, send it as above and reload at once.
@@ -477,6 +586,9 @@ worktree, and where the server started elsewhere the path of `.playwright-mcp/fr
 
 ## End the check
 
+Before you close the browser, save the console and the chronicle (section "Save the console and the
+chronicle"); a closed browser holds neither.
+
 ```sh
 playwright-cli close
 npm run local:stop
@@ -485,8 +597,9 @@ npm run local:stop
 `npm run local:stop` ends every start of this checkout and says how many; a person at the console
 uses Ctrl+C. It needs no process number. The database stays until the next start and is no leftover
 to clean up. Delete `.playwright-cli/`, `.playwright-mcp/frames.json` and `.runs/screenshots/` when
-the evidence is in your report; on Playwright MCP, `browser_close` takes the place of
-`playwright-cli close`.
+the evidence is in your report, and, only after the save above, the files
+`.playwright-mcp/console-*.log`; the files under `.runs/checks/` stay until the end of the task's
+cycle. On Playwright MCP, `browser_close` takes the place of `playwright-cli close`.
 
 ## What this start cannot check
 

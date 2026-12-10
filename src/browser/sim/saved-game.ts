@@ -124,9 +124,11 @@ import type {
  * (D-469, D-471, D-206). Version 18 holds the hints of the tutorial: those counted as shown and whether
  * the player has brought the hints back (D-482, D-206). Version 19 holds the ninth slot of the gear,
  * „Plecy”, the item „nosidło ze skóry” among the items of the backpacks and the chest, and „Wyrzuć”
- * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206).
+ * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206). Version 20 holds the maps each
+ * character has completed itself and, in a manual map run, whether its character had completed the map
+ * when it started (D-489, D-490, D-214, D-206).
  */
-export const SAVED_GAME_VERSION = 19;
+export const SAVED_GAME_VERSION = 20;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -594,7 +596,9 @@ function resurrectionUses(
  * Each character holds its gear and the pieces of it, which agree with the gear's slots, the slots of
  * the data the player changed, each once, which the game reads against the earning loops once it has
  * read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows lost by each
- * kind of weapon counted in pieces, below the limit of blows its data give (D-145).
+ * kind of weapon counted in pieces, below the limit of blows its data give (D-145). The maps a
+ * character completed are maps of the data, each once, which the game reads against its solved maps
+ * once it has read them.
  */
 function team(
   value: unknown,
@@ -622,6 +626,7 @@ function team(
       "changedSlots",
       "gearChanges",
       "wear",
+      "completedMaps",
     ]);
     const id = identity(character.id);
     if (id >= nextCharacterId || ids.has(id)) refuse();
@@ -643,6 +648,7 @@ function team(
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
       gearChanges: count(character.gearChanges),
       wear: wear(character.wear),
+      completedMaps: uniqueOf(character.completedMaps, MAPS),
     };
   });
   const kept = chest(read.chest);
@@ -1447,6 +1453,7 @@ const GAME_MAP_RUN_KEYS = [
   "bringPlan",
   "deposited",
   "solvedMapRun",
+  "characterCompletedMap",
   "deathSettlement",
   "completionSettlement",
 ] as const;
@@ -1637,9 +1644,11 @@ function record(
 
 /**
  * The manual map run: a `MapRun`, and a deposit only at a completion, out of the frozen bring plan.
- * Its mark says whether the map was solved when it started: a run that has not completed holds the
- * mark exactly when the solved maps hold its map, which one manual map run at a time keeps true
- * (D-55); a run that completed has its map among the solved maps, whatever its mark. A death is
+ * Its marks say whether the map was solved and whether its character had completed it when the run
+ * started: a run that has not completed holds each mark exactly when the solved maps, or the maps its
+ * character completed, hold its map, which one manual map run at a time keeps true (D-55); a run that
+ * completed has its map among both, whatever its marks. A character completes only a map the game
+ * solves, so the character's mark stands only beside the other. A death is
  * settled, so no load settles one; the first completion of a map is settled or not yet, and the next
  * reading of the clock settles one that is not (D-386).
  */
@@ -1648,8 +1657,17 @@ function mapRun(value: unknown, records: Records): GameMapRun {
   const run = plainMapRun(read, records);
   const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
+  const characterCompletedMap = flag(read.characterCompletedMap);
+  if (characterCompletedMap && !solvedMapRun) refuse();
+  const owner = records.characters.get(run.character.id)!;
   const mapSolved = records.solved.includes(run.mapId);
-  if (run.completion ? !mapSolved : solvedMapRun !== mapSolved) refuse();
+  const completedByOwner = owner.completedMaps.includes(run.mapId);
+  if (
+    run.completion
+      ? !mapSolved || !completedByOwner
+      : solvedMapRun !== mapSolved || characterCompletedMap !== completedByOwner
+  )
+    refuse();
   return {
     ...run,
     ...record(read, run),
@@ -1657,10 +1675,11 @@ function mapRun(value: unknown, records: Records): GameMapRun {
     bringPlan,
     deposited: deposited(read.deposited, bringPlan, run.completion !== null),
     solvedMapRun,
+    characterCompletedMap,
     deathSettlement: deathSettlement(
       read.deathSettlement,
       run.death !== null,
-      records.characters.get(run.character.id)!.generation,
+      owner.generation,
     ),
     completionSettlement: completionSettlement(
       read.completionSettlement,
@@ -1685,8 +1704,8 @@ function characterKey(
 
 /**
  * The earning loop of `characterId`: its program by the program check, and a `MapRun` that is that
- * character's, goes on (D-241) and stands on a map among the solved maps, since no earning loop's map run
- * adds to them. Completions stand below the number of the map run going on, and the map runs completed
+ * character's, goes on (D-241) and stands on a map the character has completed (D-490), since no earning
+ * loop's map run adds to those. Completions stand below the number of the map run going on, and the map runs completed
  * in a row with no death between them are whole numbers from 0, not above the loop record, which is not
  * above the completions. All its map runs stand on one map, so the practice it gathered holds none in a
  * skill that map suppresses (D-120).
@@ -1709,7 +1728,7 @@ function earningLoop(
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||
-    !records.solved.includes(run.mapId)
+    !records.characters.get(characterId)!.completedMaps.includes(run.mapId)
   )
     refuse();
   const runNumber = identity(read.runNumber);
@@ -1872,6 +1891,13 @@ function game(value: unknown): GameState {
   const nextCharacterId = identity(read.nextCharacterId);
   const theTeam = team(read.team, nextCharacterId, known.trees);
   const solvedMaps = uniqueOf(read.solvedMaps, MAPS);
+  // A character completes a map in a map run of this game, which solves it for the game too.
+  if (
+    theTeam.characters.some((character) =>
+      character.completedMaps.some((mapId) => !solvedMaps.includes(mapId)),
+    )
+  )
+    refuse();
   const records: Records = {
     solved: solvedMaps,
     nextProgramId,

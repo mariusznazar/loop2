@@ -103,6 +103,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
+      completedMaps: [],
     },
     {
       id: 2,
@@ -116,6 +117,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
+      completedMaps: [],
     },
     {
       id: 3,
@@ -129,6 +131,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
+      completedMaps: [],
     },
   ]);
   assert.equal(state.nextCharacterId, 4);
@@ -287,7 +290,8 @@ function fell(state) {
 
 /**
  * The first solving of Las by Ala, as the game leaves it at the minute it completes: Las among the
- * solved maps, the run standing completed with nothing deposited and its settlement open.
+ * solved maps and among those Ala completed, the run standing completed with nothing deposited and
+ * its settlement open.
  */
 function solvedFirst(state) {
   const going = send(state, { mapId, characterId: 1 }, T0).state;
@@ -295,6 +299,14 @@ function solvedFirst(state) {
   return {
     ...going,
     solvedMaps: [...going.solvedMaps, mapId],
+    team: {
+      ...going.team,
+      characters: going.team.characters.map((character) =>
+        character.id === 1
+          ? { ...character, completedMaps: [mapId] }
+          : character,
+      ),
+    },
     run: { ...going.run, completion: { minute: 0 }, deposited: [] },
   };
 }

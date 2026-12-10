@@ -32,7 +32,7 @@ import {
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding } from "./understanding-fixture.mjs";
+import { fullUnderstanding, completedByAll } from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const SAVE_MS = REAL_MS + 60000;
@@ -118,10 +118,10 @@ function ready(program, more = {}) {
   state = createCharacter(state, "Ala").state;
   const [character] = state.team.characters;
   const skills = { ...character.skills, ...SKILLS, ...more };
-  return {
+  return completedByAll({
     ...state,
     team: { ...state.team, characters: [{ ...character, skills }] },
-  };
+  });
 }
 
 const ended = (run) => run.death !== null || run.completion !== null;

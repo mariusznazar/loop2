@@ -17,7 +17,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const REAL_MS = 1760000000000;
@@ -326,7 +330,7 @@ test("a map run entered with an empty backpack keeps an empty list", () => {
 });
 
 test("a map run of a solved map keeps what it took from the chest, as any map run does", () => {
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // decision: D-369 "A manual map run keeps, in the map run of the game state and so in the saved game state"
   // The chest holds 6 sticks and the take asks 4: the run takes 4 and the chest keeps 2.
   const state = sentWithChest(
@@ -390,7 +394,7 @@ test("a map run of an earning loop keeps none of the record", () => {
   const game = { ...newKnowingGame(), solvedMaps: ["forest"] };
   const ready = createCharacter(setProgram(game, EXPLORING).state, "Ala").state;
   const looping = startLoop(
-    ready,
+    completedByAll(ready),
     { mapId: "forest", characterId: 1 },
     REAL_MS,
   );

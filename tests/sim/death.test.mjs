@@ -342,7 +342,7 @@ const PATROLLING = programFromRules(
 
 // D-190: the practice a map run gathered goes with it.
 test("the practice a dying character gathered reaches no skill, a use left or not", () => {
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice"
   const program = setProgram(team(), PATROLLING).state;
   const state = died(program);

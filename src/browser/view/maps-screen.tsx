@@ -65,7 +65,12 @@ import {
   resurrectionLine,
   runWaitingParts,
 } from "./team-lines.js";
-import { emptyLoopMark, entersLine, tripWarning } from "./trip-lines.js";
+import {
+  emptyLoopMark,
+  entersLine,
+  mapPracticeLine,
+  tripWarning,
+} from "./trip-lines.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type MapsScreenProps = {
@@ -95,7 +100,7 @@ export type MapsScreenControls = {
   /** Sends a character into a manual map run on the map, with the program its list shows. */
   enter(characterId: CharacterId, mapId: MapId, programId: ProgramId): void;
   /**
-   * Puts a character into an earning loop on a solved map, with the program its list shows; the screen
+   * Puts a character into an earning loop on a map it completed, with the program its list shows; the screen
    * asks for it after the judging of „Puść w pętlę” or at the second click, and it judges nothing (D-243).
    */
   startLoop(characterId: CharacterId, mapId: MapId, programId: ProgramId): void;
@@ -256,7 +261,7 @@ function CharacterRow({
   const { state, nowMs } = props;
   const id = character.id;
   const map = MAPS[mapId];
-  const solved = state.solvedMaps.includes(mapId);
+  const completed = character.completedMaps.includes(mapId);
   const loop = Object.hasOwn(state.loops, id) ? state.loops[id] : undefined;
   const inLoop = loop !== undefined;
   const program = rowProgram(state, id);
@@ -265,7 +270,7 @@ function CharacterRow({
   const height = backpackCap(character);
   const resurrection = resurrectionLine(state.team, nowMs);
   const warning = tripWarning(plan, height, map);
-  const emptyLoop = solved ? emptyLoopMark(plan) : null;
+  const emptyLoop = completed ? emptyLoopMark(plan) : null;
   const run = state.run;
   const waiting = judging.waiting.some(
     (each) => each.characterId === id && each.act === "judge",
@@ -336,6 +341,7 @@ function CharacterRow({
         {entersLine(plan, state.team.chest, height, map)}
       </p>
       {warning === null ? null : <p className="trip-warning">{warning}</p>}
+      <p className="maps-who-practice">{mapPracticeLine(completed)}</p>
       <div className="maps-who-actions">
         <div className="maps-who-enter">
           <ReactButton
@@ -365,7 +371,7 @@ function CharacterRow({
             }}
           />
         </div>
-        {solved ? (
+        {completed ? (
           <div className="maps-who-loop-start">
             {asking ? (
               <p className="maps-who-loop-unsolved warning">

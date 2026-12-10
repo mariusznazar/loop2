@@ -101,7 +101,7 @@ export function branchText(character: Character, id: BranchId): string {
 /**
  * The line of the practice of a map run (D-201): its positive gains in the order of the skills' data,
  * or an empty line before the first effect. A run that pays its practice reads „Wprawa w tym
- * przejściu: …”; a manual run of a solved map, which pays none (D-189), reads „Wprawa zebrana w tym
+ * przejściu: …”; a manual run of a map its character completed, which pays none (D-489), reads „Wprawa zebrana w tym
  * przejściu, która nie wejdzie do umiejętności: …”. Pure.
  */
 export function practiceText(practice: Practice, paid: boolean): string {

@@ -11,7 +11,10 @@ import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { createHintTracker } from "../../dist/browser/view/hint-tracker.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 const NOW = 1_800_000_000_000;
 // The map of the card the cases open: the first map, open from the start of a game.
@@ -23,7 +26,7 @@ const FOLLOWING = 4;
 function teamOf(...names) {
   let state = newGame();
   for (const name of names) state = createCharacter(state, name).state;
-  return withEdgeSolved(state);
+  return completedByAll(withEdgeSolved(state));
 }
 
 /** The props the page gives the screen for the state, with the card of `MAP` open. */

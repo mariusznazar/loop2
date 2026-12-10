@@ -38,7 +38,11 @@ import {
   savedGame,
 } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const SAVE_MS = REAL_MS + 60000;
@@ -274,12 +278,12 @@ test("pieces load at the edges of what a piece admits", () => {
 // alone, with no pieces, and its map runs no generator state of pieces; version 14 is the one after it,
 // and version 15, which holds what the spells leave, is one before version 16, which holds the verbs
 // with a target, and version 16 is one before version 17, which is one before version 18, which is one
-// before the current version 19, so the pieces of the game of the current version held under versions
-// 13 to 18 are discarded with them too.
+// before version 19, which is one before the current version 20, so the pieces of the game of the
+// current version held under versions 13 to 19 are discarded with them too.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 19);
-  for (const version of [13, 14, 15, 16, 17, 18])
+  assert.equal(SAVED_GAME_VERSION, 20);
+  for (const version of [13, 14, 15, 16, 17, 18, 19])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithPieces(), version },
@@ -1236,7 +1240,7 @@ function gameWith({
     ...programFromRules(...rules),
     tripPlan: { take, bring },
   }).state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: {
@@ -1251,7 +1255,7 @@ function gameWith({
         },
       })),
     },
-  };
+  });
 }
 
 /** Runs `body` with Las solved by a streak of `streak` minutes in place of its 480, and the data as they were after it. */

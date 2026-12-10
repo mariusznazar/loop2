@@ -150,7 +150,9 @@ export function prerequisitesOf(mapId) {
 /**
  * A game state with one character, a full Understanding, the given program as the one the
  * character goes with, the given skills, gear, chest and solved maps: the state every measurement
- * starts from. The skills are those of a new character where none are given, and the gear is the
+ * starts from. The character has completed each of the solved maps, as the one character of a game has
+ * completed every map the game solved, so a manual map run of one pays it no practice (D-489) and the
+ * game starts its earning loop on one (D-490). The skills are those of a new character where none are given, and the gear is the
  * gear of a new character, empty, where none is given. A kind kept piece by piece that the gear or
  * the chest names by its kind alone stands as a piece of the kind's numbers with no wear; the gear
  * may instead be given a slot's piece in `gearPieces` ({ slot: piece }), and a chest its pieces,
@@ -178,6 +180,7 @@ export function makeState({
       characters: [
         {
           ...created,
+          completedMaps: [...solvedMaps],
           skills: skills ?? created.skills,
           gear: { ...created.gear, ...gear },
           gearPieces: {

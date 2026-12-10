@@ -384,8 +384,8 @@
  * The section „Kto idzie” under the card (D-329): its name in `text-label` and, at each character,
  * the lines from the top. A divider tells one character from the next and the section from the card
  * (D-40). The name is a name, so `text-strong`; the resurrection line is `text-secondary`, in
- * `danger` at zero uses (D-217); the earning loop's line is `text` (D-244); „Wejdzie: …” is
- * `text-secondary`; the sentence of a waiting map run is `text-secondary` as in Siedziba (D-287);
+ * `danger` at zero uses (D-217); the earning loop's line is `text` (D-244); „Wejdzie: …” and the
+ * line of the practice of the map (D-329) are `text-secondary`; the sentence of a waiting map run is `text-secondary` as in Siedziba (D-287);
  * the clipped-plan line is the `warning` line `trip-warning` draws (D-188).
  */
 .maps-who {
@@ -448,6 +448,7 @@
 
 .maps-who-resurrection,
 .maps-who-enters,
+.maps-who-practice,
 .maps-who-run-note {
   margin: 0;
   color: var(--text-secondary);

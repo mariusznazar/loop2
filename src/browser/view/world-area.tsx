@@ -87,7 +87,7 @@ export function WorldArea({
   if (run === null) return null;
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
-  const practice = practiceText(run.practice, !run.solvedMapRun);
+  const practice = practiceText(run.practice, !run.characterCompletedMap);
   const line = tileLine(state, hovered);
   return (
     <div className="world-area">
@@ -112,7 +112,9 @@ export function WorldArea({
       {solved === null ? null : <p className="trip-result">{solved}</p>}
       {practice === "" ? null : (
         <p
-          className={run.solvedMapRun ? "run-practice unpaid" : "run-practice"}
+          className={
+            run.characterCompletedMap ? "run-practice unpaid" : "run-practice"
+          }
         >
           {practice}
         </p>

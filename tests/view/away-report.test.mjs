@@ -12,13 +12,14 @@ import {
   reportLinesOf,
   reportSummary,
 } from "../../dist/browser/view/away-report.js";
+import { completedByAll } from "../sim/understanding-fixture.mjs";
 
 /** A game of Ala (1), Ola (2) and Ela (3), in the order they were created, Las solved. */
 function game() {
   let state = newGame();
   for (const name of ["Ala", "Ola", "Ela"])
     state = createCharacter(state, name).state;
-  return { ...state, solvedMaps: ["forest"] };
+  return completedByAll({ ...state, solvedMaps: ["forest"] });
 }
 
 /** A team of Ala (1), Ola (2) and Ela (3), in the order they were created. */

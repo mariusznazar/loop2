@@ -30,6 +30,7 @@ import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 // The game's stylesheets as the page links them (D-421), read as one text.
@@ -73,8 +74,21 @@ function sent(tripPlan = PLAN, practice = true) {
   return send(state, SENT, 1760000000000).state;
 }
 
-/** The same, on a map solved before the map run started. */
+/** The same, on a map the character had completed before the map run started. */
 function solvedSent() {
+  return send(
+    completedByAll({
+      ...sent(),
+      run: null,
+      solvedMaps: ["forestEdge", "forest"],
+    }),
+    SENT,
+    1760000000000,
+  ).state;
+}
+
+/** The same, on a map the account solved before the map run started and the character has not completed. */
+function solvedByAnotherSent() {
   return send(
     { ...sent(), run: null, solvedMaps: ["forestEdge", "forest"] },
     SENT,
@@ -207,13 +221,13 @@ const rowOf = (container, key) =>
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
 test("the world area stands from the top: the scene, Teraz, Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
-  // decision: D-215 "On the screen of a manual run of a solved map, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
+  // decision: D-215 "On the screen of a manual run of a map its character has already completed, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
   // decision: D-186 "The line stands when the snapshot lists something or differs from the copy's bring list, reads „Wyniesie: nic” when that transfer is empty, and disappears after death and completion"
   // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
   // decision: D-201 "Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”"
-  // decision: D-201 "On a manual run of a solved map, which pays no practice (D-189), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
+  // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
   // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
   // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row"
@@ -244,7 +258,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     );
     assert.equal(
       parts[5][1],
-      "Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
+      "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     // The run pays no practice (D-189), so its line says what the practice is and that it does not
     // enter the skills (D-201).
@@ -272,7 +286,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     const ended = partsOf(container);
     assert.equal(
       ended[5][1],
-      "Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
+      "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     assert.ok(
       ended.every(([, text]) => !text.includes("Do skrzynki")),
@@ -687,7 +701,7 @@ function computed(element, property) {
 // that pays drawn in a role other than `text`.
 test("the practice of a manual run of a solved map stands in text-secondary, and the practice of a run that pays in text", async () => {
   // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
-  // decision: D-201 "On a manual run of a solved map, which pays no practice (D-189), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
+  // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(
       document,
@@ -698,6 +712,34 @@ test("the practice of a manual run of a solved map stands in text-secondary, and
     await show(withRun(sent(), { practice: { exploration: 12 } }));
     assert.equal(line().textContent, "Wprawa w tym przejściu: Eksploracja +12");
     assert.equal(computed(line(), "color"), "var(--text)");
+  });
+});
+
+// Catches the line of practice, or the sentence of a run that pays none, read from the account's solved
+// maps in place of the character's: the run of a map another character completed pays, so its line
+// says so, in `text`.
+test("a manual run of a map another character completed shows the plain line of its practice in text, and no sentence that it pays none", async () => {
+  // decision: D-489 "A manual map run of a map its character has already completed pays no practice, whichever character completed the map first."
+  // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
+  await withPage(async ({ document }) => {
+    const state = solvedByAnotherSent();
+    assert.deepEqual(
+      [state.run.solvedMapRun, state.team.characters[0].completedMaps],
+      [true, []],
+      "precondition: the account solved the map and the character has not completed it",
+    );
+    const { container } = await draw(
+      document,
+      withRun(state, { practice: { exploration: 12 } }),
+    );
+    const line = container.querySelector(".run-practice");
+    assert.equal(line.textContent, "Wprawa w tym przejściu: Eksploracja +12");
+    assert.equal(line.className, "run-practice");
+    assert.equal(computed(line, "color"), "var(--text)");
+    assert.ok(
+      !container.textContent.includes("już rozwiązała"),
+      "no sentence of a run that pays no practice",
+    );
   });
 });
 

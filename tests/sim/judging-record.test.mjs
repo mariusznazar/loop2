@@ -39,7 +39,11 @@ import {
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -845,14 +849,16 @@ test("a record whose character died with its practice and ranks taken stands no 
   const manual = settleDeath(died(base), T0).state;
   assert.equal(manual.run.deathSettlement.kind, "progressLost");
   check(manual, "a manual map run");
-  const looped = loopDied({ ...base, solvedMaps: ["forestEdge", "forest"] });
+  const looped = loopDied(
+    completedByAll({ ...base, solvedMaps: ["forestEdge", "forest"] }),
+  );
   assert.equal(looped.loops[1], undefined, "the earning loop stopped");
   check(looped, "an earning loop");
   const reading = S + 300 * MIN + 17_000;
   const caught = catchUp(
     withSaveTime(
       startLoop(
-        { ...base, solvedMaps: ["forestEdge", "forest"] },
+        completedByAll({ ...base, solvedMaps: ["forestEdge", "forest"] }),
         { mapId: "forest", characterId: 1 },
         S,
       ).state,
@@ -877,7 +883,8 @@ test("a record stands after a death a use of the resurrection covers, after one 
   assert.equal(bare.run.deathSettlement.kind, "noPractice");
   stands(bare, recordAt(bareGame, 12), "a death with no practice");
   // The earning loop's death that the resurrection covers leaves the generation too.
-  const base = (state) => ({ ...state, solvedMaps: ["forestEdge", "forest"] });
+  const base = (state) =>
+    completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
   const coveredLoop = loopDied(base(practisedGame));
   assert.equal(coveredLoop.team.resurrectionUsesSpent, 1);
   stands(coveredLoop, recordAt(practisedGame, 12), "a covered death of a loop");

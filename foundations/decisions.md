@@ -2106,59 +2106,26 @@ screen and the chronicle, and from the browser's console, through the browser it
 outside service. An exception in the game shows on the screen as a sentence that something broke
 and goes to the console.
 
+The chronicle and the console the page shows live until the page is reloaded, and a console file the
+browser tool writes lives until it is deleted. Right after it notices an error, before any reload,
+and at the end of a check, the agent saves the browser's whole console and the whole chronicle,
+scrolled to its oldest entry with no filter, to a file under `.runs/checks/`, outside the record of a
+task cycle, where it lives until the end of the task's cycle. It deletes the files
+`.playwright-mcp/console-*.log` that Playwright MCP left only after the last save, with the browser
+closed.
+
 - **Scope:** browser-view, agent-workflow
-- **Based on:** playwright-cli-console-messages
+- **Based on:** playwright-cli-console-messages · playwright-console-log-files
 - **Relations:** derives from D-417 · derives from D-323 · derives from D-253
 - **Verification:** tests: an exception in the game, an error or a rejection no code handled,
   showing on the screen as the sentence of D-323 and leaving its line in the console. An agent
   compares a change with the part no test holds:
-  - complies: an agent checking a change at 16× through Playwright CLI reading under „Passa” in the chronicle why the streak fell, and reading in the console the line of an error no code handled (D-253)
-  - violates: Sentry or GlitchTip added to the game
+  - complies: an agent checking a change at 16× through Playwright CLI reading under „Passa” in the chronicle why the streak fell, and reading in the console the line of an error no code handled (D-253); an agent that sees an error saving the console and the chronicle under `.runs/checks/` before it reloads the page, and deleting `.playwright-mcp/console-*.log` after the last save, once it has closed the browser
+  - violates: Sentry or GlitchTip added to the game; a saved console or chronicle placed in the directory of a task cycle's record; a check that reloads the page after an error before saving the console and the chronicle; a console file of Playwright MCP deleted while its browser is open
 - **Origin:** none
 
-*Rationale:* the game is computed in the browser, and an agent is to know what went wrong as a
-person playing does; when this was decided, an exception in the game's code stopped the game with
-no word, for a person as for an agent, since nothing in the code caught an exception or wrote to the
-console. What the server of the game writes and how the operator learns of a failure are answered by
-D-355 and D-356. Lacks of the option chosen: the screen shows only the present, and at 16× the game
-changes the activity nearly twice a second, so what has passed is lost unless the agent stops the
-game; a reading of the page as text does not see the scene, which is read from a picture; an earning
-loop has no chronicle; what the operator sees on the screen and in the chronicle of the operator's own
-game reaches an agent only through the operator, since in the operator's browser it knows only what the
-operator passes on, while the kind, the code and the place of an error that no code handled reach the
-log of the game's server by D-356, which an agent reads by D-355; the sentence says that something
-broke, not where, which the line in the console gives; the console is read only in an open tab of
-the agent's own browser, and a person playing does not look there, so the agent knows there
-something other than the player; the chronicle covers a manual map run only and no failure of the
-code; and a state loaded from a save holds a chronicle only if the chronicle enters the save. The
-size of the chronicle is measured, with the chronicle's own code fed with readings every 200 ms at
-pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so
-that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a
-median of 227.5 entries (at most 255) and 16 990 bytes of raw JSON (at most 18 892 bytes), about 75
-bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest
-gave a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement
-leaves out the player's changes to the copy of the program, discoveries and the paragraph of the
-last encounter, which the screen composes from the game state; every map run in it ended in a death,
-none in a completion. What a load takes from the chronicle, which the lack above names, is that much,
-apart from the paragraph of the last encounter: up to 255 entries and 18 892 bytes of a map run of
-Las, 186 entries and 13 853 bytes of one of „Las — głębiej”. The chronicle stays in the memory of the
-page (D-339), so it adds nothing to a save, which is not sent above 64 KiB (D-207), while the game already accepts that with several
-earning loops a save can stand at that limit (D-208). Risks
-taken, each a hypothesis: the sentence may show with no fault or blink; logs of the console kept on
-disk may hold a real password-reset token; an agent may learn to ignore a console in which the
-browser writes ordinary refusals; a tab left overnight may slow down under a growing chronicle, though D-382 bounds the rows drawn, so the risk is left to the memory the chronicle takes.
-*Rejected:* Sentry — an outside service and data in a foreign cloud, in the United States or the
-European Union as chosen once and for all, part of the account's data staying in the United States,
-free only within a small plan and paid beyond it; it collects everything unless set otherwise, and
-the address of the page goes with an event, with a filter of the address that leaves the fragment,
-which on the page of a password reset holds the token, against D-224 (a reading of two files of its
-code, not a trial); GlitchTip — a service, a database and a copy of it to keep, and at least 256 MB
-of memory on a host that has no swap; Bugsink — a service of its own like GlitchTip, with its licence
-and its costs not settled; the save of the game read as a document — it holds the last moment with
-no history, a check of changes goes only every 30 seconds during a map run, and the person does not
-see it; the map run counted again in Node — it is the simulation, not the game, and it does not
-bring back the real play of the operator, for the start state and every input would have to be known
-and the player's changes are recorded nowhere.
+*Rationale:* the game is computed in the browser, and an agent is to know what went wrong as a person playing does; when this was decided, an exception in the game's code stopped the game with no word, for a person as for an agent, since nothing in the code caught an exception or wrote to the console. What the server of the game writes and how the operator learns of a failure are answered by D-355 and D-356. How long the record lives is set by a rule the agent keeps, not by a behaviour of the browser tool that its documentation does not describe in an early version; the saved file stands outside the record of a task cycle, which goes whole into the repository's public history, because a line of the console may hold an account's number or a password-reset token. The files of Playwright MCP are deleted only once its browser is closed: while it is open, the tool appends the next line of the console to a new file under the deleted name, so a later save of the files lacks the earlier lines and a file is left behind. Lacks of the option chosen: the screen shows only the present, and at 16× the game changes the activity nearly twice a second, so what has passed is lost unless the agent stops the game; a reading of the page as text does not see the scene, which is read from a picture; an earning loop has no chronicle; what the operator sees on the screen and in the chronicle of the operator's own game reaches an agent only through the operator, while the kind, the code and the place of an error that no code handled reach the log of the game's server by D-356, which an agent reads by D-355; the sentence says that something broke, not where, which the line in the console gives; the console is read only in an open tab of the agent's own browser; the chronicle covers a manual map run only and no failure of the code, and names the action a character started, not the rule or the condition that picked it; the saving is a rule no test holds, so a missing file does not tell a reviewer whether there was no error or nobody saved. The size of the chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything: a map run of Las with a program of 17 rules gave a median of 227.5 entries (at most 255) and 16 990 bytes of raw JSON (at most 18 892 bytes), and a map run of „Las — głębiej” with a fighting program a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement is the product's own and its record is not open to a reader of the repository. The chronicle stays in the memory of the page (D-339), so it adds nothing to a save. Risks taken, each a hypothesis: the sentence may show with no fault or blink; logs of the console kept on disk may hold a real password-reset token; an agent may learn to ignore a console in which the browser writes ordinary refusals; a tab left overnight may slow down under a growing chronicle; a reload before the save, which the game itself asks for after an error, loses the chronicle; an agent may save a chronicle with a filter on and take it for the whole; the agent's browser closes by itself after an hour without a command, so an agent that reads code first comes back to an empty browser.
+*Rejected:* the lifetime stated alone, with the console file of the browser tool as the record — it rests on a behaviour the tool's documentation does not describe, in an early version, and the files of Playwright MCP lie on disk with no end; the game sending more to the server through the route of its failure reports — code in the game and in the server and a change of D-252 and D-356, its gain lying mostly beyond the local checks of D-255; a trace of Playwright — the size at 16× not measured, and it may record the passwords of made-up accounts; a diary of the game in the browser's storage — new code, a change of D-339, and lost when the agent's browser closes; the game writing the chronicle's entries to the console — new code and a change of D-252, which logs no progress of a game; Sentry — an outside service and data in a foreign cloud, free only within a small plan and paid beyond it, sending the address of the page with an event, which on the page of a password reset holds the token, against D-224; GlitchTip — a service, a database and a copy of it to keep, and at least 256 MB of memory on a host that has no swap; Bugsink — a service of its own like GlitchTip, with its licence and its costs not settled; the save of the game read as a document — it holds the last moment with no history and the person does not see it; the map run counted again in Node — it is the simulation, not the game, and it does not bring back the real play of the operator.
 
 ### D-353 — Which refusals of the account server are an expected course and leave no failure line?
 
@@ -6164,51 +6131,59 @@ A map whose opening map is still unsolved is absent from the screen Mapy, and fr
 *Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. An empty place with no name tells the player how much of a region lies ahead without naming a map before it opens, and the counter of a region counts all its maps in the data for the same reason.
 *Rejected:* showing the locked map with an inactive send — reveals it before opening; filtering in the view alone — allows sending to an unavailable map through the simulation; Las — matecznik standing in the catalog from the start of the game, with its name and number, with no „Wejdź” and a note that the wolf pack reveals it — its text is announced before the player has met it, and before the wolf pack is solved the number has nothing to be made of, since a judging works only on maps that are open (D-439).
 
-### D-214 — When is a map run a manual run of a solved map?
+### D-214 — By which moment's state is a manual map run judged for what it pays and returns?
 
-A manual map run is a manual run of a solved map by the state of its map when that map run starts,
-and it stays one to its end, on the screen after its end and after a load. A map run restart after
-the completion that solved the map is such a run: it takes its equipment from the chest and pays no
-practice.
+A manual map run is judged by the state when it starts, both whether its character has completed
+its map, which decides whether it pays practice (D-489), and whether the map is solved, which
+decides whether its completion returns a use of the resurrection (D-190), and it stays so to its
+end, on the screen after its end and after a load. A map run restart after the completion by which
+its character first completed the map is a run of a map its character has completed: it takes its
+equipment from the chest and pays no practice.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-189
-- **Verification:** invariants: solved-map-manual-run · trip-transfer · trip-run-end. tests: the
-  mark of a manual run of a solved map coming back with a load, a load refusing a map run ended in
-  death whose mark disagrees with its map's being solved, and the screen of such a run giving its
-  line after its end and after a load; a restart after the completion that solved the map marked as
-  such a run, taking its equipment from the chest and paying no practice.
+- **Relations:** derives from D-189 · derives from D-190 · derives from D-489
+- **Verification:** invariants: solved-map-manual-run · trip-transfer · trip-run-end. tests: both marks of a manual map run, of its map completed by its character and of its map
+  solved, taken at its start and coming back with a load, a load refusing a map run whose marks
+  disagree with the maps its character completed and the maps solved, and the screen of a run of a
+  map its character completed giving its line after its end and after a load; a restart after the
+  character's first completion of the map marked as such a run, taking its equipment from the chest
+  and paying no practice.
 - **Origin:** none
 
-*Rationale:* a map run restart is a map run the player starts, and once a completion has solved the
-map that start falls on a solved map, so the state at the start decides for a restart as for any
-other manual map run.
+*Rationale:* a map run restart is a map run the player starts, and once a character has completed
+a map that start falls on a map its character has completed, so the state at the start decides for
+a restart as for any other manual map run. The two are judged apart, since a map another character
+completed still pays this one and returns no use of the resurrection.
 *Rejected:* unknown
 
-### D-215 — Where does the player read that a manual run of a solved map pays no practice?
+### D-215 — Where does the player read that a manual run of a map its character completed pays no practice?
 
-On the screen of a manual run of a solved map, from game minute zero until „Restart” or „Zakończ”,
-below the body row and the backpack and above the line of the practice of the run (D-201), the line „Mapa jest
-już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde
-inne.” stands in `text-secondary`.
+On the screen of a manual run of a map its character has already completed, from game minute zero
+until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice
+of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas
+bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-189 · derives from D-214
-- **Verification:** tests: on a manual run of a solved map, from its start, after a completion and
-  after a death, the line „Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze
-  skrzynki i wynosi do niej jak każde inne.” in the world area, right under the body row and above
-  the line of the practice of the run, and no such line on a map run that pays. For the role of the line, an
+- **Relations:** derives from D-189 · derives from D-214 · derives from D-489
+- **Verification:** tests: on a manual run of a map its character has completed, from its start, after a completion
+  and after a death, the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy;
+  zapas bierze ze skrzynki i wynosi do niej jak każde inne.” in the world area, right under the body
+  row and above the line of the practice of the run, and no such line on a map run that pays, a run
+  of a map another character completed included. For the role of the line, an
   agent compares a change with the part no test holds:
   - complies: the line in `text-secondary`
   - violates: the line in `text` or in `warning`
 - **Origin:** none
 
-*Rationale:* the player tuning a program on a solved map reads from the start of the map run that
+*Rationale:* the player tuning a program on a map the character has completed reads from the start of the map run that
 the attempt pays no practice, and that it takes its supplies from the chest and carries its loot
 back to it as every other map run does (D-189). Accepted with it: one more line on the screen.
-*Rejected:* no such line — the player may tune a program believing that it earns.
+*Rejected:* no such line — the player may tune a program believing that it earns; „Mapa jest już
+rozwiązana: …”, the sentence of a run of a solved map, kept as it was — nothing to do, but it gives a
+reason that no longer decides: the card shows a map as „rozwiązana” also where another character is
+still paid on it, so the sentence does not tell why this character's run pays nothing.
 
 ### D-388 — What numbers do the maps Las and Las — głębiej have?
 
@@ -6660,9 +6635,9 @@ After a character's death, in the section of the end-of-run window (D-368) sayin
 until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia
 drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci
 zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy
-pierwszym rozwiązaniu nowej mapy.” in `text-secondary` when the death used up a use of the
-resurrection, the count {c} and the span {r} coming from the balance data and the uses left {u}
-being that count less the uses spent that the settlement of the death holds, read when the window is
+pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.” in
+`text-secondary` when the death used up a use of the resurrection, the count {c} and the span {r}
+coming from the balance data and the uses left {u} being that count less the uses spent that the settlement of the death holds, read when the window is
 drawn, „Wskrzeszenie drużyny nie miało żadnego użycia: postać straciła całą wprawę i wykupione
 stopnie. Teraz to pokolenie {n}.” in `danger` when no use was left, and „Postać nie miała jeszcze
 wprawy, więc śmierć nie zabrała drużynie żadnego użycia wskrzeszenia.” in `text-secondary` when the
@@ -6701,13 +6676,18 @@ the line at the character gives the number of the moment of reading; the second 
 because D-39 gives that role to a possible loss of a character or of progress. Accepted with it: the
 game state remembers how each death was settled, and how the first completion of a map was.
 The first text says that the resurrection is the whole team's, that its used uses return one at a
-time and that a new map brings one at once, so the player reads the sharing and the return at the
-moment the wait begins. The line of a character with no
-practice yet tells that the death spared the resurrection, so the player need not open a character
+time and that a map no character of the team has solved yet brings one at once, so the player reads
+the sharing and the return at the moment the wait begins, and does not expect a use for a
+character's own first completion of a map another character solved, which pays practice and returns
+none. The line of a
+character with no practice yet tells that the death spared the resurrection, so the player need not open a character
 to know whether a use went. The line of the returned use stands where the completion's other line stands and is
 told only where a use was returned, so that a success that changed nothing says nothing.
 Accepted with it: one text more; the word „drużyny” is to be thought over once a player may hold more than one team.
-*Rejected:* „wprawa i wykupione stopnie zostają” with no word of the practice of this map run — the
+*Rejected:* „a jedno od razu przy pierwszym rozwiązaniu nowej mapy” — a player reads „nowa mapa” as
+new to the character and expects a use at that character's first completion of a map another
+character solved, which returns none; „wprawa i wykupione stopnie zostają” with no word of the
+practice of this map run — the
 player sees it gone and takes the game for a liar; the same in the header —
 a very long row and a change of its accepted wording; nothing on this screen, the telling left
 to another one — the player may press „Restart” unaware of the lost progress; no line after the
@@ -7765,22 +7745,21 @@ An action ending in effect adds one practice to the character skill its pair of 
 
 ### D-194 — When does a manual map run pay its practice to its character?
 
-A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of the completion that first solves its map, while a manual run of a solved map keeps its practice with the run. A run cut short by „Restart” or „Zakończ” before completion leaves the character’s practice and bought ranks as they were.
+A manual map run holds the practice it gathers separately by character skill and pays all of it once to the character making the run in the game minute of that character's first completion of its map (D-489), while a manual run of a map that character has already completed keeps its practice with the run. A run cut short by „Restart” or „Zakończ” before completion leaves the character’s practice and bought ranks as they were.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-189 · derives from D-191
+- **Relations:** derives from D-189 · derives from D-191 · derives from D-489
 - **Verification:** tests: the practice of a manual map run held at the run by character skill and
   paid whole to the character that made it, and to no other, in the game minute of the completion,
-  and not again after it or at „Zakończ”; a manual run of a solved map keeping its practice with the
-  run; „Restart” and „Zakończ” before completion leaving the character's practice as it was. For the
+  and not again after it or at „Zakończ”; a manual run of a map its character has completed keeping its practice with the run; „Restart” and „Zakończ” before completion leaving the character's practice as it was. For the
   ranks bought after a map run cut short, an agent compares a change with the part no test holds:
   - complies: „Restart” before completion leaving the ranks the character bought as they were
   - violates: „Zakończ” before completion taking from the character a rank it bought
 - **Origin:** none
 
-*Rationale:* Payment at the completion that solves a map makes the successful run the unit of growth, and a repeat that paid would leave the earning loop no reason to exist (D-189).
-*Rejected:* practice for a repeat of a solved map paid on until the earning loop comes — the player could complete Las again and again and farm practice, while a manual run of a solved map is to pay no practice (D-189); the payment of the first completion and the earning loop entering the game in one push — a finished change waits for the next, and a longer branch brings more conflicts.
+*Rationale:* Payment at a character's first completion of a map makes the successful run the unit of growth, and a repeat that paid would leave the earning loop no reason to exist (D-489).
+*Rejected:* practice for a repeat of a completed map paid on until the earning loop comes — the player could complete Las again and again and farm practice, while a manual run of a map its character has completed is to pay no practice (D-489); the payment of the first completion and the earning loop entering the game in one push — a finished change waits for the next, and a longer branch brings more conflicts.
 
 ### D-195 — When does a character skill tree become known?
 
@@ -7928,14 +7907,13 @@ The player buys a branch rank with „Kup” on the screen Postać, at a charact
 
 ### D-201 — What does the map-run view show of its practice?
 
-Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run. On a manual run of a solved map, which pays no practice (D-189), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead. Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”.
+Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run. On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead. Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-194
+- **Relations:** derives from D-194 · derives from D-489
 - **Verification:** tests: the words of the line, listing the skills with positive practice of the
-  run, below the body row of the map-run view, also after a death; the words of the line of a manual
-  run of a solved map in its place, and its role `text-secondary` through the real stylesheet; the
+  run, below the body row of the map-run view, also after a death; the words of the line of a manual run of a map its character has completed in its place, and its role `text-secondary` through the real stylesheet; the
   line of a run that pays in the role `text` through the real stylesheet; no line for a run with no
   positive practice, and no zero-valued skill in it. For the line staying after a completion until
   „Restart” or „Zakończ”, an agent compares a change with the part no test holds:
@@ -7943,7 +7921,7 @@ Below the body row the map-run view shows a line in the role `text`, „Wprawa w
   - violates: hiding the line immediately on completion
 - **Origin:** none
 
-*Rationale:* The player can see what the run grows and what it gathered before its end. The screens after a death and after a completion stand on the state of the minute of the end (D-62, D-132) and show the state that explains it (D-173), so the line stays in the wording of the last minute. Accepted with it: another line on the screen of a map run; the line does not itself distinguish paid practice from practice lost on death, and shows after a death practice the character will not get, and after a completion does not say outright that the practice entered the character, or that a „Zakończ” before completion loses it. A manual run of a solved map pays no practice and says so in the line above (D-215), so its line of practice says what that practice is and that it does not enter the character, in the words of the section „Umiejętności” of the screen Postać, rather than read as a gain beside a sentence that denies it; it stands in `text-secondary`, as that sentence does, since it explains and pays nothing.
+*Rationale:* The player can see what the run grows and what it gathered before its end. The screens after a death and after a completion stand on the state of the minute of the end (D-62, D-132) and show the state that explains it (D-173), so the line stays in the wording of the last minute. Accepted with it: another line on the screen of a map run; the line does not itself distinguish paid practice from practice lost on death, and shows after a death practice the character will not get, and after a completion does not say outright that the practice entered the character, or that a „Zakończ” before completion loses it. A manual run of a map its character has completed pays no practice and says so in the line above (D-215), so its line of practice says what that practice is and that it does not enter the character, in the words of the section „Umiejętności” of the screen Postać, rather than read as a gain beside a sentence that denies it; it stands in `text-secondary`, as that sentence does, since it explains and pays nothing.
 *Rejected:* no run-practice line; hiding it on death; separate labels for payment and loss
 
 ### D-374 — How short can an action shortened by bought branches or a tool be?
@@ -8086,6 +8064,44 @@ leaves, each with branches of its own — more to design, a change of the curves
 skills (D-379) and each tree among the predispositions of the mage (D-120), of middling cost to
 undo; the actions of the new items growing no character skill — the maker does not grow, while the
 numbers of a piece come from the skills its maker holds at the making, of little cost to undo.
+
+### D-489 — Whose first completion of a map pays practice?
+
+A map opens for the whole account at its first completion by any of the account's characters, and a
+manual map run pays its practice to its character at that character's first completion of that map,
+once for each character and each map. A manual map run of a map its character has already completed
+pays no practice, whichever character completed the map first.
+
+The card of a map shows at each character whether its completion would still pay practice.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** none
+- **Verification:** invariants: solved-map-manual-run. tests: a map one character completes standing
+  solved for the account; a manual map run paying its character its practice at that character's
+  first completion of the map, also of a map another character completed, and no use of the
+  resurrection returned there; a manual map run of a map its character has completed, a restart
+  included, paying none; the card of a map saying at each character whether its completion would
+  still pay practice.
+- **Origin:** none
+
+*Rationale:* A second character could gain no practice on the maps the first one had solved and could
+only be put in an earning loop there; each character goes through the maps on its own account and is
+paid for its own first completion. The maps stay open for the account, so a new character may start
+from the first map or go straight to a harder one. The return of a use of the resurrection stays once
+for each map for the account (D-190), so that a new character does not draw it again. Were every
+completion to pay, a fast-forwarded map run would give the same practice as hours of the earning
+loop, leaving the earning loop no reason to exist. Measured in the predecessor game, when every
+completion still paid: a crossing of the forest gave the same practice in 41 seconds at 16× as in 11
+hours of the earning loop, about 960 times apart; the factor holds, since the earning loop spends a
+real minute on a game minute and the fastest pace passes sixteen game minutes in a real second
+(D-239, D-21).
+*Rejected:* each character opening the ladder for itself from the first map — the catalog of maps,
+the earning loops and the opening of maps counted for each character, a second character going
+through the same maps from the start, and a change dear to undo; practice paid once for each map for
+the player, whichever character completes it — a second character can only be put in an earning loop
+on the maps another solved; a manual run of a map its character has completed that also pays
+practice — a fast-forwarded run would give the practice of hours of the earning loop.
 
 ## Discovery and the Understanding
 
@@ -9549,24 +9565,22 @@ On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa w
 
 ### D-189 — What pays, and what takes from the chest?
 
-A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice. Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death. A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice.
+Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice. Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death. A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179).
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-179 · derives from D-239 · derives from D-438
-- **Verification:** invariants: solved-map-manual-run · trip-transfer · trip-run-end · loop-practice-payment. tests: a manual
-  map run that first solves its map paying practice to the character's skills and loot to the
-  chest; a death paying no practice, on a manual map run and on a map run of an earning loop;
+- **Verification:** invariants: trip-transfer · trip-run-end · loop-practice-payment. tests: a completion bringing the loot of its map run to the chest; a death paying no practice, on a manual map run and on a map run of an earning loop;
   practice an earning loop earns gathered at the earning loop, at a completion too, and added to the
   character skills by „Odbierz”, all of it with the map run going on included, the map run, its
   backpack, the earning loop and the chest left as they were, and by the stop of the earning loop,
   the practice of the map run stopped before its completion included and that of a map run ended
   in death left out; a manual map run of a solved map taking its equipment from the chest and
-  bringing its loot out to it as every other map run does, and paying no practice.
+  bringing its loot out to it as every other map run does.
 - **Origin:** none
 
-*Rationale:* were every completion to pay, a fast-forwarded map run would give the same practice as hours of the earning loop, leaving the earning loop no reason to exist. Measured in the predecessor game, when every completion still paid: a crossing of the forest gave the same practice in 41 seconds at 16× as in 11 hours of the earning loop, about 960 times apart; the factor holds, since the earning loop spends a real minute on a game minute and the fastest pace passes sixteen game minutes in a real second (D-239, D-21). A manual run of a solved map takes from the chest and brings out to it like any other map run, so a failed try at a wall costs the supplies carried in, the tuning of a program on a solved map included, and the player gets the next ones by playing a solved map by hand or from the earning loop, never only by being away (D-438). Loot leaves a map in the character's backpack, so a map run that did not complete brought nothing out; paying the earning loop's practice at its stop keeps the player fixing the program rather than waiting for a completion, since the map run in progress need not reach its completion for its practice to be paid. A return in the morning always pays: paying gathered practice without stopping keeps the player from choosing between a reward and the backpack of the map run going on. What decides that a map run is a manual map run of a solved map is the state of the map when the map run starts, so a „Restart” after the completion that solved the map is already one: a restart is a map run the player starts, and the map is then solved. Every start of a map run, a „Restart” included, binds the lists of the copy as it stands and takes from the chest what lies in it then. Accepted with it: practice taken is safe from a later death that a resurrection covers, and a death with none takes it with the rest of the character's practice (D-190).
-*Rejected:* paying only the first map run without an exception for the earning loop — the earning loop goes only on solved maps and would pay nothing; a manual run of a solved map that also pays practice — a fast-forwarded run would give the practice of hours of the earning loop; a thing always at the wall itself, what the wall asks for or its parts gathered and made in its own run, the chest only easing it — a failed try would cost nothing but half a minute, so a wall would fall after a few repeats without the thing it asks for, and the walls built on „bring it from another map” would have to be laid out differently; time as the only way to the next supply, the stock beyond a one-off payout coming from the earning loop alone — after each failure that loses the stock the player waits for hours; adding the earning loop's practice at each completion — a stop in the middle of a map run would lose it; „Odbierz” paying completed map runs alone — after eight hours there is usually nothing to take.
+*Rationale:* A manual run of a solved map takes from the chest and brings out to it like any other map run, so a failed try at a wall costs the supplies carried in, the tuning of a program on a solved map included, and the player gets the next ones by playing a solved map by hand or from the earning loop, never only by being away (D-438). Loot leaves a map in the character's backpack, so a map run that did not complete brought nothing out; paying the earning loop's practice at its stop keeps the player fixing the program rather than waiting for a completion, since the map run in progress need not reach its completion for its practice to be paid. A return in the morning always pays: paying gathered practice without stopping keeps the player from choosing between a reward and the backpack of the map run going on. Every start of a map run, a „Restart” included, binds the lists of the copy as it stands and takes from the chest what lies in it then. Accepted with it: practice taken is safe from a later death that a resurrection covers, and a death with none takes it with the rest of the character's practice (D-190).
+*Rejected:* paying only the first map run without an exception for the earning loop — the earning loop goes only on maps already completed (D-490) and would pay nothing; a thing always at the wall itself, what the wall asks for or its parts gathered and made in its own run, the chest only easing it — a failed try would cost nothing but half a minute, so a wall would fall after a few repeats without the thing it asks for, and the walls built on „bring it from another map” would have to be laid out differently; time as the only way to the next supply, the stock beyond a one-off payout coming from the earning loop alone — after each failure that loses the stock the player waits for hours; adding the earning loop's practice at each completion — a stop in the middle of a map run would lose it; „Odbierz” paying completed map runs alone — after eight hours there is usually nothing to take.
 
 ### D-307 — What does the line of an empty trip plan say?
 
@@ -9589,16 +9603,14 @@ How an earning loop runs and is stopped, how time away is caught up, and what th
 
 ### D-239 — How fast does the earning loop go?
 
-An earning loop goes only on a solved map, one game minute per real minute, and the speed control
-does not reach it, while a manual map run may be fast-forwarded. Each map run of an earning loop is a
-map run of its own, followed at once by the next as long as the earning loop goes on. Solving a map
-unlocks its earning loop without certifying that the chosen program survives every seed.
+An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded. Each map run of an earning loop is a
+map run of its own, followed at once by the next as long as the earning loop goes on. The completion that lets a character run an earning loop on a map (D-490) does not certify that
+the chosen program survives every seed.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** none
-- **Verification:** tests: an earning loop starting only on a solved map, also as a saved game state
-  admits it, and starting there on a program that dies; one game minute of an earning loop for each
+- **Relations:** derives from D-490
+- **Verification:** tests: an earning loop starting on a map its character completed with a program that dies; one game minute of an earning loop for each
   whole real minute, in the balance data, the open game and the catch-up, the pace of the game state
   reaching none of it, and a manual map run passing its multiple of game minutes at each pace; the
   next map run of an earning loop starting at once after a completion or a death a resurrection
@@ -9610,7 +9622,7 @@ world's time. Without that split "passive" would be a fiction — fast-forward a
 wages. With it comes the rhythm of a session: tinker with a program, let the character go, come back
 the next day. Short map runs keep the catch-up cheap, since the cost of a game minute grows with the
 length of a map run: an earning loop of short map runs was expected to catch up a week of absence in about a
-second, while one map run without end would choke after a few days. One completion opens the earning loop but does not establish that the program
+second, while one map run without end would choke after a few days. One completion of its own opens the earning loop to a character but does not establish that the program
 survives every seed, so trying to earn still carries the risk of death.
 *Rejected:* the earning loop as one long map run — the cost of a game minute grows without end; one
 speed control for tuning and earning — passivity goes, and with it the sense of the earning loop;
@@ -9760,8 +9772,8 @@ split of a span would change who gets the chest, and `minute-span-split` would n
 
 ### D-243 — How does the player start an earning loop?
 
-The player starts an earning loop with „Puść w pętlę”, which stands at each character in
-the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that
+The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where
+that character may run one (D-490), and takes the program of that
 character's list „Program:”, which its click first judges anew (D-439). For that list the start counts as a send:
 the program becomes the one the character used last and the one with which a character last entered
 a map, and the pick clears. At a character in an earning loop „Wejdź” and „Puść w pętlę” are
@@ -9776,9 +9788,8 @@ and a second click starts the earning loop.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-53 · derives from D-170 · derives from D-239
-- **Verification:** tests: „Puść w pętlę” standing beside „Wejdź” at each character in „Kto idzie”
-  of the card of a solved map alone, with the program the character's list „Program:” shows; its
+- **Relations:** derives from D-53 · derives from D-170 · derives from D-239 · derives from D-490
+- **Verification:** tests: „Puść w pętlę” standing beside „Wejdź” at a character in „Kto idzie”, with the program the character's list „Program:” shows; its
   click judging that program on the map of the card first, and starting the earning loop at once
   where the judging solves all twelve seeds, or gives each seed the same row as a result of the
   button of a judging that stands under the character, a result an earlier „Puść w pętlę” left
@@ -9796,8 +9807,7 @@ and a second click starts the earning loop.
 shows, so a tuned program goes out with one click: a program that solves all twelve seeds of its
 judging starts at once. A program that loses on some seed shows where before the character risks it
 in an earning loop, where a death with no use of the resurrection left takes all its practice
-(D-190), and the player still sends it with a second click, so solving a map still unlocks its
-earning loop with no guarantee asked of the program (D-239). The judging runs anew at each first
+(D-190), and the player still sends it with a second click, so a character's completion of a map still unlocks its earning loop (D-490) with no guarantee asked of the program (D-239). The judging runs anew at each first
 click, with what the earning loop takes from the chest at that moment, so no result judged with an
 older chest starts the earning loop at the first click; a result the player has just seen from the
 button of a judging starts the earning loop at once where the new judging gives it again, and the
@@ -10148,6 +10158,27 @@ An act of the player that depends on the passing of time goes through the store 
 
 *Rationale:* the protocol „first count the time, then do the act” stands in one place, so an act written later cannot leave it out unnoticed, where a call written before each act could. The two acts that never catch up time are named, so that a later act does not copy them by chance.
 *Rejected:* unknown
+
+### D-490 — On which maps may a character run an earning loop?
+
+A character runs an earning loop only on a map it has completed itself.
+
+„Puść w pętlę” stands in the section „Kto idzie” of the card of a map only at such a character.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-489
+- **Verification:** tests: an earning loop starting for a character on a map that character has
+  completed and refused on one it has not, one another character of the account completed included,
+  also as a saved game state admits it; the maps a character completed kept through its death, one
+  that takes its practice included; „Puść w pętlę” standing in „Kto idzie” of the card of a map at
+  each character that completed it and at no other.
+- **Origin:** none
+
+*Rationale:* Each character goes through the maps on its own account: it solves a map by hand first,
+with the practice of that first completion, and earns on it in a loop only after that.
+*Rejected:* an earning loop on every map the account has solved — a character could grow in earning
+loops alone, never solving a map itself.
 
 ## Program editor
 
@@ -11223,18 +11254,23 @@ The card of a map shows all that the map's data holds, whatever the player has d
 
 ### D-329 — What stands at each character in the section „Kto idzie”, and in what order?
 
-At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać, the line of the resurrection and, at a character in an earning loop, the line of the earning loop, „Program:” with its list and, beside it, the judging remembered for the program it shows (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan, „Wejdź” and „Puść w pętlę” with the warning of an empty list „Wynieś” beside „Puść w pętlę” (D-326) and the warning of seeds left unsolved above it (D-243), with the button of a judging beside them, and under them the result of a judging while it stands, the characters standing in the order of D-54. „Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card. A team with no character has in the section the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”
+At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać, the line of the resurrection and, at a character in an earning loop, the line of the earning loop, „Program:” with its list and, beside it, the judging remembered for the program it shows (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan, the line of the practice of the map, „Wejdź” and „Puść w pętlę”, the latter only at a character that has completed the map (D-490), with the warning of an empty list „Wynieś” beside „Puść w pętlę” (D-326) and the warning of seeds left unsolved above it (D-243), with the button of a judging beside them, and under them the result of a judging while it stands, the characters standing in the order of D-54. „Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card. A team with no character has in the section the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”
+
+On the card of every open map, at each character, whether it has completed the map or not, the line
+of the practice of the map stands in `text-secondary` right above „Wejdź”, below „Wejdzie: …” and the
+warning of a clipped plan: „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” at a character that
+has not completed the map, and „Tę mapę już rozwiązała: przejście nie da jej wprawy.” at one that has
+(D-489).
 
 The button of a judging, „Oceń na 12 ziarnach”, judges the program of the character's list „Program:” on the map of the card (D-439) and reads „Oceniam…” while the judging counts. Its result unfolds under the character as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program on that list, judges again or leaves the card.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-54 · derives from D-170 · derives from D-180 · derives from D-325
+- **Relations:** derives from D-54 · derives from D-170 · derives from D-180 · derives from D-325 · derives from D-489 · derives from D-490
 - **Verification:** tests: at each character in „Kto idzie”, the characters in the order of their
   creation, from the top: the name as a link to its screen Postać, the line of the resurrection,
   the line of the earning loop at a character in an earning loop alone, „Program:” with its list,
-  „Wejdzie: …” always, „Wejdzie: nic” included, the warning of a clipped plan, and „Wejdź” and
-  „Puść w pętlę” with „Pętla nic nie zarobi do skrzynki” beside it; „Wejdź” opening the screen of the map run and „Puść w pętlę” leaving the player on the card;
+  „Wejdzie: …” always, „Wejdzie: nic” included, the warning of a clipped plan, the line of the practice of the map in each of its two forms, on a map the account has solved and on one it has not, in `text-secondary` through the real stylesheet, and „Wejdź” and, at a character that completed the map alone, „Puść w pętlę” with „Pętla nic nie zarobi do skrzynki” beside it; „Wejdź” opening the screen of the map run and „Puść w pętlę” leaving the player on the card;
   the sentence of a team with no character in the section; the judging remembered for the program
   the list shows beside „Program:”, the warning of seeds left unsolved above „Puść w pętlę”, and
   „Oceń na 12 ziarnach” in the row of the buttons after „Wejdź” at each character, on a map not yet
@@ -11248,8 +11284,8 @@ The button of a judging, „Oceń na 12 ziarnach”, judges the program of the c
   - violates: „Wejdzie: …” drawn in `text`, or in `warning` where the plan enters clipped
 - **Origin:** none
 
-*Rationale:* the player reads the state of the character, its program and what enters before the click that sends it, and a team with no character is told where to make one. What the game showed at the row of a character in Siedziba when this was decided moves here: the list „Program:” and „Puść w pętlę” beside „Wejdź” only at a solved map (D-243) and the sentence of a clipped plan (D-188); with the sentence of an empty list „Wynieś” beside „Puść w pętlę” (D-326) the warnings stand in `warning`; the lines of the resurrection and of the earning loop are those of the card in Siedziba and of the screen Postać (D-217, D-244). „Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card, as „Wyślij” and „Puść w pętlę” did in Siedziba. Accepted with it: one more line, „Wejdzie: …”, at each character; the sentence of an unfinished map run (D-287) repeats at each character, as it did in Siedziba. The button of a judging stands at each character, on every map open to the player, so the player sees where a program loses before risking the character; its result stands under the character it was judged for while it speaks of the program on the list, and the judging remembered stands beside the list, so the player reads it as the program is picked. Accepted with it: the word „ziarno” meets the player here for the first time, and nothing in the game explains it yet.
-*Rejected:* „Wejdzie: …” only where less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters, and with a plan that enters whole the words of D-180 „the card of a map shows what of it enters” and of D-325 „what enters from the trip plan” would not hold; the rest as it stands but with no sentence for a team with no character — the section would have its heading alone, an empty area with no hint where to make a character.
+*Rationale:* the player reads the state of the character, its program and what enters before the click that sends it, and a team with no character is told where to make one. What the game showed at the row of a character in Siedziba when this was decided moves here: the list „Program:” and „Puść w pętlę” beside „Wejdź” only where the earning loop may run (D-490) and the sentence of a clipped plan (D-188); with the sentence of an empty list „Wynieś” beside „Puść w pętlę” (D-326) the warnings stand in `warning`; the lines of the resurrection and of the earning loop are those of the card in Siedziba and of the screen Postać (D-217, D-244). „Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card, as „Wyślij” and „Puść w pętlę” did in Siedziba. Accepted with it: one more line, „Wejdzie: …”, at each character; the line of the practice of the map tells at each character, before the click that sends it, whether the run still pays it, since a map the account has solved may still pay a character, and accepted with it: one more line at each character, saying the obvious on a map no character has completed; the sentence of an unfinished map run (D-287) repeats at each character, as it did in Siedziba. The button of a judging stands at each character, on every map open to the player, so the player sees where a program loses before risking the character; its result stands under the character it was judged for while it speaks of the program on the list, and the judging remembered stands beside the list, so the player reads it as the program is picked. Accepted with it: the word „ziarno” meets the player here for the first time, and nothing in the game explains it yet.
+*Rejected:* „Wejdzie: …” only where less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters, and with a plan that enters whole the words of D-180 „the card of a map shows what of it enters” and of D-325 „what enters from the trip plan” would not hold; the rest as it stands but with no sentence for a team with no character — the section would have its heading alone, an empty area with no hint where to make a character; the line of the practice of the map only at a character that has completed the map, no line meaning that the run pays — less text, but the player has to infer the answer from the absence of a line; the two forms of that line only on a map the account has solved — on a map no character has completed nothing answers at each character.
 
 ### D-330 — What is the first of the three clicks from Siedziba to the first map run?
 
@@ -13575,7 +13611,7 @@ Each of the twelve runs starts too with the gear the character has at the time o
 - **Origin:** none
 
 *Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid.
-*Rejected:* the bare count, such as "9 of 12" — it stays the same through most changes; fresh seeds — the result rewards another try rather than another program; the game minute of the first fire, what lay on the entrance tile and one sentence summing up what the failures share — they are details of the game's present maps, which stop telling anything once the game has many kinds of food and of fire, and what the failures share cannot be foreseen and does not last: the game has berries alone to eat, and it is to have many ways to answer hunger and many kinds of food; a cap counted from the map's solving condition, such as a multiple of its streak — a new rule with a multiplier still to be settled; a run stopped at the cap counted as a failure with a cause of its own — it looks like a death and is none; a judging only on solved maps, where „Puść w pętlę” stands — before a try at a wall there is no free check of a program; equipment from nowhere on every map, with a warning beside the result where the chest lacks it — „12 z 12” does not promise that the earning loop passes, since the earning loop takes only what lies in the chest, the warning can be missed, and once items are pieces of their own the rule has to be made anew; equipment from nowhere on a solved map and from the chest on one not yet solved, as in the predecessor game — two rules in place of one, at a wall the judging does not check a program with stock the player lacks, and the rule it copies, a manual map run of a solved map taking its equipment from nowhere, no longer stands (D-189); a switch between full stock and what lies in the chest — one more control and two results of one program, so the badge would have to say which result it is for; a judging that discovers as a manual map run does — discoveries with no risk and no stop of the game, twelve runs at a time.
+*Rejected:* the bare count, such as "9 of 12" — it stays the same through most changes; fresh seeds — the result rewards another try rather than another program; the game minute of the first fire, what lay on the entrance tile and one sentence summing up what the failures share — they are details of the game's present maps, which stop telling anything once the game has many kinds of food and of fire, and what the failures share cannot be foreseen and does not last: the game has berries alone to eat, and it is to have many ways to answer hunger and many kinds of food; a cap counted from the map's solving condition, such as a multiple of its streak — a new rule with a multiplier still to be settled; a run stopped at the cap counted as a failure with a cause of its own — it looks like a death and is none; a judging only on maps where „Puść w pętlę” stands (D-490) — before a try at a wall there is no free check of a program; equipment from nowhere on every map, with a warning beside the result where the chest lacks it — „12 z 12” does not promise that the earning loop passes, since the earning loop takes only what lies in the chest, the warning can be missed, and once items are pieces of their own the rule has to be made anew; equipment from nowhere on a solved map and from the chest on one not yet solved, as in the predecessor game — two rules in place of one, at a wall the judging does not check a program with stock the player lacks, and the rule it copies, a manual map run of a solved map taking its equipment from nowhere, no longer stands (D-189); a switch between full stock and what lies in the chest — one more control and two results of one program, so the badge would have to say which result it is for; a judging that discovers as a manual map run does — discoveries with no risk and no stop of the game, twelve runs at a time.
 
 ### D-440 — What does the game remember of a judging, and what stands beside the list „Program:”?
 

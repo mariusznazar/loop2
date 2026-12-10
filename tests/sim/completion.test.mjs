@@ -592,7 +592,7 @@ test("the completion of a map the account had solved before renews nothing, what
 
 // D-190: the second solving of one map, by a restart of its completion, renews nothing either.
 test("a restart after a first completion starts a map run of a solved map, whose completion renews nothing", () => {
-  // decision: D-214 "A map run restart after the completion that solved the map is such a run: it takes its equipment from the chest and pays no practice"
+  // decision: D-214 "A map run restart after the completion by which its character first completed the map is a run of a map its character has completed: it takes its equipment from the chest and pays no practice."
   // decision: D-190 "The first completion of a map the account has not solved yet returns one use at once while the stock is not full, once for each map, the clock running on as it was, and a full stock stays full"
   const settled = settleCompletion(
     completedWith(usedUp(withEdgeSolved(newKnowingGame()), T0 + RENEWAL_MS)),

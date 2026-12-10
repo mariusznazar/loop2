@@ -31,7 +31,7 @@ import { mixSeed, nextSeed } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -98,11 +98,11 @@ function game(program = EMPTY, chest = {}) {
   let state = setProgram(newKnowingGame(), program).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: { ...state.team, chest: { pieces: chest } },
-  };
+  });
 }
 
 /** `state` with the character `id` changed by `change`. */
@@ -221,6 +221,7 @@ const MANUAL_ONLY = [
   "bringPlan",
   "deposited",
   "solvedMapRun",
+  "characterCompletedMap",
   "deathSettlement",
   "completionSettlement",
 ];
@@ -237,7 +238,7 @@ const ala = (state) => state.team.characters[0];
 test("the first map run of an earning loop goes on the program of its row, from the seed a send takes, and the earning loop holds the content of the program and nothing of its copy", () => {
   // decision: D-22 "The first map run of an earning loop, with none before it, takes a new seed, as a send of a character does"
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   const state = game(withTrip(EMPTY, [], []));
   const result = startLoop(state, FOREST, T0);
   const loop = result.state.loops[1];
@@ -308,7 +309,7 @@ test("an earning loop starts beside a manual map run of another character, which
 
 test("without a program number an earning loop takes the program of the character's row: the pick, else the one used last", () => {
   // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   let state = game();
   state = editProgram(
     state,
@@ -343,8 +344,8 @@ test("without a program number an earning loop takes the program of the characte
 });
 
 test("a start the map, the character or the program does not allow returns the very state", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
-  // decision: D-239 "Solving a map unlocks its earning loop without certifying that the chosen program survives every seed"
+  // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
+  // decision: D-239 "The completion that lets a character run an earning loop on a map (D-490) does not certify that the chosen program survives every seed."
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
   const state = game();
@@ -352,8 +353,8 @@ test("a start the map, the character or the program does not allow returns the v
     ["a map the data lacks", state, { ...FOREST, mapId: "nowhere" }],
     ["a map not solved", state, { ...FOREST, mapId: "forestDeep" }],
     [
-      "a map not solved, though it opens after a solved one",
-      { ...state, solvedMaps: [] },
+      "a map the account solved and the character has not completed",
+      changing(state, 1, { completedMaps: ["forestEdge"] }),
       FOREST,
     ],
     ["a character not in the team", state, { ...FOREST, characterId: 99 }],
@@ -442,10 +443,10 @@ test("an earning loop's map run through the first chill leaves the Understanding
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   // decision: D-244 "The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forestEdge", "forest"],
-  };
+  });
   const manual = advanceMinutes(send(state, FOREST, COLD_REAL_MS).state, 100);
   assert.ok(
     manual.events.some((event) => event.kind === "discovered"),
@@ -470,10 +471,10 @@ test("an earning loop's map run through the first chill leaves the Understanding
 test("an earning loop's map run through a death and its next map run still leaves the Understanding and the programs as they were", () => {
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forest"],
-  };
+  });
   state = startLoop(state, FOREST, COLD_REAL_MS).state;
   const before = {
     understanding: state.understanding,
@@ -497,10 +498,10 @@ test("an action a manual map run discovers meanwhile enters the earning loop's n
     newGame(),
     programFromRules(rule(ALWAYS, WANDER)),
   ).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forest"],
-  };
+  });
   state = startLoop(state, FOREST, T0).state;
   assert.deepEqual(
     state.loops[1].run.current.activity,
@@ -771,7 +772,7 @@ test("the seeds of the successive map runs of an earning loop follow the draw of
 // run pays nothing, what the earning loop gathered stays and the next map run starts at once.
 test("a death with a use of the resurrection left is settled at the moment given: one used up, nothing paid, the carried items gone, the earning loop going on at its next map run", () => {
   // decision: D-22 "A restart of a map run keeps its seed, any other map run outside an earning loop takes a new seed, and each map run of an earning loop takes its seed from a draw of the map run before it"
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice, the practice gathered at its earning loop included, and every rank of branch it bought, and the character's generation number grows by one, its archetype unchanged, except that the death of a character with no practice yet — none in any skill, no rank of branch bought and none gathered at its earning loop — takes nothing besides what it carried, leaves the generation number as it was, uses up no use of the resurrection, whether one is left or not, and does not stop its earning loop"
   // decision: D-190 "The death of a character with practice uses up one use while any is left, and a death of a character with practice with none left stops its earning loop"
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
@@ -954,7 +955,7 @@ test("stopping an earning loop that gathered nothing writes an empty sum, and st
 });
 
 test("stopping an earning loop whose map run ended in death pays only the earning loop's own practice, and a character with no earning loop leaves the very state", () => {
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   // decision: D-189 "Earned loot reaches the chest on completion; practice earned during an earning loop is gathered there and added to the character skills when the player takes it with „Odbierz”, which adds all of it, the map run going on included, and leaves the backpack and the earning loop as they are, and when the earning loop stops, including practice from a run stopped before its completion without death"
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   const state = holding(
@@ -1071,7 +1072,7 @@ test("taking the practice twice in a row pays it once, and an earning loop with 
 });
 
 test("taking the practice while the map run has ended in death pays only the earning loop's own practice and leaves that map run as it ended", () => {
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   const state = holding(
     changingRun(dyingNext(looping()), 1, { practice: { eating: 7 } }),
     { smallItemGathering: 40 },
@@ -1128,7 +1129,7 @@ test("practice taken stays through a death a resurrection covers and goes with a
 });
 
 test("after a death a resurrection covers the earning loop waits for none of the practice the dead map run gathered", () => {
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   let state = holding(
     changingRun(dyingNext(looping()), 1, { practice: { eating: 7 } }),
     { smallItemGathering: 40 },
@@ -1415,7 +1416,7 @@ test("a character with no practice in its skills has practice when its earning l
 // D-190: a death of a character with no practice leaves the team and the character as they were, and
 // the earning loop goes on at its next map run, the run that died paying nothing.
 test("a death of a character with no practice takes the carried items only: the uses of the resurrection, the generation and the earning loop stay, uses left or not", () => {
-  // decision: D-189 "A manual map run that first solves its map pays practice once per map for the player, whichever character completes it; a manual run of a solved map pays no practice; every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice"
+  // decision: D-189 "Every run pays loot only on completion, an earning-loop run included; a run that ends in death pays neither loot nor practice."
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice, the practice gathered at its earning loop included, and every rank of branch it bought, and the character's generation number grows by one, its archetype unchanged, except that the death of a character with no practice yet — none in any skill, no rank of branch bought and none gathered at its earning loop — takes nothing besides what it carried, leaves the generation number as it was, uses up no use of the resurrection, whether one is left or not, and does not stop its earning loop"
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
   for (const nextReturnMs of [0, T0 + 1]) {

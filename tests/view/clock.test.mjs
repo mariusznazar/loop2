@@ -22,6 +22,7 @@ import { startClock } from "../../dist/browser/view/clock.js";
 import {
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 /**
@@ -538,7 +539,7 @@ function twoCharacters() {
     createCharacter(newKnowingGame(), "Ala").state,
     "Ola",
   ).state;
-  return { ...made, solvedMaps: ["forestEdge", "forest"] };
+  return completedByAll({ ...made, solvedMaps: ["forestEdge", "forest"] });
 }
 
 /** `state` with the earning loop of character `id` one game minute short of the end of its map run. */
@@ -738,7 +739,7 @@ test("a date turned back passes nothing and the loop clock then runs from the da
 
 // D-242: with no earning loop the clock is set to the reading, so a first earning loop gets a full minute.
 test("an earning loop started by the clock gets a full first minute, and its first run is seeded by the reading it took", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   withBothClocks(({ jump }) => {
     const state = twoCharacters();
@@ -784,7 +785,7 @@ function savedBefore(state, savedMs) {
 // D-247, D-242. Catches a catch-up that reads another moment than the one the clock keeps for the
 // view, and one that loses the rest shorter than a minute.
 test("the catch-up spans from the save time to the date it reads, which is the clock's moment, and the rest waits", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   withBothClocks(({ jump }) => {
     const state = savedBefore(loopingOla(), 150_000);

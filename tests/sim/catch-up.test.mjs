@@ -27,7 +27,7 @@ import {
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** One real minute in ms: 60 s × 1000. */
 const MIN = 60_000;
@@ -83,7 +83,7 @@ function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: {
@@ -94,7 +94,7 @@ function game(chest = {}) {
       })),
       chest: { pieces: chest },
     },
-  };
+  });
 }
 
 /** The game with the earning loops of Ala and Ola started, Ola's first, and saved at `S`. */
@@ -162,10 +162,10 @@ function dyingNext(state, id) {
  * at `WOLF_DRAW`: the attack comes in the next game minute.
  */
 function wolfNext(body = HEALTHY) {
-  const solved = {
+  const solved = completedByAll({
     ...game(),
     solvedMaps: ["forestEdge", "forest", "forestDeep"],
-  };
+  });
   const started = withSaveTime(startLoop(solved, FOREST_DEEP, S).state, S);
   const prepared = changingRun(started, 1, {
     minute: 180,
@@ -266,7 +266,7 @@ function openGame(state, fromMs, minutes) {
 
 // `catch-up-minutes` at its smallest: the span of real time as whole minutes, the rest waiting.
 test("the span gives whole minutes and the clock's new value, the rest waiting, and a clock turned back gives none and the reading", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   const from = 5_000_000;
   assert.deepEqual(loopSpan(from, from + 90_000), {
@@ -311,7 +311,7 @@ test("a moment that is no safe integer is a RangeError in the span, the open gam
 
 // invariant: catch-up-minutes
 test("the catch-up passes an earning loop one game minute for each whole real minute from the save time, and the rest waits", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   const state = looping();
   const at90 = catchUp(state, S + 90_000);
   assert.equal(at90.clockMs, S + MIN);
@@ -379,7 +379,7 @@ test("with no earning loop, a save time of null or no whole minute the catch-up 
 });
 
 test("the open game passes no minute before a whole one: the very state, the clock where it stood", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   const state = looping();
   const result = passLoops(state, S, S + MIN - 1);
@@ -391,7 +391,7 @@ test("the open game passes no minute before a whole one: the very state, the clo
 // D-250: the catch-up reads neither the manual run nor the pause.
 test("the catch-up and the open game read neither the manual map run nor the pause, and leave them as they stand", () => {
   // decision: D-212 "No time that passed between the save and the load advances it, the computing of time away included"
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-250 "A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run, and the earning loops of other characters go on through them"
   const manual = send(game(), FOREST, S).state;
   // Ola has an earning loop beside Ala's manual map run, which sits paused one minute in.
@@ -560,10 +560,10 @@ test("a character whose map run meets a wolf's attack ends the catch-up as the o
 test("a catch-up across the first chill leaves the Understanding and the programs as they were", () => {
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forestEdge", "forest"],
-  };
+  });
   const manual = advanceMinutes(send(state, FOREST, S).state, 100);
   assert.ok(
     manual.events.some((event) => event.kind === "discovered"),

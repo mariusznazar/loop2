@@ -22,7 +22,7 @@ import {
   newUnderstanding,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding } from "./understanding-fixture.mjs";
+import { fullUnderstanding, completedByAll } from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const ALWAYS = { kind: "always" };
@@ -53,7 +53,7 @@ const GALE = { gustSpell: { practice: 30, ranks: { galeOpening: 1 } } };
 function ready(program, { understanding = fullUnderstanding(), skills } = {}) {
   let state = { ...newGame(), understanding, solvedMaps: [...SOLVED] };
   state = setProgram(state, program).state;
-  state = createCharacter(state, "Ala").state;
+  state = completedByAll(createCharacter(state, "Ala").state);
   if (!skills) return state;
   const [character] = state.team.characters;
   return {

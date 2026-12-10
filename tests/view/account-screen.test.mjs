@@ -52,7 +52,10 @@ import {
   registrationProblems,
 } from "../../dist/browser/view/account-rules.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
 
@@ -2266,7 +2269,10 @@ test("a save builds the game the load gives: a map run that went on comes back p
 
 /** Ala in an earning loop in Las; with `short` her first map run is one game minute from its end. */
 function loopingAla(short) {
-  const made = { ...withCharacter(), solvedMaps: ["forestEdge", "forest"] };
+  const made = completedByAll({
+    ...withCharacter(),
+    solvedMaps: ["forestEdge", "forest"],
+  });
   const started = startLoop(made, { mapId: "forest", characterId: 1 }, 5).state;
   if (!short) return started;
   const whole = advanceLoopRun(started, 1, 100_000);
@@ -2421,8 +2427,14 @@ function pickOn(list, value) {
 
 /** Ala with the forest solved and the second program picked on her row (D-170). */
 const solvedAla = () =>
-  pickProgram({ ...twoPrograms(), solvedMaps: ["forestEdge", "forest"] }, 1, 2)
-    .state;
+  pickProgram(
+    completedByAll({
+      ...twoPrograms(),
+      solvedMaps: ["forestEdge", "forest"],
+    }),
+    1,
+    2,
+  ).state;
 
 /**
  * Each act of the player D-207 names, made once on a game built from `start`: `act` clicks, types
@@ -2730,7 +2742,7 @@ test("each act of the player that changes the game state is saved at once, and o
   // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs, creating a character, sending one, „Puść w pętlę”, „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a pause and a pace"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
@@ -2862,7 +2874,7 @@ async function viewOf(state, address = fakeAddress()) {
 /** Ala, the first character, and Ola, the second, with the forest solved and Ala in an earning loop in it. */
 function alaLoopingOlaFree() {
   const solved = { ...eatingPoint(), solvedMaps: ["forestEdge", "forest"] };
-  const team = createCharacter(solved, "Ola").state;
+  const team = completedByAll(createCharacter(solved, "Ola").state);
   return startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
 }
 
@@ -2874,7 +2886,7 @@ test("a character in an earning loop shows its line and „Zatrzymaj” in Siedz
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the item „Mapy” of the menu bar"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
   // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
   await onPage(async ({ root }) => {
@@ -3044,7 +3056,7 @@ test("the name in a character's row is a link to its screen Postać, which then 
 test("„Puść w pętlę” puts the character into an earning loop, at its second click where a seed stays unsolved, and the player stays on the screen Mapy, where the character shows it", async () => {
   // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs, creating a character, sending one, „Puść w pętlę”"
   // decision: D-329 "„Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands at each character in the section „Kto idzie” of the card of each solved map, beside „Wejdź”, and takes the program of that character's list „Program:”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
   // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
@@ -3176,7 +3188,7 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
       ...stocked.programs[0].program,
       tripPlan: { take: [{ item: "stick", count: 3 }], bring: [] },
     }).state;
-    const team = createCharacter(taking, "Ola").state;
+    const team = completedByAll(createCharacter(taking, "Ola").state);
     const begun = startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
     const { view } = await viewOf(begun, fakeAddress("#/mapy/forest"));
     const row = rowOf(root, "Ala");

@@ -28,7 +28,11 @@ import {
 } from "../../dist/browser/sim/saved-game.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 /**
  * `counts` with the six items of the catalog at none (D-478, D-479): the dried berry, the mushroom,
@@ -2103,14 +2107,15 @@ function inShapeOf19(value, key) {
 const MINUTES_BY_ACTION_19 = { ...MINUTES_BY_ACTION_15, gather: 42, drop: 3 };
 
 /**
- * The document of the current version, version 19: version 18 in the shape of version 19, where Ala,
+ * The document of version 19, the one before the current version 20: version 18 in the shape of version
+ * 19, where Ala,
  * the character of the manual map run, wears „nosidło ze skóry” on „Plecy”, as her map run and the gear
  * of its combat's result do, which raises the height of the backpack of that map run from her carrying
  * capacity of 15 to 20 (D-64). That backpack holds 18 pieces: 10 sticks, 2 berries, 1 moss, 1 bandage,
  * 1 stone, 1 rope, 1 club and 1 toporek. The chest holds one „nosidło ze skóry” beside them, and the
  * record of the map run counts 3 game minutes to „Wyrzuć” (`MINUTES_BY_ACTION_19`).
  */
-const DOCUMENT = (() => {
+const DOCUMENT_V19 = (() => {
   const document = inShapeOf19({ ...DOCUMENT_V18, version: 19 });
   const { team, run } = document.game;
   team.characters[0].gear.back = "hideCarrier";
@@ -2122,8 +2127,36 @@ const DOCUMENT = (() => {
   return document;
 })();
 
-/** The document of `HEADQUARTERS_V18` as the current version 19, with nothing on any „Plecy”. */
-const HEADQUARTERS = inShapeOf19({ ...HEADQUARTERS_V18, version: 19 });
+/** The document of `HEADQUARTERS_V18` as version 19, with nothing on any „Plecy”. */
+const HEADQUARTERS_V19 = inShapeOf19({ ...HEADQUARTERS_V18, version: 19 });
+
+/**
+ * `document` of version 19 as version 20: each character of the team holding the maps `completed`
+ * gives it by its number, and the map run, where one stands, the mark that its character had not
+ * completed its map when it started (D-489, D-490). The document given stays as it was.
+ */
+function inShapeOf20(document, completed) {
+  const copy = structuredClone(document);
+  copy.version = 20;
+  for (const character of copy.game.team.characters)
+    character.completedMaps = [...completed[character.id]];
+  if (copy.game.run) copy.game.run.characterCompletedMap = false;
+  return copy;
+}
+
+/**
+ * The document of the current version, version 20. Ala has completed Skraj lasu and Las, Ola Las, on
+ * which her earning loop goes, and Ewa none; Ala's manual map run is on forestDeep, which she has not
+ * completed.
+ */
+const DOCUMENT = inShapeOf20(DOCUMENT_V19, {
+  1: ["forestEdge", "forest"],
+  2: ["forest"],
+  3: [],
+});
+
+/** The document of `HEADQUARTERS_V19` as the current version 20, Ala having completed Las, where her earning loop goes. */
+const HEADQUARTERS = inShapeOf20(HEADQUARTERS_V19, { 1: ["forest"] });
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -2148,13 +2181,13 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 19,
+    version: 20,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 19 is the current version since the raise, so 18 and 14 are other ones.
-  assert.deepEqual(loadSavedGame({ ...save, version: 18 }), {
+  // D-206: 20 is the current version since the raise, so 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 19 }), {
     ok: false,
     reason: "version",
   });
@@ -2171,9 +2204,17 @@ function changed(change, document = DOCUMENT) {
   return copy;
 }
 
-/** The solved maps a document needs for its map run to have completed: the maps before it and its own. */
+/** The solved maps a document needs for its map run's map to count as solved: the maps before it and its own. */
 function solvingItsMap(document) {
   document.game.solvedMaps = ["forestEdge", "forest", "forestDeep"];
+}
+
+/** The map run's map solved, and completed by Ala, the character of that map run (D-489). */
+function completingItsMap(document) {
+  solvingItsMap(document);
+  document.game.team.characters[0].completedMaps = [
+    ...document.game.solvedMaps,
+  ];
 }
 
 /**
@@ -2198,7 +2239,7 @@ function dead(
  * the empty deposit; the game no longer holds what only a map run going on holds.
  */
 function firstCompletion(document) {
-  solvingItsMap(document);
+  completingItsMap(document);
   document.game.paused = false;
   document.game.realMsCarry = 0;
   document.game.run.completion = { minute: 212 };
@@ -2265,7 +2306,7 @@ test("a map run that ended comes back as it ended", () => {
   const completed = changed((document) => {
     document.game.paused = false;
     document.game.realMsCarry = 0;
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.run.completion = { minute: 212 };
     // Out of the frozen bring list, in its order, each at most its count (D-179).
     document.game.run.deposited = [
@@ -2296,21 +2337,23 @@ test("a map run that ended comes back as it ended", () => {
 });
 
 // invariant: solved-map-manual-run
-test("a map run of a solved map comes back marked, and its completion with the empty deposit", () => {
-  // decision: D-214 "A manual map run is a manual run of a solved map by the state of its map when that map run starts, and it stays one to its end, on the screen after its end and after a load"
+test("a map run of a map its character has completed comes back marked, and its completion with the empty deposit", () => {
+  // decision: D-214 "A manual map run is judged by the state when it starts, both whether its character has completed its map, which decides whether it pays practice (D-489), and whether the map is solved, which decides whether its completion returns a use of the resurrection (D-190), and it stays so to its end, on the screen after its end and after a load."
   const marked = changed((document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.run.solvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
   });
   assert.deepEqual(loadSavedGame(marked), {
     ok: true,
     state: { ...marked.game, paused: true },
   });
   const completed = changed((document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.solvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
     document.game.run.completion = { minute: 212 };
     document.game.run.deposited = [];
   });
@@ -2318,9 +2361,18 @@ test("a map run of a solved map comes back marked, and its completion with the e
     ok: true,
     state: completed.game,
   });
+  // A run of a map another character solved: the map's mark alone.
+  const solvedByAnother = changed((document) => {
+    solvingItsMap(document);
+    document.game.run.solvedMapRun = true;
+  });
+  assert.deepEqual(loadSavedGame(solvedByAnother), {
+    ok: true,
+    state: { ...solvedByAnother.game, paused: true },
+  });
   // A run begun before its map was solved and completed after it: unmarked, solved since.
   const first = changed((document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -2391,8 +2443,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 19 is the current version since the raise, so 18 and 20 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, -1]) {
+  // D-206: 20 is the current version since the raise, so 19 and 21 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2737,6 +2789,35 @@ test("the document of the current version holds „nosidło ze skóry” on „P
   );
   assert.equal(state.team.chest.pieces.hideCarrier, 1);
   assert.equal(state.run.minutesByAction.drop, 3);
+});
+
+// The document of version 19 holds no map a character completed and no mark of them in its map run, and
+// the load refuses it as another version before it reads any of its game (D-206). The same game under
+// the current version is no document of it, and is refused as shape.
+// invariant: save-version
+test("the document of version 19 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V19.version, 19);
+  assertRefused(
+    "the document of version 19",
+    structuredClone(DOCUMENT_V19),
+    "version",
+  );
+  assertRefused(
+    "the document of version 19 with no manual map run",
+    structuredClone(HEADQUARTERS_V19),
+    "version",
+  );
+  assertRefused(
+    "the document of version 19 with the maps each character completed",
+    { ...structuredClone(DOCUMENT), version: 19 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 19 held under the current version",
+    { ...structuredClone(DOCUMENT_V19), version: SAVED_GAME_VERSION },
+    "shape",
+  );
 });
 
 // The document of version 17 is the one before version 18: its game holds no hints of the
@@ -3310,27 +3391,27 @@ const CRAFTED = {
   "a deposit before a completion": (document) =>
     (document.game.run.deposited = []),
   "a completion without its deposit": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
   },
   "a deposit of an item the frozen bring plan lacks": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
     document.game.run.deposited = [{ item: "moss", count: 1 }];
   },
   "a deposit above its planned count": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
     document.game.run.deposited = [{ item: "stick", count: 21 }];
   },
   "a deposit out of the frozen bring plan's order": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -3340,7 +3421,7 @@ const CRAFTED = {
     ];
   },
   "a deposit of 0 pieces": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -3367,7 +3448,7 @@ const CRAFTED = {
     document.game.run.deposited = [];
   },
   "a marked completion without its deposit": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.solvedMapRun = true;
@@ -3387,7 +3468,7 @@ const CRAFTED = {
       generation: 2,
     }),
   "a settlement at a completion": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -3462,7 +3543,7 @@ const CRAFTED = {
   "no practice on a map run going on": (document) =>
     (document.game.run.deathSettlement = { kind: "noPractice" }),
   "no practice at a completion": (document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -3948,6 +4029,57 @@ const CRAFTED = {
   // Its map among the solved maps; the manual map run on forestDeep, unmarked, stands on its own.
   "an earning loop on a map absent from the solved maps": (document) =>
     (document.game.solvedMaps = []),
+  // The maps each character completed (D-489, D-490): the key present, a list of maps of the data,
+  // each once and each among the solved maps. Ola's earning loop goes on Las, which she completed.
+  "a character without the maps it completed": (document) =>
+    delete document.game.team.characters[0].completedMaps,
+  "the maps a character completed as text": (document) =>
+    (document.game.team.characters[2].completedMaps = "forest"),
+  "the maps a character completed as none": (document) =>
+    (document.game.team.characters[2].completedMaps = null),
+  "a map a character completed twice": (document) =>
+    (document.game.team.characters[2].completedMaps = ["forest", "forest"]),
+  "a map a character completed that the data lack": (document) =>
+    (document.game.team.characters[2].completedMaps = ["desert"]),
+  "a map a character completed with a hole": (document) =>
+    (document.game.team.characters[2].completedMaps = new Array(1)),
+  "a map a character completed absent from the solved maps": (document) =>
+    (document.game.team.characters[2].completedMaps = ["forestDeep"]),
+  "an earning loop on a map its character has not completed": (document) =>
+    (document.game.team.characters[1].completedMaps = ["forestEdge"]),
+  // The mark of a map run of a map its character had completed (D-214): present, a truth value, set
+  // only beside the mark of a solved map, and agreeing with the maps the character completed.
+  "the map run without the character's mark": (document) =>
+    delete document.game.run.characterCompletedMap,
+  "a character's mark as text": (document) =>
+    (document.game.run.characterCompletedMap = "false"),
+  "a character's mark of 0": (document) =>
+    (document.game.run.characterCompletedMap = 0),
+  "a character's mark of none": (document) =>
+    (document.game.run.characterCompletedMap = null),
+  "a character's mark set on a map its character has not completed": (
+    document,
+  ) => {
+    solvingItsMap(document);
+    document.game.run.solvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
+  },
+  "a character's mark unset on a map its character has completed, no completion":
+    (document) => {
+      completingItsMap(document);
+      document.game.run.solvedMapRun = true;
+    },
+  "a character's mark set without the mark of a solved map": (document) => {
+    firstCompletion(document);
+    document.game.run.characterCompletedMap = true;
+  },
+  "a completion of a map its character has not completed": (document) => {
+    solvingItsMap(document);
+    document.game.paused = false;
+    document.game.realMsCarry = 0;
+    document.game.run.completion = { minute: 212 };
+    document.game.run.deposited = [];
+  },
   // The run number from 1, and completions a count below it.
   "a run number of 0, nothing completed": (document) => {
     olaLoop(document).runNumber = 0;
@@ -5238,7 +5370,7 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-56 "A map run names the team's character it carries by that number"
   // decision: D-221 "A load refuses a saved game state that holds a death unsettled"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
+  // decision: D-239 "An earning loop goes one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-241 "In every game state the browser view holds or a saved game state admits, the map run of an earning loop is going on: the function that reaches its end deals with that end at once"
   // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
@@ -5562,7 +5694,7 @@ test("the record loads back whole from a map run that goes on, one that died and
   const completed = changed((document) => {
     document.game.paused = false;
     document.game.realMsCarry = 0;
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.run.completion = { minute: 212 };
     document.game.run.deposited = [{ item: "berry", count: 2 }];
   });
@@ -5658,7 +5790,7 @@ test("a chest holding exactly its capacity loads, and one piece beyond it is ref
 // (D-179): berry 5 and stick 20 in the document.
 test("a completion depositing exactly the planned counts loads", () => {
   const exact = changed((document) => {
-    solvingItsMap(document);
+    completingItsMap(document);
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.completion = { minute: 212 };
@@ -5674,14 +5806,15 @@ test("a completion depositing exactly the planned counts loads", () => {
 // deposits by the same rule: entries of the frozen bring plan in its order, each at most its planned
 // count (D-179, D-189). Berry 5 and stick 20 in the document, as in the case above.
 test("a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape", () => {
-  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179), and pays no practice."
+  // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // decision: D-179 "The trip plan is a field of the program, both its lists are bound at the start of a map run — the list of what comes out as a frozen snapshot — and at a completion only what that list names goes to the chest"
   const marked = (deposited) =>
     changed((document) => {
-      solvingItsMap(document);
+      completingItsMap(document);
       document.game.paused = false;
       document.game.realMsCarry = 0;
       document.game.run.solvedMapRun = true;
+      document.game.run.characterCompletedMap = true;
       document.game.run.completion = { minute: 212 };
       document.game.run.deposited = deposited;
     });
@@ -5778,7 +5911,7 @@ test("a program whose number is not below the next program number is refused as 
 // A map run ended in death keeps its mark: the map was solved when the run started, and the run
 // stays so to its end and after a load (D-214; one manual map run at a time, D-55).
 test("a map run ended in death whose mark disagrees with its map's being solved is refused as shape", () => {
-  // decision: D-214 "A manual map run is a manual run of a solved map by the state of its map when that map run starts, and it stays one to its end, on the screen after its end and after a load"
+  // decision: D-214 "A manual map run is judged by the state when it starts, both whether its character has completed its map, which decides whether it pays practice (D-489), and whether the map is solved, which decides whether its completion returns a use of the resurrection (D-190), and it stays so to its end, on the screen after its end and after a load."
   assertRefused(
     "a mark set on a death on an unsolved map",
     changed((document) => {
@@ -5871,6 +6004,8 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.run.lastCombat.result.gear.back",
     "game.run.minutesByAction.drop",
     "game.loops.2.run.character.gear.back",
+    "game.team.characters.0.completedMaps.0",
+    "game.run.characterCompletedMap",
   ])
     assert.ok(
       reached.includes(place),
@@ -6293,7 +6428,8 @@ function equipped(solved = false) {
       bring: [BERRY_3, { item: "stick", count: 2 }],
     },
   }).state;
-  if (solved) state = { ...state, solvedMaps: ["forestEdge", "forest"] };
+  if (solved)
+    state = completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
   return send(state, { mapId: "forest", characterId: 1 }, REAL_MS).state;
 }
 
@@ -6557,9 +6693,15 @@ test("a game state the simulation made loads back from its saved document", () =
     15 + done.run.practice.eating,
   );
   assert.equal(doing(states["a patrol going on"].state.run), "patrol");
-  // Preconditions of the marked states: the mark follows the map's state at the run's start.
+  // Preconditions of the marked states: the marks follow the state at the run's start.
   assert.equal(started.run.solvedMapRun, false);
   assert.equal(done.run.solvedMapRun, false);
+  assert.equal(
+    states["a map run of a solved map, its mark set"].state.run
+      .characterCompletedMap,
+    true,
+  );
+  assert.deepEqual(done.team.characters[0].completedMaps, ["forest"]);
   assert.deepEqual(done.solvedMaps, ["forestEdge", "forest"]);
   assert.equal(
     states["a map run of a solved map, its mark set"].state.run.solvedMapRun,

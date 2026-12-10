@@ -18,7 +18,10 @@ import {
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { takeOffPiece } from "../../dist/browser/sim/gear.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 const NOW = 1_800_000_000_000;
 const ID = 1;
@@ -56,7 +59,9 @@ const SENTENCE_RUN =
 
 /** The new game's state with its one character, the character's fields given over it. */
 function stateWith(character = {}) {
-  const base = createCharacter(withEdgeSolved(newGame()), "Ala").state;
+  const base = completedByAll(
+    createCharacter(withEdgeSolved(newGame()), "Ala").state,
+  );
   return {
     ...base,
     team: {

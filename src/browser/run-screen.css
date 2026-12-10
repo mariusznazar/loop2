@@ -209,7 +209,7 @@
   color: var(--text);
 }
 
-/* The practice of a manual run of a solved map, which the run does not pay: an explanation, so `text-secondary` (D-201, D-40). */
+/* The practice of a manual run of a map its character has completed, which the run does not pay: an explanation, so `text-secondary` (D-201, D-40). */
 .run-practice.unpaid {
   color: var(--text-secondary);
 }

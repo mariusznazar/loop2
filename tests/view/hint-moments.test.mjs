@@ -41,6 +41,7 @@ import {
   fullUnderstanding,
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 const HINT_IDS = [
@@ -170,7 +171,7 @@ test("hint 2 holds in a manual map run that has not ended, the first or a later 
   const running = sent(idle());
   const death = advanceUntil(running, (state) => state.run.death !== null);
   const looping = startLoop(
-    { ...idle(), solvedMaps: ["forestEdge", "forest"] },
+    completedByAll({ ...idle(), solvedMaps: ["forestEdge", "forest"] }),
     { mapId: "forest", characterId: 1 },
     0,
   ).state;
@@ -434,7 +435,7 @@ test("no hint holds on the screen after the end of a map run, in death or a comp
 // screen of a map run of its own.
 test("no hint holds from an earning loop alone", () => {
   const started = startLoop(
-    { ...idle(), solvedMaps: ["forestEdge", "forest"] },
+    completedByAll({ ...idle(), solvedMaps: ["forestEdge", "forest"] }),
     { mapId: "forest", characterId: 1 },
     0,
   ).state;
