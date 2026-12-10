@@ -8659,8 +8659,7 @@ A character acts only by its program: in each free game minute and immediately b
 each combat turn it carries out the first program rule whose condition holds and whose action of the
 character can be carried out then, taking rule groups in order, each only while its condition holds,
 and a rule group whose condition holds but which holds nothing that can be carried out passes on.
-Conditions are chosen from a closed list, never written as expressions, rule groups stand one level
-deep, and the player has no way to carry out a character's action by hand. Which piece of an item an
+Rule groups stand one level deep, and the player has no way to carry out a character's action by hand. Which piece of an item an
 action uses — which of the sticks of the backpack goes into a campfire — the simulation chooses, not
 the program, and an action that uses an item from the gear uses the piece the gear holds (D-451).
 
@@ -8675,17 +8674,12 @@ Where the simulation picks among pieces of one kind, it takes the one that came 
   with two clubs in the backpack taking into the hand the club that came first to the backpack, and a
   send taking from the chest the clubs that came first; a gathering of sticks taking the minutes of
   the hatchet of the first pocket that holds one, though a hatchet of a later pocket shortens it
-  more, and those of the hatchet of the next pocket where the first holds none. For a condition written as an expression,
-  since a sentence of this decision
-  naming what a kind of condition may take would also bind which kinds the closed list holds, which
-  this decision leaves open, for a way of the player to carry out a character's action by hand,
-  for the stick of the backpack a campfire takes and for a gathering with a new and a partly used hatchet in the pockets, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: a condition picker listing the conditions of the closed list, each with the resource
-    and the whole number it takes; a condition on the character's temperature taking 36.5, a number
-    with tenths, from a number field of the picker; „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were
-  - violates: a text field taking a condition as an expression; a kind of condition added to the
-    closed list that takes a formula as text; a button that makes the character eat now; a program
+  more, and those of the hatchet of the next pocket where the first holds none. For a way of the
+  player to carry out a character's action by hand, for the stick of the backpack a campfire takes
+  and for a gathering with a new and a partly used hatchet in the pockets, an agent compares a change
+  with the part no invariant and no test holds:
+  - complies: „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were
+  - violates: a button that makes the character eat now; a program
     rule naming which of two sticks of the backpack to burn; „Zbierz — Patyk” taking the partly used hatchet of a later pocket, or the one that came into the gear first, over that of the first pocket that holds one, or taking a use from a hatchet that waits in a later pocket
 - **Origin:** none
 
@@ -8695,19 +8689,17 @@ end a game map identically, since only the order of the character's actions coun
 game, with a victory condition added, seven different settings of the sliders ended a map with the
 same time and the same health. The fear that a full program would turn the game into work proved the
 reverse: it was the model of thresholds that gave the player nothing to decide. A rule group gives
-what a flat list cannot — two conditions joined, since the condition of a rule is single — so two
+what a flat list cannot — one condition over several rules, which holds or fails for all of them together — so two
 strategies for two depths of one crisis can be written ("when very cold — save yourself with
 anything" above "when chilly — build the cycle"), and a rule group that passes on keeps an empty one
 from stopping the character. A rule group is also the natural place for rules of a situation such as
 combat. The choice of a particular piece of an item belongs to the simulation, not to the player,
-while the item an action takes as its target is the program's to name (D-443), and the conditions
-are chosen from a list, never written as expressions. The piece of an item that the gear holds is
+while the item an action takes as its target is the program's to name (D-443). The piece of an item that the gear holds is
 the one its action uses, since the player chose it when putting it on the gear (D-451). Where the
 simulation chooses among pieces of one kind kept piece by piece, it takes the one that came first,
 which is no pick by a number of the piece, so the player can say which piece goes first without a
 rule of the program naming a piece or a property (D-474). Among the hatchets of the pockets the order is that of the pockets, which the player sees: the hatchet that works is that of the first tile of a pocket that holds one, and the player can put a hatchet there, with no new state of the game and nothing new on a screen, as „Załóż” fills the pockets and „Ucisk” uses them in that order. Accepted with it: a newer hatchet put before an older, partly used one works first, so two partly used hatchets may stay in the pockets.
-*Rejected:* priorities with threshold sliders — decoration; conditions written as expressions — the
-player starts writing queries instead of arranging behaviour; a separate editor or tab for combat —
+*Rejected:* priorities with threshold sliders — decoration; a separate editor or tab for combat —
 rule groups do the same, so it would be a second mechanism for the same thing; nested rule groups —
 one level is enough; the gathering taking the hatchet that shortens it most — a comparison of the numbers of pieces in the simulation with its test, and a pick by a rule of the game that D-451 rejects, since the player cannot say which piece is used up first, cheap to undo; the pockets holding at most one hatchet, a further one refused on every way onto the gear — a change of „Załóż” and of its reasons with their tests, and no spare hatchet carried in a pocket, of middling cost to undo; the gathering taking the hatchet that came into the pockets first, as the backpack and the chest order their pieces — the gear remembers the order in which the hatchets came in, which may raise the version of the saved game state, the gathering and „Ucisk” pick a pocket by different rules, and the order has to stand at the tiles of the pockets on the screen Postać, a change of that screen and of its rule of look, or the player cannot say which hatchet is used up first, cheap to undo before it is built and of middling cost after.
 

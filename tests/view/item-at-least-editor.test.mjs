@@ -63,7 +63,7 @@ function cellsOf(sections) {
 // Written by hand, from the data's definition of the condition: a condition whose item is the
 // first known one, with its number 1 at the start (D-376, D-423).
 test("„Mam co najmniej” starts with 1 piece of Patyk where the character knows Patyk", () => {
-  // decision: D-423 "A new condition „Mam co najmniej” starts with Patyk where the character knows it, else with the first item the character knows, in the order of the game's data, its targets the items of the backpack the character knows"
+  // decision: D-423 "A new condition „Mam co najmniej” starts with Patyk, beside the number 1, where the character knows Patyk, and else with the first item the character knows, in the order of the game's data."
   // decision: D-376 "It is „Mam co najmniej”, from 1 to 50 pieces in steps of 1, with 1 at first."
   const started = withConditionKind(THREE, 1, 0, "itemAtLeast", LAS, [
     "stick",
@@ -77,7 +77,7 @@ test("„Mam co najmniej” starts with 1 piece of Patyk where the character kno
 });
 
 test("„Mam co najmniej” without Patyk among the known items starts with the first of them in the data's order", () => {
-  // decision: D-423 "A new condition „Mam co najmniej” starts with Patyk where the character knows it, else with the first item the character knows, in the order of the game's data, its targets the items of the backpack the character knows"
+  // decision: D-423 "A new condition „Mam co najmniej” starts with Patyk, beside the number 1, where the character knows Patyk, and else with the first item the character knows, in the order of the game's data."
   const startedWith = (items) =>
     ruleCondition(withConditionKind(THREE, 1, 0, "itemAtLeast", LAS, items))
       .item;
@@ -147,7 +147,7 @@ test("the number of „Mam co najmniej” runs from 1 to 50 by 1, starts at 1, a
 });
 
 test("the targets of „Mam co najmniej” are the backpack items the character knows, as those of „Zapas poniżej”", () => {
-  // decision: D-423 "its targets the items of the backpack the character knows"
+  // decision: D-423 "Its targets are the items of the backpack that the character knows, as those of „Zapas poniżej”."
   const held = { kind: "itemAtLeast", item: "stick", value: 3 };
   const state = knowing(["stick", "berry", "moss"]);
   assert.deepEqual(offeredItems(state), ["stick", "berry", "moss"]);
@@ -187,7 +187,7 @@ test("with no target to point at, „Mam co najmniej” stands greyed: „nie zn
 });
 
 test("„Mam co najmniej” stands in the pick right after „Zapas poniżej”", () => {
-  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line: ... Zapas, Mam co najmniej, Tu leży, ..."
+  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Mam co najmniej, Tu leży"
   const world = conditionPick(knowing(["stick"]), ALWAYS).find((section) =>
     section.cells.some((cell) => cell.value === "itemBelow"),
   );
@@ -204,7 +204,7 @@ test("„Mam co najmniej” stands in the pick right after „Zapas poniżej”"
 });
 
 test("a row reads „Mam co najmniej 5 szt. · Patyk”, with the item as its target", () => {
-  // decision: D-376 "the sentence of the condition: „Mam co najmniej 5 szt. · Patyk” in the row of a rule"
+  // decision: D-288 "A rule's row reads as a sentence and the window of the rule changes it"
   const condition = { kind: "itemAtLeast", item: "stick", value: 5 };
   assert.equal(conditionSentence(condition), "Mam co najmniej 5 szt. · Patyk");
   assert.deepEqual(

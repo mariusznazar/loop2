@@ -34,6 +34,10 @@ Reading of the sentence:
   target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the berry, and `sense`,
   with a resource of the maps (moss) — including all ten condition
   kinds on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
+- a list of conditions with one connective (D-491) holds the conditions of the closed list in its
+  places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of a
+  group, and is refused as a bare one is; a program of such lists with listed kinds is taken in as
+  offered;
 - the load of a saved game state refuses a program as `setProgram` does: a saved document whose
   program, at the one place it stands, holds a kind the data do not list is not loaded (`loadSavedGame`
   gives no game state), where the document with the valid program there is loaded and holds the
@@ -251,6 +255,43 @@ UNLISTED_ACTION_KINDS = (
 # Fields a listed kind takes, given to an unlisted one in the second offer of each kind.
 PLAUSIBLE_FIELDS = {"resource": "stick", "value": 3, "item": "bandage"}
 
+
+def joined(connective, parts):
+    """A list of conditions with one connective (D-491): `all` is „wszystkie”, `any` is
+    „którykolwiek”, and each part is a condition or a list again."""
+    return {"connective": connective, "parts": parts}
+
+
+def joined_shapes(condition):
+    """[(shape, condition)] holding `condition` as a part of a list at the top, and as a part of a
+    bracket, a list inside a list."""
+    return [
+        ("in a list", joined("all", [ALWAYS, condition])),
+        ("in a bracket", joined("all", [ALWAYS, joined("any", [ALWAYS, condition])])),
+    ]
+
+
+# Rules and groups whose conditions are lists of listed kinds, at the top and in a bracket, each
+# with the valid fields of its kinds.
+JOINED = program_from_rules(
+    [
+        rule(
+            joined("all", [ALWAYS, {"kind": "hereBelow", "resource": "stick", "value": 3}]),
+            {"kind": "wander"},
+        ),
+        rule(
+            joined(
+                "all",
+                [
+                    {"kind": "itemBelow", "item": "berry", "value": 8},
+                    joined("any", [ALWAYS, {"kind": "awayFromCampfire"}]),
+                ],
+            ),
+            {"kind": "explore"},
+        ),
+    ]
+)
+
 DRIVER = (
     KNOWING_GAME_JS
     + HELD_PROGRAMS_JS
@@ -358,6 +399,16 @@ def offers():
                     program_from_rules([program_rules(VALID)[0], bad, program_rules(VALID)[2]]),
                 )
             )
+            for shape, condition in joined_shapes(with_kind(kind, fields)):
+                listed = rule(condition, {"kind": "explore"})
+                found.append(
+                    (
+                        f"condition kind {kind!r} with fields {fields} {shape}",
+                        program_from_rules(
+                            [program_rules(VALID)[0], listed, program_rules(VALID)[2]]
+                        ),
+                    )
+                )
     for kind in UNLISTED_ACTION_KINDS:
         for fields in ({}, PLAUSIBLE_FIELDS):
             bad = rule(ALWAYS, with_kind(kind, fields))
@@ -471,8 +522,10 @@ def tripwire(condition_kinds, action_kinds):
 
 
 def group_programs():
-    """(a program of eleven groups, each under a condition of one listed kind, and the programs that
-    hold an unlisted kind in the condition of its fourth group instead)."""
+    """(a program of eleven groups, each under a condition of one listed kind; the same program with
+    a list of listed kinds under its fourth group, at the top and in a bracket; and the programs that
+    hold an unlisted kind in the condition of its fourth group instead, bare, in a list and in a
+    bracket)."""
     valid = {
         "tripPlan": {"take": [], "bring": []},
         "nextGroupId": 12,
@@ -496,49 +549,76 @@ def group_programs():
             )
         ],
     }
+    joined_valid = copying.deepcopy(valid)
+    joined_valid["groups"][3]["condition"] = joined(
+        "all",
+        [
+            ALWAYS,
+            joined(
+                "any",
+                [{"kind": "satietyBelow", "value": 50}, {"kind": "awayFromCampfire"}],
+            ),
+        ],
+    )
     invalid = []
     for kind in UNLISTED_CONDITION_KINDS:
         for fields in ({}, PLAUSIBLE_FIELDS):
-            candidate = copying.deepcopy(valid)
-            candidate["groups"][3]["condition"] = with_kind(kind, fields)
-            invalid.append(candidate)
-    return valid, invalid
+            for condition in [with_kind(kind, fields)] + [
+                shaped for _, shaped in joined_shapes(with_kind(kind, fields))
+            ]:
+                candidate = copying.deepcopy(valid)
+                candidate["groups"][3]["condition"] = condition
+                invalid.append(candidate)
+    return valid, joined_valid, invalid
 
 
 class ProgramClosedLists(unittest.TestCase):
     def test_group_conditions_accept_listed_values_and_refuse_unlisted_kinds(self):
         # invariant: program-closed-lists
-        valid, invalid = group_programs()
-        _, _, pairs, _ = drive([valid, *invalid])
-        self.assertEqual(acceptance_findings(pairs[: len(WHERES)], valid), [])
-        self.assertEqual(refusal_findings("unlisted group condition", pairs[len(WHERES) :]), [])
+        valid, joined_valid, invalid = group_programs()
+        _, _, pairs, _ = drive([valid, joined_valid, *invalid])
+        width = len(WHERES)
+        self.assertEqual(acceptance_findings(pairs[:width], valid), [])
+        self.assertEqual(acceptance_findings(pairs[width : 2 * width], joined_valid), [])
+        self.assertEqual(refusal_findings("unlisted group condition", pairs[2 * width :]), [])
 
     def test_programs_with_unlisted_kinds_are_refused(self):
         # invariant: program-closed-lists
         labelled = offers()
-        condition_kinds, action_kinds, pairs, _ = drive([VALID] + [p for _, p in labelled])
+        condition_kinds, action_kinds, pairs, _ = drive([VALID, JOINED] + [p for _, p in labelled])
         self.assertEqual(tripwire(condition_kinds, action_kinds), [])
-        self.assertEqual(acceptance_findings(pairs[: len(WHERES)], VALID), [])
-        found = []
         width = len(WHERES)
+        self.assertEqual(acceptance_findings(pairs[:width], VALID), [])
+        self.assertEqual(acceptance_findings(pairs[width : 2 * width], JOINED), [])
+        found = []
         for index, (label, _program) in enumerate(labelled):
-            found += refusal_findings(label, pairs[width * (1 + index) : width * (2 + index)])
+            found += refusal_findings(label, pairs[width * (2 + index) : width * (3 + index)])
         self.assertEqual(found, [])
 
     def test_a_saved_game_state_holding_a_program_with_an_unlisted_kind_is_not_loaded(self):
         # invariant: program-closed-lists
         labelled = offers()
-        valid_groups, invalid_groups = group_programs()
-        programs = [VALID, valid_groups] + [p for _, p in labelled] + invalid_groups
+        valid_groups, joined_valid_groups, invalid_groups = group_programs()
+        programs = (
+            [VALID, JOINED, valid_groups, joined_valid_groups]
+            + [p for _, p in labelled]
+            + invalid_groups
+        )
         _, _, _, loaded = drive([], programs)
         width = len(PLACES)
-        self.assertEqual(load_acceptance_findings(loaded[:width], VALID), [])
-        self.assertEqual(load_acceptance_findings(loaded[width : 2 * width], valid_groups), [])
+
+        def block(index):
+            return loaded[width * index : width * (index + 1)]
+
+        self.assertEqual(load_acceptance_findings(block(0), VALID), [])
+        self.assertEqual(load_acceptance_findings(block(1), JOINED), [])
+        self.assertEqual(load_acceptance_findings(block(2), valid_groups), [])
+        self.assertEqual(load_acceptance_findings(block(3), joined_valid_groups), [])
         found = []
         for index, (label, _program) in enumerate(labelled):
-            found += load_refusal_findings(label, loaded[width * (2 + index) : width * (3 + index)])
+            found += load_refusal_findings(label, block(4 + index))
         found += load_refusal_findings(
-            "unlisted group condition", loaded[width * (2 + len(labelled)) :]
+            "unlisted group condition", loaded[width * (4 + len(labelled)) :]
         )
         self.assertEqual(found, [])
 
