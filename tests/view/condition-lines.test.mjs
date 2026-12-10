@@ -285,7 +285,6 @@ test("the header of a group of several conditions keeps its name and draws its c
 test("the number of a rule stands before its lines, its time and count together after its action on the action's line, and a group's number of rules and count together after its name", async () => {
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions."
   // decision: D-292 "In the program editor each rule group bears its number in the program, such as „2”, and each program rule the number of its group and its own number in that group, such as „2.1”."
-  // decision: D-93 "wherever rules show counts the header of their rule group shows their sum in the same form, such as „Wykonano 21×”"
   await withPage(async (page) => {
     const root = await mount(
       page,
