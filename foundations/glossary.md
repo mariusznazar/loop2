@@ -349,6 +349,6 @@ A rung is a game map that differs from the map that opens it by its numbers alon
 
 ## tier
 
-A tier of a character skill's tree is the branches of that tree that a character may buy from the same level of the skill, and so is neither a rank, one bought step of a branch, nor a row, the line of a tree on the screen Postać.
+A tier of a character skill's tree is the branches of that tree that a character may buy from the same level of the skill, as distinct from a rank, one bought step of a branch, and from a row, the line of a tree on the screen Postać.
 
 - **Not:** none
