@@ -121,6 +121,16 @@ const LOOP = {
 /** Opens the tree whose fold the screen labels with the tree's name, by a click on that fold. */
 const openTree = (root, name) => press(buttonLabelled(root, name));
 
+/** The tile of the branch named `name`, found by its „Kup”. */
+const tileOf = (root, name) =>
+  buttonLabelled(root, `Kup: ${name}`).closest(".character-screen-branch");
+
+/** The words of a tile above its buttons, in the order they stand: name, dots, description and, where given, value and price. */
+const linesOf = (tile) =>
+  all(tile, ".character-branch-name, .character-branch-dots, p").map(
+    (line) => line.textContent,
+  );
+
 /**
  * A property of an element as the game's stylesheets, laid on its page, give it: jsdom resolves the
  * cascade and leaves a custom property unresolved, so the value is the token a rule lands on.
@@ -345,10 +355,11 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
       false,
       "the one point left buys Wprawny krok at 1",
     );
-    assert.equal(
-      scout.parentElement.querySelector("span").textContent,
-      "Zwiad 1/1 — Odkrywa również sąsiednie pola",
-    );
+    assert.deepEqual(linesOf(tileOf(page.root, "Zwiad")), [
+      "Zwiad",
+      "●",
+      "Odkrywa również sąsiednie pola",
+    ]);
   });
 });
 
@@ -370,23 +381,22 @@ test("a branch writes its unit in the form of its value on the screen: 3 and 4 o
     const { screen } = await mount(page, propsOf(state));
     await openTree(page.root, "Kopanie");
     await openTree(page.root, "Rzucanie czaru Odnowa");
-    const wordsOf = (name) =>
-      buttonLabelled(page.root, `Kup: ${name}`).parentElement.querySelector(
-        "span",
-      ).textContent;
+    const valueOf = (name) =>
+      tileOf(page.root, name).querySelector(".character-branch-value")
+        .textContent;
     assert.equal(
-      wordsOf("Cięższy kop"),
-      "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+      valueOf("Cięższy kop"),
+      "teraz 3 obrażenia → po kupnie 4 obrażenia",
     );
     assert.equal(
-      wordsOf("Głębsza odnowa"),
-      "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
+      valueOf("Głębsza odnowa"),
+      "teraz 4 ciosy → po kupnie 6 ciosów",
     );
     const bought = buyBranch(state, ID, "heavierKick").state;
     await inAct(() => screen.update(propsOf(bought)));
     assert.equal(
-      wordsOf("Cięższy kop"),
-      "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
+      valueOf("Cięższy kop"),
+      "teraz 4 obrażenia → po kupnie 5 obrażeń",
     );
   });
 });
@@ -905,8 +915,8 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(knowingTwo()));
     const branches = () =>
-      all(page.root, ".character-screen-branch").map(
-        (branch) => branch.querySelector("span").textContent.split(" ")[0],
+      all(page.root, ".character-branch-name").map(
+        (name) => name.textContent.split(" ")[0],
       );
     const fold = (name) => buttonLabelled(page.root, name);
     assert.deepEqual(branches(), []);
@@ -1043,5 +1053,127 @@ test("the screen stands as two areas of their own, the character's on the left a
       "screen-area character-identity",
       "screen-area character-screen-skills",
     ]);
+  });
+});
+
+// --- the tiles of an open tree ---------------------------------------------------------------
+
+/**
+ * A state knowing the tree of gathering, with `practice` in it and `ranks` bought: at 160 practice
+ * its thresholds 30, 80 and 160 give level 4 and three points, so the tier of level 6 stands unreached.
+ */
+const gatheringAt = (practice, ranks) =>
+  withTrees(
+    stateWith({ skills: { smallItemGathering: { practice, ranks } } }),
+    ["smallItemGathering"],
+  );
+
+// Catches the branches drawn as one list again, a tier with no heading or the wrong level in it, a
+// branch under another tier than its own, and a tier drawn twice for two branches of one level.
+test("an open tree stands as tiles of its branches in tiers from the lowest, each under the heading „od poziomu {n}”", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    assert.deepEqual(
+      all(page.root, ".character-tier").map((tier) => [
+        tier.querySelector("h4").textContent,
+        all(tier, ".character-branch-name").map((name) => name.textContent),
+      ]),
+      [
+        ["od poziomu 1", ["Wprawne oko"]],
+        ["od poziomu 4", ["Pełna garść", "Obchód"]],
+        ["od poziomu 6", ["Zwinne palce"]],
+      ],
+    );
+    assert.equal(
+      all(page.root, ".character-screen-branch").length,
+      4,
+      "no tile stands outside a tier",
+    );
+  });
+});
+
+// Catches a tile that leaves out one of its parts or writes it of another rank: dots that count the
+// bought ranks wrong, a price kept at a fully bought branch, a next value kept there, a value at a
+// branch with no number, and dots a reader of the screen reads only as circles.
+test("a tile gives the name, the dots of the ranks, the description, „teraz → po kupnie”, the price, „Kup” and „Cofnij”; a fully bought one its present value and no price, one with no number no value", async () => {
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description, „teraz → po kupnie” at a numerical branch, its price, „Kup” and „Cofnij”."
+  await withPage(async (page) => {
+    const { screen } = await mount(
+      page,
+      propsOf(gatheringAt(160, { keenEye: 1 })),
+    );
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const eye = () => tileOf(page.root, "Wprawne oko");
+    assert.deepEqual(linesOf(eye()), [
+      "Wprawne oko",
+      "●○○",
+      "Większa szansa zebrania przedmiotu",
+      "teraz 75 % → po kupnie 80 %",
+      "cena 1",
+    ]);
+    assert.deepEqual(
+      all(eye(), "button").map((button) => button.textContent),
+      ["Kup", "Cofnij"],
+    );
+    const dots = eye().querySelector(".character-branch-dots");
+    assert.equal(dots.getAttribute("role"), "img");
+    assert.equal(dots.getAttribute("aria-label"), "stopnie 1 z 3");
+    assert.deepEqual(linesOf(tileOf(page.root, "Obchód")), [
+      "Obchód",
+      "○",
+      "Zbiera do 12 sztuk bez losowania przez 40 minut",
+      "cena 3",
+    ]);
+    await inAct(() => screen.update(propsOf(gatheringAt(160, { keenEye: 3 }))));
+    assert.deepEqual(linesOf(eye()), [
+      "Wprawne oko",
+      "●●●",
+      "Większa szansa zebrania przedmiotu",
+      "teraz 85 %",
+    ]);
+  });
+});
+
+// Catches a tier above the level drawn as a reached one, a greyed tier whose heading, the reason, is
+// greyed too, words of what a further level opens that cannot be read, „Kup” active there although
+// the points are enough, and a tier still greyed once the level reaches it.
+test("a tier the level does not reach is greyed with its heading as the reason, its description, value and price still in text-secondary and its „Kup” inactive, until the level reaches it", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const rolesOf = (name) => {
+      const tile = tileOf(page.root, name);
+      const heading = tile.closest(".character-tier").querySelector("h4");
+      return [
+        heading,
+        ...all(tile, ".character-branch-name, .character-branch-dots, p"),
+      ].map((element) => computed(element, "color"));
+    };
+    assert.deepEqual(rolesOf("Zwinne palce"), [
+      "var(--text-secondary)",
+      "var(--text-disabled)",
+      "var(--text-disabled)",
+      "var(--text-secondary)",
+      "var(--text-secondary)",
+      "var(--text-secondary)",
+    ]);
+    const reached = [
+      "var(--text-label)",
+      "var(--text-strong)",
+      "var(--text)",
+      "var(--text-secondary)",
+      "var(--text)",
+      "var(--text-secondary)",
+    ];
+    assert.deepEqual(rolesOf("Wprawne oko"), reached);
+    const nimble = () => buttonLabelled(page.root, "Kup: Zwinne palce");
+    assert.equal(nimble().disabled, true, "three points, but level 4 of 6");
+    // 450 practice reaches five thresholds: level 6.
+    await inAct(() => screen.update(propsOf(gatheringAt(450, {}))));
+    assert.deepEqual(rolesOf("Zwinne palce"), reached);
+    assert.equal(nimble().disabled, false);
   });
 });

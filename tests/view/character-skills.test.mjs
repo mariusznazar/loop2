@@ -5,11 +5,11 @@ import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
   branchCard,
-  branchText,
   practiceText,
   rankValue,
   treeRow,
 } from "../../dist/browser/view/character-skills.js";
+import { branchWords } from "./branch-words.mjs";
 
 const character = (practice = 0, ranks = {}) => ({
   ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -94,19 +94,19 @@ test("numeric branch shows its current and next effect and price, while maximum 
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(
-    branchText(character(200, { longStep: 2 }), "longStep"),
+    branchWords(character(200, { longStep: 2 }), "longStep"),
     "Długi krok 2/3 — Krótsze przejście między polami · teraz 1 min → po kupnie 1 min · cena 2",
   );
   assert.equal(
-    branchText(character(200, { longStep: 3 }), "longStep"),
+    branchWords(character(200, { longStep: 3 }), "longStep"),
     "Długi krok 3/3 — Krótsze przejście między polami · teraz 1 min",
   );
   assert.equal(
-    branchText(character(), "scout"),
+    branchWords(character(), "scout"),
     "Zwiad 0/1 — Odkrywa również sąsiednie pola · cena 3",
   );
   assert.equal(
-    branchText(character(100, { scout: 1 }), "scout"),
+    branchWords(character(100, { scout: 1 }), "scout"),
     "Zwiad 1/1 — Odkrywa również sąsiednie pola",
   );
 });
@@ -120,25 +120,25 @@ test("the combat branches show their ranks from the data: Mocniejszy cios has fo
     skills: { [id]: { practice, ranks } },
   });
   assert.equal(
-    branchText(
+    branchWords(
       skilled("oneHandedCombat", 300, { strongerStrike: 3 }),
       "strongerStrike",
     ),
     "Mocniejszy cios 3/4 — Większe obrażenia bronią · teraz 12 obrażeń → po kupnie 14 obrażeń · cena 1",
   );
   assert.equal(
-    branchText(
+    branchWords(
       skilled("oneHandedCombat", 300, { strongerStrike: 4 }),
       "strongerStrike",
     ),
     "Mocniejszy cios 4/4 — Większe obrażenia bronią · teraz 14 obrażeń",
   );
   assert.equal(
-    branchText(skilled("kicking", 30, { heavierKick: 1 }), "heavierKick"),
+    branchWords(skilled("kicking", 30, { heavierKick: 1 }), "heavierKick"),
     "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
   );
   assert.equal(
-    branchText(skilled("kicking", 30, { heavierKick: 2 }), "heavierKick"),
+    branchWords(skilled("kicking", 30, { heavierKick: 2 }), "heavierKick"),
     "Cięższy kop 2/2 — Większe obrażenia kopnięciem · teraz 5 obrażeń",
   );
 });
@@ -208,11 +208,11 @@ test("the screen Postać writes the unit of a branch in the form of its value: 3
     skills: { [id]: { practice, ranks } },
   });
   assert.equal(
-    branchText(skilled("kicking", 30, {}), "heavierKick"),
+    branchWords(skilled("kicking", 30, {}), "heavierKick"),
     "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
   );
   assert.equal(
-    branchText(skilled("renewSpell", 35, {}), "deeperRenew"),
+    branchWords(skilled("renewSpell", 35, {}), "deeperRenew"),
     "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
   );
 });
@@ -251,55 +251,55 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
     skills: { tending: { practice: 0, ranks } },
   });
   assert.equal(
-    branchText(tended({}), "strongerRoll"),
+    branchWords(tended({}), "strongerRoll"),
     "Mocniejszy zwój 0/3 — Leczenie przedmiotem leczy więcej. · teraz 0 dodatkowego zdrowia → po kupnie 5 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
-    branchText(tended({ strongerRoll: 1 }), "strongerRoll"),
+    branchWords(tended({ strongerRoll: 1 }), "strongerRoll"),
     "Mocniejszy zwój 1/3 — Leczenie przedmiotem leczy więcej. · teraz 5 dodatkowego zdrowia → po kupnie 10 dodatkowego zdrowia · cena 1",
   );
   assert.equal(
-    branchText(tended({ strongerRoll: 2 }), "strongerRoll"),
+    branchWords(tended({ strongerRoll: 2 }), "strongerRoll"),
     "Mocniejszy zwój 2/3 — Leczenie przedmiotem leczy więcej. · teraz 10 dodatkowego zdrowia → po kupnie 15 dodatkowego zdrowia · cena 2",
   );
   assert.equal(
-    branchText(tended({ strongerRoll: 3 }), "strongerRoll"),
+    branchWords(tended({ strongerRoll: 3 }), "strongerRoll"),
     "Mocniejszy zwój 3/3 — Leczenie przedmiotem leczy więcej. · teraz 15 dodatkowego zdrowia",
   );
   assert.equal(
-    branchText(tended({}), "deftHand"),
+    branchWords(tended({}), "deftHand"),
     "Wprawna dłoń 0/3 — Opatrujesz szybciej. · teraz 10 min → po kupnie 8 min · cena 1",
   );
   assert.equal(
-    branchText(tended({ deftHand: 1 }), "deftHand"),
+    branchWords(tended({ deftHand: 1 }), "deftHand"),
     "Wprawna dłoń 1/3 — Opatrujesz szybciej. · teraz 8 min → po kupnie 6 min · cena 1",
   );
   assert.equal(
-    branchText(tended({ deftHand: 2 }), "deftHand"),
+    branchWords(tended({ deftHand: 2 }), "deftHand"),
     "Wprawna dłoń 2/3 — Opatrujesz szybciej. · teraz 6 min → po kupnie 4 min · cena 2",
   );
   assert.equal(
-    branchText(tended({ deftHand: 3 }), "deftHand"),
+    branchWords(tended({ deftHand: 3 }), "deftHand"),
     "Wprawna dłoń 3/3 — Opatrujesz szybciej. · teraz 4 min",
   );
   assert.equal(
-    branchText(tended({}), "quickHealing"),
+    branchWords(tended({}), "quickHealing"),
     "Szybkie gojenie 0/2 — Rany schodzą same szybciej — cecha, działa zawsze. · teraz 0,05 zdrowia na minutę → po kupnie 0,1 zdrowia na minutę · cena 2",
   );
   assert.equal(
-    branchText(tended({ quickHealing: 1 }), "quickHealing"),
+    branchWords(tended({ quickHealing: 1 }), "quickHealing"),
     "Szybkie gojenie 1/2 — Rany schodzą same szybciej — cecha, działa zawsze. · teraz 0,1 zdrowia na minutę → po kupnie 0,15 zdrowia na minutę · cena 3",
   );
   assert.equal(
-    branchText(tended({ quickHealing: 2 }), "quickHealing"),
+    branchWords(tended({ quickHealing: 2 }), "quickHealing"),
     "Szybkie gojenie 2/2 — Rany schodzą same szybciej — cecha, działa zawsze. · teraz 0,15 zdrowia na minutę",
   );
   assert.equal(
-    branchText(tended({}), "pressure"),
+    branchWords(tended({}), "pressure"),
     "Ucisk 0/1 — Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut. · cena 1",
   );
   assert.equal(
-    branchText(tended({ pressure: 1 }), "pressure"),
+    branchWords(tended({ pressure: 1 }), "pressure"),
     "Ucisk 1/1 — Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
   );
 });
@@ -314,30 +314,30 @@ test("the numerical branches of the other trees read as they do today", () => {
     skills: { [skill]: { practice, ranks } },
   });
   assert.equal(
-    branchText(skilled("smallItemGathering", 0, {}), "keenEye"),
+    branchWords(skilled("smallItemGathering", 0, {}), "keenEye"),
     "Wprawne oko 0/3 — Większa szansa zebrania przedmiotu · teraz 70 % → po kupnie 75 % · cena 1",
   );
   assert.equal(
-    branchText(skilled("smallItemGathering", 0, {}), "fullHand"),
+    branchWords(skilled("smallItemGathering", 0, {}), "fullHand"),
     "Pełna garść 0/1 — Więcej sztuk przy udanym zbieraniu · teraz 1 szt. → po kupnie 2 szt. · cena 3",
   );
   assert.equal(
-    branchText(
+    branchWords(
       skilled("campfireCrafting", 0, { carefulFeeding: 1 }),
       "carefulFeeding",
     ),
     "Oszczędne dorzucanie 1/3 — Dłuższe palenie każdego dorzuconego opału · teraz 5 min dodatkowego palenia → po kupnie 10 min dodatkowego palenia · cena 1",
   );
   assert.equal(
-    branchText(skilled("dodging", 0, {}), "agileDodge"),
+    branchWords(skilled("dodging", 0, {}), "agileDodge"),
     "Zwinny odskok 0/1 — Większa redukcja obrażeń kolejnego ciosu · teraz 5 obrażeń → po kupnie 6 obrażeń · cena 2",
   );
   assert.equal(
-    branchText(skilled("dodging", 0, {}), "counter"),
+    branchWords(skilled("dodging", 0, {}), "counter"),
     "Kontra 0/2 — Odskok bez tarczy rani stworzenie · teraz 0 obrażeń → po kupnie 2 obrażenia · cena 2",
   );
   assert.equal(
-    branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
+    branchWords(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
     "Szybki posiłek 2/3 — Krótsze jedzenie · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
   );
 });
@@ -352,7 +352,7 @@ test("the preview of „Szybki posiłek” reads „do ” before each value abo
   });
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) =>
-      branchText(eating({ quickMeal: rank }), "quickMeal"),
+      branchWords(eating({ quickMeal: rank }), "quickMeal"),
     ),
     [
       "Szybki posiłek 0/3 — Krótsze jedzenie · teraz 0 min skrócenia → po kupnie do 1 min skrócenia · cena 1",
@@ -374,7 +374,7 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
   });
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) =>
-      branchText(made({ strongBinding: rank }), "strongBinding"),
+      branchWords(made({ strongBinding: rank }), "strongBinding"),
     ),
     [
       "Mocne wiązanie 0/3 — Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych ciosów → po kupnie 5 dodatkowych ciosów · cena 1",
@@ -385,7 +385,7 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
   );
   assert.deepEqual(
     [0, 1, 2].map((rank) =>
-      branchText(made({ nimbleHands: rank }), "nimbleHands"),
+      branchWords(made({ nimbleHands: rank }), "nimbleHands"),
     ),
     [
       "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",

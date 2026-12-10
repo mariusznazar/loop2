@@ -7,9 +7,9 @@ import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
   branchCard,
-  branchText,
   treeRow,
 } from "../../dist/browser/view/character-skills.js";
+import { branchWords } from "./branch-words.mjs";
 import { knownTrees } from "../../dist/browser/view/knowledge-lines.js";
 
 /** A character of a new game holding the practice and ranks of one skill alone. */
@@ -124,83 +124,92 @@ test("the numeric branches of the spell trees read their name, rank, description
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18)."
   assert.equal(
-    branchText(skilled("wrapSpell"), "longerWrap"),
+    branchWords(skilled("wrapSpell"), "longerWrap"),
     "Dłuższa otulina 0/2 — Otulina trwa dłużej · teraz 60 min → po kupnie 80 min · cena 1",
   );
   assert.equal(
-    branchText(skilled("wrapSpell", 0, { longerWrap: 1 }), "longerWrap"),
+    branchWords(skilled("wrapSpell", 0, { longerWrap: 1 }), "longerWrap"),
     "Dłuższa otulina 1/2 — Otulina trwa dłużej · teraz 80 min → po kupnie 100 min · cena 1",
   );
   assert.equal(
-    branchText(skilled("wrapSpell", 0, { longerWrap: 2 }), "longerWrap"),
+    branchWords(skilled("wrapSpell", 0, { longerWrap: 2 }), "longerWrap"),
     "Dłuższa otulina 2/2 — Otulina trwa dłużej · teraz 100 min",
   );
   assert.equal(
-    branchText(skilled("wrapSpell"), "cheaperWrap"),
+    branchWords(skilled("wrapSpell"), "cheaperWrap"),
     "Tańsza otulina 0/2 — Otul kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
   );
   assert.equal(
-    branchText(skilled("wrapSpell", 0, { cheaperWrap: 1 }), "cheaperWrap"),
+    branchWords(skilled("wrapSpell", 0, { cheaperWrap: 1 }), "cheaperWrap"),
     "Tańsza otulina 1/2 — Otul kosztuje mniej energii natury · teraz 20 energii natury → po kupnie 15 energii natury · cena 1",
   );
   assert.equal(
-    branchText(skilled("wrapSpell", 0, { cheaperWrap: 2 }), "cheaperWrap"),
+    branchWords(skilled("wrapSpell", 0, { cheaperWrap: 2 }), "cheaperWrap"),
     "Tańsza otulina 2/2 — Otul kosztuje mniej energii natury · teraz 15 energii natury",
   );
   assert.equal(
-    branchText(skilled("sparkSpell"), "strongerSpark"),
+    branchWords(skilled("sparkSpell"), "strongerSpark"),
     "Mocniejsza iskra 0/3 — Większe obrażenia Iskrą · teraz 6 obrażeń → po kupnie 8 obrażeń · cena 1",
   );
   assert.equal(
-    branchText(skilled("sparkSpell", 0, { strongerSpark: 1 }), "strongerSpark"),
+    branchWords(
+      skilled("sparkSpell", 0, { strongerSpark: 1 }),
+      "strongerSpark",
+    ),
     "Mocniejsza iskra 1/3 — Większe obrażenia Iskrą · teraz 8 obrażeń → po kupnie 10 obrażeń · cena 1",
   );
   assert.equal(
-    branchText(skilled("sparkSpell", 0, { strongerSpark: 2 }), "strongerSpark"),
+    branchWords(
+      skilled("sparkSpell", 0, { strongerSpark: 2 }),
+      "strongerSpark",
+    ),
     "Mocniejsza iskra 2/3 — Większe obrażenia Iskrą · teraz 10 obrażeń → po kupnie 12 obrażeń · cena 1",
   );
   assert.equal(
-    branchText(skilled("sparkSpell", 0, { strongerSpark: 3 }), "strongerSpark"),
+    branchWords(
+      skilled("sparkSpell", 0, { strongerSpark: 3 }),
+      "strongerSpark",
+    ),
     "Mocniejsza iskra 3/3 — Większe obrażenia Iskrą · teraz 12 obrażeń",
   );
   assert.equal(
-    branchText(skilled("senseSpell"), "furtherSense"),
+    branchWords(skilled("senseSpell"), "furtherSense"),
     "Dalsze wyczucie 0/2 — Wyczucie sięga dalej · teraz 2 kroki → po kupnie 3 kroki · cena 1",
   );
   assert.equal(
-    branchText(skilled("senseSpell", 0, { furtherSense: 1 }), "furtherSense"),
+    branchWords(skilled("senseSpell", 0, { furtherSense: 1 }), "furtherSense"),
     "Dalsze wyczucie 1/2 — Wyczucie sięga dalej · teraz 3 kroki → po kupnie 4 kroki · cena 2",
   );
   assert.equal(
-    branchText(skilled("senseSpell", 0, { furtherSense: 2 }), "furtherSense"),
+    branchWords(skilled("senseSpell", 0, { furtherSense: 2 }), "furtherSense"),
     "Dalsze wyczucie 2/2 — Wyczucie sięga dalej · teraz 4 kroki",
   );
   assert.equal(
-    branchText(skilled("senseSpell"), "widerSense"),
+    branchWords(skilled("senseSpell"), "widerSense"),
     "Szersze wyczucie 0/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 1 szt. → po kupnie 2 szt. · cena 1",
   );
   assert.equal(
-    branchText(skilled("senseSpell", 0, { widerSense: 1 }), "widerSense"),
+    branchWords(skilled("senseSpell", 0, { widerSense: 1 }), "widerSense"),
     "Szersze wyczucie 1/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 2 szt. → po kupnie 3 szt. · cena 2",
   );
   assert.equal(
-    branchText(skilled("senseSpell", 0, { widerSense: 2 }), "widerSense"),
+    branchWords(skilled("senseSpell", 0, { widerSense: 2 }), "widerSense"),
     "Szersze wyczucie 2/2 — Więcej pól odsłoniętych jednym Wyczuciem · teraz 3 szt.",
   );
   assert.equal(
-    branchText(skilled("renewSpell"), "deeperRenew"),
+    branchWords(skilled("renewSpell"), "deeperRenew"),
     "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
   );
   assert.equal(
-    branchText(skilled("renewSpell", 0, { deeperRenew: 1 }), "deeperRenew"),
+    branchWords(skilled("renewSpell", 0, { deeperRenew: 1 }), "deeperRenew"),
     "Głębsza odnowa 1/3 — Odnowa cofa więcej ciosów zużycia · teraz 6 ciosów → po kupnie 8 ciosów · cena 1",
   );
   assert.equal(
-    branchText(skilled("renewSpell", 0, { deeperRenew: 2 }), "deeperRenew"),
+    branchWords(skilled("renewSpell", 0, { deeperRenew: 2 }), "deeperRenew"),
     "Głębsza odnowa 2/3 — Odnowa cofa więcej ciosów zużycia · teraz 8 ciosów → po kupnie 10 ciosów · cena 1",
   );
   assert.equal(
-    branchText(skilled("renewSpell", 0, { deeperRenew: 3 }), "deeperRenew"),
+    branchWords(skilled("renewSpell", 0, { deeperRenew: 3 }), "deeperRenew"),
     "Głębsza odnowa 3/3 — Odnowa cofa więcej ciosów zużycia · teraz 10 ciosów",
   );
 });
@@ -210,19 +219,19 @@ test("the numeric branches of the spell trees read their name, rank, description
 test("the branches with no number of the spell trees give their description and price alone, with no before-and-after value", () => {
   // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”."
   assert.equal(
-    branchText(skilled("wrapSpell"), "secondSkin"),
+    branchWords(skilled("wrapSpell"), "secondSkin"),
     "Druga skóra 0/1 — Otulina nie mija z czasem, pęka po 3 ciosach · cena 3",
   );
   assert.equal(
-    branchText(skilled("wrapSpell", 0, { secondSkin: 1 }), "secondSkin"),
+    branchWords(skilled("wrapSpell", 0, { secondSkin: 1 }), "secondSkin"),
     "Druga skóra 1/1 — Otulina nie mija z czasem, pęka po 3 ciosach",
   );
   assert.equal(
-    branchText(skilled("sparkSpell"), "firstBlow"),
+    branchWords(skilled("sparkSpell"), "firstBlow"),
     "Rozbłysk 0/1 — Pierwszy cios starcia zawsze należy do postaci, także napadniętej · cena 3",
   );
   assert.equal(
-    branchText(skilled("gustSpell"), "galeOpening"),
+    branchWords(skilled("gustSpell"), "galeOpening"),
     "Zawierucha 0/1 — Odbiera stworzeniu dwie najbliższe tury, a starcie trwa · cena 3",
   );
 });

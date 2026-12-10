@@ -5,7 +5,8 @@
  * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
  * pkt” where points wait. The trees stand folded at each building of the screen; a click on a tree's
  * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
- * to its branches, each with its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
+ * to the tiles of its branches in tiers, each tier under its heading „od poziomu {n}”, each tile with
+ * its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
  * not from „Restart” (D-287, D-200).
@@ -13,10 +14,10 @@
  */
 import { useState, type CSSProperties } from "react";
 import { MAPS } from "../sim/data/maps.js";
-import { BRANCHES, type BranchId, type SkillId } from "../sim/data/skills.js";
-import { branchRank, skillProgress, tierReached } from "../sim/skills.js";
+import type { BranchId, SkillId } from "../sim/data/skills.js";
+import { skillProgress } from "../sim/skills.js";
 import type { Character, MapRun, Practice } from "../sim/types.js";
-import { branchText, treeRow } from "./character-skills.js";
+import { branchTiers, treeRow, type BranchCard } from "./character-skills.js";
 import { ReactButton } from "./controls/react-button.js";
 
 export type CharacterTreesProps = {
@@ -38,9 +39,67 @@ export type CharacterTreesProps = {
 };
 
 /**
- * The branches of an open tree, each with its words, „Kup” and „Cofnij”. „Kup” stays inactive where no
- * point, a full branch, a tier the level does not reach or a manual map run going on stops it; „Cofnij”
- * stays inactive at a branch with no bought rank and where the purchases are closed (D-199, D-492).
+ * The tile of a branch (D-199): its name, the dots of its ranks, which a reader of the screen reads as
+ * the count, its description, „teraz → po kupnie” at a branch with a number, its price until it is
+ * fully bought, „Kup” and „Cofnij”. „Kup” stays inactive where no point, a full branch, a tier the
+ * level does not reach or a manual map run going on stops it; „Cofnij” stays inactive at a branch with
+ * no bought rank and where the purchases are closed (D-199, D-492).
+ */
+function BranchTile({
+  card,
+  points,
+  purchaseOpen,
+  onBuy,
+  onTakeBack,
+}: {
+  card: BranchCard;
+  /** The points of the tree left to spend. */
+  points: number;
+  purchaseOpen: boolean;
+  onBuy: () => void;
+  onTakeBack: () => void;
+}) {
+  const unaffordable = card.price === null || points < card.price;
+  return (
+    <div className="character-screen-branch">
+      <div className="character-branch-head">
+        <span className="character-branch-name">{card.name}</span>
+        <span
+          className="character-branch-dots"
+          role="img"
+          aria-label={`stopnie ${card.rank} z ${card.maxRank}`}
+        >
+          {card.dots}
+        </span>
+      </div>
+      <p className="character-branch-description">{card.description}</p>
+      {card.value === null ? null : (
+        <p className="character-branch-value">{card.value}</p>
+      )}
+      {card.price === null ? null : (
+        <p className="character-branch-price">{`cena ${card.price}`}</p>
+      )}
+      <div className="character-branch-acts">
+        <ReactButton
+          text="Kup"
+          label={`Kup: ${card.name}`}
+          disabled={!purchaseOpen || !card.tierReached || unaffordable}
+          onClick={onBuy}
+        />
+        <ReactButton
+          text="Cofnij"
+          label={`Cofnij: ${card.name}`}
+          disabled={!purchaseOpen || card.rank === 0}
+          onClick={onTakeBack}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The branches of an open tree as tiles in tiers, from the lowest, a tier the level of the skill does
+ * not reach greyed under its heading (D-199, D-494, D-496).
  */
 function Branches({
   character,
@@ -55,36 +114,31 @@ function Branches({
   onBuy: (branch: BranchId) => void;
   onTakeBack: (branch: BranchId) => void;
 }) {
+  const { points } = skillProgress(character.skills, tree);
   return (
     <div className="character-branches">
-      {(Object.keys(BRANCHES) as BranchId[])
-        .filter((branch) => BRANCHES[branch].skill === tree)
-        .map((branch) => {
-          const costs: readonly number[] = BRANCHES[branch].costs;
-          const rank = branchRank(character.skills, branch);
-          const cost = costs[rank];
-          const unaffordable =
-            cost === undefined ||
-            skillProgress(character.skills, tree).points < cost;
-          const locked = !tierReached(character.skills, branch);
-          return (
-            <div key={branch} className="character-screen-branch">
-              <span>{branchText(character, branch)}</span>
-              <ReactButton
-                text="Kup"
-                label={`Kup: ${BRANCHES[branch].name}`}
-                disabled={!purchaseOpen || locked || unaffordable}
-                onClick={() => onBuy(branch)}
+      {branchTiers(character, tree).map((tier) => (
+        <div
+          key={tier.heading}
+          className={
+            tier.reached ? "character-tier" : "character-tier unreached"
+          }
+        >
+          <h4 className="character-tier-heading">{tier.heading}</h4>
+          <div className="character-tier-tiles">
+            {tier.tiles.map(({ id, card }) => (
+              <BranchTile
+                key={id}
+                card={card}
+                points={points}
+                purchaseOpen={purchaseOpen}
+                onBuy={() => onBuy(id)}
+                onTakeBack={() => onTakeBack(id)}
               />
-              <ReactButton
-                text="Cofnij"
-                label={`Cofnij: ${BRANCHES[branch].name}`}
-                disabled={!purchaseOpen || rank === 0}
-                onClick={() => onTakeBack(branch)}
-              />
-            </div>
-          );
-        })}
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
