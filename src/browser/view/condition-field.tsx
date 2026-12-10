@@ -4,17 +4,30 @@
  * chosen one selected in its group (D-44); under it the parts, each after the word of the list's
  * connective, „i” or „lub”, the first after none; a row is the shared button with the sentence of its
  * condition, and a bracket, a list in a list, stands as a list of its own, which the stylesheet sets in
- * with a line at its left (`program-panel.css`). A condition of one row is a list of that row, with no
+ * with a line at its left (`program-panel.css`), up to the fourth list; a deeper list stands at the
+ * indent of the list it is in and writes its depth. Under each list, the whole condition and each
+ * bracket, „+ warunek” and „+ nawias”, at its indent. A condition of one row is a list of that row, with no
  * switch. One row stands open at a time, selected in its group, and under it stands what the window
  * gives it to unfold — its pick of a condition, its number and its target. A row or a list is named by
  * its address, the path of `condition-edits.ts`. The window (`rule-panel.tsx`) holds which row is open
- * and makes the edits; this module draws the list and tells it the row tapped and the half of a switch
- * pressed. Nothing runs when the module is imported.
+ * and makes the edits; this module draws the list and tells it the row tapped, the half of a switch
+ * pressed and the list whose „+ warunek” or „+ nawias” was pressed, and gives it the program of such an
+ * addition with the address of the new row. Nothing runs when the module is imported.
  */
 import type { ReactNode } from "react";
 import { CONNECTIVES, type ConnectiveId } from "../sim/data/conditions.js";
-import type { Condition, JoinedCondition, ProgramRule } from "../sim/types.js";
-import type { ConditionPath } from "./condition-edits.js";
+import type {
+  Condition,
+  GroupId,
+  JoinedCondition,
+  Program,
+  ProgramRule,
+} from "../sim/types.js";
+import {
+  type ConditionPath,
+  withConditionBracket,
+  withConditionRow,
+} from "./condition-edits.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   conditionFields,
@@ -76,17 +89,81 @@ export function windowFields(
   ];
 }
 
+/**
+ * The deepest list that stands set in from the list it is in, the whole condition counting as the
+ * first: at a page area 360 px wide a fifth list set in once more leaves its switch wider than its
+ * frame (D-396), so a deeper list stands at the indent of the list it is in and writes its depth.
+ */
+const INDENTED_LEVELS = 4;
+
+/** Whether the list at `path`, the whole condition at the empty path, stands deeper than the indent grows. */
+const pastIndent = (path: ConditionPath): boolean =>
+  path.length + 1 > INDENTED_LEVELS;
+
 function samePath(a: ConditionPath, b: ConditionPath): boolean {
   return a.length === b.length && a.every((at, place) => at === b[place]);
 }
 
-/** What every list of the field reads: the row open, what it unfolds, and where a tap or a switch goes. */
+/**
+ * „+ warunek” (a row „Zawsze”) or, with `bracket`, „+ nawias” (a bracket of one row „Zawsze”) under
+ * the list at `path` of the condition of the rule `index` of `groupId`, null for the group's own: the
+ * program the edit gives and the address of the new row, which stands at the end of that list, in
+ * the new bracket for „+ nawias”. Null where the edit changes nothing, as past the depth the program
+ * check reads.
+ */
+export function addedPart(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  path: ConditionPath,
+  bracket: boolean,
+): { program: Program; row: ConditionPath } | null {
+  const next = (bracket ? withConditionBracket : withConditionRow)(
+    program,
+    groupId,
+    index,
+    path,
+  );
+  const group = next?.groups.find((each) => each.id === groupId);
+  let list = index === null ? group?.condition : group?.rules[index]?.condition;
+  for (const at of path)
+    list = list !== undefined && "parts" in list ? list.parts[at] : undefined;
+  if (next === null || list === undefined || !("parts" in list)) return null;
+  const end = [...path, list.parts.length - 1];
+  return { program: next, row: bracket ? [...end, 0] : end };
+}
+
+/**
+ * What every list of the field reads: the row open, what it unfolds, and where a tap, a switch and
+ * „+ warunek” or „+ nawias” go.
+ */
 type ListShared = {
   open: ConditionPath;
   unfolded: ReactNode;
   onOpenRow: (path: ConditionPath) => void;
   onSwitch: (path: ConditionPath, connective: ConnectiveId) => void;
+  onAdd: (path: ConditionPath, bracket: boolean) => void;
 };
+
+/**
+ * „+ warunek” and „+ nawias” of the list at `path`, two plain shared buttons (D-44) side by side
+ * under its parts, at its indent. Neither is ever off: an edit past the depth the check reads changes
+ * nothing (D-491).
+ */
+function ConditionAdds({
+  path,
+  onAdd,
+}: {
+  path: ConditionPath;
+  onAdd: ListShared["onAdd"];
+}) {
+  return (
+    <div className="condition-adds">
+      <ReactButton text="+ warunek" onClick={() => onAdd(path, false)} />
+      <ReactButton text="+ nawias" onClick={() => onAdd(path, true)} />
+    </div>
+  );
+}
 
 /** The switch „wszystkie / którykolwiek” of the list at `path`, its chosen half selected in its group. */
 function ConnectiveSwitch({
@@ -137,7 +214,8 @@ function ConditionRow({
 
 /**
  * The list at `path`: the whole condition at the top, a bracket below it. A condition of one row is a
- * list of that row, whose path stays the path of the whole condition.
+ * list of that row, whose path stays the path of the whole condition. A list deeper than the indent
+ * grows writes its depth at its top, „poziom {n}”, the whole condition counting as the first.
  */
 function ConditionList({
   list,
@@ -147,14 +225,20 @@ function ConditionList({
   const joined = "parts" in list;
   const parts = joined ? list.parts : [list];
   const connective = joined ? list.connective : "all";
+  const deep = pastIndent(path);
   return (
     <div
-      className={
-        path.length === 0
-          ? "condition-list"
-          : "condition-list condition-bracket"
-      }
+      className={[
+        "condition-list",
+        path.length === 0 ? null : "condition-bracket",
+        deep ? "condition-deep" : null,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
+      {deep ? (
+        <span className="condition-depth">poziom {path.length + 1}</span>
+      ) : null}
       {parts.length > 1 ? (
         <ConnectiveSwitch
           connective={connective}
@@ -164,8 +248,14 @@ function ConditionList({
       ) : null}
       {parts.map((part, at) => {
         const partPath = joined ? [...path, at] : path;
+        const deepPart = "parts" in part && pastIndent(partPath);
         return (
-          <div className="condition-item" key={at}>
+          <div
+            className={
+              deepPart ? "condition-item condition-item-deep" : "condition-item"
+            }
+            key={at}
+          >
             <span className="condition-connective">
               {at === 0 ? "" : CONNECTIVES[connective].word}
             </span>
@@ -179,6 +269,7 @@ function ConditionList({
           </div>
         );
       })}
+      <ConditionAdds path={path} onAdd={shared.onAdd} />
     </div>
   );
 }
@@ -193,12 +284,14 @@ export function ConditionField({
   children,
   onOpenRow,
   onSwitch,
+  onAdd,
 }: {
   condition: JoinedCondition;
   open: ConditionPath;
   children: ReactNode;
   onOpenRow: ListShared["onOpenRow"];
   onSwitch: ListShared["onSwitch"];
+  onAdd: ListShared["onAdd"];
 }) {
   return (
     <div className="rule-panel-field">
@@ -210,6 +303,7 @@ export function ConditionField({
         unfolded={children}
         onOpenRow={onOpenRow}
         onSwitch={onSwitch}
+        onAdd={onAdd}
       />
     </div>
   );

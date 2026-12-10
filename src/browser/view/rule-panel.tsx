@@ -9,7 +9,8 @@
  * changes one program rule, or one rule group: for a rule the field „Warunek” and the action with its
  * target, where it has one; for a group its name and the field „Warunek”. The field „Warunek” is a list
  * of rows (`condition-field.tsx`), one of them open at a time — the first in the order the sentence
- * reads, into brackets, when the window opens, and the one tapped after that — with its fields under
+ * reads, into brackets, when the window opens, and the one tapped or added by „+ warunek” or „+ nawias”
+ * after that, a new row opening on its pick of a condition — with its fields under
  * it: the pick of its condition, its number and its target, each only where it has one. The fields
  * follow as those of the open row, then the action and its target, so after a row's last field the
  * window of a rule goes on to the action, and that of a group stays on the row. One field at a time
@@ -50,6 +51,7 @@ import {
   withConditionConnective,
 } from "./condition-edits.js";
 import {
+  addedPart,
   ConditionField,
   inRow,
   openRowOf,
@@ -642,6 +644,14 @@ export function RulePanelView({
     if (next !== null) onCommit(next);
   }
 
+  /** „+ warunek” or „+ nawias” of the list at `path`: the new row opens on its pick of a condition. */
+  function add(path: ConditionPath, bracket: boolean): void {
+    const added = addedPart(program, groupId, index, path, bracket);
+    if (added === null) return;
+    openRow(added.row);
+    onCommit(added.program);
+  }
+
   const fieldRow = (field: RuleField) => (
     <FieldRow
       key={field}
@@ -707,6 +717,7 @@ export function RulePanelView({
         open={row}
         onOpenRow={openRow}
         onSwitch={switchList}
+        onAdd={add}
       >
         {fields.filter(inRow).map(fieldRow)}
       </ConditionField>

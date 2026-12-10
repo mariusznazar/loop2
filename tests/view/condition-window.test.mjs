@@ -120,6 +120,24 @@ const numberIn = (element) => element.querySelector('input[type="number"]');
 /** The part that stands open under the open row: its pick, its number and its target. */
 const openPart = (root) =>
   conditionField(root).querySelector(".condition-open");
+/** The list at the top of the field: the whole condition. */
+const topList = (root) => conditionField(root).querySelector(".condition-list");
+/** The brackets of the field in the order they stand, those within brackets included. */
+const bracketsOf = (root) => [
+  ...conditionField(root).querySelectorAll(".condition-bracket"),
+];
+/** „+ warunek” and „+ nawias” of the list `list`, its own pair and not one of a bracket in it. */
+function addsOf(list) {
+  const adds = [...list.children].find((child) =>
+    child.matches(".condition-adds"),
+  );
+  assert.ok(adds, "the list has its own „+ warunek” and „+ nawias”");
+  return adds;
+}
+const addButton = (list, text) =>
+  [...addsOf(list).querySelectorAll("button")].find(
+    (button) => button.textContent === text,
+  );
 
 function key(target, name) {
   assert.ok(target, "what the case presses a key on stands");
@@ -479,5 +497,318 @@ test("the other half of a switch joins its own list by the other connective, and
       "",
       "i",
     ]);
+  });
+});
+
+// Breaks: „+ warunek” and „+ nawias” missing, standing under the whole condition alone or under the
+// open row's list alone, standing before the parts of their list or outside its indent; a condition
+// of one row left with none; the two drawn in the dashed look of „+ postać” or as a button of the
+// screen's own.
+test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button", async () => {
+  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    const top = topList(page.root);
+    const [bracket] = bracketsOf(page.root);
+    for (const list of [top, bracket]) {
+      const adds = addsOf(list);
+      assert.equal(
+        list.lastElementChild,
+        adds,
+        "the pair stands after the parts of its list",
+      );
+      assert.deepEqual(
+        [...adds.querySelectorAll("button")].map((button) => [
+          button.textContent,
+          button.className,
+          button.getAttribute("aria-pressed"),
+        ]),
+        [
+          ["+ warunek", "button", null],
+          ["+ nawias", "button", null],
+        ],
+      );
+    }
+    assert.ok(
+      bracket.contains(addsOf(bracket)) && !bracket.contains(addsOf(top)),
+      "the bracket's pair stands at its indent, past its line, and the whole condition's outside it",
+    );
+    assert.equal(
+      conditionField(page.root).querySelectorAll(".condition-adds").length,
+      2,
+      "one pair for each list",
+    );
+  });
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(COLD, EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    assert.deepEqual(
+      [...addsOf(topList(page.root)).querySelectorAll("button")].map(
+        (button) => button.textContent,
+      ),
+      ["+ warunek", "+ nawias"],
+      "a condition of one row has its pair under it",
+    );
+  });
+});
+
+// Breaks: „+ warunek” of a condition of one row that changes nothing or makes a list „którykolwiek”;
+// the new row standing first or left closed, the row open before staying open, the focus left on the
+// button; „+ nawias” of a list „wszystkie” giving a bracket „wszystkie”, or one with no row.
+test("„+ warunek” at a condition of one row makes it a list „wszystkie” of that row and „Zawsze”, and „+ nawias” appends a bracket „którykolwiek” of „Zawsze”; the new row stands open at the end on its pick of a condition, with the focus there", async () => {
+  // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
+  // decision: D-491 "A list within a list is a bracket, to any depth, and AND and OR do not mix at one level."
+  await withPage(async (page) => {
+    const shown = await mountWindow(page, programWith(COLD, EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    await press(addButton(topList(page.root), "+ warunek"));
+    assert.equal(shown.commits.length, 1);
+    assert.deepEqual(shown.commits[0].groups[0].rules[0].condition, {
+      connective: "all",
+      parts: [COLD, ALWAYS],
+    });
+    assert.deepEqual(
+      rowsOf(page.root).map((row) => row.textContent),
+      ["Temperatura poniżej 36,5 °C", "Zawsze"],
+    );
+    assert.deepEqual(
+      openRows(page.root).map((row) => row.textContent),
+      ["Zawsze"],
+      "the new row stands open, and the one open before is closed",
+    );
+    const open = openPart(page.root);
+    assert.equal(open.previousElementSibling, rowsOf(page.root)[1]);
+    assert.equal(
+      open.querySelector(".rule-panel-pick")?.getAttribute("aria-label"),
+      "Warunek",
+      "on its pick of a condition",
+    );
+    assert.equal(nameOf(chosenCell(open)), "Zawsze");
+    assert.equal(page.document.activeElement, chosenCell(open));
+
+    await press(addButton(topList(page.root), "+ nawias"));
+    assert.equal(shown.commits.length, 2);
+    assert.deepEqual(shown.commits[1].groups[0].rules[0].condition, {
+      connective: "all",
+      parts: [COLD, ALWAYS, { connective: "any", parts: [ALWAYS] }],
+    });
+    const [bracket] = bracketsOf(page.root);
+    assert.ok(bracket, "the new bracket stands");
+    const [newRow] = openRows(page.root);
+    assert.ok(
+      newRow !== undefined && bracket.contains(newRow),
+      "the row of the new bracket stands open",
+    );
+    assert.equal(openRows(page.root).length, 1);
+    assert.equal(
+      page.document.activeElement,
+      chosenCell(openPart(page.root)),
+      "the focus on its pick of a condition",
+    );
+  });
+});
+
+// Breaks: the pair of a bracket appending to the whole condition, or at the start of the bracket; „+
+// nawias” of a bracket „którykolwiek” giving a bracket of the same connective.
+test("„+ warunek” and „+ nawias” under a bracket append at the end of that bracket, and those under the whole condition at its end", async () => {
+  // decision: D-491 "A list within a list is a bracket, to any depth, and AND and OR do not mix at one level."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
+    await press(addButton(bracketsOf(page.root)[0], "+ warunek"));
+    assert.deepEqual(shown.commits.at(-1).groups[0].rules[0].condition, {
+      connective: "all",
+      parts: [
+        { connective: "any", parts: [COLD, FIRE_LOW, ALWAYS] },
+        ONE_STICK,
+      ],
+    });
+    assert.deepEqual(
+      rowsOf(page.root).map((row) => row.textContent),
+      [
+        "Temperatura poniżej 36,5 °C",
+        "Zostało mniej niż — ognisko 20 min",
+        "Zawsze",
+        "Mam co najmniej 1 szt. · Patyk",
+      ],
+    );
+    assert.equal(openRows(page.root)[0], rowsOf(page.root)[2]);
+    assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
+
+    await press(addButton(bracketsOf(page.root)[0], "+ nawias"));
+    assert.deepEqual(shown.commits.at(-1).groups[0].rules[0].condition, {
+      connective: "all",
+      parts: [
+        {
+          connective: "any",
+          parts: [
+            COLD,
+            FIRE_LOW,
+            ALWAYS,
+            { connective: "all", parts: [ALWAYS] },
+          ],
+        },
+        ONE_STICK,
+      ],
+    });
+    assert.equal(openRows(page.root)[0], rowsOf(page.root)[3]);
+
+    await press(addButton(topList(page.root), "+ warunek"));
+    assert.deepEqual(
+      shown.commits.at(-1).groups[0].rules[0].condition.parts.at(-1),
+      ALWAYS,
+    );
+    assert.deepEqual(
+      openRows(page.root).map((row) => row.textContent),
+      ["Zawsze"],
+    );
+    assert.equal(openRows(page.root)[0], rowsOf(page.root).at(-1));
+    assert.equal(shown.commits.length, 3);
+  });
+});
+
+// Breaks: the pair of the window of a group changing a rule, or missing there; the window of a group
+// leaving the new row closed.
+test("in the window of a group „+ warunek” appends to the group's condition and opens the new row", async () => {
+  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(ALWAYS, EXPLORE, {
+        connective: "any",
+        parts: [HUNGRY, COLD],
+      }),
+      { groupId: 1, ruleId: null },
+    );
+    await press(addButton(topList(page.root), "+ warunek"));
+    assert.deepEqual(shown.commits[0].groups[0].condition, {
+      connective: "any",
+      parts: [HUNGRY, COLD, ALWAYS],
+    });
+    assert.deepEqual(shown.commits[0].groups[0].rules[0].condition, ALWAYS);
+    assert.deepEqual(
+      openRows(page.root).map((row) => row.textContent),
+      ["Zawsze"],
+    );
+    assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
+  });
+});
+
+/** A condition of `depth` lists one within another, the innermost of two rows, the others of one part each. */
+function nested(depth) {
+  let list = { connective: "any", parts: [COLD, HUNGRY] };
+  for (let level = 1; level < depth; level += 1)
+    list = { connective: "all", parts: [list] };
+  return list;
+}
+
+// Breaks: „+ nawias” held back, greyed or gone at some depth, as the mockup's pairs might be at the
+// third level of brackets; an edit past the bound of the check that still hands the page a program
+// the check refuses; the bound held at another depth than 100 lists.
+test("„+ warunek” and „+ nawias” stand under every list at any depth and are never off; at a condition 100 lists deep „+ nawias” of its innermost list changes nothing and „+ warunek” still adds", async () => {
+  // decision: D-491 "A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition."
+  await withPage(async (page) => {
+    const shown = await mountWindow(page, programWith(nested(100), EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    const pairs = [
+      ...conditionField(page.root).querySelectorAll(".condition-adds"),
+    ];
+    assert.equal(pairs.length, 100, "one pair under each of the 100 lists");
+    assert.ok(
+      pairs.every((pair) =>
+        [...pair.querySelectorAll("button")].every(
+          (button) => !button.disabled,
+        ),
+      ),
+      "no button of a pair is off",
+    );
+    const innermost = bracketsOf(page.root).at(-1);
+    await press(addButton(innermost, "+ nawias"));
+    assert.equal(
+      shown.commits.length,
+      0,
+      "a bracket at the 101st level changes nothing",
+    );
+    await press(addButton(innermost, "+ warunek"));
+    assert.equal(shown.commits.length, 1);
+    let list = shown.commits[0].groups[0].rules[0].condition;
+    for (let level = 1; level < 100; level += 1) list = list.parts[0];
+    assert.deepEqual(list, {
+      connective: "any",
+      parts: [COLD, HUNGRY, ALWAYS],
+    });
+  });
+});
+
+/** Lists `depth` deep, each of a row and the next list, the innermost of two rows, the connectives alternating. */
+function staircase(depth, level = 1) {
+  const connective = level % 2 === 1 ? "all" : "any";
+  return level === depth
+    ? { connective, parts: [COLD, HUNGRY] }
+    : { connective, parts: [FIRE_LOW, staircase(depth, level + 1)] };
+}
+
+// Breaks: a list past the fourth set in once more, which at a page area 360 px wide leaves its switch
+// wider than its frame (measured, D-396); a deeper list that shows nothing of its depth; a list of the
+// fourth level or above drawn as a deeper one.
+test("the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its line on that list's line, with its depth written at its top", async () => {
+  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(staircase(6), EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    const brackets = bracketsOf(page.root);
+    assert.equal(brackets.length, 5, "precondition: lists 2 to 6");
+    const depthOf = (list) =>
+      [...list.children]
+        .find((child) => child.matches(".condition-depth"))
+        ?.textContent.trim() ?? null;
+    assert.deepEqual(brackets.map(depthOf), [
+      null,
+      null,
+      null,
+      "poziom 5",
+      "poziom 6",
+    ]);
+    for (const list of brackets.slice(0, 3))
+      assert.equal(
+        declared(page, list, "margin-left"),
+        "",
+        "a list of the second to the fourth level is set in by its place",
+      );
+    for (const list of brackets.slice(3)) {
+      assert.equal(
+        declared(page, list, "margin-left"),
+        `calc(-1 * (${declared(page, list, "padding-left")} + var(--bar-width)))`,
+        "a deeper list goes back by its own padding and line, onto the line of the list it is in",
+      );
+      const item = list.parentElement.parentElement;
+      assert.ok(item.matches(".condition-item"), "precondition: its item");
+      assert.equal(
+        declared(page, item, "flex-direction"),
+        "column",
+        "the word of its connective stands over it, not in a column beside it",
+      );
+    }
+    assert.equal(
+      declared(page, brackets[3], "border-left"),
+      declared(page, brackets[2], "border-left"),
+      "its line is the line of a bracket",
+    );
   });
 });

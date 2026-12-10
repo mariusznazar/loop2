@@ -588,7 +588,8 @@
  * group, and under it what it unfolds — its pick of a condition, its number and its target — stands
  * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
  * bracket, a list in a list, stands set in with a line at its left in `text-label`, the colour of the
- * words of the connectives beside it (D-279).
+ * words of the connectives beside it (D-279), up to the fourth list (the rules after the bracket give
+ * a deeper one); under each list stand „+ warunek” and „+ nawias”.
  */
 .condition-list {
   display: flex;
@@ -646,6 +647,59 @@
 .condition-bracket {
   padding-left: var(--space-m);
   border-left: var(--bar-width) solid var(--text-label);
+}
+
+/*
+ * A list deeper than the fourth, the whole condition counting as the first (`INDENTED_LEVELS` in
+ * `condition-field.tsx`): measured at a page area 360 px wide, a fifth list set in once more leaves its
+ * switch wider than its frame (D-396), so the indent grows no more. Such a list goes back by its own
+ * padding and line, so that its line stands on the line of the list it is in and its parts start where
+ * that list's parts start; the word of its connective stands over it rather than in the column beside
+ * it. Its depth shows in two ways: its top and its bottom are closed by a line in `text-label`, the
+ * colour of its line, which with that line draws it as a bracket „[”, and its top writes „poziom {n}”
+ * in `text-label`, the size of a label.
+ */
+.condition-item-deep {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.condition-item-deep > .condition-connective {
+  width: auto;
+  padding-top: 0;
+}
+
+.condition-item-deep > .condition-connective:empty {
+  display: none;
+}
+
+.condition-item-deep > .condition-body {
+  flex: none;
+}
+
+.condition-deep {
+  margin-left: calc(-1 * (var(--space-m) + var(--bar-width)));
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  border-top: var(--frame-width) solid var(--text-label);
+  border-bottom: var(--frame-width) solid var(--text-label);
+}
+
+.condition-depth {
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+/*
+ * „+ warunek” and „+ nawias” under each list, at its indent, after its parts: two plain shared buttons
+ * side by side (D-44), at the left of the list, as its switch stands; where the list is narrower than
+ * the two, the second goes under the first.
+ */
+.condition-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 /*
