@@ -201,6 +201,7 @@ test("„Tańsza iskra”, „Tańszy podmuch” and „Tańsze wyczucie” each
 });
 
 test("„Tańsza zawierucha” lowers „Zawierucha” only with „Zawierucha” bought, and is bought without it and gives nothing", () => {
+  // decision: D-494 "A branch that acts on the action of another branch of its tree, as „Tańsza zawierucha” on „Zawierucha”, is bought without that branch and gives nothing until the character holds it."
   // A branch that acts on another branch's action is bought without that branch and then gives nothing.
   assert.equal(
     priceOf("gale", GALE_CHEAP_ONLY),

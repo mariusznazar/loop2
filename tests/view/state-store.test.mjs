@@ -182,9 +182,9 @@ test("an act's body runs after one reading of the clock that passed the real tim
   });
 });
 
-// decision: D-409 "A new character and the purchase of a branch rank do not catch up time"
-// Catches a new character or a bought branch rank that catches up time, which D-04 gives to no act
-// of them: the clock would pass the minutes and change the state under them.
+// decision: D-409 "A new character, the purchase of a branch rank and the take-back of a rank (D-492) do not catch up time"
+// Catches a new character, a bought branch rank or one taken back that catches up time, which D-04
+// gives to no act of them: the clock would pass the minutes and change the state under them.
 test("an act without catch-up reads no clock and passes no time", async () => {
   await onStore(passing(), async ({ store, taken, readings, pass }) => {
     pass(1000);
@@ -318,7 +318,7 @@ test("a send and a start of an earning loop are each one moment of saving", asyn
 });
 
 // decision: D-409 "An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock"
-// decision: D-409 "A new character and the purchase of a branch rank do not catch up time"
+// decision: D-409 "A new character, the purchase of a branch rank and the take-back of a rank (D-492) do not catch up time"
 // Catches a moment of the clock that does not move with the reading, which the resurrection lines read.
 test("the moment of the store is the date of the clock's latest reading", async () => {
   await onStore(newGame(), async ({ store, dateReads }) => {

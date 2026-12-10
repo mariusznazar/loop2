@@ -94,7 +94,7 @@ test("a program needs the branch that opens an action it uses, and no other", ()
   assert.deepEqual(neededBranches(forestBest), []);
 });
 
-test("the ranks of the branches a program needs are bought as far as the practice's points reach, and no rank of any other branch", () => {
+test("the ranks of the branches a program needs are bought as far as the practice reaches, and no rank of any other branch", () => {
   // Three levels of gathering are 160 practice and the branch costs three points.
   const reached = skillsFor(forestSettledPatrol, { smallItemGathering: 160 });
   assert.equal(reached.smallItemGathering.ranks.patrol, 1);

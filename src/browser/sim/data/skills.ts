@@ -535,9 +535,9 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "action", action: "repair" },
   },
-  // The branches of the five spell trees, in the order of D-379 and, for the five that make a spell
-  // cheaper, of D-497. The numbers of the preview are the numbers the player sees before the purchase;
-  // the effects give only the change per rank.
+  // The branches of the five spell trees, tree by tree in the order of the spells' data and within a tree
+  // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the
+  // effects give only the change per rank.
   longerWrap: {
     skill: "wrapSpell",
     tier: 1,

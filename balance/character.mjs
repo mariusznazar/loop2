@@ -85,7 +85,8 @@ export function neededBranches(program) {
 /**
  * The skills of a character with `practice` ({ skillId: n }) who has bought, with the game's
  * `buyBranch`, every rank of each branch `program` needs to act and of each branch of `named`, the
- * passive branches it names, that the points of the practice reach, and no other. The branches are
+ * passive branches it names, as far as the practice reaches, in its points and in the tiers its levels
+ * open (D-494), and no other. The branches are
  * taken in the order of their data, each rank in turn, so an earlier one takes the points first.
  */
 export function skillsFor(program, practice, named = []) {

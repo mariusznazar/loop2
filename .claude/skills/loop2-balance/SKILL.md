@@ -193,7 +193,7 @@ the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
 built through the game's own functions: the practice that the first solvings of all those maps pay,
 each by the best program of that map (the median of its solved runs), summed; the ranks bought from
-that practice, as far as its points reach, of the branches that open an action the measured program's
+that practice, as far as it reaches, of the branches that open an action the measured program's
 rules use and of the passive branches it names; and the stock of the program's take list with one
 piece of each item of the gear it names, brought out by manual runs of the solved maps before it
 within the chest's capacity, counted. The gear it names is then put on from that stock, and a map run
@@ -238,8 +238,9 @@ more items of the pockets than there are pockets, or an item that fits no slot.
 
 - **Branches.** The passive branches named are bought with the game's `buyBranch` in one pass with the
   branches that open an action of the program's rules, in the order of the branches' data, each branch
-  rank by rank as far as the points of the practice reach. So a branch that stands earlier in the data
-  takes the points of its skill first, also from a branch that opens an action.
+  rank by rank as far as the practice reaches: its points, and the tiers its levels open (D-494). So a
+  branch that stands earlier in the data takes the points of its skill first, also from a branch that
+  opens an action.
 - **Gear.** The stock is brought out for the take list with one piece of each item of the gear added,
   an item named twice counted twice (D-477). After the stock, each item is put on from the chest with
   the game's act of the screen Postać, `putOnPiece`, in the order of the list: into the slot it fits,

@@ -174,6 +174,7 @@ test("the damage of „Kontra” wears no weapon and gives no practice beyond th
 });
 
 test("„Kontra” is bought from level 4 for 2 points a rank, and „Zwinny odskok” has one rank for 2 points", () => {
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name"
   // Level 4 stands at 35 practice of „Unik przed ciosem” with 3 points, level 5 at 65 with 4.

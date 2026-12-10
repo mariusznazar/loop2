@@ -1,4 +1,4 @@
-// Expectations: D-191, D-193, D-194, D-197, D-198, D-374 and D-379 in foundations/decisions.md.
+// Expectations: D-191, D-193, D-194, D-197, D-198, D-374, D-379 and D-495 in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";

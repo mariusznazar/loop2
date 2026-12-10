@@ -720,6 +720,7 @@ function recordingStore(state) {
 // D-199, D-492. Catches „Cofnij” going through the store's act, which catches the game's time up, where a
 // take-back does not catch it up, as „Kup” does not; and a take-back that does not reach the state.
 test("„Cofnij” takes its rank back through the store's act without catch-up, as „Kup” buys through it, and the state the screen draws loses the rank", async () => {
+  // decision: D-409 "A new character, the purchase of a branch rank and the take-back of a rank (D-492) do not catch up time"
   // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
   await withPage(async (page) => {
     const bought = buyBranch(

@@ -2,9 +2,10 @@
 // its practice from each pair, its entry into the Understanding with „Wytwórz”, and the numerical
 // branches that shorten „Opatrz” or raise what a bandage gives back. Expectations come from D-193
 // (one practice per action that ends in effect), D-195 (a tree enters with the first pair it grows),
-// D-120 (an archetype opens character skills through the pairs), D-374 (the floor of one minute) and
-// D-379 (the thresholds, effects and prices of the tree), in foundations/decisions.md. The numbers of
-// the bandage's row are read from the data (D-82); every other number is written out here.
+// D-120 (an archetype opens character skills through the pairs), D-374 (the floor of one minute),
+// D-495 (the thresholds of the tree) and D-379 (its effects and prices), in foundations/decisions.md.
+// The numbers of the bandage's row are read from the data (D-82); every other number is written out
+// here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";

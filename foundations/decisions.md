@@ -8017,7 +8017,13 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   minute a rank, never below one minute; the prices of „Mocniejszy cios”, „Cięższy kop” and „Zwiad”,
   the first two of „Zgrabna konstrukcja” together and the third above 1, the first two of „Wprawny
   krok” within 3 points, the first of „Oszczędne dorzucanie” and „Szybki posiłek”, the third of
-  „Długi krok”, and the one rank of „Czysty płomień”; the four branches of „Opatrywanie małych ran”
+  „Długi krok”, and the one rank of „Czysty płomień”; the one rank of „Zwinny odskok” at 2 points; the
+  six branches of the second paragraph with their prices, descriptions, effects and previews in the
+  data, „Czujny krok” taking 4 minutes off exploring, never below one minute, and, for each rank,
+  „Zwinne palce” 2 minutes off „Zbierz”, „Szybkie dorzucanie” 2 minutes off „Zasil” and „Szybka
+  odnowa” 3 minutes off „Odnów”, „Trwała otulina” adding 30 minutes of Otulina and nothing under
+  „Druga skóra”, and „Pożywny posiłek” adding 5 satiety for each rank, a berry eaten with it never
+  above the starting satiety; the four branches of „Opatrywanie małych ran”
   with their prices, „Mocniejszy zwój” adding 5 health to a bandage and „Szybkie gojenie” 0.05 health
   regained by itself for each rank, „Wprawna dłoń” taking 2 minutes off „Opatrz” for each rank, and
   „Ucisk” costing 1 and opening its action to its buyer alone; the three branches of „Wytwarzanie
@@ -8038,22 +8044,20 @@ Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect b
   otulina” giving 20 minutes more, „Tańsza otulina” 5 nature energy less, „Druga skóra” an Otulina of
   3 blows, „Mocniejsza iskra” 2 damage more, „Dalsze wyczucie” a step more, „Szersze wyczucie” a tile
   more and „Głębsza odnowa” 2 blows more for each rank. For the size of the gain of „Wprawne oko”, the
-  other prices, these numbers standing in the data of the character skills, the branches of the second
-  paragraph and, with no test yet, „Szybka ręka” on every thing to light and „Szybki posiłek” on every
-  food beyond the berry, „Mocniejszy zwój” on the poultice, „Mocne wiązanie” on the spear and
-  „Sprawne ręce” on the knives, the spear and the hatchet, an agent compares a change with the part no
-  test holds:
-  - complies: „Obchód” bought for 3 points; „Zwinny odskok” bought at its one rank for 2 points; two
-    ranks of „Pożywny posiłek” making a berry give 35 satiety; „Mocne wiązanie” giving the spear 5
-    blows more for each rank, as it gives the club, and the knives none; „Sprawne ręce” making the
-    stone knife, the spear, the fang knife and the hatchet 2 minutes sooner for each rank; „Szybki
-    posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal — Pochodnia” and „Mocniejszy
-    zwój” raising what the poultice gives back
-  - violates: a rank of „Wprawne oko”, „Pełna garść”, „Szybka ręka” or „Zwinny odskok” bought for a
-    price other than the one listed; „Wprawne oko” adding 4 percentage points; a number of a branch
-    written into the code of the simulation rather than into the data; „Szybki posiłek” shortening
-    „Zjedz — Jagoda” alone; „Mocne wiązanie” giving a knife blows more; „Pożywny posiłek” raising the
-    satiety of the berry alone
+  other prices, these numbers standing in the data of the character skills and, with no test yet,
+  „Szybka ręka” on every thing to light, „Szybki posiłek” and „Pożywny posiłek” on every food beyond
+  the berry, „Mocniejszy zwój” on the poultice, „Mocne wiązanie” on the spear and „Sprawne ręce” on
+  the knives, the spear and the hatchet, an agent compares a change with the part no test holds:
+  - complies: „Obchód” bought for 3 points; „Mocne wiązanie” giving the spear 5 blows more for each
+    rank, as it gives the club, and the knives none; „Sprawne ręce” making the stone knife, the
+    spear, the fang knife and the hatchet 2 minutes sooner for each rank; „Szybki posiłek” shortening
+    „Zjedz — Grzyb”, „Szybka ręka” shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what
+    the poultice gives back
+  - violates: a rank of „Wprawne oko”, „Pełna garść” or „Szybka ręka” bought for a price other than
+    the one listed; „Wprawne oko” adding 4 percentage points; a number of a branch written into the
+    code of the simulation rather than into the data; „Szybki posiłek” shortening „Zjedz — Jagoda”
+    alone; „Mocne wiązanie” giving a knife blows more; „Pożywny posiłek” raising the satiety of the
+    berry alone
 - **Origin:** none
 
 *Rationale:* the effects and the prices of the branches of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them. The three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 1, where the other branches that open an action or carry no number, „Obchód”, „Czysty płomień” and „Zwiad”, cost 3: the practice of „Opatrywanie małych ran” that the maps before Las — matecznik give to the character the balance instrument measures there reaches the first threshold of the tree and no other, so one point is all that character has to spend on „Ucisk” (a measurement of the product's own people, whose record is not open to a reader of the repository). The numbers of „Mocniejszy cios” and „Cięższy kop” are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. „Czujny krok”, „Zwinne palce”, „Szybkie dorzucanie”, „Pożywny posiłek”, „Trwała otulina” and „Szybka odnowa” are numbers of this game, which deepen their trees with numbers and no new action; „Pożywny posiłek” is a kind of effect of its own, the satiety of every food. „Zwinny odskok” has one rank at 2 points, so that a rank of „Kontra” stands beside it within the points of the tree and a dodge alone never takes the whole blow of the wolf. Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game; „Trwała otulina” gives nothing to a character with „Druga skóra”, a choice between two ways in the tree; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. The branches of „Wytwarzanie prostych narzędzi” are those of the old loop game's data, preliminary numbers that nobody tunes now, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone; „Naprawa”, a branch with no number, costs 3 as „Obchód” does, and it gives the tree a branch after which a program can be written otherwise and not only better. The two numerical branches take their targets from the data, so an item of the tree that a later change brings gets them by a row of data with no change of the branches in the code. „Mocne wiązanie” acts at the making of the piece, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever strikes with it, and the player sees a rank bought only in the next piece made (D-473). „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). „Szybka ręka” and „Szybki posiłek” act on their verb with every target, and „Mocniejszy zwój” on every item that heals, so a further thing to light, food or dressing gets them with no change of the branches; accepted with it: they act on items whose gain over the stick, the berry and the bandage counts no branch. Accepted with it: no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone. The prices of the branches of the five spell trees are those of the old loop game's data, preliminary numbers like the others, and so are the effects of their branches, except that „Mocniejsza iskra” adds 2 damage for each rank where that game added 3, so that a mage with every rank of it bought deals as much with „Iskra” as the club of the data does (D-144). „Druga skóra”, „Rozbłysk” and „Zawierucha”, branches with no number to raise, cost 3 as „Obchód” does. Accepted with it: the design of the old game calls all these numbers preliminary, so the spells may come out stronger or weaker here than there, and „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch” does for 20 (D-150).
@@ -8172,7 +8176,7 @@ A character buys a rank of a branch only while its level of the branch's charact
 - **Relations:** derives from D-191 · derives from D-200
 - **Verification:** tests: a rank refused below the level of its tier with the points to pay it, and
   bought at that level; the level coming from practice, level 1 below the first threshold, and not
-  rising with the points spent. For the purchase of a branch without the branch it acts on, which no
+  rising with the points spent; „Tańsza zawierucha” giving nothing without „Zawierucha”. For the purchase of a branch without the branch it acts on, which no
   test holds, an agent compares a change with the decision:
   - complies: „Tańsza zawierucha” bought by a character without „Zawierucha”
   - violates: „Tańsza zawierucha” refused to a character without „Zawierucha”
@@ -8188,13 +8192,11 @@ The fifteen character skills give a level and a point at each of these amounts o
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-493
-- **Verification:** tests: the thresholds of the character skills, each giving a level and a point,
-  and those of the five spell trees. For the thresholds that no test holds yet, an agent compares a
-  change with the part no test holds:
-  - complies: „Kopanie” giving its third point at 60 practice; the thresholds read by the simulation
-    from the data of the character skills
-  - violates: „Kopanie” giving no point past 30 practice; a threshold written into the code of the
-    simulation rather than into the data
+- **Verification:** tests: the thresholds of the fifteen character skills, each giving a level and a
+  point. For where the thresholds stand, which no test holds, an agent compares a change with the
+  decision:
+  - complies: the thresholds read by the simulation from the data of the character skills
+  - violates: a threshold written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). Accepted with it: the curve of „Wytwarzanie prostych narzędzi” is preliminary, a number that nobody tunes now.
@@ -10337,17 +10339,17 @@ result holds up what they earn.
 
 ### D-409 — Where does an act of the player that depends on time catch up the time?
 
-An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock and passes the time elapsed to the simulation before the act runs, so no act reads the clock itself before it calls the simulation. A new character and the purchase of a branch rank do not catch up time.
+An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock and passes the time elapsed to the simulation before the act runs, so no act reads the clock itself before it calls the simulation. A new character, the purchase of a branch rank and the take-back of a rank (D-492) do not catch up time.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-04
-- **Verification:** tests: that the store reads the clock and passes the time elapsed to the simulation before the body of an act runs, and that its act without catch-up reads no clock. An agent compares a change with the part no test holds:
+- **Relations:** derives from D-04 · derives from D-492
+- **Verification:** tests: that the store reads the clock and passes the time elapsed to the simulation before the body of an act runs, that its act without catch-up reads no clock, and that „Cofnij” takes its rank back through that act. An agent compares a change with the part no test holds:
   - complies: a new act of a screen written as an act of the store that reads the state in its body, after the store's reading of the clock; a new character created with no reading of the clock before it
   - violates: an act that calls the simulation with the state it holds with no reading of the clock before it; an act that reads the clock itself and then calls the simulation, beside the store's own reading
 - **Origin:** none
 
-*Rationale:* the protocol „first count the time, then do the act” stands in one place, so an act written later cannot leave it out unnoticed, where a call written before each act could. The two acts that never catch up time are named, so that a later act does not copy them by chance.
+*Rationale:* the protocol „first count the time, then do the act” stands in one place, so an act written later cannot leave it out unnoticed, where a call written before each act could. The acts that never catch up time are named, so that a later act does not copy them by chance.
 *Rejected:* unknown
 
 ### D-490 — On which maps may a character run an earning loop?

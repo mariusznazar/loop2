@@ -891,7 +891,7 @@ const WRAPS: {
 /**
  * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to those a landing „Otul”
  * gives the map run's character, `skills` being its skills, the minutes of the spell's data and of
- * each rank of „Dłuższa otulina” it bought; or its whole blows left, from 1 up to those of „Druga
+ * each rank of „Dłuższa otulina” and „Trwała otulina” it bought; or its whole blows left, from 1 up to those of „Druga
  * skóra”, which a character that did not buy it has none of; each form with its own key alone. A map
  * run keeps the skills of its start (D-200), so every Otulina the game casts in it stands within them.
  * On a map `mapId` that suppresses „Otul” there is none, since only „Otul” gives one (D-120).
