@@ -335,6 +335,7 @@ test("the switch changes nothing for the connective that stands, a list of one p
 });
 
 test("an edit that would stand more than 100 lists deep changes nothing", () => {
+  // decision: D-491 "A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition."
   const deepest = innermost(100);
   // A row more in the innermost list adds no depth.
   rule(onRule(nested(100), withConditionRow, deepest));
