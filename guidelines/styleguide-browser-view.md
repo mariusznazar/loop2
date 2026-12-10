@@ -1464,24 +1464,48 @@ wtedy nad „Umiejętnościami” prawego.
 
 - **Decision:** D-288 · D-289 · D-290 · D-291 · D-292 · D-293 · D-296 · D-306 · D-350 · D-93 · D-57 · D-279 · D-39 · D-40 · D-43 · D-308 · D-309 · D-310 · D-396
 - **Invariant:** none
-- **Good:** Wiersz reguły z warunkiem w `text-secondary`, czynnością w `text-strong` i licznikiem „Wykonano 3×” w `text-label`; linia upuszczenia w kolorze napisu „tu wyląduje”; w nagłówku grupy reguł „↑” i „↓” w układzie komputera, a w układzie telefonu nagłówek z samym tekstem i „▾”, wiersz reguły z samym tekstem i cienka linia w `divider` między wierszami reguł; dotknięcie środka wiersza reguły albo nagłówka grupy, jego tekstu i jego wolnego pasa otwiera je; wiersz reguły, która wygrywa teraz, na `rule-winning` z paskiem w `positive` po lewej, a reguła, która nie może ruszyć, z paskiem w `warning` i powodem „tu nie leży mech” w `warning`.
-- **Bad:** Czynność w wierszu w `text-secondary`, nowa barwa dla wiersza pod kursorem albo linia upuszczenia w `selected` obok napisu w `text-strong`; `highlight` pod kursorem na wierszu reguły, która wygrywa teraz; pasek stanu w kolorze tekstu obok; znaki stanu przy programie zapisanym; grupa, którą w układzie telefonu przesuwa wyłącznie przeciąganie uchwytem; „↑”, „↓” albo „Usuń” w wierszu reguły w układzie telefonu; przycisk wiersza albo nagłówka stojący pod jego środkiem, tak że dotknięcie środka przesuwa regułę zamiast ją otworzyć; powód wyszarzonej komórki przecięty w środku słowa.
+- **Good:** Wiersz reguły 1.2 w liniach: „(” w kolumnie nawiasu przy „Temperatura poniżej 36,5 °C”, pod nim „lub” przy „Zostało mniej niż — ognisko 20 min)”, obie linie z linią nawiasu po lewej, i „i” przy „Mam co najmniej 1 szt. · Szczapa”, warunki w `text`, a pod nimi „→” w `text-label` i „Zasil — Szczapa” w `text-strong`, za czynnością czas i „Wykonano 3×” w `text-label` w rozmiarze podpisu, rozdzielone „·”; nagłówek grupy z numerem i nazwą w `text-strong` w rozmiarze nagłówka, obok „3 reguły” w `text-label`, pod nimi warunek w liniach, a reguły wcięte pod nagłówkiem, z cienką linią w `divider` między nimi; linia upuszczenia w kolorze napisu „tu wyląduje”; w nagłówku grupy reguł „↑” i „↓” w układzie komputera, a w układzie telefonu nagłówek z samym tekstem i „▾” i wiersz reguły z samym tekstem; dotknięcie środka wiersza reguły albo nagłówka grupy, jego tekstu i jego wolnego pasa otwiera je; wiersz reguły, która wygrywa teraz, na `rule-winning` z paskiem w `positive` po lewej, a reguła, która nie może ruszyć, z paskiem w `warning` i powodem „tu nie leży mech” w `warning`.
+- **Bad:** Warunek w wierszu albo w nagłówku w `text-secondary`, jak dopisek, albo czynność w `text`, w jasności warunku; warunek z kilku warunków jednym ciągiem w wierszu albo w nagłówku; czynność w linii ostatniego warunku zamiast pod warunkami; „(” w tekście pierwszego warunku nawiasu, który ma własną kolumnę, tak że ten warunek zaczyna się w innym miejscu niż następne; nagłówek grupy w rozmiarze i jasności wiersza reguły; reguły równo ze swoim nagłówkiem albo bez linii między nimi; w układzie komputera przyciski wiersza w osobnej linii pod tekstem; nowa barwa dla wiersza pod kursorem albo linia upuszczenia w `selected` obok napisu w `text-strong`; `highlight` pod kursorem na wierszu reguły, która wygrywa teraz; pasek stanu w kolorze tekstu obok; znaki stanu przy programie zapisanym; grupa, którą w układzie telefonu przesuwa wyłącznie przeciąganie uchwytem; „↑”, „↓” albo „Usuń” w wierszu reguły w układzie telefonu; przycisk wiersza albo nagłówka stojący pod jego środkiem, tak że dotknięcie środka przesuwa regułę zamiast ją otworzyć; powód wyszarzonej komórki przecięty w środku słowa.
 
 Edytor programu stoi na ekranie Programy i na ekranie przejścia (D-288).
 Wygląd jego części bierze się z ról tabeli Roles i z wartości pliku tokenów;
 znaki stanu (D-308) mają własne role tła, `rule-winning` i `rule-running`,
 oraz pasek stanu o grubości `--bar-width`, opisane niżej.
 
-- Wiersz reguły: warunek w `text-secondary`, czynność w `text-strong`, numer
-  (D-292), czas wykonania (D-293) i licznik „Wykonano {n}×” (D-93) w
-  `text-label`; ikona czynności stoi przy czynności i jest rysowana maską w
-  kolorze tekstu obok (D-291, D-43). Wiersz otwarty stoi na tle `highlight`,
-  a wiersz pod kursorem też, o ile nie ma tła stanu, z tekstem w ich własnych
-  rolach (reguła Every background with its text); w układzie telefonu na urządzeniu,
-  które nie najeżdża, wiersz nieotwarty nie dostaje tła pod kursorem (reguła Two
-  layouts and one threshold between them). Liczba z ułamkiem w zdaniu
-  reguły stoi z przecinkiem dziesiętnym, jak temperatura w wierszu ciała
-  (D-57): „Temperatura poniżej 36,5 °C”.
+- Wiersz reguły: numer (D-292), warunek w liniach (punkt niżej) i w ostatniej
+  linii „→” z czynnością, także przy warunku z jednego warunku, więc czynności
+  wszystkich reguł stoją w jednej kolumnie; przy obszarze strony 360 px zdanie
+  w jednej linii i tak łamało się po „→”. Numer stoi w osobnej kolumnie przed
+  liniami, o najmniejszej szerokości `--space-xl`, więc tekst każdej reguły
+  zaczyna się w tym samym miejscu, a druga linia wraca pod tekst. Warunek jest
+  w `text`, bo to treść do przeczytania, a nie dopisek (D-40); słowa łączników,
+  „→” i numer w `text-label`; czynność w `text-strong` o wadze
+  `--font-weight-emphasis`, więc łącznik, warunek i czynność mają trzy stopnie
+  jasności. Ikona czynności stoi przy czynności i jest rysowana maską w kolorze
+  tekstu obok (D-291, D-43). Za czynnością stoją powód, gdy reguła nie może
+  ruszyć, a po nim czas wykonania (D-293) i licznik „Wykonano {n}×” (D-93),
+  oba w `text-label` w rozmiarze podpisu, `--font-size-label`, rozdzielone „·”;
+  w wąskim wierszu przechodzą pod czynność razem. Wiersz otwarty stoi na tle
+  `highlight`, a wiersz pod kursorem też, o ile nie ma tła stanu, z tekstem
+  w ich własnych rolach (reguła Every background with its text); w układzie
+  telefonu na urządzeniu, które nie najeżdża, wiersz nieotwarty nie dostaje tła
+  pod kursorem (reguła Two layouts and one threshold between them). Liczba
+  z ułamkiem w zdaniu reguły stoi z przecinkiem dziesiętnym, jak temperatura
+  w wierszu ciała (D-57): „Temperatura poniżej 36,5 °C”.
+- Linie warunku (D-288), w wierszu reguły i w nagłówku grupy: każdy warunek
+  z zamkniętej listy w osobnej linii. Przed tekstem stoi kolumna na każdą listę,
+  w której warunek jest, wszystkie jednej szerokości, ze słowem łącznika, „i”
+  albo „lub”, przy prawym brzegu; pierwsza część listy słowa nie ma. Kolumna
+  nawiasu ma po lewej linię o grubości `--bar-width` w `text-label`, jak nawias
+  w oknie (D-279); przy jego pierwszym warunku stoi w niej „(” w kolorze
+  warunku, a „)” stoi za tekstem ostatniego. Nawias stoi więc wcięty o jedną
+  kolumnę, a jego warunki zaczynają się w jednym miejscu. Tekst, który się nie
+  mieści, łamie się pod swoim początkiem. Kolumny dochodzą do czwartej listy,
+  licząc cały warunek jako pierwszą, jak wcięcie w oknie, bo przy obszarze
+  strony 360 px piąta zostawia tekstowi za mało szerokości (D-396). Warunki
+  głębszej listy stoją w tych samych czterech kolumnach, a „(”, dla którego
+  nie ma tam miejsca, stoi na początku tekstu, więc głębokość pokazują
+  nawiasy.
 - Znaki stanu (D-308, D-309, D-310) stoją tylko przy kopii przejścia, w
   przejściu ręcznym i na ekranie po jego końcu, nigdy przy programie
   zapisanym, na ekranie Programy ani w pętli zarobkowej. Wiersz reguły, która
@@ -1492,47 +1516,63 @@ oraz pasek stanu o grubości `--bar-width`, opisane niżej.
   `--bar-width`: w `positive`, gdy warunek jest spełniony i reguła może
   ruszyć (grupa: któraś jej reguła), w `warning`, gdy warunek jest
   spełniony, ale ruszyć nie może, w `condition-unmet`, gdy warunek nie jest
-  spełniony; pasek zostaje przy wierszu otwartym. Powód, jeden, stoi w
-  wierszu przy czynności w `warning`.
-- Nagłówek grupy reguł: nazwa w `text-strong`, warunek w `text-secondary`,
-  liczba reguł i suma „Wykonano” w `text-label`. W układzie komputera w nagłówku
-  każdej grupy stoją strzałki „↑” i „↓” oraz „✕”, które usuwa grupę, a w wierszu reguły
-  „↑”, „↓” i „Usuń”; w układzie telefonu stoją one w oknie grupy i w oknie reguły
-  (reguła The window of a rule and of a rule group), „✕” grupy jako „Usuń z regułami”
-  (D-288, D-296). „↓” przesuwa grupę o jedno miejsce w dół, „↑” o jedno w górę, tak jak
-  strzałki reguły, „↑” wyłączona na pierwszej grupie, a „↓” na ostatniej (D-288). Uchwyt
-  grupy i uchwyt reguły zostają w obu układach; przeciąganie uchwytem jest dla myszy
-  komputera, więc żadna czynność nie ma tylko przeciągania (reguła Everything is done by
-  touch, and every control holds the touch target). Strzałki są wspólnymi przyciskami i
-  trzymają minimum celu dotyku tak samo jak każdy przycisk.
+  spełniony; pasek zostaje przy wierszu otwartym. Paski reguł są wcięte razem
+  z wierszami, więc paski grupy i jej reguł stoją w dwóch kolumnach. Powód,
+  jeden, stoi w wierszu przy czynności w `warning`.
+- Nagłówek grupy reguł stoi wyraźnie inaczej niż wiersz reguły: numer i nazwa,
+  jego nagłówek, w `text-strong` w rozmiarze `--font-size-heading` i wadze
+  `--font-weight-emphasis`; obok nazwy liczba reguł i suma „Wykonano”
+  w `text-label` w rozmiarze podpisu, rozdzielone „·”; pod nimi warunek
+  w liniach, w `text`, którego pierwsza kolumna jest szersza o wcięcie reguł,
+  więc warunki grupy i jej reguł zaczynają się w jednym miejscu.
+- Reguły grupy stoją wcięte pod jej nagłówkiem, o `--space-m` w układzie
+  komputera i o `--space-s` w układzie telefonu, a na tym samym wcięciu
+  „+ reguła” i „Pusta grupa — przepuszcza dalej.” w `text-secondary`. Wiersze
+  reguł rozdziela cienka linia w `divider` o grubości `--frame-width`, w obu
+  układach, bo bez niej nie widać, gdzie kończy się jedna reguła, a zaczyna
+  następna. Grupy rozdziela taka sama linia, z odstępem `--space-l` po
+  ostatniej części grupy i `--space-m` nad następnym nagłówkiem; odstęp należy
+  do grupy, więc reguła przeciągnięta nad nim ląduje w niej.
+- W układzie komputera w nagłówku każdej grupy stoją strzałki „↑” i „↓” oraz
+  „✕”, które usuwa grupę, a w wierszu reguły „↑”, „↓” i „Usuń”, na prawym końcu,
+  w pierwszej linii, a tekst łamie się przed nimi w swojej kolumnie; w układzie
+  telefonu stoją one w oknie grupy i w oknie reguły (reguła The window of a
+  rule and of a rule group), „✕” grupy jako „Usuń z regułami” (D-288, D-296).
+  „↓” przesuwa grupę o jedno miejsce w dół, „↑” o jedno w górę, tak jak
+  strzałki reguły, „↑” wyłączona na pierwszej grupie, a „↓” na ostatniej
+  (D-288). Uchwyt grupy i uchwyt reguły zostają w obu układach; przeciąganie
+  uchwytem jest dla myszy komputera, więc żadna czynność nie ma tylko
+  przeciągania (reguła Everything is done by touch, and every control holds
+  the touch target). Strzałki są wspólnymi przyciskami i trzymają minimum celu
+  dotyku tak samo jak każdy przycisk.
 - Wiersz reguły i nagłówek grupy otwiera dotknięcie albo kliknięcie w dowolnym
   miejscu poza ich przyciskami, także na uchwycie, bo przeciągnięcie uchwytem
   kliknięcia nie daje (D-306, D-296). Tekst wiersza — uchwyt, numer, warunek,
-  czynność, powód, czas, licznik; w nagłówku uchwyt, numer, nazwa, warunek, liczba
-  reguł, licznik — stoi w elemencie, który sam przyjmuje kliknięcie i nie zawiera
-  przycisku, a przyciski stoją obok niego, strzałki „↑” i „↓” razem, przed
-  pozostałymi (`rule-list-body`, `rule-list-arrows`, `rule-list-controls` w
-  `src/browser/view/rule-list.tsx`); przerwa przed strzałkami, przerwa między dwoma
-  przyciskami i odstęp między grupami przycisków to też takie elementy
+  czynność, powód, czas, licznik; w nagłówku uchwyt, numer, nazwa, liczba reguł,
+  licznik, warunek — stoi w elemencie, który sam przyjmuje kliknięcie i nie
+  zawiera przycisku, a przyciski stoją obok niego, strzałki „↑” i „↓” razem,
+  przed pozostałymi (`rule-list-body`, `rule-list-arrows`, `rule-list-controls`
+  w `src/browser/view/rule-list.tsx`); przerwa przed strzałkami, przerwa między
+  dwoma przyciskami i odstęp między grupami przycisków to też takie elementy
   (`rule-list-gap`). Powód: Chromium oddaje dotknięcie, które ląduje
-  o kilka pikseli od przycisku, temu przyciskowi, o ile pod palcem nie leży element,
-  który przyjmuje kliknięcia i nie ma w sobie przycisku, a sam wiersz, w którym stoją
-  przyciski, pomija; bez takiego elementu dotknięcie tekstu obok strzałek przesuwałoby
-  regułę, a dotknięcie wolnego końca linii tekstu nad „Usuń” albo „✕” usuwałoby regułę
-  albo grupę zamiast ją otworzyć.
-- W układzie telefonu wiersz reguły to sam tekst, a nagłówek grupy to tekst i „▾”,
-  które zwija grupę, na końcu jego linii; wiersze reguł rozdziela cienka linia
-  w `divider` o grubości `--frame-width`, bo bez niej nie widać, gdzie kończy się jedna
-  reguła, a zaczyna następna. Powód: przyciski w osobnej linii pod tekstem brały
-  chybione dotknięcia — dotknięcie w marginesie na prawo od „Usuń” usuwało regułę,
-  dotknięcie pod ostatnią regułą grupy przenosiło ją do następnej grupy — więc stoją
-  w oknie, jak w starym Loopie. Żadne miejsce wiersza ani nagłówka poza przyciskiem
-  nie jest gołym wierszem: tekst jest pudełkiem na całą linię, jego dopełnienie
-  zastępuje dopełnienie wiersza, a w nagłówku przed „▾” stoi przerwa z `rule-list-gap`
-  (w układzie komputera się jej nie rysuje); przerwa i „▾” sięgają na całą wysokość nagłówka,
-  także dwu- i trzywierszowego, bo pas nad albo pod „▾” wyśrodkowanym w wyższym nagłówku byłby
-  gołym nagłówkiem, a dotknięcie tam zwijałoby grupę (D-296). Wiersz i nagłówek trzymają cel
-  `--touch-target-min`, a „▾” tak jak każdy przycisk.
+  o kilka pikseli od przycisku, temu przyciskowi, o ile pod palcem nie leży
+  element, który przyjmuje kliknięcia i nie ma w sobie przycisku, a sam wiersz,
+  w którym stoją przyciski, pomija; bez takiego elementu dotknięcie tekstu obok
+  strzałek przesuwałoby regułę, a dotknięcie wolnego końca linii tekstu nad
+  „Usuń” albo „✕” usuwałoby regułę albo grupę zamiast ją otworzyć.
+- W układzie telefonu wiersz reguły to sam tekst, a nagłówek grupy to tekst i,
+  po jego prawej, „▾”, które zwija grupę. Powód: przyciski w osobnej linii pod
+  tekstem brały chybione dotknięcia — dotknięcie w marginesie na prawo od
+  „Usuń” usuwało regułę, dotknięcie pod ostatnią regułą grupy przenosiło ją do
+  następnej grupy — więc stoją w oknie, jak w starym Loopie. Żadne miejsce
+  wiersza ani nagłówka poza przyciskiem nie jest gołym wierszem: tekst jest
+  pudełkiem na całą linię, jego dopełnienie zastępuje dopełnienie wiersza,
+  a w nagłówku przed „▾” stoi przerwa z `rule-list-gap` (w układzie komputera
+  się jej nie rysuje); przerwa i „▾” sięgają na całą wysokość nagłówka, także
+  dwu- i trzywierszowego, bo pas nad albo pod „▾” wyśrodkowanym w wyższym
+  nagłówku byłby gołym nagłówkiem, a dotknięcie tam zwijałoby grupę (D-296).
+  Wiersz i nagłówek trzymają cel `--touch-target-min`, a „▾” tak jak każdy
+  przycisk.
 - Okno reguły i okno grupy podaje reguła The window of a rule and of a rule group.
   Podpisy jego pól są w `text-label`; komórki jego wyboru podaje reguła States of shared
   controls. W układzie telefonu wybór każdego pola stoi w dwóch kolumnach, jak warunki
