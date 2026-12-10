@@ -302,10 +302,27 @@ the tool wrote under `.playwright-cli/`: they hold each message of level `info` 
 from before a reload. A hash address of the game is no reload, so the console keeps its lines from
 one screen to the next.
 
+The copy writes each file's name before its lines; where the tool has written no file yet, it prints
+that there is nothing to copy and writes no file of them. A file starts anew at a `goto` of the
+tool, not at a `reload`, so one file may hold lines from both sides of a reload: just before each
+reload, write the mark of it into the console.
+
+```sh
+playwright-cli --raw eval "() => console.log('--- reload ---')"
+```
+
 ```sh
 mkdir -p .runs/checks
 playwright-cli --raw console debug > .runs/checks/<name>-console.txt
-cat .playwright-cli/console-*.log > .runs/checks/<name>-console-files.txt
+dir=.playwright-cli
+if ls "$dir"/console-*.log > /dev/null 2>&1; then
+  for file in "$dir"/console-*.log; do
+    printf '== %s\n' "$file"
+    cat "$file"
+  done > .runs/checks/<name>-console-files.txt
+else
+  echo "Nothing to copy: no console file in $dir/."
+fi
 ```
 
 The chronicle stands on the screen of a manual map run; „Wróć do przejścia” in the bar leads there
@@ -353,10 +370,12 @@ playwright-cli --raw run-code --filename .playwright-cli/chronicle.js \
 
 On Playwright MCP, call `browser_console_messages` with `level` `debug`, `all` true, which gives
 the messages since the start of the session and not only since the last navigation, with the same
-limit of about 200, and `filename` `.runs/checks/<name>-console.txt`, and save the files
-`.playwright-mcp/console-*.log` beside it, with `cat` as above, before you delete them; for the chronicle, give `browser_evaluate` the inner
-function of the code above, the one `page.evaluate` takes, as its function, and
-`.runs/checks/<name>-chronicle.txt` as its filename.
+limit of about 200, and `filename` `.runs/checks/<name>-console.txt`. Save the files
+`.playwright-mcp/console-*.log` beside it with the loop above and `dir=.playwright-mcp`, before you
+delete them. Write the mark of a reload with `browser_evaluate`, giving it the function of the
+`eval` above. For the chronicle, give `browser_evaluate` the inner function of the code above, the
+one `page.evaluate` takes, as its function, and `.runs/checks/<name>-chronicle.txt` as its
+filename.
 
 ## Compose a game state
 
