@@ -14,7 +14,8 @@
  * parts or more stands its „W nawias”, which puts the list into a new list holding it alone, and at the
  * head of each bracket the destructive „Usuń nawias” (D-288, D-44). These controls stand in every
  * layout, under names other than „W górę”, „W dół” and „Usuń” of the rule; an arrow at an end of its
- * list and a deletion that would leave the condition empty stand off. A row or a list is named by its
+ * list and „Usuń warunek” of the only row stand off, and „Usuń nawias” of a bracket that holds the
+ * whole condition takes off its parentheses alone, keeping its rows. A row or a list is named by its
  * address, the path of `condition-edits.ts`, which the stylesheet does not read and the field finds
  * its controls by. The window (`rule-panel.tsx`) holds which row is open and on which field; this module
  * makes the edits of the list and hands each program to the window, with the address the open row
@@ -22,7 +23,8 @@
  * its field (D-306); a deleted open row gives way to the row that takes the focus, else to the first. A
  * deletion asks nothing (D-303), and the focus goes to the row now in the place of the part deleted,
  * else to the row before it, else to „+ warunek” of its list (styleguide rule "Focus does not fall to
- * the page"); after „W nawias” and an arrow it stays on the control pressed in its new place, or on the
+ * the page"); where only the parentheses go, the open row stays open on its field and the focus goes
+ * to the first row the bracket held; after „W nawias” and an arrow it stays on the control pressed in its new place, or on the
  * other arrow where the one pressed stands off now. The focus waits until the window draws the program
  * the edit made, which the screen of a map run draws a moment later. Nothing runs when the module is
  * imported.
@@ -39,6 +41,7 @@ import type {
 } from "../sim/types.js";
 import {
   type ConditionPath,
+  holdsWholeCondition,
   withConditionBracket,
   withConditionConnective,
   withConditionRow,
@@ -240,6 +243,21 @@ function focusAfterRemoval(
   return { list: pathAfterRemoval(next, removed, listPath) ?? [] };
 }
 
+/**
+ * Where the part at `path` of the condition stands in `next`, once the parentheses of the bracket at
+ * `bracket`, which holds the whole condition, are gone: its parts in the place of the list that held
+ * it alone, and every part at the empty path where the condition is now one row.
+ */
+function pathAfterUnwrap(
+  next: JoinedCondition,
+  bracket: ConditionPath,
+  path: ConditionPath,
+): ConditionPath {
+  return "kind" in next
+    ? []
+    : [...bracket.slice(0, -1), ...path.slice(bracket.length)];
+}
+
 /** The button of the row at `path` in the field `own`. */
 const rowButton = (own: HTMLElement, path: ConditionPath) =>
   own.querySelector<HTMLElement>(
@@ -289,7 +307,10 @@ type FieldActs = {
   move: (path: ConditionPath, step: -1 | 1) => void;
   /** „W nawias” of the row (`row`) or of the list at `path`. */
   wrap: (path: ConditionPath, row: boolean) => void;
-  /** Whether the row, or with `bracket` the bracket, at `path` can go: the condition is never left empty. */
+  /**
+   * Whether the row, or with `bracket` the bracket, at `path` can go: the condition is never left
+   * empty, and a bracket that holds it whole loses its parentheses alone.
+   */
   removable: (path: ConditionPath, bracket: boolean) => boolean;
   remove: (path: ConditionPath, bracket: boolean) => void;
 };
@@ -412,6 +433,18 @@ function fieldActs(
       if (next === null) return;
       const after = conditionIn(next, groupId, index);
       if (after === undefined) return;
+      if (bracket && holdsWholeCondition(condition, path)) {
+        // Only the parentheses went: the open row stays open on its field, and the focus goes to the
+        // first row of what the bracket held.
+        const first = pathAfterUnwrap(after, path, [
+          ...path,
+          ...firstRow(partAt(condition, path) ?? condition),
+        ]);
+        handOver(next, pathAfterUnwrap(after, path, open), true, (own) =>
+          rowButton(own, first),
+        );
+        return;
+      }
       const removed = removedPart(condition, path);
       const focus = focusAfterRemoval(condition, after, removed);
       const kept = pathAfterRemoval(after, removed, open);
@@ -454,8 +487,9 @@ function ConditionAdds({
 
 /**
  * The controls of the list at `path` as a whole, under its switch: „W nawias” of a list of two parts
- * or more, never off as „+ nawias” is not, and the destructive „Usuń nawias” of a bracket, off where it
- * holds the whole condition. None for a condition of one row or a list at the top of one part.
+ * or more, never off as „+ nawias” is not, and the destructive „Usuń nawias” of a bracket, never off,
+ * since where the bracket holds the whole condition it takes off the parentheses alone. None for a
+ * condition of one row or a list at the top of one part.
  */
 function ListControls({
   path,

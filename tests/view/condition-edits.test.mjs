@@ -298,13 +298,56 @@ test("„Usuń nawias” takes a bracket out with what it holds", () => {
   );
 });
 
-test("„Usuń nawias” changes nothing at the whole condition, at a row and where nothing would be left", () => {
+test("„Usuń nawias” changes nothing at the whole condition, at a row and at an address that names nothing", () => {
   assert.equal(onRule(all(STICK, BERRY), withoutConditionBracket, []), null);
   assert.equal(onRule(all(STICK, BERRY), withoutConditionBracket, [0]), null);
   assert.equal(onRule(all(STICK, BERRY), withoutConditionBracket, [2]), null);
-  assert.equal(
-    onRule(any(all(STICK, BERRY)), withoutConditionBracket, [0]),
-    null,
+  assert.equal(onRule(all(any(STICK)), withoutConditionBracket, [0, 0]), null);
+});
+
+// Breaks: „Usuń nawias” left off, or deleting the rows, at a bracket that holds the whole condition;
+// the rows given the connective of the list around the bracket rather than the bracket's own; more
+// than the one pair of parentheses taken off; a bracket beside other parts losing only its
+// parentheses rather than going with what it holds.
+test("„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses, its rows keeping the bracket's connective", () => {
+  // decision: D-288 "„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
+  // „W nawias” of the one row undone: the row alone again.
+  assert.deepEqual(
+    rule(onRule(all(any(STICK)), withoutConditionBracket, [0])),
+    STICK,
+  );
+  // „W nawias” of the whole condition undone: „Patyk i Jagoda” again.
+  assert.deepEqual(
+    rule(onRule(any(all(STICK, BERRY)), withoutConditionBracket, [0])),
+    all(STICK, BERRY),
+  );
+  // A bracket in the bracket stays.
+  assert.deepEqual(
+    rule(
+      onRule(any(all(STICK, any(BERRY, COLD))), withoutConditionBracket, [0]),
+    ),
+    all(STICK, any(BERRY, COLD)),
+  );
+  // Of two brackets one within the other, each holding the whole condition, only the one pressed.
+  assert.deepEqual(
+    rule(onRule(all(any(all(STICK, BERRY))), withoutConditionBracket, [0])),
+    any(all(STICK, BERRY)),
+  );
+  assert.deepEqual(
+    rule(onRule(all(any(all(STICK, BERRY))), withoutConditionBracket, [0, 0])),
+    all(all(STICK, BERRY)),
+  );
+  // The condition of a group too.
+  assert.deepEqual(
+    stored(
+      withoutConditionBracket(
+        programOf(ALWAYS, any(all(COLD, HUNGRY))),
+        1,
+        null,
+        [0],
+      ),
+    ).groups[0].condition,
+    all(COLD, HUNGRY),
   );
 });
 

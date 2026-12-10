@@ -748,8 +748,8 @@ test("in the window of a group „+ warunek” appends to the group's condition 
 // Breaks: a control of the rows missing, standing at every row rather than at the open one, or at a
 // list of one part; a control named „W górę”, „W dół” or „Usuń” as those of the rule, which stand in
 // one window with them in the phone layout; „Usuń warunek” or „Usuń nawias” not destructive; an arrow
-// on at an end of its list; the deletion of the only row of a condition, or of a bracket that holds
-// the whole of it, left on.
+// on at an end of its list; the deletion of the only row of a condition left on, or „Usuń nawias” of
+// a bracket that holds the whole of it left off.
 test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off", async () => {
   // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
@@ -845,9 +845,9 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
       ]),
       [
         ["W nawias", false],
-        ["Usuń nawias", true],
+        ["Usuń nawias", false],
       ],
-      "the bracket that holds the whole condition cannot go",
+      "the bracket that holds the whole condition loses its parentheses",
     );
     assert.ok(
       rowControls(page.root),
@@ -926,8 +926,8 @@ test("„W nawias” at a row puts it alone into a bracket of the other connecti
         rowControl(page.root, "Usuń warunek").disabled,
         named(listControls(bracket), "Usuń nawias").disabled,
       ],
-      [true, true],
-      "the one row in the one bracket, and that bracket, cannot go: the condition is never left empty",
+      [true, false],
+      "the one row in the one bracket cannot go, and the bracket loses its parentheses: the condition is never left empty",
     );
   });
 });
@@ -1154,6 +1154,59 @@ test("„Usuń nawias” deletes the bracket with what it holds at once, the row
     assert.equal(
       page.document.activeElement,
       rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
+    );
+  });
+});
+
+// Breaks: „Usuń nawias” of a bracket that holds the whole condition left off, deleting its rows,
+// asking first or giving them another connective; the open row closed, opened anew on its pick or
+// left at its old address; the focus left on the page.
+test("„Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open on its field and the focus going to the first row it held", async () => {
+  // decision: D-288 "„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
+  await withPage(async (page) => {
+    const shown = await mountWindow(page, programWith(COLD, EXPLORE), {
+      groupId: 1,
+      ruleId: 1,
+      field: "number",
+    });
+    await press(rowControl(page.root, "Warunek w nawias"));
+    assert.equal(bracketsOf(page.root).length, 1, "precondition: one bracket");
+    await press(named(listControls(bracketsOf(page.root)[0]), "Usuń nawias"));
+    assert.deepEqual(changedCondition(shown), COLD, "the row alone again");
+    assert.equal(shown.commits.length, 2);
+    assert.equal(bracketsOf(page.root).length, 0);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Temperatura poniżej 36,5 °C",
+    ]);
+    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Temperatura poniżej 36,5 °C"),
+    );
+  });
+  await withPage(async (page) => {
+    const shown = await mountWindow(
+      page,
+      programWith(
+        { connective: "any", parts: [COLD_OR_FIRE_AND_STICK] },
+        GATHER_STICK,
+      ),
+      { groupId: 1, ruleId: 1 },
+    );
+    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
+    assert.ok(numberIn(openPart(page.root)), "precondition: on its number");
+    await press(named(listControls(bracketsOf(page.root)[0]), "Usuń nawias"));
+    assert.deepEqual(changedCondition(shown), COLD_OR_FIRE_AND_STICK);
+    assert.equal(shown.commits.length, 1);
+    assert.deepEqual(textsOf(openRows(page.root)), [
+      "Mam co najmniej 1 szt. · Patyk",
+    ]);
+    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.equal(
+      page.document.activeElement,
+      rowNamed(page.root, "Temperatura poniżej 36,5 °C"),
+      "the first row the bracket held",
     );
   });
 });

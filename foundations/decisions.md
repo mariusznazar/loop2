@@ -10241,7 +10241,7 @@ move by a handle with a line showing where they land, by arrows, and between gro
 groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a
 rule do, in every layout; the drag by a handle is for the mouse of a computer.
 
-In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left. There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again.
+In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left. There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again. „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses.
 
 The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions. The chronicle gives the same sentence in one string. From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, in the window with „poziom {n}” at its top.
 
@@ -10284,7 +10284,9 @@ group (D-296) in the window of the group.
   under names other than „W górę”, „W dół” and „Usuń”: „W nawias” of a row and of a list of two parts
   or more putting it into a new bracket, the arrows of the open row moving it one place within its
   list, past a bracket whole, and standing off at its ends, and „Usuń warunek” and „Usuń nawias”
-  deleting at once, the only row of a condition of one row kept; the indent of a list in a list
+  deleting at once, the only row of a condition of one row kept; „Usuń nawias” of a bracket
+  holding the whole condition taking off its parentheses alone, its rows and their connective kept,
+  the open row staying open; the indent of a list in a list
   growing to the fourth list and no further, in the window, with „poziom {n}” at the top of a deeper
   list, and in the row of a rule; the field „Warunek” of the window of a rule and of a group as a
   list of rows, with the switch „wszystkie / którykolwiek” over each list of two parts or more, the
@@ -10366,6 +10368,10 @@ and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczap
 i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”. Accepted with it: each
 of these controls lengthens the window on a phone, which a condition of several already makes long
 enough to scroll, and a row goes from one bracket to another only by its deletion and a new pick.
+A bracket that holds the whole condition cannot be deleted, since nothing would be left, so its
+„Usuń nawias” takes off its parentheses and keeps its rows: „W nawias” pressed by mistake is undone
+without deleting the rows and picking them again. Accepted with it: one destructive button does two
+things, and where it takes off parentheses it keeps the look of a deletion.
 *Rejected:* the panel beside the list, as in loop, in the column beside the rows on Programy and on
 the screen of a map run, and under the row in the phone layout — the column of the panel takes the
 width of the program on the screen of a map run, 174 px of a browser window 1280 px wide where it has 526
@@ -10411,7 +10417,9 @@ the item, and the order of the rows changes only by a deletion and a new pick, t
 later are cheap; besides, a row moved from one bracket to another, by a drag or by a button
 „Przenieś do…” — every rebuild done without picking again, at the most work and the most controls,
 and a drag at a width of 360 px already drew a remark from a walk through the game, of rules
-flickering as they were dragged, cheap to undo in the code.
+flickering as they were dragged, cheap to undo in the code; for a bracket that holds the whole
+condition, a button of its own, „Zdejmij nawias” — one control more in the window; „Usuń nawias”
+left off there — a bracket put in by mistake goes only with its rows, picked again after.
 
 ### D-292 — How does the program editor number rule groups and program rules?
 

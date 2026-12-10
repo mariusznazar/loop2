@@ -447,8 +447,27 @@ export function withoutConditionRow(
 }
 
 /**
- * „Usuń nawias” of the bracket at `path`, with what it holds and each bracket it leaves empty. Null
- * for the whole condition, which is no bracket, and where nothing would be left.
+ * Whether the part at `path` of `condition` is a bracket that holds every row of the condition: each
+ * list above it holds it alone, so that deleting it would leave nothing.
+ */
+export function holdsWholeCondition(
+  condition: JoinedCondition,
+  path: ConditionPath,
+): boolean {
+  const part = partAt(condition, path);
+  if (path.length === 0 || part === undefined || !("parts" in part))
+    return false;
+  return path.every((_, depth) => {
+    const list = partAt(condition, path.slice(0, depth));
+    return list !== undefined && "parts" in list && list.parts.length === 1;
+  });
+}
+
+/**
+ * „Usuń nawias” of the bracket at `path`: it goes with what it holds and each bracket it leaves
+ * empty, or, where it holds the whole condition, only its parentheses go — its rows take the place of
+ * the list that holds it alone, with its connective (D-288). Null for the whole condition, which is
+ * no bracket, and for a row.
  */
 export function withoutConditionBracket(
   program: Program,
@@ -456,6 +475,11 @@ export function withoutConditionBracket(
   index: number | null,
   path: ConditionPath,
 ): Program | null {
+  const whole = wholeCondition(program, groupId, index);
+  if (whole !== undefined && holdsWholeCondition(whole, path))
+    return withPart(program, groupId, index, path.slice(0, -1), (list) =>
+      "parts" in list ? list.parts[0] : undefined,
+    );
   return withPart(program, groupId, index, path, (part) =>
     "parts" in part ? null : undefined,
   );

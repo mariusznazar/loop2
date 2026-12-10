@@ -1711,18 +1711,21 @@ Pole „Warunek” (D-288, D-306, D-491):
   jego liście, a obok nawiasu zamienia się z całym nawiasem i do niego nie wchodzi; na końcach listy
   jest wyłączona, a nawias nie ma strzałek. „Usuń warunek” usuwa wiersz, a „Usuń nawias” nawias z
   tym, co trzyma; nawias, z którego znika ostatnia część, znika razem z nią, a lista na górze, w
-  której zostaje jeden wiersz, ustępuje temu wierszowi. Usunięcie, po którym warunek zostałby pusty,
-  jest wyłączone: „Usuń warunek” jedynego wiersza i „Usuń nawias” nawiasu, który trzyma cały
-  warunek. Żadna z tych kontrolek nie pyta (D-303), a każda, po której zapisany warunek jest inny,
-  zmienia regułę, także przestawienie wierszy, choć reguła działa wtedy tak samo.
+  której zostaje jeden wiersz, ustępuje temu wierszowi. „Usuń warunek” jedynego wiersza, po którym
+  warunek zostałby pusty, jest wyłączone. „Usuń nawias” nawiasu, który trzyma cały warunek, zdejmuje
+  same nawiasy: jego wiersze zostają, z jego łącznikiem, na miejscu listy, która trzymała tylko ten
+  nawias, a przycisk zostaje niszczący (D-288). Żadna z tych kontrolek nie pyta (D-303), a każda,
+  po której zapisany warunek jest inny, zmienia regułę, także przestawienie wierszy, choć reguła
+  działa wtedy tak samo.
 - Po „W nawias” i po strzałce ten sam wiersz zostaje otwarty na tym samym polu i idzie za swoim
   nowym miejscem, jak reguła przesunięta strzałką (D-306), a fokus zostaje na naciśniętej kontrolce
   w jej nowym miejscu albo przechodzi na drugą strzałkę, gdy naciśnięta stała się wyłączona. Po
   usunięciu fokus idzie na wiersz, który stoi teraz na miejscu usuniętej części, inaczej na wiersz
   przed nią, inaczej na „+ warunek” jej listy (reguła Focus does not fall to the page); usunięty
   otwarty wiersz ustępuje wierszowi, który dostał fokus, a gdy fokus poszedł na „+ warunek” —
-  pierwszemu wierszowi. Na ekranie przejścia strona rysuje nowy program chwilę później, więc fokus
-  czeka, aż okno go narysuje.
+  pierwszemu wierszowi. Po zdjęciu samych nawiasów otwarty wiersz zostaje otwarty na tym samym
+  polu, a fokus idzie na pierwszy wiersz, który nawias trzymał. Na ekranie przejścia strona rysuje
+  nowy program chwilę później, więc fokus czeka, aż okno go narysuje.
 
 Klawiatura i fokus:
 
