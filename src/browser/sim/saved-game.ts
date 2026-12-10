@@ -29,7 +29,13 @@ import { checkProgram, ProgramCheckError } from "./programs.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import { branchActionAvailable, skillProgress, targetItem } from "./skills.js";
+import {
+  branchActionAvailable,
+  branchRank,
+  skillProgress,
+  targetItem,
+  tierReached,
+} from "./skills.js";
 import { wrapMost } from "./spells.js";
 import { pieceCount } from "./trip.js";
 import {
@@ -463,7 +469,8 @@ function practice(value: unknown, mapId?: MapId): Practice {
 /**
  * A character's skills (D-191): only skills its archetype predisposes it to, each its practice and
  * the ranks bought of branches of its own tree, each rank from 1 up to the branch's prices, bought
- * only in a tree the Understanding holds, and no more points spent than the practice's levels gave.
+ * only in a tree the Understanding holds, no more points spent than the practice's levels gave, and
+ * only at the level of its branch's tier, which the practice of the same record reaches (D-494).
  */
 function characterSkills(
   value: unknown,
@@ -493,6 +500,8 @@ function characterSkills(
   }
   for (const id of Object.keys(skills) as SkillId[])
     if (skillProgress(skills, id).points < 0) refuse();
+  for (const id of Object.keys(BRANCHES) as BranchId[])
+    if (branchRank(skills, id) > 0 && !tierReached(skills, id)) refuse();
   return skills;
 }
 
@@ -1045,7 +1054,8 @@ function takesTurns(acted: Action): boolean {
  * „Podmuch” and „Zawierucha” (D-144), deal 0, and the mark of a broken weapon, which only a strike
  * makes (D-145). An action a branch opens was carried out by a character that bought the branch,
  * `skills` being the skills of the map run's character, and no action whose pair the map `mapId` of
- * the map run suppresses was carried out there (D-120).
+ * the map run suppresses was carried out there (D-120). A turn of „Odskocz” deals damage above 0 only
+ * where the map run's character bought a rank of „Kontra” (D-144); the amount is not compared with the ranks.
  */
 function characterAction(
   value: unknown,
@@ -1076,6 +1086,12 @@ function characterAction(
       healsInCombat(acted.kind) ||
       spellWithoutDamage(acted)) &&
     damage !== 0
+  )
+    refuse();
+  if (
+    acted.kind === "dodge" &&
+    damage > 0 &&
+    branchRank(skills, "counter") === 0
   )
     refuse();
   const broke = flag(read.broke);
