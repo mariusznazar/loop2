@@ -20,6 +20,7 @@ import {
 import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
@@ -522,6 +523,12 @@ test("a purchase leaves focus on its button, which stays buyable after it", asyn
   });
 });
 
+/** The rank of a branch the character of ID holds, read from the state the screen draws. */
+function branchRankOf(state, branch) {
+  const character = state.team.characters.find((entry) => entry.id === ID);
+  return character.skills.exploration.ranks[branch] ?? 0;
+}
+
 /** The state given with the character of ID holding `branch` bought in its skill `skill`, by its rank alone. */
 function withRank(state, skill, branch) {
   return {
@@ -626,6 +633,68 @@ test("„Kup” is inactive at a branch whose tier the level of its skill does n
     assert.equal(
       buttonLabelled(page.root, "Kup: Wprawny krok").disabled,
       false,
+    );
+  });
+});
+
+/**
+ * A store of the test that holds one state, records which of its two acts each call of the screen goes
+ * through, and takes the result of each act into the state.
+ */
+function recordingStore(state) {
+  const log = [];
+  let current = state;
+  return {
+    log,
+    get: () => current,
+    moment: () => NOW,
+    after: () => {},
+    act(body) {
+      log.push("act");
+      body((result) => {
+        current = result.state;
+      });
+    },
+    actWithoutCatchUp(body) {
+      log.push("actWithoutCatchUp");
+      body((result) => {
+        current = result.state;
+      });
+    },
+  };
+}
+
+// D-199, D-492. Catches „Cofnij” going through the store's act, which catches the game's time up, where a
+// take-back does not catch it up, as „Kup” does not; and a take-back that does not reach the state.
+test("„Cofnij” takes its rank back through the store's act without catch-up, as „Kup” buys through it, and the state the screen draws loses the rank", async () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  await withPage(async (page) => {
+    const bought = buyBranch(
+      withTrees(knowingExplorationAt(200), ["exploration"]),
+      ID,
+      "scout",
+    ).state;
+    const store = recordingStore(bought);
+    let instance = null;
+    await inAct(() => {
+      instance = createCharacterEntry({ store }).build(
+        {
+          current: () => ({ kind: "character", characterId: ID }),
+          show() {},
+          focusShown() {},
+          focusIfLost() {},
+        },
+        { kind: "character", characterId: ID },
+      );
+      page.root.append(instance.element);
+    });
+    await openTree(page.root, "Eksploracja");
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(store.log, ["actWithoutCatchUp"]);
+    assert.equal(
+      branchRankOf(store.get(), "scout"),
+      0,
+      "the rank is taken back",
     );
   });
 });
