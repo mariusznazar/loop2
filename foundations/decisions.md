@@ -6634,9 +6634,9 @@ After a character's death, in the section of the end-of-run window (D-368) sayin
 until „Restart” or „Zakończ” and after a load too, a line stands: „Zużyte jedno użycie wskrzeszenia
 drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci
 zostały użycia {u} z {c}; zużyte wracają po kolei, jedno {r} czasu realnego, a jedno od razu przy
-pierwszym rozwiązaniu nowej mapy.” in `text-secondary` when the death used up a use of the
-resurrection, the count {c} and the span {r} coming from the balance data and the uses left {u}
-being that count less the uses spent that the settlement of the death holds, read when the window is
+pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.” in
+`text-secondary` when the death used up a use of the resurrection, the count {c} and the span {r}
+coming from the balance data and the uses left {u} being that count less the uses spent that the settlement of the death holds, read when the window is
 drawn, „Wskrzeszenie drużyny nie miało żadnego użycia: postać straciła całą wprawę i wykupione
 stopnie. Teraz to pokolenie {n}.” in `danger` when no use was left, and „Postać nie miała jeszcze
 wprawy, więc śmierć nie zabrała drużynie żadnego użycia wskrzeszenia.” in `text-secondary` when the
@@ -6675,13 +6675,18 @@ the line at the character gives the number of the moment of reading; the second 
 because D-39 gives that role to a possible loss of a character or of progress. Accepted with it: the
 game state remembers how each death was settled, and how the first completion of a map was.
 The first text says that the resurrection is the whole team's, that its used uses return one at a
-time and that a new map brings one at once, so the player reads the sharing and the return at the
-moment the wait begins. The line of a character with no
-practice yet tells that the death spared the resurrection, so the player need not open a character
+time and that a map no character of the team has solved yet brings one at once, so the player reads
+the sharing and the return at the moment the wait begins, and does not expect a use for a
+character's own first completion of a map another character solved, which pays practice and returns
+none. The line of a
+character with no practice yet tells that the death spared the resurrection, so the player need not open a character
 to know whether a use went. The line of the returned use stands where the completion's other line stands and is
 told only where a use was returned, so that a success that changed nothing says nothing.
 Accepted with it: one text more; the word „drużyny” is to be thought over once a player may hold more than one team.
-*Rejected:* „wprawa i wykupione stopnie zostają” with no word of the practice of this map run — the
+*Rejected:* „a jedno od razu przy pierwszym rozwiązaniu nowej mapy” — a player reads „nowa mapa” as
+new to the character and expects a use at that character's first completion of a map another
+character solved, which returns none; „wprawa i wykupione stopnie zostają” with no word of the
+practice of this map run — the
 player sees it gone and takes the game for a liar; the same in the header —
 a very long row and a change of its accepted wording; nothing on this screen, the telling left
 to another one — the player may press „Restart” unaware of the lost progress; no line after the

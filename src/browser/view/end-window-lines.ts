@@ -117,7 +117,7 @@ export function endCostLine(state: GameState): EndLine | null {
       const left = BALANCE.resurrectionUses - settlement.usesSpent;
       const span = renewalSpanText(BALANCE.resurrectionRenewalRealMinutes);
       return {
-        text: `Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia ${left} z ${BALANCE.resurrectionUses}; zużyte wracają po kolei, jedno ${span} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu nowej mapy.`,
+        text: `Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia ${left} z ${BALANCE.resurrectionUses}; zużyte wracają po kolei, jedno ${span} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.`,
         role: "text-secondary",
       };
     }
