@@ -1,0 +1,91 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/condition-window.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it (317.6086ms)
+✔ the window of a joined condition opens on the first row in the order the row reads, into the bracket, on its pick of a condition with the focus on the chosen cell (78.9589ms)
+✔ a pick in a row changes that row alone, and after the last field of a row the window of a rule goes on to the action (147.8744ms)
+✔ in the window of a group the window stays on the row after its last field (45.0884ms)
+✔ a tap on another row opens it on its pick of a condition and closes the row open before (36.5017ms)
+✔ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (33.2364ms)
+✖ „+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button (24.6041ms)
+✖ „+ warunek” at a condition of one row makes it a list „wszystkie” of that row and „Zawsze”, and „+ nawias” appends a bracket „którykolwiek” of „Zawsze”; the new row stands open at the end on its pick of a condition, with the focus there (22.8762ms)
+✖ „+ warunek” and „+ nawias” under a bracket append at the end of that bracket, and those under the whole condition at its end (28.3ms)
+✖ in the window of a group „+ warunek” appends to the group's condition and opens the new row (17.7031ms)
+✖ „+ warunek” and „+ nawias” stand under every list at any depth and are never off; at a condition 100 lists deep „+ nawias” of its innermost list changes nothing and „+ warunek” still adds (242.4698ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 6
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1762.7235
+
+✖ failing tests:
+
+test at tests\view\condition-window.test.mjs:508:1
+✖ „+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button (24.6041ms)
+  Error: the list has its own „+ warunek” and „+ nawias”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at addsOf (tests/view/condition-window.test.mjs:135:10)
+      at tests/view/condition-window.test.mjs:519:20
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:511:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:565:1
+✖ „+ warunek” at a condition of one row makes it a list „wszystkie” of that row and „Zawsze”, and „+ nawias” appends a bracket „którykolwiek” of „Zawsze”; the new row stands open at the end on its pick of a condition, with the focus there (22.8762ms)
+  Error: the list has its own „+ warunek” and „+ nawias”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at addsOf (tests/view/condition-window.test.mjs:135:10)
+      at addButton (tests/view/condition-window.test.mjs:139:7)
+      at tests/view/condition-window.test.mjs:573:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:568:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:622:1
+✖ „+ warunek” and „+ nawias” under a bracket append at the end of that bracket, and those under the whole condition at its end (28.3ms)
+  Error: the list has its own „+ warunek” and „+ nawias”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at addsOf (tests/view/condition-window.test.mjs:135:10)
+      at addButton (tests/view/condition-window.test.mjs:139:7)
+      at tests/view/condition-window.test.mjs:630:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:624:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:681:1
+✖ in the window of a group „+ warunek” appends to the group's condition and opens the new row (17.7031ms)
+  Error: the list has its own „+ warunek” and „+ nawias”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at addsOf (tests/view/condition-window.test.mjs:135:10)
+      at addButton (tests/view/condition-window.test.mjs:139:7)
+      at tests/view/condition-window.test.mjs:689:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:683:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:714:1
+✖ „+ warunek” and „+ nawias” stand under every list at any depth and are never off; at a condition 100 lists deep „+ nawias” of its innermost list changes nothing and „+ warunek” still adds (242.4698ms)
+  Error: one pair under each of the 100 lists: expected 100, got 0
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/condition-window.test.mjs:724:12
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:716:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

@@ -1,0 +1,105 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/condition-window.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it (69.2268ms)
+✖ the window of a joined condition opens on the first row in the order the row reads, into the bracket, on its pick of a condition with the focus on the chosen cell (21.9096ms)
+✖ a pick in a row changes that row alone, and after the last field of a row the window of a rule goes on to the action (21.5621ms)
+✖ in the window of a group the window stays on the row after its last field (22.6118ms)
+✖ a tap on another row opens it on its pick of a condition and closes the row open before (21.6614ms)
+✖ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (26.9803ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1411.8966
+
+✖ failing tests:
+
+test at tests\view\condition-window.test.mjs:157:1
+✖ the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it (69.2268ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at rowsOf (tests/view/condition-window.test.mjs:94:6)
+      at tests/view/condition-window.test.mjs:168:7
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:161:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\condition-window.test.mjs:260:1
+✖ the window of a joined condition opens on the first row in the order the row reads, into the bracket, on its pick of a condition with the focus on the chosen cell (21.9096ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at rowsOf (tests/view/condition-window.test.mjs:94:6)
+      at openRows (tests/view/condition-window.test.mjs:99:3)
+      at tests/view/condition-window.test.mjs:270:7
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:263:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:298:1
+✖ a pick in a row changes that row alone, and after the last field of a row the window of a rule goes on to the action (21.5621ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at rowsOf (tests/view/condition-window.test.mjs:94:6)
+      at rowNamed (tests/view/condition-window.test.mjs:97:3)
+      at tests/view/condition-window.test.mjs:306:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:300:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:364:1
+✖ in the window of a group the window stays on the row after its last field (22.6118ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at rowsOf (tests/view/condition-window.test.mjs:94:6)
+      at openRows (tests/view/condition-window.test.mjs:99:3)
+      at tests/view/condition-window.test.mjs:376:7
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:366:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:405:1
+✖ a tap on another row opens it on its pick of a condition and closes the row open before (21.6614ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at openPart (tests/view/condition-window.test.mjs:120:28)
+      at tests/view/condition-window.test.mjs:416:16
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:408:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:442:1
+✖ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (26.9803ms)
+  Error: the window holds the field „Warunek”: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at conditionField (tests/view/condition-window.test.mjs:89:10)
+      at top (tests/view/condition-window.test.mjs:450:23)
+      at tests/view/condition-window.test.mjs:455:22
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/condition-window.test.mjs:444:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
