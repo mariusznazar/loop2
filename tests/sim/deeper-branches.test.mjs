@@ -137,6 +137,11 @@ test("„Czujny krok” takes 4 minutes off „Eksploracja” from 20 to 16 minu
     16,
     "one rank: 16 minutes",
   );
+  assert.equal(
+    actionMinutes(3, "explore", ranked("exploration", 540, { waryStep: 1 })),
+    1,
+    "a shortening past zero stops at the floor of one minute",
+  );
 });
 
 test("„Zwinne palce” takes 2 minutes off „Zbierz” a rank: 10, 8 and 6 minutes", () => {
