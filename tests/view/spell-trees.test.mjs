@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
+  branchCard,
   branchText,
   treeRow,
 } from "../../dist/browser/view/character-skills.js";
@@ -420,5 +421,40 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
         ],
       ],
     ],
+  );
+});
+
+// Catches a tile of a spell branch with no number that shows a value, a price left out, a tier heading
+// taken from the level instead of the data, and a full numeric tile that keeps a price.
+test("the tiles of the spell trees give their dots, their tier heading and reach, and a full numeric tile its value alone", () => {
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description, „teraz → po kupnie” at a numerical branch, its price, „Kup” and „Cofnij”."
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
+  // „Druga skóra” is tier 4 and the spell Otulina stands at level 1 with no practice, so it is not reached.
+  assert.deepEqual(branchCard(skilled("wrapSpell"), "secondSkin"), {
+    name: "Druga skóra",
+    rank: 0,
+    maxRank: 1,
+    dots: "○",
+    description: "Otulina nie mija z czasem, pęka po 3 ciosach",
+    value: null,
+    price: 3,
+    tier: "od poziomu 4",
+    tierReached: false,
+  });
+  // „Dłuższa otulina” is tier 1 and fully bought at two ranks: its value alone.
+  assert.deepEqual(
+    branchCard(skilled("wrapSpell", 0, { longerWrap: 2 }), "longerWrap"),
+    {
+      name: "Dłuższa otulina",
+      rank: 2,
+      maxRank: 2,
+      dots: "●●",
+      description: "Otulina trwa dłużej",
+      value: "teraz 100 min",
+      price: null,
+      tier: "od poziomu 1",
+      tierReached: true,
+    },
   );
 });

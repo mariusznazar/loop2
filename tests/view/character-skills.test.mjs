@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
+  branchCard,
   branchText,
   practiceText,
   rankValue,
@@ -392,4 +393,93 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
       "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min skrócenia",
     ],
   );
+});
+
+const skilledBy = (skill, practice, ranks) => ({
+  ...createCharacter(newGame(), "Ala").state.team.characters[0],
+  skills: { [skill]: { practice, ranks } },
+});
+
+// Catches a tile whose dots count the wrong ranks, a before-and-after value at a full branch or at a
+// branch with no number, a price left on a full branch, and a tier heading or reach taken from the
+// character's level instead of the tier of the data. The expected values are written out from the data
+// of the branches: the costs of „Długi krok” are 1, 1, 2 and those of „Zwiad” one rank at 3.
+test("a tile gives its name, the ranks bought and not bought as dots, its description, the value before and after the purchase, the price of the next rank and the heading of its tier", () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description, „teraz → po kupnie” at a numerical branch, its price, „Kup” and „Cofnij”."
+  // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
+  // A numerical branch part-bought: the value before and after and the price of the next rank.
+  assert.deepEqual(branchCard(character(200, { longStep: 2 }), "longStep"), {
+    name: "Długi krok",
+    rank: 2,
+    maxRank: 3,
+    dots: "●●○",
+    description: "Krótsze przejście między polami",
+    value: "teraz 1 min → po kupnie 1 min",
+    price: 2,
+    tier: "od poziomu 2",
+    tierReached: true,
+  });
+  // Fully bought: the present value alone and no price.
+  assert.deepEqual(branchCard(character(200, { longStep: 3 }), "longStep"), {
+    name: "Długi krok",
+    rank: 3,
+    maxRank: 3,
+    dots: "●●●",
+    description: "Krótsze przejście między polami",
+    value: "teraz 1 min",
+    price: null,
+    tier: "od poziomu 2",
+    tierReached: true,
+  });
+  // A branch with no number, at level 4 of Eksploracja, one short of its tier of level 5.
+  assert.deepEqual(branchCard(character(100), "scout"), {
+    name: "Zwiad",
+    rank: 0,
+    maxRank: 1,
+    dots: "○",
+    description: "Odkrywa również sąsiednie pola",
+    value: null,
+    price: 3,
+    tier: "od poziomu 5",
+    tierReached: false,
+  });
+  // A numerical branch not bought, with a tier of level 1 that any character reaches.
+  assert.deepEqual(branchCard(skilledBy("kicking", 30, {}), "heavierKick"), {
+    name: "Cięższy kop",
+    rank: 0,
+    maxRank: 2,
+    dots: "○○",
+    description: "Większe obrażenia kopnięciem",
+    value: "teraz 3 obrażenia → po kupnie 4 obrażenia",
+    price: 1,
+    tier: "od poziomu 1",
+    tierReached: true,
+  });
+  // Three of four ranks bought: not full, so the next value and its price stand.
+  assert.deepEqual(
+    branchCard(
+      skilledBy("oneHandedCombat", 300, { strongerStrike: 3 }),
+      "strongerStrike",
+    ),
+    {
+      name: "Mocniejszy cios",
+      rank: 3,
+      maxRank: 4,
+      dots: "●●●○",
+      description: "Większe obrażenia bronią",
+      value: "teraz 12 obrażeń → po kupnie 14 obrażeń",
+      price: 1,
+      tier: "od poziomu 1",
+      tierReached: true,
+    },
+  );
+});
+
+// Catches a tier reached one level short of its tier: the boundary of Zwiad, tier 5, is the level 5,
+// which the practice of 200 gives Eksploracja and 199 does not (thresholds 15, 45, 100 and 200).
+test("a tier is reached at the level of its tier and not one below it", () => {
+  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
+  assert.equal(branchCard(character(199), "scout").tierReached, false);
+  assert.equal(branchCard(character(200), "scout").tierReached, true);
 });
