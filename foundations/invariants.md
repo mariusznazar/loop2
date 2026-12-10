@@ -257,7 +257,7 @@ it passes over in the program.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-23 · D-126 · D-127
+- **Derives from:** D-23 · D-126 · D-127 · D-491
 - **Part:** simulation
 - **Violated:** no
 
@@ -368,7 +368,7 @@ data files of `src/browser/sim/data/` do not list.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-23
+- **Derives from:** D-23 · D-491
 - **Part:** simulation
 - **Violated:** no
 

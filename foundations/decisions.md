@@ -8247,7 +8247,7 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
 
 The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”.
 
-„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing.
+„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing. The same event brings the condition „Mam co najmniej”.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8289,16 +8289,19 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
   in the backpack. For what reveals the mushroom and the herb by a tile that holds them, for the
   discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack fills the
-  backpack or a character enters a map with it full, and for the hide carrier brought in a map run,
+  backpack or a character enters a map with it full, for the hide carrier brought in a map run, and
+  for the condition „Mam co najmniej” that comes with „Wytwórz”,
   which no test holds yet, an agent compares a change with the part no invariant and no test holds:
   - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
     the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
-    other things in the game minute its turns resolve
+    other things in the game minute its turns resolve; the first gathered stick bringing „Mam co
+    najmniej” in the game minute it brings „Wytwórz”
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
     tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it;
-    the first wolf beaten in a manual map run bringing its other things and not the hide carrier
+    the first wolf beaten in a manual map run bringing its other things and not the hide carrier;
+    „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej”
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -8334,7 +8337,7 @@ but the player gets „Opatrz” before having a bandage and one discovery names
 the condition „Zdrowie poniżej” brought by the first bandage too — it changes D-143 and the data,
 where a thing has one revealing event today, and D-143 refused to reveal the conditions on health
 on another occasion, since it parts the player's answer from the attack that asks for it; the club
-brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches.
+brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo.
 
 ### D-122 — What does a map run do, and what does the player see, when something is discovered?
 
@@ -8899,41 +8902,58 @@ with it the counts — a second kind of map run screen and a large piece of work
 
 The simulation passes over a program rule whose condition, action or the target of either lies
 outside the character's repertoire to the next program rule, as over a program rule whose action cannot be
-carried out in that game minute, and the program rule stays in the program.
+carried out in that game minute, and the program rule stays in the program. A program rule of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over whole, as one whose condition lies outside it.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-119 · narrows D-23
-- **Verification:** invariants: program-rule-pick.
+- **Relations:** derives from D-119 · derives from D-491 · narrows D-23
+- **Verification:** invariants: program-rule-pick. For a condition of several, until a test holds
+  the sentence on it, an agent compares a change with the part no invariant and no test holds:
+  - complies: a rule whose condition joins „Zawsze” and a condition not yet discovered by
+    „którykolwiek” passed over whole
+  - violates: such a rule carried out because its „Zawsze” holds
 - **Origin:** none
 
 *Rationale:* a program rule outside the repertoire is one the character cannot carry out yet, so
 the program goes past it as past an action that cannot be carried out, and the rest of the program
 acts; kept in the program, it acts once the repertoire holds what it names. Accepted with it: a
-program rule outside the repertoire shows in the program what D-308 gives.
+program rule outside the repertoire shows in the program what D-308 gives, and a rule whose
+conditions „którykolwiek” joins stops as a whole for one part outside the repertoire, also where
+another part would be enough.
 *Rejected:* the simulation refusing a whole program that holds a program rule outside the
 character's repertoire — a program carried to another character or another archetype would stop
-whole.
+whole; a part outside the repertoire counted as one that does not hold, the rest of the condition
+acting — the signs of a rule, when amber and with what reason (D-308, D-310), and the invariant
+program-rule-pick change, a rule with „wszystkie” does not act all the same and one with
+„którykolwiek” does, cheap to undo.
 
 ### D-127 — What does the simulation do with a rule group whose condition lies outside the character's repertoire?
 
 The simulation passes over a rule group whose condition, or the target of that condition, lies
 outside the character's repertoire, together with every program rule it holds, as over a rule group
-whose condition does not hold, and the rule group stays in the program.
+whose condition does not hold, and the rule group stays in the program. A rule group of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over with every program rule it holds, as one whose condition lies outside it.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-119 · narrows D-23
-- **Verification:** invariants: program-rule-pick.
+- **Relations:** derives from D-119 · derives from D-491 · narrows D-23
+- **Verification:** invariants: program-rule-pick. For a condition of several, until a test holds
+  the sentence on it, an agent compares a change with the part no invariant and no test holds:
+  - complies: a rule group whose condition joins „Zawsze” and a condition not yet discovered by
+    „którykolwiek” passed over with its rules
+  - violates: the rules of such a group carried out because its „Zawsze” holds
 - **Origin:** none
 
 *Rationale:* a condition outside the repertoire is one the character cannot use yet, so it steers
 nothing, as a program rule outside the repertoire acts on nothing; kept in the program, the rule
 group acts once the repertoire holds its condition. Accepted with it: a rule group that does not act
-stands in the program with no sign of why.
+stands in the program with no sign of why, and a group whose conditions „którykolwiek” joins stops
+for one part outside the repertoire, also where another part would be enough.
 *Rejected:* the rule group's condition taken as holding — a condition the character cannot use would
 steer what it carries out; the simulation refusing the whole program — a program carried to another
-character or another archetype would stop whole.
+character or another archetype would stop whole; a part outside the repertoire counted as one that
+does not hold, the rest of the condition acting — the signs of a rule, when amber and with what
+reason (D-308, D-310), and the invariant program-rule-pick change, a group with „wszystkie” does not
+act all the same and one with „którykolwiek” does, cheap to undo.
 
 ### D-375 — Where does „Wędruj” go, and how does it draw?
 
@@ -8950,13 +8970,16 @@ character or another archetype would stop whole.
 
 ### D-376 — What numbers does a condition on the body, the backpack, the campfire and the tile accept?
 
-A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura poniżej” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość poniżej” from 0 to 100 %, with 50; „Zapas poniżej” and „Tu leży mniej niż” from 0 to 50 pieces, with 8 and 1; „Zostało mniej niż — ognisko” from 0 to 120 minutes, with 20; „Energia natury poniżej” from 0 to 100 points, with 30; each of these but the first in steps of 1. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001. „Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives.
+A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura poniżej” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość poniżej” from 0 to 100 %, with 50; „Zapas poniżej” and „Tu leży mniej niż” from 0 to 50 pieces, with 8 and 1; „Zostało mniej niż — ognisko” from 0 to 120 minutes, with 20; „Energia natury poniżej” from 0 to 100 points, with 30; each of these but the first in steps of 1; the condition of the next paragraph is the exception to holding below the number and holds from the number up. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001. „Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives.
+
+The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data. It is „Mam co najmniej”, from 1 to 50 pieces in steps of 1, with 1 at first.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-23 · derives from D-175
 - **Verification:** tests: each condition that takes a number holding while the value it reads is
-  below the number and not at it; the program check taking each such condition's numbers from its
+  below the number and not at it, „Mam co najmniej” alone holding while the count it reads is at the
+  number or above it; the program check taking each such condition's numbers from its
   minimum to its maximum on its step, refusing a number off the step, outside the range or no
   finite number, and keeping a temperature as the decimal with tenths, in a rule and in a group's
   condition; the number field of the rule panel taking each condition's range and step; the number
@@ -8964,8 +8987,8 @@ A condition that takes a number accepts it from a minimum to a maximum, both inc
   poniżej” and „Przeciwnik ma poniżej” taking 0 to 100 by 1, from 50 and 10.
 - **Origin:** none
 
-*Rationale:* the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote.
-*Rejected:* the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote.
+*Rejected:* the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo
 
 ### D-380 — Which words name each refusal of an action?
 
@@ -9016,6 +9039,37 @@ An action is a verb with a target, and the targets a verb takes follow from the 
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests.
 *Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at.
+
+### D-491 — How does a program rule join several conditions?
+
+The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth. The player builds such a condition from the closed list in the program editor and never types it as text. Conditions are chosen from a closed list, never written as expressions.
+
+A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list. A list within a list is a bracket, to any depth, and AND and OR do not mix at one level.
+
+A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-23
+- **Verification:** invariants: program-rule-pick · program-closed-lists. For a condition written as
+  an expression, since a sentence of this decision naming what a kind of condition may take would
+  also bind which kinds the closed list holds, which this decision leaves open, and, until a test
+  holds them, for the lists with one connective, the brackets and the depth, an agent compares a
+  change with the part no invariant and no test holds:
+  - complies: a condition picker listing the conditions of the closed list, each with the resource
+    and the whole number it takes; a condition on the character's temperature taking 36.5, a number
+    with tenths, from a number field of the picker; a rule whose condition is a list „wszystkie” of
+    a condition and of a bracket „którykolwiek” of two others, each picked from the list in the
+    program editor; a program whose lists stand deeper than the game reads refused by the program
+    check
+  - violates: a text field taking a condition as an expression; a kind of condition added to the
+    closed list that takes a formula as text; one list holding AND between some of its parts and OR
+    between others; „+ nawias” held back at the third level of brackets; a program nested too deep
+    that makes the game fail instead of being refused
+- **Origin:** none
+
+*Rationale:* The player wants a rule that acts when several things hold at once — to make an item when the backpack holds five sticks, two berries and a wolf's fang, so as not to make it while short of what survival needs, or to throw out given items when the backpack is full and holds others. Joining by AND and OR with brackets lets any such combination be written in one rule. Accepted with it: a tree of conditions to show and to build in the program editor readably and comfortably, also on a phone. The conditions are chosen from a list, never written as expressions. With one connective for each list the player learns no order between AND and OR. Also accepted: a mix such as „A and B or C” is written with a bracket, one step more, and each level of brackets takes width from the rows on a phone. A condition too deep to read is refused, so that a crafted program does not make the game fail.
+*Rejected:* one connective for each rule, all conditions holding or any of them holding, with no brackets — a rarer combination needs two rules or a rule group; one condition for each rule and each rule group — two conditions join only through a rule group, and three or more not at all; conditions written as expressions — the player starts writing queries instead of arranging behaviour, while a tree built from the closed list is no such expression: each of its conditions is picked from the list, with its number and its target from their own fields, and each bracket is a list with a connective of its own, so nothing is typed or misspelt, no bracket is left without its pair and no order of operations is to be learnt; conditions as blocks in one row, with „i” or „lub” between every two, brackets as blocks of their own that the player puts in, and „i” binding before „lub” — the player learns an order of operations that the screen does not show, „A lub B i C” meaning „A lub (B i C)”, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo.
 
 ## Programs: ownership, names and the copy
 
@@ -10195,6 +10249,10 @@ move by a handle with a line showing where they land, by arrows, and between gro
 groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a
 rule do, in every layout; the drag by a handle is for the mouse of a computer.
 
+In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left.
+
+The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions. The chronicle gives the same sentence in one string.
+
 The window stands over the editor — over the column of the program in the computer layout, over the
 editor on Programy and across the width of the screen in the phone layout — and the list of rules
 under it does not change. It is as tall as its content and stands directly under the row of the
@@ -10210,7 +10268,7 @@ group.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-44
+- **Relations:** derives from D-23 · derives from D-44 · derives from D-491
 - **Verification:** tests: one program panel with its rule list and the window of a rule on Programy
   and on the screen of a map run; a rule's row reading „Zapas poniżej 8 szt. · Patyk” and „Zbierz —
   Patyk” with the arrow between them; the window standing in the list right under the row or the
@@ -10229,14 +10287,21 @@ group.
   „Usuń” in the window of a rule and „↑”, „↓” and „Usuń z regułami” in the window of a group, its
   arrows moving the rule or the group one place, across the border of a group too, the window going
   with it, and the stylesheet drawing them in the computer layout in the row and the header and not
-  in the window. For the cells of actions and targets reached by the keyboard, and for the phone
-  layout, an agent compares a change with the part no invariant and no test holds:
+  in the window. For the cells of actions and targets reached by the keyboard, for the phone
+  layout and, until a test holds them, for the field „Warunek” as a list and for a condition of
+  several in lines, an agent compares a change with the part no invariant and no test holds:
   - complies: the arrow keys moving among the cells of the action and of its target as they do
     among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text
     alone and the header of a group its text and „▾”, with „↑”, „↓” and the deletion at the bottom of
-    the window, and the window as wide as the area of the program
+    the window, and the window as wide as the area of the program; in the window two rows of a
+    condition under the switch „wszystkie / którykolwiek” with „+ warunek” and „+ nawias” under
+    them; in the list „Mam co najmniej 5 szt. · Patyk”, under it „i Mam co najmniej 2 szt. ·
+    Jagoda”, under it „→ Wytwórz — Nóż z kła”, and the chronicle naming both conditions and „i” in
+    one string
   - violates: the cells of the actions reached by the mouse alone; in the phone layout an arrow or
-    „Usuń” in the row of a rule, or the window narrower than the area of the program
+    „Usuń” in the row of a rule, or the window narrower than the area of the program; a condition of
+    several in one line wrapped by width, or cut short to its first condition and a count of the
+    others; a bracket of the field „Warunek” drawn with no indent
 - **Origin:** none
 
 *Rationale:* the player writes while seeing the world and the rows around the rule, so the window
@@ -10286,7 +10351,11 @@ for the mouse of a computer, where its line shows where the group lands. Accepte
 pickers need keyboard handling that native lists gave for free, long names of
 conditions wrap into two lines, a group far from its place takes one press of an arrow for each place
 it moves, and on Programy, where width is not wanting, the
-panel opens in place all the same, so the editor has one way of opening it on both screens.
+panel opens in place all the same, so the editor has one way of opening it on both screens. A
+condition of several stands in lines, since on one line wrapped by the width the border between two
+conditions shows only by the word of the connective. Accepted with it: a rule of several conditions
+is taller, so a program of many such rules is long, most on a phone, where the editor takes the
+whole screen.
 *Rejected:* the panel beside the list, as in loop, in the column beside the rows on Programy and on
 the screen of a map run, and under the row in the phone layout — the column of the panel takes the
 width of the program on the screen of a map run, 174 px of a browser window 1280 px wide where it has 526
@@ -10317,7 +10386,15 @@ ways of opening the panel by screen, the player sees the same rule edited beside
 list another time, and in a narrow browser window of Programy the panel still lands under the whole editor;
 the right column wrapped under the world in a window of the computer layout, with the panel opening
 under the whole area of the world — a part of the way that shrinks the scene there, which D-349
-rejects.
+rejects; a condition composed as blocks in one row, with „i” or „lub” between every two and
+brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player
+learns an order of operations the screen does not show, puts brackets in and moves them with a
+finger at a width of 360 px and looks for a bracket with no pair, costly to undo; a condition of
+several as one sentence wrapped where the width ends — at a width of 360 px a rule of three
+conditions wraps to four or five lines, an estimate and not a measurement, and the border between
+two conditions shows only by the word of the connective, cheap to undo; the first condition alone
+with „+ 2 warunki”, the whole condition only in the window — the list stays short, but the player
+does not see in it when a rule acts and the row no longer reads as a sentence, cheap to undo.
 
 ### D-292 — How does the program editor number rule groups and program rules?
 
@@ -10600,15 +10677,23 @@ rule or a rule group.
 *Rejected:* „⊘”, „N reguł nie zadziała” and an amber „0×”, as in loop — they double the state a
 program rule shows during a map run, which D-308 gives.
 
-### D-423 — Which item does the condition „Zapas poniżej” start with in the program editor?
+### D-423 — Which item do the conditions „Zapas poniżej” and „Mam co najmniej” start with in the program editor?
 
 A new condition „Zapas poniżej” starts with the item the game's data names as its default, Patyk, beside its default number 8, where the character knows that item. Where the character does not know it, the condition starts with the first item the character knows, in the order of the game's data. An item put at any place of the game's data, the start included, leaves the item a new condition starts with as it was while the character knows Patyk.
+
+A new condition „Mam co najmniej” starts with Patyk, beside the number 1, where the character knows Patyk, and else with the first item the character knows, in the order of the game's data. Its targets are the items of the backpack that the character knows, as those of „Zapas poniżej”.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-376
 - **Verification:** tests: the condition „Zapas poniżej” starting with Patyk wherever Patyk stands among
-  the items offered, and with the first item offered where Patyk is not among them.
+  the items offered, and with the first item offered where Patyk is not among them. For „Mam co
+  najmniej”, until a test holds the sentences on it, an agent compares a change with the part no
+  invariant and no test holds:
+  - complies: „Mam co najmniej 1 szt. · Patyk” as the new condition of a character that knows Patyk,
+    its targets those of „Zapas poniżej”
+  - violates: a new „Mam co najmniej” starting with the first item of the game's data though the
+    character knows Patyk
 - **Origin:** none
 
 *Rationale:* which item the editor offered first followed the place of the items in the game's data, a place no decision of the game gives, so an item put at the start of the data would have changed what the player sees. The item stands in the condition's row of the data beside its number (D-376, D-18), where a change of the game's content is made by a change of data alone. Patyk keeps what the player sees, and it is the item the examples of the decisions give, „Zapas poniżej 8 · Patyk”. Accepted with it: the resource that „Tu leży mniej niż”, „Idź” and „Zbierz” start with stays the first in the order of the maps' lists, the order of the resources within a map being a choice of its data.
@@ -10630,7 +10715,8 @@ suppresses (D-120), „wygaszone na tej mapie”, or „gałąź niewykupiona”
 action the character of the map run has not bought. While the game holds no map run every discovered target may be
 picked, the actions of combat may be picked outside combat too, and a rule holding a value outside
 what may be picked shows it in the panel as picked and greyed, with its reason where one of those
-above fits and with none otherwise, and the player can change it.
+above fits and with none otherwise, and the player can change it. „Mam co najmniej” with no target
+to point at stands greyed with „nie znasz jeszcze celu”, as „Zapas poniżej” does.
 
 A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu
 leży mniej niż” or „Wyczuj”, in a map run or outside one. „Wytwórz” and „Opatrz” with no known target stand
@@ -10659,7 +10745,11 @@ celu”, not with „wygaszone na tej mapie”.
   action; in a map run on a map that suppresses skills, the actions of those skills greyed with
   „wygaszone na tej mapie”, a branch action of one not bought with „gałąź niewykupiona” and one with
   no target to point at with „nie znasz jeszcze celu”, the other actions open, and with no map run
-  and on a map that suppresses nothing those actions open.
+  and on a map that suppresses nothing those actions open. For „Mam co najmniej”, until a test holds
+  the sentence on it, an agent compares a change with the part no invariant and no test holds:
+  - complies: the cell „Mam co najmniej” greyed with „nie znasz jeszcze celu” where the character
+    knows no item it could count
+  - violates: that cell left out of the pick, or picked and opening an empty field of a target
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -10689,7 +10779,7 @@ The pick of the rule panel sets the actions in six named groups: Ruch — „Eks
 ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”,
 „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary —
 „Otul”, „Wyczuj”, „Odnów”. It sets the conditions in two columns, in sections with no names set
-apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Tu leży,
+apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Mam co najmniej, Tu leży,
 Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej. „Wyrzuć” stands in the
 group Zbieranie, after „Obchód”.
 
@@ -10705,7 +10795,11 @@ group Zbieranie, after „Obchód”.
   „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”,
   „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
   after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets; „Wyrzuć”
-  in Zbieranie right after „Obchód” in the data and in the rule panel.
+  in Zbieranie right after „Obchód” in the data and in the rule panel. For the place of „Mam co
+  najmniej”, until a test holds it, an agent compares a change with the part no invariant and no
+  test holds:
+  - complies: the cell „Mam co najmniej” right after „Zapas poniżej” and before „Tu leży mniej niż”
+  - violates: the cell „Mam co najmniej” at the end of that section or in a section of its own
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). „Wyrzuć” stands
@@ -10807,11 +10901,13 @@ as does deleting the rule, and closing it confirms a number typed as leaving the
 the rule to another group, by an arrow of its row or of its window or by the handle, closes nothing,
 and the window stays open on the same field and goes with the rule to its new group.
 
+Each row of a condition in the field „Warunek” opens the pick of condition, number and target, the number and the target only where the condition has them, and in the window of a rule the window goes on from the last of these fields to the action and its target.
+
 A tap or a click anywhere on a program rule's row outside its buttons opens the window of the rule, at the centre of the row, on its text and on its empty strip alike, and moves no rule.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-288
+- **Relations:** derives from D-288 · derives from D-491
 - **Verification:** tests: a click on a rule's row opening the window on the condition, and a click on the bare row, on a gap between its buttons and on its handle asking once to open the rule, the row covered outside its buttons by elements that take a click and hold no button, and
   opening another rule showing that one on its condition; the fields in the order condition,
   number, target of the condition, action, target of the action, each only where the rule has it;
@@ -10823,14 +10919,16 @@ A tap or a click anywhere on a program rule's row outside its buttons opens the 
   field confirming the number typed and closing the window; „Usuń” of the window deleting the rule
   and closing the window; a rule moved to another group by „↓” of its row, by „↓” of its window and
   by its handle, the window staying open on the same field under its new row. For the number
-  confirmed by leaving its field and for the tap of a real phone, an agent compares a change with
-  the part no invariant and no test holds:
+  confirmed by leaving its field, for the tap of a real phone and, until a test holds it, for the
+  rows of a condition, an agent compares a change with the part no invariant and no test holds:
   - complies: 8 typed into the number field of the window and the focus moved to the cell „Patyk”
     with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap at
     the centre of a rule's row, on its text and on its empty strip opening the rule and moving no
-    rule
+    rule; the second row of a condition opening on its pick of a condition, then its number and its
+    target, and the window going on to the action
   - violates: a number typed and left with no Enter dropped, the rule keeping the number it held;
-    a tap on a rule's row in the phone layout that moves or deletes the rule
+    a tap on a rule's row in the phone layout that moves or deletes the rule; the window going from
+    the target of a condition's row to the next row of the condition
 - **Origin:** none
 
 *Rationale:* each pick moves on to the next field (D-288), so a rule such as „Zapas poniżej 8 szt. ·
@@ -10849,7 +10947,10 @@ chronicle, for a mistaken pick that could be dropped before it resets the streak
 cells out of the keyboard's reach; the closing at a move to another group staying, with this
 decision naming it beside the deleting of a rule — two sentences and no change of the code, but the
 player goes on losing the open field at every move across the border of a group, and the decision
-would fix a behaviour nobody chose.
+would fix a behaviour nobody chose; a condition composed as blocks in one row, with „i” or „lub”
+between every two and brackets as blocks of their own that the player puts in, „i” binding before
+„lub” — the player learns an order of operations the screen does not show, puts brackets in and
+moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo.
 
 ### D-308 — What state does a program rule show during a map run?
 
