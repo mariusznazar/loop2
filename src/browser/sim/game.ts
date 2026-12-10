@@ -328,7 +328,8 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
  * A new map run at minute 0 carrying out `copy`, every count of the copy's rules starting from
  * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), the pieces
  * of the kinds kept piece by piece that came first to the chest going into its backpack (D-474), and the
- * state of the map at the start marks a run of a solved map, which pays no practice (D-214); its
+ * state at the start marks a run of a solved map, whose completion returns no use of the resurrection,
+ * and a run of a map the character has completed, which pays no practice (D-214, D-489); its
  * character holds the gear of the team's character whole, the pieces it holds included, whatever the
  * map's entry cap, outside the trip plan and the chest (D-452, D-187), and the blows its weapons have
  * lost (D-145); events mapRunStarted, activityStarted.
@@ -341,11 +342,12 @@ function startRun(
   traits: Traits,
   copy: ProgramCopy,
 ): GameResult {
-  // The state of the map at this start settles whether the run pays practice (D-189, D-214).
-  const solvedMapRun = state.solvedMaps.includes(mapId);
   const listed = state.team.characters.find(
     (character) => character.id === characterId,
   )!;
+  // The state at this start settles what the run's completion returns and pays (D-214).
+  const solvedMapRun = state.solvedMaps.includes(mapId);
+  const characterSolvedMapRun = listed.solvedMaps.includes(mapId);
   const equipment = takeTrip(
     copy.program.tripPlan,
     state.team.chest,
@@ -384,6 +386,7 @@ function startRun(
         ...startRecord(equipment.backpack),
         deposited: null,
         solvedMapRun,
+        characterSolvedMapRun,
         deathSettlement: null,
         completionSettlement: null,
       },
@@ -511,6 +514,7 @@ export function createCharacter(state: GameState, name: string): GameResult {
     changedSlots: [],
     gearChanges: 0,
     wear: newWear(),
+    solvedMaps: [],
   };
   return {
     state: {
@@ -619,7 +623,7 @@ export function restart(state: GameState): GameResult {
 
 /**
  * Ends the map run in progress, or one ended in death or a completion, and drops its copy; the
- * programs, the last seed and the solved maps stay. The counts are reconciled against the copy's
+ * programs, the last seed and the solved maps, the game's and each character's, stay. The counts are reconciled against the copy's
  * program, which they then stand beside: a rule of that program keeps the count of the copy's rule
  * of the same identity where the two have the same condition and action, and stands at 0 otherwise.
  * Where the copy's program is gone, the counts are cleared. A map run ended before its completion and
@@ -876,10 +880,11 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * leaves the game paused, holding what the minute revealed. A map run that meets the solving
  * condition of its map in a minute completes there, once the minute's discovery has taken hold: the
  * rest of the minute has taken effect, the event `mapRunCompleted` follows the minute's other
- * events, no program rule is picked and the map is added to the solved maps; the completion deposits
- * the bring list clipped as every completion does, for every run (D-189), gives the character the
- * gear the map run left, whatever the bring list and the exit cap (D-183), and pays practice only for
- * a run not marked `solvedMapRun`, and a death pays nothing; where the minute of a completion or of
+ * events, no program rule is picked and the map is added to the solved maps of the game and to those
+ * of the character; the completion deposits the bring list clipped as every completion does, for every
+ * run (D-189), gives the character the gear the map run left, whatever the bring list and the exit cap
+ * (D-183), and pays practice only for a run not marked `characterSolvedMapRun` (D-489), and a death
+ * pays nothing; where the minute of a completion or of
  * a death is
  * also a discovery's, the game holds the discovery and is not paused (D-122). A map run that has ended
  * changes nothing. A death stays unsettled here: this function knows no real time, and whoever
@@ -998,6 +1003,7 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     bringPlan: state.run.bringPlan,
     deposited: null,
     solvedMapRun: state.run.solvedMapRun,
+    characterSolvedMapRun: state.run.characterSolvedMapRun,
     deathSettlement: null,
     completionSettlement: null,
   };
@@ -1038,13 +1044,14 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
           solvedMaps: [...current.solvedMaps, run.mapId],
         }),
       ...(completed &&
-        !endedRun.solvedMapRun && {
+        !endedRun.characterSolvedMapRun && {
           team: {
             ...current.team,
             characters: current.team.characters.map((character) =>
               character.id === run.character.id
                 ? {
                     ...character,
+                    solvedMaps: [...character.solvedMaps, run.mapId],
                     skills: paidPractice(character.skills, run.practice),
                   }
                 : character,

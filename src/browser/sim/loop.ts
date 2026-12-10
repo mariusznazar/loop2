@@ -105,15 +105,16 @@ function beginRun(
 }
 
 /**
- * Puts the character `ids.characterId` into an earning loop on a solved map `ids.mapId`: the first
+ * Puts the character `ids.characterId` into an earning loop on a map `ids.mapId` it has completed
+ * itself (D-490): the first
  * map run, seeded from the last seed and `realMs` as a send is, which becomes the last seed. The
  * earning loop carries the content of the program numbered `ids.programId`, or of the character's row where
  * none is given, and nothing else of it. That program becomes the character's program used last and
  * the one with which a character last entered a map, the character's pick is cleared and its entry
  * of `stoppedLoops` goes, and so do the slots the player changed (D-460). The first map run starts
  * with the character's gear. The rule counts and the program they stand beside stay as they were, and
- * no event leaves. A map unknown or not solved, a character the team does not list, one in an earning loop
- * or in the manual map run, and a program not on the list are refused with the very state.
+ * no event leaves. A map unknown, a character the team does not list or one that has not completed
+ * the map, one in an earning loop or in the manual map run, and a program not on the list are refused with the very state.
  */
 export function startLoop(
   state: GameState,
@@ -122,17 +123,13 @@ export function startLoop(
 ): GameResult {
   const { mapId, characterId, programId } = ids;
   const refused: GameResult = { state, events: [] };
-  if (
-    typeof mapId !== "string" ||
-    !Object.hasOwn(MAPS, mapId) ||
-    !(state.solvedMaps as readonly string[]).includes(mapId)
-  )
-    return refused;
+  if (typeof mapId !== "string" || !Object.hasOwn(MAPS, mapId)) return refused;
   const character = state.team.characters.find(
     (listed) => listed.id === characterId,
   );
   if (
     !character ||
+    !character.solvedMaps.includes(mapId) ||
     Object.hasOwn(state.loops, characterId) ||
     state.run?.character.id === characterId
   )

@@ -492,12 +492,17 @@ export type GameMapRun = MapRun & {
    */
   deposited: TripEntry[] | null;
   /**
-   * Whether the map was solved when this map run started (D-189, D-214): a marked run takes its
-   * equipment from the chest and deposits its bring list as any run does, but pays no practice.
-   * Bound at the start and carried unchanged to the run's end, the saved document and back; a restart
-   * binds it anew.
+   * Whether the map was solved when this map run started (D-214): the completion of a marked run
+   * returns no use of the team's resurrection (D-190). Bound at the start and carried unchanged to
+   * the run's end, the saved document and back; a restart binds it anew.
    */
   solvedMapRun: boolean;
+  /**
+   * Whether the run's character had completed the map when this map run started (D-489, D-214): a
+   * marked run takes its equipment from the chest and deposits its bring list as any run does, but
+   * pays no practice. Never set where `solvedMapRun` is not. Bound and carried as that mark is.
+   */
+  characterSolvedMapRun: boolean;
   /**
    * How the run's death was settled; null until `settleDeath` settles it, and null on a run with no
    * death. A settlement held is what keeps a death from being settled twice.
@@ -613,6 +618,14 @@ export type Character = {
   changedSlots: GearSlot[];
   /** The gear changes the player made on the screen Postać, from 0; it never goes down (D-463). */
   gearChanges: number;
+  /**
+   * The maps this character has completed itself, by identifier, in the order of its first
+   * completion of each, each once; `[]` at creation. Only the game minute of a completion of its
+   * manual map run adds to it, and nothing removes, no death included. A manual map run of such a
+   * map pays the character no practice (D-489), and its earning loop goes only on such a map
+   * (D-490). Every map here is among the solved maps of the game.
+   */
+  solvedMaps: MapId[];
   /**
    * The blows lost by each kind of weapon counted in pieces, which the character holds between map
    * runs (D-145): 0 for every such weapon at creation.
