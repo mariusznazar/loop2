@@ -71,9 +71,13 @@ playwright-cli open https://127.0.0.1:53211
 playwright-cli snapshot
 playwright-cli fill <ref> "agent@example.test"
 playwright-cli click <ref>
-playwright-cli reload
+playwright-cli --raw eval "() => console.log('--- reload ---')" && playwright-cli reload
 playwright-cli eval "document.body.innerText.match(/Minuta[^\n]*/)[0]"
 ```
+
+Wherever this skill says to reload, reload with that whole line: it first writes the mark of the
+reload into the console (section "Save the console and the chronicle", which gives the way of
+Playwright MCP too).
 
 `snapshot` lists the page with a reference for each element; references change after a reload, so
 take a new snapshot before the next click. The session has no window and closes by itself after an
@@ -306,12 +310,9 @@ one screen to the next.
 
 The copy writes each file's name before its lines; where the tool has written no file yet, it prints
 that there is nothing to copy and writes no file of them. A file starts anew at a `goto` of the
-tool, not at a `reload`, so one file may hold lines from both sides of a reload: just before each
-reload, write the mark of it into the console.
-
-```sh
-playwright-cli --raw eval "() => console.log('--- reload ---')"
-```
+tool, not at a `reload`, so one file may hold lines from both sides of a reload: the mark
+`--- reload ---`, which the reload line of "Operate the game with Playwright CLI" writes, shows where
+it fell.
 
 ```sh
 mkdir -p .runs/checks
@@ -374,13 +375,13 @@ On Playwright MCP, call `browser_console_messages` with `level` `debug`, `all` t
 the messages since the start of the session and not only since the last navigation, with the same
 limit of about 200, and `filename` `.runs/checks/<name>-console.txt`. Save the files
 `.playwright-mcp/console-*.log` beside it with the loop above and `dir=.playwright-mcp`. Write the
-mark of a reload with `browser_evaluate`, giving it the function of the `eval` above, then reload
-with `browser_run_code_unsafe` and `async (page) => { await page.reload(); }`; `browser_navigate`
-is a `goto`, which starts a new console file. For the chronicle, give `browser_evaluate` the inner
-function of the code above, the one `page.evaluate` takes, as its function, and
-`.runs/checks/<name>-chronicle.json` as its filename. The tool writes the answer there as JSON, one
-line with `\n` between the entries, so make the lines of it, as the code above does, and delete the
-JSON file:
+mark of a reload with `browser_evaluate` and the function `() => console.log('--- reload ---')`,
+then reload with `browser_run_code_unsafe` and `async (page) => { await page.reload(); }`;
+`browser_navigate` is a `goto`, which starts a new console file. For the chronicle, give
+`browser_evaluate` the inner function of the code above, the one `page.evaluate` takes, as its
+function, and `.runs/checks/<name>-chronicle.json` as its filename. The tool writes the answer there
+as JSON, one line with `\n` between the entries, so make the lines of it, as the code above does, and
+delete the JSON file:
 
 ```sh
 node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")))' \
@@ -434,8 +435,8 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
 
    It answers `200 {"revision":…}`. On Playwright MCP, which takes no such file, give
    `browser_run_code_unsafe` the same function with the document pasted in as `saved`.
-5. `playwright-cli reload`. The team now holds „Agent”; click „Mapy”, the row „Skraj lasu” and „Wejdź” at
-   „Agent”. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
+5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”;
+   click „Mapy”, the row „Skraj lasu” and „Wejdź” at „Agent”. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
    open the window of that rule, which opens under its row and leaves the tabs as they were. Click
    the value of the field „Czynność”: its pick holds the cells „Uderz”, „Kopnij”, „Odskocz” and
    „Obchód”. A strike names its weapon as a target in the field „Cel czynności”, and a rule that
