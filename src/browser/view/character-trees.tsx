@@ -7,7 +7,8 @@
  * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
  * to its branches, each with its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
- * that a rank bought acts from the character's next map run and not from „Restart” (D-287, D-200).
+ * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
+ * not from „Restart” (D-287, D-200).
  * Nothing runs when the module is imported.
  */
 import { useState, type CSSProperties } from "react";
@@ -108,7 +109,7 @@ export function CharacterTrees({
       <h3>Umiejętności</h3>
       {run === null ? null : (
         <p className="character-screen-skills-note">
-          {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez niego.`}
+          {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
         </p>
       )}
       <ul className="character-trees">
