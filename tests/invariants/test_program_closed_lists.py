@@ -273,7 +273,8 @@ async function gameOf(where) {
     where === 'outside' ? game.newGame() : await newKnowingGame(game, gamePath), base).state;
   state = game.createCharacter(state, 'Ala').state;
   if (where === 'run') state = game.send(state, sent, realMs).state;
-  if (where === 'loop') state = loop.startLoop(state, looped, realMs).state;
+  if (where === 'loop')
+    state = loop.startLoop(completedByAll(state), looped, realMs).state;
   return state;
 }
 

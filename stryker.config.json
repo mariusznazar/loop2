@@ -23,6 +23,7 @@
       "tests/sim/catalog-maps.test.mjs",
       "tests/sim/catalog-wearables.test.mjs",
       "tests/sim/catch-up.test.mjs",
+      "tests/sim/character-maps.test.mjs",
       "tests/sim/clothing.test.mjs",
       "tests/sim/combat.test.mjs",
       "tests/sim/combat-spells.test.mjs",

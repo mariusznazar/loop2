@@ -30,7 +30,14 @@ def program_rules(program):
 # every action, condition, item, creature and skill tree, and the campfire, and whose first map,
 # Skraj lasu (`forestEdge`), is solved, so that Las, which it opens, can be sent to. It reads the
 # data, so it stays full as the data grows. Pass the module `game.js` was imported as and its path.
+# `completedByAll` gives every character of a state each map the state holds as solved, as one it
+# completed itself, so that it may run an earning loop there (D-490).
 KNOWING_GAME_JS = """
+function completedByAll(state) {
+  const characters = state.team.characters.map(
+    (character) => ({ ...character, solvedMaps: [...state.solvedMaps] }));
+  return { ...state, team: { ...state.team, characters } };
+}
 async function newKnowingGame(game, gamePath) {
   const { dirname, join } = await import('node:path');
   const { pathToFileURL } = await import('node:url');

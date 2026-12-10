@@ -34,7 +34,7 @@ import {
 import { takeTrip } from "../../dist/browser/sim/trip.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const EMPTY = programFromRules();
@@ -74,11 +74,11 @@ function game(program = EMPTY, chest = {}) {
   let state = createCharacter(newKnowingGame(), "Ala").state;
   state = createCharacter(state, "Ola").state;
   state = editProgram(state, LISTED, program).state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge"],
     team: { ...state.team, chest: { pieces: chest } },
-  };
+  });
 }
 
 /** `state` with the character `id` changed by `change`. */
