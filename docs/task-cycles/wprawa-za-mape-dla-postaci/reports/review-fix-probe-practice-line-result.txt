@@ -1,4 +1,0 @@
-ℹ tests 2242
-ℹ pass 2241
-ℹ fail 1
-✖ a manual run of a map another character completed shows the plain line of its practice in text, and no sentence that it pays none (43.4072ms)
