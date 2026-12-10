@@ -1,31 +1,35 @@
-// The count of the player's gear changes that a remembered judging holds (D-463), in the judging cache
+// The count of the player's judging resets (D-463), which a remembered judging holds, in the judging cache
 // of the browser view (D-441), at its trust boundary: the value of a judging holds the count of its
 // character in the game state the judging read, the judging stands only while that count equals the one
 // the game state at hand gives its character, the opening removes the values whose count stands above
 // that of their character in the loaded game, and the entry of Mapy gives the cache the state it read
 // and the state at hand. The storage is a stand-in backed by a map; the screen of the entry is built on
 // jsdom through tests/view/page-document.mjs (D-264), over the real simulation. The values written by
-// hand are the stored form of version 3 of the cache. The crafted counts — missing, of another type,
+// hand are the stored form of version 4 of the cache. The crafted counts — missing, of another type,
 // negative, fractional, beyond the safe integers — are cases of tests/view/judging-cache.test.mjs.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { putOnPiece, takeOffPiece } from "../../dist/browser/sim/gear.js";
 import { editProgram } from "../../dist/browser/sim/programs.js";
+import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
 import { openJudgingCache } from "../../dist/browser/view/judging-cache.js";
 import { createMapsEntry } from "../../dist/browser/view/maps-entry.js";
 import { REFERENCE_PROGRAMS } from "../sim/reference-programs.mjs";
-import { newKnowingGame } from "../sim/understanding-fixture.mjs";
+import {
+  fullUnderstanding,
+  newKnowingGame,
+} from "../sim/understanding-fixture.mjs";
 
 const ACCOUNT = "acct-1";
 const MADE = 1000;
 const ALA = { characterId: 1, programId: 1, mapId: "forest" };
-const ALA_KEY = "loop2-judging-3|acct-1|1000|1|1|forest";
+const ALA_KEY = "loop2-judging-4|acct-1|1000|1|1|forest";
 const FINGERPRINT = "0123456789abcdef";
 
 /**
  * The loaded game made at `madeAtMs` with Ala (character 1) and Bob (character 2), who have made
- * `ala` and `bob` gear changes, and the first program (program 1); the numbers the game gives next are 3
+ * `ala` and `bob` judging resets, and the first program (program 1); the numbers the game gives next are 3
  * and 2.
  */
 function game({ ala = 0, bob = 0, madeAtMs = MADE } = {}) {
@@ -41,7 +45,7 @@ function game({ ala = 0, bob = 0, madeAtMs = MADE } = {}) {
       ...made.team,
       characters: made.team.characters.map((character) => ({
         ...character,
-        gearChanges: counts.get(character.id),
+        judgingResets: counts.get(character.id),
       })),
     },
   };
@@ -61,15 +65,15 @@ function record(solved = 12) {
   };
 }
 
-/** The stored value of a judging at `gearChanges` and the character's generation 1 and content revision 0. */
-const valueAt = (gearChanges) =>
+/** The stored value of a judging at `judgingResets` and the character's generation 1 and content revision 0. */
+const valueAt = (judgingResets) =>
   JSON.stringify({
     results: "ssssssssssss",
     equipment: [],
     revision: 0,
     fingerprint: FINGERPRINT,
     generation: 1,
-    gearChanges,
+    judgingResets,
   });
 
 /** A storage backed by a map, holding `initial`; `held` is the map. */
@@ -124,25 +128,25 @@ const keysOf = (storage) => [...storage.held.keys()].sort();
 // Catches a count that is not stored, one stored for another character, and one taken from the state the
 // cache was opened with where the judging read another.
 test("a judging is stored with the count of its character in the game state it read, and with 0 for a character that state lacks", () => {
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage, game({ ala: 0, bob: 0 }));
   cache.remember(ALA, record(), game({ ala: 3, bob: 9 }));
-  assert.equal(JSON.parse(storage.held.get(ALA_KEY)).gearChanges, 3);
+  assert.equal(JSON.parse(storage.held.get(ALA_KEY)).judgingResets, 3);
   cache.remember(
     { ...ALA, characterId: 2 },
     record(),
     game({ ala: 3, bob: 9 }),
   );
   assert.equal(
-    JSON.parse(storage.held.get("loop2-judging-3|acct-1|1000|2|1|forest"))
-      .gearChanges,
+    JSON.parse(storage.held.get("loop2-judging-4|acct-1|1000|2|1|forest"))
+      .judgingResets,
     9,
   );
   cache.remember({ ...ALA, characterId: 7 }, record(), game());
   assert.equal(
-    JSON.parse(storage.held.get("loop2-judging-3|acct-1|1000|7|1|forest"))
-      .gearChanges,
+    JSON.parse(storage.held.get("loop2-judging-4|acct-1|1000|7|1|forest"))
+      .judgingResets,
     0,
   );
 });
@@ -150,7 +154,7 @@ test("a judging is stored with the count of its character in the game state it r
 // Catches a judging that stands after a change of the gear, one that stands for a count below as well as
 // above the stored one, and a read that removes the value.
 test("a judging stands only while the character's count in the state at hand equals the stored one, and the value stays in the storage", () => {
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage);
   cache.remember(ALA, record(7), game({ ala: 2 }));
@@ -158,7 +162,7 @@ test("a judging stands only while the character's count in the state at hand equ
   assert.equal(cache.read(ALA, game({ ala: 3 })), null, "one change after");
   assert.equal(cache.read(ALA, game({ ala: 1 })), null, "below the stored");
   assert.equal(cache.read(ALA, game({ ala: 0 })), null);
-  assert.equal(JSON.parse(storage.held.get(ALA_KEY)).gearChanges, 2);
+  assert.equal(JSON.parse(storage.held.get(ALA_KEY)).judgingResets, 2);
   assert.deepEqual(
     cache.read(ALA, game({ ala: 2 })),
     record(7),
@@ -169,7 +173,7 @@ test("a judging stands only while the character's count in the state at hand equ
 // Catches an erasure of the judgings of one map alone, and one that reaches another character.
 test("a change of the gear of a character takes its judgings on every map and no other character's", () => {
   // decision: D-440 "A change of a character's gear that the player makes on the screen Postać erases every judging remembered for that character, on every map;"
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage);
   const triples = [
@@ -192,7 +196,7 @@ test("a change of the gear of a character takes its judgings on every map and no
 });
 
 test("a cache opened anew on the same storage reads a judging at the same count, and none at another", () => {
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   open(storage, game({ ala: 5 })).remember(ALA, record(9));
   assert.deepEqual(open(storage, game({ ala: 5 })).read(ALA), record(9));
@@ -212,7 +216,7 @@ test("a judging of a character the state at hand does not hold reads as none", (
 
 // Catches a count the page keeps for a refused write that is not compared.
 test("a judging kept for the open page after a refused write is read against the count too", () => {
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const cache = open(refusingStorage());
   cache.remember(ALA, record(6), game({ ala: 2 }));
   assert.deepEqual(cache.read(ALA, game({ ala: 2 })), record(6));
@@ -263,7 +267,7 @@ test("a value under a key of version 2 is neither read, written nor removed, at 
 // removes a value below it.
 test("the opening removes the values of this game whose count stands above that of their character in the loaded game, and keeps one equal or below", () => {
   // decision: D-463 "The count is a part of the stored form of a judging, whose version rises with it, so a value stored without it shows nothing; when the page opens the remembered judgings of a game it removes also the values of this game whose count stands above that of their character in the loaded game, as it does for the generation number (D-441)."
-  const at = (ids) => `loop2-judging-3|acct-1|1000|${ids}|forest`;
+  const at = (ids) => `loop2-judging-4|acct-1|1000|${ids}|forest`;
   const storage = mapStorage({
     [at("1|1")]: valueAt(2),
     [at("1|2")]: valueAt(3),
@@ -282,16 +286,16 @@ test("the opening removes the values of this game whose count stands above that 
 test("the opening removes a value above the count of its character where the game no longer holds its program, and another account's value above it stays", () => {
   // decision: D-463 "The count is a part of the stored form of a judging, whose version rises with it, so a value stored without it shows nothing; when the page opens the remembered judgings of a game it removes also the values of this game whose count stands above that of their character in the loaded game, as it does for the generation number (D-441)."
   const storage = mapStorage({
-    "loop2-judging-3|acct-1|1000|1|9|forest": valueAt(1),
-    "loop2-judging-3|acct-1|1000|1|8|forest": valueAt(0),
-    "loop2-judging-3|acct-2|1000|1|1|forest": valueAt(9),
+    "loop2-judging-4|acct-1|1000|1|9|forest": valueAt(1),
+    "loop2-judging-4|acct-1|1000|1|8|forest": valueAt(0),
+    "loop2-judging-4|acct-2|1000|1|1|forest": valueAt(9),
   });
   open(storage, { ...game(), nextProgramId: 11 });
   assert.deepEqual(
     keysOf(storage),
     [
-      "loop2-judging-3|acct-1|1000|1|8|forest",
-      "loop2-judging-3|acct-2|1000|1|1|forest",
+      "loop2-judging-4|acct-1|1000|1|8|forest",
+      "loop2-judging-4|acct-2|1000|1|1|forest",
     ].sort(),
   );
 });
@@ -354,14 +358,14 @@ const markOfWho = (root) =>
 // reads the mark against that state, and one whose mark stands after the player took the stick off.
 test("the entry stores a judging with the count of the state it read, and the mark of it goes out with a change of the gear the player makes and stands again at the next judging", async () => {
   // decision: D-440 "A change of a character's gear that the player makes on the screen Postać erases every judging remembered for that character, on every map;"
-  // decision: D-463 "The value of a remembered judging holds the count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that a change of the gear made by the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   await withPage(async (page) => {
     const opened = gameOfEntry();
     const storage = mapStorage();
     const cache = open(storage, { ...opened, madeAtMs: MADE });
     // The player put the stick on before the screen: the state at hand holds one change the opened one did not.
     const worn = putOnPiece(opened, 1, "mainHand", "stick").state;
-    assert.equal(worn.team.characters[0].gearChanges, 1);
+    assert.equal(worn.team.characters[0].judgingResets, 1);
     const store = standInStore(worn);
     let instance = null;
     await inAct(() => {
@@ -388,8 +392,8 @@ test("the entry stores a judging with the count of the state it read, and the ma
     };
     await judge();
     assert.equal(
-      JSON.parse(storage.held.get("loop2-judging-3|acct-1|1000|1|1|forest"))
-        .gearChanges,
+      JSON.parse(storage.held.get("loop2-judging-4|acct-1|1000|1|1|forest"))
+        .judgingResets,
       1,
       "the count of the state the judging read, not of the state the cache was opened with",
     );
@@ -400,17 +404,62 @@ test("the entry stores a judging with the count of the state it read, and the ma
     await inAct(() => instance.drawResult());
     assert.equal(markOfWho(page.root), null, "the mark goes out");
     assert.equal(
-      JSON.parse(storage.held.get("loop2-judging-3|acct-1|1000|1|1|forest"))
-        .gearChanges,
+      JSON.parse(storage.held.get("loop2-judging-4|acct-1|1000|1|1|forest"))
+        .judgingResets,
       1,
       "the stored value stays as it was",
     );
     await judge();
     assert.notEqual(markOfWho(page.root), null, "a new judging stands again");
     assert.equal(
-      JSON.parse(storage.held.get("loop2-judging-3|acct-1|1000|1|1|forest"))
-        .gearChanges,
+      JSON.parse(storage.held.get("loop2-judging-4|acct-1|1000|1|1|forest"))
+        .judgingResets,
       2,
     );
   });
+});
+
+// A character who has bought the first rank of „Wprawne oko”, with practice 160 and every tree understood:
+// the rank a take-back gives back and a purchase buys again.
+function withKeenEye(state) {
+  return {
+    ...state,
+    understanding: fullUnderstanding(),
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) =>
+        character.id === 1
+          ? {
+              ...character,
+              skills: {
+                smallItemGathering: { practice: 160, ranks: { keenEye: 1 } },
+              },
+            }
+          : character,
+      ),
+    },
+  };
+}
+
+// Catches a take-back that leaves a judging standing, on the map of the take-back and on another, and a
+// purchase of the rank again that brings the erased judging back.
+test("a take-back of a rank erases the judging remembered for its character on every map, and buying the rank again brings none back", () => {
+  // decision: D-440 "A take-back of a rank that the player makes on that screen (D-492) erases them in the same way, and the purchase of a rank erases none."
+  const storage = mapStorage();
+  const cache = open(storage);
+  const bought = withKeenEye(game());
+  cache.remember(ALA, record(12), bought);
+  cache.remember({ ...ALA, mapId: "forestEdge" }, record(5), bought);
+  assert.deepEqual(cache.read(ALA, bought), record(12));
+
+  const taken = takeBackBranch(bought, 1, "keenEye").state;
+  assert.equal(cache.read(ALA, taken), null);
+  assert.equal(cache.read({ ...ALA, mapId: "forestEdge" }, taken), null);
+
+  const again = buyBranch(taken, 1, "keenEye").state;
+  assert.equal(
+    cache.read(ALA, again),
+    null,
+    "the rank bought again brings no erased judging back",
+  );
 });

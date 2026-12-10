@@ -15,7 +15,7 @@ import {
 const ACCOUNT = "acct-1";
 const MADE = 1000;
 const LAS = { characterId: 1, programId: 1, mapId: "forest" };
-const LAS_KEY = "loop2-judging-3|acct-1|1000|1|1|forest";
+const LAS_KEY = "loop2-judging-4|acct-1|1000|1|1|forest";
 
 /** `value` frozen all the way down: a write into any of it throws. */
 function frozen(value) {
@@ -29,12 +29,12 @@ function frozen(value) {
 /**
  * The loaded game the cache is opened with, made at `madeAtMs`: Ala (character 1) at `generation`, and
  * the first program (program 1) at content revision `revision`. The numbers the game gives next are
- * 2 and 2, or `nextCharacterId` and `nextProgramId`. Ala has made `gearChanges` gear changes.
+ * 2 and 2, or `nextCharacterId` and `nextProgramId`. Ala has made `judgingResets` judging resets (D-463).
  */
 function loaded({
   revision = 0,
   generation = 1,
-  gearChanges = 0,
+  judgingResets = 0,
   madeAtMs = MADE,
   nextCharacterId = 2,
   nextProgramId = 2,
@@ -49,7 +49,7 @@ function loaded({
       characters: made.team.characters.map((character) => ({
         ...character,
         generation,
-        gearChanges,
+        judgingResets,
       })),
     },
     programs: made.programs.map((saved) => ({
@@ -149,7 +149,7 @@ function open(storage, { madeAtMs = MADE, state, ...over } = {}) {
 const FINGERPRINT = "0123456789abcdef";
 /**
  * The stored value of a record that solved 11 of 12 seeds, took 4 berries, at revision 0, with the
- * fingerprint `FINGERPRINT`, at generation 1 and with no gear change made.
+ * fingerprint `FINGERPRINT`, at generation 1 and with no judging reset made.
  */
 const VALID = {
   results: "sssssssssssd",
@@ -157,7 +157,7 @@ const VALID = {
   revision: 0,
   fingerprint: FINGERPRINT,
   generation: 1,
-  gearChanges: 0,
+  judgingResets: 0,
 };
 const VALID_RECORD = {
   results: [...Array(11).fill("solved"), "death"],
@@ -208,7 +208,7 @@ test("a remembered judging is stored as one value under one key of the account, 
     revision: 3,
     fingerprint: "fedcba9876543210",
     generation: 2,
-    gearChanges: 0,
+    judgingResets: 0,
   });
   const reload = open(storage, {
     state: loaded({ revision: 3, generation: 2 }),
@@ -237,24 +237,24 @@ test("a value written by hand in the stored form is read, and the edges of each 
     revision: 0,
     fingerprint: "ffffffffffffffff",
     generation: 1,
-    gearChanges: 0,
+    judgingResets: 0,
   });
   const biggest = JSON.stringify({
     ...VALID,
     equipment: [],
     revision: top,
     generation: top,
-    gearChanges: top,
+    judgingResets: top,
   });
   const cache = open(
     mapStorage({
       [LAS_KEY]: JSON.stringify(VALID),
-      "loop2-judging-3|acct-1|1000|1|1|forestEdge": edges,
-      "loop2-judging-3|acct-1|1000|1|1|forestDeep": biggest,
+      "loop2-judging-4|acct-1|1000|1|1|forestEdge": edges,
+      "loop2-judging-4|acct-1|1000|1|1|forestDeep": biggest,
     }),
-    { state: loaded({ revision: top, generation: top, gearChanges: top }) },
+    { state: loaded({ revision: top, generation: top, judgingResets: top }) },
   );
-  // The count of gear changes of the biggest value is read against a game state that holds it; the
+  // The count of judging resets of the biggest value is read against a game state that holds it; the
   // others hold 0.
   const none = loaded();
   assert.deepEqual(cache.read(LAS, none), VALID_RECORD);
@@ -325,8 +325,9 @@ test("a judging of another account, of another game of the account or under a ke
   // decision: D-441 "A value of another form, one whose results do not number the seeds of a judging in the game's data, or one under a key of another version of the stored form shows nothing, as where nothing is remembered, and a key of another version is neither read, written nor removed."
   const value = JSON.stringify(VALID);
   const storage = mapStorage({
-    "loop2-judging-3|acct-2|1000|1|1|forest": value,
-    "loop2-judging-3|acct-1|2000|1|1|forest": value,
+    "loop2-judging-4|acct-2|1000|1|1|forest": value,
+    "loop2-judging-4|acct-1|2000|1|1|forest": value,
+    "loop2-judging-3|acct-1|1000|1|1|forest": value,
     "loop2-judging-1|acct-1|1000|1|1|forest": value,
     "loop2-judging-0|acct-1|1000|1|1|forest": value,
     "loop2-judging-10|acct-1|1000|1|1|forest": value,
@@ -337,6 +338,10 @@ test("a judging of another account, of another game of the account or under a ke
   cache.remember(LAS, record(4));
   assert.deepEqual(cache.read(LAS), record(4));
   // Nothing of another version was written to, and nothing else was read in its place.
+  assert.equal(
+    storage.held.get("loop2-judging-3|acct-1|1000|1|1|forest"),
+    value,
+  );
   assert.equal(
     storage.held.get("loop2-judging-1|acct-1|1000|1|1|forest"),
     value,
@@ -428,7 +433,7 @@ const BAD_VALUES = [
     "revision",
     "fingerprint",
     "generation",
-    "gearChanges",
+    "judgingResets",
   ].map((field) => [
     `a value without ${field}`,
     JSON.stringify(
@@ -451,11 +456,11 @@ const BAD_VALUES = [
   ],
   [
     "a value whose revision is a field called __proto__",
-    `{"results":"sssssssssssd","equipment":[],"__proto__":0,"fingerprint":"${FINGERPRINT}","generation":1,"gearChanges":0}`,
+    `{"results":"sssssssssssd","equipment":[],"__proto__":0,"fingerprint":"${FINGERPRINT}","generation":1,"judgingResets":0}`,
   ],
   [
     "a value whose six fields are named by a prototype",
-    `{"__proto__":{"results":"sssssssssssd","equipment":[],"revision":0,"fingerprint":"${FINGERPRINT}","generation":1,"gearChanges":0}}`,
+    `{"__proto__":{"results":"sssssssssssd","equipment":[],"revision":0,"fingerprint":"${FINGERPRINT}","generation":1,"judgingResets":0}}`,
   ],
   ...[
     ["a fingerprint that is null", null],
@@ -504,39 +509,39 @@ const BAD_VALUES = [
     }),
   ],
   [
-    "a count of gear changes below 0",
-    JSON.stringify({ ...VALID, gearChanges: -1 }),
+    "a count of judging resets below 0",
+    JSON.stringify({ ...VALID, judgingResets: -1 }),
   ],
   [
-    "a count of gear changes with a fraction",
-    JSON.stringify({ ...VALID, gearChanges: 0.5 }),
+    "a count of judging resets with a fraction",
+    JSON.stringify({ ...VALID, judgingResets: 0.5 }),
   ],
   [
-    "a count of gear changes that is a text",
-    JSON.stringify({ ...VALID, gearChanges: "0" }),
+    "a count of judging resets that is a text",
+    JSON.stringify({ ...VALID, judgingResets: "0" }),
   ],
   [
-    "a count of gear changes that is null",
-    JSON.stringify({ ...VALID, gearChanges: null }),
+    "a count of judging resets that is null",
+    JSON.stringify({ ...VALID, judgingResets: null }),
   ],
   [
-    "a count of gear changes that is a list",
-    JSON.stringify({ ...VALID, gearChanges: [0] }),
+    "a count of judging resets that is a list",
+    JSON.stringify({ ...VALID, judgingResets: [0] }),
   ],
   [
-    "a count of gear changes that is true",
-    JSON.stringify({ ...VALID, gearChanges: true }),
+    "a count of judging resets that is true",
+    JSON.stringify({ ...VALID, judgingResets: true }),
   ],
   [
-    "a count of gear changes past the safe integers",
+    "a count of judging resets past the safe integers",
     JSON.stringify(VALID).replace(
-      '"gearChanges":0',
-      '"gearChanges":9007199254740992',
+      '"judgingResets":0',
+      '"judgingResets":9007199254740992',
     ),
   ],
   [
-    "a count of gear changes too large for a number",
-    JSON.stringify(VALID).replace('"gearChanges":0', '"gearChanges":1e400'),
+    "a count of judging resets too large for a number",
+    JSON.stringify(VALID).replace('"judgingResets":0', '"judgingResets":1e400'),
   ],
   ["eleven results", JSON.stringify({ ...VALID, results: "sssssssssss" })],
   ["thirteen results", JSON.stringify({ ...VALID, results: "sssssssssssds" })],
@@ -672,10 +677,10 @@ for (const [name, value] of BAD_VALUES) {
   });
 }
 
-// Catches a reading that refuses a crafted count of gear changes only because it differs from the count of
+// Catches a reading that refuses a crafted count of judging resets only because it differs from the count of
 // the game at hand: each count below is read against a game whose character holds that very value, so
 // only the check of the form refuses it.
-test("a stored count of gear changes that is no whole number from 0 reads as none even against a game whose character holds that very value", () => {
+test("a stored count of judging resets that is no whole number from 0 reads as none even against a game whose character holds that very value", () => {
   // invariant: judging-cache-reading
   // decision: D-441 "A value of another form, one whose results do not number the seeds of a judging in the game's data, or one under a key of another version of the stored form shows nothing, as where nothing is remembered, and a key of another version is neither read, written nor removed."
   for (const [name, count] of [
@@ -684,9 +689,9 @@ test("a stored count of gear changes that is no whole number from 0 reads as non
     ["a text", "0"],
     ["null", null],
   ]) {
-    const value = JSON.stringify({ ...VALID, gearChanges: count });
+    const value = JSON.stringify({ ...VALID, judgingResets: count });
     const storage = mapStorage({ [LAS_KEY]: value });
-    const state = loaded({ gearChanges: count });
+    const state = loaded({ judgingResets: count });
     const cache = open(storage, { state });
     assert.equal(cache.read(LAS, state), null, name);
     assert.equal(storage.held.get(LAS_KEY), value, name);
@@ -727,7 +732,7 @@ test("a write the storage refuses leaves the judging for the open page, removes 
   // invariant: judging-cache-reading
   // decision: D-441 "Where the browser refuses its lasting storage, or refuses to write a value, the judging stands for the open page alone, the stored value of its triple being removed where the browser allows it, and no exception of the storage reaches the screen or the handling of an error no code of the game handled (D-323)."
   const older = JSON.stringify({ ...VALID, results: "dddddddddddd" });
-  const other = "loop2-judging-3|acct-1|1000|1|1|forestEdge";
+  const other = "loop2-judging-4|acct-1|1000|1|1|forestEdge";
   const storage = refusingStorage({ [LAS_KEY]: older, [other]: older });
   const cache = open(storage);
   const otherContent = { contentFingerprint: "fedcba9876543210" };
@@ -849,12 +854,12 @@ test("opening a game removes the values of the same account under the moment of 
   const value = JSON.stringify(VALID);
   const storage = mapStorage({
     [LAS_KEY]: value,
-    "loop2-judging-3|acct-1|1000|2|3|forestEdge": value,
-    "loop2-judging-3|acct-1|999|1|1|forest": value,
-    "loop2-judging-3|acct-1|2000|1|1|forest": value,
-    "loop2-judging-3|acct-1|-5|1|1|forest": value,
-    "loop2-judging-3|acct-2|999|1|1|forest": value,
-    "loop2-judging-3|acct-2|1000|1|1|forest": value,
+    "loop2-judging-4|acct-1|1000|2|3|forestEdge": value,
+    "loop2-judging-4|acct-1|999|1|1|forest": value,
+    "loop2-judging-4|acct-1|2000|1|1|forest": value,
+    "loop2-judging-4|acct-1|-5|1|1|forest": value,
+    "loop2-judging-4|acct-2|999|1|1|forest": value,
+    "loop2-judging-4|acct-2|1000|1|1|forest": value,
     "loop2-judging-1|acct-1|999|1|1|forest": value,
     "unrelated key": "x",
   });
@@ -863,9 +868,9 @@ test("opening a game removes the values of the same account under the moment of 
     keysOfStorage(storage),
     [
       LAS_KEY,
-      "loop2-judging-3|acct-1|1000|2|3|forestEdge",
-      "loop2-judging-3|acct-2|1000|1|1|forest",
-      "loop2-judging-3|acct-2|999|1|1|forest",
+      "loop2-judging-4|acct-1|1000|2|3|forestEdge",
+      "loop2-judging-4|acct-2|1000|1|1|forest",
+      "loop2-judging-4|acct-2|999|1|1|forest",
       "loop2-judging-1|acct-1|999|1|1|forest",
       "unrelated key",
     ].sort(),
@@ -878,16 +883,16 @@ test("a game built after a refused save has every value of this game removed too
   const value = JSON.stringify(VALID);
   const storage = mapStorage({
     [LAS_KEY]: value,
-    "loop2-judging-3|acct-1|1000|2|3|forestEdge": "not a value of the cache",
-    "loop2-judging-3|acct-1|999|1|1|forest": value,
-    "loop2-judging-3|acct-2|1000|1|1|forest": value,
+    "loop2-judging-4|acct-1|1000|2|3|forestEdge": "not a value of the cache",
+    "loop2-judging-4|acct-1|999|1|1|forest": value,
+    "loop2-judging-4|acct-2|1000|1|1|forest": value,
     "loop2-judging-1|acct-1|1000|1|1|forest": value,
   });
   const cache = open(storage, { afterRefusedSave: true });
   assert.equal(cache.read(LAS), null);
   assert.deepEqual(keysOfStorage(storage), [
     "loop2-judging-1|acct-1|1000|1|1|forest",
-    "loop2-judging-3|acct-2|1000|1|1|forest",
+    "loop2-judging-4|acct-2|1000|1|1|forest",
   ]);
   // A judging made after the opening is remembered as in any game.
   cache.remember(LAS, record(5));
@@ -910,7 +915,7 @@ test("opening with a storage that refuses to list its keys or to remove a value 
   const noRemoval = {
     ...mapStorage({
       [LAS_KEY]: JSON.stringify(VALID),
-      "loop2-judging-3|acct-1|999|1|1|forest": JSON.stringify(VALID),
+      "loop2-judging-4|acct-1|999|1|1|forest": JSON.stringify(VALID),
     }),
     removeItem: () => {
       throw new DOMException("no", "SecurityError");
@@ -937,7 +942,7 @@ const valueAt = (revision, generation) =>
 
 test("a value above the loaded game's content revision, or above its generation number, is removed at the opening, and one equal or below is kept", () => {
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
-  const at = (map) => `loop2-judging-3|acct-1|1000|1|1|${map}`;
+  const at = (map) => `loop2-judging-4|acct-1|1000|1|1|${map}`;
   const storage = mapStorage({
     [at("forest")]: valueAt(4, 2),
     [at("aboveRevision")]: valueAt(5, 2),
@@ -972,11 +977,11 @@ test("a value kept by the opening is given as it was stored, whatever it says of
 test("a value whose character or program the loaded game once gave and no longer holds is kept where the side the game still holds is at or above it, and so is a value or a key of no form of the cache's", () => {
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
   const storage = mapStorage({
-    "loop2-judging-3|acct-1|1000|9|1|forest": valueAt(0, 9),
-    "loop2-judging-3|acct-1|1000|1|9|forest": valueAt(9, 1),
-    "loop2-judging-3|acct-1|1000|1|1|broken": "not a value",
-    "loop2-judging-3|acct-1|1000|1|forest": valueAt(9, 9),
-    "loop2-judging-3|acct-1|1000|1|1|forest|more": valueAt(9, 9),
+    "loop2-judging-4|acct-1|1000|9|1|forest": valueAt(0, 9),
+    "loop2-judging-4|acct-1|1000|1|9|forest": valueAt(9, 1),
+    "loop2-judging-4|acct-1|1000|1|1|broken": "not a value",
+    "loop2-judging-4|acct-1|1000|1|forest": valueAt(9, 9),
+    "loop2-judging-4|acct-1|1000|1|1|forest|more": valueAt(9, 9),
   });
   const before = keysOfStorage(storage);
   // The character 1 and program 1 stand at 0 and 1 in the loaded game, which has given the numbers up to
@@ -994,7 +999,7 @@ test("a value whose character or program the loaded game once gave and no longer
 
 test("a value whose program the loaded game no longer holds is removed where its generation stands above its character's, and one whose character it no longer holds where its content revision stands above its program's", () => {
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
-  const at = (ids) => `loop2-judging-3|acct-1|1000|${ids}|forest`;
+  const at = (ids) => `loop2-judging-4|acct-1|1000|${ids}|forest`;
   const storage = mapStorage({
     [at("1|9")]: valueAt(0, 2),
     [at("1|8")]: valueAt(0, 1),
@@ -1027,17 +1032,17 @@ const NEVER_GIVEN = [
 for (const [name, numbers] of NEVER_GIVEN) {
   test(`a value under ${name} is removed at the opening, and the value of the game's own triple stays`, () => {
     // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
-    const stale = `loop2-judging-3|acct-1|1000|${numbers}|forest`;
+    const stale = `loop2-judging-4|acct-1|1000|${numbers}|forest`;
     const storage = mapStorage({
       [LAS_KEY]: valueAt(0, 1),
       [stale]: valueAt(0, 1),
-      "loop2-judging-3|acct-2|1000|2|2|forest": valueAt(0, 1),
+      "loop2-judging-4|acct-2|1000|2|2|forest": valueAt(0, 1),
     });
     // The loaded game holds character 1 and program 1 and gives 2 and 2 next.
     const cache = open(storage);
     assert.deepEqual(keysOfStorage(storage), [
       LAS_KEY,
-      "loop2-judging-3|acct-2|1000|2|2|forest",
+      "loop2-judging-4|acct-2|1000|2|2|forest",
     ]);
     assert.deepEqual(cache.read(LAS), VALID_RECORD);
   });
@@ -1046,15 +1051,15 @@ for (const [name, numbers] of NEVER_GIVEN) {
 test("a value whose program or character number is not written as the cache writes a number is left by the opening, and reads as none", () => {
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
   const storage = mapStorage({
-    "loop2-judging-3|acct-1|1000|02|1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|1|2.0|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|-3|1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|+3|1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|1e3|1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|1|0x10|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000||1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|1| 5|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|9|1|broken": "not a value",
+    "loop2-judging-4|acct-1|1000|02|1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|1|2.0|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|-3|1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|+3|1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|1e3|1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|1|0x10|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000||1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|1| 5|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|9|1|broken": "not a value",
   });
   const before = keysOfStorage(storage);
   const cache = open(storage);
@@ -1066,9 +1071,9 @@ test("the values of a game that lost a save are dropped for the numbers its next
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
   // A page closed while its save failed: program 2 and character 2 were made and judged, then lost.
   const storage = mapStorage({
-    "loop2-judging-3|acct-1|1000|1|2|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|2|1|forest": valueAt(0, 1),
-    "loop2-judging-3|acct-1|1000|2|2|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|1|2|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|2|1|forest": valueAt(0, 1),
+    "loop2-judging-4|acct-1|1000|2|2|forest": valueAt(0, 1),
   });
   const reloaded = open(storage);
   // The page then makes program 2 (revision 0) and character 2 (generation 1) again.

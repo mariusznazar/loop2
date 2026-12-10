@@ -72,9 +72,9 @@ export type RecordCreature = {
   readonly strikeDamage: number;
 };
 
-// The stored form is version 3; the key names it. A key of another version never matches the prefix,
+// The stored form is version 4; the key names it. A key of another version never matches the prefix,
 // since the prefix ends with the separator right after the version.
-const KEY_PREFIX = "loop2-judging-3|";
+const KEY_PREFIX = "loop2-judging-4|";
 const SEPARATOR = "|";
 // A valid value holds twelve letters, a short list of the data's items, a fingerprint and three numbers,
 // well under this; a longer one is no value of the cache's and is not parsed.
@@ -85,7 +85,7 @@ const FIELDS = [
   "revision",
   "fingerprint",
   "generation",
-  "gearChanges",
+  "judgingResets",
 ] as const;
 // The record is a second family of keys with a version of its own (D-441): the version stands in the key,
 // right before the separator, so a key of another version or of the judgings never matches the prefix.
@@ -173,7 +173,7 @@ function readEquipment(list: unknown): TripEntry[] | null {
 }
 
 /** What a stored judging holds: the record and the count of the player's judging resets it read (D-463). */
-type HeldJudging = { record: JudgingRecord; gearChanges: number };
+type HeldJudging = { record: JudgingRecord; judgingResets: number };
 
 /**
  * The judging a stored value holds, or null where the value is not the form the cache writes: too long,
@@ -207,7 +207,7 @@ function readValue(value: unknown): HeldJudging | null {
     !isCount(held.revision, 0) ||
     !isContentFingerprint(held.fingerprint) ||
     !isCount(held.generation, 1) ||
-    !isCount(held.gearChanges, 0)
+    !isCount(held.judgingResets, 0)
   )
     return null;
   return {
@@ -218,12 +218,12 @@ function readValue(value: unknown): HeldJudging | null {
       contentFingerprint: held.fingerprint,
       generation: held.generation,
     },
-    gearChanges: held.gearChanges,
+    judgingResets: held.judgingResets,
   };
 }
 
 /** The stored value of a judging: the equipment in the order of the data's items, the results one letter each. */
-function writeValue({ record, gearChanges }: HeldJudging): string {
+function writeValue({ record, judgingResets }: HeldJudging): string {
   const equipment = [...record.equipment]
     .sort((a, b) => ITEM_ORDER.indexOf(a.item) - ITEM_ORDER.indexOf(b.item))
     .map(({ item, count }) => [item, count]);
@@ -233,7 +233,7 @@ function writeValue({ record, gearChanges }: HeldJudging): string {
     revision: record.contentRevision,
     fingerprint: record.contentFingerprint,
     generation: record.generation,
-    gearChanges,
+    judgingResets,
   });
 }
 
@@ -405,7 +405,7 @@ function isAboveLoaded(
   const ids = triple.split(SEPARATOR);
   const held = readValue(value);
   if (ids.length !== 3 || held === null) return false;
-  const { record, gearChanges } = held;
+  const { record, judgingResets } = held;
   if (
     isNotBelow(ids[0], state.nextCharacterId) ||
     isNotBelow(ids[1], state.nextProgramId)
@@ -416,7 +416,7 @@ function isAboveLoaded(
   return (
     (character !== undefined &&
       (record.generation > character.generation ||
-        gearChanges > character.judgingResets)) ||
+        judgingResets > character.judgingResets)) ||
     (saved !== undefined && record.contentRevision > saved.contentRevision)
   );
 }
@@ -520,7 +520,7 @@ export function openJudgingCache(opening: JudgingCacheOpening): JudgingCache {
       if (held === null) return null;
       // The judging stands only while its character has the count it read (D-463); a value left in the
       // storage that no longer stands is neither removed nor given.
-      return judgingResetsOf(state, ids.characterId) === held.gearChanges
+      return judgingResetsOf(state, ids.characterId) === held.judgingResets
         ? copyOf(held.record)
         : null;
     },
@@ -528,7 +528,7 @@ export function openJudgingCache(opening: JudgingCacheOpening): JudgingCache {
       const key = keyOf(accountId, madeAtMs, ids);
       const held = {
         record: copyOf(record),
-        gearChanges: judgingResetsOf(state, ids.characterId) ?? 0,
+        judgingResets: judgingResetsOf(state, ids.characterId) ?? 0,
       };
       if (storage !== null && writeTo(storage, key, writeValue(held))) {
         memory.delete(key);
