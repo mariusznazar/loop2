@@ -1,7 +1,7 @@
 // The judging cache of the browser view (D-441), at its trust boundary: the one module that reads and
 // writes the judgings the browser remembers, in values that anyone with the browser can write. The
 // storage is a stand-in the case gives: one backed by a map, one that refuses its writes, one whose every
-// call throws, and none. The keys and values written by hand below are the stored form of version 3 of
+// call throws, and none. The keys and values written by hand below are the stored form of version 4 of
 // the cache; a later change of that form raises its version, so these literals are the contract with
 // what a browser already holds.
 import assert from "node:assert/strict";

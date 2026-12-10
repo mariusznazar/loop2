@@ -20,6 +20,9 @@ const WOLF_HURT = { kind: "opponentHealthBelow", value: 24 };
 // Holds once the wolf's blows have taken the character below 92: from the second turn on, when the
 // first turn's blow of 7 leaves 93 and the second turn's blow after a dodge of 5 leaves 91.
 const SELF_HURT = { kind: "healthBelow", value: 92 };
+// Holds once a spell has taken nature energy from the 100 a map run starts with.
+const ENERGY_SPENT = { kind: "natureEnergyBelow", value: 100 };
+const GALE = { kind: "gale" };
 const STICK_STRIKE = { kind: "strike", item: "stick" };
 const KICK = { kind: "kick" };
 const DODGE = { kind: "dodge" };
@@ -41,7 +44,7 @@ function fighting(rules, skills = {}) {
   };
 }
 
-/** The damage of the wolf's strikes in its first turns, its dodges as `null`. */
+/** The damage of the wolf's strikes in its first turns, a turn with no strike of it as `null`. */
 function wolfBlows(result, turns) {
   return result.exchanges
     .slice(0, turns)
@@ -123,18 +126,42 @@ test("„Uderz” with „Parowanie” after „Odskocz” replaces the dodge's 
   assert.equal(result.practice.dodging, 1);
 });
 
-test("„Uderz” with no rank of „Parowanie” after „Odskocz” leaves the dodge's reduction waiting", () => {
-  // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike, and with no rank of their branch they set nothing and leave a waiting one"
-  // Catches a strike that clears the waiting reduction of a dodge without a bought rank of its branch: the
-  // wolf's third blow would be 7 instead of 7 with the dodge's pending reduction already consumed at the second.
-  const { run, program } = fighting([
-    { condition: SELF_HURT, action: STICK_STRIKE },
-    { condition: ALWAYS, action: DODGE },
-  ]);
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 2, 7]);
-  assert.equal(result.practice.dodging, 1);
-});
+// „Zawierucha” takes the wolf's next two actions, so a reduction „Odskocz” set still waits when the blow
+// of the next turn comes: the wolf strikes in the first turn and the character casts „Zawierucha”; in the
+// second the character dodges, and its „Kontra” takes the wolf from 24 to 22, which the rule of the blow
+// reads; in the third the blow comes with the dodge's reduction of 5 waiting; in the fourth the wolf
+// strikes 7 - 5 = 2 and the dodge gives its practice.
+for (const [name, blow] of [
+  ["„Uderz” with no rank of „Parowanie”", STICK_STRIKE],
+  ["„Kopnij” with no rank of „Podcięcie”", KICK],
+]) {
+  test(`${name} after „Odskocz” leaves the dodge's reduction waiting`, () => {
+    // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike, and with no rank of their branch they set nothing and leave a waiting one."
+    // Catches a blow with no rank of its branch that clears the waiting reduction or its source: the
+    // wolf's blow of the fourth turn would be 7, or give no practice of the dodge.
+    const { run, program } = fighting(
+      [
+        { condition: WOLF_HURT, action: blow },
+        { condition: ENERGY_SPENT, action: DODGE },
+        { condition: ALWAYS, action: GALE },
+      ],
+      {
+        ...skillsWith("dodging", { counter: 1 }),
+        ...skillsWith("gustSpell", { galeOpening: 1 }),
+      },
+    );
+    const result = resolveCombat(run, "wolf", program);
+    assert.deepEqual(
+      result.exchanges
+        .slice(0, 3)
+        .map((exchange) => exchange.characterAction.action),
+      [GALE, DODGE, blow],
+      "precondition: the blow comes with the dodge's reduction waiting",
+    );
+    assert.deepEqual(wolfBlows(result, 4), [7, null, null, 2]);
+    assert.equal(result.practice.dodging, 1);
+  });
+}
 
 test("„Kopnij” with „Podcięcie” after „Odskocz” replaces the dodge's reduction and gives no dodge practice", () => {
   // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"

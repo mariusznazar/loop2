@@ -29,7 +29,11 @@ import {
 import { deleteProgram, editProgram } from "../../dist/browser/sim/programs.js";
 import { mixSeed, nextSeed } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
+import {
+  branchRank,
+  buyBranch,
+  takeBackBranch,
+} from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
@@ -579,6 +583,31 @@ test("a rank bought during an earning loop reaches the next map run and not the 
   const next = passedAndEnded(oneShort(bought)).state;
   assert.equal(branchRank(next.loops[1].run.character.skills, "patrol"), 1);
   assert.equal(next.loops[1].run.minute, 0);
+});
+
+// D-492: a rank taken back during the earning loop stops acting from the next map run; the one going on
+// keeps the skills of its start.
+test("a rank taken back during an earning loop leaves the next map run and stays in the one going on", () => {
+  // decision: D-492 "A rank taken back stops acting from the character's next map run, as a bought rank starts acting from it."
+  let state = looping(EMPTY);
+  state = changing(state, 1, {
+    skills: {
+      ...ala(state).skills,
+      smallItemGathering: { practice: 160, ranks: {} },
+    },
+  });
+  const bought = buyBranch(state, 1, "patrol").state;
+  const holding = passedAndEnded(oneShort(bought)).state;
+  assert.equal(
+    branchRank(holding.loops[1].run.character.skills, "patrol"),
+    1,
+    "precondition: the map run going on started with the rank",
+  );
+  const taken = takeBackBranch(holding, 1, "patrol").state;
+  assert.equal(branchRank(ala(taken).skills, "patrol"), 0);
+  assert.equal(branchRank(taken.loops[1].run.character.skills, "patrol"), 1);
+  const next = passedAndEnded(oneShort(taken)).state;
+  assert.equal(branchRank(next.loops[1].run.character.skills, "patrol"), 0);
 });
 
 // D-119: a character's repertoire comes from the branches that character has bought, so it is

@@ -228,7 +228,7 @@ test("a second „Zawierucha” sets the lost turns back to two, and each lost t
   assert.equal(result.practice.gustSpell, 3);
 });
 
-test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brought to 0 counted, and Otulina takes no damage off", () => {
+test("with „Druga skóra” the third bite breaks Otulina, a bite the dodge and the shield brought to 0 counted, and Otulina takes no damage off", () => {
   // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
   // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”"

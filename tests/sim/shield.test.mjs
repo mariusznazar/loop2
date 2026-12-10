@@ -115,6 +115,21 @@ test("the dodge of 6 from the rank of „Zwinny odskok” with a shield of 2 flo
   assert.deepEqual(result.gearPieces.secondHand, shield(100, 2, 40));
 });
 
+// The data give „Zwinny odskok” one rank, so no purchase makes a dodge that takes a whole bite; two ranks
+// written into the skills make a dodge of 7, the wolf's whole blow.
+test("a blow that a dodge brought to 0 wears no shield, with ranks of „Zwinny odskok” above what the data allow", () => {
+  // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
+  // Catches a shield worn by a blow of the creature that the dodge took whole.
+  const skills = { dodging: { practice: 15, ranks: { agileDodge: 2 } } };
+  const run = fighting(DODGE, { worn: shield(100), skills });
+  const result = resolveCombat(run, "wolf", DODGE);
+
+  assert.equal(result.exchanges[1].creatureAction.damage, 0);
+  assert.equal(result.characterHealth, 95);
+  // Only the first strike, which met no dodge, reached the shield.
+  assert.deepEqual(result.gearPieces.secondHand, shield(100, 2, 1));
+});
+
 test("bites reduced by a shield with no dodge add no practice of „Unik przed ciosem”", () => {
   // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike."
   // The shield takes 2 of each of the wolf's six bites; no dodge removes any of it, so the practice stays at 0.

@@ -254,7 +254,7 @@ test("a value under a key of version 2 is neither read, written nor removed, at 
     for (const [key, value] of Object.entries(old))
       assert.equal(storage.held.get(key), value, key);
   }
-  // A value of version 2 put under the key of version 3 holds no count and shows nothing.
+  // A value of version 2 put under the key of version 4 holds no count and shows nothing.
   const storage = mapStorage({ [ALA_KEY]: version2 });
   assert.equal(open(storage).read(ALA), null);
   assert.equal(storage.held.get(ALA_KEY), version2);

@@ -5,7 +5,7 @@
 // the game's functions: a character created, the ranks bought with `buyBranch`, the map run sent, the earning
 // loop started and the encounter resolved by `resolveCombat`; the crafted documents change one number of a
 // saved copy. The expectations come from the data: the dodging thresholds 4, 15, 35 and 65 give the levels 2 to
-// 5, „Kontra” sits in the tier of level 4 and costs 2 for its one rank (D-496, D-498), and the wolf of Las lets
+// 5, „Kontra” sits in the tier of level 4 and costs 2 for each of its two ranks (D-496, D-498), and the wolf of Las lets
 // a dodge take 5 off its strike (D-144).
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -187,10 +187,9 @@ test("a rank above the level of its tier is refused as shape at the character of
   );
 });
 
-// Catches a load that admits the map run's character's ranks the team's character lacks: after a take-back
-// the map run waits with the rank it had, and its practice still reaches the tier.
+// Catches a load that refuses a rank of the map run's character that the team's character lacks: after a
+// take-back the map run waits with the rank it had, and its practice still reaches the tier.
 test("a map run's character whose ranks differ from the team's is admitted where its practice reaches the tier", () => {
-  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
   const state = dodgingRun({ practice: 35, counter: false });
   assertLoads(
     "the map run's character with no rank, the team's with none",
@@ -226,7 +225,6 @@ test("a dodge that deals damage is refused as shape where the map run's characte
 // Catches a load that refuses every dodge of a combat record, or the dodge that deals no damage, where no
 // rank of „Kontra” is bought: a dodge that deals nothing is what the game gives there.
 test("a dodge that deals no damage is admitted where no „Kontra” is bought", () => {
-  // decision: D-144 "„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand"
   const state = dodgingRun({ practice: 65, counter: false, encounter: true });
   assert.ok(
     dodgeTurns(documentOf(state).game).every(
@@ -240,7 +238,6 @@ test("a dodge that deals no damage is admitted where no „Kontra” is bought",
 // Catches a load that compares the damage of a dodge with the ranks bought, or refuses an amount the game
 // would not give: any damage from 0 is admitted where „Kontra” is bought, with a shield or without.
 test("a dodge's damage is admitted for any amount where „Kontra” is bought, with a shield or without", () => {
-  // decision: D-144 "„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand"
   const state = dodgingRun({ practice: 65, counter: true, encounter: true });
   const document = documentOf(state);
   const withDamage = (amount) =>
