@@ -5,7 +5,7 @@
  * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
  * pkt” where points wait. The trees stand folded at each building of the screen; a click on a tree's
  * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
- * to its branches, each with its words and „Kup”. Which trees stand open is this section's own state.
+ * to its branches, each with its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
  * that a rank bought acts from the character's next map run and not from „Restart” (D-287, D-200).
  * Nothing runs when the module is imported.
@@ -13,7 +13,7 @@
 import { useState, type CSSProperties } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import { BRANCHES, type BranchId, type SkillId } from "../sim/data/skills.js";
-import { branchRank, skillProgress } from "../sim/skills.js";
+import { branchRank, skillProgress, tierReached } from "../sim/skills.js";
 import type { Character, MapRun, Practice } from "../sim/types.js";
 import { branchText, treeRow } from "./character-skills.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -32,22 +32,27 @@ export type CharacterTreesProps = {
   /** Whether the game takes a purchase now; a manual map run that goes on stops it (D-200). */
   purchaseOpen: boolean;
   onBuy: (branch: BranchId) => void;
+  /** Takes back the last bought rank of a branch (D-492); the page refuses it where the game does. */
+  onTakeBack: (branch: BranchId) => void;
 };
 
 /**
- * The branches of an open tree, each with its words and „Kup”, which no point, a full branch or a
- * manual map run going on stops.
+ * The branches of an open tree, each with its words, „Kup” and „Cofnij”. „Kup” stays inactive where no
+ * point, a full branch, a tier the level does not reach or a manual map run going on stops it; „Cofnij”
+ * stays inactive at a branch with no bought rank and where the purchases are closed (D-199, D-492).
  */
 function Branches({
   character,
   tree,
   purchaseOpen,
   onBuy,
+  onTakeBack,
 }: {
   character: Character;
   tree: SkillId;
   purchaseOpen: boolean;
   onBuy: (branch: BranchId) => void;
+  onTakeBack: (branch: BranchId) => void;
 }) {
   return (
     <div className="character-branches">
@@ -55,18 +60,26 @@ function Branches({
         .filter((branch) => BRANCHES[branch].skill === tree)
         .map((branch) => {
           const costs: readonly number[] = BRANCHES[branch].costs;
-          const cost = costs[branchRank(character.skills, branch)];
+          const rank = branchRank(character.skills, branch);
+          const cost = costs[rank];
           const unaffordable =
             cost === undefined ||
             skillProgress(character.skills, tree).points < cost;
+          const locked = !tierReached(character.skills, branch);
           return (
             <div key={branch} className="character-screen-branch">
               <span>{branchText(character, branch)}</span>
               <ReactButton
                 text="Kup"
                 label={`Kup: ${BRANCHES[branch].name}`}
-                disabled={!purchaseOpen || unaffordable}
+                disabled={!purchaseOpen || locked || unaffordable}
                 onClick={() => onBuy(branch)}
+              />
+              <ReactButton
+                text="Cofnij"
+                label={`Cofnij: ${BRANCHES[branch].name}`}
+                disabled={!purchaseOpen || rank === 0}
+                onClick={() => onTakeBack(branch)}
               />
             </div>
           );
@@ -83,6 +96,7 @@ export function CharacterTrees({
   run,
   purchaseOpen,
   onBuy,
+  onTakeBack,
 }: CharacterTreesProps) {
   const [open, setOpen] = useState<readonly SkillId[]>([]);
   const toggle = (id: SkillId) =>
@@ -137,6 +151,7 @@ export function CharacterTrees({
                   tree={id}
                   purchaseOpen={purchaseOpen}
                   onBuy={onBuy}
+                  onTakeBack={onTakeBack}
                 />
               ) : null}
             </li>

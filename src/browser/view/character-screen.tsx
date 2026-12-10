@@ -12,7 +12,7 @@
  * boundary, `createCharacterScreen` (D-36): an element of its own for the page to place, a first render
  * that is synchronous, `update(props)` and `dispose()`. The page calls them from an event handler or the
  * continuation of an answer, never from render or an effect. Its acts go to the page through `onBuy` for a
- * purchase, `onStop` for a stop, and, for the gear, `onPutOn` and `onTakeOff`:
+ * purchase, `onTakeBack` for the take-back of a rank (D-492), `onStop` for a stop, and, for the gear, `onPutOn` and `onTakeOff`:
  * putting a piece of the chest on a slot and taking the piece of a slot off (D-461). Nothing runs when the
  * module is imported.
  */
@@ -52,6 +52,8 @@ export type CharacterScreenProps = {
 export type CharacterScreenOptions = {
   /** Called when the player buys a branch rank of the character. */
   onBuy: (branch: BranchId) => void;
+  /** Called when the player takes back the last bought rank of a branch of the character (D-492). */
+  onTakeBack: (branch: BranchId) => void;
   /** Called when the player stops the character's earning loop. */
   onStop: () => void;
   /** Called when the player picks an item of the chest for a slot of the character's gear (D-461). */
@@ -79,6 +81,7 @@ type CharacterViewProps = Omit<CharacterScreenOptions, "props"> & {
 /** The screen: the character's facts, frame and gear section with its figure on the left, its skills on the right. */
 function CharacterView({
   onBuy,
+  onTakeBack,
   onStop,
   onPutOn,
   onTakeOff,
@@ -201,6 +204,7 @@ function CharacterView({
             run={state.run?.character.id === characterId ? state.run : null}
             purchaseOpen={purchaseOpen(state)}
             onBuy={onBuy}
+            onTakeBack={onTakeBack}
           />
         )}
       </div>
@@ -227,6 +231,7 @@ export function createCharacterScreen(
       root.render(
         <CharacterView
           onBuy={options.onBuy}
+          onTakeBack={options.onTakeBack}
           onStop={options.onStop}
           onPutOn={options.onPutOn}
           onTakeOff={options.onTakeOff}

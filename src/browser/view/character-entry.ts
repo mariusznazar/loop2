@@ -5,7 +5,7 @@
  */
 import { putOnPiece, takeOffPiece } from "../sim/gear.js";
 import { stopLoop } from "../sim/loop.js";
-import { buyBranch } from "../sim/skills.js";
+import { buyBranch, takeBackBranch } from "../sim/skills.js";
 import { createCharacterScreen } from "./character-screen.js";
 import type { ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
@@ -41,6 +41,12 @@ export function createCharacterEntry(
         onBuy(branch) {
           store.actWithoutCatchUp((take) =>
             take(buyBranch(store.get(), characterId, branch)),
+          );
+        },
+        // A take-back does not catch up time either (D-04); the game refuses it where it refuses a purchase.
+        onTakeBack(branch) {
+          store.actWithoutCatchUp((take) =>
+            take(takeBackBranch(store.get(), characterId, branch)),
           );
         },
         onStop() {

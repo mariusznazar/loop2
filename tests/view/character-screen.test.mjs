@@ -17,7 +17,7 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
@@ -94,6 +94,9 @@ async function mount({ root }, props) {
       },
       onStop: () => {
         calls.push(["stop"]);
+      },
+      onTakeBack: (branch) => {
+        calls.push(["takeBack", branch]);
       },
       props,
     });
@@ -516,6 +519,114 @@ test("a purchase leaves focus on its button, which stays buyable after it", asyn
       "2 points left still buy the next rank at 1",
     );
     assert.equal(globalThis.document.activeElement, step);
+  });
+});
+
+/** The state given with the character of ID holding `branch` bought in its skill `skill`, by its rank alone. */
+function withRank(state, skill, branch) {
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) =>
+        character.id === ID
+          ? {
+              ...character,
+              skills: {
+                ...character.skills,
+                [skill]: {
+                  ...character.skills[skill],
+                  ranks: { [branch]: 1 },
+                },
+              },
+            }
+          : character,
+      ),
+    },
+  };
+}
+
+// D-199, D-492. Catches „Cofnij” missing beside „Kup”, standing at a branch only once it has a rank,
+// inactive at a branch with a bought rank, and a take-back that does not reach the page or does not give
+// the points back.
+test("„Cofnij” stands beside „Kup” at every branch, inactive with no rank bought and active with one, and takes the rank back", async () => {
+  // decision: D-199 "„Cofnij”, which takes back the last bought rank of the branch (D-492), is an ordinary button beside „Kup”, standing at every branch and disabled at a branch with no bought rank and wherever the game refuses a purchase (D-200)."
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  await withPage(async (page) => {
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
+    const { screen, calls } = await mount(page, propsOf(state));
+    await openTree(page.root, "Eksploracja");
+    const back = buttonLabelled(page.root, "Cofnij: Zwiad");
+    assert.ok(back, "„Cofnij” stands at every branch");
+    assert.equal(back.textContent, "Cofnij");
+    assert.equal(
+      back.parentElement,
+      buttonLabelled(page.root, "Kup: Zwiad").parentElement,
+      "„Cofnij” stands beside „Kup”",
+    );
+    assert.equal(back.disabled, true, "no rank bought, nothing to take back");
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Wprawny krok").disabled,
+      true,
+    );
+    state = buyBranch(state, ID, "scout").state;
+    await inAct(() => screen.update(propsOf(state)));
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Zwiad").disabled,
+      false,
+      "a bought rank can be taken back",
+    );
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(calls, [["takeBack", "scout"]]);
+    state = takeBackBranch(state, ID, "scout").state;
+    await inAct(() => screen.update(propsOf(state)));
+    assert.equal(buttonLabelled(page.root, "Cofnij: Zwiad").disabled, true);
+    assert.equal(
+      buttonLabelled(page.root, "Kup: Zwiad").disabled,
+      false,
+      "the 3 points come back, so Zwiad is buyable again",
+    );
+  });
+});
+
+// D-492, D-200. Catches „Cofnij” active while the map run goes on, which the game refuses, and „Cofnij”
+// inactive beside a map run that waits in a pause, which the game allows.
+test("„Cofnij” is inactive while the map run goes on, and active beside a map run that waits in a pause", async () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”, and „Restart” then starts with the skills of the map run it replaces, or, after a death that took the character's practice and ranks, with what the character was left with, so not with a rank bought in that wait; while a manual map run goes on, neither paused nor ended, the game refuses a purchase."
+  await withPage(async (page) => {
+    const running = withRank(alaRunningBesideOla(), "exploration", "scout");
+    const { screen, calls } = await mount(page, propsOf(running));
+    await openTree(page.root, "Eksploracja");
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Zwiad").disabled,
+      true,
+      "the map run goes on, so the game refuses the take-back",
+    );
+    const waiting = setPaused(running, true).state;
+    await inAct(() => screen.update(propsOf(waiting)));
+    assert.equal(buttonLabelled(page.root, "Cofnij: Zwiad").disabled, false);
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(calls, [["takeBack", "scout"]]);
+  });
+});
+
+// D-199, D-494. Catches „Kup” active at a branch whose tier the character's level of its skill does not
+// reach, while its points would buy it.
+test("„Kup” is inactive at a branch whose tier the level of its skill does not reach, though its points would buy it", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    // 100 practice is level 4, below Zwiad's tier 5, while its 3 points are enough for its cost.
+    await mount(
+      page,
+      propsOf(withTrees(knowingExplorationAt(100), ["exploration"])),
+    );
+    await openTree(page.root, "Eksploracja");
+    assert.equal(buttonLabelled(page.root, "Kup: Zwiad").disabled, true);
+    assert.equal(
+      buttonLabelled(page.root, "Kup: Wprawny krok").disabled,
+      false,
+    );
   });
 });
 
