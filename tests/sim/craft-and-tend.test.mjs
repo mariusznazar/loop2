@@ -809,6 +809,7 @@ function withPieces(run, pieces) {
 test("the first gathered moss reveals the bandage and „Wytwórz”, and „Opatrz” and the condition „Zdrowie poniżej” stay hidden", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage, and the first piece of the bandage crafted brings „Opatrz”."
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
+  // decision: D-121 "The same event brings the condition „Mam co najmniej”."
   const state = prepared(START, (run) => ({
     tiles: run.tiles.map((tile) =>
       sameHex(tile.at, run.character.at)
@@ -826,7 +827,7 @@ test("the first gathered moss reveals the bandage and „Wytwórz”, and „Opa
       kind: "discovered",
       minute: 1,
       actions: ["pressure", "craft"],
-      conditions: [],
+      conditions: ["itemAtLeast"],
       items: ["bandage"],
       trees: ["tending"],
       creatures: [],
