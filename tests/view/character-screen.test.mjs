@@ -639,12 +639,12 @@ test("„Kup” or „Cofnij” that disables itself hands the focus to the othe
 
     back("Wprawny krok").focus();
     await press(back("Wprawny krok"));
-    assert.equal(back("Wprawny krok").disabled, true, "precondition");
+    assert.equal(back("Wprawny krok").disabled, true, "„Cofnij” closed");
     assert.equal(focused(), buy("Wprawny krok"));
 
     buy("Zwiad").focus();
     await press(buy("Zwiad"));
-    assert.equal(buy("Zwiad").disabled, true, "precondition");
+    assert.equal(buy("Zwiad").disabled, true, "„Kup” closed");
     assert.equal(focused(), back("Zwiad"));
   });
 });

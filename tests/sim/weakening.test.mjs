@@ -156,7 +156,7 @@ for (const [name, blow] of [
         .slice(0, 3)
         .map((exchange) => exchange.characterAction.action),
       [GALE, DODGE, blow],
-      "precondition: the blow comes with the dodge's reduction waiting",
+      "the blow comes after the dodge, its reduction still waiting",
     );
     assert.deepEqual(wolfBlows(result, 4), [7, null, null, 2]);
     assert.equal(result.practice.dodging, 1);
