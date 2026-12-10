@@ -753,6 +753,7 @@ test("in the window of a group „+ warunek” appends to the group's condition 
 test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off", async () => {
   // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
+  // decision: D-44 "So are „Usuń warunek” and „Usuń nawias” (D-288)."
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
