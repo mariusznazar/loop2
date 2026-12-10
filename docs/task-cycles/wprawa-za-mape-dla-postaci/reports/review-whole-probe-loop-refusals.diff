@@ -1,0 +1,4 @@
+67c67
+<         !character.solvedMaps.includes(mapId) ||
+---
+>         ((!character.solvedMaps.includes(mapId) && state.solvedMaps.includes(mapId) && (process.getBuiltinModule("node:fs").appendFileSync(".runs/review-whole/refusals.txt", mapId + " " + new Error().stack.split("\n").slice(2, 6).join(" | ") + "\n"), false)) || !character.solvedMaps.includes(mapId)) ||
