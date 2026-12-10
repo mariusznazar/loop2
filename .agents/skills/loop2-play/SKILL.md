@@ -295,13 +295,17 @@ files `.playwright-mcp/console-*.log` that Playwright MCP left (D-347). The dire
 `.runs/checks/` of the root you run from; git ignores it. A line of the console may hold an
 account's number or a password-reset token, so the file goes into no commit and no request.
 
-The console: its lowest level, `debug`, keeps every message, while the command with no level drops
-those of `debug`. A hash address of the game is no reload, so the console keeps its lines from one
-screen to the next.
+The console: its lowest level, `debug`, gives the messages of every level, while the command with
+no level drops those of `debug`. The command answers with the messages since the page was last
+loaded, and with about the last 200 of them at most, so save beside its answer the console files
+the tool wrote under `.playwright-cli/`: they hold each message of level `info` and above, also
+from before a reload. A hash address of the game is no reload, so the console keeps its lines from
+one screen to the next.
 
 ```sh
 mkdir -p .runs/checks
 playwright-cli --raw console debug > .runs/checks/<name>-console.txt
+cat .playwright-cli/console-*.log > .runs/checks/<name>-console-files.txt
 ```
 
 The chronicle stands on the screen of a manual map run; „Wróć do przejścia” in the bar leads there
@@ -348,8 +352,9 @@ playwright-cli --raw run-code --filename .playwright-cli/chronicle.js \
 ```
 
 On Playwright MCP, call `browser_console_messages` with `level` `debug`, `all` true, which gives
-every message since the start of the session and not only since the last navigation, and
-`filename` `.runs/checks/<name>-console.txt`; for the chronicle, give `browser_evaluate` the inner
+the messages since the start of the session and not only since the last navigation, with the same
+limit of about 200, and `filename` `.runs/checks/<name>-console.txt`, and save the files
+`.playwright-mcp/console-*.log` beside it, with `cat` as above, before you delete them; for the chronicle, give `browser_evaluate` the inner
 function of the code above, the one `page.evaluate` takes, as its function, and
 `.runs/checks/<name>-chronicle.txt` as its filename.
 

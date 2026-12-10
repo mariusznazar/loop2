@@ -1276,6 +1276,12 @@ The width media feature of CSS Media Queries Level 4 measures, for continuous me
 
 - **Source:** https://www.w3.org/TR/2026/CRD-mediaqueries-4-20260219/ § 4.1 width — "For continuous media, this is the width of the viewport (as described by CSS2, section 9.1.1 [CSS2]) including the size of a rendered scroll bar (if any)."; read 2026-11-22
 
+## playwright-console-log-files
+
+Playwright's browser tools append each console message of a page at their console level or above, `info` where none is set, to a console log file, under `.playwright-cli` for Playwright CLI and `.playwright-mcp` for Playwright MCP.
+
+- **Source:** https://raw.githubusercontent.com/microsoft/playwright/e8149b8257d32dcf8f72573ecc43e72439da7080/packages/playwright-core/src/tools/backend/tab.ts § Tab, constructor — "this._consoleLog = new LogFile(this.context, wallTime, 'console', 'Console');" · § Tab._handleConsoleMessage — "if (shouldIncludeMessage(this.context.config.console?.level, message.type))" · "this._consoleLog.appendLine(wallTime, message.toString());" · § shouldIncludeMessage — "return consoleMessageLevels.indexOf(messageLevel) <= consoleMessageLevels.indexOf(thresholdLevel || 'info');"; read 2026-12-10 · https://raw.githubusercontent.com/microsoft/playwright/e8149b8257d32dcf8f72573ecc43e72439da7080/packages/playwright-core/src/tools/backend/context.ts § outputDir — "const baseName = options.config.skillMode ? '.playwright-cli' : '.playwright-mcp';"; read 2026-12-10
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

@@ -2114,7 +2114,7 @@ task cycle, where it lives until the end of the task's cycle, and only after tha
 files `.playwright-mcp/console-*.log` that Playwright MCP left.
 
 - **Scope:** browser-view, agent-workflow
-- **Based on:** playwright-cli-console-messages · TODO — Playwright CLI 0.1.22 writing every console line to `.playwright-cli/console-*.log` and Playwright MCP writing `.playwright-mcp/console-*.log`, read in the code of `playwright-core` and in a trial on 2026-12-09, with no source in the tools' documentation
+- **Based on:** playwright-cli-console-messages · playwright-console-log-files
 - **Relations:** derives from D-417 · derives from D-323 · derives from D-253
 - **Verification:** tests: an exception in the game, an error or a rejection no code handled,
   showing on the screen as the sentence of D-323 and leaving its line in the console. An agent
