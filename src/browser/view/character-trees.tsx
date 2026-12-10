@@ -12,7 +12,7 @@
  * not from „Restart” (D-287, D-200).
  * Nothing runs when the module is imported.
  */
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import type { BranchId, SkillId } from "../sim/data/skills.js";
 import { skillProgress } from "../sim/skills.js";
@@ -43,7 +43,8 @@ export type CharacterTreesProps = {
  * the count, its description, „teraz → po kupnie” at a branch with a number, its price until it is
  * fully bought, „Kup” and „Cofnij”. „Kup” stays inactive where no point, a full branch, a tier the
  * level does not reach or a manual map run going on stops it; „Cofnij” stays inactive at a branch with
- * no bought rank and where the purchases are closed (D-199, D-492).
+ * no bought rank and where the purchases are closed (D-199, D-492). A button that held the focus and
+ * disables itself by its own act hands the focus to the other button of the tile.
  */
 function BranchTile({
   card,
@@ -60,6 +61,18 @@ function BranchTile({
   onTakeBack: () => void;
 }) {
   const unaffordable = card.price === null || points < card.price;
+  const buy = useRef<HTMLButtonElement>(null);
+  const takeBack = useRef<HTMLButtonElement>(null);
+  // The act draws the screen anew before it returns, so the pressed button then shows whether it stands.
+  const act = (
+    pressed: HTMLButtonElement,
+    other: RefObject<HTMLButtonElement | null>,
+    send: () => void,
+  ) => {
+    const held = pressed.ownerDocument.activeElement === pressed;
+    send();
+    if (held && pressed.disabled) other.current?.focus();
+  };
   return (
     <div className="character-screen-branch">
       <div className="character-branch-head">
@@ -84,13 +97,15 @@ function BranchTile({
           text="Kup"
           label={`Kup: ${card.name}`}
           disabled={!purchaseOpen || !card.tierReached || unaffordable}
-          onClick={onBuy}
+          buttonRef={buy}
+          onClick={(event) => act(event.currentTarget, takeBack, onBuy)}
         />
         <ReactButton
           text="Cofnij"
           label={`Cofnij: ${card.name}`}
           disabled={!purchaseOpen || card.rank === 0}
-          onClick={onTakeBack}
+          buttonRef={takeBack}
+          onClick={(event) => act(event.currentTarget, buy, onTakeBack)}
         />
       </div>
     </div>

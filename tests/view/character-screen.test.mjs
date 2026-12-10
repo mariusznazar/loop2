@@ -606,6 +606,48 @@ test("„Cofnij” stands beside „Kup” at every branch, inactive with no ran
   });
 });
 
+// A button that disables itself by its own act would leave the keyboard's focus on the page. Catches a
+// focus lost after „Kup” or „Cofnij” disables itself, and one moved although the button still stands.
+test("„Kup” or „Cofnij” that disables itself hands the focus to the other button of its tile", async () => {
+  await withPage(async (page) => {
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
+    let screen = null;
+    const took = (result) => {
+      state = result.state;
+      screen.update(propsOf(state));
+    };
+    await inAct(() => {
+      screen = createCharacterScreen({
+        onBuy: (branch) => took(buyBranch(state, ID, branch)),
+        onTakeBack: (branch) => took(takeBackBranch(state, ID, branch)),
+        onStop: () => {},
+        onPutOn: () => {},
+        onTakeOff: () => {},
+        props: propsOf(state),
+      });
+      page.root.append(screen.element);
+    });
+    await openTree(page.root, "Eksploracja");
+    const focused = () => globalThis.document.activeElement;
+    const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`);
+    const back = (name) => buttonLabelled(page.root, `Cofnij: ${name}`);
+
+    buy("Wprawny krok").focus();
+    await press(buy("Wprawny krok"));
+    assert.equal(focused(), buy("Wprawny krok"), "„Kup” still stands");
+
+    back("Wprawny krok").focus();
+    await press(back("Wprawny krok"));
+    assert.equal(back("Wprawny krok").disabled, true, "precondition");
+    assert.equal(focused(), buy("Wprawny krok"));
+
+    buy("Zwiad").focus();
+    await press(buy("Zwiad"));
+    assert.equal(buy("Zwiad").disabled, true, "precondition");
+    assert.equal(focused(), back("Zwiad"));
+  });
+});
+
 // D-492, D-200. Catches „Cofnij” active while the map run goes on, which the game refuses, and „Cofnij”
 // inactive beside a map run that waits in a pause, which the game allows.
 test("„Cofnij” is inactive while the map run goes on, and active beside a map run that waits in a pause", async () => {

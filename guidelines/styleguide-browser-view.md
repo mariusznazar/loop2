@@ -1482,8 +1482,10 @@ wtedy nad „Umiejętnościami” prawego.
   D-200); przy przejściu, które czeka albo się skończyło, „Kup” działa (D-287). „Cofnij” stoi przy
   każdej gałęzi, także przy takiej, której stopnia nie kupiono, i jest wyłączone przy gałęzi bez
   kupionego stopnia oraz wszędzie tam, gdzie gra odmawia kupna (D-200): zdejmuje ostatni kupiony
-  stopień i zwraca punkty, których ten stopień kosztował, bez innego kosztu. W układzie telefonu
-  „Kup” i „Cofnij” trzymają cel dotyku `--touch-target-min`, a nic nie przewija się w bok.
+  stopień i zwraca punkty, których ten stopień kosztował, bez innego kosztu. Gdy „Kup” albo
+  „Cofnij” z fokusem klawiatury po naciśnięciu samo się wyłącza, fokus przechodzi na drugi przycisk
+  tego kafelka. W układzie telefonu „Kup” i „Cofnij” trzymają cel dotyku `--touch-target-min`, a nic
+  nie przewija się w bok.
 - Ekran nie wnosi nowej roli, wartości tokenu ani znaczenia roli.
 
 ### Program editor
