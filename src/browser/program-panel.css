@@ -424,7 +424,7 @@
  * labels of its fields, the names of the groups of actions and the time beside an action in
  * `text-label`; the sentence of the copy, an explanation, in `text-secondary`. One field at a time
  * shows its pick: the cells of the pick cell control in a grid of four to a line, the conditions in
- * two (`two-columns`, the number `columnsOf` in `rule-panel.tsx` gives), and every pick in two in the
+ * two (`two-columns`, the number `columnsOf` in `rule-pick.tsx` gives), and every pick in two in the
  * phone layout (the block `@media (width < 1280px)` below), the sections of the
  * conditions parted by a line in `divider`. Focus is the one :focus-visible rule of styles.css.
  */
@@ -577,6 +577,78 @@
 }
 
 /*
+ * The field „Warunek” as a list (D-288, D-306; styleguide rule "The window of a rule and of a rule
+ * group"), which `condition-field.tsx` draws. Over each list of two parts or more stands the switch
+ * „wszystkie / którykolwiek”, two shared buttons side by side as one button of two halves, their common
+ * edge one frame wide and the chosen half, selected in its group (D-44), drawn over the other so its
+ * frame in `selected` shows whole. Under it the parts, each after a column of one width that holds the
+ * word of the list's connective, „i” or „lub”, in `text-label`, the size of the row's text, so every
+ * part of one list starts at one place. A row is the shared button with the sentence of its condition,
+ * as wide as its list, its text at the left and breaking in its frame; the open one is selected in its
+ * group, and under it what it unfolds — its pick of a condition, its number and its target — stands
+ * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
+ * bracket, a list in a list, stands set in with a line at its left in `text-label`, the colour of the
+ * words of the connectives beside it (D-279).
+ */
+.condition-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-xs);
+}
+
+.condition-switch {
+  display: flex;
+}
+
+.condition-switch > .button + .button {
+  margin-left: calc(-1 * var(--frame-width));
+}
+
+.condition-switch > .button.selected {
+  position: relative;
+}
+
+.condition-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.condition-connective {
+  flex: none;
+  width: var(--space-2xl);
+  padding-top: calc(var(--space-2xs) + var(--frame-width));
+  font-size: var(--font-size-detail);
+  color: var(--text-label);
+}
+
+.condition-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.condition-body > .button {
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+.condition-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) 0 var(--space-s) var(--space-m);
+  border-left: var(--bar-width) solid var(--selected);
+}
+
+.condition-bracket {
+  padding-left: var(--space-m);
+  border-left: var(--bar-width) solid var(--text-label);
+}
+
+/*
  * The rows and headers of the rule list in the phone layout (D-396, D-288, D-296): a row of a rule and
  * the header of a group are controls the keyboard reaches, so each holds the touch target of the
  * minimum high and wide. A row is its text alone, and a header its text and „▾”, which folds the
@@ -592,7 +664,12 @@
  * The pick of the rule panel stands in two columns in every field, as the conditions do (D-290): four
  * to a line leave a cell about 70 px wide at a page area 360 px wide, too narrow for the word
  * „niewykupiona” of a greyed cell's reason, which breaks only between words (styles.css). The arrow
- * keys of the panel read the columns the grid draws (`rule-panel.tsx`).
+ * keys of the panel read the columns the grid draws (`drawnColumns` in `rule-pick.tsx`).
+ *
+ * The field „Warunek” in the phone layout: the halves of a switch share its width, the word of a
+ * connective stands at the middle of the touch target of its row, and what the open row unfolds takes
+ * the width of its list with the column of the words, so the cells of its pick are as wide as those of
+ * the other fields.
  */
 @media (width < 1280px) {
   .rule-list-header,
@@ -674,6 +751,20 @@
 
   .rule-panel-arrows {
     gap: var(--space-s);
+  }
+
+  .condition-switch > .button {
+    flex: 1 1 0;
+  }
+
+  .condition-connective {
+    width: calc(var(--space-xl) + var(--space-xs));
+    padding-top: calc((var(--touch-target-min) - 1lh) / 2);
+  }
+
+  .condition-open {
+    margin-left: calc(-1 * (var(--space-xl) + var(--space-xs)));
+    padding-left: var(--space-s);
   }
 }
 
