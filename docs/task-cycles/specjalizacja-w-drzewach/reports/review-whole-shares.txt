@@ -1,0 +1,15 @@
+Eksploracja: 7/11 = 64% sorted=true practicedStep:1 longStep:2 scout:5 waryStep:7
+Zbieranie małych przedmiotów: 7/11 = 64% sorted=true keenEye:1 fullHand:4 patrol:4 nimbleFingers:6
+Wytwarzanie ogniska: 7/11 = 64% sorted=true carefulFeeding:1 neatConstruction:2 quickFeeding:6
+Jedzenie: 5/7 = 71% sorted=true quickMeal:1 nourishingMeal:4
+Rzucanie czaru Płomyk: 5/8 = 63% sorted=true quickHand:1 cleanFlame:4 cheaperFlame:5
+Walka bronią jednoręczną: 6/9 = 67% sorted=true strongerStrike:1 parry:5
+Kopanie: 4/6 = 67% sorted=true heavierKick:1 legSweep:4
+Unik przed ciosem: 4/6 = 67% sorted=true agileDodge:1 counter:4
+Opatrywanie małych ran: 9/14 = 64% sorted=true strongerRoll:1 deftHand:1 pressure:2 quickHealing:4
+Wytwarzanie prostych narzędzi: 3/10 = 30% sorted=true strongBinding:1 nimbleHands:1 repair:4
+Rzucanie czaru Otulina: 6/9 = 67% sorted=true longerWrap:1 cheaperWrap:2 secondSkin:4 enduringWrap:6
+Rzucanie czaru Iskra: 5/8 = 63% sorted=true strongerSpark:1 cheaperSpark:4 firstBlow:5
+Rzucanie czaru Podmuch: 5/8 = 63% sorted=true cheaperGust:1 galeOpening:5 cheaperGale:6
+Rzucanie czaru Wyczucie: 6/9 = 67% sorted=true furtherSense:1 widerSense:3 cheaperSense:6
+Rzucanie czaru Odnowa: 5/8 = 63% sorted=true deeperRenew:1 quickRenew:5
