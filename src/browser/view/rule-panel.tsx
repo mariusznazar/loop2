@@ -8,7 +8,8 @@
  * right under the header and the sentence of D-302 and tells it each pick of an action. The panel
  * changes one program rule, or one rule group: for a rule its fields condition, number, target of the
  * condition, action and target of the action, each standing only where the rule has it; for a group
- * its name and its condition with the condition's number and target. One field at a time shows its
+ * its name and its condition with the condition's number and target; a condition that is a list of
+ * conditions has none of those three fields here. One field at a time shows its
  * pick, a grid of pick cells in the groups and sections of the data, the others their value, so the
  * pick comes in steps (D-282). Where the page gives it the setting of the switch „Opisy” (D-486), the
  * switch stands beside „✕” and, while on, each cell of a pick of an action, a condition and an item
@@ -35,6 +36,7 @@ import type {
   GameState,
   GroupId,
   ItemId,
+  JoinedCondition,
   Program,
   ResourceId,
 } from "../sim/types.js";
@@ -116,20 +118,32 @@ export type RulePanelHandlers = {
 /** „Zmiana zeruje passę tego przejścia.”: the panel of the copy says it, and nothing of the counts (D-302). */
 const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
 
+/**
+ * The condition whose fields the window shows: a condition of the closed list; null for a list of
+ * conditions, which has no field here.
+ */
+function shownCondition(
+  condition: JoinedCondition | undefined,
+): Condition | null {
+  return condition !== undefined && "kind" in condition ? condition : null;
+}
+
 /** The pick of `field` for a holder of `condition` and, for a rule, `action`; null where the field stands not. */
 function pickOf(
   state: GameState,
   field: RuleField,
-  condition: Condition,
+  condition: Condition | null,
   action: Action | null,
 ): FieldPick | null {
   switch (field) {
     case "condition":
-      return conditionPick(state, condition);
+      return condition === null ? null : conditionPick(state, condition);
     case "action":
       return action === null ? null : actionPick(state, action);
     case "conditionTarget":
-      return asSection(conditionTargetPick(state, condition));
+      return condition === null
+        ? null
+        : asSection(conditionTargetPick(state, condition));
     case "actionTarget":
       return action === null
         ? null
@@ -177,7 +191,7 @@ function cellTimes(
  */
 function cellDescriptions(
   field: RuleField,
-  condition: Condition,
+  condition: Condition | null,
 ): (value: string) => string | null {
   switch (field) {
     case "condition":
@@ -185,7 +199,7 @@ function cellDescriptions(
     case "action":
       return (value) => ACTIONS[value as Action["kind"]].description;
     case "conditionTarget":
-      if (condition.kind === "emptyPlace") return () => null;
+      if (condition?.kind === "emptyPlace") return () => null;
       return (value) => ITEMS[value as ItemId].description;
     case "actionTarget":
       return (value) => ITEMS[value as ItemId].description;
@@ -201,7 +215,7 @@ function cellDescriptions(
 type RuleTarget = {
   groupId: GroupId;
   index: number | null;
-  condition: Condition | undefined;
+  condition: Condition | null;
   action: Action | null;
 };
 
@@ -309,7 +323,7 @@ function GroupNameField({
 type FieldRowProps = {
   state: GameState;
   field: RuleField;
-  condition: Condition;
+  condition: Condition | null;
   action: Action | null;
   fields: RuleField[];
   active: RuleField;
@@ -345,7 +359,7 @@ function FieldRow({
 }: FieldRowProps) {
   const label = FIELD_LABELS[field];
   if (field === "number")
-    return (
+    return condition === null ? null : (
       <NumberRow
         label={label}
         condition={condition}
@@ -477,7 +491,8 @@ export function RulePanelView({
   const pendingFocus = useRef<RuleField | null>(null);
   const focusedKey = useRef<string | null>(null);
 
-  const pick = pickOf(state, active, condition ?? { kind: "always" }, action);
+  const single = shownCondition(condition);
+  const pick = pickOf(state, active, single, action);
   const flat = pick?.flatMap((section) => section.cells) ?? [];
   const chosenAt = flat.findIndex((cell) => cell.chosen);
   const tabbable =
@@ -525,7 +540,7 @@ export function RulePanelView({
     const next = changedProgram(
       state,
       program,
-      { groupId, index, condition, action },
+      { groupId, index, condition: single, action },
       field,
       value,
     );
@@ -588,7 +603,7 @@ export function RulePanelView({
           key={field}
           state={state}
           field={field}
-          condition={condition}
+          condition={single}
           action={action}
           fields={fields}
           active={active}

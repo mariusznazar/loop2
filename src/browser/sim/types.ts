@@ -39,7 +39,10 @@ export type Pace = (typeof BALANCE.paces)[number];
 /** Axial hex coordinates. */
 export type Hex = { q: number; r: number };
 
-/** A condition of a program rule or group; `value` is the number it compares with, on its kind's step. */
+/**
+ * A condition of the closed list, of a program rule, a rule group or a creature's rule; `value` is
+ * the number it compares with, on its kind's step.
+ */
 export type Condition =
   | { kind: "always" }
   | { kind: "hereBelow"; resource: ResourceId; value: number }
@@ -120,12 +123,16 @@ export type Action =
 export type RuleId = number;
 export type GroupId = number;
 
-export type ProgramRule = { id: RuleId; condition: Condition; action: Action };
+export type ProgramRule = {
+  id: RuleId;
+  condition: JoinedCondition;
+  action: Action;
+};
 
 export type RuleGroup = {
   id: GroupId;
   name: string;
-  condition: Condition;
+  condition: JoinedCondition;
   rules: ProgramRule[];
 };
 

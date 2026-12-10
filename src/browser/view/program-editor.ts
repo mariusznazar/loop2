@@ -31,6 +31,7 @@ import type {
   GameState,
   GroupId,
   ItemId,
+  JoinedCondition,
   Program,
   ProgramRule,
   ResourceId,
@@ -647,10 +648,14 @@ export function actionTargetPick(
   return namesItem(held) ? itemTargetPick(state, held) : null;
 }
 
-/** The fields a condition stands in, in order: the number only where it takes one, a target only where it names one. */
+/**
+ * The fields a condition stands in, in order: the number only where it takes one, a target only
+ * where it names one; none for a list of conditions.
+ */
 export function conditionFields(
-  condition: Condition,
+  condition: JoinedCondition,
 ): ("condition" | "number" | "conditionTarget")[] {
+  if (!("kind" in condition)) return [];
   return [
     "condition",
     ...(conditionNumber(condition.kind) ? (["number"] as const) : []),

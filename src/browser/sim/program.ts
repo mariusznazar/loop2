@@ -35,7 +35,7 @@ import {
 } from "./skills.js";
 import {
   BRANCH_NOT_BOUGHT,
-  conditionInRepertoire,
+  joinedConditionInRepertoire,
   outsideReason,
   type Repertoire,
 } from "./understanding.js";
@@ -857,7 +857,7 @@ function judgeRule(
     );
     if (outside !== null) return { bar: "blocked", reason: outside };
   }
-  if (!conditionHolds(run, rule.condition, combat))
+  if (!joinedConditionHolds(run, rule.condition, combat))
     return { bar: "unmet", reason: null };
   const reason = combat
     ? combatRefusal(run, rule.action, combat.health)
@@ -885,8 +885,9 @@ export function judgeProgram(
   for (const group of program.groups) {
     if (throughWinner && winner !== null) break;
     const holds =
-      (!reach || conditionInRepertoire(reach.repertoire, group.condition)) &&
-      conditionHolds(run, group.condition, combat);
+      (!reach ||
+        joinedConditionInRepertoire(reach.repertoire, group.condition)) &&
+      joinedConditionHolds(run, group.condition, combat);
     if (!holds) {
       groups[group.id] = "unmet";
       for (const rule of group.rules)

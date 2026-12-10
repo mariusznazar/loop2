@@ -59,6 +59,7 @@
       "tests/sim/held-items.test.mjs",
       "tests/sim/hex.test.mjs",
       "tests/sim/hints.test.mjs",
+      "tests/sim/joined-program.test.mjs",
       "tests/sim/judging-record.test.mjs",
       "tests/sim/judging.test.mjs",
       "tests/sim/layout.test.mjs",

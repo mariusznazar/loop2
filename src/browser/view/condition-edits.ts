@@ -88,14 +88,20 @@ function newCondition(
   }
 }
 
-/** A null row addresses the group's own condition, using the same controls as a rule. */
+/**
+ * The condition of the closed list the edits address; a null row addresses the group's own
+ * condition, using the same controls as a rule. None for a list of conditions, which no edit here
+ * changes.
+ */
 function conditionAt(
   program: Program,
   groupId: GroupId,
   index: number | null,
 ): Condition | undefined {
   const group = program.groups.find((each) => each.id === groupId);
-  return index === null ? group?.condition : group?.rules[index]?.condition;
+  const condition =
+    index === null ? group?.condition : group?.rules[index]?.condition;
+  return condition && "kind" in condition ? condition : undefined;
 }
 
 function replaceCondition(

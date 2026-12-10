@@ -280,7 +280,7 @@ export function ruleInRepertoire(
   rule: ProgramRule,
 ): boolean {
   return (
-    conditionInRepertoire(repertoire, rule.condition) &&
+    joinedConditionInRepertoire(repertoire, rule.condition) &&
     actionInRepertoire(repertoire, rule.action)
   );
 }
@@ -297,7 +297,9 @@ export function programInRepertoire(
   return {
     ...program,
     groups: program.groups
-      .filter((group) => conditionInRepertoire(repertoire, group.condition))
+      .filter((group) =>
+        joinedConditionInRepertoire(repertoire, group.condition),
+      )
       .map((group) => ({
         ...group,
         rules: group.rules.filter((rule) => ruleInRepertoire(repertoire, rule)),
@@ -738,7 +740,10 @@ export function chillRuleGroupName(state: GameState): string | null {
   const group = state.run.copy.program.groups.find((candidate) =>
     candidate.rules.some(
       (rule) =>
-        rule.condition.kind === "always" && rule.action.kind === "explore",
+        // A bare „Zawsze”, as the game wrote it: no list of conditions is that rule.
+        "kind" in rule.condition &&
+        rule.condition.kind === "always" &&
+        rule.action.kind === "explore",
     ),
   );
   return group ? group.name : null;

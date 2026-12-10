@@ -3,7 +3,11 @@
  * an action, a rule, the count of its runs and the header of a rule group. Pure; nothing here draws.
  */
 import { ACTIONS } from "../sim/data/actions.js";
-import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+  type ConditionDef,
+} from "../sim/data/conditions.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
@@ -11,6 +15,7 @@ import type {
   Action,
   Condition,
   GameState,
+  JoinedCondition,
   ProgramRule,
   ResourceId,
   RuleGroup,
@@ -48,11 +53,11 @@ export function namesResource(action: Action): action is ResourceAction {
 }
 
 /**
- * A condition as a part of a row's sentence: its name, its number with the unit of its data and its
+ * A condition of the closed list in words: its name, its number with the unit of its data and its
  * target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number, as the band of a discovery
- * writes it; a number with a fraction, such as „36,5”, has the decimal comma the body row writes. Pure.
+ * writes it; a number with a fraction, such as „36,5”, has the decimal comma the body row writes.
  */
-export function conditionSentence(condition: Condition): string {
+function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
   const unit = def.unit === undefined ? "" : ` ${def.unit}`;
   const head =
@@ -70,6 +75,23 @@ export function conditionSentence(condition: Condition): string {
   if (condition.kind === "emptyPlace")
     return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
   return head;
+}
+
+/**
+ * A condition as a part of a row's sentence, in one string: a condition of the closed list in its
+ * words, and a list as the sentence of each part with the word of its connective between two parts,
+ * a bracket in parentheses — „… i (… lub …)”. Pure.
+ */
+export function conditionSentence(condition: JoinedCondition): string {
+  if ("kind" in condition) return closedConditionSentence(condition);
+  const word = CONNECTIVES[condition.connective].word;
+  return condition.parts
+    .map((part) =>
+      "kind" in part
+        ? closedConditionSentence(part)
+        : `(${conditionSentence(part)})`,
+    )
+    .join(` ${word} `);
 }
 
 /** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */

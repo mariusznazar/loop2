@@ -238,6 +238,23 @@ function checkConditionList(
   };
 }
 
+/** `checkJoinedCondition` over the resources `allowed`. */
+function checkTopCondition(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): JoinedCondition {
+  const condition = checkPart(value, allowed, 1);
+  if (
+    "parts" in condition &&
+    condition.parts.length === 1 &&
+    "kind" in condition.parts[0]
+  )
+    throw new ProgramCheckError(
+      "program: one condition stands by itself, not in a list",
+    );
+  return condition;
+}
+
 /**
  * A copy of the condition of a program rule or rule group, of one condition of the closed list or
  * of several (D-491); throws `ProgramCheckError` on any other value. It brings nothing to another
@@ -248,16 +265,7 @@ export function checkJoinedCondition(
   value: unknown,
   run: MapRun | null,
 ): JoinedCondition {
-  const condition = checkPart(value, allowedResources(run), 1);
-  if (
-    "parts" in condition &&
-    condition.parts.length === 1 &&
-    "kind" in condition.parts[0]
-  )
-    throw new ProgramCheckError(
-      "program: one condition stands by itself, not in a list",
-    );
-  return condition;
+  return checkTopCondition(value, allowedResources(run));
 }
 
 function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
@@ -387,7 +395,7 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         "program: a group must hold a name and a list of rules at one level",
       );
     const id = uniqueIdentity(group.id, nextGroupId, groupIds);
-    const condition = checkCondition(group.condition, allowed);
+    const condition = checkTopCondition(group.condition, allowed);
     const rules = group.rules.map((rule: unknown): ProgramRule => {
       if (!isObject(rule))
         throw new ProgramCheckError(
@@ -395,7 +403,7 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         );
       return {
         id: uniqueIdentity(rule.id, nextRuleId, ruleIds),
-        condition: checkCondition(rule.condition, allowed),
+        condition: checkTopCondition(rule.condition, allowed),
         action: checkAction(rule.action, allowed),
       };
     });
