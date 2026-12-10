@@ -227,7 +227,10 @@ export type CombatCharacterAction = {
    * an empty pocket, which it then uses up.
    */
   refill: boolean;
-  /** The damage the action dealt: 0 for one that deals none, „Odskocz”, „Ucisk” and „Załóż”. */
+  /**
+   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for „Odskocz”
+   * unless the character bought „Kontra” and holds no shield in the second hand (D-144).
+   */
   damage: number;
   creatureHealth: number;
   characterHealth: number;

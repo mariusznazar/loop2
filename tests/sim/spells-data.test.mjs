@@ -354,7 +354,7 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
     assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
     assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
   }
-  assert.equal(withForms, 7, "the inflecting units of the data");
+  assert.equal(withForms, 10, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

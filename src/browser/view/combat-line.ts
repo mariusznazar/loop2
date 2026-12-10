@@ -108,7 +108,9 @@ function characterTurnWords(
   const actions: string[] = [];
   // The refill of an empty slot is an element of its own, before the turn's action (D-457).
   if (character.refill) actions.push(`Mag ${refillWords(character.action)}`);
-  if (character.action.kind === "dodge") {
+  // A dodge that deals no damage reads as it always did; one that dealt the damage of „Kontra” reads the
+  // creature's health after it, as a strike does (D-144, D-147).
+  if (character.action.kind === "dodge" && character.damage === 0) {
     actions.push("Mag odskakuje");
   } else if (character.action.kind === "pressure") {
     // „Ucisk” gives the mage's own health after its turn, not the creature's (D-144, D-147).
