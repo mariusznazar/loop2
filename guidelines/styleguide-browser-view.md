@@ -27,7 +27,7 @@ bez odstępstw zgodnie z D-38.
 | `text-strong`     | text       | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw; stoi też na ikonie czynności nad głową postaci, na ikonie zasobu lecącej do maga, na ikonie na każdej plakietce odkrycia w scenie i na ikonach rysunku mapy, choć obok nich nie ma tekstu; stoi też jako wypełnienie paska energii natury w wierszu ciała, choć wypełnienie nie jest tekstem, z co najmniej 3:1 wobec toru w `highlight` przy pełnym kryciu, i jako nazwa wartości w przycisku komórki wiersza ciała pod kursorem i wtedy, gdy jej objaśnienie stoi otwarte; stoi też jako jasny środek kreski temperatury teraz na skali temperatury w wierszu ciała, między jej ciemnymi bokami, choć nie jest tekstem.                                                                                                                                                                      | —          | D-40 · D-43 |
 | `text`            | text       | Treść do przeczytania; stoi też jako wypełnienie paska wymagania warunku mapy w nagłówku, póki wymaganie nie jest spełnione, i jako wypełnienie paska wprawy drzewa na ekranie Postać, choć wypełnienie nie jest tekstem.                                                                                                                                                                                                              | —          | D-40     |
 | `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”.                                                                                                                                                                                                                                                    | —          | D-40     |
-| `text-label`      | text       | Nazwa pola albo sekcji, data albo słowo, które łączy warunki albo warunek z czynnością: „i”, „lub” i „→”.                                                                                                                                                                                                                                                                   | —          | D-40     |
+| `text-label`      | text       | Nazwa pola albo sekcji, data albo słowo, które łączy warunki albo warunek z czynnością: „i”, „lub” i „→”; stoi też jako linie nawiasu warunku, choć nie są tekstem.                                                                                                                                                                                                              | —          | D-40     |
 | `text-disabled`   | text       | Tego teraz nie da się użyć; stoi też jako tor paska wprawy drzewa na ekranie Postać, choć tor nie jest tekstem, z progiem 2:1 wobec `panel` (D-42).                                                                                                                                                                                                                                                                                                                                                  | —          | D-40     |
 | `positive`        | text       | To działa, jest w porządku albo jest teraz aktywne; stoi też jako pasek stanu reguły programu, której warunek jest spełniony i która może ruszyć, jako wypełnienie paska postępu nad głową postaci oraz jako tekst przycisku „Odbierz”, który wypłaca czekającą wprawę, i jako belka po lewej wybranego wiersza katalogu map, którego karta stoi otwarta; spełnione wymaganie warunku mapy w nagłówku ma w tej roli nazwę, liczby i wypełnienie swojego paska; stoi też jako wypełnienie paska zdrowia w wierszu ciała, na torze w `highlight`, z co najmniej 3:1 wobec toru przy pełnym kryciu; stoi też jako ramka kafelka postaci w Siedzibie i kropka „●” przy jej imieniu, dopóki pętla tej postaci chodzi — ramka mówi o pętli, nie o tekście w kafelku. | —          | D-39     |
 | `warning`         | text       | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu i „żadna reguła nie pasuje — postać stanie” w wierszu „Potem”; stoi też jako pasek stanu reguły programu, której warunek jest spełniony, ale która nie może ruszyć.                                                                                                                               | —          | D-39     |
@@ -877,8 +877,11 @@ w grupie, linia wybranej zakładki i bieżącej pozycji paska menu oraz belka
 wybranej pozycji listy programów — zostaje w `selected`; wyjątkiem jest belka
 wybranego wiersza katalogu map, która stoi w `positive` (D-279, D-39, D-331). Pasek stanu reguły
 programu i grupy reguł (reguła Program editor) nie jest taką ramką ani belką:
-mówi o stanie reguły i nie bierze koloru tekstu obok (D-39). Nie jest nią też
-ramka podpowiedzi samouczka: obejmuje blok, który leży nad ekranem, a nie tekst
+mówi o stanie reguły i nie bierze koloru tekstu obok (D-39). Nie są nią linie
+nawiasu warunku w wierszu reguły, w nagłówku grupy i w oknie: rysują kształt
+warunku i stoją w `text-label`, jak słowa łączników obok, bo w `text`, o
+wartości `selected`, linia nawiasu wyglądała jak linia otwartego w nim wiersza
+(D-40). Nie jest nią też ramka podpowiedzi samouczka: obejmuje blok, który leży nad ekranem, a nie tekst
 w nim, i stoi w `window-frame` (D-40; reguła Hints of the tutorial). Przegląd zmiany
 czyta kolor każdej takiej ramki i belki wobec tekstu, przy którym stoi.
 
@@ -1497,7 +1500,7 @@ oraz pasek stanu o grubości `--bar-width`, opisane niżej.
   w której warunek jest, wszystkie jednej szerokości, ze słowem łącznika, „i”
   albo „lub”, przy prawym brzegu; pierwsza część listy słowa nie ma. Kolumna
   nawiasu ma po lewej linię o grubości `--bar-width` w `text-label`, jak nawias
-  w oknie (D-279); przy jego pierwszym warunku stoi w niej „(” w kolorze
+  w oknie (D-40); przy jego pierwszym warunku stoi w niej „(” w kolorze
   warunku, a „)” stoi za tekstem ostatniego. Nawias stoi więc wcięty o jedną
   kolumnę, a jego warunki zaczynają się w jednym miejscu. Tekst, który się nie
   mieści, łamie się pod swoim początkiem. Kolumny dochodzą do czwartej listy,
@@ -1686,7 +1689,7 @@ Pole „Warunek” (D-288, D-306, D-491):
   w którym wiersz stoi, a tłem okna przykrywa tam linie nawiasów, więc komórki wyboru są na każdej
   głębokości tak szerokie jak przy wierszu na górze.
 - Nawias, lista w liście, stoi wcięty, z linią po lewej w `text-label`, w kolorze słów łączników
-  obok (D-279). Wcięcie rośnie do czwartej listy, licząc cały warunek jako pierwszą, bo przy
+  obok (D-40). Wcięcie rośnie do czwartej listy, licząc cały warunek jako pierwszą, bo przy
   obszarze strony 360 px piąta lista wcięta jeszcze raz wypycha swój przełącznik poza ramkę (D-396).
   Głębsza lista stoi na wcięciu listy, w której jest, jej linia na linii tamtej, a słowo jej
   łącznika nad nią; głębokość pokazują linie w `text-label` u jej góry i dołu, które z linią po

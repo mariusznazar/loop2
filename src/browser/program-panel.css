@@ -395,7 +395,7 @@
  * „(” of a bracket, at its right, next to the text: the word in `text-label`, the colour of the words
  * of the connectives in the window, and „(” in the colour of the condition, as its „)” at the end of
  * the text; a bracket's column draws at its left a line in `text-label`, as a bracket of the window
- * does (D-279), so a bracket stands set in by one column with its line, its conditions starting in one
+ * does (D-40), so a bracket stands set in by one column with its line, its conditions starting in one
  * column, and the lines of a bracket in a bracket one column further. In the row of a rule the last
  * line holds „→”, in `text-label` as the words of the column, in the first column and the action after
  * it, so the actions of all rules stand in one column under their conditions; in the header of a group
@@ -714,7 +714,7 @@
  * group, and under it what it unfolds — its pick of a condition, its number and its target — stands
  * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
  * bracket, a list in a list, stands set in with a line at its left in `text-label`, the colour of the
- * words of the connectives beside it (D-279), up to the fourth list (the rules after the bracket give
+ * words of the connectives beside it (D-40), up to the fourth list (the rules after the bracket give
  * a deeper one); under each list stand „+ warunek” and „+ nawias”, and the controls of the rows and of
  * the lists stand by the rules after them.
  */
