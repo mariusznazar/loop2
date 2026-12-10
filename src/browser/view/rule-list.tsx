@@ -426,12 +426,16 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
                 {judged?.reason == null ? null : (
                   <span className="rule-reason">{judged.reason}</span>
                 )}
-                {time === null ? null : (
-                  <span className="rule-time">{time}</span>
-                )}
-                {counts === null ? null : (
-                  <span className="rule-count">
-                    {countText(counts[each.id] ?? 0)}
+                {time === null && counts === null ? null : (
+                  <span className="rule-meta">
+                    {time === null ? null : (
+                      <span className="rule-time">{time}</span>
+                    )}
+                    {counts === null ? null : (
+                      <span className="rule-count">
+                        {countText(counts[each.id] ?? 0)}
+                      </span>
+                    )}
                   </span>
                 )}
               </>
@@ -534,14 +538,16 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         <span className="rule-list-text">
           <span className="rule-list-title">
             <span className="rule-list-name">{summary.name}</span>
-            <span className="rule-list-size">
-              {ruleCountText(summary.ruleCount)}
-            </span>
-            {summary.executed === null ? null : (
-              <span className="rule-list-count">
-                {countText(summary.executed)}
+            <span className="rule-list-meta">
+              <span className="rule-list-size">
+                {ruleCountText(summary.ruleCount)}
               </span>
-            )}
+              {summary.executed === null ? null : (
+                <span className="rule-list-count">
+                  {countText(summary.executed)}
+                </span>
+              )}
+            </span>
           </span>
           <span className="rule-list-condition">
             <ConditionLines condition={group.condition} />

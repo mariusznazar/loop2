@@ -117,8 +117,11 @@ const KNIFE = { kind: "craft", item: "fangKnife" };
 const EXPLORE = { kind: "explore" };
 const EAT = { kind: "eat", item: "berry" };
 
-/** Draws the list of rules of `shown` in a root of its own, as the program panel draws it. */
-async function mount({ root }, shown) {
+/**
+ * Draws the list of rules of `shown` in a root of its own, as the program panel draws it, with the
+ * counts `counts` beside the rules, or none.
+ */
+async function mount({ root }, shown, counts = null) {
   const element = root.ownerDocument.createElement("div");
   const list = createRoot(element);
   const ignore = () => {};
@@ -128,7 +131,7 @@ async function mount({ root }, shown) {
         createElement(RuleListView, {
           state: newKnowingGame(),
           program: shown,
-          counts: null,
+          counts,
           folded: [],
           open: null,
           onCommit: ignore,
@@ -271,6 +274,59 @@ test("the header of a group of several conditions keeps its name and draws its c
       ["lub", "Sytość poniżej 40 %"],
     ]);
     assert.ok(before(name, lines[0]), "the lines stand after the name");
+  });
+});
+
+// Catches the count of a rule drawn apart from its time, so that in a narrow row the two break onto
+// lines of their own; the time and the count put before the action or off the line of the action; the
+// number of a rule put into the text of its first line, so that a second line goes back under the
+// number; and the number of rules of a group or its count drawn apart from each other or before its
+// name.
+test("the number of a rule stands before its lines, its time and count together after its action on the action's line, and a group's number of rules and count together after its name", async () => {
+  // decision: D-288 "The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions."
+  // decision: D-292 "In the program editor each rule group bears its number in the program, such as „2”, and each program rule the number of its group and its own number in that group, such as „2.1”."
+  // decision: D-93 "wherever rules show counts the header of their rule group shows their sum in the same form, such as „Wykonano 21×”"
+  await withPage(async (page) => {
+    const root = await mount(
+      page,
+      program(
+        group(1, "Rzemiosło", ALWAYS, [rule(1, all(STICKS, BERRIES), EXPLORE)]),
+      ),
+      { 1: 3 },
+    );
+    const row = rowOf(root, 1);
+    const number = row.querySelector(".rule-number");
+    assert.equal(number.textContent, "1.1");
+    const sentence = row.querySelector(".rule-sentence");
+    assert.ok(
+      !sentence.contains(number),
+      "the number stands outside the lines",
+    );
+    assert.ok(before(number, sentence), "the number stands before the lines");
+
+    const last = linesIn(row).at(-1);
+    const meta = last.querySelector(".rule-meta");
+    assert.ok(meta !== null, "the time and the count stand in one element");
+    assert.deepEqual(
+      [...meta.children].map((part) => [part.className, part.textContent]),
+      [
+        ["rule-time", "20 min"],
+        ["rule-count", "Wykonano 3×"],
+      ],
+    );
+    assert.ok(before(last.querySelector(".rule-action"), meta));
+
+    const title = headerOf(root, 1).querySelector(".rule-list-title");
+    const groupMeta = title.querySelector(".rule-list-meta");
+    assert.ok(groupMeta !== null, "the number of rules and the count together");
+    assert.deepEqual(
+      [...groupMeta.children].map((part) => [part.className, part.textContent]),
+      [
+        ["rule-list-size", "1 reguła"],
+        ["rule-list-count", "Wykonano 3×"],
+      ],
+    );
+    assert.ok(before(title.querySelector(".rule-list-name"), groupMeta));
   });
 });
 

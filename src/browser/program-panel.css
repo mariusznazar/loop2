@@ -233,11 +233,18 @@
 /*
  * The rule list of the program editor (styleguide rule "Program editor", D-292, D-293, D-295, D-297,
  * D-93, D-279): the heading „sprawdzane od góry” and „zwiń wszystkie” above the groups. In a row the
- * condition stands in `text-secondary`, the action in `text-strong` and the number, the time and the
- * count in `text-label`; in a header the name stands in `text-strong`, the condition in
- * `text-secondary` and the number of rules and the sum in `text-label`. A row or a header that is open
- * or under the pointer stands on `highlight` with its text in `text`, the roles of its parts kept.
- * Only the handle drags, which the browser does by its own drag (D-270).
+ * condition, content to read, stands in `text`, the words of its connectives and „→” in `text-label`,
+ * the action in `text-strong` at the weight of emphasis, and the number in `text-label`, the time and
+ * the count after the action in `text-label` at the size of a label, parted by „·”; so the connective,
+ * the condition and the action stand in three steps of lightness. A header is set apart from the rows
+ * under it: its number and name, its heading, stand in `text-strong` at the size of a heading and the
+ * weight of emphasis, the number of rules and the sum beside the name in `text-label` at the size of a
+ * label, parted by „·”, its condition in `text` under them. The rules of a group stand set in under its
+ * header by one step of the spacing scale, their bars with them, a thin line in `divider` parting them,
+ * and „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider space
+ * before the line that begins the next. A row or a header that is open or under the pointer stands on
+ * `highlight` with its text in `text`, the roles of its parts kept. Only the handle drags, which the
+ * browser does by its own drag (D-270).
  *
  * The signs of the copy of a map run (D-308, D-309, D-310): at the left edge of every row and
  * header a bar of `--bar-width` says what the condition is — `positive` where it holds and the rule
@@ -265,19 +272,26 @@
   color: var(--text-label);
 }
 
+/*
+ * The space after a group stands inside it, as its padding, so a rule dragged over it lands in that
+ * group, and no strip between two groups belongs to neither.
+ */
 .rule-list-group {
   border-top: var(--frame-width) solid var(--divider);
-  padding: var(--space-s) 0;
+  padding: var(--space-m) 0 var(--space-l);
 }
 
-/* The handle, the number and the buttons stand on the first line of a row or a header of several lines. */
+/*
+ * The handle, the number and the buttons stand on the first line of a row or a header of several
+ * lines; the buttons at the right end of the row, the text breaking in its own column before them.
+ */
 .rule-list-header,
 .rule-list-row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-xs) var(--space-s);
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-xs);
   border-left: var(--bar-width) solid transparent;
   color: var(--text);
   cursor: pointer;
@@ -328,21 +342,21 @@
 .rule-list-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--text-strong);
+}
+
+.rule-list-number,
+.rule-list-name {
+  font-size: var(--font-size-heading);
   font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
 }
 
 .rule-list-condition,
 .rule-condition {
-  color: var(--text-secondary);
+  color: var(--text);
 }
 
-.rule-list-number,
-.rule-list-size,
-.rule-list-count,
-.rule-number,
-.rule-time,
-.rule-count {
+.rule-number {
   color: var(--text-label);
 }
 
@@ -350,7 +364,27 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
+}
+
+/*
+ * The time and the count of a rule after its action, and the number of rules and the sum of a group
+ * after its name, each pair in one element that breaks onto a line of its own as a whole.
+ */
+.rule-meta,
+.rule-list-meta {
+  display: inline-flex;
+  gap: var(--space-xs);
+  white-space: nowrap;
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+.rule-time + .rule-count::before,
+.rule-list-size + .rule-list-count::before {
+  content: "·";
+  margin-right: var(--space-xs);
 }
 
 /*
@@ -358,13 +392,15 @@
  * `ConditionLines` in `rule-list.tsx`), standing after the number, whose box is as wide in every row
  * and header, so the lines of every rule and group start at one place. A line is its columns, then its
  * text, which breaks under its own start. A column holds the word of a connective, „i” or „lub”, or
- * „(” of a bracket, at its right, next to the text, in `text-label`, the colour of the words of the
- * connectives in the window; a bracket's column draws at its left a line in `text-label`, as a bracket
- * of the window does (D-279), so a bracket stands set in by one column with its line, its conditions
- * starting in one column, and the lines of a bracket in a bracket one column further. In the row of a
- * rule the last line holds „→” in the first column and the action after it, so the actions of all
- * rules stand in one column under their conditions; in the header of a group the condition stands in
- * its lines under the line of the name.
+ * „(” of a bracket, at its right, next to the text: the word in `text-label`, the colour of the words
+ * of the connectives in the window, and „(” in the colour of the condition, as its „)” at the end of
+ * the text; a bracket's column draws at its left a line in `text-label`, as a bracket of the window
+ * does (D-279), so a bracket stands set in by one column with its line, its conditions starting in one
+ * column, and the lines of a bracket in a bracket one column further. In the row of a rule the last
+ * line holds „→”, in `text-label` as the words of the column, in the first column and the action after
+ * it, so the actions of all rules stand in one column under their conditions; in the header of a group
+ * the condition stands in its lines under the line of the name, its first column wider by the indent
+ * of the rules, so the conditions of a group and of its rules start at one place.
  */
 .rule-number,
 .rule-list-number {
@@ -394,15 +430,20 @@
 
 .rule-line-cell.opens {
   padding-right: 0;
+  color: inherit;
 }
 
 .rule-line-cell + .rule-line-cell {
   border-left: var(--bar-width) solid var(--text-label);
 }
 
-/* „→” keeps the colour of the row's text, as it has between a condition and its action. */
-.rule-line-cell.rule-arrow {
-  color: inherit;
+.rule-list-condition > .rule-line > .rule-line-cell:first-child {
+  width: calc(var(--space-xl) + var(--space-xs) + var(--space-m));
+}
+
+.rule-list-condition,
+.rule-sentence > .rule-line {
+  margin-top: var(--space-2xs);
 }
 
 /* The text alone gives a line its baseline, an empty column none, so the number stands on that line. */
@@ -419,6 +460,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-s);
+}
+
+/* The number of rules and the sum, at the size of a label, stand on the line of the name's letters. */
+.rule-list-title {
+  align-items: baseline;
 }
 
 /*
@@ -454,8 +500,19 @@
   padding: 0;
 }
 
+.rule-list-rules,
+.rule-list-group > .rule-list-empty,
+.rule-list-group > .rule-list-actions {
+  margin-left: var(--space-m);
+}
+
+.rule-list-rules > .rule-list-row ~ .rule-list-row {
+  border-top: var(--frame-width) solid var(--divider);
+}
+
 .rule-list-empty {
-  margin: 0;
+  margin-top: 0;
+  margin-bottom: 0;
   padding: var(--space-2xs) var(--space-xs);
   color: var(--text-secondary);
 }
@@ -802,8 +859,9 @@
  * holds no button lies under the finger, and passes over the header, which holds „▾”; so no part of a
  * row or a header outside its button is bare (D-306, D-296): the text is a box over the line, its
  * padding taking the row's own, and in a header the gap before „▾” (`rule-list-gap`, drawn only here)
- * stands between them. A thin line in `divider` parts the rows of rules. Nothing in a row is wider
- * than the row.
+ * stands between them. The rules stand set in under their header by a smaller step than in the
+ * computer layout, the first column of a header's condition wider by that step, to keep the width of
+ * the text at a page area 360 px wide. Nothing in a row is wider than the row.
  *
  * The pick of the rule panel stands in two columns in every field, as the conditions do (D-290): four
  * to a line leave a cell about 70 px wide at a page area 360 px wide, too narrow for the word
@@ -878,8 +936,14 @@
     width: var(--space-xs);
   }
 
-  .rule-list-rules > .rule-list-row ~ .rule-list-row {
-    border-top: var(--frame-width) solid var(--divider);
+  .rule-list-rules,
+  .rule-list-group > .rule-list-empty,
+  .rule-list-group > .rule-list-actions {
+    margin-left: var(--space-s);
+  }
+
+  .rule-list-condition > .rule-line > .rule-line-cell:first-child {
+    width: calc(var(--space-xl) + var(--space-xs) + var(--space-s));
   }
 
   .rule-panel-cells {
