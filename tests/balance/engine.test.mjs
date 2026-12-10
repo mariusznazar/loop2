@@ -48,7 +48,7 @@ test("the character of the state of a measurement has completed its solved maps,
   // decision: D-489 "A manual map run of a map its character has already completed pays no practice, whichever character completed the map first."
   const state = makeState({ program: forestBest, solvedMaps: ["forestEdge"] });
   const [character] = state.team.characters;
-  assert.deepEqual(character.solvedMaps, ["forestEdge"]);
+  assert.deepEqual(character.completedMaps, ["forestEdge"]);
 
   let done;
   for (let seed = 1; seed <= 20 && !done; seed += 1) {

@@ -347,7 +347,7 @@ function startRun(
   )!;
   // The state at this start settles what the run's completion returns and pays (D-214).
   const solvedMapRun = state.solvedMaps.includes(mapId);
-  const characterSolvedMapRun = listed.solvedMaps.includes(mapId);
+  const characterCompletedMap = listed.completedMaps.includes(mapId);
   const equipment = takeTrip(
     copy.program.tripPlan,
     state.team.chest,
@@ -386,7 +386,7 @@ function startRun(
         ...startRecord(equipment.backpack),
         deposited: null,
         solvedMapRun,
-        characterSolvedMapRun,
+        characterCompletedMap,
         deathSettlement: null,
         completionSettlement: null,
       },
@@ -514,7 +514,7 @@ export function createCharacter(state: GameState, name: string): GameResult {
     changedSlots: [],
     gearChanges: 0,
     wear: newWear(),
-    solvedMaps: [],
+    completedMaps: [],
   };
   return {
     state: {
@@ -883,7 +883,7 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * events, no program rule is picked and the map is added to the solved maps of the game and to those
  * of the character; the completion deposits the bring list clipped as every completion does, for every
  * run (D-189), gives the character the gear the map run left, whatever the bring list and the exit cap
- * (D-183), and pays practice only for a run not marked `characterSolvedMapRun` (D-489), and a death
+ * (D-183), and pays practice only for a run not marked `characterCompletedMap` (D-489), and a death
  * pays nothing; where the minute of a completion or of
  * a death is
  * also a discovery's, the game holds the discovery and is not paused (D-122). A map run that has ended
@@ -1003,7 +1003,7 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     bringPlan: state.run.bringPlan,
     deposited: null,
     solvedMapRun: state.run.solvedMapRun,
-    characterSolvedMapRun: state.run.characterSolvedMapRun,
+    characterCompletedMap: state.run.characterCompletedMap,
     deathSettlement: null,
     completionSettlement: null,
   };
@@ -1044,14 +1044,14 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
           solvedMaps: [...current.solvedMaps, run.mapId],
         }),
       ...(completed &&
-        !endedRun.characterSolvedMapRun && {
+        !endedRun.characterCompletedMap && {
           team: {
             ...current.team,
             characters: current.team.characters.map((character) =>
               character.id === run.character.id
                 ? {
                     ...character,
-                    solvedMaps: [...character.solvedMaps, run.mapId],
+                    completedMaps: [...character.completedMaps, run.mapId],
                     skills: paidPractice(character.skills, run.practice),
                   }
                 : character,

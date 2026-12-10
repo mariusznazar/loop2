@@ -87,6 +87,15 @@ function solvedSent() {
   ).state;
 }
 
+/** The same, on a map the account solved before the map run started and the character has not completed. */
+function solvedByAnotherSent() {
+  return send(
+    { ...sent(), run: null, solvedMaps: ["forestEdge", "forest"] },
+    SENT,
+    1760000000000,
+  ).state;
+}
+
 /** The map run played on to its completion, as the screen of a completed map run reads it. */
 const completed = (state) =>
   advanceMinutes(
@@ -703,6 +712,34 @@ test("the practice of a manual run of a solved map stands in text-secondary, and
     await show(withRun(sent(), { practice: { exploration: 12 } }));
     assert.equal(line().textContent, "Wprawa w tym przejściu: Eksploracja +12");
     assert.equal(computed(line(), "color"), "var(--text)");
+  });
+});
+
+// Catches the line of practice, or the sentence of a run that pays none, read from the account's solved
+// maps in place of the character's: the run of a map another character completed pays, so its line
+// says so, in `text`.
+test("a manual run of a map another character completed shows the plain line of its practice in text, and no sentence that it pays none", async () => {
+  // decision: D-489 "A manual map run of a map its character has already completed pays no practice, whichever character completed the map first."
+  // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
+  await withPage(async ({ document }) => {
+    const state = solvedByAnotherSent();
+    assert.deepEqual(
+      [state.run.solvedMapRun, state.team.characters[0].completedMaps],
+      [true, []],
+      "precondition: the account solved the map and the character has not completed it",
+    );
+    const { container } = await draw(
+      document,
+      withRun(state, { practice: { exploration: 12 } }),
+    );
+    const line = container.querySelector(".run-practice");
+    assert.equal(line.textContent, "Wprawa w tym przejściu: Eksploracja +12");
+    assert.equal(line.className, "run-practice");
+    assert.equal(computed(line, "color"), "var(--text)");
+    assert.ok(
+      !container.textContent.includes("już rozwiązała"),
+      "no sentence of a run that pays no practice",
+    );
   });
 });
 

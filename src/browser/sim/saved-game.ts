@@ -626,7 +626,7 @@ function team(
       "changedSlots",
       "gearChanges",
       "wear",
-      "solvedMaps",
+      "completedMaps",
     ]);
     const id = identity(character.id);
     if (id >= nextCharacterId || ids.has(id)) refuse();
@@ -648,7 +648,7 @@ function team(
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
       gearChanges: count(character.gearChanges),
       wear: wear(character.wear),
-      solvedMaps: uniqueOf(character.solvedMaps, MAPS),
+      completedMaps: uniqueOf(character.completedMaps, MAPS),
     };
   });
   const kept = chest(read.chest);
@@ -1453,7 +1453,7 @@ const GAME_MAP_RUN_KEYS = [
   "bringPlan",
   "deposited",
   "solvedMapRun",
-  "characterSolvedMapRun",
+  "characterCompletedMap",
   "deathSettlement",
   "completionSettlement",
 ] as const;
@@ -1657,15 +1657,15 @@ function mapRun(value: unknown, records: Records): GameMapRun {
   const run = plainMapRun(read, records);
   const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
-  const characterSolvedMapRun = flag(read.characterSolvedMapRun);
-  if (characterSolvedMapRun && !solvedMapRun) refuse();
+  const characterCompletedMap = flag(read.characterCompletedMap);
+  if (characterCompletedMap && !solvedMapRun) refuse();
   const owner = records.characters.get(run.character.id)!;
   const mapSolved = records.solved.includes(run.mapId);
-  const completedByOwner = owner.solvedMaps.includes(run.mapId);
+  const completedByOwner = owner.completedMaps.includes(run.mapId);
   if (
     run.completion
       ? !mapSolved || !completedByOwner
-      : solvedMapRun !== mapSolved || characterSolvedMapRun !== completedByOwner
+      : solvedMapRun !== mapSolved || characterCompletedMap !== completedByOwner
   )
     refuse();
   return {
@@ -1675,7 +1675,7 @@ function mapRun(value: unknown, records: Records): GameMapRun {
     bringPlan,
     deposited: deposited(read.deposited, bringPlan, run.completion !== null),
     solvedMapRun,
-    characterSolvedMapRun,
+    characterCompletedMap,
     deathSettlement: deathSettlement(
       read.deathSettlement,
       run.death !== null,
@@ -1728,7 +1728,7 @@ function earningLoop(
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||
-    !records.characters.get(characterId)!.solvedMaps.includes(run.mapId)
+    !records.characters.get(characterId)!.completedMaps.includes(run.mapId)
   )
     refuse();
   const runNumber = identity(read.runNumber);
@@ -1894,7 +1894,7 @@ function game(value: unknown): GameState {
   // A character completes a map in a map run of this game, which solves it for the game too.
   if (
     theTeam.characters.some((character) =>
-      character.solvedMaps.some((mapId) => !solvedMaps.includes(mapId)),
+      character.completedMaps.some((mapId) => !solvedMaps.includes(mapId)),
     )
   )
     refuse();

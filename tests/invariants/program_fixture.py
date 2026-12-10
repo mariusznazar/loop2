@@ -35,7 +35,7 @@ def program_rules(program):
 KNOWING_GAME_JS = """
 function completedByAll(state) {
   const characters = state.team.characters.map(
-    (character) => ({ ...character, solvedMaps: [...state.solvedMaps] }));
+    (character) => ({ ...character, completedMaps: [...state.solvedMaps] }));
   return { ...state, team: { ...state.team, characters } };
 }
 async function newKnowingGame(game, gamePath) {

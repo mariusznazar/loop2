@@ -984,7 +984,7 @@ test("each character reads whether its completion of the map would still pay pra
         ...unsolved.team,
         characters: unsolved.team.characters.map((character) =>
           character.id === 1
-            ? { ...character, solvedMaps: ["forest"] }
+            ? { ...character, completedMaps: ["forest"] }
             : character,
         ),
       },

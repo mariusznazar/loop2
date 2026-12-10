@@ -627,20 +627,20 @@ test("a run records at its start whether its map was solved and whether its char
   // decision: D-214 "A map run restart after the completion by which its character first completed the map is a run of a map its character has completed: it takes its equipment from the chest and pays no practice."
   const unsolved = sent();
   assert.equal(unsolved.run.solvedMapRun, false);
-  assert.equal(unsolved.run.characterSolvedMapRun, false);
+  assert.equal(unsolved.run.characterCompletedMap, false);
   assert.equal(sent(solvedForest()).run.solvedMapRun, true);
-  assert.equal(sent(solvedForest()).run.characterSolvedMapRun, true);
+  assert.equal(sent(solvedForest()).run.characterCompletedMap, true);
   const byAnother = { ...equipped(), solvedMaps: ["forestEdge", "forest"] };
   assert.equal(sent(byAnother).run.solvedMapRun, true);
-  assert.equal(sent(byAnother).run.characterSolvedMapRun, false);
+  assert.equal(sent(byAnother).run.characterCompletedMap, false);
   const completed = advanceMinutes(aboutToComplete(unsolved), 1).state;
   assert.ok(completed.run.completion);
   assert.deepEqual(completed.solvedMaps, ["forestEdge", "forest"]);
   assert.equal(completed.run.solvedMapRun, false, "the mark holds to the end");
-  assert.equal(completed.run.characterSolvedMapRun, false);
+  assert.equal(completed.run.characterCompletedMap, false);
   const restarted = restart(completed).state;
   assert.equal(restarted.run.solvedMapRun, true);
-  assert.equal(restarted.run.characterSolvedMapRun, true);
+  assert.equal(restarted.run.characterCompletedMap, true);
   // The restart takes from the chest as it stands after the completion, which holds stick 10,
   // berry 10, moss 2. The take asks 8 sticks and 9 berries; height 15 leaves room for 7 berries,
   // so 8 sticks and 7 berries go out.
@@ -683,7 +683,7 @@ test("completing a manual run of a map its character has completed pays no pract
   assert.deepEqual(completed.team.characters, fixture.team.characters);
   assert.deepEqual(completed.run.practice, { smallItemGathering: 7 });
   assert.deepEqual(completed.solvedMaps, ["forestEdge", "forest"]);
-  assert.equal(completed.run.characterSolvedMapRun, true);
+  assert.equal(completed.run.characterCompletedMap, true);
   assert.deepEqual(fixture, before);
   assert.equal(advanceMinutes(completed, 10).state, completed);
 });

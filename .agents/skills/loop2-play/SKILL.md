@@ -412,7 +412,7 @@ a game that starts anew.
 
 **A character in an earning loop, and the report of a return.** The button „Puść w pętlę” stands
 only at a character that has completed the map itself (D-490), and a new character has completed
-none, so compose it: add the map to `solvedMaps` of the state and to the `solvedMaps` of the
+none, so compose it: add the map to `solvedMaps` of the state and to the `completedMaps` of the
 character in `team.characters`, then start the loop with
 `startLoop(state, { mapId, characterId }, realMs)` of `src/browser/sim/loop.ts`, which refuses a
 map the character has not completed. `loadSavedGame` refuses a character that holds a map the state

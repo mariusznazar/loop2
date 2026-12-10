@@ -502,7 +502,7 @@ export type GameMapRun = MapRun & {
    * marked run takes its equipment from the chest and deposits its bring list as any run does, but
    * pays no practice. Never set where `solvedMapRun` is not. Bound and carried as that mark is.
    */
-  characterSolvedMapRun: boolean;
+  characterCompletedMap: boolean;
   /**
    * How the run's death was settled; null until `settleDeath` settles it, and null on a run with no
    * death. A settlement held is what keeps a death from being settled twice.
@@ -625,7 +625,7 @@ export type Character = {
    * map pays the character no practice (D-489), and its earning loop goes only on such a map
    * (D-490). Every map here is among the solved maps of the game.
    */
-  solvedMaps: MapId[];
+  completedMaps: MapId[];
   /**
    * The blows lost by each kind of weapon counted in pieces, which the character holds between map
    * runs (D-145): 0 for every such weapon at creation.

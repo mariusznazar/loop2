@@ -221,7 +221,7 @@ const MANUAL_ONLY = [
   "bringPlan",
   "deposited",
   "solvedMapRun",
-  "characterSolvedMapRun",
+  "characterCompletedMap",
   "deathSettlement",
   "completionSettlement",
 ];
@@ -354,7 +354,7 @@ test("a start the map, the character or the program does not allow returns the v
     ["a map not solved", state, { ...FOREST, mapId: "forestDeep" }],
     [
       "a map the account solved and the character has not completed",
-      changing(state, 1, { solvedMaps: ["forestEdge"] }),
+      changing(state, 1, { completedMaps: ["forestEdge"] }),
       FOREST,
     ],
     ["a character not in the team", state, { ...FOREST, characterId: 99 }],

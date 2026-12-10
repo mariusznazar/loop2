@@ -91,5 +91,5 @@ const SOLVED_RUN_TEXT =
  * (D-215); null for any other run.
  */
 export function solvedRunText(state: GameState): string | null {
-  return state.run?.characterSolvedMapRun ? SOLVED_RUN_TEXT : null;
+  return state.run?.characterCompletedMap ? SOLVED_RUN_TEXT : null;
 }

@@ -45,7 +45,7 @@ export function completedByAll(state) {
       ...state.team,
       characters: state.team.characters.map((character) => ({
         ...character,
-        solvedMaps: [...state.solvedMaps],
+        completedMaps: [...state.solvedMaps],
       })),
     },
   };

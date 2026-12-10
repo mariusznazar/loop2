@@ -103,7 +103,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
-      solvedMaps: [],
+      completedMaps: [],
     },
     {
       id: 2,
@@ -117,7 +117,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
-      solvedMaps: [],
+      completedMaps: [],
     },
     {
       id: 3,
@@ -131,7 +131,7 @@ test("a created character joins the end of the team's list as an elemental mage,
       changedSlots: [],
       gearChanges: 0,
       wear: { stick: 0 },
-      solvedMaps: [],
+      completedMaps: [],
     },
   ]);
   assert.equal(state.nextCharacterId, 4);
@@ -302,7 +302,9 @@ function solvedFirst(state) {
     team: {
       ...going.team,
       characters: going.team.characters.map((character) =>
-        character.id === 1 ? { ...character, solvedMaps: [mapId] } : character,
+        character.id === 1
+          ? { ...character, completedMaps: [mapId] }
+          : character,
       ),
     },
     run: { ...going.run, completion: { minute: 0 }, deposited: [] },

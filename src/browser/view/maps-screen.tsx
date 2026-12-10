@@ -261,7 +261,7 @@ function CharacterRow({
   const { state, nowMs } = props;
   const id = character.id;
   const map = MAPS[mapId];
-  const completed = character.solvedMaps.includes(mapId);
+  const completed = character.completedMaps.includes(mapId);
   const loop = Object.hasOwn(state.loops, id) ? state.loops[id] : undefined;
   const inLoop = loop !== undefined;
   const program = rowProgram(state, id);

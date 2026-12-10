@@ -82,8 +82,8 @@ test("a manual map run of a map another character completed pays its character a
   // decision: D-190 "The first completion of a map the account has not solved yet returns one use at once while the stock is not full, once for each map, the clock running on as it was, and a full stock stays full"
   const after = alaCompletedLas();
   assert.equal(gathered(after, ALA), 7);
-  assert.deepEqual(characterOf(after, ALA).solvedMaps, ["forest"]);
-  assert.deepEqual(characterOf(after, OLA).solvedMaps, []);
+  assert.deepEqual(characterOf(after, ALA).completedMaps, ["forest"]);
+  assert.deepEqual(characterOf(after, OLA).completedMaps, []);
   assert.deepEqual(after.solvedMaps, ["forestEdge", "forest"]);
 
   // One use of the resurrection is spent, so a first completion of a new map would return it.
@@ -97,12 +97,12 @@ test("a manual map run of a map another character completed pays its character a
   };
   const sent = sendToLas(spent, OLA);
   assert.equal(sent.run.solvedMapRun, true, "the account has solved Las");
-  assert.equal(sent.run.characterSolvedMapRun, false, "Ola has not");
+  assert.equal(sent.run.characterCompletedMap, false, "Ola has not");
   const done = completed(sent, 5);
   assert.ok(done.run.completion);
   assert.equal(gathered(done, OLA), 5);
   assert.equal(gathered(done, ALA), 7);
-  assert.deepEqual(characterOf(done, OLA).solvedMaps, ["forest"]);
+  assert.deepEqual(characterOf(done, OLA).completedMaps, ["forest"]);
   assert.deepEqual(done.solvedMaps, ["forestEdge", "forest"]);
   assert.equal(settleCompletion(done, T0).state, done);
 });
@@ -113,11 +113,11 @@ test("a manual map run of a map its character has completed pays no practice, a 
   // decision: D-214 "A map run restart after the completion by which its character first completed the map is a run of a map its character has completed: it takes its equipment from the chest and pays no practice."
   const first = completed(sendToLas(team(), ALA), 7);
   const restarted = restart(first).state;
-  assert.equal(restarted.run.characterSolvedMapRun, true);
+  assert.equal(restarted.run.characterCompletedMap, true);
   const again = completed(restarted, 4);
   assert.ok(again.run.completion);
   assert.equal(gathered(again, ALA), 7);
-  assert.deepEqual(characterOf(again, ALA).solvedMaps, ["forest"]);
+  assert.deepEqual(characterOf(again, ALA).completedMaps, ["forest"]);
 
   // Ola completes Las after Ala, and her second run of it pays nothing either.
   const second = completed(sendToLas(end(again).state, OLA), 3);
@@ -152,7 +152,7 @@ test("a character keeps the maps it completed through a death that spends a use 
     const settled = teamAfterDeath(standing, died, {}, T0, run);
     assert.equal(settled.settlement.kind, kind);
     const after = { ...state, team: settled.team };
-    assert.deepEqual(characterOf(after, ALA).solvedMaps, ["forest"], kind);
+    assert.deepEqual(characterOf(after, ALA).completedMaps, ["forest"], kind);
     assert.equal(
       startLoop(after, { mapId: "forest", characterId: ALA }, T0).state.loops[
         ALA
@@ -171,11 +171,11 @@ test("the maps each character completed and a manual map run's marks load back, 
     return { ...loaded.state, paused: false };
   };
   const ola = load(sendToLas(alaCompletedLas(), OLA));
-  assert.deepEqual(characterOf(ola, ALA).solvedMaps, ["forest"]);
-  assert.equal(ola.run.characterSolvedMapRun, false);
+  assert.deepEqual(characterOf(ola, ALA).completedMaps, ["forest"]);
+  assert.equal(ola.run.characterCompletedMap, false);
   assert.equal(gathered(completed(ola, 5), OLA), 5);
 
   const alaAgain = load(sendToLas(alaCompletedLas(), ALA));
-  assert.equal(alaAgain.run.characterSolvedMapRun, true);
+  assert.equal(alaAgain.run.characterCompletedMap, true);
   assert.equal(gathered(completed(alaAgain, 5), ALA), 7);
 });

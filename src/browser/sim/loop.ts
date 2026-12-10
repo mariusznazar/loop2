@@ -129,7 +129,7 @@ export function startLoop(
   );
   if (
     !character ||
-    !character.solvedMaps.includes(mapId) ||
+    !character.completedMaps.includes(mapId) ||
     Object.hasOwn(state.loops, characterId) ||
     state.run?.character.id === characterId
   )

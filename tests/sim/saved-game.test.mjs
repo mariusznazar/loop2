@@ -2139,8 +2139,8 @@ function inShapeOf20(document, completed) {
   const copy = structuredClone(document);
   copy.version = 20;
   for (const character of copy.game.team.characters)
-    character.solvedMaps = [...completed[character.id]];
-  if (copy.game.run) copy.game.run.characterSolvedMapRun = false;
+    character.completedMaps = [...completed[character.id]];
+  if (copy.game.run) copy.game.run.characterCompletedMap = false;
   return copy;
 }
 
@@ -2212,7 +2212,9 @@ function solvingItsMap(document) {
 /** The map run's map solved, and completed by Ala, the character of that map run (D-489). */
 function completingItsMap(document) {
   solvingItsMap(document);
-  document.game.team.characters[0].solvedMaps = [...document.game.solvedMaps];
+  document.game.team.characters[0].completedMaps = [
+    ...document.game.solvedMaps,
+  ];
 }
 
 /**
@@ -2340,7 +2342,7 @@ test("a map run of a map its character has completed comes back marked, and its 
   const marked = changed((document) => {
     completingItsMap(document);
     document.game.run.solvedMapRun = true;
-    document.game.run.characterSolvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
   });
   assert.deepEqual(loadSavedGame(marked), {
     ok: true,
@@ -2351,7 +2353,7 @@ test("a map run of a map its character has completed comes back marked, and its 
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.run.solvedMapRun = true;
-    document.game.run.characterSolvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
     document.game.run.completion = { minute: 212 };
     document.game.run.deposited = [];
   });
@@ -4030,37 +4032,37 @@ const CRAFTED = {
   // The maps each character completed (D-489, D-490): the key present, a list of maps of the data,
   // each once and each among the solved maps. Ola's earning loop goes on Las, which she completed.
   "a character without the maps it completed": (document) =>
-    delete document.game.team.characters[0].solvedMaps,
+    delete document.game.team.characters[0].completedMaps,
   "the maps a character completed as text": (document) =>
-    (document.game.team.characters[2].solvedMaps = "forest"),
+    (document.game.team.characters[2].completedMaps = "forest"),
   "the maps a character completed as none": (document) =>
-    (document.game.team.characters[2].solvedMaps = null),
+    (document.game.team.characters[2].completedMaps = null),
   "a map a character completed twice": (document) =>
-    (document.game.team.characters[2].solvedMaps = ["forest", "forest"]),
+    (document.game.team.characters[2].completedMaps = ["forest", "forest"]),
   "a map a character completed that the data lack": (document) =>
-    (document.game.team.characters[2].solvedMaps = ["desert"]),
+    (document.game.team.characters[2].completedMaps = ["desert"]),
   "a map a character completed with a hole": (document) =>
-    (document.game.team.characters[2].solvedMaps = new Array(1)),
+    (document.game.team.characters[2].completedMaps = new Array(1)),
   "a map a character completed absent from the solved maps": (document) =>
-    (document.game.team.characters[2].solvedMaps = ["forestDeep"]),
+    (document.game.team.characters[2].completedMaps = ["forestDeep"]),
   "an earning loop on a map its character has not completed": (document) =>
-    (document.game.team.characters[1].solvedMaps = ["forestEdge"]),
+    (document.game.team.characters[1].completedMaps = ["forestEdge"]),
   // The mark of a map run of a map its character had completed (D-214): present, a truth value, set
   // only beside the mark of a solved map, and agreeing with the maps the character completed.
   "the map run without the character's mark": (document) =>
-    delete document.game.run.characterSolvedMapRun,
+    delete document.game.run.characterCompletedMap,
   "a character's mark as text": (document) =>
-    (document.game.run.characterSolvedMapRun = "false"),
+    (document.game.run.characterCompletedMap = "false"),
   "a character's mark of 0": (document) =>
-    (document.game.run.characterSolvedMapRun = 0),
+    (document.game.run.characterCompletedMap = 0),
   "a character's mark of none": (document) =>
-    (document.game.run.characterSolvedMapRun = null),
+    (document.game.run.characterCompletedMap = null),
   "a character's mark set on a map its character has not completed": (
     document,
   ) => {
     solvingItsMap(document);
     document.game.run.solvedMapRun = true;
-    document.game.run.characterSolvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
   },
   "a character's mark unset on a map its character has completed, no completion":
     (document) => {
@@ -4069,7 +4071,7 @@ const CRAFTED = {
     },
   "a character's mark set without the mark of a solved map": (document) => {
     firstCompletion(document);
-    document.game.run.characterSolvedMapRun = true;
+    document.game.run.characterCompletedMap = true;
   },
   "a completion of a map its character has not completed": (document) => {
     solvingItsMap(document);
@@ -5812,7 +5814,7 @@ test("a completion of a marked run depositing its planned counts loads, and a de
       document.game.paused = false;
       document.game.realMsCarry = 0;
       document.game.run.solvedMapRun = true;
-      document.game.run.characterSolvedMapRun = true;
+      document.game.run.characterCompletedMap = true;
       document.game.run.completion = { minute: 212 };
       document.game.run.deposited = deposited;
     });
@@ -6002,6 +6004,8 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.run.lastCombat.result.gear.back",
     "game.run.minutesByAction.drop",
     "game.loops.2.run.character.gear.back",
+    "game.team.characters.0.completedMaps.0",
+    "game.run.characterCompletedMap",
   ])
     assert.ok(
       reached.includes(place),
@@ -6694,10 +6698,10 @@ test("a game state the simulation made loads back from its saved document", () =
   assert.equal(done.run.solvedMapRun, false);
   assert.equal(
     states["a map run of a solved map, its mark set"].state.run
-      .characterSolvedMapRun,
+      .characterCompletedMap,
     true,
   );
-  assert.deepEqual(done.team.characters[0].solvedMaps, ["forest"]);
+  assert.deepEqual(done.team.characters[0].completedMaps, ["forest"]);
   assert.deepEqual(done.solvedMaps, ["forestEdge", "forest"]);
   assert.equal(
     states["a map run of a solved map, its mark set"].state.run.solvedMapRun,

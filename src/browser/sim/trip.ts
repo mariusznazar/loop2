@@ -108,7 +108,7 @@ export function depositTrip(
 /**
  * The same clipped snapshot drives both the live preview and the eventual deposit, for every run:
  * a manual run of a solved map brings its loot out as any other run does (D-189), so the list reads
- * neither of the run's marks, `solvedMapRun` and `characterSolvedMapRun`.
+ * neither of the run's marks, `solvedMapRun` and `characterCompletedMap`.
  */
 export function tripLoot(
   run: Pick<GameMapRun, "bringPlan" | "character">,

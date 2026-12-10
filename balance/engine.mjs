@@ -180,7 +180,7 @@ export function makeState({
       characters: [
         {
           ...created,
-          solvedMaps: [...solvedMaps],
+          completedMaps: [...solvedMaps],
           skills: skills ?? created.skills,
           gear: { ...created.gear, ...gear },
           gearPieces: {
