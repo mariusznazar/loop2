@@ -74,6 +74,15 @@ export function branchRank(skills: CharacterSkills, id: BranchId): number {
 }
 
 /**
+ * Whether the level of the branch's skill reaches the tier of the branch (D-494). The level comes
+ * from practice alone, so no rank bought moves it.
+ */
+export function tierReached(skills: CharacterSkills, id: BranchId): boolean {
+  const branch: BranchDef = BRANCHES[id];
+  return skillProgress(skills, branch.skill).level >= branch.tier;
+}
+
+/**
  * Whether an effect that names actions reaches an action and its target: the action is among them
  * and, for an effect that shortens the pairs its branch's skill grows, the pair of the action and
  * its target is one of them. An effect that names no actions reaches every action.
@@ -288,7 +297,7 @@ export function purchaseOpen(state: GameState): boolean {
 /**
  * Buys the next rank of a branch for a character, into the team's character alone, never into the
  * map run of the state. Refuses while purchases are closed (`purchaseOpen`), and refuses unknown
- * trees, missing skills and unaffordable ranks.
+ * trees, missing skills, branches whose tier is not reached (D-494) and unaffordable ranks.
  */
 export function buyBranch(
   state: GameState,
@@ -312,6 +321,7 @@ export function buyBranch(
   const cost = branch.costs[rank];
   if (
     cost === undefined ||
+    !tierReached(character.skills, branchId) ||
     skillProgress(character.skills, branch.skill).points < cost
   )
     return { state, events: [] };

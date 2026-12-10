@@ -140,7 +140,7 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
 });
 
 test("the five spell trees stand last in the skills, with their thresholds and pairs", () => {
-  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   assert.deepEqual(ids.slice(-5), [
     "wrapSpell",
@@ -155,11 +155,11 @@ test("the five spell trees stand last in the skills, with their thresholds and p
       (id) => [SKILLS[id].name, SKILLS[id].thresholds],
     ),
     [
-      ["Rzucanie czaru Otulina", [5, 15, 35]],
-      ["Rzucanie czaru Iskra", [10, 30, 70]],
-      ["Rzucanie czaru Podmuch", [5, 15, 30]],
-      ["Rzucanie czaru Wyczucie", [10, 30, 70]],
-      ["Rzucanie czaru Odnowa", [5, 15, 35]],
+      ["Rzucanie czaru Otulina", [5, 15, 35, 80, 140, 220]],
+      ["Rzucanie czaru Iskra", [10, 30, 70, 130, 220]],
+      ["Rzucanie czaru Podmuch", [5, 15, 30, 55, 90]],
+      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340]],
+      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140]],
     ],
   );
   assert.deepEqual(SKILLS.gustSpell.grownBy, [

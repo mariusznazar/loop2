@@ -59,10 +59,15 @@ function teamWithUses(spent, nextMs) {
 
 /** A state where the player knows the tree of exploration, with 100 practice in it. */
 function knowingExploration(extra = {}) {
+  return knowingExplorationAt(100, extra);
+}
+
+/** A state where the player knows the tree of exploration, with `practice` in it. */
+function knowingExplorationAt(practice, extra = {}) {
   return stateWith(
     {
       skills: {
-        exploration: { practice: 100, ranks: {} },
+        exploration: { practice, ranks: {} },
         smallItemGathering: { practice: 160, ranks: {} },
       },
       ...extra,
@@ -314,13 +319,13 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   await withPage(async (page) => {
-    let state = withTrees(knowingExploration(), ["exploration"]);
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
     const { screen, calls } = await mount(page, propsOf(state));
     await openTree(page.root, "Eksploracja");
     const scout = buttonLabelled(page.root, "Kup: Zwiad");
     const step = buttonLabelled(page.root, "Kup: Wprawny krok");
-    assert.equal(scout.disabled, false, "3 points buy Zwiad at 3");
-    assert.equal(step.disabled, false, "3 points buy Wprawny krok at 1");
+    assert.equal(scout.disabled, false, "4 points buy Zwiad at 3");
+    assert.equal(step.disabled, false, "4 points buy Wprawny krok at 1");
     await press(scout);
     assert.deepEqual(calls, [["buy", "scout"]]);
     state = buyBranch(state, ID, "scout").state;
@@ -333,8 +338,8 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
     assert.equal(scout.disabled, true, "a maximum rank refuses");
     assert.equal(
       step.disabled,
-      true,
-      "the points left, none, refuse Wprawny krok",
+      false,
+      "the one point left buys Wprawny krok at 1",
     );
     assert.equal(
       scout.parentElement.querySelector("span").textContent,
@@ -383,11 +388,11 @@ test("a branch writes its unit in the form of its value on the screen: 3 and 4 o
 });
 
 /**
- * Ala, who knows exploration with 3 points, sent to the forest, and Ola with the same points beside
+ * Ala, who knows exploration with 4 points, sent to the forest, and Ola with the same points beside
  * her; the map run goes on, unpaused.
  */
 function alaRunningBesideOla() {
-  const ala = withTrees(knowingExploration(), ["exploration"]);
+  const ala = withTrees(knowingExplorationAt(200), ["exploration"]);
   const both = createCharacter(ala, "Ola").state;
   const team = {
     ...both.team,

@@ -170,6 +170,7 @@ test("the branch „Ucisk” of „Opatrywanie małych ran” costs 1 point and 
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.deepEqual(BRANCHES.pressure, {
     skill: "tending",
+    tier: 2,
     name: "Ucisk",
     description:
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",

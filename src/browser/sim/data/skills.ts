@@ -34,13 +34,13 @@ const skills = {
   exploration: {
     name: "Eksploracja",
     grownBy: [{ action: "explore" }],
-    thresholds: [15, 45, 100, 200],
+    thresholds: [15, 45, 100, 200, 340, 540, 820],
     revealedBy: { kind: "explored" },
   },
   smallItemGathering: {
     name: "Zbieranie małych przedmiotów",
     grownBy: [{ action: "gather" }, { action: "patrol" }],
-    thresholds: [30, 80, 160, 280, 450],
+    thresholds: [30, 80, 160, 280, 450, 680, 980],
   },
   campfireCrafting: {
     name: "Wytwarzanie ogniska",
@@ -51,34 +51,34 @@ const skills = {
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],
-    thresholds: [20, 55, 110, 190],
+    thresholds: [20, 55, 110, 190, 300, 450, 650],
   },
   eating: {
     name: "Jedzenie",
     // „Zjedz” with every food, and the making of dried berries (D-479).
     grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
-    thresholds: [15, 40, 80],
+    thresholds: [15, 40, 80, 140, 230],
   },
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
     grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
-    thresholds: [2, 6, 14],
+    thresholds: [2, 6, 14, 30, 60],
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
     // „Uderz” with every target.
     grownBy: [{ action: "strike" }],
-    thresholds: [15, 40, 100, 300],
+    thresholds: [15, 40, 100, 300, 550, 870],
   },
   kicking: {
     name: "Kopanie",
     grownBy: [{ action: "kick" }],
-    thresholds: [10, 30],
+    thresholds: [10, 30, 60, 105],
   },
   dodging: {
     name: "Unik przed ciosem",
     grownBy: [{ action: "dodge" }],
-    thresholds: [4, 15],
+    thresholds: [4, 15, 35, 65],
   },
   tending: {
     name: "Opatrywanie małych ran",
@@ -90,7 +90,7 @@ const skills = {
       // „Ucisk” with every target of healing.
       { action: "pressure" },
     ],
-    thresholds: [10, 28, 60, 110],
+    thresholds: [10, 28, 60, 110, 180, 275, 400, 560, 760],
   },
   toolmaking: {
     name: "Wytwarzanie prostych narzędzi",
@@ -120,28 +120,28 @@ const skills = {
   wrapSpell: {
     name: "Rzucanie czaru Otulina",
     grownBy: [{ action: "wrap" }],
-    thresholds: [5, 15, 35],
+    thresholds: [5, 15, 35, 80, 140, 220],
   },
   sparkSpell: {
     name: "Rzucanie czaru Iskra",
     grownBy: [{ action: "spark" }],
-    thresholds: [10, 30, 70],
+    thresholds: [10, 30, 70, 130, 220],
   },
   gustSpell: {
     name: "Rzucanie czaru Podmuch",
     // „Zawierucha” grows the tree of „Podmuch” as well, the tree whose branch opens it (D-150).
     grownBy: [{ action: "gust" }, { action: "gale" }],
-    thresholds: [5, 15, 30],
+    thresholds: [5, 15, 30, 55, 90],
   },
   senseSpell: {
     name: "Rzucanie czaru Wyczucie",
     grownBy: [{ action: "sense" }],
-    thresholds: [10, 30, 70],
+    thresholds: [10, 30, 70, 130, 220, 340],
   },
   renewSpell: {
     name: "Rzucanie czaru Odnowa",
     grownBy: [{ action: "renew" }],
-    thresholds: [5, 15, 35],
+    thresholds: [5, 15, 35, 80, 140],
   },
 } as const;
 
@@ -190,6 +190,8 @@ export type UnitForms = { one: string; few: string; many: string };
 
 export type BranchDef = {
   skill: SkillId;
+  /** The level of the skill from which the branch may be bought (D-494, D-496). */
+  tier: number;
   name: string;
   description: string;
   costs: readonly number[];
@@ -226,6 +228,7 @@ const BLOW_UNIT: UnitForms = { one: "cios", few: "ciosy", many: "ciosów" };
 export const BRANCHES = {
   keenEye: {
     skill: "smallItemGathering",
+    tier: 1,
     name: "Wprawne oko",
     description: "Większa szansa zebrania przedmiotu",
     costs: [1, 1, 1],
@@ -234,6 +237,7 @@ export const BRANCHES = {
   },
   fullHand: {
     skill: "smallItemGathering",
+    tier: 4,
     name: "Pełna garść",
     description: "Więcej sztuk przy udanym zbieraniu",
     costs: [3],
@@ -242,6 +246,7 @@ export const BRANCHES = {
   },
   patrol: {
     skill: "smallItemGathering",
+    tier: 4,
     name: "Obchód",
     description: "Zbiera do 12 sztuk bez losowania przez 40 minut",
     costs: [3],
@@ -249,6 +254,7 @@ export const BRANCHES = {
   },
   carefulFeeding: {
     skill: "campfireCrafting",
+    tier: 1,
     name: "Oszczędne dorzucanie",
     description: "Dłuższe palenie każdego dorzuconego opału",
     costs: [1, 1, 2],
@@ -257,6 +263,7 @@ export const BRANCHES = {
   },
   neatConstruction: {
     skill: "campfireCrafting",
+    tier: 2,
     name: "Zgrabna konstrukcja",
     description: "Krótsze wytwarzanie ogniska",
     costs: [1, 2, 2],
@@ -265,6 +272,7 @@ export const BRANCHES = {
   },
   quickHand: {
     skill: "flameSpell",
+    tier: 1,
     name: "Szybka ręka",
     description: "Krótsze rzucanie Płomyka",
     costs: [1, 1, 1],
@@ -277,6 +285,7 @@ export const BRANCHES = {
   },
   cleanFlame: {
     skill: "flameSpell",
+    tier: 4,
     name: "Czysty płomień",
     description: "Zapala ognisko bez zużywania patyków",
     costs: [3],
@@ -284,6 +293,7 @@ export const BRANCHES = {
   },
   practicedStep: {
     skill: "exploration",
+    tier: 1,
     name: "Wprawny krok",
     description: "Krótsza eksploracja",
     costs: [1, 1, 1],
@@ -292,6 +302,7 @@ export const BRANCHES = {
   },
   longStep: {
     skill: "exploration",
+    tier: 2,
     name: "Długi krok",
     description: "Krótsze przejście między polami",
     costs: [1, 1, 2],
@@ -304,6 +315,7 @@ export const BRANCHES = {
   },
   scout: {
     skill: "exploration",
+    tier: 5,
     name: "Zwiad",
     description: "Odkrywa również sąsiednie pola",
     costs: [3],
@@ -311,6 +323,7 @@ export const BRANCHES = {
   },
   strongerStrike: {
     skill: "oneHandedCombat",
+    tier: 1,
     name: "Mocniejszy cios",
     description: "Większe obrażenia bronią",
     costs: [1, 1, 1, 1],
@@ -319,6 +332,7 @@ export const BRANCHES = {
   },
   heavierKick: {
     skill: "kicking",
+    tier: 1,
     name: "Cięższy kop",
     description: "Większe obrażenia kopnięciem",
     costs: [1, 1],
@@ -327,6 +341,7 @@ export const BRANCHES = {
   },
   agileDodge: {
     skill: "dodging",
+    tier: 1,
     name: "Zwinny odskok",
     description: "Większa redukcja obrażeń kolejnego ciosu",
     costs: [1, 1],
@@ -335,6 +350,7 @@ export const BRANCHES = {
   },
   quickMeal: {
     skill: "eating",
+    tier: 1,
     name: "Szybki posiłek",
     description: "Krótsze jedzenie",
     costs: [1, 1, 1],
@@ -345,6 +361,7 @@ export const BRANCHES = {
   },
   strongerRoll: {
     skill: "tending",
+    tier: 1,
     name: "Mocniejszy zwój",
     description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
@@ -353,30 +370,34 @@ export const BRANCHES = {
   },
   deftHand: {
     skill: "tending",
+    tier: 1,
     name: "Wprawna dłoń",
     description: "Opatrujesz szybciej.",
     costs: [1, 1, 2],
     effect: { kind: "duration", actions: ["tend"], amount: 2 },
     preview: { base: 10, step: -2, unit: "min", minimum: 1 },
   },
-  quickHealing: {
-    skill: "tending",
-    name: "Szybkie gojenie",
-    description: "Rany schodzą same szybciej — cecha, działa zawsze.",
-    costs: [2, 3],
-    effect: { kind: "healthRegain", amount: 0.05 },
-    preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
-  },
   pressure: {
     skill: "tending",
+    tier: 2,
     name: "Ucisk",
     description:
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
     costs: [1],
     effect: { kind: "action", action: "pressure" },
   },
+  quickHealing: {
+    skill: "tending",
+    tier: 4,
+    name: "Szybkie gojenie",
+    description: "Rany schodzą same szybciej — cecha, działa zawsze.",
+    costs: [2, 3],
+    effect: { kind: "healthRegain", amount: 0.05 },
+    preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
+  },
   strongBinding: {
     skill: "toolmaking",
+    tier: 1,
     name: "Mocne wiązanie",
     description:
       "Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
@@ -396,6 +417,7 @@ export const BRANCHES = {
   },
   nimbleHands: {
     skill: "toolmaking",
+    tier: 1,
     name: "Sprawne ręce",
     description: "Krótsze wytwarzanie prostych narzędzi",
     costs: [1, 2],
@@ -404,6 +426,7 @@ export const BRANCHES = {
   },
   repair: {
     skill: "toolmaking",
+    tier: 4,
     name: "Naprawa",
     description: "Sznur cofa 10 ciosów zużycia tłuka.",
     costs: [3],
@@ -413,6 +436,7 @@ export const BRANCHES = {
   // numbers the player sees before the purchase; the effects give only the change per rank.
   longerWrap: {
     skill: "wrapSpell",
+    tier: 1,
     name: "Dłuższa otulina",
     description: "Otulina trwa dłużej",
     costs: [1, 1],
@@ -421,6 +445,7 @@ export const BRANCHES = {
   },
   cheaperWrap: {
     skill: "wrapSpell",
+    tier: 2,
     name: "Tańsza otulina",
     description: "Otul kosztuje mniej energii natury",
     costs: [1, 1],
@@ -429,6 +454,7 @@ export const BRANCHES = {
   },
   secondSkin: {
     skill: "wrapSpell",
+    tier: 4,
     name: "Druga skóra",
     description: "Otulina nie mija z czasem, pęka po 3 ciosach",
     costs: [3],
@@ -436,6 +462,7 @@ export const BRANCHES = {
   },
   strongerSpark: {
     skill: "sparkSpell",
+    tier: 1,
     name: "Mocniejsza iskra",
     description: "Większe obrażenia Iskrą",
     costs: [1, 1, 1],
@@ -444,6 +471,7 @@ export const BRANCHES = {
   },
   firstBlow: {
     skill: "sparkSpell",
+    tier: 5,
     name: "Rozbłysk",
     description:
       "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
@@ -452,6 +480,7 @@ export const BRANCHES = {
   },
   galeOpening: {
     skill: "gustSpell",
+    tier: 5,
     name: "Zawierucha",
     description: "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
     costs: [3],
@@ -459,6 +488,7 @@ export const BRANCHES = {
   },
   furtherSense: {
     skill: "senseSpell",
+    tier: 1,
     name: "Dalsze wyczucie",
     description: "Wyczucie sięga dalej",
     costs: [1, 2],
@@ -471,6 +501,7 @@ export const BRANCHES = {
   },
   widerSense: {
     skill: "senseSpell",
+    tier: 3,
     name: "Szersze wyczucie",
     description: "Więcej pól odsłoniętych jednym Wyczuciem",
     costs: [1, 2],
@@ -479,6 +510,7 @@ export const BRANCHES = {
   },
   deeperRenew: {
     skill: "renewSpell",
+    tier: 1,
     name: "Głębsza odnowa",
     description: "Odnowa cofa więcej ciosów zużycia",
     costs: [1, 1, 1],
