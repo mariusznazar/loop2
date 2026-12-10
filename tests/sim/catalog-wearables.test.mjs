@@ -124,7 +124,7 @@ for (const item of WEARABLES) {
 // or moves by another step than the bonus of its row.
 test("a maker at the fourth level of simple tools draws each number of a wearable three bonuses above a maker at the first, from the same chance", () => {
   // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
-  // The thresholds of the tree are 5, 15 and 35 practice (D-379), so 35 practice is its fourth level.
+  // The thresholds of the tree are 5, 15 and 35 practice (D-495), so 35 practice is its fourth level.
   for (const item of WEARABLES) {
     const first = made(item, { pieceRandom: 7 }).character.backpackPieces[0];
     const fourth = made(item, { pieceRandom: 7, practice: 35 }).character
