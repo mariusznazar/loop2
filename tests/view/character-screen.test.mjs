@@ -1117,6 +1117,9 @@ test("a tile gives the name, the dots of the ranks, the description, „teraz �
       all(eye(), "button").map((button) => button.textContent),
       ["Kup", "Cofnij"],
     );
+    const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`).disabled;
+    assert.equal(buy("Wprawne oko"), false, "two points left buy it at 1");
+    assert.equal(buy("Pełna garść"), true, "two points do not buy it at 3");
     const dots = eye().querySelector(".character-branch-dots");
     assert.equal(dots.getAttribute("role"), "img");
     assert.equal(dots.getAttribute("aria-label"), "stopnie 1 z 3");
