@@ -191,6 +191,7 @@ export function conditionInRepertoire(
     case "hereBelow":
       return repertoire.items.includes(condition.resource);
     case "itemBelow":
+    case "itemAtLeast":
       return repertoire.items.includes(condition.item);
     default:
       return true;
@@ -326,7 +327,7 @@ function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
   )
     return RESOURCES[condition.resource].name;
   if (
-    condition.kind === "itemBelow" &&
+    (condition.kind === "itemBelow" || condition.kind === "itemAtLeast") &&
     !repertoire.items.includes(condition.item)
   )
     return ITEMS[condition.item].name;

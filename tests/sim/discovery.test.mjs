@@ -469,7 +469,7 @@ const ROWS = [
     }),
     // D-121: with the first piece of the stick, an item a recipe uses, comes „Wytwórz”.
     actions: ["craftCampfire", "lightCampfire", "lightItem", "craft"],
-    conditions: [],
+    conditions: ["itemAtLeast"],
     // D-121: the first gathered stick brings the campfire and the firewood; the items of the data come first.
     items: ["firewood", "campfire"],
     trees: ["campfireCrafting", "flameSpell"],
@@ -484,7 +484,7 @@ const ROWS = [
     }),
     // D-121: the berry is a piece a recipe uses, so „Wytwórz” comes with it.
     actions: ["eat", "craft"],
-    conditions: ["satietyBelow"],
+    conditions: ["satietyBelow", "itemAtLeast"],
     // D-121: the first gathered berry brings the dried berry.
     items: ["driedBerry"],
     trees: ["eating"],
@@ -501,7 +501,7 @@ const ROWS = [
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
     actions: ["craft", "repair"],
-    conditions: [],
+    conditions: ["itemAtLeast"],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
     trees: ["campfireCrafting", "toolmaking"],
@@ -517,7 +517,7 @@ const ROWS = [
       current: ending(run, { kind: "gather", resource: "herb" }),
     }),
     actions: ["pressure", "craft"],
-    conditions: [],
+    conditions: ["itemAtLeast"],
     items: ["poultice"],
     trees: ["tending"],
     creatures: [],
@@ -532,7 +532,7 @@ const ROWS = [
     // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of simple
     // tools that the club's pair with „Wytwórz” enters (D-195).
     actions: ["craft", "repair"],
-    conditions: [],
+    conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
     // it brings the hatchet as well.
     items: ["club", "stoneKnife", "spear", "stoneHatchet"],
@@ -856,7 +856,7 @@ test("a known item and its actions, revealed again, reveal nothing", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const known = {
     actions: ["craftCampfire", "lightCampfire", "lightItem", "craft"],
-    conditions: ["always"],
+    conditions: ["always", "itemAtLeast"],
     items: ["campfire", "firewood"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
@@ -1021,7 +1021,7 @@ test("a revealing event reveals what of its row is still new, though its actions
   // Gathering a stick: only Zapal — Patyk, the campfire and the firewood are new, the rest of the row is known.
   const known = {
     actions: ["craftCampfire", "lightCampfire", "craft"],
-    conditions: ["always"],
+    conditions: ["always", "itemAtLeast"],
     items: [],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],

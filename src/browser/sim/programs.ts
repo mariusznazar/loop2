@@ -157,6 +157,14 @@ function checkCondition(
       const number = checkNumber("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
+    case "itemAtLeast": {
+      const number = checkNumber("itemAtLeast", value.value);
+      return {
+        kind: "itemAtLeast",
+        item: checkItem(value.item),
+        value: number,
+      };
+    }
     // The body's conditions, nature energy's and those on the campfire name nothing: the
     // simulation reads the character's body and energy, and the campfire on its tile or the
     // nearest one.

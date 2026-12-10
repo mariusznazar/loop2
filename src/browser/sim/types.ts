@@ -46,6 +46,8 @@ export type Condition =
   | { kind: "satietyBelow"; value: number }
   | { kind: "natureEnergyBelow"; value: number }
   | { kind: "itemBelow"; item: ItemId; value: number }
+  /** „Mam co najmniej”: holds from the number of pieces of the item up (D-376). */
+  | { kind: "itemAtLeast"; item: ItemId; value: number }
   | { kind: "campfireLeftBelow"; value: number }
   | { kind: "healthBelow"; value: number }
   | { kind: "opponentHealthBelow"; value: number }

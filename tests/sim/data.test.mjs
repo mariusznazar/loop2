@@ -845,9 +845,10 @@ test("each action names its group and each condition its section and place in th
     healthBelow: ["body", 3],
     natureEnergyBelow: ["body", 4],
     itemBelow: ["world", 1],
-    hereBelow: ["world", 2],
-    campfireLeftBelow: ["world", 3],
-    awayFromCampfire: ["world", 4],
+    itemAtLeast: ["world", 2],
+    hereBelow: ["world", 3],
+    campfireLeftBelow: ["world", 4],
+    awayFromCampfire: ["world", 5],
     emptyPlace: ["body", 5],
     opponentHealthBelow: ["opponent", 1],
   };
@@ -869,7 +870,7 @@ test("conditions carry labels and the value range of hereBelow", () => {
   assert.deepEqual(withoutDescription(CONDITIONS.hereBelow), {
     label: "Tu leży mniej niż",
     section: "world",
-    place: 2,
+    place: 3,
     revealedBy: { kind: "explored" },
     unit: "szt.",
     defaultValue: 1,
@@ -1662,10 +1663,10 @@ const ROWS = [
     items: ["bandage"],
   },
   {
-    // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack.
+    // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack, and so does the condition „Mam co najmniej”.
     event: { kind: "ingredientCollected" },
     actions: ["craft"],
-    conditions: [],
+    conditions: ["itemAtLeast"],
     items: [],
   },
   {

@@ -313,6 +313,8 @@ export function conditionHolds(
       );
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
+    case "itemAtLeast":
+      return run.character.backpack[condition.item] >= condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":

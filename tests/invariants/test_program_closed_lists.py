@@ -109,6 +109,7 @@ CONDITION_KINDS = (
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
+    "itemAtLeast",
     "campfireLeftBelow",
     "awayFromCampfire",
     "healthBelow",
@@ -164,6 +165,7 @@ VALID = program_from_rules(
         rule({"kind": "satietyBelow", "value": 50}, {"kind": "wander"}),
         rule({"kind": "natureEnergyBelow", "value": 30}, {"kind": "wander"}),
         rule({"kind": "itemBelow", "item": "berry", "value": 8}, {"kind": "wander"}),
+        rule({"kind": "itemAtLeast", "item": "berry", "value": 3}, {"kind": "wander"}),
         rule({"kind": "campfireLeftBelow", "value": 20}, {"kind": "wander"}),
         rule({"kind": "awayFromCampfire"}, {"kind": "wander"}),
         rule(ALWAYS, {"kind": "gather", "resource": "moss"}),
@@ -469,11 +471,11 @@ def tripwire(condition_kinds, action_kinds):
 
 
 def group_programs():
-    """(a program of ten groups, each under a condition of one listed kind, and the programs that
+    """(a program of eleven groups, each under a condition of one listed kind, and the programs that
     hold an unlisted kind in the condition of its fourth group instead)."""
     valid = {
         "tripPlan": {"take": [], "bring": []},
-        "nextGroupId": 11,
+        "nextGroupId": 12,
         "nextRuleId": 1,
         "groups": [
             {"id": index + 1, "name": "Group", "condition": condition, "rules": []}
@@ -484,6 +486,7 @@ def group_programs():
                     {"kind": "temperatureBelow", "value": 36.5},
                     {"kind": "satietyBelow", "value": 50},
                     {"kind": "itemBelow", "item": "berry", "value": 8},
+                    {"kind": "itemAtLeast", "item": "berry", "value": 3},
                     {"kind": "campfireLeftBelow", "value": 20},
                     {"kind": "awayFromCampfire"},
                     {"kind": "healthBelow", "value": 50},

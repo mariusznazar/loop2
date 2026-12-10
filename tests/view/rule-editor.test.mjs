@@ -1645,7 +1645,8 @@ test("in a grid the arrow keys move among the cells, two columns of conditions, 
     const panel = panelOf(page.root);
     const at = () => nameOf(page.document.activeElement);
     // The sections: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Tu leży,
-    // Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej (D-290), two to a line.
+    // Mam co najmniej, Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej (D-290),
+    // two to a line. „Mam co najmniej” stands right after „Zapas poniżej” (D-290), beside it.
     await key(page.document.activeElement, "ArrowDown");
     assert.equal(at(), "Temperatura poniżej");
     await key(page.document.activeElement, "ArrowRight");
@@ -1657,6 +1658,12 @@ test("in a grid the arrow keys move among the cells, two columns of conditions, 
     await key(page.document.activeElement, "ArrowDown");
     assert.equal(at(), "Zapas poniżej");
     await key(page.document.activeElement, "ArrowRight");
+    // The cell is not yet taught to the editor, whose reason and pick for it come with the next slice,
+    // so here it only stands in the order of the grid; the walk goes on from it and leaves its pick out.
+    assert.equal(at(), "Mam co najmniej");
+    await key(page.document.activeElement, "ArrowLeft");
+    assert.equal(at(), "Zapas poniżej");
+    await key(page.document.activeElement, "ArrowDown");
     assert.equal(at(), "Tu leży mniej niż");
     assert.equal(
       reasonOf(page.document.activeElement),
@@ -1668,6 +1675,8 @@ test("in a grid the arrow keys move among the cells, two columns of conditions, 
     // Only the cell the keyboard stands on is in the order of Tab, so Tab leaves the grid.
     const reachable = cellsIn(panel).filter((cell) => cell.tabIndex === 0);
     assert.deepEqual(reachable.map(nameOf), ["Tu leży mniej niż"]);
+    await key(page.document.activeElement, "ArrowUp");
+    assert.equal(at(), "Zapas poniżej");
     await key(page.document.activeElement, "ArrowUp");
     assert.equal(at(), "Puste");
     await key(page.document.activeElement, "ArrowUp");
@@ -2015,6 +2024,7 @@ test("the conditions stand in two columns in their sections, parted by a line, w
         ],
         [
           "Zapas poniżej",
+          "Mam co najmniej",
           "Tu leży mniej niż",
           "Zostało mniej niż — ognisko",
           "Z dala od — ognisko",
