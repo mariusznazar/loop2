@@ -220,10 +220,10 @@ test("Otulina and the nature energy of a result load at the edges of their range
 // D-206: the document of version 14 is discarded whole, whatever it holds; its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy and no order of the turns, and its
 // record of a manual map run no minutes of „Otul”, „Wyczuj” or „Odnów”. Version 15 is the one after it,
-// and versions 17 to 20 are earlier versions the current version 21 refuses too.
+// and versions 17 to 21 are earlier versions the current version 22 refuses too.
 test("a document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 21);
+  assert.equal(SAVED_GAME_VERSION, 22);
   assertRefused(
     "the game of the current version held under version 14",
     { ...documentWithSpells(), version: 14 },
@@ -247,6 +247,16 @@ test("a document of version 14 is refused as version, whatever its game holds", 
   assertRefused(
     "the game of the current version held under version 19",
     { ...documentWithSpells(), version: 19 },
+    "version",
+  );
+  assertRefused(
+    "the game of the current version held under version 20",
+    { ...documentWithSpells(), version: 20 },
+    "version",
+  );
+  assertRefused(
+    "the game of the current version held under version 21",
+    { ...documentWithSpells(), version: 21 },
     "version",
   );
   const withoutSpells = changed((game) => {
@@ -548,8 +558,8 @@ test("the result of the turns holds the nature energy and the Otulina as the map
   assert.equal(none.wrap, null);
 });
 
-/** The skills of a mage that bought „Zawierucha”: 30 practice of „Rzucanie czaru Podmuch” give its 3 points. */
-const GALE_BOUGHT = { practice: 30, ranks: { galeOpening: 1 } };
+/** The skills of a mage that bought „Zawierucha”: 55 practice of „Rzucanie czaru Podmuch” give its 3 points, the level of its tier 5. */
+const GALE_BOUGHT = { practice: 55, ranks: { galeOpening: 1 } };
 
 /**
  * A turn of an encounter in which the creature dodged and the character carried out `kind`, a spell of
@@ -597,7 +607,7 @@ function documentWithSpellTurns(gustSpell) {
 // won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
 test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  assert.equal(SAVED_GAME_VERSION, 21, "no second raise of the version");
+  assert.equal(SAVED_GAME_VERSION, 22, "no second raise of the version");
   const document = documentWithSpellTurns(GALE_BOUGHT);
   assertLoads("the three turns", structuredClone(document));
   const { state } = loadSavedGame(structuredClone(document));
@@ -745,8 +755,8 @@ test("a record of minutes with a count for a spell of combat is refused whole as
     );
 });
 
-/** The skills of a mage that bought „Rozbłysk”: 70 practice of „Rzucanie czaru Iskra” give its 3 points. */
-const FLARE_BOUGHT = { practice: 70, ranks: { firstBlow: 1 } };
+/** The skills of a mage that bought „Rozbłysk”: 130 practice of „Rzucanie czaru Iskra” give its 3 points, the level of its tier 5. */
+const FLARE_BOUGHT = { practice: 130, ranks: { firstBlow: 1 } };
 
 /**
  * The saved document of the current version of a game state the game made: Ala, who bought „Rozbłysk”,
