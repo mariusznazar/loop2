@@ -247,9 +247,9 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
     trees.map((tree) => [tree.name, tree.branches]),
     [
       ["Rzucanie czaru Otulina", "3 gałęzie"],
-      ["Rzucanie czaru Iskra", "2 gałęzie"],
-      ["Rzucanie czaru Podmuch", "1 gałąź"],
-      ["Rzucanie czaru Wyczucie", "2 gałęzie"],
+      ["Rzucanie czaru Iskra", "3 gałęzie"],
+      ["Rzucanie czaru Podmuch", "3 gałęzie"],
+      ["Rzucanie czaru Wyczucie", "3 gałęzie"],
       ["Rzucanie czaru Odnowa", "1 gałąź"],
     ],
   );
@@ -304,9 +304,47 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
             ],
           },
         ],
+        [
+          "Tańsza iskra",
+          "2 stopnie",
+          "1 · 1 pkt",
+          {
+            without: "10 energii natury",
+            steps: [
+              { numeral: "I", value: "7 energii natury", price: "1 pkt" },
+              { numeral: "II", value: "4 energii natury", price: "1 pkt" },
+            ],
+          },
+        ],
         ["Rozbłysk", "1 stopień", "3 pkt", null],
       ],
-      [["Zawierucha", "1 stopień", "3 pkt", null]],
+      [
+        [
+          "Tańszy podmuch",
+          "2 stopnie",
+          "1 · 1 pkt",
+          {
+            without: "20 energii natury",
+            steps: [
+              { numeral: "I", value: "15 energii natury", price: "1 pkt" },
+              { numeral: "II", value: "10 energii natury", price: "1 pkt" },
+            ],
+          },
+        ],
+        ["Zawierucha", "1 stopień", "3 pkt", null],
+        [
+          "Tańsza zawierucha",
+          "2 stopnie",
+          "1 · 2 pkt",
+          {
+            without: "30 energii natury",
+            steps: [
+              { numeral: "I", value: "25 energii natury", price: "1 pkt" },
+              { numeral: "II", value: "20 energii natury", price: "2 pkt" },
+            ],
+          },
+        ],
+      ],
       [
         [
           "Dalsze wyczucie",
@@ -329,6 +367,18 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
             steps: [
               { numeral: "I", value: "2 szt.", price: "1 pkt" },
               { numeral: "II", value: "3 szt.", price: "2 pkt" },
+            ],
+          },
+        ],
+        [
+          "Tańsze wyczucie",
+          "2 stopnie",
+          "1 · 2 pkt",
+          {
+            without: "10 energii natury",
+            steps: [
+              { numeral: "I", value: "7 energii natury", price: "1 pkt" },
+              { numeral: "II", value: "4 energii natury", price: "2 pkt" },
             ],
           },
         ],

@@ -247,6 +247,41 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       [1, 1, 1],
       "Odnowa cofa więcej ciosów zużycia",
     ],
+    [
+      "cheaperFlame",
+      "flameSpell",
+      "Tańszy płomyk",
+      [1, 1],
+      "Zapalanie kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperSpark",
+      "sparkSpell",
+      "Tańsza iskra",
+      [1, 1],
+      "Iskra kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperGust",
+      "gustSpell",
+      "Tańszy podmuch",
+      [1, 1],
+      "Podmuch kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperGale",
+      "gustSpell",
+      "Tańsza zawierucha",
+      [1, 2],
+      "Zawierucha kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperSense",
+      "senseSpell",
+      "Tańsze wyczucie",
+      [1, 2],
+      "Wyczucie kosztuje mniej energii natury",
+    ],
   ];
   for (const [id, skill, name, costs, description] of expected) {
     assert.equal(BRANCHES[id].skill, skill, id);
@@ -272,6 +307,11 @@ test("the numeric branches carry their unit and preview, the others none", () =>
       unit: { one: "krok", few: "kroki", many: "kroków" },
     },
     widerSense: { base: 1, step: 1, unit: "szt." },
+    cheaperFlame: { base: 10, step: -3, unit: "energii natury" },
+    cheaperSpark: { base: 10, step: -3, unit: "energii natury" },
+    cheaperGust: { base: 20, step: -5, unit: "energii natury" },
+    cheaperGale: { base: 30, step: -5, unit: "energii natury" },
+    cheaperSense: { base: 10, step: -3, unit: "energii natury" },
     deeperRenew: {
       base: 4,
       step: 2,

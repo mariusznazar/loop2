@@ -157,6 +157,10 @@ export type BranchEffect =
    */
   | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
+   */
+  | { kind: "spellEnergy"; actions: readonly ActionId[]; amount: number }
   | {
       kind:
         | "gatherChance"
@@ -290,6 +294,19 @@ export const BRANCHES = {
     description: "Zapala ognisko bez zużywania patyków",
     costs: [3],
     effect: { kind: "cleanFlame" },
+  },
+  cheaperFlame: {
+    skill: "flameSpell",
+    tier: 5,
+    name: "Tańszy płomyk",
+    description: "Zapalanie kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: {
+      kind: "spellEnergy",
+      actions: ["lightCampfire", "lightItem"],
+      amount: 3,
+    },
+    preview: { base: 10, step: -3, unit: "energii natury" },
   },
   practicedStep: {
     skill: "exploration",
@@ -432,8 +449,9 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "action", action: "repair" },
   },
-  // The branches of the five spell trees, in the order of D-379. The numbers of the preview are the
-  // numbers the player sees before the purchase; the effects give only the change per rank.
+  // The branches of the five spell trees, in the order of D-379 and, for the five that make a spell
+  // cheaper, of D-497. The numbers of the preview are the numbers the player sees before the purchase;
+  // the effects give only the change per rank.
   longerWrap: {
     skill: "wrapSpell",
     tier: 1,
@@ -469,6 +487,15 @@ export const BRANCHES = {
     effect: { kind: "damage", actions: ["spark"], amount: 2 },
     preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
   },
+  cheaperSpark: {
+    skill: "sparkSpell",
+    tier: 4,
+    name: "Tańsza iskra",
+    description: "Iskra kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "spellEnergy", actions: ["spark"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "energii natury" },
+  },
   firstBlow: {
     skill: "sparkSpell",
     tier: 5,
@@ -478,6 +505,15 @@ export const BRANCHES = {
     costs: [3],
     effect: { kind: "firstStrike" },
   },
+  cheaperGust: {
+    skill: "gustSpell",
+    tier: 1,
+    name: "Tańszy podmuch",
+    description: "Podmuch kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "spellEnergy", actions: ["gust"], amount: 5 },
+    preview: { base: 20, step: -5, unit: "energii natury" },
+  },
   galeOpening: {
     skill: "gustSpell",
     tier: 5,
@@ -485,6 +521,16 @@ export const BRANCHES = {
     description: "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
     costs: [3],
     effect: { kind: "action", action: "gale" },
+  },
+  // Acts on „Zawierucha”, which the branch above opens: bought without it, it gives nothing.
+  cheaperGale: {
+    skill: "gustSpell",
+    tier: 6,
+    name: "Tańsza zawierucha",
+    description: "Zawierucha kosztuje mniej energii natury",
+    costs: [1, 2],
+    effect: { kind: "spellEnergy", actions: ["gale"], amount: 5 },
+    preview: { base: 30, step: -5, unit: "energii natury" },
   },
   furtherSense: {
     skill: "senseSpell",
@@ -507,6 +553,15 @@ export const BRANCHES = {
     costs: [1, 2],
     effect: { kind: "senseTiles", amount: 1 },
     preview: { base: 1, step: 1, unit: "szt." },
+  },
+  cheaperSense: {
+    skill: "senseSpell",
+    tier: 6,
+    name: "Tańsze wyczucie",
+    description: "Wyczucie kosztuje mniej energii natury",
+    costs: [1, 2],
+    effect: { kind: "spellEnergy", actions: ["sense"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "energii natury" },
   },
   deeperRenew: {
     skill: "renewSpell",

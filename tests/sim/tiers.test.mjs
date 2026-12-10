@@ -62,6 +62,7 @@ const TIERS = {
   flameSpell: [
     ["quickHand", 1],
     ["cleanFlame", 4],
+    ["cheaperFlame", 5],
   ],
   oneHandedCombat: [["strongerStrike", 1]],
   kicking: [["heavierKick", 1]],
@@ -85,12 +86,18 @@ const TIERS = {
   ],
   sparkSpell: [
     ["strongerSpark", 1],
+    ["cheaperSpark", 4],
     ["firstBlow", 5],
   ],
-  gustSpell: [["galeOpening", 5]],
+  gustSpell: [
+    ["cheaperGust", 1],
+    ["galeOpening", 5],
+    ["cheaperGale", 6],
+  ],
   senseSpell: [
     ["furtherSense", 1],
     ["widerSense", 3],
+    ["cheaperSense", 6],
   ],
   renewSpell: [["deeperRenew", 1]],
 };
