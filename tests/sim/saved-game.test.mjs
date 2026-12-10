@@ -2918,7 +2918,7 @@ test("the document of version 19 is refused as version, whatever its game holds"
 // invariant: save-version
 test("the document of version 20 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  // decision: D-491 "A condition of a program rule or of a rule group is either one condition of the closed list or a list of conditions with one connective, „wszystkie” or „którykolwiek”, a list standing among the parts of another list as a bracket"
+  // decision: D-491 "The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth."
   assert.equal(DOCUMENT_V20.version, 20);
   assertRefused(
     "the document of version 20",
