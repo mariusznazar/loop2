@@ -37,7 +37,7 @@ import {
   stepMinute,
 } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -102,11 +102,11 @@ function game({
     ...programFromRules(),
     tripPlan: { take, bring },
   }).state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps,
     team: { ...state.team, chest: { pieces: { ...chest } }, chestPieces },
-  };
+  });
 }
 
 const ala = (state) => state.team.characters.find((c) => c.id === ALA);

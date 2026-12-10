@@ -18,7 +18,7 @@ import {
   takeLoopPractice,
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 const T0 = 1_760_000_000_000;
 /** One real minute in ms: 60 s × 1000 (D-239). */
@@ -47,7 +47,7 @@ function practised(skills) {
 function game(withPractice = true) {
   let state = createCharacter(newKnowingGame(), "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: {
@@ -57,7 +57,7 @@ function game(withPractice = true) {
         skills: withPractice ? practised(character.skills) : character.skills,
       })),
     },
-  };
+  });
 }
 
 /** The game started in an earning loop of Ala on Las. */

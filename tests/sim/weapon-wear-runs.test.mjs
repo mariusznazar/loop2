@@ -36,7 +36,7 @@ import {
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -91,11 +91,11 @@ function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: { ...state.team, chest: { pieces: { ...chest } } },
-  };
+  });
 }
 
 const ala = (state) =>

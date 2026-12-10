@@ -32,7 +32,7 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { actionMinutes } from "../../dist/browser/sim/skills.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 const mapId = "forest";
 const forest = MAPS[mapId];
@@ -346,7 +346,7 @@ const NO_SLOTS = {
 function game() {
   let state = setProgram(newKnowingGame(), programFromRules()).state;
   state = createCharacter(state, "Ala").state;
-  return { ...state, solvedMaps: ["forestEdge", "forest"] };
+  return completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
 }
 
 const ala = (state) =>

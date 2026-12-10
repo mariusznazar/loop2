@@ -32,3 +32,21 @@ export function newKnowingGame() {
 export function withEdgeSolved(state) {
   return { ...state, solvedMaps: ["forestEdge", ...state.solvedMaps] };
 }
+
+/**
+ * `state` with every character of the team having completed each map the game has solved: the state
+ * from which each of them may run an earning loop on any of those maps (D-490), and in which its
+ * manual map run of one pays no practice (D-489). `state` stays unchanged.
+ */
+export function completedByAll(state) {
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        solvedMaps: [...state.solvedMaps],
+      })),
+    },
+  };
+}

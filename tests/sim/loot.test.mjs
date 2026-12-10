@@ -19,7 +19,7 @@ import {
 } from "../../dist/browser/sim/loop.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -330,11 +330,11 @@ test("in an earning loop the beaten wolf's skin goes into the backpack, and reac
   };
   let state = setProgram(newKnowingGame(), program).state;
   state = createCharacter(state, "Ala").state;
-  state = {
+  state = completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: { ...state.team, chest: { pieces: {} } },
-  };
+  });
   const started = startLoop(
     state,
     { mapId: "forest", characterId: 1 },

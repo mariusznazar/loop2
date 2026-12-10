@@ -19,7 +19,11 @@ import {
   takeOffPiece,
 } from "../../dist/browser/sim/gear.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
-import { withEdgeSolved, newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  newKnowingGame,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const ANNA = 1;
@@ -34,7 +38,7 @@ function twoCharacters(pieces) {
     ...state,
     team: { ...state.team, chest: { pieces: { ...pieces } } },
   };
-  return withEdgeSolved(held);
+  return completedByAll(withEdgeSolved(held));
 }
 
 /** The state with Anna in an earning loop of Skraj lasu. */

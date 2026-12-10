@@ -24,7 +24,7 @@ import {
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 /** Las with its air at the body's starting temperature: a map that does not cool the body. */
@@ -309,7 +309,7 @@ function capped(piece, program) {
     setProgram(newKnowingGame(), program).state,
     "Ala",
   ).state;
-  state = {
+  state = completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: {
@@ -317,7 +317,7 @@ function capped(piece, program) {
       chest: { pieces: { [piece.kind]: 1 } },
       chestPieces: [piece],
     },
-  };
+  });
   return putOnPiece(state, 1, "head", piece.kind).state;
 }
 

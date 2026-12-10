@@ -22,7 +22,11 @@ import {
   programHasChangesCopyLacks,
 } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  fullUnderstanding,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 import { backpackCount } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -577,7 +581,7 @@ test("the first action already sees entry equipment and transfers preserve their
 
 // Each expected value below is hand-counted from the rules of D-189, D-190 and D-214.
 function solvedForest(state = equipped()) {
-  return { ...state, solvedMaps: ["forestEdge", "forest"] };
+  return completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
 }
 function aboutToComplete(state) {
   return { ...state, run: { ...state.run, streak: 479 } };

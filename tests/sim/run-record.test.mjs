@@ -17,7 +17,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+  completedByAll,
+} from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const REAL_MS = 1760000000000;
@@ -390,7 +394,7 @@ test("a map run of an earning loop keeps none of the record", () => {
   const game = { ...newKnowingGame(), solvedMaps: ["forest"] };
   const ready = createCharacter(setProgram(game, EXPLORING).state, "Ala").state;
   const looping = startLoop(
-    ready,
+    completedByAll(ready),
     { mapId: "forest", characterId: 1 },
     REAL_MS,
   );

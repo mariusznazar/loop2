@@ -27,7 +27,7 @@ import {
 } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** One real minute in ms: 60 s × 1000. */
 const MIN = 60_000;
@@ -83,7 +83,7 @@ function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: {
@@ -94,7 +94,7 @@ function game(chest = {}) {
       })),
       chest: { pieces: chest },
     },
-  };
+  });
 }
 
 /** The game with the earning loops of Ala and Ola started, Ola's first, and saved at `S`. */
@@ -162,10 +162,10 @@ function dyingNext(state, id) {
  * at `WOLF_DRAW`: the attack comes in the next game minute.
  */
 function wolfNext(body = HEALTHY) {
-  const solved = {
+  const solved = completedByAll({
     ...game(),
     solvedMaps: ["forestEdge", "forest", "forestDeep"],
-  };
+  });
   const started = withSaveTime(startLoop(solved, FOREST_DEEP, S).state, S);
   const prepared = changingRun(started, 1, {
     minute: 180,
@@ -560,10 +560,10 @@ test("a character whose map run meets a wolf's attack ends the catch-up as the o
 test("a catch-up across the first chill leaves the Understanding and the programs as they were", () => {
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forestEdge", "forest"],
-  };
+  });
   const manual = advanceMinutes(send(state, FOREST, S).state, 100);
   assert.ok(
     manual.events.some((event) => event.kind === "discovered"),

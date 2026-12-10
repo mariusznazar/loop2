@@ -31,7 +31,7 @@ import { mixSeed, nextSeed } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -98,11 +98,11 @@ function game(program = EMPTY, chest = {}) {
   let state = setProgram(newKnowingGame(), program).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: { ...state.team, chest: { pieces: chest } },
-  };
+  });
 }
 
 /** `state` with the character `id` changed by `change`. */
@@ -221,6 +221,7 @@ const MANUAL_ONLY = [
   "bringPlan",
   "deposited",
   "solvedMapRun",
+  "characterSolvedMapRun",
   "deathSettlement",
   "completionSettlement",
 ];
@@ -343,8 +344,8 @@ test("without a program number an earning loop takes the program of the characte
 });
 
 test("a start the map, the character or the program does not allow returns the very state", () => {
-  // decision: D-239 "An earning loop goes only on a solved map, one game minute per real minute, and the speed control does not reach it, while a manual map run may be fast-forwarded"
-  // decision: D-239 "Solving a map unlocks its earning loop without certifying that the chosen program survives every seed"
+  // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
+  // decision: D-239 "The completion that lets a character run an earning loop on a map (D-490) does not certify that the chosen program survives every seed."
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
   // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
   const state = game();
@@ -352,8 +353,8 @@ test("a start the map, the character or the program does not allow returns the v
     ["a map the data lacks", state, { ...FOREST, mapId: "nowhere" }],
     ["a map not solved", state, { ...FOREST, mapId: "forestDeep" }],
     [
-      "a map not solved, though it opens after a solved one",
-      { ...state, solvedMaps: [] },
+      "a map the account solved and the character has not completed",
+      changing(state, 1, { solvedMaps: ["forestEdge"] }),
       FOREST,
     ],
     ["a character not in the team", state, { ...FOREST, characterId: 99 }],
@@ -442,10 +443,10 @@ test("an earning loop's map run through the first chill leaves the Understanding
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   // decision: D-244 "The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forestEdge", "forest"],
-  };
+  });
   const manual = advanceMinutes(send(state, FOREST, COLD_REAL_MS).state, 100);
   assert.ok(
     manual.events.some((event) => event.kind === "discovered"),
@@ -470,10 +471,10 @@ test("an earning loop's map run through the first chill leaves the Understanding
 test("an earning loop's map run through a death and its next map run still leaves the Understanding and the programs as they were", () => {
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
   let state = setProgram(newGame(), EMPTY).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forest"],
-  };
+  });
   state = startLoop(state, FOREST, COLD_REAL_MS).state;
   const before = {
     understanding: state.understanding,
@@ -497,10 +498,10 @@ test("an action a manual map run discovers meanwhile enters the earning loop's n
     newGame(),
     programFromRules(rule(ALWAYS, WANDER)),
   ).state;
-  state = {
+  state = completedByAll({
     ...createCharacter(state, "Ala").state,
     solvedMaps: ["forest"],
-  };
+  });
   state = startLoop(state, FOREST, T0).state;
   assert.deepEqual(
     state.loops[1].run.current.activity,

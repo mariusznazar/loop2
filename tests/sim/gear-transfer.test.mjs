@@ -30,7 +30,7 @@ import {
   stopLoop,
 } from "../../dist/browser/sim/loop.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 
 /** A real moment of the browser's clock, in ms. */
 const T0 = 1_760_000_000_000;
@@ -70,11 +70,11 @@ function game(chest = {}) {
   let state = setProgram(newKnowingGame(), EMPTY).state;
   state = createCharacter(state, "Ala").state;
   state = createCharacter(state, "Ola").state;
-  return {
+  return completedByAll({
     ...state,
     solvedMaps: ["forestEdge", "forest"],
     team: { ...state.team, chest: { pieces: { ...chest } } },
-  };
+  });
 }
 
 const character = (state, id) =>
@@ -226,7 +226,7 @@ test("a completion of a manual map run gives the character the gear the map run 
       ["a solved map", ["forestEdge", "forest"]],
       ["a map solved first", ["forestEdge"]],
     ]) {
-      const going = sentAla({ ...game(), solvedMaps });
+      const going = sentAla(completedByAll({ ...game(), solvedMaps }));
       const before = manual(going, (run) =>
         completingNext(leaving(run, RUN_LEFT, { stick: 2 })),
       );
