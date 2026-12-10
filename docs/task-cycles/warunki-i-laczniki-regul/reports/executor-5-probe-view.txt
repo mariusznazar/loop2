@@ -1,0 +1,27 @@
+sentence: "Mam co najmniej 5 szt. · Patyk i (Temperatura poniżej 36,5 °C lub (Tu leży mniej niż 2 szt. · Mech)) i Zawsze"
+group sentence: "(Temperatura poniżej 36,5 °C i Mam co najmniej 5 szt. · Patyk)"
+ruleFields: ["action","actionTarget"]
+conditionFields: []
+kind 0: null
+resource 0: null
+place 0: null
+item 0: null
+value 0: null
+kind null: null
+resource null: null
+place null: null
+item null: null
+value null: null
+list row: "Mam co najmniej 5 szt. · Patyk i (Temperatura poniżej 36,5 °C lub (Tu leży mniej niż 2 szt. · Mech)) i Zawsze"
+list header: "(Temperatura poniżej 36,5 °C i Mam co najmniej 5 szt. · Patyk)"
+rule window labels: ["Czynność","Cel czynności"]
+rule window grids: 0
+rule window focus inside: false
+rule window commits: 0
+group window labels: ["Nazwa grupy"]
+group window grids: 1
+group window focus inside: false
+group window commits: 0
+same condition, counts and streak: [{"1":7},3]
+other connective, counts and streak: [{"1":0},0]
+load of lists 3000 deep: [false,"shape"]
