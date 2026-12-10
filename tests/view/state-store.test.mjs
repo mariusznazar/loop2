@@ -20,7 +20,10 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 /** The real date the page's clock reads. */
 const CLOCK_MS = 1_760_000_000_000;
@@ -66,10 +69,10 @@ function oneMinuteBeforeTheEnd(start) {
  * a game built from a save of the two catches up a minute, which ends both runs.
  */
 function loopingPair() {
-  const made = {
+  const made = completedByAll({
     ...createCharacter(createCharacter(newGame(), "Ala").state, "Bela").state,
     solvedMaps: ["forest"],
-  };
+  });
   let state = made;
   for (const characterId of [1, 2]) {
     const started = startLoop(state, { mapId: "forest", characterId }, 5);
@@ -301,7 +304,7 @@ test("a send and a start of an earning loop are each one moment of saving", asyn
     assert.equal(sent.length, 1);
   });
   await onStore(
-    { ...idle(), solvedMaps: ["forest"] },
+    completedByAll({ ...idle(), solvedMaps: ["forest"] }),
     async ({ store, sent }) => {
       store.startLoop({ mapId: "forest", characterId: 1 });
       await turns();
@@ -457,7 +460,8 @@ test("a send counts the hint at the card of a map that stood, and a start of an 
     assert.deepEqual(store.get().hints.shown, ["whoGoes"]);
     assert.deepEqual(sent.at(-1).game.hints.shown, ["whoGoes"]);
   });
-  await onStore({ ...idle(), solvedMaps: ["forest"] }, async ({ store }) => {
+  const looping = completedByAll({ ...idle(), solvedMaps: ["forest"] });
+  await onStore(looping, async ({ store }) => {
     draw(store, "whoGoes", true);
     store.startLoop({ mapId: "forest", characterId: 1 });
     await turns();

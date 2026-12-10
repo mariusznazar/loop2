@@ -30,6 +30,7 @@ import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 // The game's stylesheets as the page links them (D-421), read as one text.
@@ -73,10 +74,14 @@ function sent(tripPlan = PLAN, practice = true) {
   return send(state, SENT, 1760000000000).state;
 }
 
-/** The same, on a map solved before the map run started. */
+/** The same, on a map the character had completed before the map run started. */
 function solvedSent() {
   return send(
-    { ...sent(), run: null, solvedMaps: ["forestEdge", "forest"] },
+    completedByAll({
+      ...sent(),
+      run: null,
+      solvedMaps: ["forestEdge", "forest"],
+    }),
     SENT,
     1760000000000,
   ).state;
@@ -207,7 +212,7 @@ const rowOf = (container, key) =>
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
 test("the world area stands from the top: the scene, Teraz, Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
-  // decision: D-215 "On the screen of a manual run of a solved map, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
+  // decision: D-215 "On the screen of a manual run of a solved map, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
   // decision: D-186 "The line stands when the snapshot lists something or differs from the copy's bring list, reads „Wyniesie: nic” when that transfer is empty, and disappears after death and completion"
@@ -244,7 +249,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     );
     assert.equal(
       parts[5][1],
-      "Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
+      "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     // The run pays no practice (D-189), so its line says what the practice is and that it does not
     // enter the skills (D-201).
@@ -272,7 +277,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     const ended = partsOf(container);
     assert.equal(
       ended[5][1],
-      "Mapa jest już rozwiązana: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
+      "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     assert.ok(
       ended.every(([, text]) => !text.includes("Do skrzynki")),

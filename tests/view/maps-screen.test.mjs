@@ -25,7 +25,10 @@ import { createProgram, editProgram } from "../../dist/browser/sim/programs.js";
 import { openJudgingCache } from "../../dist/browser/view/judging-cache.js";
 import { createMapsEntry } from "../../dist/browser/view/maps-entry.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 // --- the page ------------------------------------------------------------------------------
 
@@ -48,8 +51,9 @@ function teamOf(...names) {
   return withEdgeSolved(newTeamOf(...names));
 }
 
-/** The state with Las solved, the one map that opens Las — głębiej. */
-const solved = (state) => ({ ...state, solvedMaps: ["forestEdge", "forest"] });
+/** The state with Las solved, the one map that opens Las — głębiej, each character having completed it. */
+const solved = (state) =>
+  completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
 
 /** The state with the trip plan of the program at `index` of the list replaced. */
 function withPlan(state, tripPlan, index = 0) {
@@ -948,6 +952,54 @@ test("a team with no character reads the sentence under the heading of „Kto id
   });
 });
 
+// D-489, D-490: what the card says of the practice of the map and where „Puść w pętlę” stands go by
+// the maps each character completed itself, not by what the account solved.
+test("each character reads whether its completion of the map would still pay practice, in text-secondary, and „Puść w pętlę” stands only at a character that completed the map", async () => {
+  // decision: D-489 "The card of a map shows at each character whether its completion would still pay practice."
+  // decision: D-490 "„Puść w pętlę” stands in the section „Kto idzie” of the card of a map only at such a character."
+  // decision: D-329 "On the card of every open map, at each character, whether it has completed the map or not, the line of the practice of the map stands in `text-secondary` right above „Wejdź”"
+  const PAYS = "Za pierwsze rozwiązanie tej mapy dostanie wprawę.";
+  const PAID = "Tę mapę już rozwiązała: przejście nie da jej wprawy.";
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const unsolved = teamOf("Ala", "Bob");
+    const { screen } = await mount(page, propsOf(unsolved, "forest"));
+    const notes = () => texts(page.root, ".maps-who-practice");
+    const loops = () =>
+      ["Ala", "Bob"].map(
+        (name) =>
+          buttonLabelled(page.root, `Puść w pętlę: ${name}, mapa Las`) !==
+          undefined,
+      );
+    assert.deepEqual(notes(), [PAYS, PAYS], "a map no character completed");
+    assert.deepEqual(loops(), [false, false]);
+
+    // Ala has completed Las, which solves it for the account; Bob has not.
+    const byAla = {
+      ...unsolved,
+      solvedMaps: ["forestEdge", "forest"],
+      team: {
+        ...unsolved.team,
+        characters: unsolved.team.characters.map((character) =>
+          character.id === 1
+            ? { ...character, solvedMaps: ["forest"] }
+            : character,
+        ),
+      },
+    };
+    await inAct(() => screen.update(propsOf(byAla, "forest")));
+    assert.deepEqual(notes(), [PAID, PAYS]);
+    assert.deepEqual(loops(), [true, false]);
+    for (const line of all(page.root, ".maps-who-practice"))
+      assert.equal(
+        page.window.getComputedStyle(line).color,
+        "var(--text-secondary)",
+      );
+  });
+});
+
 // D-54, D-329, D-217, D-170: the characters stand in the order of their creation, and each one's
 // lines stand from the top in the order D-329 gives.
 test("the characters stand in the order of their creation, each with its lines from the top", async () => {
@@ -983,6 +1035,7 @@ test("the characters stand in the order of their creation, each with its lines f
       "maps-who-resurrection",
       "maps-who-program",
       "maps-who-enters",
+      "maps-who-practice",
       "maps-who-actions",
     ]);
     assert.equal(
@@ -1191,6 +1244,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut",
         "maps-who-program",
         "maps-who-enters",
         "trip-warning",
+        "maps-who-practice",
         "maps-who-actions",
       ]);
       await inAct(() =>
@@ -1313,6 +1367,7 @@ test("a character in an earning loop shows its line and „Zatrzymaj”, its sen
       "maps-who-loop",
       "maps-who-program",
       "maps-who-enters",
+      "maps-who-practice",
       "maps-who-actions",
     ]);
     const stop = buttonLabelled(ala, "Zatrzymaj: Ala");

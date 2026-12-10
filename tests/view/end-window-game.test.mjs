@@ -26,6 +26,7 @@ import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
@@ -241,12 +242,13 @@ function dead(start) {
   return settleDeath(state, CLOCK_MS).state;
 }
 /** The map run of `state` ended in a completion in its game minute 480, its map solved. */
-const completed = (state) => ({
-  ...state,
-  paused: false,
-  solvedMaps: [...state.solvedMaps, state.run.mapId],
-  run: { ...state.run, minute: 480, completion: { minute: 480 } },
-});
+const completed = (state) =>
+  completedByAll({
+    ...state,
+    paused: false,
+    solvedMaps: [...state.solvedMaps, state.run.mapId],
+    run: { ...state.run, minute: 480, completion: { minute: 480 } },
+  });
 /** The map run of the first discovery (minute 84 of a seed whose first chill is there), paused at it. */
 const atDiscovery = () => {
   const start = send(twoPrograms(), SENT, 1760000003).state;

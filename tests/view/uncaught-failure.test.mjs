@@ -24,7 +24,10 @@ import {
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { savedGame } from "../../dist/browser/sim/saved-game.js";
 import { createAccountCard } from "../../dist/browser/view/account-card.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 const SENTENCE = "Coś w grze się zepsuło — odśwież stronę.";
 const SAVE_FAILED = "Nie udało się zapisać postępu. Gra spróbuje ponownie.";
@@ -306,10 +309,10 @@ const passing = () =>
  * from a save of her catches up a minute, which ends the run and, taken, is a change to save.
  */
 function loopingAla() {
-  const made = {
+  const made = completedByAll({
     ...createCharacter(newGame(), "Ala").state,
     solvedMaps: ["forest"],
-  };
+  });
   const started = startLoop(made, { mapId: "forest", characterId: 1 }, 5).state;
   const whole = advanceLoopRun(started, 1, 100_000);
   assert.ok(
@@ -457,10 +460,10 @@ test("after an error nothing handled, the buttons of the screen Mapy change no s
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = fakeAddress("#/mapy/forest");
-    const state = {
+    const state = completedByAll({
       ...createCharacter(newGame(), "Ala").state,
       solvedMaps: ["forestEdge", "forest"],
-    };
+    });
     await startPage(held, address);
     await held.answer("currentAccount", ACCOUNT);
     await held.answer("loadSavedGame", saveOf(state, 4));

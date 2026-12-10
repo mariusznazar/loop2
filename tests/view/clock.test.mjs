@@ -22,6 +22,7 @@ import { startClock } from "../../dist/browser/view/clock.js";
 import {
   newKnowingGame,
   withEdgeSolved,
+  completedByAll,
 } from "../sim/understanding-fixture.mjs";
 
 /**
@@ -538,7 +539,7 @@ function twoCharacters() {
     createCharacter(newKnowingGame(), "Ala").state,
     "Ola",
   ).state;
-  return { ...made, solvedMaps: ["forestEdge", "forest"] };
+  return completedByAll({ ...made, solvedMaps: ["forestEdge", "forest"] });
 }
 
 /** `state` with the earning loop of character `id` one game minute short of the end of its map run. */

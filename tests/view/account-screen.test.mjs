@@ -52,7 +52,10 @@ import {
   registrationProblems,
 } from "../../dist/browser/view/account-rules.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  withEdgeSolved,
+  completedByAll,
+} from "../sim/understanding-fixture.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
 
@@ -2266,7 +2269,10 @@ test("a save builds the game the load gives: a map run that went on comes back p
 
 /** Ala in an earning loop in Las; with `short` her first map run is one game minute from its end. */
 function loopingAla(short) {
-  const made = { ...withCharacter(), solvedMaps: ["forestEdge", "forest"] };
+  const made = completedByAll({
+    ...withCharacter(),
+    solvedMaps: ["forestEdge", "forest"],
+  });
   const started = startLoop(made, { mapId: "forest", characterId: 1 }, 5).state;
   if (!short) return started;
   const whole = advanceLoopRun(started, 1, 100_000);
@@ -2421,8 +2427,14 @@ function pickOn(list, value) {
 
 /** Ala with the forest solved and the second program picked on her row (D-170). */
 const solvedAla = () =>
-  pickProgram({ ...twoPrograms(), solvedMaps: ["forestEdge", "forest"] }, 1, 2)
-    .state;
+  pickProgram(
+    completedByAll({
+      ...twoPrograms(),
+      solvedMaps: ["forestEdge", "forest"],
+    }),
+    1,
+    2,
+  ).state;
 
 /**
  * Each act of the player D-207 names, made once on a game built from `start`: `act` clicks, types
@@ -2862,7 +2874,7 @@ async function viewOf(state, address = fakeAddress()) {
 /** Ala, the first character, and Ola, the second, with the forest solved and Ala in an earning loop in it. */
 function alaLoopingOlaFree() {
   const solved = { ...eatingPoint(), solvedMaps: ["forestEdge", "forest"] };
-  const team = createCharacter(solved, "Ola").state;
+  const team = completedByAll(createCharacter(solved, "Ola").state);
   return startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
 }
 
@@ -3176,7 +3188,7 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
       ...stocked.programs[0].program,
       tripPlan: { take: [{ item: "stick", count: 3 }], bring: [] },
     }).state;
-    const team = createCharacter(taking, "Ola").state;
+    const team = completedByAll(createCharacter(taking, "Ola").state);
     const begun = startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
     const { view } = await viewOf(begun, fakeAddress("#/mapy/forest"));
     const row = rowOf(root, "Ala");
