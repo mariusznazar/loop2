@@ -101,18 +101,18 @@ test("a dodge of 5 and a shield of 2 leave the blow after the dodge at 0, and th
   assert.equal(result.exchanges[1].creatureAction.characterHealth, 95);
 });
 
-test("the dodge of 7 from a rank of „Zwinny odskok” with a shield of 2 floors the blow at 0", () => {
+test("the dodge of 6 from the rank of „Zwinny odskok” with a shield of 2 floors the blow at 0", () => {
   // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero, a creature’s dodge leaves it pending, and the encounter’s end clears it."
   // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
-  const skills = { dodging: { practice: 15, ranks: { agileDodge: 2 } } };
+  const skills = { dodging: { practice: 15, ranks: { agileDodge: 1 } } };
   const run = fighting(DODGE, { worn: shield(100), skills });
   const result = resolveCombat(run, "wolf", DODGE);
 
   assert.equal(result.exchanges[0].creatureAction.damage, 5);
   assert.equal(result.exchanges[1].creatureAction.damage, 0);
   assert.equal(result.characterHealth, 95);
-  // Only the first strike, which met no dodge, reaches the shield with damage above 0 (D-481).
-  assert.deepEqual(result.gearPieces.secondHand, shield(100, 2, 1));
+  // The dodge leaves 1 of each strike after the first, so the shield wears at all 40 strikes (D-481).
+  assert.deepEqual(result.gearPieces.secondHand, shield(100, 2, 40));
 });
 
 test("bites reduced by a shield with no dodge add no practice of „Unik przed ciosem”", () => {

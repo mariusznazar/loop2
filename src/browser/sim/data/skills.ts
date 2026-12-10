@@ -183,6 +183,11 @@ export type BranchEffect =
         | "bindingBlows";
       amount: number;
     }
+  /**
+   * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
+   * only while the character holds no shield in the second hand (D-144, D-498).
+   */
+  | { kind: "dodgeDamage"; amount: number }
   | {
       kind:
         | "wrapMinutes"
@@ -424,9 +429,18 @@ export const BRANCHES = {
     tier: 1,
     name: "Zwinny odskok",
     description: "Większa redukcja obrażeń kolejnego ciosu",
-    costs: [1, 1],
+    costs: [2],
     effect: { kind: "reduction", amount: 1 },
     preview: { base: 5, step: 1, unit: DAMAGE_UNIT },
+  },
+  counter: {
+    skill: "dodging",
+    tier: 4,
+    name: "Kontra",
+    description: "Odskok bez tarczy rani stworzenie",
+    costs: [2, 2],
+    effect: { kind: "dodgeDamage", amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_UNIT },
   },
   quickMeal: {
     skill: "eating",

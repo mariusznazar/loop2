@@ -75,7 +75,10 @@ const TIERS = {
     ["heavierKick", 1],
     ["legSweep", 4],
   ],
-  dodging: [["agileDodge", 1]],
+  dodging: [
+    ["agileDodge", 1],
+    ["counter", 4],
+  ],
   eating: [
     ["quickMeal", 1],
     ["nourishingMeal", 4],

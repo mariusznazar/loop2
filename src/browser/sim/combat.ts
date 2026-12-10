@@ -188,12 +188,25 @@ function weakenedAfter(
 }
 
 /**
+ * The damage „Odskocz” deals to the creature at the moment of the dodge with bought ranks of „Kontra”:
+ * none for a character with a shield in the second hand at that moment (D-144, D-498).
+ */
+function counterDamage(
+  character: RunCharacter,
+  skills: CharacterSkills,
+): number {
+  return shieldReduction(character) === 0
+    ? skillBonus(skills, "dodgeDamage")
+    : 0;
+}
+
+/**
  * The character's part of a turn: no action where it finds no feasible rule (D-146); otherwise the
  * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
  * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
- * damaging strike.
+ * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144).
  */
 function characterTurn(
   run: MapRun,
@@ -270,9 +283,11 @@ function characterTurn(
       };
       next = weakenedAfter(next, skills, action);
     } else if ("reducesNextDamageBy" in effect) {
+      damage = counterDamage(armed.character, skills);
       next = {
         ...fight,
         character: armed.character,
+        creatureHealth: Math.max(0, fight.creatureHealth - damage),
         pendingReduction:
           effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
         pendingDodge: true,

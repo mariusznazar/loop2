@@ -329,7 +329,11 @@ test("the numerical branches of the other trees read as they do today", () => {
   );
   assert.equal(
     branchText(skilled("dodging", 0, {}), "agileDodge"),
-    "Zwinny odskok 0/2 — Większa redukcja obrażeń kolejnego ciosu · teraz 5 obrażeń → po kupnie 6 obrażeń · cena 1",
+    "Zwinny odskok 0/1 — Większa redukcja obrażeń kolejnego ciosu · teraz 5 obrażeń → po kupnie 6 obrażeń · cena 2",
+  );
+  assert.equal(
+    branchText(skilled("dodging", 0, {}), "counter"),
+    "Kontra 0/2 — Odskok bez tarczy rani stworzenie · teraz 0 obrażeń → po kupnie 2 obrażenia · cena 2",
   );
   assert.equal(
     branchText(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),

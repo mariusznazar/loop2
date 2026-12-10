@@ -656,11 +656,12 @@ test("combat practice counts damaging effects and effective dodges, not last or 
   );
   assert.equal(kick.exchanges[0].characterAction.damage, 4);
   const dodged = resolveCombat(
-    base(ranks("dodging", { agileDodge: 2 }, 30)),
+    base(ranks("dodging", { agileDodge: 1 }, 30)),
     "wolf",
     program({ kind: "dodge" }),
   );
-  assert.equal(dodged.characterHealth, 93);
+  // The first bite takes 7 and each of the 39 after a dodge takes 7 - 6 = 1.
+  assert.equal(dodged.characterHealth, 54);
   assert.deepEqual(dodged.practice, { dodging: 39 });
   const dead = resolveCombat(
     { ...base(), body: { temperature: 37, satiety: 100, health: 7 } },
