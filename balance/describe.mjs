@@ -5,7 +5,10 @@
 // A program of the game's shape (src/browser/sim/types.ts) comes in; Markdown text goes out.
 
 import { ACTIONS } from "../dist/browser/sim/data/actions.js";
-import { CONDITIONS } from "../dist/browser/sim/data/conditions.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+} from "../dist/browser/sim/data/conditions.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
 
@@ -23,9 +26,25 @@ function nameOf(table, what, id) {
 
 /**
  * The condition as the game words it: the label, then the number with its unit, or the number with
- * the item or the resource it counts, as the program editor shows it.
+ * the item or the resource it counts, as the program editor shows it. A condition of several, a list
+ * (D-491), is its parts in one string, joined by the word of the list's connective, „i” or „lub”, a
+ * bracket in parentheses, as the chronicle gives it (D-288); a connective the data lack is an error.
  */
 function conditionText(condition) {
+  if (condition.parts !== undefined) {
+    const { word } = definitionOf(
+      CONNECTIVES,
+      "connective",
+      condition.connective,
+    );
+    return condition.parts
+      .map((part) =>
+        part.parts === undefined
+          ? conditionText(part)
+          : `(${conditionText(part)})`,
+      )
+      .join(` ${word} `);
+  }
   const definition = definitionOf(CONDITIONS, "condition", condition.kind);
   const { label } = definition;
   if (condition.item !== undefined)
