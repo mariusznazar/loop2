@@ -32,7 +32,7 @@ Reading of the sentence:
   with valid fields — the kinds that take an item, `tend`, `pressure`, `equip` and `craft`, with
   the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the verbs with a
   target, `drop`, `lightItem` and `feedCampfire` with the stick and `eat` with the berry, and `sense`,
-  with a resource of the maps (moss) — including all ten condition
+  with a resource of the maps (moss) — including all eleven condition
   kinds on groups, is taken in as offered (the control that shows refusal is no blanket refusal);
 - a list of conditions with one connective (D-491) holds the conditions of the closed list in its
   places, so an unlisted kind stands in a list at the top and in a bracket, of a rule and of a

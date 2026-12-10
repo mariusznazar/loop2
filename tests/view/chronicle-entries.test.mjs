@@ -2,7 +2,7 @@
 // comparison of the copy's program before an act and after it, with the hint of a move the editor
 // gives. The programs are written out by hand, so each case states the words it expects (D-73): the
 // numbers are the editor's, the group's number and the rule's in the group (D-292), and a sentence
-// is the rule's row, „{condition} → {action}”, in the words of the data's labels.
+// is the rule in one string, „{condition} → {action}”, in the words of the data's labels.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
