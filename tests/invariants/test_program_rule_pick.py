@@ -71,6 +71,13 @@ both, the program the map run carries out after the send, its copy, is the progr
 knows everything, the same programs start the wander rule, so STOCK holds and a pick that ignored
 the repertoire would start it in both.
 
+Joined conditions (D-491): in the same game that lacks the item "stick", a rule whose condition is the
+list "all" of ALWAYS and STOCK is passed over, as its condition's target lies outside the repertoire,
+though ALWAYS holds, and in the game that knows it the rule is started; a group whose condition is
+the list "any" of ALWAYS and STOCK is passed over in the same game though ALWAYS holds, the group
+after it starting its rule, and in the game that knows it the group is taken. Each program is the program set after the
+send, its copy.
+
 The grouped scenario skips a false outer condition, an empty group and an infeasible group,
 then skips a false rule and chooses rule id 74 before a later feasible rule and group. Stable
 identities deliberately differ from positions. The original long scenarios use one always group.
@@ -114,6 +121,12 @@ def walk_to(resource):
 
 def rule(condition, action):
     return {"condition": condition, "action": action}
+
+
+def joined(connective, parts):
+    """A list of conditions with one connective (D-491): `all` is „wszystkie”, `any` is
+    „którykolwiek”."""
+    return {"connective": connective, "parts": parts}
 
 
 P_NONE_AT_20 = program_from_rules(
@@ -424,6 +437,62 @@ class ProgramRulePick(unittest.TestCase):
             {"kind": "rule", "ruleId": 22, "action": EXPLORE},
             "the first group's condition is outside the repertoire, so the second "
             "group's rule is started",
+        )
+        self.assertEqual(lacking["program"], program, "the passed-over group left the program")
+
+    def test_a_rule_whose_joined_condition_has_a_part_outside_the_repertoire_is_passed_over(self):
+        # invariant: program-rule-pick
+        program = program_from_rules(
+            [rule(joined("all", [ALWAYS, STOCK]), WANDER), rule(ALWAYS, EXPLORE)]
+        )
+        known = records(program, 0)[0]
+        self.assertEqual(
+            known["run"]["current"]["activity"],
+            {"kind": "rule", "ruleId": 1, "action": WANDER},
+            "control: with the stick known, both parts of the list hold and rule 1 is started",
+        )
+        lacking = records(program, 0, lacking={"items": ["stick"]})[0]
+        self.assertEqual(
+            lacking["run"]["current"]["activity"],
+            {"kind": "rule", "ruleId": 2, "action": EXPLORE},
+            "the stick the second part names is outside the repertoire, so rule 1 is passed "
+            "over though its first part holds, and rule 2 is started",
+        )
+        self.assertEqual(lacking["program"], program, "the passed-over rule left the program")
+
+    def test_a_group_whose_joined_condition_has_a_part_outside_the_repertoire_is_passed_over(self):
+        # invariant: program-rule-pick
+        program = {
+            "tripPlan": {"take": [], "bring": []},
+            "nextGroupId": 3,
+            "nextRuleId": 30,
+            "groups": [
+                {
+                    "id": 1,
+                    "name": "Stock",
+                    "condition": joined("any", [ALWAYS, STOCK]),
+                    "rules": [{"id": 11, **rule(ALWAYS, WANDER)}],
+                },
+                {
+                    "id": 2,
+                    "name": "Rest",
+                    "condition": ALWAYS,
+                    "rules": [{"id": 22, **rule(ALWAYS, EXPLORE)}],
+                },
+            ],
+        }
+        known = records(program, 0)[0]
+        self.assertEqual(
+            known["run"]["current"]["activity"],
+            {"kind": "rule", "ruleId": 11, "action": WANDER},
+            "control: with the stick known, the first part holds and the first group is taken",
+        )
+        lacking = records(program, 0, lacking={"items": ["stick"]})[0]
+        self.assertEqual(
+            lacking["run"]["current"]["activity"],
+            {"kind": "rule", "ruleId": 22, "action": EXPLORE},
+            "the stick the second part names is outside the repertoire, so the first group is "
+            "passed over though its first part holds, and the second group's rule is started",
         )
         self.assertEqual(lacking["program"], program, "the passed-over group left the program")
 

@@ -6,11 +6,17 @@
  * bar of the phone layout, the reach of the rows it lies over and its hint of the tutorial — are those
  * of `rule-window.tsx`. Where the page gives it that hint (`hint`, D-482), the window draws its frame
  * right under the header and the sentence of D-302 and tells it each pick of an action. The panel
- * changes one program rule, or one rule group: for a rule its fields condition, number, target of the
- * condition, action and target of the action, each standing only where the rule has it; for a group
- * its name and its condition with the condition's number and target. One field at a time shows its
- * pick, a grid of pick cells in the groups and sections of the data, the others their value, so the
- * pick comes in steps (D-282). Where the page gives it the setting of the switch „Opisy” (D-486), the
+ * changes one program rule, or one rule group: for a rule the field „Warunek” and the action with its
+ * target, where it has one; for a group its name and the field „Warunek”. The field „Warunek” is a list
+ * of rows (`condition-field.tsx`), one of them open at a time — the first in the order the sentence
+ * reads, into brackets, when the window opens, and the one tapped or added by „+ warunek” or „+ nawias”
+ * after that, a new row opening on its pick of a condition; the field, which makes the edits of the
+ * list, tells the window where the open row stands after „W nawias”, an arrow or a deletion — with its fields under
+ * it: the pick of its condition, its number and its target, each only where it has one. The fields
+ * follow as those of the open row, then the action and its target, so after a row's last field the
+ * window of a rule goes on to the action, and that of a group stays on the row. One field at a time
+ * shows its pick, a grid of pick cells in the groups and sections of the data, the others their value,
+ * so the pick comes in steps (D-282). Where the page gives it the setting of the switch „Opisy” (D-486), the
  * switch stands beside „✕” and, while on, each cell of a pick of an action, a condition and an item
  * shows under its name the description of its data. Each pick hands the page a whole new program through `onCommit`, never
  * the game state, and moves to the next field; a pick of the value held commits nothing and moves on
@@ -22,13 +28,12 @@
  * traps no focus (D-370 is its pattern). Nothing runs when the module is imported.
  */
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { MoveHint } from "./chronicle-entries.js";
-import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
+import { CONDITIONS } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
-import { conditionNumber } from "../sim/program.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
   Action,
@@ -36,12 +41,20 @@ import type {
   GameState,
   GroupId,
   ItemId,
+  JoinedCondition,
   Program,
+  ProgramRule,
   ResourceId,
 } from "../sim/types.js";
+import type { ConditionPath } from "./condition-edits.js";
+import {
+  ConditionField,
+  inRow,
+  openRowOf,
+  rowAt,
+  windowFields,
+} from "./condition-field.js";
 import { ReactButton } from "./controls/react-button.js";
-import { ReactNumberField } from "./controls/react-number-field.js";
-import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { itemTargetTime, namesItem } from "./item-target-pick.js";
@@ -50,15 +63,12 @@ import {
   actionPick,
   actionTargetPick,
   actionTime,
-  conditionFields,
   conditionPick,
   conditionTargetPick,
   fieldAfter,
   offeredItems,
   offeredResources,
-  readNumberField,
   renameGroup,
-  ruleFields,
   withActionItem,
   withActionKind,
   withActionResource,
@@ -68,9 +78,15 @@ import {
   withConditionResource,
   withConditionValue,
   type PickCell,
-  type PickSection,
   type RuleField,
 } from "./program-editor.js";
+import {
+  FIELD_LABELS,
+  type FieldPick,
+  NumberRow,
+  PickGrid,
+  cellsOf,
+} from "./rule-pick.js";
 import {
   GROUP_CONDITION_SENTENCE,
   RuleWindowBar,
@@ -111,107 +127,25 @@ export type RulePanelHandlers = {
   onClose: () => void;
 };
 
-/** The words of each field above its value or its pick; the fields and their order are D-306's. */
-const FIELD_LABELS: Record<RuleField, string> = {
-  condition: "Warunek",
-  number: "Liczba",
-  conditionTarget: "Cel warunku",
-  action: "Czynność",
-  actionTarget: "Cel czynności",
-};
-
 /** „Zmiana zeruje passę tego przejścia.”: the panel of the copy says it, and nothing of the counts (D-302). */
 const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
-
-/**
- * Cells to a line in a field's grid in the computer layout: the conditions in two columns (D-290),
- * every other pick in four. `program-panel.css` draws the same numbers, the class `two-columns` naming
- * the first, and two for every pick in the phone layout, which `drawnColumns` reads.
- */
-function columnsOf(field: RuleField): number {
-  return field === "condition" ? 2 : 4;
-}
-
-/**
- * Cells to a line as the page draws the grid of the pick in `grid`: the number of its column tracks,
- * which the browser gives in pixels, so the arrow keys go to the line above or below in either layout.
- * Where the page gives no tracks in pixels — a document laid out by no browser — the number of
- * `columnsOf`.
- */
-function drawnColumns(grid: HTMLElement | null, field: RuleField): number {
-  const cells = grid?.querySelector(".rule-panel-cells");
-  const view = cells?.ownerDocument.defaultView;
-  if (cells == null || view == null) return columnsOf(field);
-  const tracks = view
-    .getComputedStyle(cells)
-    .gridTemplateColumns.split(" ")
-    .filter((track) => track !== "");
-  return tracks.length > 0 && tracks.every((track) => track.endsWith("px"))
-    ? tracks.length
-    : columnsOf(field);
-}
-
-/**
- * The cell an arrow key moves to from the cell at `at`, the cells counted through all sections of a
- * grid whose sections hold `lengths` cells and set `columns` to a line. Left and right step through
- * the cells in their order; up and down go to the line above or below, also into the next or the
- * previous section, keeping the column where that line has it. At an edge the cell stays.
- */
-function cellAfterKey(
-  lengths: readonly number[],
-  columns: number,
-  at: number,
-  key: string,
-): number {
-  const total = lengths.reduce((sum, length) => sum + length, 0);
-  if (key === "ArrowLeft") return Math.max(0, at - 1);
-  if (key === "ArrowRight") return Math.min(total - 1, at + 1);
-  let section = 0;
-  let start = 0;
-  while (at >= start + lengths[section]) {
-    start += lengths[section];
-    section += 1;
-  }
-  const offset = at - start;
-  const line = Math.floor(offset / columns);
-  const column = offset % columns;
-  if (key === "ArrowDown") {
-    if ((line + 1) * columns < lengths[section])
-      return (
-        start + Math.min((line + 1) * columns + column, lengths[section] - 1)
-      );
-    if (section + 1 >= lengths.length) return at;
-    return (
-      start + lengths[section] + Math.min(column, lengths[section + 1] - 1)
-    );
-  }
-  if (key === "ArrowUp") {
-    if (line > 0) return start + (line - 1) * columns + column;
-    if (section === 0) return at;
-    const length = lengths[section - 1];
-    const last = Math.floor((length - 1) / columns) * columns;
-    return start - length + Math.min(last + column, length - 1);
-  }
-  return at;
-}
-
-/** A pick of one field in sections, whatever the field: a target's pick is one section with no name. */
-type FieldPick = PickSection<string>[];
 
 /** The pick of `field` for a holder of `condition` and, for a rule, `action`; null where the field stands not. */
 function pickOf(
   state: GameState,
   field: RuleField,
-  condition: Condition,
+  condition: Condition | null,
   action: Action | null,
 ): FieldPick | null {
   switch (field) {
     case "condition":
-      return conditionPick(state, condition);
+      return condition === null ? null : conditionPick(state, condition);
     case "action":
       return action === null ? null : actionPick(state, action);
     case "conditionTarget":
-      return asSection(conditionTargetPick(state, condition));
+      return condition === null
+        ? null
+        : asSection(conditionTargetPick(state, condition));
     case "actionTarget":
       return action === null
         ? null
@@ -259,7 +193,7 @@ function cellTimes(
  */
 function cellDescriptions(
   field: RuleField,
-  condition: Condition,
+  condition: Condition | null,
 ): (value: string) => string | null {
   switch (field) {
     case "condition":
@@ -267,7 +201,7 @@ function cellDescriptions(
     case "action":
       return (value) => ACTIONS[value as Action["kind"]].description;
     case "conditionTarget":
-      if (condition.kind === "emptyPlace") return () => null;
+      if (condition?.kind === "emptyPlace") return () => null;
       return (value) => ITEMS[value as ItemId].description;
     case "actionTarget":
       return (value) => ITEMS[value as ItemId].description;
@@ -276,21 +210,15 @@ function cellDescriptions(
   }
 }
 
-/** The cells of a grid, in the order of its sections, as the panel draws them. */
-function cellsOf(grid: HTMLElement | null): HTMLElement[] {
-  return grid === null
-    ? []
-    : [...grid.querySelectorAll<HTMLElement>(".pick-cell")];
-}
-
 /**
  * The rule or group a change addresses: its group, its place in the group (null for the group's own
- * condition), its condition and its action, null for a group.
+ * condition), the address of its open row and that row's condition, and its action, null for a group.
  */
 type RuleTarget = {
   groupId: GroupId;
   index: number | null;
-  condition: Condition | undefined;
+  row: ConditionPath;
+  condition: Condition | null;
   action: Action | null;
 };
 
@@ -302,7 +230,7 @@ function changedProgram(
   field: RuleField,
   value: string,
 ): Program | null {
-  const { groupId, index, condition, action } = target;
+  const { groupId, index, row, condition, action } = target;
   switch (field) {
     case "condition":
       return withConditionKind(
@@ -312,13 +240,26 @@ function changedProgram(
         value as Condition["kind"],
         offeredResources(state),
         offeredItems(state),
+        row,
       );
     case "conditionTarget":
       if (condition?.kind === "emptyPlace")
-        return withConditionPlace(program, groupId, index, value as GearPlace);
+        return withConditionPlace(
+          program,
+          groupId,
+          index,
+          value as GearPlace,
+          row,
+        );
       return condition?.kind === "hereBelow"
-        ? withConditionResource(program, groupId, index, value as ResourceId)
-        : withConditionItem(program, groupId, index, value as ItemId);
+        ? withConditionResource(
+            program,
+            groupId,
+            index,
+            value as ResourceId,
+            row,
+          )
+        : withConditionItem(program, groupId, index, value as ItemId, row);
     case "action":
       return index === null
         ? null
@@ -341,17 +282,22 @@ function changedProgram(
   }
 }
 
-/** The fields of the rule or group `index` of `groupId` in `next`, the program a change made. */
+/**
+ * The fields of the window of the rule or group `index` of `groupId` in `next`, the program a change
+ * made, open on the row at `row`.
+ */
 function fieldsOf(
   next: Program,
   groupId: GroupId,
   index: number | null,
+  row: ConditionPath,
 ): RuleField[] {
   const nextGroup = next.groups.find((each) => each.id === groupId);
-  if (index === null)
-    return nextGroup === undefined ? [] : conditionFields(nextGroup.condition);
-  const nextRule = nextGroup?.rules[index];
-  return nextRule === undefined ? [] : ruleFields(nextRule);
+  const nextRule = index === null ? undefined : nextGroup?.rules[index];
+  const holder = index === null ? nextGroup : nextRule;
+  return holder === undefined
+    ? []
+    : windowFields(rowAt(holder.condition, row), nextRule);
 }
 
 /** The field of a rule group's name; the name typed waits in `name` until the field loses the focus or Enter is pressed. */
@@ -394,186 +340,11 @@ function GroupNameField({
   );
 }
 
-/**
- * The grid of pick cells of the open field. The keys move the cursor among the cells and Enter picks
- * a cell that is not greyed; the cell `tabbable` is the only one in the order of Tab.
- */
-function PickGrid({
-  field,
-  sections,
-  cursor,
-  tabbable,
-  gridRef,
-  timeOf,
-  describe,
-  onCursor,
-  onChoose,
-}: {
-  field: RuleField;
-  sections: FieldPick;
-  cursor: number | null;
-  tabbable: number;
-  gridRef: RefObject<HTMLDivElement | null>;
-  timeOf: (value: string) => string | null;
-  /** The description of the cell of each value, where the switch „Opisy” is on; null where it is off. */
-  describe: ((value: string) => string | null) | null;
-  onCursor: (at: number | null) => void;
-  onChoose: (value: string) => void;
-}) {
-  const flat = sections.flatMap((section) => section.cells);
-
-  function gridKey(event: KeyboardEvent<HTMLDivElement>): void {
-    const cells = cellsOf(gridRef.current);
-    const at = cells.indexOf(event.target as HTMLElement);
-    if (at < 0) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      const cell = flat[at];
-      if (cell !== undefined && !cell.greyed) onChoose(cell.value);
-      return;
-    }
-    if (!event.key.startsWith("Arrow")) return;
-    event.preventDefault();
-    const to = cellAfterKey(
-      sections.map((section) => section.cells.length),
-      drawnColumns(gridRef.current, field),
-      at,
-      event.key,
-    );
-    onCursor(to);
-    cells[to]?.focus();
-  }
-
-  function gridFocus(event: FocusEvent<HTMLDivElement>): void {
-    const at = cellsOf(gridRef.current).indexOf(event.target);
-    if (at >= 0 && at !== cursor) onCursor(at);
-  }
-
-  let cellsBefore = 0;
-  return (
-    <div
-      // The sections of the conditions bear no names, so a line parts them (D-290).
-      className={
-        field === "condition" ? "rule-panel-pick parted" : "rule-panel-pick"
-      }
-      role="group"
-      aria-label={FIELD_LABELS[field]}
-      ref={gridRef}
-      onKeyDown={gridKey}
-      onFocus={gridFocus}
-    >
-      {sections.map((section, at) => (
-        <div className="rule-panel-section" key={section.name ?? at}>
-          {section.name === null ? null : (
-            <h4 className="rule-panel-section-name">{section.name}</h4>
-          )}
-          <div
-            className={
-              columnsOf(field) === 2
-                ? "rule-panel-cells two-columns"
-                : "rule-panel-cells"
-            }
-          >
-            {section.cells.map((cell) => {
-              // The cells of the grid are counted through all its sections, as `flat` counts them.
-              const index = cellsBefore;
-              cellsBefore += 1;
-              const time = timeOf(cell.value);
-              return (
-                <div className="rule-panel-cell" key={cell.value}>
-                  <ReactPickCell
-                    text={cell.label}
-                    icon={
-                      field === "action"
-                        ? ACTIONS[cell.value as Action["kind"]].icon
-                        : undefined
-                    }
-                    description={describe?.(cell.value) ?? null}
-                    chosen={cell.chosen}
-                    greyed={cell.greyed}
-                    reason={cell.reason}
-                    onPick={() => onChoose(cell.value)}
-                    // Only the cell the keyboard stands on is in the order of Tab, so Tab leaves the grid.
-                    tabIndex={index === tabbable ? 0 : -1}
-                  />
-                  {time === null ? null : (
-                    <span className="rule-panel-time">{time}</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/**
- * The number field of a condition, with the unit of its kind beside it. Enter commits the number as
- * the field reads it and moves on to `after`, also where the number stays as it was.
- */
-function NumberRow({
-  label,
-  condition,
-  active,
-  after,
-  moveTo,
-  onCommit,
-  inputRef,
-}: {
-  label: string;
-  condition: Condition;
-  active: RuleField;
-  after: RuleField | null;
-  moveTo: (field: RuleField) => void;
-  onCommit: (value: number) => void;
-  inputRef: RefObject<HTMLInputElement | null>;
-}) {
-  const number = conditionNumber(condition.kind);
-  if (number === null || !("value" in condition)) return null;
-  // The unit comes from the condition's data, beside the field and not in the field itself.
-  const def: ConditionDef = CONDITIONS[condition.kind];
-  return (
-    <div className="rule-panel-field">
-      <span className="rule-panel-label">{label}</span>
-      <span className="rule-panel-value">
-        <span
-          className="rule-panel-number"
-          onFocus={() => {
-            if (active !== "number") moveTo("number");
-          }}
-          onKeyDown={(event) => {
-            // The field commits a changed number on Enter itself; the panel then moves on. The key press
-            // is consumed here: the focus goes to a cell of the next pick during this event, and a browser
-            // would otherwise deliver the same Enter to that cell and pick it.
-            if (event.key !== "Enter") return;
-            event.preventDefault();
-            if (after !== null) moveTo(after);
-          }}
-        >
-          <ReactNumberField
-            label={label}
-            number={number}
-            value={condition.value}
-            rule={(text, held) => readNumberField(text, held, number)}
-            onCommit={onCommit}
-            inputRef={inputRef}
-          />
-        </span>
-        {def.unit === undefined ? null : (
-          <span className="rule-panel-unit">{def.unit}</span>
-        )}
-      </span>
-    </div>
-  );
-}
-
 /** What the row of one field reads from the panel; the panel hands each row its own field and these. */
 type FieldRowProps = {
   state: GameState;
   field: RuleField;
-  condition: Condition;
+  condition: Condition | null;
   action: Action | null;
   fields: RuleField[];
   active: RuleField;
@@ -589,7 +360,11 @@ type FieldRowProps = {
   onCommitNumber: (value: number) => void;
 };
 
-/** The row of one field: its number field, its grid while it is open, or its value and a button that opens it. */
+/**
+ * The row of one field: its number field, its grid while it is open, or its value and a button that
+ * opens it. The pick of the open row's condition is its grid alone, while it is open: the row above it
+ * shows its value and opens it.
+ */
 function FieldRow({
   state,
   field,
@@ -609,7 +384,7 @@ function FieldRow({
 }: FieldRowProps) {
   const label = FIELD_LABELS[field];
   if (field === "number")
-    return (
+    return condition === null ? null : (
       <NumberRow
         label={label}
         condition={condition}
@@ -622,6 +397,20 @@ function FieldRow({
     );
   const fieldPick = pickOf(state, field, condition, action);
   if (fieldPick === null) return null;
+  const pickGrid = (
+    <PickGrid
+      field={field}
+      sections={fieldPick}
+      cursor={cursor}
+      tabbable={tabbable}
+      gridRef={grid}
+      timeOf={cellTimes(state, field, action)}
+      describe={described ? cellDescriptions(field, condition) : null}
+      onCursor={onCursor}
+      onChoose={(value) => onChoose(field, value)}
+    />
+  );
+  if (field === "condition") return field === active ? pickGrid : null;
   // The action field shows the verb with its target and its price, and the time of one carrying out.
   const shown = field === "action" && action !== null;
   const value = shown
@@ -634,17 +423,7 @@ function FieldRow({
     <div className="rule-panel-field">
       <span className="rule-panel-label">{label}</span>
       {field === active ? (
-        <PickGrid
-          field={field}
-          sections={fieldPick}
-          cursor={cursor}
-          tabbable={tabbable}
-          gridRef={grid}
-          timeOf={cellTimes(state, field, action)}
-          describe={described ? cellDescriptions(field, condition) : null}
-          onCursor={onCursor}
-          onChoose={(value) => onChoose(field, value)}
-        />
+        pickGrid
       ) : (
         <span className="rule-panel-value">
           <ReactButton
@@ -659,6 +438,74 @@ function FieldRow({
       )}
     </div>
   );
+}
+
+/**
+ * What stands open in the window: the row of the condition, null for the first in the order the
+ * sentence reads; the field whose pick stands open; and the cell of the open grid the keyboard stands
+ * on, null until the keyboard moves there.
+ */
+type Shown = {
+  key: string;
+  active: RuleField;
+  row: ConditionPath | null;
+  cursor: number | null;
+};
+
+/**
+ * The row and the field open in the window of `open`, set anew whenever the page opens another rule,
+ * group or field: the first row, on the field the opener names where that row or the action has it,
+ * otherwise on the row's pick of a condition. A rule is named by its number alone, so a rule moved to
+ * another group keeps the row and the field it stood on. A row the condition no longer holds gives way
+ * to the first. `show` sets the field, the cell of the keyboard and, given, the row.
+ */
+function useOpenField(
+  open: RulePanelOpen | null,
+  condition: JoinedCondition | undefined,
+  rule: ProgramRule | undefined,
+) {
+  const openKey =
+    open === null
+      ? ""
+      : open.ruleId === null
+        ? `group:${open.groupId}:${open.field ?? "condition"}`
+        : `rule:${open.ruleId}:${open.field ?? "condition"}`;
+  const [shown, setShown] = useState<Shown | null>(null);
+  const kept = shown?.key === openKey ? shown : null;
+  const row =
+    condition === undefined ? [] : openRowOf(condition, kept?.row ?? null);
+  const single = condition === undefined ? null : rowAt(condition, row);
+  const fields = windowFields(single, rule);
+  const requested: RuleField =
+    open?.field !== undefined && fields.includes(open.field)
+      ? open.field
+      : "condition";
+  const current = kept ?? {
+    key: openKey,
+    active: requested,
+    row: null,
+    cursor: null,
+  };
+  if (shown !== current) setShown(current);
+  const show = (
+    active: RuleField,
+    cursor: number | null,
+    at: ConditionPath = row,
+  ): void => setShown({ key: openKey, active, row: at, cursor });
+  // A row just added stands only once the page draws the program that holds it, a moment later on the
+  // screen of a map run; until then the window draws the first row, and the focus waits.
+  const settled = current.row === null || row.join() === current.row.join();
+  return {
+    openKey,
+    requested,
+    row,
+    single,
+    fields,
+    active: current.active,
+    cursor: current.cursor,
+    settled,
+    show,
+  };
 }
 
 type RulePanelViewProps = RulePanelHandlers &
@@ -697,37 +544,9 @@ export function RulePanelView({
   const index = open?.ruleId === null ? null : ruleIndex;
   const condition = rule?.condition ?? group?.condition;
   const action = rule?.action ?? null;
-  const fields: RuleField[] =
-    rule !== undefined
-      ? ruleFields(rule)
-      : condition !== undefined
-        ? conditionFields(condition)
-        : [];
-
-  // The field whose pick stands open, set anew whenever the page opens another rule, group or field. A
-  // rule is named by its number alone, so a rule moved to another group keeps the field it stood on.
-  const openKey =
-    open === null
-      ? ""
-      : open.ruleId === null
-        ? `group:${open.groupId}:${open.field ?? "condition"}`
-        : `rule:${open.ruleId}:${open.field ?? "condition"}`;
-  const requested: RuleField =
-    open?.field !== undefined && fields.includes(open.field)
-      ? open.field
-      : "condition";
-  // With it, the cell of the open grid the keyboard stands on; null until the keyboard moves there.
-  const [shown, setShown] = useState<{
-    key: string;
-    active: RuleField;
-    cursor: number | null;
-  }>({ key: openKey, active: requested, cursor: null });
-  const current =
-    shown.key === openKey
-      ? shown
-      : { key: openKey, active: requested, cursor: null };
-  if (shown !== current) setShown(current);
-  const { active, cursor } = current;
+  const opened = useOpenField(open, condition, rule);
+  const { openKey, requested, row, single, fields, active, cursor, show } =
+    opened;
   // The name typed into the group's name field while it has the focus; null while it has none.
   const [name, setName] = useState<string | null>(null);
 
@@ -741,7 +560,7 @@ export function RulePanelView({
   const pendingFocus = useRef<RuleField | null>(null);
   const focusedKey = useRef<string | null>(null);
 
-  const pick = pickOf(state, active, condition ?? { kind: "always" }, action);
+  const pick = pickOf(state, active, single, action);
   const flat = pick?.flatMap((section) => section.cells) ?? [];
   const chosenAt = flat.findIndex((cell) => cell.chosen);
   const tabbable =
@@ -755,7 +574,7 @@ export function RulePanelView({
       pendingFocus.current = openKey === "" ? null : requested;
     }
     const wanted = pendingFocus.current;
-    if (wanted === null || wanted !== active) return;
+    if (wanted === null || wanted !== active || !opened.settled) return;
     const target =
       wanted === "number"
         ? numberInput.current
@@ -775,12 +594,18 @@ export function RulePanelView({
 
   /** Opens `field`'s pick, or its number field, and sends the focus there. */
   function moveTo(field: RuleField): void {
-    setShown({ key: openKey, active: field, cursor: null });
+    show(field, null);
     pendingFocus.current = field;
   }
 
   function setCursor(at: number | null): void {
-    setShown({ key: openKey, active, cursor: at });
+    show(active, at);
+  }
+
+  /** A tap on the row at `path`: it opens on its pick of a condition, the focus going there. */
+  function openRow(path: ConditionPath): void {
+    show("condition", null, path);
+    pendingFocus.current = "condition";
   }
 
   /** A pick in `field`: the change goes to the page, and the panel moves to the next field. */
@@ -789,12 +614,12 @@ export function RulePanelView({
     const next = changedProgram(
       state,
       program,
-      { groupId, index, condition, action },
+      { groupId, index, row, condition: single, action },
       field,
       value,
     );
     const following = fieldAfter(
-      fieldsOf(next ?? program, groupId, index),
+      fieldsOf(next ?? program, groupId, index, row),
       field,
     );
     // After the last field the panel stays on it, the keyboard on the cell now chosen.
@@ -804,9 +629,38 @@ export function RulePanelView({
   }
 
   function commitNumber(value: number): void {
-    const next = withConditionValue(program, groupId, index, value);
+    const next = withConditionValue(program, groupId, index, value, row);
     if (next !== null) onCommit(next);
   }
+
+  /**
+   * The open row now at `path` after an edit of the list: on the field and the cell it stood on, or
+   * with `keep` false on its pick of a condition, the focus left where the field puts it.
+   */
+  function placeRow(path: ConditionPath, keep: boolean): void {
+    show(keep ? active : "condition", keep ? cursor : null, path);
+  }
+
+  const fieldRow = (field: RuleField) => (
+    <FieldRow
+      key={field}
+      state={state}
+      field={field}
+      condition={single}
+      action={action}
+      fields={fields}
+      active={active}
+      cursor={cursor}
+      tabbable={tabbable}
+      grid={grid}
+      numberInput={numberInput}
+      described={described}
+      moveTo={moveTo}
+      onCursor={setCursor}
+      onChoose={choose}
+      onCommitNumber={commitNumber}
+    />
+  );
 
   function commitName(): void {
     if (name === null) return;
@@ -847,26 +701,19 @@ export function RulePanelView({
           moveTo={moveTo}
         />
       ) : null}
-      {fields.map((field) => (
-        <FieldRow
-          key={field}
-          state={state}
-          field={field}
-          condition={condition}
-          action={action}
-          fields={fields}
-          active={active}
-          cursor={cursor}
-          tabbable={tabbable}
-          grid={grid}
-          numberInput={numberInput}
-          described={described}
-          moveTo={moveTo}
-          onCursor={setCursor}
-          onChoose={choose}
-          onCommitNumber={commitNumber}
-        />
-      ))}
+      <ConditionField
+        condition={condition}
+        open={row}
+        program={program}
+        groupId={groupId}
+        index={index}
+        onCommit={onCommit}
+        onOpenRow={openRow}
+        onPlaceRow={placeRow}
+      >
+        {fields.filter(inRow).map(fieldRow)}
+      </ConditionField>
+      {fields.filter((field) => !inRow(field)).map(fieldRow)}
       {index === null ? (
         <p className="rule-panel-explain">{GROUP_CONDITION_SENTENCE}</p>
       ) : null}

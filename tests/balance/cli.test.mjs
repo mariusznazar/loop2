@@ -252,6 +252,55 @@ test("a program is described in the labels and names of the data: its conditions
   );
 });
 
+// A program written out in the test whose group and rule hold conditions of several, a bracket among
+// them (D-491); the words „i” and „lub” are those the game shows between the parts (D-288).
+const JOINED = program({
+  groups: [
+    {
+      name: "Rzemiosło",
+      when: { connective: "any", parts: [always, temperatureBelow(36.4)] },
+      rules: [
+        [
+          {
+            connective: "all",
+            parts: [
+              itemBelow("stick", 8),
+              {
+                connective: "any",
+                parts: [hereBelow("berry", 1), itemBelow("berry", 2)],
+              },
+            ],
+          },
+          gather("stick"),
+        ],
+      ],
+    },
+  ],
+});
+
+test("a condition of several is described in one string, its parts joined by the word of its connective and a bracket in parentheses", () => {
+  const lines = describeProgram("joined", JOINED)
+    .split("\n")
+    .map((line) => line.trim());
+  assert.deepEqual(
+    lines.filter((line) => /^\d+\. /.test(line)),
+    [
+      `1. ${CONDITIONS.itemBelow.label} 8 × ${ITEMS.stick.name} i (${CONDITIONS.hereBelow.label} 1 × ${RESOURCES.berry.name} lub ${CONDITIONS.itemBelow.label} 2 × ${ITEMS.berry.name}) → ${ACTIONS.gather.label} — ${RESOURCES.stick.name}`,
+    ],
+  );
+  assert.ok(
+    lines.some((line) =>
+      line.endsWith(
+        `when: ${CONDITIONS.always.label} lub ${CONDITIONS.temperatureBelow.label} 36.4 ${CONDITIONS.temperatureBelow.unit}`,
+      ),
+    ),
+    "the group's condition of several",
+  );
+  const unknown = structuredClone(JOINED);
+  unknown.groups[0].rules[0].condition.connective = "xor";
+  assert.throws(() => describeProgram("broken", unknown), /xor/);
+});
+
 test("no description of a reference program holds an identifier of the data in place of the word the game shows, and each rule has its line", () => {
   const identifiers = [
     ...Object.keys(CONDITIONS),

@@ -74,7 +74,7 @@ const STREAK_CAUSES: Record<StreakLossCause, string> = {
   programSwitched: "przełączenie na inny program",
 };
 
-/** A rule's row as one sentence: „{condition} → {action}”. */
+/** A rule in one string, as the chronicle gives it (D-288): „{condition} → {action}”. */
 function sentence(rule: ProgramRule): string {
   const { condition, action } = ruleSentence(rule);
   return `${condition} → ${action}`;

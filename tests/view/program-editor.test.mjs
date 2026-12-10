@@ -866,6 +866,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
+    "itemAtLeast",
     "campfireLeftBelow",
     "healthBelow",
     "opponentHealthBelow",
@@ -943,7 +944,7 @@ test("every program the editor builds passes setProgram, before sending and duri
           )
             keep(withActionResource(program, 1, last, resource));
         }
-        if (conditionKind === "itemBelow") {
+        if (conditionKind === "itemBelow" || conditionKind === "itemAtLeast") {
           for (const item of ITEMS_LISTED)
             keep(withConditionItem(program, 1, last, item));
         }
@@ -1251,6 +1252,7 @@ test("the conditions of the pick stand in four sections with no names, in the or
         null,
         [
           "Zapas poniżej",
+          "Mam co najmniej",
           "Tu leży mniej niż",
           "Zostało mniej niż — ognisko",
           "Z dala od — ognisko",

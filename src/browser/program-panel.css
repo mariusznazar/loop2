@@ -233,11 +233,18 @@
 /*
  * The rule list of the program editor (styleguide rule "Program editor", D-292, D-293, D-295, D-297,
  * D-93, D-279): the heading „sprawdzane od góry” and „zwiń wszystkie” above the groups. In a row the
- * condition stands in `text-secondary`, the action in `text-strong` and the number, the time and the
- * count in `text-label`; in a header the name stands in `text-strong`, the condition in
- * `text-secondary` and the number of rules and the sum in `text-label`. A row or a header that is open
- * or under the pointer stands on `highlight` with its text in `text`, the roles of its parts kept.
- * Only the handle drags, which the browser does by its own drag (D-270).
+ * condition, content to read, stands in `text`, the words of its connectives and „→” in `text-label`,
+ * the action in `text-strong` at the weight of emphasis, and the number in `text-label`, the time and
+ * the count after the action in `text-label` at the size of a label, parted by „·”; so the connective,
+ * the condition and the action stand in three steps of lightness. A header is set apart from the rows
+ * under it: its number and name, its heading, stand in `text-strong` at the size of a heading and the
+ * weight of emphasis, the number of rules and the sum beside the name in `text-label` at the size of a
+ * label, parted by „·”, its condition in `text` under them. The rules of a group stand set in under its
+ * header by one step of the spacing scale, their bars with them, a thin line in `divider` parting them,
+ * and „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider space
+ * before the line that begins the next. A row or a header that is open or under the pointer stands on
+ * `highlight` with its text in `text`, the roles of its parts kept. Only the handle drags, which the
+ * browser does by its own drag (D-270).
  *
  * The signs of the copy of a map run (D-308, D-309, D-310): at the left edge of every row and
  * header a bar of `--bar-width` says what the condition is — `positive` where it holds and the rule
@@ -265,18 +272,26 @@
   color: var(--text-label);
 }
 
+/*
+ * The space after a group stands inside it, as its padding, so a rule dragged over it lands in that
+ * group, and no strip between two groups belongs to neither.
+ */
 .rule-list-group {
   border-top: var(--frame-width) solid var(--divider);
-  padding: var(--space-s) 0;
+  padding: var(--space-m) 0 var(--space-l);
 }
 
+/*
+ * The handle, the number and the buttons stand on the first line of a row or a header of several
+ * lines; the buttons at the right end of the row, the text breaking in its own column before them.
+ */
 .rule-list-header,
 .rule-list-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-xs) var(--space-s);
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-xs);
   border-left: var(--bar-width) solid transparent;
   color: var(--text);
   cursor: pointer;
@@ -327,21 +342,21 @@
 .rule-list-name {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--text-strong);
+}
+
+.rule-list-number,
+.rule-list-name {
+  font-size: var(--font-size-heading);
   font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
 }
 
 .rule-list-condition,
 .rule-condition {
-  color: var(--text-secondary);
+  color: var(--text);
 }
 
-.rule-list-number,
-.rule-list-size,
-.rule-list-count,
-.rule-number,
-.rule-time,
-.rule-count {
+.rule-number {
   color: var(--text-label);
 }
 
@@ -349,7 +364,107 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
+}
+
+/*
+ * The time and the count of a rule after its action, and the number of rules and the sum of a group
+ * after its name, each pair in one element that breaks onto a line of its own as a whole.
+ */
+.rule-meta,
+.rule-list-meta {
+  display: inline-flex;
+  gap: var(--space-xs);
+  white-space: nowrap;
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+.rule-time + .rule-count::before,
+.rule-list-size + .rule-list-count::before {
+  content: "·";
+  margin-right: var(--space-xs);
+}
+
+/*
+ * The sentence of a row and the text of a header as a column of lines (D-288; `RuleLines` and
+ * `ConditionLines` in `rule-list.tsx`), standing after the number, whose box is as wide in every row
+ * and header, so the lines of every rule and group start at one place. A line is its columns, then its
+ * text, which breaks under its own start. A column holds the word of a connective, „i” or „lub”, or
+ * „(” of a bracket, at its right, next to the text: the word in `text-label`, the colour of the words
+ * of the connectives in the window, and „(” in the colour of the condition, as its „)” at the end of
+ * the text; a bracket's column draws at its left a line in `text-label`, as a bracket of the window
+ * does (D-40), so a bracket stands set in by one column with its line, its conditions starting in one
+ * column, and the lines of a bracket in a bracket one column further. In the row of a rule the last
+ * line holds „→”, in `text-label` as the words of the column, in the first column and the action after
+ * it, so the actions of all rules stand in one column under their conditions; in the header of a group
+ * the condition stands in its lines under the line of the name, its first column wider by the indent
+ * of the rules, so the conditions of a group and of its rules start at one place.
+ */
+.rule-number,
+.rule-list-number {
+  min-width: var(--space-xl);
+}
+
+.rule-sentence,
+.rule-list-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rule-line {
+  display: flex;
+}
+
+.rule-line-cell {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--space-xl) + var(--space-xs));
+  padding-right: var(--space-xs);
+  text-align: right;
+  color: var(--text-label);
+}
+
+.rule-line-cell.opens {
+  padding-right: 0;
+  color: inherit;
+}
+
+.rule-line-cell + .rule-line-cell {
+  border-left: var(--bar-width) solid var(--text-label);
+}
+
+.rule-list-condition > .rule-line > .rule-line-cell:first-child {
+  width: calc(var(--space-xl) + var(--space-xs) + var(--space-m));
+}
+
+.rule-list-condition,
+.rule-sentence > .rule-line {
+  margin-top: var(--space-2xs);
+}
+
+/* The text alone gives a line its baseline, an empty column none, so the number stands on that line. */
+.rule-line-text {
+  flex: 1 1 0;
+  align-self: baseline;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.rule-line-flow,
+.rule-list-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-s);
+}
+
+/* The number of rules and the sum, at the size of a label, stand on the line of the name's letters. */
+.rule-list-title {
+  align-items: baseline;
 }
 
 /*
@@ -385,8 +500,19 @@
   padding: 0;
 }
 
+.rule-list-rules,
+.rule-list-group > .rule-list-empty,
+.rule-list-group > .rule-list-actions {
+  margin-left: var(--space-m);
+}
+
+.rule-list-rules > .rule-list-row ~ .rule-list-row {
+  border-top: var(--frame-width) solid var(--divider);
+}
+
 .rule-list-empty {
-  margin: 0;
+  margin-top: 0;
+  margin-bottom: 0;
   padding: var(--space-2xs) var(--space-xs);
   color: var(--text-secondary);
 }
@@ -424,7 +550,7 @@
  * labels of its fields, the names of the groups of actions and the time beside an action in
  * `text-label`; the sentence of the copy, an explanation, in `text-secondary`. One field at a time
  * shows its pick: the cells of the pick cell control in a grid of four to a line, the conditions in
- * two (`two-columns`, the number `columnsOf` in `rule-panel.tsx` gives), and every pick in two in the
+ * two (`two-columns`, the number `columnsOf` in `rule-pick.tsx` gives), and every pick in two in the
  * phone layout (the block `@media (width < 1280px)` below), the sections of the
  * conditions parted by a line in `divider`. Focus is the one :focus-visible rule of styles.css.
  */
@@ -577,6 +703,153 @@
 }
 
 /*
+ * The field „Warunek” as a list (D-288, D-306; styleguide rule "The window of a rule and of a rule
+ * group"), which `condition-field.tsx` draws. Over each list of two parts or more stands the switch
+ * „wszystkie / którykolwiek”, two shared buttons side by side as one button of two halves, their common
+ * edge one frame wide and the chosen half, selected in its group (D-44), drawn over the other so its
+ * frame in `selected` shows whole. Under it the parts, each after a column of one width that holds the
+ * word of the list's connective, „i” or „lub”, in `text-label`, the size of the row's text, so every
+ * part of one list starts at one place. A row is the shared button with the sentence of its condition,
+ * as wide as its list, its text at the left and breaking in its frame; the open one is selected in its
+ * group, and under it what it unfolds — its pick of a condition, its number and its target — stands
+ * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
+ * bracket, a list in a list, stands set in with a line at its left in `text-label`, the colour of the
+ * words of the connectives beside it (D-40), up to the fourth list (the rules after the bracket give
+ * a deeper one); under each list stand „+ warunek” and „+ nawias”, and the controls of the rows and of
+ * the lists stand by the rules after them.
+ */
+.condition-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-xs);
+}
+
+.condition-switch {
+  display: flex;
+}
+
+.condition-switch > .button + .button {
+  margin-left: calc(-1 * var(--frame-width));
+}
+
+.condition-switch > .button.selected {
+  position: relative;
+}
+
+.condition-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.condition-connective {
+  flex: none;
+  width: var(--space-2xl);
+  padding-top: calc(var(--space-2xs) + var(--frame-width));
+  font-size: var(--font-size-detail);
+  color: var(--text-label);
+}
+
+.condition-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.condition-body > .button {
+  overflow-wrap: break-word;
+  text-align: left;
+}
+
+.condition-open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-s) 0 var(--space-s) var(--space-m);
+  border-left: var(--bar-width) solid var(--selected);
+}
+
+.condition-bracket {
+  padding-left: var(--space-m);
+  border-left: var(--bar-width) solid var(--text-label);
+}
+
+/*
+ * A list deeper than the fourth, the whole condition counting as the first (`INDENTED_LEVELS` in
+ * `condition-field.tsx`): measured at a page area 360 px wide, a fifth list set in once more leaves its
+ * switch wider than its frame (D-396), so the indent grows no more. Such a list goes back by its own
+ * padding and line, so that its line stands on the line of the list it is in and its parts start where
+ * that list's parts start; the word of its connective stands over it rather than in the column beside
+ * it. Its depth shows in two ways: its top and its bottom are closed by a line in `text-label`, the
+ * colour of its line, which with that line draws it as a bracket „[”, and its top writes „poziom {n}”
+ * in `text-label`, the size of a label.
+ */
+.condition-item-deep {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.condition-item-deep > .condition-connective {
+  width: auto;
+  padding-top: 0;
+}
+
+.condition-item-deep > .condition-connective:empty {
+  display: none;
+}
+
+.condition-item-deep > .condition-body {
+  flex: none;
+}
+
+.condition-deep {
+  margin-left: calc(-1 * (var(--space-m) + var(--bar-width)));
+  padding-top: var(--space-xs);
+  padding-bottom: var(--space-xs);
+  border-top: var(--frame-width) solid var(--text-label);
+  border-bottom: var(--frame-width) solid var(--text-label);
+}
+
+.condition-depth {
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+/*
+ * „+ warunek” and „+ nawias” under each list, at its indent, after its parts: two plain shared buttons
+ * side by side (D-44), at the left of the list, as its switch stands; where the list is narrower than
+ * the two, the second goes under the first.
+ */
+.condition-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/*
+ * The controls of the rows of a condition, in every layout (D-288; styleguide rule "The window of a
+ * rule and of a rule group"), plain shared buttons and, for a deletion, destructive ones (D-44). At the
+ * end of what the open row unfolds, „↑”, „↓” and „W nawias” stand together and „Usuń warunek” after
+ * them; under the switch of a list of two parts or more its „W nawias”, and at the head of a bracket
+ * its „Usuń nawias”. A line too narrow for them puts the next under the one before.
+ */
+.condition-row-controls,
+.condition-row-moves,
+.condition-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.condition-row-controls {
+  gap: var(--space-xs) var(--space-s);
+}
+
+/*
  * The rows and headers of the rule list in the phone layout (D-396, D-288, D-296): a row of a rule and
  * the header of a group are controls the keyboard reaches, so each holds the touch target of the
  * minimum high and wide. A row is its text alone, and a header its text and „▾”, which folds the
@@ -586,29 +859,38 @@
  * holds no button lies under the finger, and passes over the header, which holds „▾”; so no part of a
  * row or a header outside its button is bare (D-306, D-296): the text is a box over the line, its
  * padding taking the row's own, and in a header the gap before „▾” (`rule-list-gap`, drawn only here)
- * stands between them. A thin line in `divider` parts the rows of rules. Nothing in a row is wider
- * than the row.
+ * stands between them. The rules stand set in under their header by a smaller step than in the
+ * computer layout, the first column of a header's condition wider by that step, to keep the width of
+ * the text at a page area 360 px wide. Nothing in a row is wider than the row.
  *
  * The pick of the rule panel stands in two columns in every field, as the conditions do (D-290): four
  * to a line leave a cell about 70 px wide at a page area 360 px wide, too narrow for the word
  * „niewykupiona” of a greyed cell's reason, which breaks only between words (styles.css). The arrow
- * keys of the panel read the columns the grid draws (`rule-panel.tsx`).
+ * keys of the panel read the columns the grid draws (`drawnColumns` in `rule-pick.tsx`).
+ *
+ * The field „Warunek” in the phone layout: the halves of a switch share its width, the word of a
+ * connective stands at the middle of the touch target of its row, and what the open row unfolds takes
+ * the whole width of the field, the column of the words and every bracket the row stands in, so the
+ * cells of its pick are as wide as those of the other fields at any depth; the deletion of a row and of
+ * a bracket stands at the right end of its line.
  */
 @media (width < 1280px) {
   .rule-list-header,
   .rule-list-row {
     box-sizing: border-box;
+    align-items: center;
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
     padding: 0;
     gap: 0;
   }
 
+  /* The handle and the number stand on the first line of a row or a header of several lines. */
   .rule-list-body {
     display: flex;
     flex-wrap: wrap;
     flex-basis: 100%;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-xs) var(--space-s);
     box-sizing: border-box;
     min-width: 0;
@@ -655,8 +937,14 @@
     width: var(--space-xs);
   }
 
-  .rule-list-rules > .rule-list-row ~ .rule-list-row {
-    border-top: var(--frame-width) solid var(--divider);
+  .rule-list-rules,
+  .rule-list-group > .rule-list-empty,
+  .rule-list-group > .rule-list-actions {
+    margin-left: var(--space-s);
+  }
+
+  .rule-list-condition > .rule-line > .rule-line-cell:first-child {
+    width: calc(var(--space-xl) + var(--space-xs) + var(--space-s));
   }
 
   .rule-panel-cells {
@@ -674,6 +962,72 @@
 
   .rule-panel-arrows {
     gap: var(--space-s);
+  }
+
+  .condition-switch > .button {
+    flex: 1 1 0;
+  }
+
+  .condition-connective {
+    width: calc(var(--space-xl) + var(--space-xs));
+    padding-top: calc((var(--touch-target-min) - 1lh) / 2);
+  }
+
+  .condition-open {
+    margin-left: calc(-1 * (var(--space-xl) + var(--space-xs)));
+    padding-left: var(--space-s);
+    background: var(--panel);
+    color: var(--text);
+  }
+
+  /*
+   * In a bracket the open part goes back by each bracket it stands in as well — the column of the
+   * words, the bracket's line and its indent — onto the left edge of the field, over the lines of the
+   * brackets, which its background covers there. A list past the fourth stands at the indent of the
+   * one it is in, so three brackets at most.
+   */
+  .condition-bracket:not(.condition-deep) .condition-open {
+    margin-left: calc(
+      -1 *
+        (
+          2 * (var(--space-xl) + var(--space-xs)) + var(--space-m) +
+            var(--bar-width)
+        )
+    );
+  }
+
+  .condition-bracket:not(.condition-deep)
+    .condition-bracket:not(.condition-deep)
+    .condition-open {
+    margin-left: calc(
+      -1 *
+        (
+          3 * (var(--space-xl) + var(--space-xs)) + 2 *
+            (var(--space-m) + var(--bar-width))
+        )
+    );
+  }
+
+  .condition-bracket:not(.condition-deep)
+    .condition-bracket:not(.condition-deep)
+    .condition-bracket:not(.condition-deep)
+    .condition-open {
+    margin-left: calc(
+      -1 *
+        (
+          4 * (var(--space-xl) + var(--space-xs)) + 3 *
+            (var(--space-m) + var(--bar-width))
+        )
+    );
+  }
+
+  /*
+   * The deletion of a row and of a bracket stands at the right end of its line, apart from the arrows
+   * and „W nawias” at its left, as „Usuń” of the window's bar stands apart from its arrows (D-288).
+   */
+  .condition-row-controls > .destructive,
+  .condition-list-controls > .destructive {
+    margin-left: auto;
   }
 }
 

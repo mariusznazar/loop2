@@ -35,7 +35,7 @@ import {
 } from "./skills.js";
 import {
   BRANCH_NOT_BOUGHT,
-  conditionInRepertoire,
+  joinedConditionInRepertoire,
   outsideReason,
   type Repertoire,
 } from "./understanding.js";
@@ -52,6 +52,7 @@ import type {
   GroupId,
   Hex,
   ItemId,
+  JoinedCondition,
   MapRun,
   Program,
   ProgramRule,
@@ -313,11 +314,31 @@ export function conditionHolds(
       );
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
+    case "itemAtLeast":
+      return run.character.backpack[condition.item] >= condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
       return campfireHere(run) === undefined;
   }
+}
+
+/**
+ * Whether a condition of one or of several holds now (D-491): a list „wszystkie” where every part of
+ * it holds, a list „którykolwiek” where some part does, and a condition of the closed list as
+ * `conditionHolds` gives.
+ */
+export function joinedConditionHolds(
+  run: RunView,
+  condition: JoinedCondition,
+  context?: ConditionContext,
+): boolean {
+  if ("kind" in condition) return conditionHolds(run, condition, context);
+  const holds = (part: JoinedCondition) =>
+    joinedConditionHolds(run, part, context);
+  return condition.connective === "all"
+    ? condition.parts.every(holds)
+    : condition.parts.some(holds);
 }
 
 /** The tile a walk to a resource heads for: the nearest revealed tile holding some of it. */
@@ -836,7 +857,7 @@ function judgeRule(
     );
     if (outside !== null) return { bar: "blocked", reason: outside };
   }
-  if (!conditionHolds(run, rule.condition, combat))
+  if (!joinedConditionHolds(run, rule.condition, combat))
     return { bar: "unmet", reason: null };
   const reason = combat
     ? combatRefusal(run, rule.action, combat.health)
@@ -864,8 +885,9 @@ export function judgeProgram(
   for (const group of program.groups) {
     if (throughWinner && winner !== null) break;
     const holds =
-      (!reach || conditionInRepertoire(reach.repertoire, group.condition)) &&
-      conditionHolds(run, group.condition, combat);
+      (!reach ||
+        joinedConditionInRepertoire(reach.repertoire, group.condition)) &&
+      joinedConditionHolds(run, group.condition, combat);
     if (!holds) {
       groups[group.id] = "unmet";
       for (const rule of group.rules)

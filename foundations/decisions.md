@@ -5104,7 +5104,7 @@ The frame of the button of the temperature cell takes the role `warming-frame`, 
 
 ### D-40 — What do the neutral roles of the browser view mean?
 
-In the browser view the background `page` means that here is the game, `panel` a block set apart, and `highlight` that this row or track is marked or that this control is under the pointer, `rule-winning` that this program rule wins now, and `rule-running` that this program rule's action is being carried out; `divider` means that one section ends and the next begins, `control-border` that something can be clicked or typed into, `selected` that this is the one chosen in its group, and `condition-unmet` that the condition of this program rule or rule group does not hold. Of the roles of the kind text, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field or section, or a date, and `text-disabled` that this cannot be used now. Each of the five stands as text on `page`, `panel`, `highlight`, `rule-winning`, `rule-running` and `hint`, and `text` is the text each of these backgrounds is written with.
+The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked or this control under the pointer, `rule-winning` that this program rule wins now, and `rule-running` that this rule's action runs now; `divider` means that one section ends and the next begins, `control-border` that something can be clicked or typed into, `selected` that this is chosen in its group, and `condition-unmet` that this program rule's or rule group's condition does not hold. Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field or section, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and the lines of a bracket of a condition, and `text-disabled` that this cannot be used now. Each of the five stands as text on the backgrounds `page`, `panel`, `highlight`, `rule-winning`, `rule-running` and `hint`, each written with `text`.
 
 The badge over the mage's head stands on `panel` and the track of its progress bar in `highlight`, and the icon in the badge stands in `text-strong`, though it is no text and no text stands beside it; so does the icon flying to the mage, on its plaque in `panel`, and so do the icons of the drawing of the map, on `tile-revealed`, and so does the icon on each plaque of a discovery in the scene. The bar of a requirement of the solving condition in the header has its track in `highlight` and, while the requirement is not met, its fill in `text`, though it is no text. The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at a contrast ratio of at least 2:1 against `panel` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`.
 
@@ -5116,11 +5116,11 @@ The bars of satiety, health and nature energy in the body row (D-337) have their
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: design-token-contrast. tests: the block of a hint on `hint` with its text in `text` and its frame in `window-frame`, through the real stylesheet; the window of a rule framed in `window-frame` and casting no shadow, through the real stylesheet; the icons of the drawing of the map and the icon flying to the mage in `text-strong`, through the real stylesheet; the bar of a requirement of the solving condition in the header with its track in `highlight` and, while the requirement is not met, its fill in `text`; the bar of the practice of a tree on the screen Postać with its track in `text-disabled` and its fill in `text`, and the points of the tree in `text-strong`, through the real stylesheet; the bars of satiety, health and nature energy on a track in `highlight` and the fill of the bar of nature energy in `text-strong`; the zones of the scale of temperature in `chill-zone`, `safe-zone` and `danger` and its marker with dark sides in `scale-marker` and a light core in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; a hint of the tutorial on `hint`, whose hue no signal colour has.
-  - violates: a hint of the tutorial on `panel` or on a signal colour, or in the hue of one of them; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the icon in the badge over the mage's head written in `text`; a hint of the tutorial framed in `divider`, so that it reads as a part of what lies under it, or in the colour of its text.
+  - complies: the badge over the mage's head on `panel`, the track of its progress bar in `highlight` and its icon in `text-strong`; the plaque of the icon flying to the mage in `panel`; the date of a row written in `text-label`; the line at the left of a bracket of a condition in `text-label`, beside the words of its connectives; the button chosen in a group framed in `selected` with its text in `text-strong`; the tab chosen in its group shown by a line in `selected` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; a hint of the tutorial on `hint`, whose hue no signal colour has.
+  - violates: a hint of the tutorial on `panel` or on a signal colour, or in the hue of one of them; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the line of a bracket of a condition in `text` or `selected`, the colour of the line of the row open in it; the icon in the badge over the mage's head written in `text`; a hint of the tutorial framed in `divider`, so that it reads as a part of what lies under it, or in the colour of its text.
 - **Origin:** none
 
-*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's. A hint of the tutorial lies over the screen beneath it as the window of a rule does, so its frame takes the role of that meaning, and it frames the block that lies there, not the text in it. The block takes a background of its own, a deep fuchsia, and its text the lighter `text`, since a hint on the grey of `panel` with its text in `text-secondary` read as one more block of the game beneath it and was missed; the hue is outside the signal colours, so that none of their meanings is read into it. Accepted with it: the background takes the thresholds of every text role and of the frame, so a later change of its colour is checked against all of them.
+*Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and inactive tabs and the uses of loop's darkest grey for dates and sections, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text`; under the pointer it takes `highlight` and its frame stays. A chosen button or tab is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen. The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of the main button of a form and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. The words that join conditions, and a condition to its action, take the grey of labels, so that in the row of a program rule the word, the condition in `text` and the action in `text-strong` stand in three steps of lightness and the conditions and the action are read first; accepted with it: `text-label` stands at words that are no name of a field and no date. The lines of a bracket of a condition, at its left and closing a list deeper than the indent grows, draw the shape of the condition rather than set a text apart, so they take the grey of the words of its connectives beside them and not the colour of its conditions: `text` has the value of `selected`, and, as the product's own agents saw in the game, a bracket's line in `text` stood like the line in `selected` of the row open in the bracket, and the lines closing a deep list read as frames of a thing chosen. Accepted with it: a role of the kind text stands at lines, so a change of the value of `text-label` moves them. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The badge over the mage's head is a block set apart, so it takes `panel`, and the track of its bar is marked, as `highlight` says; the icon in it takes `text-strong`, which the action has in the row of a rule and the icons of the drawing of the map have, though no text stands beside it. The track of the bar of a requirement of the solving condition is marked as well, and while the requirement is not met its fill takes `text`, as the light fill of that bar does in loop. The bar of the practice of a tree takes a darker track and a light fill, as the light bar on a dark track of the skills of loop does, and the points to spend take the light text of names, so that they are looked at first. Its track takes `text-disabled`, the darkest grey of the roles that stands out from the `panel` of the area the bar stands in, since a track in `highlight` there, at about 1.2:1, can hardly be seen while a tree has no practice yet, and the bar stands twice as thick as the bar of the header, as the bar over the mage's head does. Accepted with it: `text-disabled` stands at a track, which is no text and nothing that cannot be used now, and the bar of a tree differs from the bar of a requirement in the header in the grey of its track. The icon in the badge is lighter than the same icon in a cell of the rule picker that is not chosen, where it stands by ordinary text. Accepted with it: a role of the kind text stands at something that is no text, and the icons of the drawing of the map stand in `text-strong` on `tile-revealed`, a background outside the five that the contrast of the roles is held for, so a later change of `tile-revealed` can lessen their legibility with no check showing it. The bars of the body row take the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red would fall below it; the white of the energy takes the lightest role, that of names. The chill zone and the safe zone take roles of their own, a blue and a neutral grey, since no role says that the body is chilled or safe, and the marker a dark role of its own, since `page`, of the same darkness, says that here is the game and nothing of a marker. The gaps between the zones show the dark `panel`, so a marker dark through looked like one more gap in the middle of a zone and merged with a gap at its edge; its core takes the light of `text-strong`, the colour of a value looked at first, which no gap has, while only its dark sides touch the zones and keep their threshold, since no light colour keeps 3:1 against the blue, the grey and the red at once. Accepted with it: a role of the kind text stands in a part of a drawing, as it does in the bar of nature energy, and the marker is a little wider than a bare line. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. The window of a rule stands on `panel` over the column of the program, which is on `panel` too, so a frame in `divider`, nearly the colour of `panel`, let it read as a continuation of the column, with nothing to tell that rows lie under it; loop sets its window over the screen off by a lighter frame and a dark shadow, so the window takes a role of its own for its frame, at the threshold of a frame that identifies a part of the screen. It casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42), while the frame alone sets the window off in both layouts. Accepted with it: the frame has the value of `control-border`, so a window and a control share a grey, told apart by the size of the window; the window looks flatter than loop's. A hint of the tutorial lies over the screen beneath it as the window of a rule does, so its frame takes the role of that meaning, and it frames the block that lies there, not the text in it. The block takes a background of its own, a deep fuchsia, and its text the lighter `text`, since a hint on the grey of `panel` with its text in `text-secondary` read as one more block of the game beneath it and was missed; the hue is outside the signal colours, so that none of their meanings is read into it. Accepted with it: the background takes the thresholds of every text role and of the frame, so a later change of its colour is checked against all of them.
 *Rejected:* for the hint, the grey background kept with only its frame brighter, in a colour of its own, and a lighter text — the middle of the block still looks like an ordinary panel; for the hint, only a lighter text and a heading „Podpowiedź”, with no new colour — the block stays grey on grey, which does not remove what the player missed; for the frame of the window, loop's own frame of a window over the screen, `#3f3f46` — 1.70:1 against `panel` and 1.43:1 against `highlight`, below the 3:1 of D-42; a lighter frame, the grey `#9f9fa9`, compared by its ratios alone, 6.75:1 against `panel` — farther from loop's darker frame than the darkest grey that keeps 3:1, which `control-border` already has; a shadow under the window, with the frame or without it, as loop's window over the screen casts — measured in the game, it darkened the labels of the rows under the window's lower edge, which stay in reach, to about 2.5:1 and their descriptions to about 3:1, below the 4.5:1 of their text; the track of the bars of the body row in `text-disabled`, as the track of the bar of practice of a tree — a sentence of this decision, and the blue and the red below 3:1 against that track, at 2.9:1 and 2.7:1, so lighter shades or a lower threshold in D-42 and its test; three greys for every neutral use — fewer roles, each grey carrying several meanings; the rule that wins marked by `highlight` — that background already says that a row is marked or under the pointer; the backgrounds of the two rules in loop's colours on the page background — on the panel the row comes out darker than its surroundings, like a greenish hole; a dark bar of a value visible on every background, at least 3:1 — a clear grey bar at most rules, a busier program and a departure from loop; the icon in the badge over the mage's head in `text` — darker than the icon in the row of a rule and than the icons on the map, though both values read well; the icon and the bar laid straight on the picture of the forest — on a light tree the icon could vanish, and no test would catch it; the line of a chosen tab in `positive`, as the current item of the menu in loop — `positive` is a colour of text that says that something works or is active, not that something is chosen; changing this decision to give frames and bars a place of their own — a line at a text is part of that text; writing nothing about frames and bars — the question would come up in the review of a change and could stop it; the icons of the drawing of the map in `text` — darker than the icon in the row of a rule and in the badge, with a contrast against `tile-revealed` of 3.27:1 in place of 4.39:1, though still over the 3:1 asked of an element that is no text.
 
 ### D-41 — What do the roles of the terrain grid and of keyboard focus mean?
@@ -5174,9 +5174,9 @@ In the files of the part browser-view other than its file of design tokens, a va
 
 ### D-44 — Which controls do the screens of the browser view build on?
 
-The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz”, which pays the practice waiting at an earning loop, is the plain button with its text in `positive` at rest and under the pointer (D-39). „Usuń z regułami”, which deletes a rule group with its rules from the window of the group in the phone layout (D-296), is a destructive button as well.
+The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz”, which pays the practice waiting at an earning loop, is the plain button with its text in `positive` at rest and under the pointer (D-39). „Usuń z regułami”, which deletes a rule group with its rules from the window of the group in the phone layout (D-296), is a destructive button as well. So are „Usuń warunek” and „Usuń nawias” (D-288).
 
-A control awaiting a server response is disabled with text in `text-disabled`, „Zacznij od zera” while its reset waits for the server among them; the button that sends a form then reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło” — and that form's fields are disabled, and the button „Wyślij ponownie” then reads „Wysyłanie…”, as the button „Wciągnij programy z poprzedniego zapisu” reads „Wciąganie…” while its pull waits (D-401). A form's server refusal and loss of connection appear as one sentence below the form in `warning`, the answer to a request for a password-reset link (D-222) appears in that place in `text`, with a bar on its left in its own colour (D-279) and never in `positive`, and the kitchen-sink page shows the waiting and refusal states of every form, „Nie pamiętam hasła” and „Ustaw nowe hasło” included, and the form „Nie pamiętam hasła” with that answer.
+A control awaiting a server response is disabled with text in `text-disabled`, „Zacznij od zera” while its reset waits for the server among them; the button that sends a form then reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło” — and that form's fields are disabled, and the button „Wyślij ponownie” then reads „Wysyłanie…”, as the button „Wciągnij programy z poprzedniego zapisu” reads „Wciąganie…” while its pull waits (D-401). A form's server refusal and loss of connection appear as one sentence below the form in `warning`, the answer to a request for a password-reset link (D-222) appears in that place in `text`, with a bar on its left in its own colour (D-279) and never in `positive`, and the kitchen-sink page shows the waiting and refusal states of every form, and the form „Nie pamiętam hasła” with that answer.
 
 Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450). Its frame stands in `control-border`, as that of the plain button does, and its background and the role of its name under the pointer and while its explanation stands open are those D-40 gives it. The health cell is of that kind too (D-337).
 
@@ -5189,12 +5189,12 @@ The screens build every hint of the tutorial (D-482) from a shared control, the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-38 · derives from D-461 · derives from D-482
-- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet; the health cell drawn as a button of the kind of a cell of the body row, framed in `control-border` as the cell of satiety is, through the real stylesheet, and saying by `aria-expanded` whether its explanation stands open; the shared control of the hint drawing the hints as one stack, each with its text and the shared „✕” labelled „Zamknij podpowiedź”. An agent compares a change with the part no test holds:
+- **Verification:** tests: „Zakończ”, „Restart”, „Usuń” of a program, of a rule, of the window of a rule and of a position of the trip plan, „Usuń z regułami” of the window of a group, „Usuń warunek” and „Usuń nawias” of the field „Warunek”, „Przełącz postać na ten program”, „Zatrzymaj”, „Zacznij od zera” and „Odrzuć” of the question drawn as the shared destructive button, and the two buttons of a discovery's band as the shared plain button; „Odbierz” drawn as the button of the kind `positive`; the text of a destructive button in `danger` at rest, that of a plain button in `text` and that of a disabled destructive button in `text-disabled`, through the real stylesheet; the button that sends each of the four forms reading its waiting text, with the form's fields and the card locked, „Wyślij ponownie” reading „Wysyłanie…”, the pull reading „Wciąganie…” disabled, and „Zacznij od zera” disabled while its reset waits, the shared button that sends a form disabled while it waits, in its React form; a refusal or a lost connection of a form shown as one sentence in that form, and the answer to a request for a password-reset link shown in the form as a status, not as that sentence; the button of a cell of the body row holding the name of a value at its left and its number at its right on one line, a bar, or a scale, under them and a note under the bar, saying by `aria-expanded` whether its explanation stands open, and its background and the role of its name under the pointer and while it stands open as D-40 gives them; the closed „+ postać” on Siedziba drawn as the dashed button, its frame dashed in `control-border` and its background `highlight` under the pointer, through the real stylesheet; the health cell drawn as a button of the kind of a cell of the body row, framed in `control-border` as the cell of satiety is, through the real stylesheet, and saying by `aria-expanded` whether its explanation stands open; the shared control of the hint drawing the hints as one stack, each with its text and the shared „✕” labelled „Zamknij podpowiedź”. An agent compares a change with the part no test holds:
   - complies: the button „Wyślij” of a new screen made with the shared button; „Wróć do logowania” made with the shared secondary action; a condition of the rule panel made with the shared pick cell; the cell of satiety made with the shared button of a cell of the body row; „Zakończ”, „Restart” and „Zacznij od zera” on the background `highlight` under the pointer with their text staying in `danger`, in the computer layout and in the phone layout alike; a waiting control's text in `text-disabled`; the refusal of a form standing under the form in `warning`, and the answer to a request for a password-reset link standing there in `text` with a bar on its left in the same colour; the kitchen-sink page showing every form waiting and refused, and the form „Nie pamiętam hasła” with that answer; the tile of a slot of the gear made from the shared controls, with the icon of its piece or the pale name of its slot, and selected while its pick stands open; the health cell made with the shared button of a cell of the body row; every hint of the tutorial drawn with the shared control of the hint;
   - violates: a module that creates and styles a `<button>` of its own; the cells of the body row made as a `<button>` of the screen with a class of its own; „Porzuć zmiany” made as a plain button; a destructive button with a look of its own in the phone layout; a cell of a pick drawn as a button of its own; the answer to a request for a password-reset link written in `warning`, as if it refused something, or in `positive`, as if the message had left; the text of „Odbierz” changing its colour under the pointer; the tile of a slot of the gear made as a `<button>` of the screen with a class of its own; the closed „+ postać” made as a `<button>` of the screen with a dashed frame of its own; the health cell made as a frame or a button of the screen's own; a screen that draws a hint of the tutorial in a frame of its own.
 - **Origin:** none
 
-*Rationale:* Buttons, select lists and fields that each module makes for itself differ in size between screens, and their focus, disabled and error states look as the browser draws them. A destructive button shows what it is at rest, since a player of a phone has no pointer that reaches a button before it is tapped, so a colour that came only under the pointer would show that player nothing; its look is one in every layout, the narrow window of a computer included, and the colour is the text's alone, the background `highlight` under the pointer being what every button takes. A button that ends a map run, deletes a program rule, resets progress on a map, starts the game from zero or discards the unsaved changes of the copy is destructive, in every place it stands. „Zacznij od zera” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. The main button of a form is the one that sends it, told by the marking a sending button already has, so it is no control of its own; only an action that opens or leaves the state of a form and stands below it is shown as text, and the rest of the game keeps plain buttons. A pick needs a cell the keyboard reaches. A changed label and disabled fields make a pending account operation visible and prevent repeated submission; the absence of animation leaves a long wait less conspicuous. The answer to a request for a password-reset link refuses nothing, so it stands where refusals stand without their role, as content to read, set apart from the descriptions around it by a bar in its own colour and by no colour of its own; green would claim that the message left, which the answer cannot know, and orange that something failed. The answer stands below the form, where refusals stand, with the address field empty and the form and „Wróć do logowania” kept. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change; the answer stays in white and grey, and a bar can be overlooked on a dense page; a player who asks for a link again types the address anew, the second request invalidates the link of the first message, and below the form there stood only refusals, so a calm sentence there is new. Accepted with it: red stands at rest on every button that may drop something, which the earlier wording kept off so that red would not drown out the state of the character and would mean a threat to a character alone, and in the editor a red sign stands in every row, a risk to be seen in the game; one look more of the shared button to keep and two decisions changed, this one and the one that gives `positive` its meaning. A cell of the body row that opens an explanation is a button the keyboard reaches and a touch opens, so it is built from the shared button, and its focus, its frame and its touch target are those of every button; it is a kind of its own since it carries the parts of a cell, not a text alone, and its look stands with the shared controls, where the kitchen-sink page shows it. Accepted with it: a kind of the shared button that one screen uses. The tile of a slot of the gear is a button the keyboard reaches and a touch opens, so it is built from the shared controls as the cell of the body row is, and its look stands with the shared controls, where the kitchen-sink page shows it in each of its states. The closed „+ postać” is the dashed tile that ends the tiles of loop's team, with its text in the middle, so it is a kind of the shared button whose dashed frame takes the role of a frame that can be clicked; under the pointer it behaves as every shared control does, with the background `highlight`, not with the lighter frame and text of loop's. Accepted with it: a kind of the shared button that one place of the game uses, as the button in `positive` is; the frame of the closed tile stands in the shared stylesheet and that of the open one, with its field and „Załóż”, in the stylesheet of Siedziba, so the two may drift apart. The health cell is a button of the kind of the other cells, since it opens its explanation as they do (D-450). A hint of the tutorial stands at places of more than one screen, so its frame is a shared control, whose look stands with the shared controls, where the kitchen-sink page shows it (D-45).
+*Rationale:* Buttons, select lists and fields that each module makes for itself differ in size between screens, and their focus, disabled and error states look as the browser draws them. A destructive button shows what it is at rest, since a player of a phone has no pointer that reaches a button before it is tapped, so a colour that came only under the pointer would show that player nothing; its look is one in every layout, the narrow window of a computer included, and the colour is the text's alone, the background `highlight` under the pointer being what every button takes. A button that ends a map run, deletes a program rule or a part of its condition, resets progress on a map, starts the game from zero or discards the unsaved changes of the copy is destructive, in every place it stands. „Zacznij od zera” puts the present game in the place of the previous save, where the next move into that place replaces it. „Zatrzymaj” ends an earning loop at once, with no question, and the player cannot look at the interrupted run. The main button of a form is the one that sends it, told by the marking a sending button already has, so it is no control of its own; only an action that opens or leaves the state of a form and stands below it is shown as text, and the rest of the game keeps plain buttons. A pick needs a cell the keyboard reaches. A changed label and disabled fields make a pending account operation visible and prevent repeated submission; the absence of animation leaves a long wait less conspicuous. The answer to a request for a password-reset link refuses nothing, so it stands where refusals stand without their role, as content to read, set apart from the descriptions around it by a bar in its own colour and by no colour of its own; green would claim that the message left, which the answer cannot know, and orange that something failed. The answer stands below the form, where refusals stand, with the address field empty and the form and „Wróć do logowania” kept. Accepted with it: „Przełącz postać na ten program” is a destructive button wherever it stands, also while the streak stands at zero and the copy holds no unsaved changes, and its being a destructive button is held with a doubt, to be seen against the game, the rule being open to change; the answer stays in white and grey, and a bar can be overlooked on a dense page; a player who asks for a link again types the address anew, the second request invalidates the link of the first message, and below the form there stood only refusals, so a calm sentence there is new. Accepted with it: red stands at rest on every button that may drop something, which the earlier wording kept off so that red would not drown out the state of the character and would mean a threat to a character alone, and in the editor a red sign stands in every row, a risk to be seen in the game; one look more of the shared button to keep and two decisions changed, this one and the one that gives `positive` its meaning. A cell of the body row that opens an explanation is a button the keyboard reaches and a touch opens, so it is built from the shared button, and its focus, its frame and its touch target are those of every button; it is a kind of its own since it carries the parts of a cell, not a text alone, and its look stands with the shared controls, where the kitchen-sink page shows it. Accepted with it: a kind of the shared button that one screen uses. The tile of a slot of the gear is a button the keyboard reaches and a touch opens, so it is built from the shared controls as the cell of the body row is, and its look stands with the shared controls, where the kitchen-sink page shows it in each of its states. The closed „+ postać” is the dashed tile that ends the tiles of loop's team, with its text in the middle, so it is a kind of the shared button whose dashed frame takes the role of a frame that can be clicked; under the pointer it behaves as every shared control does, with the background `highlight`, not with the lighter frame and text of loop's. Accepted with it: a kind of the shared button that one place of the game uses, as the button in `positive` is; the frame of the closed tile stands in the shared stylesheet and that of the open one, with its field and „Załóż”, in the stylesheet of Siedziba, so the two may drift apart. The health cell is a button of the kind of the other cells, since it opens its explanation as they do (D-450). A hint of the tutorial stands at places of more than one screen, so its frame is a shared control, whose look stands with the shared controls, where the kitchen-sink page shows it (D-45).
 *Rejected:* for the closed „+ postać”, a dashed frame the tile of Siedziba draws itself around the shared secondary action stretched over the whole tile — „+ postać” underlined, which loop's tile is not, and one more place of a secondary action in D-275; a dashed frame the tile draws itself around a plain shared button with its own solid frame — two frames in one tile, which loop's tile does not have; the dashed frame in the role of the frame of a card at rest — the same as `control-border` while that frame stands in `control-border`, and with that frame in `divider` a dashed frame almost the colour of `panel`, almost vanishing, on a shared control framed against its rule of states; controls each screen makes for itself — sizes and states drift from screen to screen; the button that deletes a group from its window reading „Usuń” — it does not say that the rules of the group go with it — or „✕” — taken for the „✕” that closes the window; a look of its own for the destructive button in the phone layout alone — two looks of one control; the button in a rule's row alone neutral at rest — two looks of one control; text in place of a button for every action that is secondary — which actions are secondary would be judged by each agent, so screens would diverge, and „Usuń” or „Zakończ” could look like an innocent link; an interrupted run of an earning loop kept to be looked at, as in loop — a third kind of the end of a run, taking the place of the only manual run; „Przełącz postać na ten program” as a plain button — a button that sets the streak to zero and can drop the copy's unsaved changes would look like a safe one; „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” as a plain button — a button that loses the copy's unsaved changes would look like a safe one; a destructive look for it where something would be lost and a plain one elsewhere — the same button would change its look with the state of the map run; for the answer to a request for a password-reset link, grey text with a bar — the cheapest way, but the text stays grey; lighter text alone — it stands out only against the grey around it; the brightest text with a bar — a colour the game keeps for names and headings, for two whole sentences; a dark field with a bar — the page's background comes to mean more, and the block looks like a field to type into; a colour of its own — a sixth signal colour, a new decision, a value to find, new contrast thresholds and a test; green — it would betray nothing of the account, but it would claim that the message left; orange — it would say that something failed; for the form „Nie pamiętam hasła” after the sending, the form gone and only the sentence and „Wróć do logowania” left — one more state of the screen and its tests, and a new request needs a step back to the sign-in, while its gain is that a second click would not invalidate a fresh link by mistake; „Odbierz” in the main look, its frame and text in `positive`, as the old Loop showed „Wejdź” in a green frame (D-274) — against D-274: „Odbierz” sends no form and is no „Wejdź”, and an act of the headquarters takes the plain button; it would change D-274, D-44 and D-39; „Odbierz” as a plain grey button with only the part „wprawa do odebrania: …” in green — no new look, but contrary to „Odbierz” in `positive`, which D-246 gives.
 
 ### D-45 — Where does the browser view's kitchen-sink page stand?
@@ -8247,7 +8247,7 @@ The mushroom and the herb come with each revealed tile that holds them; the firs
 
 The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”.
 
-„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing.
+„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing. The same event brings the condition „Mam co najmniej”.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8287,10 +8287,13 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
   the game minute of a gathering after which the backpack holds as many pieces as its height, not
   by one that leaves a place free, and nothing again once it is known; the skin, the fang, the fang
   knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
-  in the backpack. For what reveals the mushroom and the herb by a tile that holds them, for the
-  discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack fills the
-  backpack or a character enters a map with it full, and for the hide carrier brought in a map run,
-  which no test holds yet, an agent compares a change with the part no invariant and no test holds:
+  in the backpack; the condition „Mam co najmniej” coming with the same event as „Wytwórz”, in the
+  data, with a gathered stick, a stone a patrol brings and a piece looted from a creature, and not
+  with a piece no recipe uses. For what reveals the mushroom and the herb by a tile that holds them,
+  for the discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack
+  fills the backpack or a character enters a map with it full, and for the hide carrier brought in a
+  map run, which no test holds yet, an agent compares a change with the part no invariant and no
+  test holds:
   - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
@@ -8334,7 +8337,7 @@ but the player gets „Opatrz” before having a bandage and one discovery names
 the condition „Zdrowie poniżej” brought by the first bandage too — it changes D-143 and the data,
 where a thing has one revealing event today, and D-143 refused to reveal the conditions on health
 on another occasion, since it parts the player's answer from the attack that asks for it; the club
-brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches.
+brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo.
 
 ### D-122 — What does a map run do, and what does the player see, when something is discovered?
 
@@ -8656,8 +8659,7 @@ A character acts only by its program: in each free game minute and immediately b
 each combat turn it carries out the first program rule whose condition holds and whose action of the
 character can be carried out then, taking rule groups in order, each only while its condition holds,
 and a rule group whose condition holds but which holds nothing that can be carried out passes on.
-Conditions are chosen from a closed list, never written as expressions, rule groups stand one level
-deep, and the player has no way to carry out a character's action by hand. Which piece of an item an
+Rule groups stand one level deep, and the player has no way to carry out a character's action by hand. Which piece of an item an
 action uses — which of the sticks of the backpack goes into a campfire — the simulation chooses, not
 the program, and an action that uses an item from the gear uses the piece the gear holds (D-451).
 
@@ -8672,17 +8674,12 @@ Where the simulation picks among pieces of one kind, it takes the one that came 
   with two clubs in the backpack taking into the hand the club that came first to the backpack, and a
   send taking from the chest the clubs that came first; a gathering of sticks taking the minutes of
   the hatchet of the first pocket that holds one, though a hatchet of a later pocket shortens it
-  more, and those of the hatchet of the next pocket where the first holds none. For a condition written as an expression,
-  since a sentence of this decision
-  naming what a kind of condition may take would also bind which kinds the closed list holds, which
-  this decision leaves open, for a way of the player to carry out a character's action by hand,
-  for the stick of the backpack a campfire takes and for a gathering with a new and a partly used hatchet in the pockets, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: a condition picker listing the conditions of the closed list, each with the resource
-    and the whole number it takes; a condition on the character's temperature taking 36.5, a number
-    with tenths, from a number field of the picker; „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were
-  - violates: a text field taking a condition as an expression; a kind of condition added to the
-    closed list that takes a formula as text; a button that makes the character eat now; a program
+  more, and those of the hatchet of the next pocket where the first holds none. For a way of the
+  player to carry out a character's action by hand, for the stick of the backpack a campfire takes
+  and for a gathering with a new and a partly used hatchet in the pockets, an agent compares a change
+  with the part no invariant and no test holds:
+  - complies: „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were
+  - violates: a button that makes the character eat now; a program
     rule naming which of two sticks of the backpack to burn; „Zbierz — Patyk” taking the partly used hatchet of a later pocket, or the one that came into the gear first, over that of the first pocket that holds one, or taking a use from a hatchet that waits in a later pocket
 - **Origin:** none
 
@@ -8692,19 +8689,17 @@ end a game map identically, since only the order of the character's actions coun
 game, with a victory condition added, seven different settings of the sliders ended a map with the
 same time and the same health. The fear that a full program would turn the game into work proved the
 reverse: it was the model of thresholds that gave the player nothing to decide. A rule group gives
-what a flat list cannot — two conditions joined, since the condition of a rule is single — so two
+what a flat list cannot — one condition over several rules, which holds or fails for all of them together — so two
 strategies for two depths of one crisis can be written ("when very cold — save yourself with
 anything" above "when chilly — build the cycle"), and a rule group that passes on keeps an empty one
 from stopping the character. A rule group is also the natural place for rules of a situation such as
 combat. The choice of a particular piece of an item belongs to the simulation, not to the player,
-while the item an action takes as its target is the program's to name (D-443), and the conditions
-are chosen from a list, never written as expressions. The piece of an item that the gear holds is
+while the item an action takes as its target is the program's to name (D-443). The piece of an item that the gear holds is
 the one its action uses, since the player chose it when putting it on the gear (D-451). Where the
 simulation chooses among pieces of one kind kept piece by piece, it takes the one that came first,
 which is no pick by a number of the piece, so the player can say which piece goes first without a
 rule of the program naming a piece or a property (D-474). Among the hatchets of the pockets the order is that of the pockets, which the player sees: the hatchet that works is that of the first tile of a pocket that holds one, and the player can put a hatchet there, with no new state of the game and nothing new on a screen, as „Załóż” fills the pockets and „Ucisk” uses them in that order. Accepted with it: a newer hatchet put before an older, partly used one works first, so two partly used hatchets may stay in the pockets.
-*Rejected:* priorities with threshold sliders — decoration; conditions written as expressions — the
-player starts writing queries instead of arranging behaviour; a separate editor or tab for combat —
+*Rejected:* priorities with threshold sliders — decoration; a separate editor or tab for combat —
 rule groups do the same, so it would be a second mechanism for the same thing; nested rule groups —
 one level is enough; the gathering taking the hatchet that shortens it most — a comparison of the numbers of pieces in the simulation with its test, and a pick by a rule of the game that D-451 rejects, since the player cannot say which piece is used up first, cheap to undo; the pockets holding at most one hatchet, a further one refused on every way onto the gear — a change of „Załóż” and of its reasons with their tests, and no spare hatchet carried in a pocket, of middling cost to undo; the gathering taking the hatchet that came into the pockets first, as the backpack and the chest order their pieces — the gear remembers the order in which the hatchets came in, which may raise the version of the saved game state, the gathering and „Ucisk” pick a pocket by different rules, and the order has to stand at the tiles of the pockets on the screen Postać, a change of that screen and of its rule of look, or the player cannot say which hatchet is used up first, cheap to undo before it is built and of middling cost after.
 
@@ -8899,41 +8894,56 @@ with it the counts — a second kind of map run screen and a large piece of work
 
 The simulation passes over a program rule whose condition, action or the target of either lies
 outside the character's repertoire to the next program rule, as over a program rule whose action cannot be
-carried out in that game minute, and the program rule stays in the program.
+carried out in that game minute, and the program rule stays in the program. A program rule of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over whole, as one whose condition lies outside it.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-119 · narrows D-23
-- **Verification:** invariants: program-rule-pick.
+- **Relations:** derives from D-119 · derives from D-491 · narrows D-23
+- **Verification:** invariants: program-rule-pick. tests: a program rule whose action, or the target
+  of that action, lies outside the repertoire passed over, the program keeping it; a program rule of
+  which a part of the condition, or the target of that part, lies outside the repertoire passed over
+  whole, also where the rest of a „którykolwiek” list holds, and taken where all of it is known.
 - **Origin:** none
 
 *Rationale:* a program rule outside the repertoire is one the character cannot carry out yet, so
 the program goes past it as past an action that cannot be carried out, and the rest of the program
 acts; kept in the program, it acts once the repertoire holds what it names. Accepted with it: a
-program rule outside the repertoire shows in the program what D-308 gives.
+program rule outside the repertoire shows in the program what D-308 gives, and a rule whose
+conditions „którykolwiek” joins stops as a whole for one part outside the repertoire, also where
+another part would be enough.
 *Rejected:* the simulation refusing a whole program that holds a program rule outside the
 character's repertoire — a program carried to another character or another archetype would stop
-whole.
+whole; a part outside the repertoire counted as one that does not hold, the rest of the condition
+acting — the signs of a rule, when amber and with what reason (D-308, D-310), and the invariant
+program-rule-pick change, a rule with „wszystkie” does not act all the same and one with
+„którykolwiek” does, cheap to undo.
 
 ### D-127 — What does the simulation do with a rule group whose condition lies outside the character's repertoire?
 
 The simulation passes over a rule group whose condition, or the target of that condition, lies
 outside the character's repertoire, together with every program rule it holds, as over a rule group
-whose condition does not hold, and the rule group stays in the program.
+whose condition does not hold, and the rule group stays in the program. A rule group of which any part of the condition, or the target of that part, lies outside the character's repertoire is passed over with every program rule it holds, as one whose condition lies outside it.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-119 · narrows D-23
-- **Verification:** invariants: program-rule-pick.
+- **Relations:** derives from D-119 · derives from D-491 · narrows D-23
+- **Verification:** invariants: program-rule-pick. tests: a rule group of which a part of the
+  condition, or the target of that part, lies outside the repertoire passed over with the program
+  rules it holds, also where the rest of a „którykolwiek” list holds, and taken where all of it is
+  known.
 - **Origin:** none
 
 *Rationale:* a condition outside the repertoire is one the character cannot use yet, so it steers
 nothing, as a program rule outside the repertoire acts on nothing; kept in the program, the rule
 group acts once the repertoire holds its condition. Accepted with it: a rule group that does not act
-stands in the program with no sign of why.
+stands in the program with no sign of why, and a group whose conditions „którykolwiek” joins stops
+for one part outside the repertoire, also where another part would be enough.
 *Rejected:* the rule group's condition taken as holding — a condition the character cannot use would
 steer what it carries out; the simulation refusing the whole program — a program carried to another
-character or another archetype would stop whole.
+character or another archetype would stop whole; a part outside the repertoire counted as one that
+does not hold, the rest of the condition acting — the signs of a rule, when amber and with what
+reason (D-308, D-310), and the invariant program-rule-pick change, a group with „wszystkie” does not
+act all the same and one with „którykolwiek” does, cheap to undo.
 
 ### D-375 — Where does „Wędruj” go, and how does it draw?
 
@@ -8950,13 +8960,16 @@ character or another archetype would stop whole.
 
 ### D-376 — What numbers does a condition on the body, the backpack, the campfire and the tile accept?
 
-A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura poniżej” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość poniżej” from 0 to 100 %, with 50; „Zapas poniżej” and „Tu leży mniej niż” from 0 to 50 pieces, with 8 and 1; „Zostało mniej niż — ognisko” from 0 to 120 minutes, with 20; „Energia natury poniżej” from 0 to 100 points, with 30; each of these but the first in steps of 1. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001. „Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives.
+A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura poniżej” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość poniżej” from 0 to 100 %, with 50; „Zapas poniżej” and „Tu leży mniej niż” from 0 to 50 pieces, with 8 and 1; „Zostało mniej niż — ognisko” from 0 to 120 minutes, with 20; „Energia natury poniżej” from 0 to 100 points, with 30; each of these but the first in steps of 1; the condition of the next paragraph is the exception to holding below the number and holds from the number up. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001. „Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives.
+
+The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data. It is „Mam co najmniej”, from 1 to 50 pieces in steps of 1, with 1 at first.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-23 · derives from D-175
 - **Verification:** tests: each condition that takes a number holding while the value it reads is
-  below the number and not at it; the program check taking each such condition's numbers from its
+  below the number and not at it, „Mam co najmniej” alone holding while the count it reads is at the
+  number or above it; the program check taking each such condition's numbers from its
   minimum to its maximum on its step, refusing a number off the step, outside the range or no
   finite number, and keeping a temperature as the decimal with tenths, in a rule and in a group's
   condition; the number field of the rule panel taking each condition's range and step; the number
@@ -8964,8 +8977,8 @@ A condition that takes a number accepts it from a minimum to a maximum, both inc
   poniżej” and „Przeciwnik ma poniżej” taking 0 to 100 by 1, from 50 and 10.
 - **Origin:** none
 
-*Rationale:* the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote.
-*Rejected:* the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote.
+*Rejected:* the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo
 
 ### D-380 — Which words name each refusal of an action?
 
@@ -9016,6 +9029,39 @@ An action is a verb with a target, and the targets a verb takes follow from the 
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests.
 *Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at.
+
+### D-491 — How does a program rule join several conditions?
+
+The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth. The player builds such a condition from the closed list in the program editor and never types it as text. Conditions are chosen from a closed list, never written as expressions.
+
+A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list. A list within a list is a bracket, to any depth, and AND and OR do not mix at one level.
+
+A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-23
+- **Verification:** invariants: program-rule-pick · program-closed-lists. tests: a program rule and
+  a rule group taking a condition of the closed list or a list „wszystkie” or „którykolwiek” of
+  conditions and lists, brackets included, and any other value refused, a connective outside the
+  data and a kind the data do not list in a list among them; a list „wszystkie” holding where every
+  part holds, „którykolwiek” where some part does; such a program set, saved and loaded as offered;
+  such a condition built and changed in the program editor from the closed list, „+ nawias” never
+  off at any depth; and a condition nested too deep refused by the program check, by the load and by
+  the reader of a previous save, with no failure of the game, an edit of the editor that would make
+  one changing nothing. For a condition written as an expression, since a sentence of this decision
+  naming what a kind of condition may take would also bind which kinds the closed list holds, which
+  this decision leaves open, an agent compares a change with the part no invariant and no test
+  holds:
+  - complies: a condition picker listing the conditions of the closed list, each with the resource
+    and the whole number it takes; a condition on the character's temperature taking 36.5, a number
+    with tenths, from a number field of the picker
+  - violates: a text field taking a condition as an expression; a kind of condition added to the
+    closed list that takes a formula as text
+- **Origin:** none
+
+*Rationale:* The player wants a rule that acts when several things hold at once — to make an item when the backpack holds five sticks, two berries and a wolf's fang, so as not to make it while short of what survival needs, or to throw out given items when the backpack is full and holds others. Joining by AND and OR with brackets lets any such combination be written in one rule. Accepted with it: a tree of conditions to show and to build in the program editor readably and comfortably, also on a phone. The conditions are chosen from a list, never written as expressions. With one connective for each list the player learns no order between AND and OR. Also accepted: a mix such as „A and B or C” is written with a bracket, one step more, and each level of brackets takes width from the rows on a phone. A condition too deep to read is refused, so that a crafted program does not make the game fail.
+*Rejected:* one connective for each rule, all conditions holding or any of them holding, with no brackets — a rarer combination needs two rules or a rule group; one condition for each rule and each rule group — two conditions join only through a rule group, and three or more not at all; conditions written as expressions — the player starts writing queries instead of arranging behaviour, while a tree built from the closed list is no such expression: each of its conditions is picked from the list, with its number and its target from their own fields, and each bracket is a list with a connective of its own, so nothing is typed or misspelt, no bracket is left without its pair and no order of operations is to be learnt; conditions as blocks in one row, with „i” or „lub” between every two, brackets as blocks of their own that the player puts in, and „i” binding before „lub” — the player learns an order of operations that the screen does not show, „A lub B i C” meaning „A lub (B i C)”, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo.
 
 ## Programs: ownership, names and the copy
 
@@ -10195,6 +10241,10 @@ move by a handle with a line showing where they land, by arrows, and between gro
 groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a
 rule do, in every layout; the drag by a handle is for the mouse of a computer.
 
+In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left. There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again. „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses.
+
+The row of a rule and the header of a rule group show a condition of several in lines: each condition on a line of its own, a line after the first of its list starting with the word of the connective, „i” or „lub”, a bracket indented and in parentheses, and in the row of a rule the action „→ …” under the conditions. The chronicle gives the same sentence in one string. From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, in the window with „poziom {n}” at its top.
+
 The window stands over the editor — over the column of the program in the computer layout, over the
 editor on Programy and across the width of the screen in the phone layout — and the list of rules
 under it does not change. It is as tall as its content and stands directly under the row of the
@@ -10203,14 +10253,15 @@ window and below its lower edge stay in sight and are tapped and clicked as befo
 lies over are out of the reach of the keyboard and the mouse while it stands.
 
 In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule
-group in its header, and the window holds none of them. In the phone layout the row of a rule and
-the header of a rule group hold no arrow and no deletion: „↑”, „↓” and „Usuń” of a rule stand in the
-window of the rule, and „↑”, „↓” and the button that deletes the group (D-296) in the window of the
-group.
+group in its header, and the window holds none of them, while the controls of the rows of a
+condition stand in the window in every layout, under names other than those of the rule. In the
+phone layout the row of a rule and the header of a rule group hold no arrow and no deletion: „↑”, „↓”
+and „Usuń” of a rule stand in the window of the rule, and „↑”, „↓” and the button that deletes the
+group (D-296) in the window of the group.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-44
+- **Relations:** derives from D-23 · derives from D-44 · derives from D-491
 - **Verification:** tests: one program panel with its rule list and the window of a rule on Programy
   and on the screen of a map run; a rule's row reading „Zapas poniżej 8 szt. · Patyk” and „Zbierz —
   Patyk” with the arrow between them; the window standing in the list right under the row or the
@@ -10229,7 +10280,22 @@ group.
   „Usuń” in the window of a rule and „↑”, „↓” and „Usuń z regułami” in the window of a group, its
   arrows moving the rule or the group one place, across the border of a group too, the window going
   with it, and the stylesheet drawing them in the computer layout in the row and the header and not
-  in the window. For the cells of actions and targets reached by the keyboard, and for the phone
+  in the window; the controls of the rows of a condition in the window, in the computer layout too,
+  under names other than „W górę”, „W dół” and „Usuń”: „W nawias” of a row and of a list of two parts
+  or more putting it into a new bracket, the arrows of the open row moving it one place within its
+  list, past a bracket whole, and standing off at its ends, and „Usuń warunek” and „Usuń nawias”
+  deleting at once, the only row of a condition of one row kept; „Usuń nawias” of a bracket
+  holding the whole condition taking off its parentheses alone, its rows and their connective kept,
+  the open row staying open; the indent of a list in a list
+  growing to the fourth list and no further, in the window, with „poziom {n}” at the top of a deeper
+  list, and in the row of a rule; the field „Warunek” of the window of a rule and of a group as a
+  list of rows, with the switch „wszystkie / którykolwiek” over each list of two parts or more, the
+  word of the connective before each part after the first, „+ warunek” and „+ nawias” under every
+  list and a list within a list set in with a line at its left; in the row of a rule and the header
+  of a group a condition of several in lines, each condition on a line of its own, the word of the
+  connective at the start of a line after the first of its list, a bracket set in and in
+  parentheses and the action „→ …” under the conditions; the chronicle giving a condition of several
+  in one string. For the cells of actions and targets reached by the keyboard, and for the phone
   layout, an agent compares a change with the part no invariant and no test holds:
   - complies: the arrow keys moving among the cells of the action and of its target as they do
     among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text
@@ -10286,7 +10352,26 @@ for the mouse of a computer, where its line shows where the group lands. Accepte
 pickers need keyboard handling that native lists gave for free, long names of
 conditions wrap into two lines, a group far from its place takes one press of an arrow for each place
 it moves, and on Programy, where width is not wanting, the
-panel opens in place all the same, so the editor has one way of opening it on both screens.
+panel opens in place all the same, so the editor has one way of opening it on both screens. A
+condition of several stands in lines, since on one line wrapped by the width the border between two
+conditions shows only by the word of the connective. Accepted with it: a rule of several conditions
+is taller, so a program of many such rules is long, most on a phone, where the editor takes the
+whole screen. The indent stops growing at the fourth list, since at a page area 360 px wide a fifth
+list set in once more left the switch of the window wider than its frame and the text of a row too
+narrow for „Temperatura poniżej” on one line (D-396); this was measured in the game by the product's
+own agents, and the record of the measurement is not open to a reader of the repository. Accepted
+with it: past the fourth list the depth shows only by „poziom {n}” in the window and by „(” in the
+row. The conditions of a rule are put together in its window alone, so the controls of
+their rows stand there in every layout, and they bear names of their own, since in the phone layout
+they stand in one window with the arrows and the deletion of the rule. A row is taken into a bracket
+and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczapa” is made from „Patyk
+i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”. Accepted with it: each
+of these controls lengthens the window on a phone, which a condition of several already makes long
+enough to scroll, and a row goes from one bracket to another only by its deletion and a new pick.
+A bracket that holds the whole condition cannot be deleted, since nothing would be left, so its
+„Usuń nawias” takes off its parentheses and keeps its rows: „W nawias” pressed by mistake is undone
+without deleting the rows and picking them again. Accepted with it: one destructive button does two
+things, and where it takes off parentheses it keeps the look of a deletion.
 *Rejected:* the panel beside the list, as in loop, in the column beside the rows on Programy and on
 the screen of a map run, and under the row in the phone layout — the column of the panel takes the
 width of the program on the screen of a map run, 174 px of a browser window 1280 px wide where it has 526
@@ -10317,7 +10402,24 @@ ways of opening the panel by screen, the player sees the same rule edited beside
 list another time, and in a narrow browser window of Programy the panel still lands under the whole editor;
 the right column wrapped under the world in a window of the computer layout, with the panel opening
 under the whole area of the world — a part of the way that shrinks the scene there, which D-349
-rejects.
+rejects; a condition composed as blocks in one row, with „i” or „lub” between every two and
+brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player
+learns an order of operations the screen does not show, puts brackets in and moves them with a
+finger at a width of 360 px and looks for a bracket with no pair, costly to undo; a condition of
+several as one sentence wrapped where the width ends — at a width of 360 px a rule of three
+conditions wraps to four or five lines, an estimate and not a measurement, and the border between
+two conditions shows only by the word of the connective, cheap to undo; the first condition alone
+with „+ 2 warunki”, the whole condition only in the window — the list stays short, but the player
+does not see in it when a rule acts and the row no longer reads as a sentence, cheap to undo; rows
+of a condition only added and deleted — to take „Patyk i Jagoda” into a bracket the player deletes
+both rows, adds a bracket and picks Patyk and Jagoda again, each time the condition, the number and
+the item, and the order of the rows changes only by a deletion and a new pick, though buttons added
+later are cheap; besides, a row moved from one bracket to another, by a drag or by a button
+„Przenieś do…” — every rebuild done without picking again, at the most work and the most controls,
+and a drag at a width of 360 px already drew a remark from a walk through the game, of rules
+flickering as they were dragged, cheap to undo in the code; for a bracket that holds the whole
+condition, a button of its own, „Zdejmij nawias” — one control more in the window; „Usuń nawias”
+left off there — a bracket put in by mistake goes only with its rows, picked again after.
 
 ### D-292 — How does the program editor number rule groups and program rules?
 
@@ -10600,15 +10702,19 @@ rule or a rule group.
 *Rejected:* „⊘”, „N reguł nie zadziała” and an amber „0×”, as in loop — they double the state a
 program rule shows during a map run, which D-308 gives.
 
-### D-423 — Which item does the condition „Zapas poniżej” start with in the program editor?
+### D-423 — Which item do the conditions „Zapas poniżej” and „Mam co najmniej” start with in the program editor?
 
 A new condition „Zapas poniżej” starts with the item the game's data names as its default, Patyk, beside its default number 8, where the character knows that item. Where the character does not know it, the condition starts with the first item the character knows, in the order of the game's data. An item put at any place of the game's data, the start included, leaves the item a new condition starts with as it was while the character knows Patyk.
+
+A new condition „Mam co najmniej” starts with Patyk, beside the number 1, where the character knows Patyk, and else with the first item the character knows, in the order of the game's data. Its targets are the items of the backpack that the character knows, as those of „Zapas poniżej”.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-376
-- **Verification:** tests: the condition „Zapas poniżej” starting with Patyk wherever Patyk stands among
-  the items offered, and with the first item offered where Patyk is not among them.
+- **Verification:** tests: the conditions „Zapas poniżej” and „Mam co najmniej” starting with Patyk
+  wherever Patyk stands among the items offered, and with the first item offered where Patyk is not
+  among them, „Mam co najmniej” with the number 1; the targets of „Mam co najmniej” being the items
+  of the backpack the character knows, as those of „Zapas poniżej”.
 - **Origin:** none
 
 *Rationale:* which item the editor offered first followed the place of the items in the game's data, a place no decision of the game gives, so an item put at the start of the data would have changed what the player sees. The item stands in the condition's row of the data beside its number (D-376, D-18), where a change of the game's content is made by a change of data alone. Patyk keeps what the player sees, and it is the item the examples of the decisions give, „Zapas poniżej 8 · Patyk”. Accepted with it: the resource that „Tu leży mniej niż”, „Idź” and „Zbierz” start with stays the first in the order of the maps' lists, the order of the resources within a map being a choice of its data.
@@ -10630,7 +10736,8 @@ suppresses (D-120), „wygaszone na tej mapie”, or „gałąź niewykupiona”
 action the character of the map run has not bought. While the game holds no map run every discovered target may be
 picked, the actions of combat may be picked outside combat too, and a rule holding a value outside
 what may be picked shows it in the panel as picked and greyed, with its reason where one of those
-above fits and with none otherwise, and the player can change it.
+above fits and with none otherwise, and the player can change it. „Mam co najmniej” with no target
+to point at stands greyed with „nie znasz jeszcze celu”, as „Zapas poniżej” does.
 
 A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu
 leży mniej niż” or „Wyczuj”, in a map run or outside one. „Wytwórz” and „Opatrz” with no known target stand
@@ -10644,8 +10751,8 @@ celu”, not with „wygaszone na tej mapie”.
 - **Verification:** tests: the pick of conditions, actions and targets holding only what the
   Understanding holds; „gałąź niewykupiona” at a branch action the character of the map run has not
   bought, and none once it has; „wybierzesz w przejściu postaci, która ją kupiła” at such an action
-  with no map run; „nie znasz jeszcze celu” at „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and
-  „Zapas poniżej” with no known target; „nie ma go na tej mapie” at a known resource the map of the
+  with no map run; „nie znasz jeszcze celu” at „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż”,
+  „Zapas poniżej” and „Mam co najmniej” with no known target; „nie ma go na tej mapie” at a known resource the map of the
   map run lacks; with no map run every known target open; the actions of combat open outside combat;
   a value the rule holds outside the pick shown chosen and greyed, with the reason that fits or with
   none, and another pick changing it; the bandage, a thing that lies on no map, standing among the
@@ -10689,7 +10796,7 @@ The pick of the rule panel sets the actions in six named groups: Ruch — „Eks
 ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”,
 „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary —
 „Otul”, „Wyczuj”, „Odnów”. It sets the conditions in two columns, in sections with no names set
-apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Tu leży,
+apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Mam co najmniej, Tu leży,
 Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej. „Wyrzuć” stands in the
 group Zbieranie, after „Obchód”.
 
@@ -10701,7 +10808,8 @@ group Zbieranie, after „Obchód”.
   „Wytwarzanie” right after „Wytwórz”, each one cell and not one for each target, and „Napraw” not
   beside the strike, and „Zapal”, „Zasil” and „Zjedz” one cell each too; the targets of „Uderz”,
   „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, in the pick of its target; the
-  conditions in two columns, in the four sections and their order, with no names, parted by a line;
+  conditions in two columns, in the four sections and their order, with no names, parted by a line,
+  „Mam co najmniej” right after „Zapas poniżej”, in the data and in the rule panel;
   „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”,
   „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
   after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets; „Wyrzuć”
@@ -10807,11 +10915,13 @@ as does deleting the rule, and closing it confirms a number typed as leaving the
 the rule to another group, by an arrow of its row or of its window or by the handle, closes nothing,
 and the window stays open on the same field and goes with the rule to its new group.
 
+Each row of a condition in the field „Warunek” opens the pick of condition, number and target, the number and the target only where the condition has them, and in the window of a rule the window goes on from the last of these fields to the action and its target.
+
 A tap or a click anywhere on a program rule's row outside its buttons opens the window of the rule, at the centre of the row, on its text and on its empty strip alike, and moves no rule.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-288
+- **Relations:** derives from D-288 · derives from D-491
 - **Verification:** tests: a click on a rule's row opening the window on the condition, and a click on the bare row, on a gap between its buttons and on its handle asking once to open the rule, the row covered outside its buttons by elements that take a click and hold no button, and
   opening another rule showing that one on its condition; the fields in the order condition,
   number, target of the condition, action, target of the action, each only where the rule has it;
@@ -10822,7 +10932,10 @@ A tap or a click anywhere on a program rule's row outside its buttons opens the 
   greyed cell; „✕”, Escape and the opening of another rule closing the window; Escape in the number
   field confirming the number typed and closing the window; „Usuń” of the window deleting the rule
   and closing the window; a rule moved to another group by „↓” of its row, by „↓” of its window and
-  by its handle, the window staying open on the same field under its new row. For the number
+  by its handle, the window staying open on the same field under its new row; each row of a
+  condition in the field „Warunek” opening on its pick of a condition, then its number and its target
+  only where it has them, and the window of a rule going on from the last of these fields to the
+  action, not to another row. For the number
   confirmed by leaving its field and for the tap of a real phone, an agent compares a change with
   the part no invariant and no test holds:
   - complies: 8 typed into the number field of the window and the focus moved to the cell „Patyk”
@@ -10849,7 +10962,10 @@ chronicle, for a mistaken pick that could be dropped before it resets the streak
 cells out of the keyboard's reach; the closing at a move to another group staying, with this
 decision naming it beside the deleting of a rule — two sentences and no change of the code, but the
 player goes on losing the open field at every move across the border of a group, and the decision
-would fix a behaviour nobody chose.
+would fix a behaviour nobody chose; a condition composed as blocks in one row, with „i” or „lub”
+between every two and brackets as blocks of their own that the player puts in, „i” binding before
+„lub” — the player learns an order of operations the screen does not show, puts brackets in and
+moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo.
 
 ### D-308 — What state does a program rule show during a map run?
 

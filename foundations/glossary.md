@@ -52,7 +52,7 @@ the port at which its server is reached.
 
 ## program rule
 
-A program rule is a pair held by a program: a condition and an action of a character.
+A program rule is a pair held by a program: a condition, which may join several conditions by AND and OR, and an action of a character.
 
 - **Not:** none
 

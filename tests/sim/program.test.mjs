@@ -303,7 +303,7 @@ test("group conditions refuse unknown kinds and invalid fields while accepting a
 
 test("program identities are unique positive integers below the next identity counters", () => {
   // decision: D-90 "A program holds an ordered list of rule groups, and every program rule belongs to exactly one of those groups"
-  // decision: D-23 "Conditions are chosen from a closed list, never written as expressions, rule groups stand one level deep"
+  // decision: D-23 "Rule groups stand one level deep"
   const valid = grouped(
     group(3, ALWAYS, [identified(7, ALWAYS, EXPLORE)]),
     group(5, ALWAYS, [identified(9, ALWAYS, WANDER)]),

@@ -344,7 +344,7 @@ header .failure-line {
 
 /*
  * The destructive button: „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten
- * program”, „Zatrzymaj” (D-44). Its text in `danger` at rest, in every layout, so a player of a phone
+ * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest, in every layout, so a player of a phone
  * sees it before a tap; under the pointer it adds only the background `highlight` from the rule
  * above, and disabled it looks as every disabled button does, which the disabled rule below draws
  * (D-39). The React button carries the class.

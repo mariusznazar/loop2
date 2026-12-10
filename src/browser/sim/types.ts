@@ -1,6 +1,7 @@
 import type { ArchetypeId } from "./data/archetypes.js";
 import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
+import type { ConnectiveId } from "./data/conditions.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
@@ -38,7 +39,10 @@ export type Pace = (typeof BALANCE.paces)[number];
 /** Axial hex coordinates. */
 export type Hex = { q: number; r: number };
 
-/** A condition of a program rule or group; `value` is the number it compares with, on its kind's step. */
+/**
+ * A condition of the closed list, of a program rule, a rule group or a creature's rule; `value` is
+ * the number it compares with, on its kind's step.
+ */
 export type Condition =
   | { kind: "always" }
   | { kind: "hereBelow"; resource: ResourceId; value: number }
@@ -46,12 +50,26 @@ export type Condition =
   | { kind: "satietyBelow"; value: number }
   | { kind: "natureEnergyBelow"; value: number }
   | { kind: "itemBelow"; item: ItemId; value: number }
+  /** „Mam co najmniej”: holds from the number of pieces of the item up (D-376). */
+  | { kind: "itemAtLeast"; item: ItemId; value: number }
   | { kind: "campfireLeftBelow"; value: number }
   | { kind: "healthBelow"; value: number }
   | { kind: "opponentHealthBelow"; value: number }
   | { kind: "awayFromCampfire" }
   /** „Puste — {miejsce}”: holds where the place of the gear it names holds nothing (D-459). */
   | { kind: "emptyPlace"; place: GearPlace };
+
+/**
+ * A list of conditions with one connective (D-491): „wszystkie” or „którykolwiek”. A list among its
+ * parts is a bracket.
+ */
+export type ConditionList = {
+  connective: ConnectiveId;
+  parts: JoinedCondition[];
+};
+
+/** A condition of the closed list, or a list of such conditions and further lists. */
+export type JoinedCondition = Condition | ConditionList;
 
 /** Health values for the side whose rule is being checked and its opponent, when present. */
 export type ConditionContext = {
@@ -105,12 +123,16 @@ export type Action =
 export type RuleId = number;
 export type GroupId = number;
 
-export type ProgramRule = { id: RuleId; condition: Condition; action: Action };
+export type ProgramRule = {
+  id: RuleId;
+  condition: JoinedCondition;
+  action: Action;
+};
 
 export type RuleGroup = {
   id: GroupId;
   name: string;
-  condition: Condition;
+  condition: JoinedCondition;
   rules: ProgramRule[];
 };
 

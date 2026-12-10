@@ -126,9 +126,11 @@ import type {
  * „Plecy”, the item „nosidło ze skóry” among the items of the backpacks and the chest, and „Wyrzuć”
  * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206). Version 20 holds the maps each
  * character has completed itself and, in a manual map run, whether its character had completed the map
- * when it started (D-489, D-490, D-214, D-206).
+ * when it started (D-489, D-490, D-214, D-206). Version 21 holds the conditions of a program rule and of
+ * a rule group as one condition or a list of conditions with one connective, brackets among them, and
+ * „Mam co najmniej” among the conditions (D-491, D-376, D-206).
  */
-export const SAVED_GAME_VERSION = 20;
+export const SAVED_GAME_VERSION = 21;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };

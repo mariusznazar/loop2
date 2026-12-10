@@ -2107,7 +2107,7 @@ function inShapeOf19(value, key) {
 const MINUTES_BY_ACTION_19 = { ...MINUTES_BY_ACTION_15, gather: 42, drop: 3 };
 
 /**
- * The document of version 19, the one before the current version 20: version 18 in the shape of version
+ * The document of version 19, the one before version 20: version 18 in the shape of version
  * 19, where Ala,
  * the character of the manual map run, wears „nosidło ze skóry” on „Plecy”, as her map run and the gear
  * of its combat's result do, which raises the height of the backpack of that map run from her carrying
@@ -2145,23 +2145,127 @@ function inShapeOf20(document, completed) {
 }
 
 /**
- * The document of the current version, version 20. Ala has completed Skraj lasu and Las, Ola Las, on
- * which her earning loop goes, and Ewa none; Ala's manual map run is on forestDeep, which she has not
- * completed.
+ * The document of version 20, the one before the current version 21. Ala has completed Skraj lasu and
+ * Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map run is on forestDeep,
+ * which she has not completed.
  */
-const DOCUMENT = inShapeOf20(DOCUMENT_V19, {
+const DOCUMENT_V20 = inShapeOf20(DOCUMENT_V19, {
   1: ["forestEdge", "forest"],
   2: ["forest"],
   3: [],
 });
 
-/** The document of `HEADQUARTERS_V19` as the current version 20, Ala having completed Las, where her earning loop goes. */
-const HEADQUARTERS = inShapeOf20(HEADQUARTERS_V19, { 1: ["forest"] });
+/** The document of `HEADQUARTERS_V19` as version 20, Ala having completed Las, where her earning loop goes. */
+const HEADQUARTERS_V20 = inShapeOf20(HEADQUARTERS_V19, { 1: ["forest"] });
+
+/** A copy of `document` raised to version 21, its game left as it stands (D-491). */
+function inShapeOf21(document) {
+  const copy = structuredClone(document);
+  copy.version = 21;
+  return copy;
+}
+
+/** A list of conditions joined with „wszystkie”, and one joined with „którykolwiek” (D-491). */
+const allOf = (...parts) => ({ connective: "all", parts });
+const anyOf = (...parts) => ({ connective: "any", parts });
+
+/**
+ * A condition whose lists stand `depth` deep, the list at the top counting as the first: each list
+ * holds the one inside it beside an „Zawsze”, so the innermost stands at `depth` (D-491).
+ */
+function listsDeep(depth) {
+  let value = { kind: "always" };
+  for (let level = 0; level < depth; level += 1)
+    value = allOf(value, { kind: "always" });
+  return value;
+}
+
+/**
+ * `program` written as version 21 writes it: its group `bracketed`, 2 unless named, holds a bracket,
+ * its own condition beside a list that holds „Mam co najmniej” for the stick; its rule 1 is joined with
+ * „Mam co najmniej” for the berries and its rule 3 with one for the stick, both as lists of two. Every
+ * other rule and group is copied as it stands.
+ */
+function joinedProgram(program, bracketed = 2) {
+  return {
+    ...program,
+    groups: program.groups.map((group) => ({
+      ...group,
+      ...(group.id === bracketed
+        ? {
+            condition: anyOf(
+              group.condition,
+              allOf(
+                { kind: "awayFromCampfire" },
+                { kind: "itemAtLeast", item: "stick", value: 2 },
+              ),
+            ),
+          }
+        : {}),
+      rules: group.rules.map((rule) => {
+        if (rule.id === 1)
+          return {
+            ...rule,
+            condition: allOf(rule.condition, {
+              kind: "itemAtLeast",
+              item: "berry",
+              value: 1,
+            }),
+          };
+        if (rule.id === 3)
+          return {
+            ...rule,
+            condition: anyOf(rule.condition, {
+              kind: "itemAtLeast",
+              item: "stick",
+              value: 4,
+            }),
+          };
+        return rule;
+      }),
+    })),
+  };
+}
+
+/**
+ * The document of the current version, version 21: version 20 with the conditions of its programs,
+ * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
+ * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
+ * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has
+ * completed Skraj lasu and Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map
+ * run is on forestDeep, which she has not completed.
+ */
+const DOCUMENT = (() => {
+  const document = inShapeOf21(DOCUMENT_V20);
+  const { game } = document;
+  game.programs[1].program = joinedProgram(game.programs[1].program);
+  for (const loop of Object.values(game.loops))
+    loop.program = joinedProgram(loop.program);
+  game.run.copy.program = joinedProgram(game.run.copy.program, 1);
+  game.run.copy.base = joinedProgram(game.run.copy.base, 1);
+  game.understanding.conditions.push("itemAtLeast");
+  return document;
+})();
+
+/** The document of `HEADQUARTERS_V20` as the current version 21, Ala having completed Las, where her earning loop goes. */
+const HEADQUARTERS = inShapeOf21(HEADQUARTERS_V20);
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-482 "A hint that has been shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  const { copy } = DOCUMENT.game.run;
+  for (const program of [copy.program, copy.base])
+    assert.ok(
+      program.groups.some((group) =>
+        group.condition.parts?.some((part) => "parts" in part),
+      ),
+      "precondition: the copy and its base hold a group with a bracket",
+    );
+  assert.ok(
+    DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
+    "precondition: the Understanding holds „Mam co najmniej”",
+  );
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -2181,12 +2285,16 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 20,
+    version: 21,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 20 is the current version since the raise, so 19 and 14 are other ones.
+  // D-206: 21 is the current version since the raise, so 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 20 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 19 }), {
     ok: false,
     reason: "version",
@@ -2443,8 +2551,8 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 20 is the current version since the raise, so 19 and 21 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, -1]) {
+  // D-206: 21 is the current version since the raise, so 20 and 0 stand in for another one.
+  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, -1]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2818,6 +2926,57 @@ test("the document of version 19 is refused as version, whatever its game holds"
     { ...structuredClone(DOCUMENT_V19), version: SAVED_GAME_VERSION },
     "shape",
   );
+});
+
+// The document of version 20 is the one before the current version 21, which admits lists of
+// conditions; the load refuses it as another version before it reads any of its game (D-206, D-491).
+// invariant: save-version
+test("the document of version 20 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-491 "The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth."
+  assert.equal(DOCUMENT_V20.version, 20);
+  assertRefused(
+    "the document of version 20",
+    structuredClone(DOCUMENT_V20),
+    "version",
+  );
+  assertRefused(
+    "the document of version 20 with no manual map run",
+    structuredClone(HEADQUARTERS_V20),
+    "version",
+  );
+  // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
+  // the game of version 20 takes the current version's shape as it stands; only its number refuses it.
+  assert.deepEqual(
+    loadSavedGame({
+      ...structuredClone(DOCUMENT_V20),
+      version: SAVED_GAME_VERSION,
+    }),
+    { ok: true, state: DOCUMENT_V20.game },
+  );
+});
+
+// A condition of several is a list with one connective, each part a condition of the closed list or
+// another list. The number 100 is the depth the program check reads to, `CONDITION_DEPTH_BOUND` of
+// `src/browser/sim/programs.ts`, not a sentence of D-491, which says only that a condition too deep to
+// read is refused; the top list counts as the first.
+// invariant: save-version
+test("a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads", () => {
+  // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list."
+  // decision: D-491 "A condition nested so deep that the game does not read it is refused by the program check, as any faulty program is, and the editor makes no such condition."
+  assertRefused(
+    "a bracket that stands 101 deep",
+    changed((document) => {
+      document.game.programs[1].program.groups[1].condition = listsDeep(101);
+    }),
+    "shape",
+  );
+  const loaded = loadSavedGame(
+    changed((document) => {
+      document.game.programs[1].program.groups[1].condition = listsDeep(100);
+    }),
+  );
+  assert.equal(loaded.ok, true, "a bracket that stands 100 deep loads");
 });
 
 // The document of version 17 is the one before version 18: its game holds no hints of the
@@ -4314,6 +4473,43 @@ const CRAFTED = {
   "the groups of a program nested deep": (document) =>
     (document.game.programs[0].program.groups = nested(100000)),
 };
+
+// Lists of conditions (D-491): a list holds at least one part, a connective of the data, parts of the
+// closed list or lists, and no list stands more than 100 deep; each case is refused whole as shape,
+// in the group 2 of program 2 or in the rule 1 of its group 1.
+Object.assign(CRAFTED, {
+  "a list of conditions with no part": (document) =>
+    (document.game.programs[1].program.groups[1].condition = allOf()),
+  "a top list of one condition of the closed list": (document) =>
+    (document.game.programs[1].program.groups[1].condition = {
+      connective: "all",
+      parts: [{ kind: "always" }],
+    }),
+  "a list with a connective outside the data": (document) =>
+    (document.game.programs[1].program.groups[1].condition = {
+      connective: "either",
+      parts: [{ kind: "always" }, { kind: "always" }],
+    }),
+  "a list with a kind of condition off the closed list": (document) =>
+    (document.game.programs[1].program.groups[1].condition = allOf(
+      { kind: "always" },
+      { kind: "nightFalls" },
+    )),
+  "a bracket inside a list, of no part": (document) =>
+    (document.game.programs[1].program.groups[1].condition = allOf(
+      { kind: "always" },
+      anyOf(),
+    )),
+  "a rule's list of a part that is no condition": (document) =>
+    (document.game.programs[1].program.groups[0].rules[0].condition = allOf(
+      { kind: "always" },
+      7,
+    )),
+  "a list standing 101 deep": (document) =>
+    (document.game.programs[1].program.groups[1].condition = listsDeep(101)),
+  "a list nested far deeper than the bound": (document) =>
+    (document.game.programs[1].program.groups[1].condition = listsDeep(100000)),
+});
 
 // The bandage and the two verbs „Wytwórz” and „Opatrz” (D-443): a backpack holds exactly the data's
 // items, the bandage among them; no tile holds a bandage, which is no resource; and the game minutes
@@ -6006,6 +6202,10 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.loops.2.run.character.gear.back",
     "game.team.characters.0.completedMaps.0",
     "game.run.characterCompletedMap",
+    "game.programs.1.program.groups.1.condition.connective",
+    "game.programs.1.program.groups.1.condition.parts.1.parts.1.item",
+    "game.run.copy.program.groups.0.condition.parts.1.parts.0.kind",
+    "game.run.copy.base.groups.0.rules.0.condition.parts.1.value",
   ])
     assert.ok(
       reached.includes(place),

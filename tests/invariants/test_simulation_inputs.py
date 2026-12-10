@@ -127,6 +127,10 @@ def item_below(item, value):
     return {"kind": "itemBelow", "item": item, "value": value}
 
 
+def item_at_least(item, value):
+    return {"kind": "itemAtLeast", "item": item, "value": value}
+
+
 def rule(condition, action):
     return {"condition": condition, "action": action}
 
@@ -160,6 +164,7 @@ CONDITIONS = (
     + [below("satietyBelow", v) for v in (0, 30, 50, 100)]
     + [below("natureEnergyBelow", v) for v in (0, 30, 100)]
     + [item_below(i, v) for i in ITEMS for v in (0, 1, 8)]
+    + [item_at_least(i, v) for i in ITEMS for v in (1, 8, 50)]
     + [below("campfireLeftBelow", v) for v in (0, 1, 20, 120)]
     + [AWAY]
 )
@@ -170,15 +175,18 @@ CONDITION_KINDS = [
     "satietyBelow",
     "natureEnergyBelow",
     "itemBelow",
+    "itemAtLeast",
     "campfireLeftBelow",
     "awayFromCampfire",
 ]
 PROGRAMS = [
     program_from_rules([]),
     # Every condition kind and every action kind: the acceptance program of
-    # tests/sim/acceptance.test.mjs.
+    # tests/sim/acceptance.test.mjs, with a rule of „Mam co najmniej” before its rules.
     program_from_rules(
         [
+            # Judged at every pick and never holding, the backpack having no room for 50 pieces.
+            rule(item_at_least("berry", 50), {"kind": "wander"}),
             rule(below("satietyBelow", 35), {"kind": "eat", "item": "berry"}),
             rule(below("temperatureBelow", 36), {"kind": "lightCampfire"}),
             rule(below("temperatureBelow", 36.5), {"kind": "feedCampfire", "item": "stick"}),

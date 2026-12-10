@@ -1,6 +1,7 @@
 import { itemTargets, type ItemAction } from "./action-targets.js";
 import { ITEMS } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
+import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
 import type { GameResult } from "./game.js";
 import { conditionNumber, fittedPlaces, onStep } from "./program.js";
 import type { GearPlace } from "./data/gear.js";
@@ -9,9 +10,11 @@ import type {
   Action,
   CharacterId,
   Condition,
+  ConditionList,
   GameMapRun,
   GameState,
   ItemId,
+  JoinedCondition,
   MapRun,
   Program,
   ProgramId,
@@ -157,6 +160,14 @@ function checkCondition(
       const number = checkNumber("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
+    case "itemAtLeast": {
+      const number = checkNumber("itemAtLeast", value.value);
+      return {
+        kind: "itemAtLeast",
+        item: checkItem(value.item),
+        value: number,
+      };
+    }
     // The body's conditions, nature energy's and those on the campfire name nothing: the
     // simulation reads the character's body and energy, and the campfire on its tile or the
     // nearest one.
@@ -176,6 +187,85 @@ function checkCondition(
         `program: condition kind ${shown(value.kind)} is not on the closed list`,
       );
   }
+}
+
+/**
+ * The most lists of a condition that may stand one within another, the list at the top counting as
+ * the first (D-491).
+ */
+export const CONDITION_DEPTH_BOUND = 100;
+
+/**
+ * A condition of the closed list or a list of conditions, `depth` being how deep a list stands there.
+ * A value with no `kind` is read as a list.
+ */
+function checkPart(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+  depth: number,
+): JoinedCondition {
+  return isObject(value) && !("kind" in value)
+    ? checkConditionList(value, allowed, depth)
+    : checkCondition(value, allowed);
+}
+
+/**
+ * A copy of a list of conditions standing `depth` deep, built from its two fields. The depth is
+ * checked before the parts are read, so no value takes the check deeper than the bound.
+ */
+function checkConditionList(
+  value: Record<string, unknown>,
+  allowed: ReadonlySet<string>,
+  depth: number,
+): ConditionList {
+  if (depth > CONDITION_DEPTH_BOUND)
+    throw new ProgramCheckError(
+      `program: lists of conditions stand more than ${CONDITION_DEPTH_BOUND} deep`,
+    );
+  const { connective, parts } = value;
+  if (typeof connective !== "string" || !Object.hasOwn(CONNECTIVES, connective))
+    throw new ProgramCheckError(
+      `program: connective ${shown(connective)} is not a connective of the data`,
+    );
+  if (!Array.isArray(parts) || parts.length === 0)
+    throw new ProgramCheckError("program: a list of conditions has no part");
+  return {
+    connective: connective as ConnectiveId,
+    // `Array.from` visits a hole too, which `map` would pass over and keep.
+    parts: Array.from(parts, (part: unknown) =>
+      checkPart(part, allowed, depth + 1),
+    ),
+  };
+}
+
+/** `checkJoinedCondition` over the resources `allowed`. */
+function checkTopCondition(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): JoinedCondition {
+  const condition = checkPart(value, allowed, 1);
+  if (
+    "parts" in condition &&
+    condition.parts.length === 1 &&
+    "kind" in condition.parts[0]
+  )
+    throw new ProgramCheckError(
+      "program: one condition stands by itself, not in a list",
+    );
+  return condition;
+}
+
+/**
+ * A copy of the condition of a program rule or rule group, of one condition of the closed list or
+ * of several (D-491); throws `ProgramCheckError` on any other value. It brings nothing to another
+ * form: a list at the top of one condition of the closed list is refused, and every other list
+ * stays as it stands.
+ */
+export function checkJoinedCondition(
+  value: unknown,
+  run: MapRun | null,
+): JoinedCondition {
+  return checkTopCondition(value, allowedResources(run));
 }
 
 function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
@@ -305,7 +395,7 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         "program: a group must hold a name and a list of rules at one level",
       );
     const id = uniqueIdentity(group.id, nextGroupId, groupIds);
-    const condition = checkCondition(group.condition, allowed);
+    const condition = checkTopCondition(group.condition, allowed);
     const rules = group.rules.map((rule: unknown): ProgramRule => {
       if (!isObject(rule))
         throw new ProgramCheckError(
@@ -313,7 +403,7 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         );
       return {
         id: uniqueIdentity(rule.id, nextRuleId, ruleIds),
-        condition: checkCondition(rule.condition, allowed),
+        condition: checkTopCondition(rule.condition, allowed),
         action: checkAction(rule.action, allowed),
       };
     });
