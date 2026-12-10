@@ -290,8 +290,10 @@ The chronicle and the console the page shows live until the page is reloaded, an
 the browser tool writes lives until it is deleted. Right after you notice an error, before any
 reload, and at the end of a check, save the browser's whole console and the whole chronicle,
 scrolled to its oldest entry with no filter, to a file under `.runs/checks/`, outside the record of
-a task cycle, where it lives until the end of the task's cycle, and only after that save delete the
-files `.playwright-mcp/console-*.log` that Playwright MCP left (D-347). The directory is the
+a task cycle, where it lives until the end of the task's cycle. Delete the files
+`.playwright-mcp/console-*.log` that Playwright MCP left only after the last save, once
+`browser_close` has closed the browser (D-347): a file deleted while the browser is open comes back
+at the next line of the console, holding only the lines after the deletion. The directory is the
 `.runs/checks/` of the root you run from; git ignores it. A line of the console may hold an
 account's number or a password-reset token, so the file goes into no commit and no request.
 
@@ -371,11 +373,20 @@ playwright-cli --raw run-code --filename .playwright-cli/chronicle.js \
 On Playwright MCP, call `browser_console_messages` with `level` `debug`, `all` true, which gives
 the messages since the start of the session and not only since the last navigation, with the same
 limit of about 200, and `filename` `.runs/checks/<name>-console.txt`. Save the files
-`.playwright-mcp/console-*.log` beside it with the loop above and `dir=.playwright-mcp`, before you
-delete them. Write the mark of a reload with `browser_evaluate`, giving it the function of the
-`eval` above. For the chronicle, give `browser_evaluate` the inner function of the code above, the
-one `page.evaluate` takes, as its function, and `.runs/checks/<name>-chronicle.txt` as its
-filename.
+`.playwright-mcp/console-*.log` beside it with the loop above and `dir=.playwright-mcp`. Write the
+mark of a reload with `browser_evaluate`, giving it the function of the `eval` above, then reload
+with `browser_run_code_unsafe` and `async (page) => { await page.reload(); }`; `browser_navigate`
+is a `goto`, which starts a new console file. For the chronicle, give `browser_evaluate` the inner
+function of the code above, the one `page.evaluate` takes, as its function, and
+`.runs/checks/<name>-chronicle.json` as its filename. The tool writes the answer there as JSON, one
+line with `\n` between the entries, so make the lines of it, as the code above does, and delete the
+JSON file:
+
+```sh
+node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(0, "utf8")))' \
+  < .runs/checks/<name>-chronicle.json > .runs/checks/<name>-chronicle.txt \
+  && rm .runs/checks/<name>-chronicle.json
+```
 
 ## Compose a game state
 
