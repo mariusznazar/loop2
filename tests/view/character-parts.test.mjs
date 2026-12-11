@@ -104,6 +104,12 @@ test("the picture on the card stands on panel framed in divider and stays on pan
   );
 });
 
+// Catches the field standing wider than its token by the two lines of its frame, once no rule of a card
+// of a section gives it the box that holds the frame inside the size.
+test("the field of the picture holds its frame inside its size", () => {
+  assert.match(ruleOf(".character-portrait"), /box-sizing: border-box/);
+});
+
 test("the picture is drawn from the idle sheet of the archetype, and it is hidden from a reader of the screen with no control", async () => {
   // decision: D-280 "the picture hidden from readers of the screen, no control" (the card is named by the character's name)
   await withPage(async ({ document }) => {

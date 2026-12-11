@@ -6,6 +6,7 @@
  */
 
 .character-portrait {
+  box-sizing: border-box;
   flex: none;
   border: var(--frame-width) solid var(--divider);
   background-repeat: no-repeat;
