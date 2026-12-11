@@ -546,7 +546,7 @@
 /*
  * The rule panel (styleguide rule "Program editor", D-288, D-290, D-293, D-302, D-306): a block on
  * `panel` with its text in `text` and a frame of `--frame-width`, in `divider` here and in
- * `window-frame` where it stands as the window, by the rule below; the heading, a name, in `text-strong`; the
+ * `accent` where it stands as the window, by the rule below; the heading, a name, in `text-strong`; the
  * labels of its fields, the names of the groups of actions and the time beside an action in
  * `text-label`; the sentence of the copy, an explanation, in `text-secondary`. One field at a time
  * shows its pick: the cells of the pick cell control in a grid of four to a line, the conditions in
@@ -572,16 +572,18 @@
  * computer layout and the width of the screen in the phone layout. It is as tall as its content and
  * lies over the rows below it; `rule-window.tsx` takes those rows out of the reach of the keyboard and
  * the mouse and makes the list as tall as the window where the window reaches below its end. No
- * backdrop stands behind it. Its frame in `window-frame` sets it off from the column it lies on, which
+ * backdrop stands behind it. Its frame in `accent` sets it off from the column it lies on, which
  * is on `panel` as it is (D-40); it casts no shadow, since a shadow would darken the rows under its
- * lower edge, which stay in reach, below the contrast their text keeps (D-42).
+ * lower edge, which stay in reach, below the contrast their text keeps (D-42). Its corners are those of
+ * `--radius-window`, and its frame is `accent` (D-40).
  */
 .rule-list-panel .rule-panel {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 1;
-  border-color: var(--window-frame);
+  border-color: var(--accent);
+  border-radius: var(--radius-window);
 }
 
 /* The sentence of the window of a group, under its condition: an explanation, in `text-secondary` (D-40). */
