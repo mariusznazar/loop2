@@ -1,9 +1,11 @@
 /**
  * The header of the screen of a map run in React (D-311, D-280, D-130, D-132, D-62, D-188, D-122,
- * D-44, D-46, D-133, D-368): the character's name as the link „← {imię postaci}” to its screen
+ * D-44, D-46, D-133, D-274, D-368): the character's name as the link „← {imię postaci}” to its screen
  * Postać, the map's name and after them the clock, the bar of
  * the solving condition, „Pauza” or „Wznów”, the five pace buttons, after the end of the map run
  * „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in this order.
+ * „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of a dense
+ * place, the pace buttons in their own size.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
@@ -122,7 +124,12 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
         </div>
       )}
       {pause === null ? null : (
-        <ReactButton text={pause} onClick={() => controls.togglePause()} />
+        <ReactButton
+          text={pause}
+          kind="main"
+          variant="dense"
+          onClick={() => controls.togglePause()}
+        />
       )}
       {pause === null
         ? null
@@ -130,6 +137,7 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
             <ReactButton
               key={pace}
               text={`${pace}×`}
+              variant="pace"
               selected={pace === state.pace}
               onClick={() => controls.setPace(pace)}
             />
@@ -137,18 +145,20 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
       {ended && !windowOpen ? (
         <ReactButton
           text="Koniec przejścia"
+          variant="dense"
           onClick={() => controls.openWindow()}
         />
       ) : null}
       <ReactButton
         text="Restart"
-        kind="destructive"
+        variant="dense"
         onClick={() => controls.restart()}
       />
       {warning === null ? null : <p className="trip-warning">{warning}</p>}
       <ReactButton
         text="Zakończ"
         kind="destructive"
+        variant="dense"
         onClick={() => controls.end()}
       />
     </div>

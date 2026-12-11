@@ -272,6 +272,12 @@ test("the question reads „Zapisać, odrzucić, wrócić?” and offers „Zapi
         ]),
     );
     assert.deepEqual(kinds, { Zapisz: false, Odrzuć: true, Wróć: false });
+    assert.ok(
+      all(view.host)
+        .filter((element) => element.localName === "button")
+        .every((button) => button.classList.contains("dense")),
+      "each answer is a button of a dense place",
+    );
     for (const text of ["Wróć", "Zapisz", "Odrzuć"])
       await press(buttonIn(view.host, text));
     assert.deepEqual(view.asked, ["back", "saveAndEnd", "discardAndEnd"]);

@@ -9,6 +9,7 @@
 // Every comparison is of plain data or of a handful of words (D-268); every text is written out
 // from the decisions, not computed by the code under test (D-73).
 import { assert, inAct, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -161,6 +162,62 @@ const sectionHeads = (container) =>
       section.querySelector(".end-window-section-name")?.textContent ??
       `(no name) ${section.textContent}`,
   );
+
+/**
+ * The value the last rule outside a media query declares for `element`, or null: jsdom drops a
+ * shorthand that holds var() from its computed style, so the rules are read as written.
+ */
+function declared(sheet, element, property) {
+  let last = null;
+  for (const rule of sheet.sheet.cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    const value = rule.style.getPropertyValue(property);
+    if (value !== "") last = value;
+  }
+  return last;
+}
+
+// D-40, D-499. Catches the window left framed in `divider`, with square corners or no shadow, its
+// title left small, a section name left in the label role with no belt or put in a card of its own,
+// „Koniec przejścia” left as a small label and „✕” framed.
+test("the window is framed in accent and casts a shadow, with a title, section headings with no card, „Koniec przejścia” as a group heading and the „✕” of a block over the screen", async () => {
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more (D-42), and may cast a shadow."
+  await withPage(async ({ document }) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = gameStylesheetText();
+    document.head.append(sheet);
+    const { container } = await draw(document, DIED, LAST_MINUTES);
+    const root = windowOf(container);
+    assert.equal(declared(sheet, root, "background"), "var(--panel)");
+    assert.equal(
+      declared(sheet, root, "border"),
+      "var(--frame-width) solid var(--accent)",
+    );
+    assert.equal(
+      declared(sheet, root, "border-radius"),
+      "var(--radius-end-window)",
+    );
+    assert.equal(
+      declared(sheet, root, "box-shadow"),
+      "var(--shadow-end-window)",
+    );
+    const title = root.querySelector(".end-window-title");
+    assert.equal(declared(sheet, title, "font-size"), "var(--font-size-title)");
+    assert.deepEqual(
+      [...root.querySelectorAll(".end-window-section-name")].map((name) =>
+        name.classList.contains("section-heading"),
+      ),
+      [true, true],
+    );
+    assert.equal(root.querySelectorAll(".card").length, 0, "no card inside");
+    assert.equal(
+      root.querySelector(".group-heading").textContent,
+      "Koniec przejścia",
+    );
+    assert.equal(buttonNamed(container, "✕").className, "button close");
+  });
+});
 
 // Catches a title in the wrong words or role, a dialog that no title names, and a top that lacks the
 // label „Koniec przejścia” or the „✕” named „Zamknij okno” (D-368, D-132, D-334).
@@ -550,8 +607,8 @@ test("the last minutes come from the entries the screen gives and stand only wit
 // wrong kind or in the wrong order, „Otwarte: …” after a death, a missing „Otwarte: …” for a map that
 // the completed one opens, after a completion of Las or of Las — głębiej, and one after a completion
 // of Las — matecznik, which opens none (D-368, D-44, D-132).
-test("the buttons stand after the scrolling part, outside it: „Restart” and „Zakończ” as shared destructive buttons, and „Otwarte: …” plain, only after a completion of a map that opens another", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+test("the buttons stand after the scrolling part, outside it: „Restart” plain, „Zakończ” destructive and „Otwarte: …” plain, each of a dense place, only after a completion of a map that opens another", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-368 "The window scrolls in itself while its buttons"
   // decision: D-370 "While the end-of-run window (D-368) stands, the header and the three areas of the screen of a map run are not shown"
@@ -579,8 +636,8 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
       "the scrolling part holds no button, the discovery's included",
     );
     const kinds = (name) => buttonNamed(container, name).className;
-    assert.equal(kinds("Restart"), "button destructive");
-    assert.equal(kinds("Zakończ"), "button destructive");
+    assert.equal(kinds("Restart"), "button dense");
+    assert.equal(kinds("Zakończ"), "button destructive dense");
     await show(SOLVED);
     assert.deepEqual(labels(buttonsOf(container)), [
       "Restart",
@@ -588,7 +645,7 @@ test("the buttons stand after the scrolling part, outside it: „Restart” and 
       "Otwarte: Las — głębiej →",
       "Otwarte: Pustkowie →",
     ]);
-    assert.equal(kinds("Otwarte: Las — głębiej →"), "button");
+    assert.equal(kinds("Otwarte: Las — głębiej →"), "button dense");
     const deep = withRun(SOLVED, { mapId: "forestDeep" });
     await show(deep);
     assert.deepEqual(labels(buttonsOf(container)), [

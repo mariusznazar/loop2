@@ -1,10 +1,11 @@
 /**
  * The end-of-run window in React (D-368, D-132, D-133, D-135, D-185, D-216, D-122, D-147, D-188,
- * D-44, D-39): the window that opens over the
+ * D-44, D-39, D-40, D-499): the window that opens over the
  * screen of a map run when the map run ends in a death or a completion. It is a column in a
- * `section` with `role="dialog"` named by its title: at the top the label „Koniec przejścia”, the
- * title and „✕”; in the middle the scrolling part, which answers in order what happened (the longest
- * streak as the bar of the header's requirement, then the discovery), what it cost or gave, and why
+ * `section` with `role="dialog"` named by its title, a dense place: at the top „Koniec przejścia”
+ * as a group heading over the title, and „✕”; in the middle the scrolling part, which answers in
+ * order what happened (the longest streak as the bar of the header's requirement, then the
+ * discovery), what it cost or gave, and why
  * (the last minutes after a death only, the paragraph of the last encounter, the rules that never fired, the time, the
  * trip and the terrain), each section only where it has content; at the bottom the buttons, which
  * do not scroll. It is a component with no boundary of its own: the screen of a map run renders it
@@ -93,7 +94,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   return (
     <section
       ref={root}
-      className="end-window"
+      className="end-window dense-place"
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}
@@ -104,7 +105,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       }}
     >
       <div className="end-window-top">
-        <p className="end-window-label">Koniec przejścia</p>
+        <p className="group-heading">Koniec przejścia</p>
         <h2
           id={titleId}
           className={
@@ -118,6 +119,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
         <ReactButton
           text="✕"
           label="Zamknij okno"
+          variant="close"
           onClick={() => controls.close()}
         />
       </div>
@@ -159,7 +161,9 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
         )}
         {run.death === null || lastMinutes.length === 0 ? null : (
           <section className="end-window-section">
-            <h3 className="end-window-section-name">Ostatnie minuty</h3>
+            <h3 className="section-heading end-window-section-name">
+              Ostatnie minuty
+            </h3>
             <ul className="end-window-minutes">
               {lastMinutes.map((entry, index) => (
                 <li key={index} className="chronicle-row">
@@ -185,7 +189,9 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
         )}
         {unfired.length === 0 ? null : (
           <section className="end-window-section">
-            <h3 className="end-window-section-name">Nie zadziałały ani razu</h3>
+            <h3 className="section-heading end-window-section-name">
+              Nie zadziałały ani razu
+            </h3>
             <ul className="end-window-rules">
               {unfired.map((entry) => (
                 <li key={entry.number} className="end-window-rule">
@@ -198,7 +204,9 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
         )}
         {shares.length === 0 ? null : (
           <section className="end-window-section">
-            <h3 className="end-window-section-name">Na co poszedł czas</h3>
+            <h3 className="section-heading end-window-section-name">
+              Na co poszedł czas
+            </h3>
             <div className="end-window-time-bar">
               {shares.map((share) => (
                 <span
@@ -221,7 +229,9 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </section>
         )}
         <section className="end-window-section">
-          <h3 className="end-window-section-name">Wyprawa i teren</h3>
+          <h3 className="section-heading end-window-section-name">
+            Wyprawa i teren
+          </h3>
           <ul className="end-window-trip">
             {tripRows(run).map((row) => (
               <li key={row} className="end-window-trip-row">
@@ -234,19 +244,21 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       <div className="end-window-buttons">
         <ReactButton
           text="Restart"
-          kind="destructive"
+          variant="dense"
           onClick={() => controls.restart()}
         />
         {warning === null ? null : <p className="trip-warning">{warning}</p>}
         <ReactButton
           text="Zakończ"
           kind="destructive"
+          variant="dense"
           onClick={() => controls.end()}
         />
         {wayOnButtons(run).map((way) => (
           <ReactButton
             key={way.mapId}
             text={way.text}
+            variant="dense"
             onClick={() => controls.openMap(way.mapId)}
           />
         ))}

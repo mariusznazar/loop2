@@ -296,8 +296,14 @@ test("the filter row holds the seven buttons with Wszystko picked first, one pic
     );
     assert.equal(
       buttonNamed(row, "Wszystko").className,
-      "button selected",
-      "the selected look of the pace buttons",
+      "button filter-pill selected",
+      "a pill with the selected look of the pace buttons",
+    );
+    assert.ok(
+      [...row.children].every((button) =>
+        button.classList.contains("filter-pill"),
+      ),
+      "every filter is a pill",
     );
 
     await press(buttonNamed(row, "Passa"));

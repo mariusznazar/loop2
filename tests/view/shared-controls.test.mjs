@@ -1671,6 +1671,15 @@ const VARIANT_CASES = [
     phone: "var(--touch-target-min)",
   },
   {
+    variant: "pace",
+    computer: {
+      height: "var(--pace-height)",
+      side: "var(--button-padding-dense)",
+      font: "var(--font-size-detail)",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
     variant: "large",
     computer: {
       height: "var(--control-height-large)",

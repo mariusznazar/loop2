@@ -3,7 +3,7 @@
  * D-147, D-276, D-130, D-46, D-382, D-383): the tabs „Kronika” and „Teren” — the shared bar of tabs,
  * which stays at the top of the window — and under the one picked either the chronicle or the table
  * of revealed tiles. The chronicle is a row of the seven filter buttons, shared buttons selected in
- * their group as the pace buttons are, and under it the list of the entries of the filter, newest
+ * their group as the pace buttons are, drawn as small rounded pills, and under it the list of the entries of the filter, newest
  * first, each row the game minute alone in a column and the entry's text in the role of its kind.
  * The paragraph of the last encounter stands among the entries at the place the chronicle memory
  * keeps for it, composed here from the `lastCombat` of the game state drawn, again only when that
@@ -168,6 +168,7 @@ const ChronicleView = memo(function ChronicleView({
           <ReactButton
             key={filter}
             text={text}
+            variant="filter-pill"
             selected={snapshot.filter === filter}
             onClick={() => chronicle.pickFilter(filter)}
           />

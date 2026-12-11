@@ -132,8 +132,8 @@
 /*
  * The chronicle (D-343, D-46): the filter row and the list on `panel`, the list and its empty
  * sentence in Geist Mono at the size the token file gives the chronicle. The filter buttons keep the
- * font of the shared button, whose look they take from the pace buttons. The row of filters wraps to
- * the lines the width of the area needs.
+ * font of the shared button, whose look they take from the pace buttons, in the shape of the pill
+ * variant of styles.css. The row of filters wraps to the lines the width of the area needs.
  */
 .chronicle {
   background: var(--panel);
@@ -422,14 +422,17 @@
 }
 
 /*
- * The end-of-run window over the screen of a map run (D-368, D-132, D-122, D-188, D-44, D-39, D-46):
- * a column on `panel` with its text in `text` and a frame in `divider`, as wide as the content column
- * of the screen it covers and no taller than 80vh, so that it leaves the menu bar and the row under
- * it visible in a window 720 px high and in the one column of the phone layout. The height is a layout
- * dimension (D-43); 80vh was chosen and checked in a real browser. At the top the label in
- * `text-label`, the title in `text-strong`, or in `positive` after a completion, and „✕”; in the
- * middle the part that scrolls, with its sections parted by a line in `divider` and their names in
- * `text-label`; at the bottom the buttons, which stay in sight while the middle scrolls. The last
+ * The end-of-run window over the screen of a map run (D-368, D-132, D-122, D-188, D-44, D-39, D-46,
+ * D-40, D-499): a block over the screen, a column on `panel` with its text in `text`, a frame in
+ * `accent`, rounded corners and the shadow of the token file, as wide as the content column of the
+ * screen it covers and no taller than 80vh, so that it leaves the menu bar and the row under it
+ * visible in a window 720 px high and in the one column of the phone layout. The height is a layout
+ * dimension (D-43); 80vh was chosen and checked in a real browser. It is a dense place, so its three
+ * parts take that place's padding. At the top „Koniec przejścia”, a group heading, over the title,
+ * in the size of a title in `text-strong`, or in `positive` after a completion, and „✕” beside the
+ * two; in the middle the part that scrolls, with its sections parted by a line in `divider`, their
+ * names section headings with no card, the window being a block already; at the bottom the buttons,
+ * which stay in sight while the middle scrolls. The last
  * minutes and the paragraph of the last encounter are chronicle text, so they stand in Geist Mono
  * (D-46) with the rows of the chronicle. The bar of time is a track in `highlight` with each piece
  * filled in `text` and a gap of `--frame-width` between pieces; a piece is as long as its share of
@@ -443,26 +446,32 @@
   max-height: 80vh;
   color: var(--text);
   background: var(--panel);
-  border: var(--frame-width) solid var(--divider);
+  border: var(--frame-width) solid var(--accent);
+  border-radius: var(--radius-end-window);
+  box-shadow: var(--shadow-end-window);
 }
 
 .end-window-top {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-s);
   align-items: center;
-  gap: var(--space-s);
-  padding: var(--space-m);
+  padding: var(--dense-card-padding);
   border-bottom: var(--frame-width) solid var(--divider);
 }
 
-.end-window-label {
-  margin: 0;
-  font-size: var(--font-size-label);
-  color: var(--text-label);
+.end-window-top > * {
+  grid-column: 1;
+}
+
+.end-window-top > .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
 .end-window-title {
-  margin: 0 auto 0 0;
-  font-size: var(--font-size-heading);
+  margin: 0;
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -475,9 +484,9 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  gap: var(--space-m);
+  gap: var(--dense-card-gap);
   min-height: 0;
-  padding: var(--space-m);
+  padding: var(--dense-card-padding);
   overflow-y: auto;
 }
 
@@ -500,15 +509,13 @@
   flex: none;
   flex-direction: column;
   gap: var(--space-xs);
-  padding-top: var(--space-m);
+  padding-top: var(--dense-card-padding);
   border-top: var(--frame-width) solid var(--divider);
 }
 
+/* With the gap of the section, the space under a heading is that under the heading of a card. */
 .end-window-section-name {
-  margin: 0;
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-body);
-  color: var(--text-label);
+  margin-bottom: var(--space-xs);
 }
 
 .end-window-minutes,
@@ -573,7 +580,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-s);
-  padding: var(--space-m);
+  padding: var(--dense-card-padding);
   border-top: var(--frame-width) solid var(--divider);
 }
 

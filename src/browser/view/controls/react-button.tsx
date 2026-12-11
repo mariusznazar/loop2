@@ -33,14 +33,16 @@ export type ReactButtonKind =
 /**
  * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
  * screen (D-395): „small” — the small button; „dense” — the narrower side padding of a dense place;
- * „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the screen, with
- * no frame and no side padding; „combiner-pill” and „filter-pill” — the small pills of the switch of
- * the connective and of the filters of the chronicle; „large” — the larger main button. A link may
+ * „pace” — a pace button, lower than a plain one, with smaller text and the side padding of a dense
+ * place; „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the
+ * screen, with no frame and no side padding; „combiner-pill” and „filter-pill” — the small pills of
+ * the switch of the connective and of the filters of the chronicle; „large” — the larger main button. A link may
  * carry the same classes beside `button`.
  */
 export type ReactButtonVariant =
   | "small"
   | "dense"
+  | "pace"
   | "square"
   | "close"
   | "combiner-pill"

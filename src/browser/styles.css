@@ -427,7 +427,7 @@ header .failure-line {
 }
 
 /*
- * The destructive button: „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten
+ * The destructive button: „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten
  * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest and
  * its frame in the colour of that text (D-279), in every layout, so a player of a phone sees it
  * before a tap; under the pointer it adds only the background `highlight` from the rule below, and
@@ -925,7 +925,8 @@ a.button {
 /*
  * The variants of size a place gives a button or a select list, as classes the screen asks the shared
  * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
- * a dense place and its lower select list; a button of a sign alone as a square; the „✕” of a block
+ * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
+ * detail and with that padding; a button of a sign alone as a square; the „✕” of a block
  * over the screen, with no frame and no side padding; the pills of the switch of the connective and
  * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
  * and the larger main button. In the phone layout the block below gives each of them the touch
@@ -945,6 +946,13 @@ a.button {
 
 .select-list.dense {
   min-height: var(--select-height-dense);
+}
+
+.button.pace {
+  min-height: var(--pace-height);
+  padding-left: var(--button-padding-dense);
+  padding-right: var(--button-padding-dense);
+  font-size: var(--font-size-detail);
 }
 
 .button.square {
@@ -1178,6 +1186,7 @@ a.button {
 
   /* A kind or a variant whose height in the computer layout is its own holds the minimum here. */
   .button.small,
+  .button.pace,
   .button.square,
   .button.combiner-pill,
   .button.filter-pill,

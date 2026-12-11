@@ -617,6 +617,14 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     buttonSample("Pauza", { variant: "dense" }, NOT_APPLYING.buttonLoading),
   ],
   [
+    "Przycisk tempa",
+    buttonSample(
+      "2×",
+      { variant: "pace", selected: true },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
     "Przycisk z samym znakiem",
     buttonSample("↑", { variant: "square" }, NOT_APPLYING.buttonLoading),
   ],
