@@ -337,11 +337,11 @@ które nie jest odmową, `ReactFormNote`, oba z `react-text-field.tsx`. Pole has
 to `ReactPasswordField`, a przycisk, który wysyła formularz, dostaje `submit`.
 Rodzaj przycisku ustawia `kind`. Rodzaje to: `destructive` (przycisk, który
 coś kończy, kasuje albo odrzuca, z tekstem i ramką w `danger`), `secondary`
-(akcja poboczna), `tab` (karta w pasku kart), `main` (główny wygląd poza
+(akcja poboczna), `tab` (zakładka w pasku zakładek), `main` (główny wygląd poza
 formularzem, jak „Wejdź” w „Kto idzie”), `action` (akcja sekcji z tekstem
 i ramką w `accent`, bez tła, D-274), `positive` (zwykły przycisk z tekstem
 w `positive`, jak „Odbierz” w raporcie Siedziby, D-44), `value-cell` (przycisk
-komórki wiersza wartości), `tile` (kwadratowy przycisk slotu przekładni),
+komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
 `dashed` (przerywany przycisk „+ postać” na Siedzibie) i `collapser` (zwijak:
 kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
 przy którym stoi, D-500). Przycisk bez `kind` jest zwykły. Przycisk wybrany
@@ -351,10 +351,10 @@ kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
 `ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell` i
 `ReactHints`. `ReactSwitch` to przełącznik ustawienia (D-501): przycisk z
-`aria-pressed`, którego ścieżka wypełnia się kolorem `accent`, gdy ustawienie
-jest włączone. `ReactTabBar` to pasek kart, który przewija się w bok, gdy kart
-jest więcej, niż mieści się w ramce (D-276). Wyłączony przycisk traci fokus, więc
-ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
+`aria-pressed`, którego tor wypełnia się kolorem `accent`, gdy ustawienie
+jest włączone. `ReactTabBar` to pasek zakładek, który przewija się w bok, gdy
+zakładek jest więcej, niż mieści się w ramce (D-276). Wyłączony przycisk traci
+fokus, więc ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
 
 ### Gra na stronie i odpowiedzi serwera
 
