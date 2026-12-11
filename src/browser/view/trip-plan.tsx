@@ -75,6 +75,46 @@ function withKey(
   return next;
 }
 
+/** The line of the section, which a click opens and closes: its button and the icons of both lists. */
+function TripPlanLine({
+  plan,
+  open,
+  onToggle,
+}: {
+  plan: TripPlan;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const empty = plan.take.length === 0 && plan.bring.length === 0;
+  return (
+    <div className="trip-plan-line" onClick={onToggle}>
+      <ReactButton text={empty ? EMPTY_LINE : "Plan wyprawy"} expanded={open} />
+      {empty
+        ? null
+        : LISTS.map(({ side, label }) => (
+            <span className="trip-plan-side" key={side}>
+              <span className="trip-plan-label">{label}</span>
+              {plan[side].map((entry) => (
+                <span className="trip-plan-position" key={entry.item}>
+                  <span
+                    className="icon-mask"
+                    role="img"
+                    aria-label={ITEMS[entry.item].name}
+                    style={
+                      {
+                        "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
+                      } as CSSProperties
+                    }
+                  />
+                  {entry.count}
+                </span>
+              ))}
+            </span>
+          ))}
+    </div>
+  );
+}
+
 /** The trip plan section, folded or unfolded; the page gives it the program and the items found. */
 export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
   // Folded at the start; a click on the line opens and closes the lists.
@@ -103,9 +143,6 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
         : controls.current.get(second);
     target?.focus();
   });
-
-  const { take, bring } = program.tripPlan;
-  const empty = take.length === 0 && bring.length === 0;
 
   /** Registers a control under `name` for the focus; a control that leaves the page is removed. */
   function register(name: string) {
@@ -190,34 +227,11 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
 
   return (
     <section className="trip-plan" aria-label="Plan wyprawy">
-      <div className="trip-plan-line" onClick={() => setOpen((on) => !on)}>
-        <ReactButton
-          text={empty ? EMPTY_LINE : "Plan wyprawy"}
-          expanded={open}
-        />
-        {empty
-          ? null
-          : LISTS.map(({ side, label }) => (
-              <span className="trip-plan-side" key={side}>
-                <span className="trip-plan-label">{label}</span>
-                {program.tripPlan[side].map((entry) => (
-                  <span className="trip-plan-position" key={entry.item}>
-                    <span
-                      className="icon-mask"
-                      role="img"
-                      aria-label={ITEMS[entry.item].name}
-                      style={
-                        {
-                          "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
-                        } as CSSProperties
-                      }
-                    />
-                    {entry.count}
-                  </span>
-                ))}
-              </span>
-            ))}
-      </div>
+      <TripPlanLine
+        plan={program.tripPlan}
+        open={open}
+        onToggle={() => setOpen((on) => !on)}
+      />
       {open
         ? LISTS.map(({ side, label }) => {
             const list = program.tripPlan[side];
