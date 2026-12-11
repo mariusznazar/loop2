@@ -123,7 +123,10 @@ async function draw(document, element) {
   document.body.append(host);
   const root = createRoot(host);
   await inAct(() => root.render(element));
-  document.getElementById("tile")?.focus();
+  // A block that takes the focus has it already; otherwise it stays on the control that opened the block.
+  if (document.activeElement === document.body) {
+    document.getElementById("tile")?.focus();
+  }
   return { host, root };
 }
 
@@ -148,7 +151,7 @@ const scrollPage = (document) =>
 // Catches a block that Escape leaves open, that closes twice, or that leaves the focus where the
 // block was, which goes with it, in place of the control that opened it.
 test("Escape closes the block once and gives the focus to the control that opened it", async () => {
-  // decision: D-503 "and they close with „✕”, with a click outside them and with Escape."
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ window, document }) => {
     setPageArea(window, {});
     const log = [];
@@ -180,7 +183,7 @@ test("another key leaves the block open", async () => {
 // Catches a block with a „✕” that nobody asked for, a „✕” that does not close it or leaves the focus on
 // the block, and a „✕” inside the part that scrolls, where it would go with the text.
 test("the block has a „✕” only where asked, outside its scrolling part, and it closes the block and gives the focus to the opener", async () => {
-  // decision: D-503 "and they close with „✕”, with a click outside them and with Escape."
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ window, document }) => {
     setPageArea(window, {});
     await draw(document, createElement(Screen, { log: [] }));
@@ -213,7 +216,7 @@ test("the block has a „✕” only where asked, outside its scrolling part, an
 // Catches a click outside the block that is taken from the page: stopped, prevented, or one that
 // sends the focus to the opener from a control the player clicked, so that the click is lost.
 test("a click outside closes the block and acts where it landed; the focus stays where the click put it", async () => {
-  // decision: D-503 "and they close with „✕”, with a click outside them and with Escape."
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ window, document }) => {
     setPageArea(window, {});
     const log = [];
@@ -369,7 +372,7 @@ test("after the block is gone, Escape and a click outside ask nothing of it", as
 // Catches a sheet with no layer under it, a layer over the sheet, a layer where there is no sheet and a
 // sheet where the page area is that of a computer.
 test("in the phone layout a block that asks for a sheet is a sheet over a layer, and no other block has a layer", async () => {
-  // decision: D-396 "a narrower window, of a phone or of a computer, shows the phone layout"
+  // decision: D-396 "A window whose page area — the area of the page inside the browser's window, not the resolution of the screen — is 1280 px wide or wider shows the computer layout, whose smallest window has a page area of 1280 × 720 px; a narrower window, of a phone or of a computer, shows the phone layout, made for a phone held upright with a page area 360 px wide."
   await withPage(async ({ window, document }) => {
     setPageArea(window, { width: PHONE });
     await draw(document, createElement(Screen, { log: [] }));
@@ -498,7 +501,7 @@ test("the page scrolling closes the sheet, its own content scrolling does not, a
 // Catches a block that stays open when the layout changes at 1280 px, whichever form it has, one
 // that closes at a resize that changes no layout, and a layout read from another threshold.
 test("a change of layout at 1280 px closes the block of any form, and a resize within one layout leaves it", async () => {
-  // decision: D-396 "is 1280 px wide or wider shows the computer layout"
+  // decision: D-396 "A window whose page area — the area of the page inside the browser's window, not the resolution of the screen — is 1280 px wide or wider shows the computer layout, whose smallest window has a page area of 1280 × 720 px; a narrower window, of a phone or of a computer, shows the phone layout, made for a phone held upright with a page area 360 px wide."
   const forms = [
     ["a window beside its anchor", COMPUTER, {}],
     ["a sheet", PHONE, {}],
@@ -532,7 +535,7 @@ test("a change of layout at 1280 px closes the block of any form, and a resize w
 
 // Catches a threshold read as 1280 px and under, or a layout read from the width of the screen.
 test("the layout is read from the page area: 1279 px is the phone layout and 1280 px the computer layout", async () => {
-  // decision: D-396 "is 1280 px wide or wider shows the computer layout"
+  // decision: D-396 "A window whose page area — the area of the page inside the browser's window, not the resolution of the screen — is 1280 px wide or wider shows the computer layout, whose smallest window has a page area of 1280 × 720 px; a narrower window, of a phone or of a computer, shows the phone layout, made for a phone held upright with a page area 360 px wide."
   await withPage(async ({ window }) => {
     setPageArea(window, { width: 1279 });
     assert.equal(phoneLayout(), true);
@@ -721,7 +724,7 @@ function declared(sheet, selector, property, media = null) {
   for (const rule of rulesOf(sheet, media)) {
     if (rule.selectorText !== selector) continue;
     const value = rule.style.getPropertyValue(property);
-    if (value !== "") last = value;
+    if (value !== "") last = value.replace(/\s+/g, " ");
   }
   return last;
 }
@@ -731,7 +734,7 @@ const NO_MOTION = "(prefers-reduced-motion: no-preference)";
 // Catches a block over the screen that is not on `panel`, framed in anything but `accent`, or that
 // casts a shadow, in any of its forms and layers.
 test("every block over the screen stands on panel, framed in accent, and none of its rules casts a shadow", async () => {
-  // decision: D-499 "and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the window of a rule or a rule group (D-288), the details of an item and a sheet that slides in from the bottom among them."
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the window of a rule or a rule group (D-288), the details of an item and a sheet that slides in from the bottom among them."
   await withPage(async ({ document }) => {
     const sheet = gameSheet(document);
     assert.equal(declared(sheet, ".over-screen", "background"), "var(--panel)");
@@ -740,11 +743,11 @@ test("every block over the screen stands on panel, framed in accent, and none of
       declared(sheet, ".over-screen", "border"),
       "var(--frame-width) solid var(--accent)",
     );
-    const everyRule = (rules) =>
-      rules.flatMap((rule) =>
-        rule.cssRules ? rulesOf({ cssRules: rule.cssRules }) : [rule],
-      );
-    const own = everyRule([...sheet.cssRules]).filter((rule) =>
+    const everyRule = [...sheet.cssRules].flatMap((rule) => [
+      rule,
+      ...(rule.cssRules ? [...rule.cssRules] : []),
+    ]);
+    const own = everyRule.filter((rule) =>
       rule.selectorText?.startsWith(".over-screen"),
     );
     assert.ok(
