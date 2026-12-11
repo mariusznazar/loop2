@@ -223,7 +223,7 @@ test("the window of a rule reads „Reguła {n.m} w grupie „{nazwa}””, tha
 test("the window is a dialog named by its heading, not modal, laid over the rows from directly under its row in a frame of its role and with no shadow, and the computer layout draws no bar but draws the controls of the rows of a condition", async () => {
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   // decision: D-288 "In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule group in its header, and the window holds none of them, while the controls of the rows of a condition stand in the window in every layout, under names other than those of the rule."
-  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more (D-42), and may cast a shadow."
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();

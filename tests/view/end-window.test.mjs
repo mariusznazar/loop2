@@ -182,7 +182,7 @@ function declared(sheet, element, property) {
 // title left small, a section name left in the label role with no belt or put in a card of its own,
 // „Koniec przejścia” left as a small label and „✕” framed.
 test("the window is framed in accent and casts a shadow, with a title, section headings with no card, „Koniec przejścia” as a group heading and the „✕” of a block over the screen", async () => {
-  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more (D-42), and may cast a shadow."
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   await withPage(async ({ document }) => {
     const sheet = document.createElement("style");
     sheet.textContent = gameStylesheetText();

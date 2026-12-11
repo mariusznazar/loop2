@@ -2908,7 +2908,7 @@ test("the place of the stack takes no height in the stylesheets, so the stack mo
 // Breaks: a hint on a background of a hue of its own, or its text left in `text-secondary`, or its frame
 // in a role other than `accent`, which is what leads the eye to a block that lies over the screen.
 test("a hint is drawn on the background panel with its text in text and its frame in accent", async () => {
-  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more (D-42), and may cast a shadow."
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   const ReactHints = await hintFrame();
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
