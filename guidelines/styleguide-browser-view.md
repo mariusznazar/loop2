@@ -163,8 +163,8 @@ nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 
 - **Decision:** D-42 · D-47
 - **Invariant:** browser-view-focus-outline
-- **Good:** Link zwiniętej sekcji wzmianek pokazuje obwódkę w roli `focus`, gdy dojdzie do niego klawiatura.
-- **Bad:** `outline: none` na wspólnym przycisku albo obwódka ustawiana z TypeScriptu.
+- **Good:** Link zwiniętej sekcji wzmianek pokazuje obwódkę w roli `focus`, gdy dojdzie do niego klawiatura; po otwarciu ekranu przez adres, po przeładowaniu, kontener ekranu ma fokus i nie rysuje obwódki, a Tab prowadzi do pierwszej kontrolki z obwódką.
+- **Bad:** `outline: none` na wspólnym przycisku albo obwódka ustawiana z TypeScriptu; jasna obwódka wokół całego ekranu po otwarciu go przez adres.
 
 Kontrolką jest każdy element, na który przeglądarka pozwala wejść klawiaturą,
 linki też; kod niczego nie oznacza — ani klasą, ani atrybutem, ani
@@ -174,6 +174,14 @@ i odsunięciem z pliku tokenów. Żaden inny styl ani kod części nie ustawia
 `outline` ani własności `outline-*`, także z TypeScriptu i także po to, żeby
 obwódkę wyłączyć. Jedyny wyjątek: arkusz strony wszystkich stanów powtarza tę
 regułę z drugim selektorem, dla próbki stanu z fokusem.
+
+Kontener ekranu, na który strona przenosi fokus ze skryptu (element z
+`tabindex="-1"`, do którego klawiatura nie dochodzi sama), zachowuje fokus, żeby czytnik
+ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki, gdy fokus nie przyszedł
+z klawiatury; obwódka kontrolki, do której doszła klawiatura, zostaje bez zmiany. Przeglądarka
+liczy fokus przeniesiony ze skryptu po przeładowaniu albo po kliknięciu za widoczny, więc strona
+przenosi go z `focusVisible: false` (reguła Focus does not fall to the page), a reguła
+`:focus-visible` i jej selektor zostają bez zmiany.
 
 Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Kontrolka,
 która potrzebowałaby innej obwódki, wymaga zmiany D-47. Obwódkę wyłączoną
@@ -521,7 +529,8 @@ Kontrolki odstępujące od tej listy stanów:
 - `src/browser/view/controls/react-hint.tsx`
   — ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
   której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk bez ramki
-  i bez bocznego odstępu, wysoki jak zwykły przycisk. Default, w spoczynku — tło `panel`, tekst
+  i bez bocznego odstępu, wysoki jak zwykły przycisk i co najmniej tak szeroki, jak wysoki.
+  Default, w spoczynku — tło `panel`, tekst
   w `text`, ramka w `accent` (D-40), a poza krokiem samouczka, który przyciemnia ekran, bez
   cienia, bo cień przyciemniłby tekst, który zostaje pod ręką, poniżej progu
   D-42. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
@@ -997,7 +1006,9 @@ które rysuje makieta miejsca, w którym stoi:
   w edytorze na ekranie Programy, także „↑” i „↓” „Planu wyprawy”, i w oknie
   reguły i oknie grupy — kwadrat 32 × 32 px; w blokach nad ekranem — „✕” okna
   końca przejścia i ramki podpowiedzi — wysokość zwykłego przycisku, bez ramki
-  i bez bocznego odstępu.
+  i bez bocznego odstępu, a szerokość co najmniej równa tej wysokości (40 × 40 px
+  w układzie komputera, 48 × 48 px w układzie telefonu), jak „✕” okienka szczegółów
+  przedmiotu w makiecie Siedziby; strona wszystkich stanów pokazuje go w tym rozmiarze.
 
 W układzie telefonu każda kontrolka ma 48 px wysokości, także ta, którą makiety
 rysują niżej: mały przycisk, kwadrat ze znakiem (48 × 48 px), przełącznik
@@ -1106,6 +1117,12 @@ Gdy element, który trzyma fokus, znika z ekranu — zamknięta karta, zamknięt
 panel, wiersz albo przycisk, który po kliknięciu znika — ekran oddaje fokus
 elementowi, który stoi w jego miejscu albo najbliżej niego, nigdy stronie. Powód:
 fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
+
+Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
+chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
+czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Dzięki temu ekran
+otwarty przez adres po przeładowaniu albo po kliknięciu nie ma obwódki wokół całej
+powierzchni, a reguła Visible focus zostaje jedyną regułą obwódki (D-47).
 
 ### The menu bar stays in sight when the screen of a map run opens
 
@@ -2055,8 +2072,8 @@ próbkę reguła The kitchen-sink page.
   świata; ramka wprost na krawędzi bloku dotykałaby tam kolorów obrazu, wobec których progu nie
   trzyma (D-42).
 - „✕” to wspólny przycisk z etykietą „Zamknij podpowiedź” na prawym końcu pierwszej linii
-  ramki, bez ramki i bez bocznego odstępu, w wysokości zwykłego przycisku (reguła Main button,
-  secondary action and tab), a tekst łamie się po jego lewej.
+  ramki, bez ramki i bez bocznego odstępu, w wysokości zwykłego przycisku i co najmniej tak szeroki,
+  jak wysoki (reguła Main button, secondary action and tab), a tekst łamie się po jego lewej.
 - Ramka ma w obu układach szerokość obszaru, w którym leży — świata, programu, sekcji „Kto idzie”
   albo okna reguły; to wymiar układu, którego D-43 nie liczy.
 
@@ -2777,8 +2794,8 @@ nowej roli ani wartości:
   wspólne przyciski `ReactButton` (D-44): okno nie tworzy własnego elementu
   `<button>`, nie ustawia ich czcionki i nie zmienia ich wyglądu. „Zakończ” jest
   przyciskiem niszczącym, a „Restart” i pozostałe są zwykłymi (D-44, D-311);
-  „✕” stoi bez ramki i bez bocznego odstępu, w wysokości zwykłego przycisku, jak
-  „✕” podpowiedzi (reguła Main button, secondary action and tab); w oknie nie ma
+  „✕” stoi bez ramki i bez bocznego odstępu, w wysokości zwykłego przycisku i co najmniej
+  tak szeroki, jak wysoki, jak „✕” podpowiedzi (reguła Main button, secondary action and tab); w oknie nie ma
   akcji pobocznej ani zakładki (D-275, D-276). Ostrzeżenie o przyciętym planie wyprawy
   stoi obok „Restart” w `warning` (D-188). Przy tekście odkrycia nie stoi żaden
   przycisk, bo grze nie wiadomo, w którym miejscu programu gracza reguła z tego,
