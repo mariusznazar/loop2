@@ -313,6 +313,27 @@
 }
 
 /*
+ * The stack of the game takes no height, so a block that holds only it would be lower than the frames
+ * and they would reach over the caption under it. The sample lays the stack and the line of text in
+ * one grid cell, the stack taking its own height there, so the block is as high as the taller of the
+ * two, however many hints stand in the stack and however the text of each breaks, and the frames
+ * still lie over the line, as they lie over the screen.
+ */
+.hint-sample {
+  display: grid;
+}
+
+.hint-sample > .hint-place,
+.hint-sample > .hint-sample-under {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.hint-sample > .hint-place {
+  height: auto;
+}
+
+/*
  * The sample of the card of a section: the card itself is the shared one of styles.css, so the page
  * draws it as the screens do; this only sets the text of the group a little under its heading.
  */
