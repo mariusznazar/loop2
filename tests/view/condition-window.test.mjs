@@ -4,6 +4,7 @@
 // last field. jsdom lays nothing out, so the phone layout, the touch and the measure at a page area
 // 360 px wide are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -544,7 +545,7 @@ test("the other half of a switch joins its own list by the other connective, and
 // open row's list alone, standing before the parts of their list or outside its indent; a condition
 // of one row left with none; the two drawn in the dashed look of „+ postać” or as a button of the
 // screen's own.
-test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button", async () => {
+test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the small shared button", async () => {
   // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async (page) => {
@@ -568,8 +569,8 @@ test("„+ warunek” and „+ nawias” stand under every list, the whole condi
           button.getAttribute("aria-pressed"),
         ]),
         [
-          ["+ warunek", "button", null],
-          ["+ nawias", "button", null],
+          ["+ warunek", "button small", null],
+          ["+ nawias", "button small", null],
         ],
       );
     }
@@ -763,10 +764,10 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
     assert.deepEqual(
       [...rowControls(page.root).querySelectorAll("button")].map(shape),
       [
-        ["↑", "Warunek w górę", true, "button"],
-        ["↓", "Warunek w dół", false, "button"],
-        ["W nawias", "Warunek w nawias", false, "button"],
-        ["Usuń warunek", null, false, "button destructive"],
+        ["↑", "Warunek w górę", true, "button square"],
+        ["↓", "Warunek w dół", false, "button square"],
+        ["W nawias", "Warunek w nawias", false, "button small"],
+        ["Usuń warunek", null, false, "button destructive small"],
       ],
       "the first row of the bracket, open: its „↑” off",
     );
@@ -780,14 +781,14 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
     const [bracket] = bracketsOf(page.root);
     assert.deepEqual(
       [...listControls(top).querySelectorAll("button")].map(shape),
-      [["W nawias", "Lista w nawias", false, "button"]],
+      [["W nawias", "Lista w nawias", false, "button small"]],
       "the whole condition, which is no bracket, has no „Usuń nawias”",
     );
     assert.deepEqual(
       [...listControls(bracket).querySelectorAll("button")].map(shape),
       [
-        ["W nawias", "Lista w nawias", false, "button"],
-        ["Usuń nawias", null, false, "button destructive"],
+        ["W nawias", "Lista w nawias", false, "button small"],
+        ["Usuń nawias", null, false, "button destructive small"],
       ],
     );
     const names = [...conditionField(page.root).querySelectorAll("button")].map(
@@ -1419,4 +1420,134 @@ test("where the page draws the new program a moment later, „+ warunek” and �
     );
     assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
   });
+});
+
+/** The values of `property` the phone layout's blocks of the stylesheets give `element`, in the order they stand. */
+function phoneValues(page, element, property) {
+  const style = page.document.createElement("style");
+  style.textContent = gameStylesheetText();
+  page.document.head.append(style);
+  return [...style.sheet.cssRules]
+    .filter((rule) => rule.media?.mediaText === "(width < 1280px)")
+    .flatMap((block) => [...block.cssRules])
+    .filter(
+      (rule) =>
+        rule.selectorText !== undefined &&
+        rule.style.getPropertyValue(property) !== "" &&
+        rule.selectorText
+          .split(/,(?![^()]*\))/)
+          .some((part) => element.matches(part.trim())),
+    )
+    .map((rule) => rule.style.getPropertyValue(property));
+}
+
+// Breaks: the controls of the field left at the 40 px of a plain button or at the padding of a plain
+// button where the window of a rule draws them small, square or as a pill; the padding of a row of a
+// condition lost, or its place class left off the box of the row; the word of a connective set by a
+// padding that fits one height of its row and not the other, in place of standing level with its
+// row's first line; the row of the phone layout lower than the touch target's minimum.
+test("the field „Warunek” draws „↑” and „↓” as squares, its other buttons small, its switch as a pill, its rows padded 6 px and 8 px, and the word of a connective level with the first line of its row", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withPage(async (page) => {
+    await mountWindow(page, programWith(ROW_BRACKET_ROW, GATHER_STICK), {
+      groupId: 1,
+      ruleId: 1,
+    });
+    const top = topList(page.root);
+    const [bracket] = bracketsOf(page.root);
+    const classesOf = (buttons) => [...buttons].map((each) => each.className);
+
+    assert.deepEqual(
+      classesOf(rowControls(page.root).querySelectorAll("button")),
+      [
+        "button square",
+        "button square",
+        "button small",
+        "button destructive small",
+      ],
+      "„↑” and „↓” squares, „W nawias” and „Usuń warunek” small",
+    );
+    for (const arrow of ["Warunek w górę", "Warunek w dół"]) {
+      const button = rowControl(page.root, arrow);
+      assert.equal(
+        declared(page, button, "width"),
+        "var(--control-height-small)",
+      );
+      assert.equal(
+        declared(page, button, "height"),
+        "var(--control-height-small)",
+      );
+    }
+    for (const button of [
+      ...addsOf(top).querySelectorAll("button"),
+      ...addsOf(bracket).querySelectorAll("button"),
+      ...listControls(bracket).querySelectorAll("button"),
+    ]) {
+      assert.ok(
+        button.matches(".small"),
+        `„${button.textContent}” is a small button`,
+      );
+      assert.equal(
+        declared(page, button, "min-height"),
+        "var(--control-height-small)",
+      );
+      assert.equal(
+        declared(page, button, "font-size"),
+        "var(--font-size-detail)",
+      );
+      assert.equal(
+        declared(page, button, "padding-left"),
+        "var(--button-padding-small)",
+      );
+    }
+
+    assert.deepEqual(
+      classesOf(switchOf(top).querySelectorAll("button")),
+      ["button combiner-pill selected", "button combiner-pill"],
+      "the halves of the switch are pills, the chosen one selected",
+    );
+    const half = switchOf(top).querySelector("button");
+    assert.equal(
+      declared(page, half, "padding"),
+      "var(--pill-padding-block) var(--pill-padding-inline)",
+    );
+    assert.equal(declared(page, half, "font-size"), "var(--font-size-pill)");
+
+    const row = rowNamed(page.root, "Temperatura poniżej 36,5 °C");
+    assert.ok(row.parentElement.matches(".condition-row-place"));
+    assert.ok(
+      !bracket.closest(".condition-body").matches(".condition-row-place"),
+      "the box of a bracket is no place of a row",
+    );
+    assert.equal(
+      declared(page, row, "padding").replace(/\s+/g, " "),
+      "var(--condition-row-padding-block) var(--condition-row-padding-inline)",
+    );
+    assert.equal(declared(page, row, "min-height"), "0px");
+    assert.ok(
+      phoneValues(page, row, "min-height").includes("var(--touch-target-min)"),
+      "the row holds the touch target in the phone layout",
+    );
+
+    const item = row.closest(".condition-item");
+    const word = item.querySelector(".condition-connective");
+    assert.equal(
+      declared(page, item, "align-items"),
+      "baseline",
+      "the word and the first line of the row stand on one baseline",
+    );
+    assert.equal(
+      declared(page, word, "padding-top"),
+      "",
+      "no padding fits the word to one height of its row",
+    );
+    assert.deepEqual(phoneValues(page, word, "padding-top"), []);
+  });
+  const tokens = readFileSync(
+    new URL("../../src/browser/tokens.css", import.meta.url),
+    "utf8",
+  );
+  assert.match(tokens, /--condition-row-padding-block: 6px;/);
+  assert.match(tokens, /--condition-row-padding-inline: 8px;/);
 });

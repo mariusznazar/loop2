@@ -743,7 +743,8 @@
  * edge one frame wide and the chosen half, selected in its group (D-44), drawn over the other so its
  * frame in `selected` shows whole. Under it the parts, each after a column of one width that holds the
  * word of the list's connective, „i” or „lub”, in `text-label`, the size of the row's text, so every
- * part of one list starts at one place. A row is the shared button with the sentence of its condition,
+ * part of one list starts at one place; the word stands on the baseline of the first line of its row,
+ * whatever the height of the row. A row is the shared button with the sentence of its condition,
  * as wide as its list, its text at the left and breaking in its frame; the open one is selected in its
  * group, and under it what it unfolds — its pick of a condition, its number and its target — stands
  * set in, with a line in `selected` at its left, the line of what is chosen in its group (D-279). A
@@ -773,13 +774,12 @@
 
 .condition-item {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
 }
 
 .condition-connective {
   flex: none;
   width: var(--space-2xl);
-  padding-top: calc(var(--space-2xs) + var(--frame-width));
   font-size: var(--font-size-detail);
   color: var(--text-label);
 }
@@ -828,7 +828,6 @@
 
 .condition-item-deep > .condition-connective {
   width: auto;
-  padding-top: 0;
 }
 
 .condition-item-deep > .condition-connective:empty {
@@ -853,7 +852,7 @@
 }
 
 /*
- * „+ warunek” and „+ nawias” under each list, at its indent, after its parts: two plain shared buttons
+ * „+ warunek” and „+ nawias” under each list, at its indent, after its parts: two small shared buttons
  * side by side (D-44), at the left of the list, as its switch stands; where the list is narrower than
  * the two, the second goes under the first.
  */
@@ -865,10 +864,11 @@
 
 /*
  * The controls of the rows of a condition, in every layout (D-288; styleguide rule "The window of a
- * rule and of a rule group"), plain shared buttons and, for a deletion, destructive ones (D-44). At the
- * end of what the open row unfolds, „↑”, „↓” and „W nawias” stand together and „Usuń warunek” after
- * them; under the switch of a list of two parts or more its „W nawias”, and at the head of a bracket
- * its „Usuń nawias”. A line too narrow for them puts the next under the one before.
+ * rule and of a rule group"), shared buttons, „↑” and „↓” squares, the others small, and, for a deletion,
+ * destructive ones (D-44). At the end of what the open row unfolds, „↑”, „↓” and „W nawias” stand
+ * together and „Usuń warunek” after them; under the switch of a list of two parts or more its „W
+ * nawias”, and at the head of a bracket its „Usuń nawias”. A line too narrow for them puts the next
+ * under the one before.
  */
 .condition-row-controls,
 .condition-row-moves,
@@ -904,10 +904,10 @@
  * keys of the panel read the columns the grid draws (`drawnColumns` in `rule-pick.tsx`).
  *
  * The field „Warunek” in the phone layout: the halves of a switch share its width, the word of a
- * connective stands at the middle of the touch target of its row, and what the open row unfolds takes
- * the whole width of the field, the column of the words and every bracket the row stands in, so the
- * cells of its pick are as wide as those of the other fields at any depth; the deletion of a row and of
- * a bracket stands at the right end of its line.
+ * connective keeps the baseline of the first line of its row, which stands at the middle of its touch
+ * target, and what the open row unfolds takes the whole width of the field, the column of the words
+ * and every bracket the row stands in, so the cells of its pick are as wide as those of the other
+ * fields at any depth; the deletion of a row and of a bracket stands at the right end of its line.
  */
 @media (width < 1280px) {
   .rule-list-header,
@@ -1007,7 +1007,6 @@
 
   .condition-connective {
     width: calc(var(--space-xl) + var(--space-xs));
-    padding-top: calc((var(--touch-target-min) - 1lh) / 2);
   }
 
   .condition-open {

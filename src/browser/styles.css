@@ -873,6 +873,19 @@ a.button {
   padding: var(--gear-pick-padding-block) var(--gear-pick-padding-inline);
 }
 
+/*
+ * The class of the place of a row of a condition (D-288): the box that holds the button with the sentence
+ * of a condition in the field „Warunek” of the window of a rule and of a rule group, whose row is padded
+ * less than a plain button and is as high as its text and padding, not 40 px. The control knows no screen
+ * (D-395), so the screen gives the class to its box. In the phone layout the block below gives the row
+ * the touch target's height.
+ */
+.condition-row-place > .button {
+  min-height: 0;
+  padding: var(--condition-row-padding-block)
+    var(--condition-row-padding-inline);
+}
+
 .pick-cell-name {
   flex: 1 1 min-content;
   min-width: 0;
@@ -1191,6 +1204,7 @@ a.button {
   .button.combiner-pill,
   .button.filter-pill,
   .button.pick-cell,
+  .condition-row-place > .button,
   .button.setting-switch,
   .select-list.dense,
   .input-field input[type="number"],

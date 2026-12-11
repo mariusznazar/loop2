@@ -90,6 +90,8 @@
   --pill-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104: at the sides of the text of a pill */
   --number-padding-block: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: over and under the number of a number field */
   --number-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: at the sides of the number of a number field */
+  --condition-row-padding-block: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 107: over and under the sentence of a row of a condition in the window of a rule */
+  --condition-row-padding-inline: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 107: at the sides of the sentence of a row of a condition in the window of a rule */
   --pick-padding-block: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: over and under the content of a pick cell, where its place gives no other */
   --pick-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: at the sides of the content of a pick cell, where its place gives no other */
   --gear-pick-padding-block: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 81: over and under the content of a cell of the gear pick of the screen Postać */
