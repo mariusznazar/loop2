@@ -23,6 +23,8 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import { createProgram } from "../../dist/browser/sim/programs.js";
+import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { RuleListView } from "../../dist/browser/view/rule-list.js";
 import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
 
@@ -145,6 +147,9 @@ const buttonNamed = (root, text) =>
   [...root.querySelectorAll("button")].find(
     (button) => button.textContent === text,
   );
+/** The collapser of the header of the group `id`, which folds and unfolds it. */
+const collapserOf = (root, id) =>
+  headerOf(root, id).querySelector(".button.collapser");
 
 /** A game in a map run whose Understanding holds everything. */
 function runningGame() {
@@ -376,12 +381,13 @@ test("a click anywhere on a row or a header outside its buttons — its bare are
     await press(header);
     await press(header.querySelector(".rule-list-spacer"));
     await press(header.querySelector(".drag-handle"));
-    await press(buttonIn(header, "▾"));
+    await press(header.querySelector(".rule-list-fold .rule-list-gap"));
+    await press(collapserOf(page.root, 2));
     assert.deepEqual(
       calls.filter((call) => call[0] === "open"),
       [
         ...Array(5).fill(["open", { groupId: 1, ruleId: 2 }]),
-        ...Array(3).fill(["open", { groupId: 2, ruleId: null }]),
+        ...Array(4).fill(["open", { groupId: 2, ruleId: null }]),
       ],
     );
   });
@@ -408,19 +414,29 @@ test("a row and a header are covered outside their buttons by elements that take
             : element.className === "rule-list-arrows"
               ? [...element.children].map(partOf)
               : element.className;
-    for (const [line, rest] of [
-      [rowOf(page.root, 1), ["Usuń"]],
-      [headerOf(page.root, 1), ["▾", "gap", "✕"]],
+    const header = headerOf(page.root, 1);
+    const fold = header.firstElementChild;
+    assert.equal(fold.className, "rule-list-fold");
+    assert.deepEqual([...fold.children].map(partOf), ["gap", ""]);
+    assert.equal(fold.children[1], collapserOf(page.root, 1));
+    for (const [line, rest, before] of [
+      [rowOf(page.root, 1), ["Usuń"], []],
+      [header, ["✕"], ["rule-list-fold"]],
     ]) {
       const parts = [...line.children].map((child) => child.className);
-      assert.deepEqual(parts, ["rule-list-body", "rule-list-controls"]);
-      const body = line.children[0];
+      assert.deepEqual(parts, [
+        ...before,
+        "rule-list-body",
+        "rule-list-controls",
+      ]);
+      const body = line.querySelector(".rule-list-body");
       assert.equal(body.querySelectorAll("button").length, 0);
       assert.ok(
         body.querySelector(".rule-condition, .rule-list-condition"),
         "the condition stands in the text",
       );
-      assert.deepEqual([...line.children[1].children].map(partOf), [
+      const controls = line.querySelector(".rule-list-controls");
+      assert.deepEqual([...controls.children].map(partOf), [
         "gap",
         ["↑", "gap", "↓"],
         "spacer",
@@ -464,7 +480,7 @@ test("Enter and Space on a row or a header ask to open it, and other keys do not
 // --- the buttons of a row and of a group ---------------------------------------------------------
 
 test("a row has „↑”, „↓” and the destructive „Usuń”, and a header has „↑”, „↓” and the destructive „✕”", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
   // decision: D-296 "A click on the header of a rule group opens the window of the group with the group's name and condition. In the computer layout the group's „✕” stands in its header"
   await withPage(async (page) => {
@@ -773,16 +789,68 @@ test("a folded group shows its header alone, with name, condition and number of 
   });
 });
 
-test("the fold button asks for the group folded or unfolded and the list changes only when the page says so", async () => {
+test("the collapser asks for the group folded or unfolded and nothing else, and the list changes only when the page says so", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open; in the header of a rule group only the collapser folds and unfolds the group, and a click elsewhere on the header opens the group (D-296)"
   await withPage(async (page) => {
     const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(headerOf(page.root, 2), "▾"));
+    await press(collapserOf(page.root, 2));
     assert.deepEqual(calls, [["folded", [2]]]);
     assert.ok(rowOf(page.root, 3), "the list holds no memory of its own");
     await showAgain(list, props, props.program, { folded: [2] });
     assert.equal(rowOf(page.root, 3), null);
-    await press(buttonIn(headerOf(page.root, 2), "▸"));
+    await press(collapserOf(page.root, 2));
     assert.deepEqual(calls[1], ["folded", []]);
+  });
+});
+
+// Breaks: a fold drawn as a plain button with a sign, a collapser standing after the handle or
+// without its own touch field, or one that does not say whether its group stands open.
+test("the header of a group starts with its collapser, with a touch field of its own, saying whether the group stands open, and the list shows no „▸” or „▾”", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  await withPage(async (page) => {
+    await mount(page, twoGroups(), { folded: [2] });
+    for (const [id, expanded, name] of [
+      [1, "true", "Zwiń grupę"],
+      [2, "false", "Rozwiń grupę"],
+    ]) {
+      const collapser = collapserOf(page.root, id);
+      assert.equal(
+        collapser.className,
+        "button collapser own-touch-field",
+        "the shared collapser",
+      );
+      assert.equal(collapser.getAttribute("aria-expanded"), expanded);
+      assert.equal(collapser.getAttribute("aria-label"), name);
+      assert.equal(
+        headerOf(page.root, id).querySelector("button, .drag-handle"),
+        collapser,
+        "before the handle and every other button",
+      );
+    }
+    assert.doesNotMatch(page.root.textContent, /[▸▾]/);
+  });
+});
+
+// Breaks: „+ reguła” or „+ dodaj grupę” left plain, or a text button of the list in the full size.
+test("„+ reguła” and „+ dodaj grupę” are actions of a section, and every button of the list that carries a word is small", async () => {
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program"
+  await withPage(async (page) => {
+    await mount(page, twoGroups());
+    const classesOf = (text) =>
+      [...page.root.querySelectorAll("button")]
+        .filter((button) => button.textContent === text)
+        .map((button) => button.className);
+    assert.deepEqual(classesOf("+ reguła"), [
+      "button action small",
+      "button action small",
+    ]);
+    assert.deepEqual(classesOf("+ dodaj grupę"), ["button action small"]);
+    assert.deepEqual(classesOf("zwiń wszystkie"), ["button small"]);
+    assert.deepEqual(
+      classesOf("Usuń"),
+      Array(3).fill("button destructive small"),
+    );
   });
 });
 
@@ -807,6 +875,70 @@ test("„zwiń wszystkie” and „rozwiń wszystkie” stand only beside more t
     const names = allButtons(page.root);
     assert.ok(!names.includes("zwiń wszystkie"));
     assert.ok(!names.includes("rozwiń wszystkie"));
+  });
+});
+
+// --- the program panel around the list -----------------------------------------------------------
+
+/** The program panel of `mode` showing `state`, placed on the page of `root`. */
+async function mountProgramPanel({ root }, state, mode) {
+  const panel = createProgramPanel({}, mode);
+  root.append(panel.element);
+  await inAct(() => panel.update(state, []));
+  return panel;
+}
+
+// Breaks: „Zapisz w programie” left plain, a button of the head of the panel in the full size, the
+// list „Program:” as high as a plain field, or an editor whose cards take the padding of a screen.
+test("the panel of a map run draws „Zapisz w programie” as the main button, the buttons of its head small and the list „Program:” lower, as a dense place", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy"
+  await withPage(async (page) => {
+    const state = createProgram(runningGame()).state;
+    const panel = await mountProgramPanel(page, state, "run");
+    const { element } = panel;
+    const classesOf = (...texts) =>
+      texts.map((text) => buttonNamed(element, text)?.className);
+    assert.deepEqual(
+      classesOf(
+        "Nowy program",
+        "Zapisz w programie",
+        "Zapisz jako nowy program",
+        "Porzuć zmiany",
+      ),
+      [
+        "button small",
+        "button main small",
+        "button small",
+        "button destructive small",
+      ],
+    );
+    assert.ok(element.querySelector(".select-list.dense"), "the lower list");
+    assert.ok(element.classList.contains("dense-place"));
+    await inAct(() => panel.showProgram(2));
+    await press(buttonNamed(element, "Zmień nazwę"));
+    assert.deepEqual(
+      classesOf(
+        "Przełącz postać na ten program",
+        "Zmień nazwę",
+        "Usuń",
+        "Zapisz",
+      ),
+      [
+        "button destructive small",
+        "button small",
+        "button destructive small",
+        "button small",
+      ],
+    );
+    await inAct(() => panel.dispose());
+  });
+});
+
+test("the panel of Programy is a dense place too", async () => {
+  await withPage(async (page) => {
+    const panel = await mountProgramPanel(page, newKnowingGame(), "programs");
+    assert.ok(panel.element.classList.contains("dense-place"));
+    await inAct(() => panel.dispose());
   });
 });
 

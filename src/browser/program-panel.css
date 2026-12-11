@@ -36,7 +36,7 @@
 .copy-heading {
   overflow-wrap: anywhere;
   margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -81,7 +81,7 @@
 .program-title {
   overflow-wrap: anywhere;
   margin: 0 0 var(--space-s);
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -244,7 +244,9 @@
  * and „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider space
  * before the line that begins the next. A row or a header that is open or under the pointer stands on
  * `highlight` with its text in `text`, the roles of its parts kept. Only the handle drags, which the
- * browser does by its own drag (D-270).
+ * browser does by its own drag (D-270). The collapser of a group (D-500, the shared control of
+ * styles.css) stands first in its header, and it alone folds the group; the condition of the header
+ * stands back by the collapser's width, under it, so that it starts where those of the rules do.
  *
  * The signs of the copy of a map run (D-308, D-309, D-310): at the left edge of every row and
  * header a bar of `--bar-width` says what the condition is — `positive` where it holds and the rule
@@ -441,6 +443,11 @@
   width: calc(var(--space-xl) + var(--space-xs) + var(--space-m));
 }
 
+/* The collapser's width and the gap after it, which the condition stands back by, under it. */
+.rule-list-header .rule-list-condition {
+  margin-left: calc(-1 * (var(--control-height-small) + var(--space-s)));
+}
+
 .rule-list-condition,
 .rule-sentence > .rule-line {
   margin-top: var(--space-2xs);
@@ -471,7 +478,8 @@
  * The text of a row or a header stands in an element of its own (`rule-list-body` in `rule-list.tsx`),
  * which takes a tap on the text apart from the buttons; in the computer layout it draws no box, so its
  * parts stand in the row as items of the row's own line, and the gaps and the spacer among the buttons
- * (`rule-list-gap`) are not drawn. The phone layout gives both a box (the block below).
+ * (`rule-list-gap`) are not drawn, nor is the cover behind a collapser. The phone layout gives the text
+ * and the cover a box (the block below), and draws no button of a row or header beside the collapser.
  */
 .rule-list-body {
   display: contents;
@@ -481,7 +489,20 @@
   display: none;
 }
 
-/* The arrows and „Usuń” of a row, the fold and „✕” of a header, at the end of the line. */
+/*
+ * The part of a header that holds its collapser and, in the phone layout, the cover behind it
+ * (`rule-list-fold` in `rule-list.tsx`); in the computer layout it draws no box, so the collapser
+ * stands in the header's own line, at its top.
+ */
+.rule-list-fold {
+  display: contents;
+}
+
+.rule-list-fold > .button.collapser {
+  align-self: flex-start;
+}
+
+/* The arrows and „Usuń” of a row, the arrows and „✕” of a header, at the end of the line. */
 .rule-list-controls {
   display: inline-flex;
   gap: var(--space-xs);
@@ -619,9 +640,9 @@
 }
 
 /*
- * At the right end of the heading the switch „Opisy” and „✕” (D-486, D-288): the switch, a shared button
- * selected in its group while on, before „✕”, which stays last; the two stand together on the line of
- * the heading, whose text breaks before them where the window is narrow.
+ * At the right end of the heading the switch „Opisy” and „✕” (D-486, D-288): the switch, the shared
+ * switch of a setting (D-501), before „✕”, which stays last; the two stand together on the line of the
+ * heading, whose text breaks before them where the window is narrow.
  */
 .rule-panel-top-controls {
   display: flex;
@@ -854,16 +875,17 @@
 /*
  * The rows and headers of the rule list in the phone layout (D-396, D-288, D-296): a row of a rule and
  * the header of a group are controls the keyboard reaches, so each holds the touch target of the
- * minimum high and wide. A row is its text alone, and a header its text and „▾”, which folds the
- * group: the arrows and „Usuń” of a rule and the arrows and „✕” of a group stand in its window (the bar
- * of the window, below), so no tap beside a row reaches a button that moves or deletes. Chromium gives a
- * tap that lands a few pixels from a button to that button unless an element that takes clicks and
- * holds no button lies under the finger, and passes over the header, which holds „▾”; so no part of a
- * row or a header outside its button is bare (D-306, D-296): the text is a box over the line, its
- * padding taking the row's own, and in a header the gap before „▾” (`rule-list-gap`, drawn only here)
- * stands between them. The rules stand set in under their header by a smaller step than in the
- * computer layout, the first column of a header's condition wider by that step, to keep the width of
- * the text at a page area 360 px wide. Nothing in a row is wider than the row.
+ * minimum high and wide. A row is its text alone, and a header its collapser and its text: the arrows
+ * and „Usuń” of a rule and the arrows and „✕” of a group stand in its window (the bar of the window,
+ * below), so no tap beside a row reaches a button that moves or deletes. Chromium gives a tap that
+ * lands a few pixels from a button to that button unless an element that takes clicks and holds no
+ * button lies under the finger, and passes over the header, which holds the collapser; so no part of a
+ * row or a header outside the collapser's touch field is bare (D-306, D-296): the text is a box over
+ * the line, its padding taking the row's own, and in a header it fills the height, and a cover behind
+ * the field (`rule-list-gap`, drawn only here) takes the rest of the collapser's column (D-500). The
+ * rules stand set in under their header by a smaller step than in the computer layout, the first
+ * column of a header's condition wider by that step, to keep the width of the text at a page area
+ * 360 px wide. Nothing in a row is wider than the row.
  *
  * The pick of the rule panel stands in two columns in every field, as the conditions do (D-290): four
  * to a line leave a cell about 70 px wide at a page area 360 px wide, too narrow for the word
@@ -899,44 +921,46 @@
     padding: var(--space-2xs) var(--space-xs) var(--space-xs);
   }
 
-  .rule-list-controls,
-  .rule-list-arrows {
-    gap: 0;
-  }
-
-  /* A row holds no button; a header its text and, at the end of its line, the gap and „▾”. */
-  .rule-list-row .rule-list-controls,
-  .rule-list-header .rule-list-arrows,
-  .rule-list-header .rule-list-spacer {
-    display: none;
-  }
-
-  /* The last two parts of a header's buttons: the gap before „✕” and „✕” itself, which stand in the window. */
-  .rule-list-header .rule-list-controls > :nth-last-child(-n + 2) {
+  /* The buttons of a row and of a header, which stand in the window. */
+  .rule-list-controls {
     display: none;
   }
 
   .rule-list-header .rule-list-body {
     flex: 1 1 0;
+    align-self: stretch;
+    align-content: center;
   }
 
   /*
-   * The gap and „▾” fill the height of the header, „▾” its text centred in it: in a header of two lines
-   * or more a strip above or below a centred „▾” would be bare, and Chromium gives a tap there to „▾”,
-   * folding the group where the player meant to open it (D-296).
+   * The collapser's column fills the height of the header, and a cover behind the collapser fills the
+   * column: a bare strip above or below the collapser's field would give a tap there to the
+   * collapser, folding the group where the player meant to open it (D-296). One cover as large as the
+   * column, not a strip on each side of the field: Chromium's touch adjustment gives a tap near the
+   * edge of a button to a clickable strip a few pixels high beside it.
    */
-  .rule-list-header .rule-list-controls {
-    flex: none;
+  .rule-list-fold {
+    display: flex;
+    position: relative;
     align-self: stretch;
-    align-items: stretch;
-    margin-left: 0;
+  }
+
+  .rule-list-fold > .button.collapser {
+    align-self: center;
   }
 
   .rule-list-gap {
     display: block;
-    flex: none;
-    align-self: stretch;
-    width: var(--space-xs);
+  }
+
+  .rule-list-fold > .rule-list-gap {
+    position: absolute;
+    inset: 0;
+    width: auto;
+  }
+
+  .rule-list-header .rule-list-condition {
+    margin-left: calc(-1 * var(--touch-target-min));
   }
 
   .rule-list-rules,

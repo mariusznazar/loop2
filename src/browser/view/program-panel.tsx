@@ -557,6 +557,7 @@ function RunHead({
           options={programListOptions(state)}
           value={value}
           selectRef={list}
+          dense
           onChange={(event) =>
             actions.show(
               event.target.value === COPY_VALUE
@@ -570,6 +571,7 @@ function RunHead({
         <ReactButton
           text="Przełącz postać na ten program"
           kind="destructive"
+          variant="small"
           onClick={() => {
             actions.switchProgram(switchTo);
             // The button is gone now; focus goes to the list.
@@ -578,11 +580,16 @@ function RunHead({
         />
       )}
       <div className="program-actions">
-        <ReactButton text="Nowy program" onClick={actions.createProgram} />
+        <ReactButton
+          text="Nowy program"
+          variant="small"
+          onClick={actions.createProgram}
+        />
         {copyShown ? null : (
           <>
             <ReactButton
               text="Zmień nazwę"
+              variant="small"
               buttonRef={renameButton}
               onClick={onRename}
             />
@@ -590,6 +597,7 @@ function RunHead({
             <ReactButton
               text="Usuń"
               kind="destructive"
+              variant="small"
               buttonRef={deleteButton}
               disabled={state.programs.length === 1}
               onClick={onRemove}
@@ -608,6 +616,8 @@ function RunHead({
             {owner ? (
               <ReactButton
                 text="Zapisz w programie"
+                kind="main"
+                variant="small"
                 disabled={!unsaved}
                 onClick={() => {
                   actions.saveCopy();
@@ -618,6 +628,7 @@ function RunHead({
             ) : null}
             <ReactButton
               text="Zapisz jako nowy program"
+              variant="small"
               disabled={!unsaved}
               onClick={onSaveNew}
             />
@@ -625,6 +636,7 @@ function RunHead({
               <ReactButton
                 text="Porzuć zmiany"
                 kind="destructive"
+                variant="small"
                 disabled={!unsaved}
                 onClick={() => {
                   actions.discardCopy();
@@ -659,7 +671,7 @@ function RunHead({
             onChange={(event) => onNameChange(event.target.value)}
             inputRef={nameInput}
           />
-          <ReactButton text="Zapisz" onClick={onSaveName} />
+          <ReactButton text="Zapisz" variant="small" onClick={onSaveName} />
         </div>
       )}
       {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
@@ -912,7 +924,8 @@ export function createProgramPanel(
   endQuestion: EndQuestionSource | null = null,
 ): ProgramPanel {
   const element = document.createElement("section");
-  element.className = "program-panel";
+  // A dense place: a card on it or inside it takes the dense padding (styles.css).
+  element.className = "program-panel dense-place";
   const root = createRoot(element);
   let state: GameState | null = null;
   let shown: ShownProgram = { kind: "saved", programId: 1 };
