@@ -1757,6 +1757,7 @@ test("a name empty once trimmed creates nothing and says „Wpisz imię postaci.
 // or drawn as another look than the secondary action (D-275).
 test("„+ nowa postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
   // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action"
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle"
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(2)));
     const list = page.root.querySelector(".team-list");
