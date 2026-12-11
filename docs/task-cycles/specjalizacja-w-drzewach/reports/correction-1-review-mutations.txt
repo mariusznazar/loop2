@@ -1,0 +1,27 @@
+bite-minus-zero: exit 1; 
+✖ a creature's blow that takes no health reads as a blocked blow, with no number (1.003ms)
+✖ failing tests:
+✖ a creature's blow that takes no health reads as a blocked blow, with no number (1.003ms)
+bite-always-blocked: exit 1; 
+✖ a resolved encounter lists both actions and ends with its result (1.1206ms)
+✖ a turn of „Ucisk” reads „Mag uciska ranę” with the mage's health after the turn cut down to a whole number as the body row writes it, and no creature's health (0.2875ms)
+✖ a turn of „Ucisk” that refilled an empty pocket reads the refill of the pocket before its turn (0.3312ms)
+✖ a strike that refilled the empty main hand reads „Mag bierze {przedmiot} z plecaka do ręki” with the item the strike names, before the strike (0.2308ms)
+✖ a strike that broke its weapon reads „{Przedmiot} pękł” right after the strike, before the result (0.6183ms)
+shield-ignores-weakened: exit 1; 
+✖ a weakening of „Podcięcie” and a shield of 2 leave a wolf's blow of 7 at 3 (1.5063ms)
+✖ failing tests:
+✖ a weakening of „Podcięcie” and a shield of 2 leave a wolf's blow of 7 at 3 (1.5063ms)
+no-floor: exit 1; 
+✖ every walking action with both ranks of Długi krok lasts at least one minute on a step of 3 minutes (1.4021ms)
+✖ a gathering shortened by a toporek lasts at least one game minute (0.2718ms)
+✖ a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches, and the making never lasts under one minute (0.2348ms)
+✖ failing tests:
+✖ every walking action with both ranks of Długi krok lasts at least one minute on a step of 3 minutes (1.4021ms)
+three-ranks: exit 1; 
+✖ the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank (2.3419ms)
+✖ a branch with a number gives its value with no step bought and each step in turn with its value and price, and a branch without one gives none (0.6244ms)
+✖ failing tests:
+✖ the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank (2.3419ms)
+✖ a branch with a number gives its value with no step bought and each step in turn with its value and price, and a branch without one gives none (0.6244ms)
+rebuilt at head: 0

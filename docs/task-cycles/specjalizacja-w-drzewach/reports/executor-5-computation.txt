@@ -1,0 +1,16 @@
+Liczby: Zwinny odskok: 1 st., ceny 2, od poziomu 1; Kontra: 2 st., ceny 2, 2, od poziomu 4, 2 obrażenia na stopień; progi Uniku 4, 15, 35, 65 (4 punkty).
+Największa liczba stopni strony „Odskocz”: 2. Broń z danych: patyk 6, tłuk 12, kamienny nóż 8, włócznia 14, nóż z kła 10.
+
+Strata zdrowia (ze 100), bez tarczy. Z = stopnie „Zwinnego odskoku”, K = „Kontry”; przy broni M = „Mocniejszy cios”, P = „Parowanie” (podział, który traci najmniej).
+
+| Stworzenie | Stopnie | Sam „Odskocz” (każdy układ) | patyk | tłuk | kamienny nóż | włócznia | nóż z kła | Najlepsza broń | Warunek |
+|---|---|---|---|---|---|---|---|---|---|
+| wilk | 1 | Z0+K1: 23; Z1+K0: nie pokonuje (traci 46) | 17 (M0+P1) | 12 (M0+P1) | 14 (M1+P0) | 12 (M0+P1) | 12 (M0+P1) | tłuk 12 | trzyma |
+| wilk | 2 | Z0+K2: 15; Z1+K1: 15 | 13 (M0+P2) | 10 (M0+P2) | 12 (M1+P1) | 7 (M2+P0) | 10 (M0+P2) | włócznia 7 | trzyma |
+| niedźwiedź | 1 | Z0+K1: ginie; Z1+K0: ginie | ginie | 60 (M1+P0) | 84 (M1+P0) | 52 (M0+P1) | 72 (M0+P1) | włócznia 52 | trzyma |
+| niedźwiedź | 2 | Z0+K2: ginie; Z1+K1: ginie | 84 (M2+P0) | 52 (M0+P2) | 72 (M1+P1) | 44 (M0+P2) | 60 (M0+P2) | włócznia 44 | trzyma |
+| lis | 1 | Z0+K1: 59; Z1+K0: nie pokonuje (traci 86) | 38 (M0+P1) | 20 (M0+P1) | 32 (M0+P1) | 20 (M0+P1) | 24 (M1+P0) | tłuk 20 | trzyma |
+| lis | 2 | Z0+K2: 32; Z1+K1: 42 | 28 (M0+P2) | 16 (M0+P2) | 24 (M0+P2) | 16 (M0+P2) | 20 (M0+P2) | tłuk 16 | trzyma |
+
+Strata najlepszej broni przy jednej sztuce bez zapasu a przy zapasie 5 sztuk w plecaku: ta sama w każdym wierszu.
+Warunek trzyma się w każdym wierszu.

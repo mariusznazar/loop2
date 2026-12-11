@@ -1,0 +1,269 @@
+01:42:50 (38536) INFO ProjectReader Found 2 of 836 file(s) to be mutated.
+01:42:50 (38536) INFO Instrumenter Instrumented 2 source file(s) with 30 mutant(s)
+01:42:52 (38536) INFO ConcurrencyTokenProvider Creating 4 test runner process(es).
+01:42:53 (38536) INFO Sandbox Running build command "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json" in ".runs\review-correction-1\wt\.stryker-tmp\sandbox-hwg0Li".
+01:42:54 (38536) INFO DryRunExecutor Starting initial test run (tap test runner with "perTest" coverage analysis). This may take a while.
+01:44:14 (38536) INFO DryRunExecutor Initial test run succeeded. Ran 103 tests in 1 minute and 19 seconds (net 69802.1172 ms, overhead 9738.882800000007 ms).
+
+All tests
+  acceptance.test.mjs
+    ✘ tests/sim/acceptance.test.mjs (covered 0)
+  action-targets.test.mjs
+    ✘ tests/sim/action-targets.test.mjs (covered 0)
+  actions.test.mjs
+    ✘ tests/sim/actions.test.mjs (covered 0)
+  body.test.mjs
+    ✘ tests/sim/body.test.mjs (covered 0)
+  campfire.test.mjs
+    ✘ tests/sim/campfire.test.mjs (covered 0)
+  catalog-food-fire.test.mjs
+    ✘ tests/sim/catalog-food-fire.test.mjs (covered 0)
+  catalog-loot-weapons.test.mjs
+    ✓ tests/sim/catalog-loot-weapons.test.mjs (killed 4)
+  catalog-maps.test.mjs
+    ✘ tests/sim/catalog-maps.test.mjs (covered 0)
+  catalog-wearables.test.mjs
+    ✘ tests/sim/catalog-wearables.test.mjs (covered 0)
+  catch-up.test.mjs
+    ✓ tests/sim/catch-up.test.mjs (killed 6)
+  character-maps.test.mjs
+    ✘ tests/sim/character-maps.test.mjs (covered 0)
+  cheaper-spells.test.mjs
+    ✘ tests/sim/cheaper-spells.test.mjs (covered 0)
+  clothing.test.mjs
+    ~ tests/sim/clothing.test.mjs (covered 25)
+  combat-spells.test.mjs
+    ✓ tests/sim/combat-spells.test.mjs (killed 5)
+  combat.test.mjs
+    ✓ tests/sim/combat.test.mjs (killed 3)
+  completion.test.mjs
+    ✘ tests/sim/completion.test.mjs (covered 0)
+  condition-tree.test.mjs
+    ✘ tests/sim/condition-tree.test.mjs (covered 0)
+  conditions.test.mjs
+    ✘ tests/sim/conditions.test.mjs (covered 0)
+  content-revision.test.mjs
+    ✘ tests/sim/content-revision.test.mjs (covered 0)
+  copy-actions.test.mjs
+    ✘ tests/sim/copy-actions.test.mjs (covered 0)
+  copy.test.mjs
+    ✘ tests/sim/copy.test.mjs (covered 0)
+  counter.test.mjs
+    ✓ tests/sim/counter.test.mjs (killed 5)
+  craft-and-tend.test.mjs
+    ~ tests/sim/craft-and-tend.test.mjs (covered 25)
+  data.test.mjs
+    ✘ tests/sim/data.test.mjs (covered 0)
+  dead-zone-program.test.mjs
+    ~ tests/sim/dead-zone-program.test.mjs (covered 25)
+  death.test.mjs
+    ✘ tests/sim/death.test.mjs (covered 0)
+  deeper-branches.test.mjs
+    ✘ tests/sim/deeper-branches.test.mjs (covered 0)
+  descriptions.test.mjs
+    ✘ tests/sim/descriptions.test.mjs (covered 0)
+  discovery.test.mjs
+    ~ tests/sim/discovery.test.mjs (covered 25)
+  drop.test.mjs
+    ✘ tests/sim/drop.test.mjs (covered 0)
+  eating-time.test.mjs
+    ✘ tests/sim/eating-time.test.mjs (covered 0)
+  encounters.test.mjs
+    ~ tests/sim/encounters.test.mjs (covered 30)
+  first-map-balance.test.mjs
+    ✘ tests/sim/first-map-balance.test.mjs (covered 0)
+  flow.test.mjs
+    ✘ tests/sim/flow.test.mjs (covered 0)
+  fox.test.mjs
+    ~ tests/sim/fox.test.mjs (covered 22)
+  gather.test.mjs
+    ✘ tests/sim/gather.test.mjs (covered 0)
+  gear-acts.test.mjs
+    ✘ tests/sim/gear-acts.test.mjs (covered 0)
+  gear-combat-wear.test.mjs
+    ~ tests/sim/gear-combat-wear.test.mjs (covered 25)
+  gear-combat.test.mjs
+    ~ tests/sim/gear-combat.test.mjs (covered 25)
+  gear-condition.test.mjs
+    ✘ tests/sim/gear-condition.test.mjs (covered 0)
+  gear-pieces.test.mjs
+    ✘ tests/sim/gear-pieces.test.mjs (covered 0)
+  gear-state.test.mjs
+    ✘ tests/sim/gear-state.test.mjs (covered 0)
+  gear-transfer.test.mjs
+    ✘ tests/sim/gear-transfer.test.mjs (covered 0)
+  gear-wear.test.mjs
+    ✘ tests/sim/gear-wear.test.mjs (covered 0)
+  hatchet-gathering.test.mjs
+    ✘ tests/sim/hatchet-gathering.test.mjs (covered 0)
+  hatchet.test.mjs
+    ✘ tests/sim/hatchet.test.mjs (covered 0)
+  held-items.test.mjs
+    ✘ tests/sim/held-items.test.mjs (covered 0)
+  hex.test.mjs
+    ✘ tests/sim/hex.test.mjs (covered 0)
+  hints.test.mjs
+    ✘ tests/sim/hints.test.mjs (covered 0)
+  item-at-least.test.mjs
+    ✘ tests/sim/item-at-least.test.mjs (covered 0)
+  joined-program.test.mjs
+    ~ tests/sim/joined-program.test.mjs (covered 25)
+  judging-record.test.mjs
+    ✘ tests/sim/judging-record.test.mjs (covered 0)
+  judging.test.mjs
+    ~ tests/sim/judging.test.mjs (covered 25)
+  layout.test.mjs
+    ✘ tests/sim/layout.test.mjs (covered 0)
+  loop-record.test.mjs
+    ✘ tests/sim/loop-record.test.mjs (covered 0)
+  loop.test.mjs
+    ✘ tests/sim/loop.test.mjs (covered 0)
+  loot.test.mjs
+    ~ tests/sim/loot.test.mjs (covered 25)
+  map-card.test.mjs
+    ✘ tests/sim/map-card.test.mjs (covered 0)
+  new-account-first-pass.test.mjs
+    ✘ tests/sim/new-account-first-pass.test.mjs (covered 0)
+  otulina.test.mjs
+    ~ tests/sim/otulina.test.mjs (covered 25)
+  piece-wear.test.mjs
+    ~ tests/sim/piece-wear.test.mjs (covered 25)
+  pieces-run.test.mjs
+    ~ tests/sim/pieces-run.test.mjs (covered 25)
+  pieces-transfer.test.mjs
+    ~ tests/sim/pieces-transfer.test.mjs (covered 22)
+  pieces.test.mjs
+    ✘ tests/sim/pieces.test.mjs (covered 0)
+  pressure.test.mjs
+    ~ tests/sim/pressure.test.mjs (covered 25)
+  previous-programs.test.mjs
+    ✘ tests/sim/previous-programs.test.mjs (covered 0)
+  program-counts.test.mjs
+    ✘ tests/sim/program-counts.test.mjs (covered 0)
+  program-list.test.mjs
+    ✘ tests/sim/program-list.test.mjs (covered 0)
+  program.test.mjs
+    ✘ tests/sim/program.test.mjs (covered 0)
+  purity.test.mjs
+    ✘ tests/sim/purity.test.mjs (covered 0)
+  random.test.mjs
+    ✘ tests/sim/random.test.mjs (covered 0)
+  repertoire.test.mjs
+    ✘ tests/sim/repertoire.test.mjs (covered 0)
+  rozblysk.test.mjs
+    ~ tests/sim/rozblysk.test.mjs (covered 25)
+  rule-signs.test.mjs
+    ~ tests/sim/rule-signs.test.mjs (covered 25)
+  run-record.test.mjs
+    ~ tests/sim/run-record.test.mjs (covered 22)
+  saved-game-pieces.test.mjs
+    ~ tests/sim/saved-game-pieces.test.mjs (covered 25)
+  saved-game-spells-cast.test.mjs
+    ~ tests/sim/saved-game-spells-cast.test.mjs (covered 25)
+  saved-game-spells.test.mjs
+    ~ tests/sim/saved-game-spells.test.mjs (covered 25)
+  saved-game-suppression.test.mjs
+    ~ tests/sim/saved-game-suppression.test.mjs (covered 25)
+  saved-game-tiers.test.mjs
+    ~ tests/sim/saved-game-tiers.test.mjs (covered 30)
+  saved-game.test.mjs
+    ~ tests/sim/saved-game.test.mjs (covered 22)
+  sense-renew.test.mjs
+    ✘ tests/sim/sense-renew.test.mjs (covered 0)
+  shield.test.mjs
+    ✓ tests/sim/shield.test.mjs (killed 2)
+  skills.test.mjs
+    ~ tests/sim/skills.test.mjs (covered 30)
+  spells-actions.test.mjs
+    ✘ tests/sim/spells-actions.test.mjs (covered 0)
+  spells-data.test.mjs
+    ✘ tests/sim/spells-data.test.mjs (covered 0)
+  spells-discovery.test.mjs
+    ✘ tests/sim/spells-discovery.test.mjs (covered 0)
+  streak.test.mjs
+    ✘ tests/sim/streak.test.mjs (covered 0)
+  suppression-effects.test.mjs
+    ~ tests/sim/suppression-effects.test.mjs (covered 25)
+  suppression-reasons.test.mjs
+    ✘ tests/sim/suppression-reasons.test.mjs (covered 0)
+  suppression.test.mjs
+    ~ tests/sim/suppression.test.mjs (covered 25)
+  take-back.test.mjs
+    ✘ tests/sim/take-back.test.mjs (covered 0)
+  team.test.mjs
+    ✘ tests/sim/team.test.mjs (covered 0)
+  tending.test.mjs
+    ✘ tests/sim/tending.test.mjs (covered 0)
+  tiers.test.mjs
+    ✘ tests/sim/tiers.test.mjs (covered 0)
+  time.test.mjs
+    ✘ tests/sim/time.test.mjs (covered 0)
+  traits.test.mjs
+    ✘ tests/sim/traits.test.mjs (covered 0)
+  tree-entry.test.mjs
+    ✘ tests/sim/tree-entry.test.mjs (covered 0)
+  trip.test.mjs
+    ✘ tests/sim/trip.test.mjs (covered 0)
+  weakening.test.mjs
+    ✓ tests/sim/weakening.test.mjs (killed 1)
+  weapon-wear-runs.test.mjs
+    ~ tests/sim/weapon-wear-runs.test.mjs (covered 22)
+  weapon-wear.test.mjs
+    ~ tests/sim/weapon-wear.test.mjs (covered 30)
+  world.test.mjs
+    ✘ tests/sim/world.test.mjs (covered 0)
+
+[Survived] ConditionalExpression
+src/browser/sim/combat.ts:159:5
+-       Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
++       true;
+Tests ran:
+    tests/sim/combat-spells.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/counter.test.mjs
+  and 6 more tests!
+
+
+[Survived] EqualityOperator
+src/browser/sim/combat.ts:159:5
+-       Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
++       Math.min(fight.pendingReduction, creature.strikeDamage) >= 0;
+Tests ran:
+    tests/sim/combat-spells.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/counter.test.mjs
+  and 6 more tests!
+
+
+[Survived] MethodExpression
+src/browser/sim/combat.ts:159:5
+-       Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
++       Math.max(fight.pendingReduction, creature.strikeDamage) > 0;
+Tests ran:
+    tests/sim/combat-spells.test.mjs
+    tests/sim/combat.test.mjs
+    tests/sim/counter.test.mjs
+  and 6 more tests!
+
+
+[Survived] BooleanLiteral
+src/browser/sim/combat.ts:166:21
+-         pendingDodge: false,
++         pendingDodge: true,
+Tests ran:
+    tests/sim/catalog-loot-weapons.test.mjs
+    tests/sim/catch-up.test.mjs
+    tests/sim/clothing.test.mjs
+  and 34 more tests!
+
+
+Ran 7.87 tests per mutant on average.
+-----------|------------------|----------|-----------|------------|----------|----------|
+           | % Mutation score |          |           |            |          |          |
+File       |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+-----------|--------|---------|----------|-----------|------------|----------|----------|
+All files  |  86.67 |   86.67 |       26 |         0 |          4 |        0 |        0 |
+ combat.ts |  86.67 |   86.67 |       26 |         0 |          4 |        0 |        0 |
+-----------|--------|---------|----------|-----------|------------|----------|----------|
+01:45:52 (38536) INFO JsonReporter Your report can be found at: file:///.runs/review-correction-1/wt/.runs/stryker/mutation.json
+01:45:52 (38536) INFO MutationTestExecutor Done in 3 minutes and 3 seconds.

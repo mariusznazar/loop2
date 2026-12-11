@@ -1,0 +1,21 @@
+diff --git a/guidelines/styleguide-browser-view.md b/guidelines/styleguide-browser-view.md
+index 96dded43..f0c9c84e 100644
+--- a/guidelines/styleguide-browser-view.md
++++ b/guidelines/styleguide-browser-view.md
+@@ -1458,9 +1458,14 @@ wtedy nad „Umiejętnościami” prawego.
+   a klawiatura dochodzi do zwijaka, który robi to samo Enterem albo Spacją, jak każdy przycisk. Stany
+   zwijaka podaje reguła States of shared controls: error, empty i loading go nie dotyczą, bo nie ma
+   wpisu, listy i nie czeka na serwer. Każde wejście na ekran zaczyna ze zwiniętymi drzewami.
+-- Gałąź rozwiniętego drzewa: jej słowa w `text` i „Kup” jako zwykły wspólny przycisk, wyłączony, gdy
+-  brak punktów, gałąź jest pełna albo przejście ręczne trwa, ani nie czekając w pauzie, ani się nie
++- Gałąź rozwiniętego drzewa: jej słowa w `text`, a obok nich dwa zwykłe wspólne przyciski, „Kup” i
++  „Cofnij” (D-199, D-492). „Kup” jest wyłączone, gdy brak punktów, gałąź jest pełna, poziom drzewa
++  nie sięga jej poziomu (D-494) albo przejście ręczne trwa, ani nie czekając w pauzie, ani się nie
+   skończywszy (D-199, D-200); przy przejściu, które czeka albo się skończyło, „Kup” działa (D-287).
++  „Cofnij” stoi przy każdej gałęzi, także przy takiej, której stopnia nie kupiono, i jest wyłączone
++  przy gałęzi bez kupionego stopnia oraz wszędzie tam, gdzie gra odmawia kupna (D-200): zdejmuje
++  ostatni kupiony stopień i zwraca punkty, których ten stopień kosztował, bez innego kosztu. W układzie
++  telefonu „Kup” i „Cofnij” trzymają cel dotyku `--touch-target-min`, a nic nie przewija się w bok.
+ - Ekran nie wnosi nowej roli, wartości tokenu ani znaczenia roli.
+ 
+ ### Program editor
