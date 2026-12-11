@@ -163,7 +163,8 @@ function DokadGroup({
   return (
     <section className="maps-catalog-region">
       <h3 className="maps-catalog-region-header section-heading">
-        {region.header}
+        {region.region}{" "}
+        <span className="maps-catalog-region-count">{region.count}</span>
       </h3>
       <ul className="maps-list-items" aria-label={region.header}>
         {region.rows.map((row) => (
@@ -197,7 +198,8 @@ function PostepGroup({ region }: { region: PostepRegion }) {
   return (
     <section className="maps-catalog-region">
       <h3 className="maps-catalog-region-header section-heading">
-        {region.header}
+        {region.region}{" "}
+        <span className="maps-catalog-region-count">{region.count}</span>
       </h3>
       <ul className="maps-list-items" aria-label={region.header}>
         {region.rows.map((row) => (

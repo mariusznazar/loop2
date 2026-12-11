@@ -74,7 +74,8 @@
  * A region of „Dokąd” and „Postęp”, a resource of „Co daje”: a thin `divider` line above and the heading of
  * a section (`.section-heading`). In „Co daje” the header holds the icon of the resource, its name and, at
  * the right, how many maps give it, a count beside the heading, so in `text-secondary` at the size of a
- * label.
+ * label. In „Dokąd” and „Postęp” the count of the solved maps ends the heading after the name, in the
+ * same colour and size.
  */
 .maps-catalog-region {
   border-top: var(--frame-width) solid var(--divider);
@@ -90,6 +91,12 @@
 .maps-catalog-group-count {
   margin-left: auto;
   padding-right: var(--space-s);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
+}
+
+.maps-catalog-region-count {
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-body);
   color: var(--text-secondary);

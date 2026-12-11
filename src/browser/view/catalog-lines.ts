@@ -65,14 +65,15 @@ export type CatalogResourceRow = {
 };
 
 /**
- * A region of „Dokąd”: the region, its header, the rows above the row that folds the solved maps, and the
- * solved maps under that row. The rows above it are the open maps and, while the solved maps stand
+ * A region of „Dokąd”: the region, its header, the counter that ends the header, the rows above the row
+ * that folds the solved maps, and the solved maps under that row. The rows above it are the open maps and, while the solved maps stand
  * folded, the picked map where it is one of them, so that its row is seen (D-331); `expanded` is the
  * state to draw, which the player sets (D-325).
  */
 export type DokadRegion = {
   region: RegionName;
   header: string;
+  count: string;
   rows: CatalogMapRow[];
   solved: {
     text: string;
@@ -81,9 +82,14 @@ export type DokadRegion = {
   } | null;
 };
 
-/** A region of „Postęp”: its header, its maps, and one empty place without a name per map not yet opened. */
+/**
+ * A region of „Postęp”: the region, its header, the counter that ends the header, its maps, and one empty
+ * place without a name per map not yet opened.
+ */
 export type PostepRegion = {
+  region: RegionName;
   header: string;
+  count: string;
   rows: CatalogMapRow[];
   empty: number;
 };
@@ -253,11 +259,11 @@ function matches(context: Context, id: MapId): boolean {
   );
 }
 
-/** The header of a region: its name and the solved maps over all its maps in the data (D-325). */
-function regionHeader(context: Context, region: RegionName): string {
+/** The counter of a region's header: the solved maps over all its maps in the data, after „·” (D-325). */
+function regionCount(context: Context, region: RegionName): string {
   const all = context.all.filter((id) => context.maps[id].region === region);
   const solved = all.filter((id) => context.solved.has(id)).length;
-  return `${region} · ${solved} z ${all.length}`;
+  return `· ${solved} z ${all.length}`;
 }
 
 /** The shown maps of each region that has any, in the order of the regions given. */
@@ -294,9 +300,11 @@ function dokadRegion(
       ? folding.unfolded.includes(region)
       : !folding.foldedInSearch.includes(region);
   const pinned = expanded ? [] : solved.filter((row) => row.selected);
+  const count = regionCount(context, region);
   return {
     region,
-    header: regionHeader(context, region),
+    header: `${region} ${count}`,
+    count,
     rows: [...open, ...pinned],
     solved:
       solved.length === 0
@@ -318,8 +326,11 @@ function postepRegion(
   const notOpened = context.all.filter(
     (id) => context.maps[id].region === region && !context.open.has(id),
   ).length;
+  const count = regionCount(context, region);
   return {
-    header: regionHeader(context, region),
+    region,
+    header: `${region} ${count}`,
+    count,
     rows: maps.map((id) => mapRow(context, id)),
     empty: context.query === "" ? notOpened : 0,
   };

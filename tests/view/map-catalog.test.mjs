@@ -283,9 +283,10 @@ test("the solved maps of a region stand folded under one row with the collapser 
 });
 
 // Catches a region header left in the grey of labels, with no belt or not in the size of a section's
-// heading, in any of the three views, a count of „Co daje” in the colour of the heading, a region drawn as
-// a card inside the block of the catalog, and the row „{n} rozwiązane” drawn as a section.
-test("each region header of every view stands as a section heading with no card of its own, the count of a group in text-secondary, and the row of the solved maps is no heading", async () => {
+// heading, in any of the three views, a count beside the heading, that of „Co daje” or that ending a
+// region header of „Dokąd” or „Postęp”, in the colour of the heading, a region drawn as a card inside the
+// block of the catalog, and the row „{n} rozwiązane” drawn as a section.
+test("each region header of every view stands as a section heading with no card of its own, the count beside it in text-secondary, and the row of the solved maps is no heading", async () => {
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
   await withPage(async (page) => {
@@ -312,8 +313,25 @@ test("each region header of every view stands as a section heading with no card 
         );
         assert.equal(heading.closest(".card"), null, "no card of its own");
       }
-      for (const count of all(page.root, ".maps-catalog-group-count"))
+      const counts = all(
+        page.root,
+        ".maps-catalog-group-count, .maps-catalog-region-count",
+      );
+      assert.equal(counts.length, headings.length, label);
+      for (const count of counts) {
         assert.equal(declared(count, "color"), "var(--text-secondary)");
+        assert.ok(
+          headings.some((heading) => heading.contains(count)),
+          label,
+        );
+      }
+      if (label !== "Co daje")
+        for (const heading of headings)
+          assert.equal(
+            heading.nextElementSibling.getAttribute("aria-label"),
+            heading.textContent,
+            "the list is named by the words of the header, as before the count had a colour of its own",
+          );
     }
     await press(tab(page.root, "Dokąd"));
     const row = foldRow(page.root);
