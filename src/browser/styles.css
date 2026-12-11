@@ -282,8 +282,8 @@ header .failure-line {
  * map run, whose picture is 336 px wide (D-349), loses at most 32 px of it to its crop in a window with a page
  * area 360 px wide: the mage at the right edge ends on column 319 of 336 (`SCENE.rightEdgeX` in
  * src/browser/sim/data/scene.ts), so 304 px must stay. The world area then holds 360 - 2 × 8 (the page) -
- * 2 × (12 + 1) (the area and its frame) = 318 px; the place of the scene takes the area's side padding of
- * 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
+ * 2 × (12 + 1) (the area, a card of a dense place, and its frame) = 318 px; the place of the scene takes
+ * the area's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
  * its items and „Konto” onto as many lines as the width needs.
  */
 @media (width < 1280px) {
@@ -385,10 +385,10 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * ten looks beside the plain one: the destructive button, the button in `positive`, the button
+ * eleven looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
- * cell of the body row, the tile of a slot of the gear, the dashed button and the collapser, each
- * below, and the main look of the button that sends a form or is of the kind `main`; the bar of tabs
+ * cell of the body row, the tile of a slot of the gear, the dashed button, the collapser and the
+ * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
  * and the switch of a setting are controls of their own, below too.
  */
 .button,
