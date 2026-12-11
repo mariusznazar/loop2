@@ -3217,15 +3217,16 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
       childrenOf(byClass(root, "chest-list")[0]).map(
         (item) => item.textContent,
       );
-    const heading = () =>
-      byClass(root, "chest-list")[0].parentElement.children[0].textContent;
+    // The counter under the name of the tab „Skrzynka”, which follows the chest (D-184).
+    const counter = () =>
+      byClass(byClass(root, "headquarters")[0], "tab-counter")[1].textContent;
     assert.deepEqual(chestText(), ["patyk: 7"]);
-    assert.ok(heading().startsWith("Skrzynka 7/"));
+    assert.ok(counter().startsWith("7 / "));
 
     // Ola's start takes three sticks out of the chest.
     await startLoopOf(root, "Ola");
     assert.deepEqual(chestText(), ["patyk: 4"]);
-    assert.ok(heading().startsWith("Skrzynka 4/"));
+    assert.ok(counter().startsWith("4 / "));
     assert.equal(rowOf(root, "Ala"), row, "the row is the same element");
     assert.equal(buttonNamed(row, "Zatrzymaj"), stop);
     assert.equal(whoOf(root, "Ala"), who, "the block is the same element");
@@ -3849,9 +3850,10 @@ function reported(rest = {}) {
   };
 }
 
-// Catches the row of the report missing or placed under „Drużyna”, its sentence missing, and a line
+// Catches the row of the report missing or placed under the tabs, its sentence missing, and a line
 // standing anywhere but in its character's card, with the name before it.
-test("a game built from a state with a report shows the sentence above „Drużyna” and each line in its character's card", async () => {
+test("a game built from a state with a report shows the sentence above the tabs and each line in its character's card", async () => {
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   await onPage(async ({ root }) => {
@@ -3877,11 +3879,13 @@ test("a game built from a state with a report shows the sentence above „Druży
     ]);
     assert.deepEqual(linesOf("Ala"), [["5 min · skrzynka: patyk +3", false]]);
     const [headquarters] = byClass(root, "headquarters");
-    const sections = childrenOf(headquarters).filter((child) =>
-      child.classList.contains("headquarters-section"),
+    const parts = childrenOf(headquarters);
+    assert.equal(
+      parts[parts.indexOf(section) + 1].classList.contains("headquarters-body"),
+      true,
+      "above the tabs",
     );
-    assert.equal(sections[0], section, "above the team's section");
-    assert.equal(sections[1].children[0].textContent, "Drużyna");
+    assert.ok(byClass(parts[parts.indexOf(section) + 1], "tab-bar")[0]);
     await inAct(() => view.dispose());
   });
 });
@@ -4569,7 +4573,8 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
     assert.deepEqual(
       tagged(byClass(root, "headquarters")[0], "button")
         .filter(
-          (button) => shown(button) && !button.closest(".credits-section"),
+          (button) =>
+            shown(button) && !button.closest(".tabs, .headquarters-credits"),
         )
         .map((button) => button.textContent),
       ["+ postać"],
@@ -5605,8 +5610,14 @@ test("the card stands alone in the page's body, and the screens before and after
     assert.equal(tagged(root, "footer").length, 0, "no footer over the game");
     assert.equal(
       byClass(root, "credits-section").length,
-      1,
-      "the game holds its one folded section of credits, on Siedziba",
+      0,
+      "the game holds no folded section of credits: that stands on the login card alone",
+    );
+    assert.ok(
+      tagged(root, "button").some(
+        (button) => button.textContent === "Autorzy grafiki",
+      ),
+      "Siedziba holds the link that opens the credits in a window",
     );
     assert.equal(tagged(root, "details").length, 0, "no details element");
   });

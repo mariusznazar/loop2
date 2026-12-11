@@ -1,7 +1,11 @@
 /**
  * The entry of the screen Siedziba in the registry of screens (D-280): the headquarters alone, built
  * once and hidden while another screen shows. Its acts go to the store, the reading of the clock
- * made first where the act depends on real time. Nothing here runs when the module is imported.
+ * made first where the act depends on real time. The screen lives as long as the page does, so its
+ * entering and its leaving come through the registry's hooks: `placed` tells it that Siedziba shows, and
+ * where Siedziba did not show before, that is an entering, which opens the tab „Drużyna” (D-502); `leave`
+ * tells it that the player goes to another screen, which closes what stands open. Showing Siedziba again
+ * on Siedziba is neither. Nothing here runs when the module is imported.
  */
 import { createCharacter } from "../sim/game.js";
 import { closeAwayReport, stopLoop, takeLoopPractice } from "../sim/loop.js";
@@ -51,8 +55,23 @@ export function createHeadquartersEntry(
       section.className = "screen headquarters-screen";
       section.tabIndex = -1;
       section.append(headquarters.element);
+      /** Whether Siedziba is the screen that shows, as the registry last told this instance. */
+      let shown = false;
       return {
         element: section,
+        placed(screen) {
+          if (screen.kind !== "headquarters") {
+            shown = false;
+            return;
+          }
+          if (shown) return;
+          shown = true;
+          headquarters.enter();
+        },
+        leave() {
+          shown = false;
+          headquarters.leave();
+        },
         drawResult: () => headquarters.update(props()),
         // Real time passes with no change of the game state: the resurrection lines of the screen
         // that shows are rewritten at the moment read (D-217).

@@ -1,7 +1,8 @@
 /*
- * The stylesheet of the screen Siedziba (D-421): the picture band at the top, the sections „Drużyna” and
- * „Skrzynka”, the cards of the team and the chest, the report on earning loops and the tile „+ postać”.
- * The folded credits at its foot stand in credits.css. The frames of the characters and the fire of the
+ * The stylesheet of the screen Siedziba (D-421): the picture band at the top, the title with its sentence,
+ * the tabs „Drużyna” and „Skrzynka” with the card of each, the cards of the team and the chest, the report
+ * on earning loops, the tile „+ postać” and the link „Autorzy grafiki” at the foot. The window of the
+ * credits and the folded credits of the login card stand in credits.css. The frames of the characters and the fire of the
  * picture band (`.camp-member img`, `.camp-fire img`) are animated by a rule that stands whole in styles.css, beside
  * the frames of the scene's sprites, because one selector list holds both. The page links this file
  * after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
@@ -84,9 +85,9 @@
 }
 
 /*
- * The screen under the picture band: its title, the report on earning loops and the cards „Drużyna”
- * and „Skrzynka” one under the other, apart by the gap of the cards, with no block round them; the card
- * and the headings of the sections stand in styles.css.
+ * The screen under the picture band: its title with its sentence, the report on earning loops and the
+ * tabs with the card of the chosen one, one under the other, apart by the gap of the cards, with no block
+ * round them; the card stands in styles.css.
  */
 .headquarters {
   display: flex;
@@ -100,8 +101,38 @@
   color: var(--text-strong);
 }
 
+/* The sentence under the title that says what the place is, in `text-secondary` (D-502, D-40), close under it. */
+.headquarters-lead {
+  margin: var(--space-xs) 0 0;
+  color: var(--text-secondary);
+}
+
 /*
- * The row of the report on earning loops above „Drużyna” (D-246): the sentence that counts the earning
+ * The bar of tabs and the card of the chosen tab: the bar stays at the top of the window while the card
+ * scrolls (styles.css), so it stands in a box of its own that holds the card, apart from it by the gap of
+ * the cards; the box ends where the card does, so the bar does not stay over the link under it.
+ */
+.headquarters-tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+/*
+ * The link „Autorzy grafiki”, the last thing of the screen, 32 px under the content of the tab (the
+ * spacing step `--space-2xl`) and outside the cards: the secondary action of the shared button in
+ * `text-secondary` at the size of a detail, which is the size of the caption of the credits on the login
+ * card (D-27, D-275). In the phone layout the shared button holds the touch target.
+ */
+.headquarters-credits {
+  margin-top: var(--space-2xl);
+}
+
+.headquarters-credits .button {
+  font-size: var(--font-size-detail);
+}
+
+/*
+ * The row of the report on earning loops above the tabs (D-246): the sentence that counts the earning
  * loops, in `danger` where one stopped and in `positive` otherwise, „Skrzynka jest pełna.” in `warning`
  * after it, and „Zamknij”, in one line that wraps (D-39).
  */

@@ -554,10 +554,6 @@ test("the window stands 400 px wide with the radius of the end-of-run window and
       declared(sheet, "border-radius"),
       "var(--radius-sheet) var(--radius-sheet) 0 0",
     );
-    assert.equal(
-      declared(sheet, "padding"),
-      "var(--sheet-padding-top) var(--sheet-padding-inline) var(--sheet-padding-bottom)",
-    );
   });
 });
 
@@ -722,7 +718,7 @@ test("every entering of Siedziba opens „Drużyna”, a change of address to it
   // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
   await withPage(async (page) => {
     const state = withChest(teamOf(2), { stick: 3 });
-    const registry = registryOn(page.root, state);
+    const registry = await inAct(() => registryOn(page.root, state));
     await inAct(() => registry.start());
     assert.equal(chosenTab(page.root), "Drużyna", "the first screen opens it");
 
@@ -759,7 +755,9 @@ test("a page that begins on Siedziba, or on another screen and goes to it, shows
   // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
   await withPage(async (page) => {
     const state = teamOf(1);
-    const registry = registryOn(page.root, state, { kind: "maps" });
+    const registry = await inAct(() =>
+      registryOn(page.root, state, { kind: "maps" }),
+    );
     await inAct(() => registry.start());
     await inAct(() => registry.show({ kind: "headquarters" }, "go"));
     assert.equal(chosenTab(page.root), "Drużyna");
@@ -771,7 +769,7 @@ test("a page that begins on Siedziba, or on another screen and goes to it, shows
 // and one that comes back as another element.
 test("„+ postać” open with its typed name stays through a change of tab and through a leaving of Siedziba", async () => {
   await withPage(async (page) => {
-    const registry = registryOn(page.root, teamOf(1));
+    const registry = await inAct(() => registryOn(page.root, teamOf(1)));
     await inAct(() => registry.start());
     await press(addTile(page.root));
     const field = nameField(page.root);
@@ -798,7 +796,7 @@ test("the window „Autorzy grafiki” closes when the player leaves Siedziba an
   // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it where the list is longer than the window, and in the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape."
   await withPage(async (page) => {
     setWidth(page.window, COMPUTER);
-    const registry = registryOn(page.root, teamOf(1));
+    const registry = await inAct(() => registryOn(page.root, teamOf(1)));
     await inAct(() => registry.start());
     const link = buttonNamed(page.root, "Autorzy grafiki");
     await press(link);

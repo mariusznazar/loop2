@@ -50,15 +50,14 @@ async function mount({ root }, props) {
 
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 
-/** The section of the chest: the one whose heading starts with „Skrzynka”. */
-const chestSection = (root) =>
-  all(root, "h3").find((heading) => heading.textContent.startsWith("Skrzynka"))
-    ?.parentElement;
+/** The card of the tab „Skrzynka”. */
+const chestSection = (root) => root.querySelector(".headquarters-chest");
 
-const chestHeading = (root) =>
-  all(root, "h3")
-    .map((heading) => heading.textContent)
-    .find((heading) => heading.startsWith("Skrzynka"));
+/** The counter under the name of the tab „Skrzynka”, „{pieces} / {cap}”. */
+const chestCounter = (root) =>
+  all(root, ".tabs button")
+    .find((tab) => tab.textContent.startsWith("Skrzynka "))
+    ?.querySelector(".tab-counter")?.textContent;
 
 const chestItems = (root) =>
   all(chestSection(root), ".chest-list li").map((item) => item.textContent);
@@ -75,7 +74,7 @@ test("a chest with sticks and two clubs lists the sticks by count and each club 
     );
     await mount(page, propsOf(state));
 
-    assert.equal(chestHeading(page.root), "Skrzynka 7/60");
+    assert.equal(chestCounter(page.root), "7 / 60");
     assert.deepEqual(chestItems(page.root), [
       "patyk: 5",
       "Tłuk — 16/22 ciosów, 14 obrażeń",
@@ -114,7 +113,7 @@ test("a chest of two clubs alone counts them as two in its heading, and no count
     );
     await mount(page, propsOf(state));
 
-    assert.equal(chestHeading(page.root), "Skrzynka 2/60");
+    assert.equal(chestCounter(page.root), "2 / 60");
     assert.deepEqual(chestItems(page.root), [
       "Tłuk — 16/22 ciosów, 14 obrażeń",
       "Tłuk — 18/18 ciosów, 9 obrażeń",
