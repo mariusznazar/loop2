@@ -185,7 +185,7 @@ function GearPickCells({
         </p>
       ) : null}
       {pick.options.length === 0 && held === null ? null : (
-        <div className="character-gear-pick-cells">
+        <div className="character-gear-pick-cells gear-pick-place">
           {pick.options.map((option) =>
             "piece" in option ? (
               <ReactPickCell

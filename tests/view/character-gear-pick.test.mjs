@@ -379,6 +379,50 @@ test("the heading of a pick stands in text-strong and the sentence of an empty p
 });
 
 /**
+ * A property of an element as the last of the game's rules that matches it and declares it writes it.
+ * `computed` cannot read a shorthand that holds a token, which jsdom resolves to 0.
+ */
+function declared(element, property) {
+  // Lays the game's stylesheets on the page, where no read has laid them yet.
+  computed(element, property);
+  const { document } = element.ownerDocument.defaultView;
+  const { sheet } = document.querySelector("style[data-test-styles]");
+  return [...sheet.cssRules]
+    .filter(
+      (rule) =>
+        rule.selectorText !== undefined &&
+        element.matches(rule.selectorText) &&
+        rule.style.getPropertyValue(property) !== "",
+    )
+    .at(-1)
+    ?.style.getPropertyValue(property);
+}
+
+// Catches the cells of the gear pick falling back to the narrower padding of the pick cell of the rule
+// window: the class of the place left off the box of the cells, or its rule gone from the shared stylesheet.
+test("the cells of the gear pick take the wider padding of that place, with the corners of a control", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({
+      gear: { ...NOTHING, mainHand: "stick" },
+      pieces: { stick: 1 },
+    });
+    await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    assert.deepEqual(
+      cellsOf(page.root).map((cell) => [
+        declared(cell, "padding"),
+        computed(cell, "border-radius"),
+      ]),
+      Array(2).fill([
+        "var(--gear-pick-padding-block) var(--gear-pick-padding-inline)",
+        "var(--radius-control)",
+      ]),
+      "the cell of the item and „Zdejmij”",
+    );
+  });
+});
+
+/**
  * A stand-in of the state store: `act` runs its body with a `take` that replaces the state and records
  * the call, and the redraw the page's registry makes after a result is made by `after`. The reading of the
  * clock that comes first in `act` is `reading`, which changes nothing unless a case sets it.

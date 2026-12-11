@@ -864,6 +864,15 @@ a.button {
   text-align: left;
 }
 
+/*
+ * The class of the place of the gear pick (D-461): the box round the cells of the pick of a tile of Postać,
+ * whose cells are padded wider than the pick cell's own, in both layouts. The control knows no screen
+ * (D-395), so the screen gives the class to its box.
+ */
+.gear-pick-place > .button.pick-cell {
+  padding: var(--gear-pick-padding-block) var(--gear-pick-padding-inline);
+}
+
 .pick-cell-name {
   flex: 1 1 min-content;
   min-width: 0;
