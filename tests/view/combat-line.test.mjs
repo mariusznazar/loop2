@@ -293,3 +293,34 @@ test("a dodge that dealt damage with „Kontra” reads „Mag odskakuje” with
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag odskakuje: wilk 0/24 · Wilk pokonany.",
   );
 });
+
+// Catches a blow that takes no health written as „−0”, and the words of a blocked blow written for a
+// blow that takes health.
+test("a creature's blow that takes no health reads as a blocked blow, with no number", () => {
+  // decision: D-147 "A creature's blow that takes no health, its whole damage taken by a shield or by the waiting reduction (D-144), reads in the paragraph „{creature} gryzie: cios zablokowany”, with the creature's name and no number."
+  const turn = (damage, characterHealth) => ({
+    creatureAction: { kind: "strike", damage, characterHealth },
+    characterAction: null,
+  });
+  const text = (creatureId, exchanges) =>
+    combatText({
+      ...creature,
+      creatureId,
+      result: {
+        characterHealth: exchanges.at(-1).creatureAction.characterHealth,
+        creatureHealth: 24,
+        outcome: "creatureDeparted",
+        characterFirst: false,
+        ruleStarts: {},
+        exchanges,
+      },
+    });
+  assert.equal(
+    text("wolf", [turn(0, 100), turn(1, 99)]),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: cios zablokowany · Wilk gryzie: −1 · Wilk odszedł.",
+  );
+  assert.match(
+    text("bear", [turn(0, 100)]),
+    / Niedźwiedź gryzie: cios zablokowany · Niedźwiedź odszedł\.$/u,
+  );
+});

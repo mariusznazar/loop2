@@ -161,7 +161,7 @@ test("the known trees stand in the order of the data, each with its branches, th
     trees[0].branchList.map((branch) => [branch.name, branch.costs]),
     [
       ["Wprawny krok", "1 · 1 · 1 pkt"],
-      ["Długi krok", "1 · 1 · 2 pkt"],
+      ["Długi krok", "1 · 2 pkt"],
       ["Zwiad", "3 pkt"],
       ["Czujny krok", "1 pkt"],
     ],
@@ -175,8 +175,7 @@ const stepsOf = (tree, id) =>
     (branch) => branch.id === id,
   ).values;
 
-// Catches a step whose number leaves out the floor of the data („Długi krok” below one minute), a
-// number with the computer's rounding or a decimal point („0,15”), a step left out or one too many,
+// Catches a number with the computer's rounding or a decimal point („0,15”), a step left out or one too many,
 // the prices in another order than the steps, a numeral that does not count the steps, and a line of
 // numbers for a branch whose data give none.
 test("a branch with a number gives its value with no step bought and each step in turn with its value and price, and a branch without one gives none", () => {
@@ -191,13 +190,12 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "III", value: "85 %", price: "1 pkt" },
     ],
   });
-  // Długi krok: 5 min and −2 a step, never below 1 min, prices 1 · 1 · 2.
+  // Długi krok: 5 min and −2 a step, prices 1 · 2.
   assert.deepEqual(stepsOf("exploration", "longStep"), {
     without: "5 min",
     steps: [
       { numeral: "I", value: "3 min", price: "1 pkt" },
-      { numeral: "II", value: "1 min", price: "1 pkt" },
-      { numeral: "III", value: "1 min", price: "2 pkt" },
+      { numeral: "II", value: "1 min", price: "2 pkt" },
     ],
   });
   // Mocniejszy cios: 6 and +2 a step, four steps at 1 each.
@@ -232,6 +230,7 @@ test("a branch with a number gives its value with no step bought and each step i
     ["flameSpell", "cleanFlame"],
     ["exploration", "scout"],
     ["tending", "pressure"],
+    ["toolmaking", "repair"],
   ])
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
 });

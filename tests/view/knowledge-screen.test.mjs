@@ -307,15 +307,10 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         ],
       },
       {
-        head: "Długi krok · 3 stopnie · od poziomu 2",
-        costs: "1 · 1 · 2 pkt",
+        head: "Długi krok · 2 stopnie · od poziomu 2",
+        costs: "1 · 2 pkt",
         description: "Krótsze przejście między polami",
-        steps: [
-          "bez gałęzi 5 min",
-          "I 3 min · 1 pkt",
-          "II 1 min · 1 pkt",
-          "III 1 min · 2 pkt",
-        ],
+        steps: ["bez gałęzi 5 min", "I 3 min · 1 pkt", "II 1 min · 2 pkt"],
       },
       {
         head: "Zwiad · 1 stopień · od poziomu 5",

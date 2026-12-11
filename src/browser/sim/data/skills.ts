@@ -363,7 +363,8 @@ export const BRANCHES = {
     tier: 2,
     name: "Długi krok",
     description: "Krótsze przejście między polami",
-    costs: [1, 1, 2],
+    // Two ranks: a step of 5 minutes reaches the floor of one minute at the second (D-379).
+    costs: [1, 2],
     effect: {
       kind: "duration",
       actions: ["wander", "walkTo", "walkToCampfire"],

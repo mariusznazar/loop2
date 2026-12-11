@@ -1,6 +1,7 @@
 // A shield in the second hand lowers the damage of each blow a creature deals (D-144): its reduction is
-// taken after the pending reduction of „Odskocz” and the damage stays at 0 or more. The shield wears by
-// one blow at each blow that reaches it with damage above 0 after the dodge, in its piece, and breaks at
+// taken after any waiting reduction, of „Odskocz” or of a weakening, and the damage stays at 0 or more.
+// The shield wears by one blow at each blow that reaches it with damage above 0 after that reduction, in
+// its piece, and breaks at
 // its blows, leaving its slot with no event and no entry of the chronicle (D-481). The practice of „Unik
 // przed ciosem” counts only where the dodge itself removed some damage (D-193). Every expected number is
 // written out by hand: the wolf strikes 7, a character starts with 100 health, and a kick deals 3 to
@@ -56,7 +57,7 @@ function fighting(program, { worn = null, carried = [], skills = {} } = {}) {
 }
 
 test("a wolf's blow of 7 deals 5 with a shield of reduction 2 in the second hand, and 7 without it", () => {
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   // decision: D-478 "Each piece of clothing makes the body cool more slowly than it does without it, the leather tunic more slowly than the fibre tunic too and the fur tunic more slowly than the leather one, and the hide shield makes the damage of a blow lower than with a second hand without it."
   const withShield = resolveCombat(
     fighting(KICK, { worn: shield(20) }),
@@ -72,7 +73,7 @@ test("a wolf's blow of 7 deals 5 with a shield of reduction 2 in the second hand
 });
 
 test("a wolf's blow of 7 deals 4 with a shield of reduction 3 in the second hand", () => {
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   const run = fighting(KICK, { worn: shield(20, 3) });
   const result = resolveCombat(run, "wolf", KICK);
 
@@ -80,8 +81,27 @@ test("a wolf's blow of 7 deals 4 with a shield of reduction 3 in the second hand
   assert.equal(result.exchanges[0].creatureAction.characterHealth, 96);
 });
 
+test("a weakening of „Podcięcie” and a shield of 2 leave a wolf's blow of 7 at 3", () => {
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
+  // Catches a shield that takes nothing off a blow a weakening has lowered. One rank weakens the blow
+  // after a kick by 2: the first blow meets no weakening, 7 - 2 = 5, and the next 7 - 2 - 2 = 3.
+  const skills = { kicking: { practice: 60, ranks: { legSweep: 1 } } };
+  const result = resolveCombat(
+    fighting(KICK, { worn: shield(100), skills }),
+    "wolf",
+    KICK,
+  );
+
+  assert.deepEqual(
+    result.exchanges
+      .slice(0, 2)
+      .map((exchange) => exchange.creatureAction.damage),
+    [5, 3],
+  );
+});
+
 test("a shield in the backpack lowers no blow, the second hand being empty", () => {
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   const run = fighting(KICK, { carried: [shield(20)] });
   const result = resolveCombat(run, "wolf", KICK);
 
@@ -90,7 +110,7 @@ test("a shield in the backpack lowers no blow, the second hand being empty", () 
 });
 
 test("a dodge of 5 and a shield of 2 leave the blow after the dodge at 0, and the shield takes nothing more", () => {
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero, a creature’s dodge leaves it pending, and the encounter’s end clears it."
   const run = fighting(DODGE, { worn: shield(100) });
   const result = resolveCombat(run, "wolf", DODGE);
@@ -103,7 +123,7 @@ test("a dodge of 5 and a shield of 2 leave the blow after the dodge at 0, and th
 
 test("the dodge of 6 from the rank of „Zwinny odskok” with a shield of 2 floors the blow at 0", () => {
   // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero, a creature’s dodge leaves it pending, and the encounter’s end clears it."
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   const skills = { dodging: { practice: 15, ranks: { agileDodge: 1 } } };
   const run = fighting(DODGE, { worn: shield(100), skills });
   const result = resolveCombat(run, "wolf", DODGE);
@@ -184,7 +204,7 @@ test("a shield wears by one blow at each blow of a creature that reaches it, and
 
 test("a shield wears by a blow that its reduction takes all of, and the damage stays 0", () => {
   // decision: D-481 "A shield wears one blow at each blow of a creature that reaches it with damage above 0 (D-144)."
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after the reduction of a dodge and never below zero."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero."
   // The wolf's 7 meets a shield of 9: the damage is 0, yet the blow reached the shield with 7 above 0.
   const result = resolveCombat(
     fighting(KICK, { worn: shield(20, 9) }),

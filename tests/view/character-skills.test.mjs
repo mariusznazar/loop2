@@ -46,13 +46,13 @@ test("a tree's row gives its level, its practice against the next threshold with
     },
   );
   assert.deepEqual(
-    treeRow(character(999, { longStep: 3 }), "exploration", {}),
+    treeRow(character(999, { longStep: 2 }), "exploration", {}),
     {
       name: "Eksploracja",
       level: "poziom 8",
       share: 1,
       amount: "najwyższy",
-      points: "3 pkt",
+      points: "4 pkt",
       waiting: null,
     },
   );
@@ -94,12 +94,12 @@ test("numeric branch shows its current and next effect and price, while maximum 
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(
-    branchWords(character(200, { longStep: 2 }), "longStep"),
-    "Długi krok 2/3 — Krótsze przejście między polami · teraz 1 min → po kupnie 1 min · cena 2",
+    branchWords(character(200, { longStep: 1 }), "longStep"),
+    "Długi krok 1/2 — Krótsze przejście między polami · teraz 3 min → po kupnie 1 min · cena 2",
   );
   assert.equal(
-    branchWords(character(200, { longStep: 3 }), "longStep"),
-    "Długi krok 3/3 — Krótsze przejście między polami · teraz 1 min",
+    branchWords(character(200, { longStep: 2 }), "longStep"),
+    "Długi krok 2/2 — Krótsze przejście między polami · teraz 1 min",
   );
   assert.equal(
     branchWords(character(), "scout"),
@@ -244,7 +244,7 @@ test("the practice of a run that pays none says what it is and that it will not 
 // of the decimal comma the sentence of a rule takes, and a branch with no number that shows a
 // before-and-after value it does not have.
 test("the four branches of „Opatrywanie małych ran” read their words, values and prices at each rank", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as does „Ucisk”"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as do „Ucisk” and „Naprawa”."
   // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order"
   const tended = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -395,6 +395,22 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
   );
 });
 
+test("„Naprawa” gives its description and price alone, with no before-and-after value", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as do „Ucisk” and „Naprawa”."
+  const made = (ranks) => ({
+    ...createCharacter(newGame(), "Ala").state.team.characters[0],
+    skills: { toolmaking: { practice: 35, ranks } },
+  });
+  assert.equal(
+    branchWords(made({}), "repair"),
+    "Naprawa 0/1 — Sznur cofa 10 ciosów zużycia tłuka. · cena 3",
+  );
+  assert.equal(
+    branchWords(made({ repair: 1 }), "repair"),
+    "Naprawa 1/1 — Sznur cofa 10 ciosów zużycia tłuka.",
+  );
+});
+
 const skilledBy = (skill, practice, ranks) => ({
   ...createCharacter(newGame(), "Ala").state.team.characters[0],
   skills: { [skill]: { practice, ranks } },
@@ -403,29 +419,29 @@ const skilledBy = (skill, practice, ranks) => ({
 // Catches a tile whose dots count the wrong ranks, a before-and-after value at a full branch or at a
 // branch with no number, a price left on a full branch, and a tier heading or reach taken from the
 // character's level instead of the tier of the data. The expected values are written out from the data
-// of the branches: the costs of „Długi krok” are 1, 1, 2 and those of „Zwiad” one rank at 3.
+// of the branches: the costs of „Długi krok” are 1, 2 and those of „Zwiad” one rank at 3.
 test("a tile gives its name, the ranks bought and not bought as dots, its description, the value before and after the purchase, the price of the next rank and the heading of its tier", () => {
   // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
   // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description from data, „teraz → po kupnie” at a numerical branch, its price, „Kup”, disabled also where points are insufficient, all ranks are bought or the game refuses a purchase (D-200), and „Cofnij”."
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // A numerical branch part-bought: the value before and after and the price of the next rank.
-  assert.deepEqual(branchCard(character(200, { longStep: 2 }), "longStep"), {
+  assert.deepEqual(branchCard(character(200, { longStep: 1 }), "longStep"), {
     name: "Długi krok",
-    rank: 2,
-    maxRank: 3,
-    dots: "●●○",
+    rank: 1,
+    maxRank: 2,
+    dots: "●○",
     description: "Krótsze przejście między polami",
-    value: "teraz 1 min → po kupnie 1 min",
+    value: "teraz 3 min → po kupnie 1 min",
     price: 2,
     tier: "od poziomu 2",
     tierReached: true,
   });
   // Fully bought: the present value alone and no price.
-  assert.deepEqual(branchCard(character(200, { longStep: 3 }), "longStep"), {
+  assert.deepEqual(branchCard(character(200, { longStep: 2 }), "longStep"), {
     name: "Długi krok",
-    rank: 3,
-    maxRank: 3,
-    dots: "●●●",
+    rank: 2,
+    maxRank: 2,
+    dots: "●●",
     description: "Krótsze przejście między polami",
     value: "teraz 1 min",
     price: null,

@@ -313,9 +313,9 @@ test("a rank bought while the map run waits leaves its skills as they were; „R
 });
 
 // invariant: action-duration-minimum
-// D-374: 5 - 3*2 is clamped to one minute.
-test("every walking action with Długi krok rank three lasts at least one minute", () => {
-  const skills = ranks("exploration", { longStep: 3 }, 200);
+// D-374: 3 - 2*2 is clamped to one minute.
+test("every walking action with both ranks of Długi krok lasts at least one minute on a step of 3 minutes", () => {
+  const skills = ranks("exploration", { longStep: 2 }, 200);
   const run = ready({ kind: "wander" }, skills);
   for (const action of [
     { kind: "wander" },
@@ -330,6 +330,7 @@ test("every walking action with Długi krok rank three lasts at least one minute
       ...run,
       tiles: run.tiles.map((tile) => ({
         ...tile,
+        stepMinutes: 3,
         stock: tile === elsewhere ? { stick: 12 } : {},
       })),
       campfires: [{ at: elsewhere.at, minutesLeft: 0 }],

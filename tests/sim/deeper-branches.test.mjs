@@ -271,7 +271,7 @@ function satietyAfterEating(satiety, skills) {
 
 test("a berry eaten with „Pożywny posiłek” gives 5 satiety more for each rank, and never above the starting satiety", () => {
   // decision: D-379 "Each of the branches below gives the effect named too, and its ranks cost the points listed, in order"
-  // decision: D-59 "Warming raises a character's body temperature up to its starting body temperature"
+  // decision: D-59 "Warming raises a character's body temperature up to its starting body temperature, and eating raises its satiety up to its starting satiety."
   const plain = satietyAfterEating(40, {});
   assert.equal(
     satietyAfterEating(40, ranked("eating", 80, { nourishingMeal: 2 })) - plain,

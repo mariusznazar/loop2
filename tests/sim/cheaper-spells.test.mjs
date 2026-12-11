@@ -8,10 +8,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
 import {
   actionPrice,
   natureEnergyCost,
 } from "../../dist/browser/sim/program.js";
+import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const NEW_BRANCHES = [
   {
@@ -135,6 +138,22 @@ const SENSE_TWICE = {
   senseSpell: { practice: 220, ranks: { cheaperSense: 2 } },
 };
 
+/** A game whose one character holds `practice` of the tree of „Podmuch” and no rank, with every tree known. */
+function gustLearner(practice) {
+  const state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
+  return {
+    ...state,
+    understanding: fullUnderstanding(),
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        skills: { gustSpell: { practice, ranks: {} } },
+      })),
+    },
+  };
+}
+
 /** The nature energy of an action of a character of `skills`, through the price of the action. */
 const priceOf = (kind, skills, item) =>
   actionPrice(kind, skills, item).natureEnergy;
@@ -203,6 +222,18 @@ test("„Tańsza iskra”, „Tańszy podmuch” and „Tańsze wyczucie” each
 test("„Tańsza zawierucha” lowers „Zawierucha” only with „Zawierucha” bought, and is bought without it and gives nothing", () => {
   // decision: D-494 "A branch that acts on the action of another branch of its tree, as „Tańsza zawierucha” on „Zawierucha”, is bought without that branch and gives nothing until the character holds it."
   // A branch that acts on another branch's action is bought without that branch and then gives nothing.
+  // Practice 90 of the tree is level 6, the tier of „Tańsza zawierucha”, and five points.
+  const skillsAfter = (state) => state.team.characters[0].skills;
+  const cheap = buyBranch(gustLearner(90), 1, "cheaperGale").state;
+  assert.equal(branchRank(skillsAfter(cheap), "cheaperGale"), 1, "bought");
+  assert.equal(branchRank(skillsAfter(cheap), "galeOpening"), 0);
+  assert.equal(priceOf("gale", skillsAfter(cheap)), 30, "it gives nothing yet");
+  const opened = buyBranch(cheap, 1, "galeOpening").state;
+  assert.equal(
+    priceOf("gale", skillsAfter(opened)),
+    25,
+    "with „Zawierucha” bought afterwards the rank bought before acts",
+  );
   assert.equal(
     priceOf("gale", GALE_CHEAP_ONLY),
     30,

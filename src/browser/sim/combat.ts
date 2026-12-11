@@ -128,9 +128,9 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 /**
  * The creature's part of a turn: its action lost to „Zawierucha” where one waits (D-140); otherwise
  * its rule's action, a strike taking the pending reduction and then the shield's reduction, its damage
- * floored at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193), the
- * shield one blow more worn where the blow reached it with damage above 0 after the dodge (D-481), and
- * one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
+ * floored at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
+ * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
+ * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
  * reduction pending (D-144).
  */
 function creatureTurn(
