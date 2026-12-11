@@ -660,6 +660,39 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
   );
 }
 
+/**
+ * The line over the groups: the heading „sprawdzane od góry” and, with more than one group, the button
+ * that folds or unfolds them all (D-298).
+ */
+function ListTop({
+  program,
+  folded,
+  onFoldedChange,
+}: {
+  program: Program;
+  folded: readonly GroupId[];
+  onFoldedChange: RuleListHandlers["onFoldedChange"];
+}) {
+  const allFolded =
+    program.groups.length > 0 &&
+    program.groups.every((group) => folded.includes(group.id));
+  return (
+    <div className="rule-list-top">
+      <h3 className="rule-list-heading">sprawdzane od góry</h3>
+      {program.groups.length > 1 ? (
+        <ReactButton
+          text={allFolded ? "rozwiń wszystkie" : "zwiń wszystkie"}
+          onClick={() =>
+            onFoldedChange(
+              allFolded ? [] : program.groups.map((group) => group.id),
+            )
+          }
+        />
+      ) : null}
+    </div>
+  );
+}
+
 type RuleListViewProps = RuleListHandlers & RuleListProps;
 
 /** The list of groups and rules, with the drag, the fold and the edits of its rows. */
@@ -726,10 +759,6 @@ export function RuleListView({
         : [...folded, id],
     );
   }
-
-  const allFolded =
-    program.groups.length > 0 &&
-    program.groups.every((group) => folded.includes(group.id));
 
   function move(group: RuleGroup, index: number, offset: -1 | 1): void {
     const next = moveRule(program, group.id, index, offset);
@@ -853,19 +882,11 @@ export function RuleListView({
       onDragEnd={drag.clearDrag}
       onDragOver={drag.overPanel}
     >
-      <div className="rule-list-top">
-        <h3 className="rule-list-heading">sprawdzane od góry</h3>
-        {program.groups.length > 1 ? (
-          <ReactButton
-            text={allFolded ? "rozwiń wszystkie" : "zwiń wszystkie"}
-            onClick={() =>
-              onFoldedChange(
-                allFolded ? [] : program.groups.map((group) => group.id),
-              )
-            }
-          />
-        ) : null}
-      </div>
+      <ListTop
+        program={program}
+        folded={folded}
+        onFoldedChange={onFoldedChange}
+      />
       {children}
       {groupLanding && groupLine === undefined ? (
         <div>
