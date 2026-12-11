@@ -131,6 +131,18 @@
   --radius-item-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the corners of an item tile of the chest */
   --radius-pill: 999px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
 
+  /* The window beside its anchor and the sheet of the block over the screen (D-40, D-499, D-503) */
+  --over-window-width: 300px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 130 (`.itempop`, `width:300px`): the width of the window of the details of an item beside its tile */
+  --over-window-padding-block: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 131 (`.itempop`, `padding:14px 16px`): over and under the content of the window beside its anchor */
+  --over-window-padding-inline: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 131 (`.itempop`, `padding:14px 16px`): at the sides of the content of the window beside its anchor */
+  --radius-sheet: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 143 (`.phone .itempop.sheet`, `border-radius:16px 16px 0 0`): the upper corners of the sheet that slides in from the bottom */
+  --sheet-padding-top: 20px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 143 (`padding:20px 16px 24px`): over the content of the sheet */
+  --sheet-padding-inline: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 143 (`padding:20px 16px 24px`): at the sides of the content of the sheet */
+  --sheet-padding-bottom: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 143 (`padding:20px 16px 24px`): under the content of the sheet */
+  --sheet-handle-width: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `width:40px`): the width of the handle in the middle of the upper edge of the sheet */
+  --sheet-handle-height: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `height:4px`): the height of the handle of the sheet */
+  --sheet-handle-radius: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `border-radius:2px`): the corners of the handle of the sheet */
+
   /* Spacing scale */
   --space-2xs: 2px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
   --space-xs: 4px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */

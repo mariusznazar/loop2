@@ -1,3 +1,127 @@
 /*
- * The block over the screen (D-499, D-40, D-503).
+ * The block over the screen, a shared part of the view (D-499, D-40, D-503, D-396, D-421; styleguide
+ * rules "A stylesheet of its own for each screen and each shared part" and "The section „Skrzynka” of
+ * Siedziba"): the details of an item, the explanation of the plaque of the resurrections and the window
+ * „Autorzy grafiki”, in three forms that `src/browser/view/over-screen.tsx` draws — a window beside its
+ * anchor, a sheet across the window at its lower edge, and a window in the middle of the screen. Each
+ * stands on `panel` with its frame in `accent` and casts no shadow, and nothing under it is dimmed: a
+ * block over a screen that the tutorial does not dim stands out by its amber frame, as the menu „Konto”
+ * does (D-40, D-42). The content scrolls inside the block, so the handle of the sheet and the „✕” stay
+ * in place. Widths and heights are layout dimensions, which D-43 leaves out.
  */
+
+/* Over the screen and over the menu bar and its menu „Konto” (z-index 1), under nothing the game draws. */
+.over-screen {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  z-index: 2;
+  color: var(--text);
+  background: var(--panel);
+  border: var(--frame-width) solid var(--accent);
+}
+
+/* What the block holds, which scrolls where the block is no taller than its limit. */
+.over-screen-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The „✕” in the upper right corner, beside the content and not in it, so that it stays when the content scrolls. */
+.over-screen-close {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+}
+
+/*
+ * The window beside its anchor (D-503): it stands in the page, so it moves with its anchor when the page
+ * scrolls, and the part gives it its place, `left` and `top` of the page, from the rectangle of the anchor.
+ */
+.over-screen-window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--over-window-width);
+  padding: var(--over-window-padding-block) var(--over-window-padding-inline);
+  border-radius: var(--radius-block);
+}
+
+/*
+ * The window in the middle of the screen: it stands where the window of the browser stands, no taller than
+ * 80 % of it, and the screen that uses it gives it its width, its radius and its padding.
+ */
+.over-screen-middle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: 80vh;
+  max-width: calc(100vw - 2 * var(--space-s));
+}
+
+/*
+ * The sheet that slides in from the bottom, in the phone layout (D-396): across the window at its lower
+ * edge, no higher than 80 % of the window, with its frame at the top alone and its upper corners rounded.
+ * The handle stands in the middle of its upper edge, over the first line of the content.
+ */
+.over-screen-sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: 80vh;
+  padding: var(--sheet-padding-top) var(--sheet-padding-inline)
+    var(--sheet-padding-bottom);
+  border-width: var(--frame-width) 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+
+.over-screen-sheet::before {
+  content: "";
+  flex: none;
+  width: var(--sheet-handle-width);
+  height: var(--sheet-handle-height);
+  margin: calc(-1 * var(--space-s)) auto var(--space-m);
+  background: var(--control-border);
+  border-radius: var(--sheet-handle-radius);
+}
+
+/*
+ * The layer under the sheet, with no look: it covers the whole visible screen, above everything the
+ * page draws, takes each touch outside the sheet and only closes it. It stands before the sheet in the
+ * page, so the sheet lies over it.
+ */
+.over-screen-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  background: transparent;
+}
+
+/*
+ * The slide of the sheet, only where the system's setting asks for no less motion (D-317, D-396); under
+ * reduced motion the sheet stands at once. 200 ms, `ease-out`: the agent's choice, which the task
+ * siedziba-i-postac (To do 5) leaves to it with no value — the mockup siedziba.html draws no motion — and
+ * no threshold of contrast of D-42 bounds it; the sheet moves its own height, a distance the content
+ * gives, so a time fixed in ms and a curve that slows at the end keep it short and calm.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .over-screen-sheet {
+    animation: over-screen-sheet-in 200ms ease-out;
+  }
+
+  @keyframes over-screen-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+}
