@@ -352,3 +352,21 @@ A rung is a game map that differs from the map that opens it by its numbers alon
 A tier of a character skill's tree is the branches of that tree that a character may buy from the same level of the skill, as distinct from a rank, one bought step of a branch, and from a row, the line of a tree on the screen Postać.
 
 - **Not:** none
+
+## collapser
+
+A collapser is the one shared control of the browser view that folds and unfolds a tree, a rule group, a section or a list: a framed square at the start of a row, with a chevron that turns a quarter while what it folds stands open.
+
+- **Not:** none
+
+## action of a section
+
+An action of a section is a button of the middle of the three levels of a button (D-274), its text and frame in `accent` with no fill, for an action that works within one section of a screen, such as „Kup”.
+
+- **Not:** none
+
+## switch of a setting
+
+A switch of a setting is a shared control of the browser view whose track fills with `accent` while the setting it turns is on, such as „Opisy”.
+
+- **Not:** the switch of a character to another program (D-174) — „switch of the program” · the switch of the login card between signing in and creating an account (D-96) — „switch of the login card” · the switch of the pace of a map run (D-130) — „switch of the pace”
