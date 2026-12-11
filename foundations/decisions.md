@@ -12893,9 +12893,10 @@ of a changed rule reads as one chain.
 
 ### D-343 — How does the chronicle stand in the area with the tabs, and how does the player filter it?
 
-Over the list of the chronicle stands a row of filter buttons, each a rounded pill of the shared
-button with its text at 12 px, the picked one in the look of the picked pace button (D-130), one
-picked at a time — „Wszystko”, „Odkrycia”, „Czynności”, „Walka”, „Moje zmiany”,
+Over the list of the chronicle stands a row of filter buttons, each in the computer layout a
+rounded pill of the shared button with its text at 12 px and in the phone layout a button of the
+height of the touch target (D-396), the picked one in the look of the picked pace button (D-130),
+one picked at a time — „Wszystko”, „Odkrycia”, „Czynności”, „Walka”, „Moje zmiany”,
 „Passa” and „Świat” — each but „Wszystko” showing the entries of one kind and „Wszystko” all of
 them, „Wszystko” picked when the character is sent to the map. The entries stand newest at the top,
 each with its game minute as a number alone in a column on the left in the role `text-label` and
@@ -12907,7 +12908,7 @@ chronicle and a filter that shows no entry read „Nic tu jeszcze nie ma.”.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-39 · derives from D-40 · derives from D-130
-- **Verification:** tests: the seven filter buttons as rounded pills, the picked one in the look
+- **Verification:** tests: the seven filter buttons as rounded pills in the computer layout and as buttons with the corners of a button in the phone layout, the picked one in the look
   of the picked pace button, and not as tabs, one picked at a time, „Wszystko” picked at a send, each but „Wszystko” showing the entries of its
   kind alone and „Wszystko” all of them; the entries newest at the top, the game minute a number
   alone beside the text, and the text in the role of its kind — a discovery in `discovery`, a change
