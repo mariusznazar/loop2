@@ -940,7 +940,7 @@ a.button {
  * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
  * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
  * detail and with that padding; a button of a sign alone as a square; the „✕” of a block
- * over the screen, with no frame and no side padding; the pills of the switch of the connective and
+ * over the screen, with no frame and no side padding, at least as wide as high; the pills of the switch of the connective and
  * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
  * and the larger main button. In the phone layout the block below gives each of them the touch
  * target's height, the larger main button keeping its own, and the pills become buttons.
@@ -975,10 +975,17 @@ a.button {
   padding: 0;
 }
 
+/*
+ * The „✕” of a block over the screen — a hint of the tutorial, the end-of-run window and the other
+ * blocks (D-44, D-482, D-370): a sign alone with no frame and no side padding, which is at least as
+ * wide as it is high, `--control-height` in the computer layout and `--touch-target-min` in the phone
+ * layout (the block `@media (width < 1280px)` below), so a pointer meets it where the sign is drawn.
+ */
 .button.close {
   border-width: 0;
   padding-left: 0;
   padding-right: 0;
+  min-width: var(--control-height);
 }
 
 .button.combiner-pill,
@@ -1211,6 +1218,11 @@ a.button {
   .tabs > .button.tab,
   .tab-bar.dense .button.tab {
     min-height: var(--touch-target-min);
+  }
+
+  /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */
+  .button.close {
+    min-width: var(--touch-target-min);
   }
 
   /*

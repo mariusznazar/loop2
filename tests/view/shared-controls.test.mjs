@@ -1645,7 +1645,7 @@ const VARIANT_CASES = [
   },
   {
     variant: "close",
-    computer: { side: "0px" },
+    computer: { side: "0px", width: "var(--control-height)" },
     phone: "var(--touch-target-min)",
   },
   {
@@ -1733,6 +1733,21 @@ test("the close variant has no frame, and a pill takes the corners of a button i
         variant,
       );
     }
+  });
+});
+
+// Breaks: the „✕” of a block over the screen left as wide as its sign, about 12 px, so that a pointer
+// misses it, or given the width of the computer layout in the phone layout, under the touch target.
+test("the close variant is at least as wide as it is high: 40 px in the computer layout, 48 px in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document, button }) => {
+    const close = await button({ text: "✕", variant: "close" });
+    const computer = sizeOf(document, close);
+    assert.equal(computer.height, "var(--control-height)");
+    assert.equal(computer.width, "var(--control-height)");
+    const phone = sizeOf(document, close, [PHONE]);
+    assert.equal(phone.height, "var(--touch-target-min)");
+    assert.equal(phone.width, "var(--touch-target-min)");
   });
 });
 

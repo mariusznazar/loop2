@@ -35,7 +35,7 @@ export type ReactButtonKind =
  * screen (D-395): „small” — the small button; „dense” — the narrower side padding of a dense place;
  * „pace” — a pace button, lower than a plain one, with smaller text and the side padding of a dense
  * place; „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the
- * screen, with no frame and no side padding; „combiner-pill” and „filter-pill” — the small pills of
+ * screen, with no frame and no side padding, at least as wide as high; „combiner-pill” and „filter-pill” — the small pills of
  * the switch of the connective and of the filters of the chronicle; „large” — the larger main button. A link may
  * carry the same classes beside `button`.
  */
