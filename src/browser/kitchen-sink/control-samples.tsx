@@ -516,8 +516,8 @@ function NumberFieldSample({ state }: { state: State }) {
  * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
  * counter, and the bar of tabs that scrolls sideways; after them the variants of size of the button and the select list, and the larger main
  * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
- * the switch of a setting of D-501, off and on, each disabled in its column of that state. The plain button of a judging, „Oceń na 12 ziarnach”
- * (D-329, D-439), has a row of its own: it waits for no server and still shows the loading state,
+ * the switch of a setting of D-501, off and on, each disabled in its column of that state. The button of a judging, „Oceń na 12 ziarnach”
+ * (D-329, D-439), an action of a section (D-274) as on the card of a map, has a row of its own: it waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
  */
@@ -528,7 +528,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   [
     "Przycisk oceny",
-    buttonSample(JUDGE_BUTTON_TEXT, {}, [
+    buttonSample(JUDGE_BUTTON_TEXT, { kind: "action" }, [
       JUDGE_BUTTON_TEXT,
       JUDGING_WAITING_TEXT,
     ]),

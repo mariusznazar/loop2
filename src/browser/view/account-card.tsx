@@ -1,5 +1,5 @@
 /**
- * The login card (D-96), the exemplar of a screen in React (D-36): one panel with the game's name,
+ * The login card (D-96), the exemplar of a screen in React (D-36): one card (styles.css, `.card`) with the game's name,
  * one sentence about it, the page's one sentence (D-261), the form of the state it stands in and
  * the folded credits. Its four states (D-259) are „Zaloguj się” and „Załóż konto”, between which
  * a switch moves, „Nie pamiętam hasła” and „Ustaw nowe hasło”, the form of a password-reset link
@@ -624,7 +624,7 @@ function Card({
   const hasSwitch = reset === null && state !== "request";
 
   return (
-    <div className="account-card">
+    <div className="account-card card">
       <h1>{ABOUT.name}</h1>
       <p className="account-card-about">{ABOUT.sentence}</p>
       {sentence === null ? null : <PageSentence notice={sentence} />}
@@ -664,12 +664,12 @@ function Card({
 }
 
 /**
- * The sentence of the failure alone, in a panel of the card's width: what stands in the card's
+ * The sentence of the failure alone, in a card of the card's width: what stands in the card's
  * place when React has taken the card down (D-323, D-262).
  */
 function createFailureCard(): HTMLElement {
   const element = document.createElement("div");
-  element.className = "account-card-failure";
+  element.className = "account-card-failure card";
   const sentence = document.createElement(FORM_WARNING.tag);
   sentence.className = FORM_WARNING.className;
   sentence.setAttribute("role", FORM_WARNING.role);

@@ -311,3 +311,11 @@
 .hint-sample-under {
   margin: 0;
 }
+
+/*
+ * The sample of the card of a section: the card itself is the shared one of styles.css, so the page
+ * draws it as the screens do; this only sets the text of the group a little under its heading.
+ */
+.card-sample p {
+  margin: var(--space-xs) 0 0;
+}

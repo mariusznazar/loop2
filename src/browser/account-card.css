@@ -1,6 +1,6 @@
 /*
  * The stylesheet of the login card (D-421): the screen of the card with the picture behind it, the
- * card and its failure panel, its heading, the switch between „Zaloguj się” and „Załóż konto”, and its
+ * card and its failure card, its heading, the switch between „Zaloguj się” and „Załóż konto”, and its
  * forms. The folded credits at the foot of the card stand in credits.css. The page links it after
  * styles.css, and it reads each value of appearance from the design tokens of tokens.css by var(--…).
  */
@@ -42,19 +42,14 @@
 }
 
 /*
- * The login card (D-96): one panel, 400 px wide, or as wide as a narrower window lets it. The panel
- * of the failure, with the sentence alone, stands in its place when React has taken the card down
- * (D-323, D-262).
+ * The login card (D-96): one card of a section (styles.css, `.card`, which gives its background, frame,
+ * corners and padding), 400 px wide, or as wide as a narrower window lets it. The card of the failure,
+ * with the sentence alone, stands in its place when React has taken the card down (D-323, D-262).
  */
 .account-card,
 .account-card-failure {
-  box-sizing: border-box;
   width: 400px;
   max-width: 100%;
-  padding: var(--space-xl);
-  background: var(--panel);
-  color: var(--text);
-  border: var(--frame-width) solid var(--divider);
 }
 
 .account-card h1 {
@@ -64,9 +59,10 @@
   color: var(--text-strong);
 }
 
-/* The sentence about the game: a description in `text-secondary` (D-40). */
+/* The sentence about the game: a description in `text-secondary` (D-40), in the size of a detail. */
 .account-card-about {
   margin: 0 0 var(--space-l);
+  font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
 
@@ -78,9 +74,10 @@
   margin-bottom: var(--space-l);
 }
 
+/* The heading of a form is a title, 24 px in `text-strong`, with no belt (styleguide rule "Section headings, group headings and cards"). */
 .account-form h2 {
   margin: 0 0 var(--space-m);
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
