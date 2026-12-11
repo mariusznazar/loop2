@@ -96,7 +96,10 @@ type Loading = string | readonly [string, string | null];
 
 /** The kinds, variants and flags that make a button the kind a row of the page shows. */
 type ButtonLook = {
-  kind?: Exclude<ReactButtonKind, "value-cell" | "tile" | "collapser">;
+  kind?: Exclude<
+    ReactButtonKind,
+    "value-cell" | "tile" | "collapser" | "item-tile" | "explain"
+  >;
   variant?: ReactButtonVariant;
   submit?: boolean;
   selected?: boolean;
@@ -378,6 +381,7 @@ function tileSample(
       <Forced state={state}>
         <ReactButton
           kind="tile"
+          variant="slot"
           tile={face}
           selected={selected}
           disabled={state === "disabled"}
@@ -387,6 +391,65 @@ function tileSample(
   };
 }
 
+/** Why a state does not apply to an item tile, in the words of the styleguide's rule (D-503). */
+const ITEM_TILE_NOT_APPLYING = {
+  empty:
+    "Nie dotyczy: kafel jest jednym przedmiotem, nie listą; siatka bez przedmiotów nie ma kafli (D-503).",
+  loading:
+    "Nie dotyczy: kafel nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-503).",
+};
+
+/**
+ * An item tile of the chest in each state, with its count or without one, and with its details open or
+ * shut. The item is made up; its count stands in the corner, and the tile names it for a reader of the
+ * screen as the screen does, „{nazwa}: {n}”.
+ */
+function itemTileSample(count: string | undefined, expanded: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.buttonError);
+    if (state === "empty") return reason(ITEM_TILE_NOT_APPLYING.empty);
+    if (state === "loading") return reason(ITEM_TILE_NOT_APPLYING.loading);
+    return (
+      <Forced state={state}>
+        <ReactButton
+          kind="item-tile"
+          icon={TILE_ICON}
+          title={ITEM_NAME}
+          label={count === undefined ? ITEM_NAME : `${ITEM_NAME}: ${count}`}
+          count={count}
+          expanded={expanded}
+          disabled={state === "disabled"}
+        />
+      </Forced>
+    );
+  };
+}
+
+/**
+ * The explanation button in a state, the text of the plaque of the resurrection, with its explanation
+ * shut or open, and with the text in `danger` where the screen marks it (D-217).
+ */
+function explainSample(text: string, danger: boolean, expanded: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.buttonError);
+    if (state === "empty") return reason(NOT_APPLYING.buttonEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.buttonLoading);
+    return (
+      <Forced state={state}>
+        <ReactButton
+          kind="explain"
+          text={text}
+          danger={danger}
+          expanded={expanded}
+          disabled={state === "disabled"}
+        />
+      </Forced>
+    );
+  };
+}
+
+/** The made-up item of the chest samples, its name and its icon. */
+const ITEM_NAME = "Przykładowy przedmiot";
 const ITEM_TILE: TileFace = {
   icon: TILE_ICON,
   name: "Ręka główna: przykładowy przedmiot",
@@ -561,7 +624,19 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   [
     "Przycisk przerywany",
-    buttonSample("+ postać", { kind: "dashed" }, NOT_APPLYING.buttonLoading),
+    buttonSample(
+      "+ nowa postać",
+      { kind: "dashed" },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Przycisk przerywany wysoki",
+    buttonSample(
+      "+ nowa postać",
+      { kind: "dashed", variant: "tall" },
+      NOT_APPLYING.buttonLoading,
+    ),
   ],
   [
     "Przycisk wybrany w grupie",
@@ -678,6 +753,18 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   ["Kafelek pustego miejsca", tileSample(SLOT_TILE, false, null)],
   ["Kafelek pustego miejsca wybrany", tileSample(SLOT_TILE, true, null)],
+  ["Kafel przedmiotu", itemTileSample("3", false)],
+  ["Kafel przedmiotu otwarty", itemTileSample("3", true)],
+  ["Kafel przedmiotu bez liczby", itemTileSample(undefined, false)],
+  ["Przycisk objaśnienia", explainSample("♥ Wskrzeszenia 3 z 3", false, false)],
+  [
+    "Przycisk objaśnienia otwarty",
+    explainSample("♥ Wskrzeszenia 3 z 3", false, true),
+  ],
+  [
+    "Przycisk objaśnienia bez użyć",
+    explainSample("♥ Wskrzeszenia 0 z 3", true, false),
+  ],
   [
     "Komórka wiersza ciała",
     cellSample({ share: 0.7, fillRole: "satiety-fill" }),

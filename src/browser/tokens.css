@@ -76,6 +76,8 @@
   --font-size-game-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the name of the game */
   --font-size-button-large: 17px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
   --font-size-pill: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104 and przejscie.html lines 130–132: the pills of the switch of the connective and of the filters of the chronicle */
+  --font-size-count: 11px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 120 (`.cnt`): the number of pieces in the lower right corner of an item tile of the chest */
+  --font-size-tile-name: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the pale name of an empty slot of the gear in its tile */
 
   /* Sizes of the controls, by the place whose mockup draws them */
   --control-height: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 14 (`--btn-h`): the least height of a button and a field in the computer layout */
@@ -101,6 +103,14 @@
   --tab-height: 52px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 61, postac.html line 123 and wiedza.html line 40: the least height of a tab of the bar of tabs in the computer layout, which the login card, which no mockup draws, takes too */
   --tab-height-dense: 46px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 122: the least height of a tab of a dense place in the computer layout */
   --tab-fade-width: 44px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 52: the width of the fade at an edge of the bar of tabs beyond which tabs remain */
+  --item-tile-size: 56px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119 (`.slots`, the grid of the chest): the side of an item tile of the chest in the computer layout */
+  --item-tile-icon-size: 30px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the side of the icon of an item in the middle of its item tile */
+  --slot-tile-size: 64px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the side of a tile of a slot of the gear */
+  --slot-tile-icon-size: 34px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the side of the icon of a piece in the tile of its slot */
+  --dashed-tall-height: 150px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 108–109 (the dashed tile that ends the team): the least height of the dashed button in the computer layout */
+  --dashed-tall-height-phone: 56px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 108–109: the least height of the dashed button in the phone layout */
+  --explain-padding-block: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`): over and under the text of an explanation button */
+  --explain-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`): at the sides of the text of an explanation button */
 
   /* Radius of the controls */
   --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
@@ -118,6 +128,8 @@
   --radius-end-window: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its corners */
   --shadow-end-window: 0 12px 40px rgba(0, 0, 0, 0.6); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its shadow */
   --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */
+  --radius-item-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the corners of an item tile of the chest */
+  --radius-pill: 999px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
 
   /* Spacing scale */
   --space-2xs: 2px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */

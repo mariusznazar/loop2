@@ -385,9 +385,10 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * eleven looks beside the plain one: the destructive button, the button in `positive`, the button
+ * thirteen looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
- * cell of the body row, the tile of a slot of the gear, the dashed button, the collapser and the
+ * cell of the body row, the tile of a slot of the gear, the dashed button, the item tile, the
+ * explanation button, the collapser and the
  * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
  * and the switch of a setting are controls of their own, below too.
  */
@@ -779,10 +780,10 @@ a.button {
  * in the colour of the text beside it (D-43), so the tile's own colour is `text-strong`, as an icon with
  * no text beside it stands; the pale name stands in `text-label`. At rest and chosen the content keeps
  * its role and only the frame changes, to `selected` for the chosen one (the rule of the button
- * selected in its group above); under the pointer it takes the background `highlight` from the rule
- * above, as every button does, for no bar of its own stands in that colour; disabled, the icon and the
- * name stand in `text-disabled`, as in every disabled button. The width is a layout dimension, which
- * D-43 leaves out, and the aspect ratio makes it square; the touch target of the phone layout is the
+ * selected in its group above); the tile stands on the background `highlight` at rest, as a thing set
+ * apart on its card, and under the pointer keeps it, so it does not take the change every other button
+ * does; disabled, the icon and the name stand in `text-disabled`, as in every disabled button. The width
+ * is a layout dimension, which D-43 leaves out, and the aspect ratio makes it square; the touch target of the phone layout is the
  * one every `.button` holds in the block `@media (width < 1280px)` below, and a name that is longer than
  * the tile breaks inside the tile.
  */
@@ -794,6 +795,7 @@ a.button {
   width: 4lh;
   aspect-ratio: 1;
   padding: var(--space-2xs);
+  background: var(--highlight);
   font-size: var(--font-size-detail);
   color: var(--text-strong);
   text-align: center;
@@ -816,7 +818,102 @@ a.button {
 }
 
 /*
- * The dashed button (D-44): the closed „+ postać” that ends the cards of the team on Siedziba, as the
+ * The variant `slot` of the tile of a slot (D-461): the tile of the gear on the screen Postać, 64 px
+ * square with its icon 34 px and its pale name at 12 px (the size of the name is the variant's own).
+ */
+.button.tile.slot {
+  width: var(--slot-tile-size);
+}
+
+.button.tile.slot .icon-mask {
+  width: var(--slot-tile-icon-size);
+  height: var(--slot-tile-icon-size);
+}
+
+.button.tile.slot .tile-slot-name {
+  font-size: var(--font-size-tile-name);
+}
+
+/*
+ * The item tile (D-44, D-503): a square button of an item of the chest, standing on the background
+ * `highlight` as a thing set apart on its card, framed in `control-border`. It carries the icon of the
+ * item as a mask in `text-strong`, and, for an item counted in pieces, the count in the lower right
+ * corner in `text-strong` at the size of the count. Under the pointer it keeps its background and its
+ * frame; while its details stand open it is framed in `accent`, two `--bar-width` thick (D-499). In the
+ * phone layout it takes the width of its column, square; its touch target is the one every `.button`
+ * holds. Disabled, the icon and the count stand in `text-disabled`.
+ */
+.button.item-tile {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--item-tile-size);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius-item-tile);
+  background: var(--highlight);
+  color: var(--text-strong);
+}
+
+.button.item-tile .icon-mask {
+  width: var(--item-tile-icon-size);
+  height: var(--item-tile-icon-size);
+}
+
+.button.item-tile .item-count {
+  position: absolute;
+  right: var(--space-2xs);
+  bottom: var(--space-2xs);
+  font-size: var(--font-size-count);
+  line-height: 1;
+  color: var(--text-strong);
+}
+
+.button.item-tile[aria-expanded="true"] {
+  border-color: var(--accent);
+  border-width: var(--bar-width);
+}
+
+.button.item-tile:disabled,
+.button.item-tile:disabled .item-count {
+  color: var(--text-disabled);
+}
+
+/*
+ * The explanation button (D-44, D-217): a pill of text with fully rounded ends, standing on the
+ * background `highlight` and framed in `control-border`, which opens an explanation. Its text is at the
+ * small size, followed by the sign „ⓘ” that a reader of the screen skips; it stays as it is under the
+ * pointer and while its explanation stands open (D-40). Its text is `text`, and `danger` where the
+ * screen marks it. The computer layout gives it the small height; the phone layout the touch target,
+ * 48 px, which the block `@media (width < 1280px)` below holds.
+ */
+.button.explain {
+  min-height: var(--control-height-small);
+  padding: var(--explain-padding-block) var(--explain-padding-inline);
+  border-radius: var(--radius-pill);
+  background: var(--highlight);
+  font-size: var(--font-size-detail);
+  color: var(--text);
+}
+
+.button.explain.danger {
+  color: var(--danger);
+}
+
+.button.explain:disabled,
+.button.explain.danger:disabled {
+  color: var(--text-disabled);
+}
+
+/* The variant `tall` of the dashed button (D-44): at least 150 px high in the computer layout. */
+.button.dashed.tall {
+  min-height: var(--dashed-tall-height);
+}
+
+/*
+ * The dashed button (D-44): the closed „+ nowa postać” that ends the cards of the team on Siedziba, as the
  * dashed tile that ends the tiles of loop's team. Its frame is the plain button's, in `control-border`,
  * drawn dashed by the keyword, with no value of its own, and its text stands in the middle of the box
  * the screen gives it; at rest, under the pointer — the background `highlight` from the rule above,
@@ -1213,6 +1310,7 @@ a.button {
   .button.pick-cell,
   .condition-row-place > .button,
   .button.setting-switch,
+  .button.explain,
   .select-list.dense,
   .input-field input[type="number"],
   .tabs > .button.tab,
@@ -1223,6 +1321,16 @@ a.button {
   /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */
   .button.close {
     min-width: var(--touch-target-min);
+  }
+
+  /* The item tile takes the width of its column in the phone layout, and stays square. */
+  .button.item-tile {
+    width: 100%;
+  }
+
+  /* The dashed button of the variant tall is 56 px high in the phone layout. */
+  .button.dashed.tall {
+    min-height: var(--dashed-tall-height-phone);
   }
 
   /*
@@ -1310,6 +1418,13 @@ a.button {
   .button.value-cell:hover:not(:disabled):not([aria-expanded="true"])
     .value-cell-name {
     color: var(--text-label);
+  }
+
+  /* The things set apart on their card keep their standing `highlight` under a sticky hover (D-40). */
+  .button.tile:hover:not(:disabled),
+  .button.item-tile:hover:not(:disabled),
+  .button.explain:hover:not(:disabled) {
+    background: var(--highlight);
   }
 }
 
