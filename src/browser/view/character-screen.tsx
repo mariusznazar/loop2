@@ -183,7 +183,7 @@ function CharacterView({
               )}
               {inCamp(state, characterId) ? (
                 <a
-                  className="character-screen-maps-link"
+                  className="button main large character-screen-maps-link"
                   href={screenAddress({ kind: "maps" })}
                 >
                   Wybierz mapę →

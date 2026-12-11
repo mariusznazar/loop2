@@ -526,11 +526,13 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
   });
 });
 
-// D-447, D-280. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of maps,
-// standing anywhere but last in the frame, and drawn in another role or under an underline.
-test("„Wybierz mapę →” is a link to the catalogue of maps, the last line of the frame of a character in the camp", async () => {
+// D-447, D-280, D-274. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of
+// maps, standing anywhere but last in the frame, and drawn as a plain link, without the fill of the main
+// button, at the size of a plain button or under an underline at rest.
+test("„Wybierz mapę →” is a link to the catalogue of maps with the look of the larger main button, the last line of the frame of a character in the camp", async () => {
   // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   // decision: D-280 "The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     const frame = page.root.querySelector(".character-screen-status");
@@ -543,14 +545,21 @@ test("„Wybierz mapę →” is a link to the catalogue of maps, the last line 
       1,
       "no other link to the maps stands on the screen",
     );
-    // The link is read in the role `text`, the role of the first line of the frame, and stands under no underline.
-    assert.equal(computed(link, "color"), "var(--text)");
+    // The look of the main button, in the larger size, on a link that stays a link.
+    assert.equal(computed(link, "color"), "var(--on-accent)");
+    assert.equal(
+      declared(link, "background-color", "background"),
+      "var(--accent)",
+    );
+    assert.equal(declared(link, "min-height"), "var(--control-height-large)");
+    assert.equal(declared(link, "font-size"), "var(--font-size-button-large)");
     assert.equal(computed(link, "text-decoration"), "none");
   });
 });
 
 // D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
-// and leading anywhere but Siedziba.
+// leading anywhere but Siedziba, left in another role than that of an item of the menu bar that does not
+// mark the place, underlined, or without a height of its own.
 test("„← Siedziba” stands at the top of the screen, above its two areas, as a link to Siedziba", async () => {
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba"
   await withPage(async (page) => {
@@ -560,6 +569,9 @@ test("„← Siedziba” stands at the top of the screen, above its two areas, a
     assert.equal(first.localName, "a");
     assert.equal(first.textContent, "← Siedziba");
     assert.equal(first.getAttribute("href"), "#/");
+    assert.equal(computed(first, "color"), "var(--text-secondary)");
+    assert.equal(computed(first, "text-decoration"), "none");
+    assert.equal(declared(first, "min-height"), "var(--back-link-height)");
     assert.ok(
       second.classList.contains("character-areas"),
       "the two areas stand under it",
@@ -660,6 +672,40 @@ test("„Cofnij” stands beside „Kup” at every branch, inactive with no ran
       false,
       "the 3 points come back, so Zwiad is buyable again",
     );
+  });
+});
+
+// D-199, D-274. Catches „Kup” drawn as a plain button or filled as a main one, „Cofnij” accented beside
+// it, and a disabled „Kup” that keeps the accent.
+test("„Kup” of a branch is the action of its section, in accent with no fill, „Cofnij” beside it is a plain button, and a disabled „Kup” takes no accent", async () => {
+  // decision: D-199 "„Kup” is the action of its section (D-274)."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map."
+  // decision: D-274 "A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279)."
+  await withPage(async (page) => {
+    // 100 practice is level 4: Wprawny krok can be bought again and taken back, the tier of Zwiad is
+    // not reached.
+    const state = withRank(
+      withTrees(knowingExplorationAt(100), ["exploration"]),
+      "exploration",
+      "practicedStep",
+    );
+    await mount(page, propsOf(state));
+    await openTree(page.root, "Eksploracja");
+    const open = buttonLabelled(page.root, "Kup: Wprawny krok");
+    assert.equal(open.disabled, false);
+    assert.equal(computed(open, "color"), "var(--accent)");
+    assert.equal(
+      declared(open, "background-color", "background"),
+      "transparent",
+    );
+    assert.match(declared(open, "border-color") ?? "", /^currentcolor$/i);
+    const back = buttonLabelled(page.root, "Cofnij: Wprawny krok");
+    assert.equal(back.disabled, false);
+    assert.equal(computed(back, "color"), "var(--text)");
+    const closed = buttonLabelled(page.root, "Kup: Zwiad");
+    assert.equal(closed.disabled, true);
+    assert.equal(computed(closed, "color"), "var(--text-disabled)");
+    assert.equal(declared(closed, "border-color"), "var(--control-border)");
   });
 });
 
@@ -922,6 +968,8 @@ test("the name of the character, the title of the screen, stands in the size of 
   });
 });
 
+const MAPS_LINK_CLASS = "button main large character-screen-maps-link";
+
 // Catches a frame that stands only for an earning loop, as before, a character taken for the map run's
 // though another character makes it, a map run's line without its end, a minute other than the clock's
 // of its end, a frame that offers buttons beside „Zatrzymaj”, and the link „Wybierz mapę →” missing in
@@ -948,7 +996,7 @@ test("the frame of what the character does stands always, with no heading: in th
 
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
     assert.equal(frame().querySelector("h2, h3, h4"), null, "no heading");
     assert.deepEqual(buttons(), []);
@@ -959,7 +1007,7 @@ test("the frame of what the character does stands always, with no heading: in th
     await show(theOther);
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
 
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
@@ -1014,7 +1062,7 @@ test("the frame of what the character does stands always, with no heading: in th
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
       ["character-screen-stopped", "Pętla zatrzymana · wprawa: Jedzenie +4"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
   });
 });

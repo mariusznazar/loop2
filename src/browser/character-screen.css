@@ -36,15 +36,19 @@
 
 /*
  * „← Siedziba” at the top of the screen, above its two areas (D-280; styleguide rule "The screen
- * Postać"): a link that stands by itself, its text in `text-label` with no underline, as an item of
- * the menu bar that does not mark the place, and under the pointer on `highlight` with the role of its
- * text kept; the focus is the one :focus-visible rule of styles.css (D-47).
+ * Postać"): a link that stands by itself, its text in `text-secondary` with no underline, as an item
+ * of the menu bar that does not mark the place, in the middle of its least height,
+ * `--back-link-height`, and under the pointer on `highlight` with the role of its text kept; the focus
+ * is the one :focus-visible rule of styles.css (D-47).
  */
 .character-screen-back {
-  display: inline-block;
-  margin-bottom: var(--space-s);
-  padding: var(--space-2xs) var(--space-xs);
-  color: var(--text-label);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--back-link-height);
+  margin: var(--space-xs) 0;
+  padding: 0 var(--space-xs);
+  color: var(--text-secondary);
   text-decoration: none;
 }
 
@@ -62,12 +66,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* „← Siedziba” and „Wybierz mapę →” stand by themselves as controls, so they hold the touch target, their text in the middle of their height. */
-  .character-screen-back,
-  .character-screen-maps-link {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
+  /* „← Siedziba” stands by itself as a control, so it holds the touch target. */
+  .character-screen-back {
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
   }
@@ -75,8 +75,7 @@
 
 /* A device that does not hover keeps no `highlight` on „← Siedziba” once it is touched (D-396). */
 @media (width < 1280px) and (hover: none) {
-  .character-screen-back:hover,
-  .character-screen-maps-link:hover {
+  .character-screen-back:hover {
     background: transparent;
   }
 }
@@ -295,22 +294,13 @@
 
 /*
  * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
- * stands by itself, its text in `text` with no underline, under the pointer on `highlight` with the role
- * of its text kept, as „← Siedziba” stands; it keeps to its own width in the column of the frame, its
- * text on the left edge of the lines above it, the padding of the link reaching out of the column; the
- * focus is the one :focus-visible rule of styles.css (D-47). The phone layout's touch target is in the
- * rule of „← Siedziba” above.
+ * stands by itself with the look of the larger main button (D-274), which the classes `button`, `main`
+ * and `large` of styles.css give it in both layouts, under the pointer and pressed too, with a height
+ * over the phone layout's touch target; the focus is the one :focus-visible rule of styles.css (D-47).
+ * This rule only keeps it to its own width in the column of the frame.
  */
 .character-screen-maps-link {
   align-self: flex-start;
-  margin-left: calc(var(--space-xs) * -1);
-  padding: var(--space-2xs) var(--space-xs);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.character-screen-maps-link:hover {
-  background: var(--highlight);
 }
 
 /*

@@ -41,8 +41,9 @@ export type CharacterTreesProps = {
 /**
  * The tile of a branch (D-199): its name, the dots of its ranks, which a reader of the screen reads as
  * the count, its description, „teraz → po kupnie” at a branch with a number, its price until it is
- * fully bought, „Kup” and „Cofnij”. „Kup” stays inactive where no point, a full branch, a tier the
- * level does not reach or a manual map run going on stops it; „Cofnij” stays inactive at a branch with
+ * fully bought, „Kup”, the action of its section (D-274), and „Cofnij”, a plain button. „Kup” stays
+ * inactive where no point, a full branch, a tier the level does not reach or a manual map run going on
+ * stops it; „Cofnij” stays inactive at a branch with
  * no bought rank and where the purchases are closed (D-199, D-492). A button that held the focus and
  * disables itself by its own act hands the focus to the other button of the tile.
  */
@@ -95,6 +96,7 @@ function BranchTile({
       <div className="character-branch-acts">
         <ReactButton
           text="Kup"
+          kind="action"
           label={`Kup: ${card.name}`}
           disabled={!purchaseOpen || !card.tierReached || unaffordable}
           buttonRef={buy}
