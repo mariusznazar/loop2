@@ -1084,6 +1084,32 @@ test("„+ postać” at the end of the cards opens in its place the field of a 
   });
 });
 
+// Catches the button that sends the form of the open tile drawn as a plain button: the tile stands in
+// no `form` element, so the button takes the main kind of the shared button, while „Anuluj” beside it
+// stays the secondary action.
+test("„Załóż” of the open tile is the main button of its form, and „Anuluj” stays secondary", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  await withPage(async (page) => {
+    await mount(page, propsOf(teamOf(1)));
+    await press(addTile(page.root));
+    const open = page.root.querySelector(".team-add.open");
+    const create = buttonNamed(open, "Załóż");
+    assert.equal(create.className, "button main");
+    assert.equal(create.getAttribute("type"), "button");
+    assert.equal(
+      open.querySelectorAll(".button.main").length,
+      1,
+      "one main button to the form",
+    );
+    assert.equal(buttonNamed(open, "Anuluj").className, "button secondary");
+  });
+  await withPage(async (page) => {
+    await mount(page, propsOf(newGame()));
+    const create = buttonNamed(page.root, "Załóż");
+    assert.equal(create.className, "button main", "also in an empty team");
+  });
+});
+
 // Catches a tile that „Anuluj” or Escape leaves open, a text kept in a field opened again, a character
 // created by them, and the focus left on the page once the field is gone (styleguide, "Focus does not
 // fall to the page"): the closed „+ postać” in the field's place takes it.

@@ -431,6 +431,26 @@ test("Zapisz hands a name the name rule takes to the page and closes the field",
   });
 });
 
+// Catches the button that sends the name field drawn as a plain button: the field stands in no `form`
+// element, so „Zapisz” takes the main kind of the shared button, and it is the one main button there.
+test("Zapisz of the name field is the main button of its form", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  await withPage(async (page) => {
+    await mount(page, propsOf(TWO, 3));
+    await press(buttonNamed(page.root, "Zmień nazwę"));
+    const form = page.root.querySelector(".program-name");
+    const save = buttonNamed(form, "Zapisz");
+    assert.equal(save.className, "button main");
+    assert.equal(save.getAttribute("type"), "button");
+    assert.equal(form.querySelectorAll(".button.main").length, 1);
+    assert.equal(
+      buttonNamed(page.root, "Zmień nazwę").className,
+      "button",
+      "the action that opens the field stays plain",
+    );
+  });
+});
+
 /** Sends a key to `target` inside act, as the keyboard does. */
 function key(target, name) {
   const { KeyboardEvent } = target.ownerDocument.defaultView;

@@ -671,7 +671,12 @@ function RunHead({
             onChange={(event) => onNameChange(event.target.value)}
             inputRef={nameInput}
           />
-          <ReactButton text="Zapisz" variant="small" onClick={onSaveName} />
+          <ReactButton
+            text="Zapisz"
+            kind="main"
+            variant="small"
+            onClick={onSaveName}
+          />
         </div>
       )}
       {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}

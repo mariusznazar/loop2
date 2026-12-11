@@ -232,7 +232,7 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
         inputRef={field}
         onChange={() => setError(null)}
       />
-      <ReactButton text="Załóż" onClick={submit} />
+      <ReactButton text="Załóż" kind="main" onClick={submit} />
       {emptyTeam ? null : (
         <ReactButton text="Anuluj" kind="secondary" onClick={close} />
       )}

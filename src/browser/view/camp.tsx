@@ -1,6 +1,6 @@
 /**
- * The picture band at the top of Siedziba (D-389, D-272, D-43, D-04): a band over the screen's panel, the width of the
- * content and the height of its picture at twice its pixels, with the campfire in the middle, the chest
+ * The picture band at the top of Siedziba (D-389, D-272, D-43, D-04): a band over the title and the cards of the screen,
+ * the width of the content and the height of its picture at twice its pixels, with the campfire in the middle, the chest
  * to the right of it and, to its left, the characters at the camp, in the order of creation
  * and away from the fire. Its files, sizes and places come from `campDrawing`, the view names none. A
  * size is the picture's pixels at `PICTURE_PIXEL` times each; the stylesheet holds no length of a sprite.
