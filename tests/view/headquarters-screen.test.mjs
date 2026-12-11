@@ -10,6 +10,7 @@ import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
 } from "../../dist/browser/sim/data/archetypes.js";
+import { SCENE_MAGES } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
   createHeadquarters,
@@ -26,7 +27,6 @@ import { gameStylesheetText } from "./game-stylesheets.mjs";
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const WARNING = " — śmierć zabierze wprawę i wykupione stopnie";
 const ARCHETYPE = ARCHETYPES[CREATED_ARCHETYPE].name;
 const ARCHETYPE_ICON = `url("/icons/${ARCHETYPES[CREATED_ARCHETYPE].icon}.svg")`;
 
@@ -132,8 +132,15 @@ const rowOf = (root, name) =>
   all(root, ".team-member").find(
     (row) => text(row, ".team-member-name") === name,
   );
-/** The closed tile „+ postać” at the end of the cards. */
-const addTile = (root) => buttonNamed(root, "+ postać");
+/** The closed tile „+ nowa postać” at the end of the cards. */
+const addTile = (root) => buttonNamed(root, "+ nowa postać");
+/** The plaque of the resurrection: the button of the explanation kind. */
+const plaqueOf = (root) => root.querySelector("button.explain");
+/** The explanation of the plaque, which lies over the screen in the body of the page. */
+const explanationOf = (document) =>
+  document.querySelector('[role="dialog"] .resurrection-explanation');
+/** The foot of a card: the row of the one button that fits the state of its character, or null. */
+const footOf = (card) => card.querySelector(".team-member-foot");
 /** The tab button named `name`: its text is the name, a space and the counter under it. */
 const tabNamed = (root, name) =>
   all(root, ".tabs button").find((button) =>
@@ -277,7 +284,7 @@ test("the title stands in the size of a title, the sentence under it in text-sec
     assert.deepEqual(
       cards.map((card) => card.className),
       [
-        "headquarters-section headquarters-team card",
+        "headquarters-section headquarters-team card card-stack",
         "headquarters-section headquarters-chest card",
       ],
     );
@@ -559,12 +566,13 @@ test("the window stands 400 px wide with the radius of the end-of-run window and
 });
 
 // Catches the order of the team changed to the name's or the last created's (D-54), a card whose link
-// is not its name or leads elsewhere than to the character's screen, a card with a second link, a
-// generation label at generation 1, and the archetype's icon missing, after the name or in another
-// colour than the name's (D-446).
-test("each character stands in a card in the order of creation, its name the one link of the card to its screen Postać, with the archetype's icon before it, its generation from 2 up and its archetype", async () => {
+// is not its name or leads elsewhere than to the character's screen, a card with a second link besides
+// its buttons, a generation label at generation 1, the picture of the character missing, drawn after the
+// name or not from the character's archetype, and the archetype's icon on the card, where D-446 puts the
+// picture in its place.
+test("each character stands in a card in the order of creation, with its picture before its name, the name the one link of the card to its screen Postać, its generation from 2 up and its archetype, and no icon of the archetype", async () => {
   // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character"
-  // decision: D-446 "The same icon stands before the character's name on its card on Siedziba, drawn as a mask in the colour of that name."
+  // decision: D-446 "The same picture of the character stands at the left of its name and archetype on its card on Siedziba, with no icon of the archetype, which stands in the header card alone."
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   await withPage(async (page) => {
@@ -588,17 +596,30 @@ test("each character stands in a card in the order of creation, its name the one
       rows.map((row) => text(row, ".team-member-generation") ?? null),
       [null, "pokolenie 2", null],
     );
+    const sheet = SCENE_MAGES[CREATED_ARCHETYPE].idle.file;
     for (const row of rows) {
       assert.equal(text(row, ".team-member-archetype"), ARCHETYPE);
-      assert.equal(all(row, "a").length, 1, "the name is the card's one link");
-      const head = row.querySelector(".team-member-head");
-      const icon = head.firstElementChild;
-      assert.ok(icon.classList.contains("icon-mask"));
-      assert.equal(icon.style.getPropertyValue("--icon"), ARCHETYPE_ICON);
-      assert.equal(icon.getAttribute("aria-hidden"), "true");
       assert.equal(
-        icon.nextElementSibling,
+        all(row, "a").filter((link) => !link.classList.contains("button"))
+          .length,
+        1,
+        "the name is the card's one link besides its buttons",
+      );
+      const head = row.querySelector(".team-member-head");
+      const picture = head.firstElementChild;
+      assert.ok(picture.classList.contains("character-portrait"));
+      assert.ok(picture.classList.contains("card"));
+      assert.equal(picture.getAttribute("aria-hidden"), "true");
+      assert.ok(picture.style.backgroundImage.includes(sheet));
+      assert.equal(
+        picture.nextElementSibling.firstElementChild,
         row.querySelector(".team-member-name"),
+        "the name stands beside the picture",
+      );
+      assert.equal(
+        all(row, ".icon-mask").length,
+        0,
+        "no icon of the archetype",
       );
     }
     assert.deepEqual(
@@ -610,8 +631,8 @@ test("each character stands in a card in the order of creation, its name the one
 
 // Catches the empty team drawn with no sentence, or with the sentence of the screen Mapy (D-51); the
 // creation of the first character must stand beside it, its field open from the start, with no
-// „Anuluj” and no closing by Escape, and with no resurrection line, which speaks of a team's characters.
-test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile „+ postać” open on the field of a name, which nothing closes", async () => {
+// „Anuluj” and no closing by Escape, and with no plaque of the resurrection, which speaks of a team's characters.
+test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile „+ nowa postać” open on the field of a name, which nothing closes", async () => {
   // decision: D-51 "A new game starts with an empty team, and the player creates the first character in the headquarters before sending any character to a game map"
   await withPage(async (page) => {
     await mount(page, propsOf(newGame()));
@@ -620,7 +641,7 @@ test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile 
       "Drużyna nie ma jeszcze postaci.",
     );
     assert.equal(all(page.root, ".team-member").length, 0);
-    assert.equal(page.root.querySelector(".team-resurrection"), null);
+    assert.equal(plaqueOf(page.root), null, "no plaque of the resurrection");
     assert.equal(addTile(page.root), undefined, "no closed tile");
     const field = nameField(page.root);
     assert.ok(field, "the field of the first name stands");
@@ -768,7 +789,7 @@ test("a page that begins on Siedziba, or on another screen and goes to it, shows
 
 // Catches the open tile of a new character, with its typed name, lost at a change of tab or at a leaving,
 // and one that comes back as another element.
-test("„+ postać” open with its typed name stays through a change of tab and through a leaving of Siedziba", async () => {
+test("„+ nowa postać” open with its typed name stays through a change of tab and through a leaving of Siedziba", async () => {
   await withPage(async (page) => {
     const registry = await inAct(() => registryOn(page.root, teamOf(1)));
     await inAct(() => registry.start());
@@ -864,54 +885,124 @@ test("a pick of another tab closes what stands open and a pick of the chosen one
 
 // --- time, earning loops -----------------------------------------------------------------------------
 
-// Catches the resurrection line drawn in each card again, or anywhere but at the top of the tab „Drużyna”
-// and above the cards, or standing under a heading of a section that D-287 takes out of the tab (D-217).
-test("the team's resurrection line stands once, at the top of the tab „Drużyna” with no heading over it and above the cards, and in no card", async () => {
+// Catches the plaque of the resurrection drawn in each card again, or anywhere but at the right at the top
+// of the tab „Drużyna” and above the cards, standing under a heading of a section that D-287 takes out of
+// the tab, drawn as the line of text it replaces, or drawn a second time (D-217).
+test("the team's plaque of the resurrection stands once, at the right at the top of the tab „Drużyna” with no heading over it and above the cards, and in no card", async () => {
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
-  // decision: D-217 "Siedziba shows that line once, in the same words and roles, under the heading „Drużyna” and above the cards of the characters while the team holds a character, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
   await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
     await mount(page, propsOf(teamOf(3)));
-    const lines = all(page.root, ".team-resurrection");
-    assert.equal(lines.length, 1);
-    const [line] = lines;
-    assert.equal(line.textContent, "Wskrzeszenie drużyny: użycia 3 z 3");
-    assert.equal(line, teamPanel(page.root).firstElementChild);
-    assert.ok(line.nextElementSibling.classList.contains("team-list"));
+    const plaques = all(page.root, "button.explain");
+    assert.equal(plaques.length, 1);
+    const [plaque] = plaques;
+    assert.equal(plaque.textContent, "♥ Wskrzeszenia 3 z 3 ⓘ");
+    assert.equal(plaque.getAttribute("aria-expanded"), "false");
+    const row = plaque.parentElement;
+    assert.equal(row, teamPanel(page.root).firstElementChild);
+    assert.equal(row.children.length, 1);
+    assert.ok(row.nextElementSibling.classList.contains("team-list"));
+    assert.equal(
+      lastDeclared(page.document, row, "justify-content"),
+      "flex-end",
+      "at the right of the card",
+    );
+    assert.equal(page.root.querySelector(".team-resurrection"), null);
     for (const card of all(page.root, ".team-member"))
-      assert.equal(card.textContent.includes("Wskrzeszenie"), false);
+      assert.equal(card.textContent.includes("Wskrzeszen"), false);
   });
 });
 
-// Catches a resurrection line drawn once and left, a line that loses `danger` late or early, and a
-// line rebuilt as a new element at every reading, which would drop what stands on it (D-217).
-test("the resurrection line follows the clock's moment in the very same element, in danger at zero uses", async () => {
-  // decision: D-217 "The screen of a character, and that character in the section „Kto idzie” of the card of a map, show, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses"
-  // decision: D-217 "Siedziba shows that line once, in the same words and roles, under the heading „Drużyna” and above the cards of the characters while the team holds a character"
+// Catches a plaque drawn once and left, one that loses `danger` late or early, one rebuilt as a new
+// element at every reading, which would drop what stands on it, and an explanation that is not rewritten at
+// the clock's moment while it stands open (D-217).
+test("the plaque follows the clock's moment in the very same element, in danger at zero uses, and its open explanation is rewritten with it", async () => {
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
   await withPage(async (page) => {
     const nextAt = NOW + 8 * HOUR;
     const state = withResurrection(teamOf(1), 3, nextAt);
     const { screen } = await mount(page, propsOf(state));
-    const [line] = all(page.root, ".team-resurrection");
-    assert.equal(
-      line.textContent,
-      `Wskrzeszenie drużyny: użycia 0 z 3, następne za 8 godz. 0 min czasu realnego${WARNING}`,
+    const plaque = plaqueOf(page.root);
+    assert.equal(plaque.textContent, "♥ Wskrzeszenia 0 z 3 ⓘ");
+    assert.ok(plaque.classList.contains("danger"));
+
+    await press(plaque);
+    assert.equal(plaque.getAttribute("aria-expanded"), "true");
+    assert.ok(
+      explanationOf(page.document).textContent.includes(
+        "Następne za 8 godz. 0 min czasu realnego.",
+      ),
     );
-    assert.ok(line.classList.contains("danger"));
 
     await inAct(() => screen.update(propsOf(state, nextAt - 30 * MINUTE)));
-    assert.equal(
-      line.textContent,
-      `Wskrzeszenie drużyny: użycia 0 z 3, następne za 30 min czasu realnego${WARNING}`,
+    assert.ok(
+      explanationOf(page.document).textContent.includes(
+        "Następne za 30 min czasu realnego.",
+      ),
+      "the explanation open is rewritten at the reading",
     );
-    assert.ok(line.classList.contains("danger"));
+    assert.ok(
+      explanationOf(page.document).textContent.includes(
+        "Śmierć zabierze wprawę i wykupione stopnie.",
+      ),
+    );
 
     await inAct(() => screen.update(propsOf(state, nextAt)));
+    assert.equal(plaqueOf(page.root), plaque, "the very same element");
+    assert.equal(plaque.textContent, "♥ Wskrzeszenia 1 z 3 ⓘ");
+    assert.equal(plaque.classList.contains("danger"), false);
+    assert.equal(plaque.getAttribute("aria-expanded"), "true");
+    const text = explanationOf(page.document).textContent;
+    assert.ok(text.includes("Następne za 4 godz. 0 min czasu realnego."));
     assert.equal(
-      line.textContent,
-      "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
+      text.includes("Śmierć zabierze"),
+      false,
+      "the sentence of a death only at zero uses",
     );
-    assert.equal(line.classList.contains("danger"), false);
-    assert.equal(all(page.root, ".team-resurrection")[0], line);
+  });
+});
+
+// Catches an explanation that stays over the screen after a change of tab or after the player leaves
+// Siedziba, where nothing under it would close it, one that a pick of the chosen tab closes, and one
+// that comes back open with the screen (D-502, task To do 1).
+test("the explanation of the plaque closes at a change of tab and at a leaving of Siedziba, and a pick of the chosen tab leaves it", async () => {
+  // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
+  // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
+  await withPage(async (page) => {
+    const registry = await inAct(() => registryOn(page.root, teamOf(2)));
+    await inAct(() => registry.start());
+    await press(plaqueOf(page.root));
+    assert.ok(explanationOf(page.document), "the explanation stands open");
+
+    await press(tabNamed(page.root, "Drużyna"));
+    assert.ok(
+      explanationOf(page.document),
+      "a pick of the chosen tab keeps it",
+    );
+
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.equal(
+      explanationOf(page.document),
+      null,
+      "a change of tab closes it",
+    );
+    await press(tabNamed(page.root, "Drużyna"));
+    assert.equal(explanationOf(page.document), null, "it does not come back");
+    assert.equal(plaqueOf(page.root).getAttribute("aria-expanded"), "false");
+
+    await press(plaqueOf(page.root));
+    assert.ok(explanationOf(page.document));
+    await inAct(() => registry.show({ kind: "maps" }, "go"));
+    assert.equal(explanationOf(page.document), null, "a leaving closes it");
+    await inAct(() => registry.show({ kind: "headquarters" }, "go"));
+    assert.equal(explanationOf(page.document), null, "it does not come back");
+    assert.equal(plaqueOf(page.root).getAttribute("aria-expanded"), "false");
+    await press(plaqueOf(page.root));
+    assert.ok(explanationOf(page.document), "the plaque opens it again");
+    await inAct(() => registry.dispose());
   });
 });
 
@@ -965,7 +1056,6 @@ test("a running earning loop shows its line with „Zatrzymaj”, which asks the
 // than the one of the frame of the screen Postać, and a card not drawn anew when the minute of the
 // map run, its death or its completion changes while nothing else does (D-447).
 test("each card shows what its character does: „W obozie”, „Przejście: {mapa} · minuta {m}” with its end, drawn anew at each minute, death and completion", async () => {
-  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   // decision: D-447 "The card of a character on Siedziba shows that same line, always, under the character's name and archetype: „W obozie”, „Przejście: {mapa} · minuta {m}” with its ending, or the line of its earning loop with „Zatrzymaj”, and after a stop of its earning loop „W obozie” with the line of the stop under it (D-245)."
   await withPage(async (page) => {
     const state = teamOf(2);
@@ -974,11 +1064,6 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
       text(rowOf(page.root, name), ".team-member-state");
     assert.equal(stateOf("Ala"), "W obozie");
     assert.equal(stateOf("Ola"), "W obozie");
-    assert.equal(
-      page.root.querySelector('a[href="#/mapy"]'),
-      null,
-      "the card of a character in the camp holds no link to the maps",
-    );
 
     const entered = sentInto(state, 2);
     await inAct(() => screen.update(propsOf(entered)));
@@ -1004,13 +1089,89 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
   });
 });
 
-// Catches the green frame and the dot left on a card whose character is in no earning loop, missing
-// on one that is, or drawn in another role than `positive` (D-39); the card at rest keeps its frame in
-// `control-border` and no background of its own, so the block's `panel` shows (styleguide rule "The
-// section „Drużyna” of Siedziba").
-test("a card whose character's earning loop goes on has a frame in positive and the dot „●” beside its name; another card has its frame in control-border and no dot", async () => {
-  // decision: D-39 "`positive` also stands as the frame of the card of a character on Siedziba, and as the dot „●” beside its name, while the earning loop of that character goes on; that frame is no frame at a text in the sense of D-279 and takes no colour from the text beside it."
-  // decision: D-42 "`control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches"
+// Catches the button that fits the state missing from the foot of a card or standing in a state it does
+// not fit: „Wybierz mapę →” as the main button, the link to the maps, at a character in the camp also
+// after a stop, „Podejrzyj wyprawę” as the plain button, the link to the screen of the map run, at the
+// character of a manual map run going, paused or ended, and neither at a character in an earning loop;
+// the foot standing above the report or above the card's own lines (D-447, D-330).
+test("the foot of a card holds „Wybierz mapę →” at a character in the camp, „Podejrzyj wyprawę” at the character of a manual map run and nothing at one in an earning loop, under the report", async () => {
+  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba; each leads to `#/mapy` (D-280)."
+  // decision: D-447 "In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280)."
+  await withPage(async (page) => {
+    const state = { ...reported(), loops: {} };
+    const { screen } = await mount(page, propsOf(state));
+    const buttonOf = (name) =>
+      footOf(rowOf(page.root, name))?.firstElementChild;
+
+    for (const name of ["Ala", "Ola"]) {
+      const card = rowOf(page.root, name);
+      const link = buttonOf(name);
+      assert.equal(link.localName, "a");
+      assert.equal(link.textContent, "Wybierz mapę →");
+      assert.equal(link.getAttribute("href"), "#/mapy");
+      assert.ok(link.classList.contains("button"));
+      assert.ok(link.classList.contains("main"));
+      assert.equal(
+        link.classList.contains("large"),
+        false,
+        "a plain button's height",
+      );
+      assert.equal(
+        card.lastElementChild,
+        footOf(card),
+        "the foot ends the card",
+      );
+      assert.equal(
+        footOf(card).previousElementSibling,
+        card.querySelector(".team-member-report"),
+        "the foot stands under the report",
+      );
+    }
+
+    // A stop of its earning loop leaves it in the camp, with the same button.
+    await inAct(() =>
+      screen.update(propsOf({ ...state, stoppedLoops: { 2: { eating: 4 } } })),
+    );
+    assert.equal(buttonOf("Ola").textContent, "Wybierz mapę →");
+
+    // An earning loop: no button of the foot, and no foot.
+    await inAct(() => screen.update(propsOf({ ...state, loops: { 2: LOOP } })));
+    assert.equal(footOf(rowOf(page.root, "Ola")), null);
+    assert.equal(buttonOf("Ala").textContent, "Wybierz mapę →");
+
+    // The manual map run: „Podejrzyj wyprawę” to its screen, going, paused and ended.
+    const entered = sentInto(teamOf(2), 2);
+    const at = (run) =>
+      propsOf({ ...entered, run: { ...entered.run, ...run } });
+    for (const run of [
+      {},
+      { minute: 9 },
+      { minute: 17, death: { minute: 17, cause: "cold" } },
+      { minute: 30, completion: { minute: 30 } },
+    ]) {
+      await inAct(() => screen.update(at(run)));
+      const peek = buttonOf("Ola");
+      assert.equal(peek.localName, "a");
+      assert.equal(peek.textContent, "Podejrzyj wyprawę");
+      assert.equal(peek.getAttribute("href"), "#/postac/2/przejscie");
+      assert.ok(peek.classList.contains("button"));
+      assert.equal(peek.classList.contains("main"), false, "the plain button");
+      assert.equal(buttonOf("Ala").textContent, "Wybierz mapę →");
+    }
+    await inAct(() => screen.update(propsOf({ ...entered, paused: true })));
+    assert.equal(buttonOf("Ola").textContent, "Podejrzyj wyprawę");
+  });
+});
+
+// Catches the green frame and the dot left on a card whose character is in the camp, missing on one that
+// is on a map run, in an earning loop or in a manual map run, or drawn in another role than `positive`; the
+// dot of the camp in another role than `text-secondary`; the dot standing beside the name and not before
+// the line of what the character does; and the card with a background of its own, a frame in `divider`,
+// or another radius, padding or gap between its rows than the card's (D-39, D-42; styleguide rule
+// "The section „Drużyna” of Siedziba").
+test("a card whose character is in an earning loop or a manual map run has its frame and dot in positive, the dot before the line of what it does; a card in the camp has its frame in control-border and its dot in text-secondary", async () => {
+  // decision: D-39 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
+  // decision: D-42 "`control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card on Siedziba of a character not at the camp, in `positive`, against `panel` and `highlight`, the colours it touches"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText().replaceAll(
@@ -1018,32 +1179,46 @@ test("a card whose character's earning loop goes on has a frame in positive and 
       ".is-hovered",
     );
     page.document.head.append(style);
-    const { getComputedStyle } = page.document.defaultView;
-    await mount(page, propsOf({ ...teamOf(2), loops: { 2: LOOP } }));
+    const state = sentInto(teamOf(3), 3);
+    await mount(page, propsOf({ ...state, loops: { 2: LOOP } }));
     const declared = (element, ...properties) =>
       lastDeclared(page.document, element, ...properties);
-    const ala = rowOf(page.root, "Ala");
-    const ola = rowOf(page.root, "Ola");
-    assert.equal(ala.querySelector(".team-member-dot"), null);
-    const dot = ola.querySelector(".team-member-dot");
-    assert.equal(dot.textContent, "●");
-    assert.equal(dot.getAttribute("aria-hidden"), "true");
-    assert.equal(
-      dot.previousElementSibling,
-      ola.querySelector(".team-member-name"),
+    const [ala, ola, ela] = ["Ala", "Ola", "Ela"].map((name) =>
+      rowOf(page.root, name),
     );
-    assert.equal(getComputedStyle(dot).color, "var(--positive)");
-    assert.equal(declared(ola, "border-color", "border"), "var(--positive)");
-    assert.equal(
-      declared(ala, "border-color", "border"),
-      "var(--frame-width) solid var(--control-border)",
-    );
-    for (const card of [ala, ola])
+    for (const [card, line, color, frame] of [
+      [ala, ".team-member-state", "var(--text-secondary)", null],
+      [ola, ".team-member-loop", "var(--positive)", "var(--positive)"],
+      [ela, ".team-member-state", "var(--positive)", "var(--positive)"],
+    ]) {
+      const dots = all(card, ".team-member-dot");
+      assert.equal(dots.length, 1);
+      const [dot] = dots;
+      assert.equal(dot.textContent, "●");
+      assert.equal(dot.getAttribute("aria-hidden"), "true");
+      assert.equal(dot.nextElementSibling, card.querySelector(line));
+      assert.equal(
+        card.querySelector(".team-member-head").contains(dot),
+        false,
+        "the dot is not beside the name",
+      );
+      assert.equal(declared(dot, "color"), color);
+      assert.equal(
+        declared(card, "border-color", "border"),
+        frame ?? "var(--frame-width) solid var(--control-border)",
+      );
       assert.equal(
         declared(card, "background-color", "background"),
         null,
         "no background of its own",
       );
+      assert.equal(
+        declared(card, "border-radius"),
+        "var(--radius-character-card)",
+      );
+      assert.equal(declared(card, "gap"), "var(--space-s)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+    }
   });
 });
 
@@ -1085,7 +1260,7 @@ test("the stylesheet stretches the area of the name's link over its card and set
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
     page.document.head.append(style);
-    await mount(page, propsOf({ ...teamOf(1), loops: { 1: LOOP } }));
+    await mount(page, propsOf({ ...teamOf(2), loops: { 1: LOOP } }));
     const card = rowOf(page.root, "Ala");
     const rules = [...page.document.styleSheets[0].cssRules];
     const stretch = rules.find(
@@ -1099,6 +1274,54 @@ test("the stylesheet stretches the area of the name's link over its card and set
     const stop = buttonLabelled(card, "Zatrzymaj: Ala");
     assert.equal(lastDeclared(page.document, stop, "position"), "relative");
     assert.equal(lastDeclared(page.document, stop, "z-index"), "1");
+    const maps = footOf(rowOf(page.root, "Ola")).firstElementChild;
+    assert.equal(lastDeclared(page.document, maps, "position"), "relative");
+    assert.equal(lastDeclared(page.document, maps, "z-index"), "1");
+  });
+});
+
+/** The rules of the phone layout that the stylesheet holds in its block `@media (width < 1280px)`. */
+const phoneRules = (document) =>
+  [...document.styleSheets[0].cssRules]
+    .filter((rule) => rule.media?.mediaText === "(width < 1280px)")
+    .flatMap((rule) => [...rule.cssRules]);
+
+// Catches the grid left at its five columns of 250 px or its two columns on a phone, the gap of the cards
+// set apart from the gap of the cards of a section, the buttons of a card standing under its text instead of
+// at its bottom, and the button at the bottom not across the card in the phone layout. jsdom lays nothing
+// out, so the case reads the rules that do it; the layout itself is the walk's (styleguide rule "A change
+// is checked in both layouts").
+test("the cards stand in columns 260 to 320 px wide, one a row on a phone, apart by the gap of the cards, with the foot of a card at its bottom and across it on a phone", async () => {
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(2)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    const list = page.root.querySelector(".team-list");
+    assert.equal(
+      declared(list, "grid-template-columns"),
+      "repeat(auto-fill, minmax(260px, 320px))",
+    );
+    assert.ok(list.classList.contains("card-stack"), "the gap of the cards");
+    assert.equal(declared(list, "gap"), null, "no gap of its own");
+    assert.ok(teamPanel(page.root).classList.contains("card-stack"));
+    const foot = footOf(rowOf(page.root, "Ala"));
+    assert.equal(declared(foot, "margin-top"), "auto");
+    const phone = phoneRules(page.document);
+    const phoneValue = (element, property) =>
+      phone
+        .filter((rule) => element.matches(rule.selectorText))
+        .map((rule) => rule.style.getPropertyValue(property))
+        .findLast((value) => value !== "");
+    assert.equal(phoneValue(list, "grid-template-columns"), "minmax(0, 1fr)");
+    assert.equal(phoneValue(foot.firstElementChild, "flex"), "1");
+    assert.equal(
+      declared(foot.firstElementChild, "flex"),
+      null,
+      "the button keeps its width in the computer layout",
+    );
   });
 });
 
@@ -1185,10 +1408,16 @@ test("each line of a report stands in its character's card, under its own lines,
       ],
     ]);
     const ola = rowOf(page.root, "Ola");
+    const report = ola.querySelector(".team-member-report");
     assert.equal(
-      ola.lastElementChild,
-      ola.querySelector(".team-member-report"),
-      "the report stands last in the card, under the card's own lines",
+      report.previousElementSibling,
+      ola.querySelector(".team-member-status"),
+      "the report stands under the card's own lines",
+    );
+    assert.equal(
+      report.nextElementSibling,
+      footOf(ola),
+      "the foot of the card stands under the report",
     );
 
     const row = page.root.querySelector(".away-report");
@@ -1521,14 +1750,14 @@ test("a name empty once trimmed creates nothing and says „Wpisz imię postaci.
 // Catches a tile that does not open the field in its place, a focus left on the closed tile that a
 // touch took away, the field opened anywhere but at the end of the cards (D-54), and „Anuluj” missing
 // or drawn as another look than the secondary action (D-275).
-test("„+ postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
+test("„+ nowa postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
   // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action"
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(2)));
     const list = page.root.querySelector(".team-list");
     assert.equal(nameField(page.root), undefined, "closed at first");
     const add = addTile(page.root);
-    assert.equal(add.getAttribute("class"), "button dashed");
+    assert.equal(add.getAttribute("class"), "button dashed tall");
     assert.equal(add.closest("li"), list.lastElementChild);
     await press(add);
     const field = nameField(page.root);
@@ -1537,6 +1766,13 @@ test("„+ postać” at the end of the cards opens in its place the field of a 
     assert.equal(globalThis.document.activeElement, field);
     assert.equal(addTile(page.root), undefined);
     assert.equal(text(list.lastElementChild, ".team-add-archetype"), ARCHETYPE);
+    assert.equal(
+      list.lastElementChild
+        .querySelector(".team-add-archetype .icon-mask")
+        .style.getPropertyValue("--icon"),
+      ARCHETYPE_ICON,
+      "the open tile holds the sign of the archetype of the new character",
+    );
     const cancel = buttonNamed(list.lastElementChild, "Anuluj");
     assert.equal(cancel.getAttribute("class"), "button secondary");
     assert.deepEqual(
@@ -1578,8 +1814,8 @@ test("„Załóż” of the open tile is the main button of its form, and „Anu
 
 // Catches a tile that „Anuluj” or Escape leaves open, a text kept in a field opened again, a character
 // created by them, and the focus left on the page once the field is gone (styleguide, "Focus does not
-// fall to the page"): the closed „+ postać” in the field's place takes it.
-test("„Anuluj” and Escape in the field close the tile with nothing created and the field emptied, and the focus stands on the closed „+ postać”", async () => {
+// fall to the page"): the closed „+ nowa postać” in the field's place takes it.
+test("„Anuluj” and Escape in the field close the tile with nothing created and the field emptied, and the focus stands on the closed „+ nowa postać”", async () => {
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(teamOf(1)));
     for (const leave of [
@@ -1600,8 +1836,8 @@ test("„Anuluj” and Escape in the field close the tile with nothing created a
 });
 
 // Catches a tile left open once a character is created, and the focus left on the page once the field is
-// gone: the closed „+ postać” in its place takes it, the new card standing before it.
-test("„Załóż” with a name closes the tile, and the focus stands on the closed „+ postać”, after the new card", async () => {
+// gone: the closed „+ nowa postać” in its place takes it, the new card standing before it.
+test("„Załóż” with a name closes the tile, and the focus stands on the closed „+ nowa postać”, after the new card", async () => {
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   await withPage(async (page) => {
     let screen = null;
@@ -1638,10 +1874,10 @@ test("„Załóż” with a name closes the tile, and the focus stands on the cl
   });
 });
 
-// Catches an Enter in the field left to the browser: the closed „+ postać” takes the focus at once, and a
+// Catches an Enter in the field left to the browser: the closed „+ nowa postać” takes the focus at once, and a
 // browser presses the focused button with the same key, so the tile would open again at once. jsdom has
 // no such default act, so the case reads whether the key's default was spent.
-test("Enter in the field creates as „Załóż” does and spends the key, so the closed „+ postać” that takes the focus is not pressed by it", async () => {
+test("Enter in the field creates as „Załóż” does and spends the key, so the closed „+ nowa postać” that takes the focus is not pressed by it", async () => {
   await withPage(async (page) => {
     let screen = null;
     const state = newGame();
@@ -1848,10 +2084,12 @@ test("the picture band follows the manual map run and the earning loops, and „
 
 // --- what the screen does not do -------------------------------------------------------------
 
-// Catches a control of sending left on Siedziba (D-330): the list „Program:”, „Wejdź”,
-// „Puść w pętlę”, a button that leads to the screen Mapy or a link other than the name of a card.
-test("nothing on the screen sends a character or leads to the screen Mapy", async () => {
-  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the item „Mapy” of the menu bar"
+// Catches a control of sending left on Siedziba (D-330): the list „Program:”, „Wejdź”, „Puść w pętlę”,
+// a way to the maps that is not the main link „Wybierz mapę →” of the card of a character in the camp
+// (which opens the screen Mapy with no map and no character picked), and a link other than the names of
+// the cards and the foot of the cards of the characters in the camp.
+test("the way to the maps on the screen is „Wybierz mapę →” on the card of a character in the camp, and nothing on it sends a character", async () => {
+  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it."
   // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
   await withPage(async (page) => {
     const state = { ...reported(), loops: { 2: LOOP } };
@@ -1864,21 +2102,27 @@ test("nothing on the screen sends a character or leads to the screen Mapy", asyn
         )
         .sort(),
       [
-        "+ postać",
+        "+ nowa postać",
         "Autorzy grafiki",
         "Drużyna 2 postacie",
         "Skrzynka 0 / 60",
         "Zamknij",
         "Zatrzymaj: Ola",
+        "♥ Wskrzeszenia 3 z 3 ⓘ",
       ],
     );
-    // The only links on the screen are the names of the cards; the credits open in a window and lead
-    // outside the game only from there.
+    // The links on the screen are the names of the cards and „Wybierz mapę →” of the card of the one
+    // character in the camp; the credits open in a window and lead outside the game only from there.
     assert.deepEqual(
-      all(page.root, ".headquarters a").map((link) =>
+      all(page.root, ".headquarters a").map((link) => [
         link.getAttribute("href"),
-      ),
-      ["#/postac/1", "#/postac/2"],
+        link.textContent,
+      ]),
+      [
+        ["#/postac/1", "Ala"],
+        ["#/mapy", "Wybierz mapę →"],
+        ["#/postac/2", "Ola"],
+      ],
     );
     const words = all(page.root, ".headquarters")
       .map((part) => part.textContent)
