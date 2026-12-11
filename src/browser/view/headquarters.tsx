@@ -161,7 +161,7 @@ export function useClosesWithTab(close: () => void): void {
 type TabKey = "team" | "chest";
 
 /** What the screen holds outside React: the chosen tab, and the closers of what stands open in the tabs. */
-type Session = {
+export type Session = {
   closers: TabClosers;
   tab: () => TabKey;
   subscribe: (listener: () => void) => () => void;
@@ -171,7 +171,7 @@ type Session = {
   leave: () => void;
 };
 
-function createSession(): Session {
+export function createSession(): Session {
   const closers = createTabClosers();
   const listeners = new Set<() => void>();
   let tab: TabKey = "team";

@@ -13,6 +13,7 @@ import {
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
   createHeadquarters,
+  createSession,
   createTabClosers,
 } from "../../dist/browser/view/headquarters.js";
 import { createHeadquartersEntry } from "../../dist/browser/view/headquarters-entry.js";
@@ -824,6 +825,41 @@ test("the closers of the tabs close what is registered, each once at each closin
   takeBackFirst();
   closers.closeAll();
   assert.deepEqual(calls, ["first", "second", "second"]);
+});
+
+// Catches a change of tab that closes nothing, a pick of the chosen tab that closes what stands open, an
+// entering that leaves the chest chosen or closes nothing, and a leaving that leaves what stands open. The
+// content of a tab that registers a closer is that of the later slices; here the closers stand alone.
+test("a pick of another tab closes what stands open and a pick of the chosen one does not; an entering opens „Drużyna”; a leaving closes", () => {
+  // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
+  const session = createSession();
+  const calls = [];
+  session.closers.add(() => calls.push("closed"));
+  const changes = [];
+  session.subscribe(() => changes.push(session.tab()));
+  assert.equal(session.tab(), "team");
+  session.pick("team");
+  assert.deepEqual(calls, [], "the chosen tab picked again closes nothing");
+  session.pick("chest");
+  assert.deepEqual(calls, ["closed"]);
+  assert.equal(session.tab(), "chest");
+  session.leave();
+  assert.deepEqual(calls, ["closed", "closed"]);
+  assert.equal(session.tab(), "chest", "a leaving leaves the tab");
+  session.enter();
+  assert.deepEqual(calls, ["closed", "closed", "closed"]);
+  assert.equal(session.tab(), "team");
+  assert.deepEqual(
+    changes,
+    ["chest", "team"],
+    "each change tells the screen once",
+  );
+  session.enter();
+  assert.deepEqual(
+    changes,
+    ["chest", "team"],
+    "an entering on „Drużyna” changes nothing",
+  );
 });
 
 // --- time, earning loops -----------------------------------------------------------------------------
