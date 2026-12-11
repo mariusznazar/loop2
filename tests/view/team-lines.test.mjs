@@ -10,6 +10,7 @@ import {
   loopLine,
   programPositions,
   resurrectionLine,
+  resurrectionPlaque,
   runWaitingParts,
   stoppedLoopLine,
 } from "../../dist/browser/view/team-lines.js";
@@ -287,4 +288,56 @@ test("the sentence beside an inactive send comes in two parts, the one that name
     lead: "Przejście na mapie Las — głębiej jest niezakończone. ",
     link: "Wróć do niego i je zakończ, żeby wysłać postać.",
   });
+});
+
+// D-217. The plaque of the resurrection and its explanation: the words the screens draw, read at the moment NOW.
+const plaqueAt = (spent, nextMs) =>
+  resurrectionPlaque(teamWithUses(spent, nextMs), NOW);
+
+test("the plaque reads its count from the data and stands in text, out of danger, while a use is left", () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data"
+  assert.equal(plaqueAt(0, null).text, "♥ Wskrzeszenia 3 z 3");
+  assert.equal(plaqueAt(0, null).danger, false);
+  assert.equal(plaqueAt(1, NOW + 125 * MINUTE).text, "♥ Wskrzeszenia 2 z 3");
+  assert.equal(plaqueAt(1, NOW + 125 * MINUTE).danger, false);
+});
+
+test("the plaque stands in danger at zero uses alone", () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data"
+  assert.equal(plaqueAt(3, NOW + 40 * MINUTE).text, "♥ Wskrzeszenia 0 z 3");
+  assert.equal(plaqueAt(3, NOW + 40 * MINUTE).danger, true);
+});
+
+test("the explanation of a full stock is the lead sentence alone, with no time and no sentence of death", () => {
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not"
+  assert.deepEqual(plaqueAt(0, null).explanation, {
+    lead: "Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.",
+    next: null,
+    death: null,
+  });
+});
+
+test("the explanation gives the time to the next return in hours and minutes, rounded up to a whole minute", () => {
+  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full"
+  assert.equal(
+    plaqueAt(1, NOW + 125 * MINUTE).explanation.next,
+    "Następne za 2 godz. 5 min czasu realnego.",
+  );
+  assert.equal(
+    plaqueAt(1, NOW + 40 * MINUTE).explanation.next,
+    "Następne za 40 min czasu realnego.",
+  );
+  assert.equal(
+    plaqueAt(1, NOW + 40 * MINUTE + 1).explanation.next,
+    "Następne za 41 min czasu realnego.",
+  );
+});
+
+test("the explanation at zero uses names what a death takes, in its own sentence", () => {
+  // The sentence of a death is in D-217 Verification, not among its binding sentences, which the check reads.
+  assert.equal(
+    plaqueAt(3, NOW + 40 * MINUTE).explanation.death,
+    "Śmierć zabierze wprawę i wykupione stopnie.",
+  );
+  assert.equal(plaqueAt(2, NOW + 40 * MINUTE).explanation.death, null);
 });
