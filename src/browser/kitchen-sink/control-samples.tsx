@@ -15,6 +15,8 @@ import type {
   CellBar,
   CellParts,
   ReactButtonKind,
+  ReactButtonVariant,
+  TabCounter,
   TileFace,
 } from "../view/controls/react-button.js";
 import { ReactNumberField } from "../view/controls/react-number-field.js";
@@ -56,6 +58,10 @@ const NOT_APPLYING = {
     "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; zakładka jest wtedy wyłączona, z linią wyboru (D-276).",
   mainLoading:
     "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; ten przycisk nie wysyła formularza, a wyłączony wygląda jak każdy wyłączony (D-274).",
+  linkError: "Nie dotyczy: odnośnik nie ma niepoprawnej wartości.",
+  linkEmpty: "Nie dotyczy: odnośnik nie ma pozycji ani wpisu.",
+  linkDisabled: "Nie dotyczy: odnośnika nie da się wyłączyć.",
+  linkLoading: "Nie dotyczy: odnośnik nie czeka na serwer.",
   listLoading:
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma listy wyboru (D-44).",
   pickError: "Nie dotyczy: komórka nie ma wpisu, który mógłby być błędny.",
@@ -73,11 +79,13 @@ const NOT_APPLYING = {
  */
 type Loading = string | readonly [string, string | null];
 
-/** The kinds and flags that make a button the kind a row of the page shows. */
+/** The kinds, variants and flags that make a button the kind a row of the page shows. */
 type ButtonLook = {
   kind?: Exclude<ReactButtonKind, "value-cell" | "tile">;
+  variant?: ReactButtonVariant;
   submit?: boolean;
   selected?: boolean;
+  counter?: TabCounter;
 };
 
 /**
@@ -110,6 +118,24 @@ function buttonSample(text: string, look: ButtonLook, loading: Loading) {
       </Forced>
     );
   };
+}
+
+/**
+ * A link drawn as the larger main button, such as the one that leads to the next screen, in each
+ * state: a link has no disabled state, and holds no value, an entry or a wait.
+ */
+function linkSample(state: State): ReactNode {
+  if (state === "error") return reason(NOT_APPLYING.linkError);
+  if (state === "empty") return reason(NOT_APPLYING.linkEmpty);
+  if (state === "disabled") return reason(NOT_APPLYING.linkDisabled);
+  if (state === "loading") return reason(NOT_APPLYING.linkLoading);
+  return (
+    <Forced state={state}>
+      <a className="button main large" href="#przycisk">
+        Wybierz mapę →
+      </a>
+    </Forced>
+  );
 }
 
 /**
@@ -233,13 +259,17 @@ const ITEM_TILE: TileFace = {
 };
 const SLOT_TILE: TileFace = { slotName: "Ręka główna" };
 
-/** The select list in a state; it keeps the position chosen in its own state, as a screen would. */
-function SelectListSample({ state }: { state: State }) {
+/**
+ * The select list in a state, of the plain size or the lower one of a dense place; it keeps the
+ * position chosen in its own state, as a screen would.
+ */
+function SelectListSample({ state, dense }: { state: State; dense: boolean }) {
   const [chosen, setChosen] = useState("first");
   return (
     <Forced state={state}>
       <ReactSelectList
         label="Lista wyboru"
+        dense={dense}
         options={
           state === "empty"
             ? []
@@ -258,10 +288,12 @@ function SelectListSample({ state }: { state: State }) {
   );
 }
 
-function selectListSample(state: State): ReactNode {
-  if (state === "error") return reason(NOT_APPLYING.listError);
-  if (state === "loading") return reason(NOT_APPLYING.listLoading);
-  return <SelectListSample state={state} />;
+function selectListSample(dense: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.listError);
+    if (state === "loading") return reason(NOT_APPLYING.listLoading);
+    return <SelectListSample state={state} dense={dense} />;
+  };
 }
 
 /**
@@ -346,8 +378,10 @@ function NumberFieldSample({ state }: { state: State }) {
 /**
  * The shared controls of D-44 and the pick cell of D-288, each with the maker of its samples, and
  * beside the button the looks other kinds of it have: the main button of D-274, the one that sends
- * a form and, as the kind `main`, the one that sends none, and the tab of D-276, which is the
- * button selected in its group drawn as a tab. The plain button of a judging, „Oceń na 12 ziarnach”
+ * a form and, as the kind `main`, the one that sends none, the action of a section of D-274, and the
+ * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
+ * counter; after them the variants of size of the button and the select list, and the larger main
+ * button on a link too. The plain button of a judging, „Oceń na 12 ziarnach”
  * (D-329, D-439), has a row of its own: it waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
@@ -374,6 +408,13 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   [
     "Przycisk główny poza formularzem",
     buttonSample("Wejdź", { kind: "main" }, NOT_APPLYING.mainLoading),
+  ],
+  [
+    "Akcja sekcji",
+    buttonSample("Kup", { kind: "action" }, [
+      JUDGE_BUTTON_TEXT,
+      JUDGING_WAITING_TEXT,
+    ]),
   ],
   [
     "Przycisk niszczący",
@@ -415,6 +456,63 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
       NOT_APPLYING.tabLoading,
     ),
   ],
+  [
+    "Zakładka z licznikiem",
+    buttonSample(
+      "Wiedza",
+      { kind: "tab", selected: false, counter: { text: "3" } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  [
+    "Zakładka z licznikiem, który zaprasza",
+    buttonSample(
+      "Postać",
+      { kind: "tab", selected: true, counter: { text: "2", invites: true } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  [
+    "Mały przycisk",
+    buttonSample("Usuń", { variant: "small" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Przycisk gęstego miejsca",
+    buttonSample("Pauza", { variant: "dense" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Przycisk z samym znakiem",
+    buttonSample("↑", { variant: "square" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "„✕” bloku nad ekranem",
+    buttonSample("✕", { variant: "close" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Pigułka łącznika wybrana",
+    buttonSample(
+      "wszystkie",
+      { variant: "combiner-pill", selected: true },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Pigułka filtra",
+    buttonSample(
+      "Walka",
+      { variant: "filter-pill", selected: false },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Przycisk główny większy",
+    buttonSample(
+      "Wejdź jako Ala →",
+      { kind: "main", variant: "large" },
+      NOT_APPLYING.mainLoading,
+    ),
+  ],
+  ["Odnośnik jako przycisk główny większy", linkSample],
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
   ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],
@@ -433,7 +531,8 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     cellSample({ share: 0.7, fillRole: "satiety-fill" }),
   ],
   ["Komórka wiersza ciała ze skalą", cellSample({ scale: <SampleScale /> })],
-  ["Lista wyboru", selectListSample],
+  ["Lista wyboru", selectListSample(false)],
+  ["Lista wyboru gęstego miejsca", selectListSample(true)],
   [
     "Pole liczby",
     (state) =>

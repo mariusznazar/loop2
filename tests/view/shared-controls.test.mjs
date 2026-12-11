@@ -147,6 +147,13 @@ const KIND_CASES = [
     text: "+ postać",
     expectedClass: "button dashed",
   },
+  {
+    name: "an action of a section",
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    kind: "action",
+    text: "Kup",
+    expectedClass: "button action",
+  },
 ];
 
 for (const { name, kind, text, expectedClass } of KIND_CASES) {
@@ -392,6 +399,11 @@ const LOCKED_CASES = [
     name: "a main button",
     props: { text: "Wejdź", kind: "main" },
     expected: { type: "button", class: "button main" },
+  },
+  {
+    name: "an action of a section",
+    props: { text: "Kup", kind: "action" },
+    expected: { type: "button", class: "button action" },
   },
   {
     name: "a tab selected in its group",
@@ -1312,6 +1324,502 @@ test("in the phone layout a tile is at least --touch-target-min wide and high", 
       "min-width": "var(--touch-target-min)",
       "min-height": "var(--touch-target-min)",
     });
+  });
+});
+
+// --- the three levels, the tab and the variants of size ----------------------------------------
+
+/** The blocks of the phone layout (D-396). */
+const PHONE = "(width < 1280px)";
+
+/** How specific a selector is, as a number the cascade compares: ids, then classes, then elements. */
+function specificity(selector) {
+  const count = (pattern) => (selector.match(pattern) ?? []).length;
+  const ids = count(/#[\w-]+/g);
+  const classes = count(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:|not\b)[\w-]+/g);
+  const elements = count(/(^|[\s>+~(])[a-z][\w-]*/g);
+  return ids * 10000 + classes * 100 + elements;
+}
+
+/**
+ * The value the stylesheets give `element` as the first of `properties` a rule holds, by the order of
+ * the cascade and the specificity of the selectors, over the plain rules and the blocks of `medias`.
+ * The rules are read from the sheet, since jsdom applies no block of a media feature and drops a
+ * shorthand that holds `var()` from its computed style.
+ */
+function resolved(document, element, properties, medias = []) {
+  const rules = [...document.styleSheets[0].cssRules].flatMap((rule) => {
+    if (rule.media === undefined) return [rule];
+    return medias.includes(rule.media.mediaText) ? [...rule.cssRules] : [];
+  });
+  let best = null;
+  for (const rule of rules) {
+    if (rule.selectorText === undefined) continue;
+    // A list of selectors splits at the commas outside brackets, which `:not(a, b)` holds inside.
+    const matching = rule.selectorText
+      .split(/,(?![^()]*\))/)
+      .map((part) => part.trim())
+      .filter((part) => element.matches(part));
+    if (matching.length === 0) continue;
+    const weight = Math.max(...matching.map(specificity));
+    const property = properties.find(
+      (each) => rule.style.getPropertyValue(each) !== "",
+    );
+    if (property === undefined || (best !== null && weight < best.weight))
+      continue;
+    best = { weight, value: rule.style.getPropertyValue(property) };
+  }
+  return best === null ? null : best.value;
+}
+
+/** The roles and lines a level of a button or a tab shows, as the stylesheets give them. */
+function lookOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    colour: read("color"),
+    fill: read("background-color", "background"),
+    frame: read("border-color", "border"),
+    weight: read("font-weight"),
+    underline: read("text-decoration"),
+    inside: read("box-shadow"),
+  };
+}
+
+/** The frame the base rule of the shared controls gives, as its shorthand is read. */
+const BASE_FRAME = "var(--frame-width) solid var(--control-border)";
+
+/**
+ * A page with the game's stylesheets, `:hover` and `:active` written as the classes `is-hovered` and
+ * `is-pressed`, which jsdom can match, and a function that draws a button of the given props in it.
+ */
+async function withStyledPage(run) {
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = stylesheetWithPointerClass().replaceAll(
+      ":active",
+      ".is-pressed",
+    );
+    document.head.append(style);
+    const button = async (props) =>
+      drawnElement(
+        await drawn(document, createElement(ReactButton, { ...props })),
+      );
+    await run({ document, button });
+  });
+}
+
+const MAIN_BUTTONS = [
+  ["a button that sends its form", { text: "Zaloguj się", submit: true }],
+  ["a button of the kind main", { text: "Wejdź", kind: "main" }],
+];
+
+for (const [name, props] of MAIN_BUTTONS) {
+  // Breaks: a main button with no fill, its text in a role of the plain button; one whose fill is
+  // swallowed by the background `highlight` under the pointer, whose `on-accent` text then holds about
+  // 1.2:1; one that shows nothing of the pointer or of the press.
+  test(`${name} is filled with accent, underlines its text under the pointer and draws a frame inside the fill when pressed`, async () => {
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    await withStyledPage(async ({ document, button }) => {
+      const main = await button(props);
+      const atRest = {
+        colour: "var(--on-accent)",
+        fill: "var(--accent)",
+        frame: "var(--accent)",
+        weight: "var(--font-weight-emphasis)",
+        underline: null,
+        inside: null,
+      };
+      assert.deepEqual(lookOf(document, main), atRest);
+      main.classList.add("is-hovered");
+      const hovered = { ...atRest, underline: "underline" };
+      assert.deepEqual(lookOf(document, main), hovered, "under the pointer");
+      main.classList.add("is-pressed");
+      assert.deepEqual(
+        lookOf(document, main),
+        { ...hovered, inside: "inset 0 0 0 var(--frame-width) currentColor" },
+        "pressed",
+      );
+    });
+  });
+
+  // Breaks: the rule that clears the background under the pointer on a device that cannot hover
+  // reaching the fill, so the last tapped main button turns dark on dark; or the underline staying.
+  test(`on a device whose pointer cannot hover ${name} under the pointer keeps its fill and shows no underline`, async () => {
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    await withStyledPage(async ({ document, button }) => {
+      const main = await button(props);
+      main.classList.add("is-hovered");
+      const look = lookOf(document, main, [PHONE, TOUCH]);
+      assert.equal(look.fill, "var(--accent)");
+      assert.equal(look.underline, "none");
+    });
+  });
+}
+
+// Breaks: an action of a section filled like the main button, framed in the plain button's frame, or
+// with no answer to the pointer.
+test("an action of a section has its text in accent and its frame in the colour of that text, with no fill, and takes highlight under the pointer", async () => {
+  // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+  await withStyledPage(async ({ document, button }) => {
+    const action = await button({ text: "Kup", kind: "action" });
+    const atRest = {
+      colour: "var(--accent)",
+      fill: "transparent",
+      frame: "currentcolor",
+      weight: "inherit",
+      underline: null,
+      inside: null,
+    };
+    assert.deepEqual(lookOf(document, action), atRest);
+    action.classList.add("is-hovered");
+    assert.deepEqual(lookOf(document, action), {
+      ...atRest,
+      fill: "var(--highlight)",
+    });
+  });
+});
+
+// Breaks: a disabled main button that keeps its amber fill, or a disabled action that keeps its
+// accent, so what cannot be used says that here the player acts; a disabled destructive button whose
+// frame stays red or takes the grey of its text.
+const DISABLED_CASES = [
+  ["a main button that sends its form", { text: "Zaloguj się", submit: true }],
+  ["a main button of the kind main", { text: "Wejdź", kind: "main" }],
+  ["an action of a section", { text: "Kup", kind: "action" }],
+  ["a destructive button", { text: "Usuń", kind: "destructive" }],
+];
+
+for (const [name, props] of DISABLED_CASES) {
+  test(`${name} that is disabled looks as every disabled button does, under the pointer too`, async () => {
+    // decision: D-274 "A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279)."
+    await withStyledPage(async ({ document, button }) => {
+      const locked = await button({ ...props, disabled: true });
+      locked.classList.add("is-hovered", "is-pressed");
+      const look = lookOf(document, locked);
+      assert.equal(look.colour, "var(--text-disabled)");
+      assert.ok(
+        [null, "transparent"].includes(look.fill),
+        `no fill: ${look.fill}`,
+      );
+      assert.ok(
+        [BASE_FRAME, "var(--control-border)"].includes(look.frame),
+        `the frame in control-border: ${look.frame}`,
+      );
+      // „inherit” is what the shorthand `font: inherit` of the controls gives: the weight of the text.
+      assert.ok(
+        ["inherit", "var(--font-weight-body)"].includes(look.weight),
+        `the normal weight: ${look.weight}`,
+      );
+      assert.equal(look.underline, null);
+      assert.equal(look.inside, null);
+    });
+  });
+}
+
+// Breaks: a destructive button framed in `control-border`, so only its words are red.
+test("a destructive button has its frame in the colour of its text, danger, at rest and under the pointer", async () => {
+  // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-44), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
+  await withStyledPage(async ({ document, button }) => {
+    const destructive = await button({ text: "Usuń", kind: "destructive" });
+    for (const pointer of [false, true]) {
+      destructive.classList.toggle("is-hovered", pointer);
+      const look = lookOf(document, destructive);
+      assert.equal(look.colour, "var(--danger)");
+      assert.equal(look.frame, "currentcolor");
+    }
+  });
+});
+
+// Breaks: the line of the chosen tab in `selected`, which means a value chosen in a setting; an
+// unchosen tab in the grey of labels; a value chosen in a setting moved to the accent with the tab.
+test("the chosen tab has its text in text-strong and its line in accent, an unchosen one its text in text-secondary, and a button selected in its group keeps its frame in selected", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom"
+  await withStyledPage(async ({ document, button }) => {
+    const chosen = lookOf(
+      document,
+      await button({ text: "Kronika", kind: "tab", selected: true }),
+    );
+    assert.equal(chosen.colour, "var(--text-strong)");
+    assert.equal(chosen.frame, "var(--accent)");
+    const other = lookOf(
+      document,
+      await button({ text: "Teren", kind: "tab", selected: false }),
+    );
+    assert.equal(other.colour, "var(--text-secondary)");
+    assert.equal(other.frame, "transparent");
+    const value = lookOf(
+      document,
+      await button({ text: "1×", selected: true }),
+    );
+    assert.equal(value.colour, "var(--text-strong)");
+    assert.equal(value.frame, "var(--selected)");
+  });
+});
+
+// Breaks: a counter run into the name of its tab, one that stays grey while it invites, or one that
+// keeps its colour on a tab that waits.
+test("a tab holds its counter under its name, in text-label, in accent while it invites and in text-disabled while the tab is locked", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act"
+  await withStyledPage(async ({ document, button }) => {
+    const tab = (extra) =>
+      button({ text: "Wiedza", kind: "tab", selected: false, ...extra });
+    const counted = await tab({ counter: { text: "3" } });
+    assert.equal(counted.textContent, "Wiedza 3", "the counter reads apart");
+    const colour = (element) =>
+      resolved(document, element.querySelector(".tab-counter"), ["color"]);
+    assert.equal(colour(counted), "var(--text-label)");
+    assert.equal(
+      resolved(document, counted.querySelector(".tab-counter"), ["display"]),
+      "block",
+    );
+    assert.equal(
+      colour(await tab({ counter: { text: "3", invites: true } })),
+      "var(--accent)",
+    );
+    assert.equal(
+      colour(
+        await tab({ counter: { text: "3", invites: true }, disabled: true }),
+      ),
+      "var(--text-disabled)",
+    );
+    assert.equal((await tab({})).querySelector(".tab-counter"), null);
+  });
+});
+
+/** The sizes the stylesheets give `element`, in the computer layout or, given its blocks, the phone's. */
+function sizeOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    height: read("min-height"),
+    width: read("min-width", "width"),
+    block: read("padding-top", "padding-block", "padding"),
+    side: read("padding-left", "padding-inline", "padding"),
+    font: read("font-size"),
+    radius: read("border-radius"),
+  };
+}
+
+/** The sizes of the plain button in the computer layout. */
+const BUTTON_SIZE = {
+  height: "var(--control-height)",
+  width: null,
+  block: "var(--space-2xs) var(--space-l)",
+  side: "var(--space-2xs) var(--space-l)",
+  font: "var(--font-size-body)",
+  radius: "var(--radius-control)",
+};
+
+// Each variant of size, with what it changes of the plain button in the computer layout, and with
+// what holds of its height in the phone layout. Breaks: a variant whose class the button does not
+// draw or no rule reads, so the place that takes it stays at 40 px; one whose rule overrides the
+// touch target of the phone layout (D-396).
+const VARIANT_CASES = [
+  {
+    variant: "small",
+    computer: {
+      height: "var(--control-height-small)",
+      side: "var(--button-padding-small)",
+      font: "var(--font-size-detail)",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "dense",
+    computer: { side: "var(--button-padding-dense)" },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "square",
+    computer: {
+      height: "var(--control-height-small)",
+      width: "var(--control-height-small)",
+      block: "0px",
+      side: "0px",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "close",
+    computer: { side: "0px" },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "combiner-pill",
+    computer: {
+      height: "0px",
+      block: "var(--pill-padding-block) var(--pill-padding-inline)",
+      side: "var(--pill-padding-block) var(--pill-padding-inline)",
+      font: "var(--font-size-pill)",
+      radius: "1lh",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "filter-pill",
+    computer: {
+      height: "0px",
+      block: "var(--space-2xs) var(--pill-padding-inline)",
+      side: "var(--space-2xs) var(--pill-padding-inline)",
+      font: "var(--font-size-pill)",
+      radius: "1lh",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "large",
+    computer: {
+      height: "var(--control-height-large)",
+      font: "var(--font-size-button-large)",
+    },
+    phone: "var(--control-height-large)",
+  },
+];
+
+for (const { variant, computer, phone } of VARIANT_CASES) {
+  test(`a button of the variant ${variant} carries its class and takes its sizes, and holds its height in the phone layout`, async () => {
+    // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+    await withStyledPage(async ({ document, button }) => {
+      const sized = await button({ text: "✕", variant });
+      assert.deepEqual(attributesOf(sized), {
+        type: "button",
+        class: `button ${variant}`,
+      });
+      assert.deepEqual(sizeOf(document, sized), {
+        ...BUTTON_SIZE,
+        ...computer,
+      });
+      const touched = sizeOf(document, sized, [PHONE]);
+      assert.equal(touched.height, phone);
+    });
+  });
+}
+
+test("the plain button is 40 px high by its token in the computer layout and holds the touch target in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document, button }) => {
+    const plain = await button({ text: "Anuluj" });
+    assert.deepEqual(sizeOf(document, plain), BUTTON_SIZE);
+    const touched = sizeOf(document, plain, [PHONE]);
+    assert.equal(touched.height, "var(--touch-target-min)");
+    assert.equal(touched.width, "var(--touch-target-min)");
+  });
+});
+
+// Breaks: the „✕” of a block over the screen drawn in a frame, or the pill kept small on a phone with
+// its round shape instead of becoming a button.
+test("the close variant has no frame, and a pill takes the corners of a button in the phone layout", async () => {
+  await withStyledPage(async ({ document, button }) => {
+    const close = await button({ text: "✕", variant: "close" });
+    assert.equal(resolved(document, close, ["border-width"]), "0px");
+    for (const variant of ["combiner-pill", "filter-pill"]) {
+      const pill = await button({ text: "wszystkie", variant });
+      assert.equal(
+        sizeOf(document, pill, [PHONE]).radius,
+        "var(--radius-control)",
+        variant,
+      );
+    }
+  });
+});
+
+// Breaks: a link that carries the classes of the larger main button and draws as an underlined
+// inline link, its text at the top of the box.
+test("a link with the classes of the larger main button is drawn as that button, its text in the middle and not underlined at rest", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447)"
+  await withStyledPage(async ({ document }) => {
+    const link = document.createElement("a");
+    link.href = "#/mapy";
+    link.className = "button main large";
+    document.body.append(link);
+    assert.deepEqual(lookOf(document, link), {
+      colour: "var(--on-accent)",
+      fill: "var(--accent)",
+      frame: "var(--accent)",
+      weight: "var(--font-weight-emphasis)",
+      underline: "none",
+      inside: null,
+    });
+    assert.equal(sizeOf(document, link).height, "var(--control-height-large)");
+    for (const [property, expected] of [
+      ["display", "inline-flex"],
+      ["align-items", "center"],
+      ["justify-content", "center"],
+    ]) {
+      assert.equal(resolved(document, link, [property]), expected, property);
+    }
+    link.classList.add("is-hovered");
+    assert.equal(lookOf(document, link).underline, "underline");
+  });
+});
+
+// Breaks: fields lower than the buttons beside them, a dense list that stays at 40 px or drops under
+// the touch target, and a number field or a pick cell given the height of a button in place of its
+// own paddings.
+test("the fields take the sizes of a button, a dense list is lower, and a number field and a pick cell take their own paddings", async () => {
+  await withStyledPage(async ({ document }) => {
+    const first = async (element, selector) =>
+      (await drawn(document, element)).container.querySelector(selector);
+    const field = await first(
+      createElement(ReactTextField, { label: "Adres e-mail" }),
+      "input",
+    );
+    const list = await first(
+      createElement(ReactSelectList, { label: "Program:" }),
+      "select",
+    );
+    const dense = await first(
+      createElement(ReactSelectList, { label: "Program:", dense: true }),
+      "select",
+    );
+    const number = await first(rangeField(1, []), "input");
+    const cell = await first(
+      createElement(ReactPickCell, { text: PICK_TEXT }),
+      "button",
+    );
+    assert.equal(dense.getAttribute("class"), "select-list dense");
+    const sizes = (element, medias) => {
+      const { height, side, radius } = sizeOf(document, element, medias);
+      return { height, side, radius };
+    };
+    const base = {
+      height: "var(--control-height)",
+      side: "var(--space-2xs) var(--space-l)",
+      radius: "var(--radius-control)",
+    };
+    assert.deepEqual(sizes(field), base, "text field");
+    assert.deepEqual(sizes(list), base, "select list");
+    assert.deepEqual(
+      sizes(dense),
+      { ...base, height: "var(--select-height-dense)" },
+      "dense list",
+    );
+    assert.deepEqual(
+      sizes(number),
+      {
+        ...base,
+        height: "0px",
+        side: "var(--number-padding-block) var(--number-padding-inline)",
+      },
+      "number field",
+    );
+    assert.deepEqual(
+      sizes(cell),
+      {
+        ...base,
+        height: "0px",
+        side: "var(--pick-padding-block) var(--pick-padding-inline)",
+      },
+      "pick cell",
+    );
+    for (const element of [field, list, dense, number, cell]) {
+      assert.equal(
+        sizes(element, [PHONE]).height,
+        "var(--touch-target-min)",
+        element.className,
+      );
+    }
   });
 });
 

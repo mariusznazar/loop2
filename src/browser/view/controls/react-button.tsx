@@ -7,9 +7,10 @@
 import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
 
 /**
- * „destructive” — its text in `danger` at rest, in every layout, and the background `highlight` under the pointer;
+ * „destructive” — its text and its frame in `danger` at rest, in every layout, and the background `highlight` under the pointer;
  * „secondary” — the secondary action; „tab” — a button of a group drawn as a tab; „main” — the main
- * look of a button that sends no form, which stays of the type `button` (D-274); „positive” — the
+ * look of a button that sends no form, which stays of the type `button` (D-274); „action” — the action
+ * of a section, its text and its frame in `accent` with no fill (D-274); „positive” — the
  * plain button with its text in `positive`, the look of „Odbierz”; „value-cell” — the button of a
  * cell of the body row, which carries a `cell` where the others carry a `text`; „tile” — the square
  * button of a slot of the gear, which carries a `tile` where the others carry a `text` (D-44, D-461);
@@ -20,10 +21,34 @@ export type ReactButtonKind =
   | "secondary"
   | "tab"
   | "main"
+  | "action"
   | "positive"
   | "value-cell"
   | "tile"
   | "dashed";
+
+/**
+ * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
+ * screen (D-395): „small” — the small button; „dense” — the narrower side padding of a dense place;
+ * „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the screen, with
+ * no frame and no side padding; „combiner-pill” and „filter-pill” — the small pills of the switch of
+ * the connective and of the filters of the chronicle; „large” — the larger main button. A link may
+ * carry the same classes beside `button`.
+ */
+export type ReactButtonVariant =
+  | "small"
+  | "dense"
+  | "square"
+  | "close"
+  | "combiner-pill"
+  | "filter-pill"
+  | "large";
+
+/**
+ * What a tab holds under its name, such as a count of what its section holds; `invites` marks one
+ * that invites the player to act (D-276).
+ */
+export type TabCounter = { text: string; invites?: boolean };
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
@@ -154,6 +179,10 @@ type ReactTextButtonProps = ReactButtonCommon & {
   text: string;
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
   kind?: Exclude<ReactButtonKind, "value-cell" | "tile">;
+  /** Left out, the button has the size of the plain one. */
+  variant?: ReactButtonVariant;
+  /** The counter of a tab, under its name. */
+  counter?: TabCounter;
   cell?: undefined;
   tile?: undefined;
 };
@@ -164,6 +193,8 @@ type ReactCellButtonProps = ReactButtonCommon & {
   cell: CellParts;
   text?: undefined;
   tile?: undefined;
+  variant?: undefined;
+  counter?: undefined;
 };
 
 /**
@@ -178,12 +209,27 @@ type ReactTileButtonProps = Omit<ReactButtonCommon, "label" | "waitingText"> & {
   cell?: undefined;
   label?: undefined;
   waitingText?: undefined;
+  variant?: undefined;
+  counter?: undefined;
 };
 
 export type ReactButtonProps =
   ReactTextButtonProps | ReactCellButtonProps | ReactTileButtonProps;
 
-/** A button of the shared look: plain, secondary, main, selected in its group, a tab of it, dashed, a cell of the body row or the tile of a slot of the gear. */
+/** The text of a button and, under it, the counter of a tab, read apart from the name by a space. */
+function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
+  if (counter === undefined) return text;
+  return (
+    <>
+      {text}{" "}
+      <span className={counter.invites ? "tab-counter invites" : "tab-counter"}>
+        {counter.text}
+      </span>
+    </>
+  );
+}
+
+/** A button of the shared look: plain, secondary, main, an action of a section, selected in its group, a tab of it, dashed, a cell of the body row or the tile of a slot of the gear. */
 export function ReactButton(props: ReactButtonProps) {
   const {
     kind,
@@ -204,7 +250,13 @@ export function ReactButton(props: ReactButtonProps) {
       {...(props.kind === "value-cell" ? props.cell.data : undefined)}
       ref={buttonRef}
       type={submit ? "submit" : "button"}
-      className={["button", kind, ...marks, selected ? "selected" : undefined]
+      className={[
+        "button",
+        kind,
+        props.variant,
+        ...marks,
+        selected ? "selected" : undefined,
+      ]
         .filter(Boolean)
         .join(" ")}
       aria-label={
@@ -224,7 +276,7 @@ export function ReactButton(props: ReactButtonProps) {
       ) : waiting ? (
         waitingText
       ) : (
-        props.text
+        <TextParts text={props.text} counter={props.counter} />
       )}
     </button>
   );

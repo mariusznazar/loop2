@@ -66,14 +66,33 @@
 
   /* Text sizes */
   --font-size-label: 13px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-small`): labels, dates and the small text */
-  --font-size-detail: 13px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-small`): buttons, descriptions and the chronicle */
-  --font-size-body: 15px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-body`): the content text */
+  --font-size-detail: 13px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-small`): the small button, descriptions and the chronicle */
+  --font-size-body: 15px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-body`): the content text, the buttons and the fields */
   --font-size-heading: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-name`): names and the headings of panels */
   --font-size-section: 18px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-section`): the headings of sections */
   --font-size-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-title`): the titles of screens */
   --font-size-map-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the map */
   --font-size-map-card-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the card of a map */
   --font-size-game-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the name of the game */
+  --font-size-button-large: 17px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
+  --font-size-pill: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104 and przejscie.html lines 130–132: the pills of the switch of the connective and of the filters of the chronicle */
+
+  /* Sizes of the controls, by the place whose mockup draws them */
+  --control-height: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 14 (`--btn-h`): the least height of a button and a field in the computer layout */
+  --control-height-small: 32px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 46 and 47: the height of the small button and the side of the square button of a sign */
+  --control-height-large: 52px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
+  --select-height-dense: 36px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 50 and przejscie.html and samouczek.html line 99: the select list of a dense place */
+  --button-padding-dense: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 42, program.html line 41 and wiedza.html line 45: the side padding of a button of a dense place */
+  --button-padding-small: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 46: the side padding of the small button */
+  --pill-padding-block: 3px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104: over and under the text of a pill of the switch of the connective */
+  --pill-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104: at the sides of the text of a pill */
+  --number-padding-block: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: over and under the number of a number field */
+  --number-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: at the sides of the number of a number field */
+  --pick-padding-block: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: over and under the content of a pick cell */
+  --pick-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: at the sides of the content of a pick cell */
+
+  /* Radius of the controls */
+  --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
 
   /* Radii of the blocks over the screen (D-40, D-499) */
   --radius-block: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 142 (`.pop`): the frame of a hint of the tutorial and the open menu „Konto”, which the mockup draws for its hint; the menu's 8 px follows the window of details, siedziba.html line 130 */

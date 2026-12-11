@@ -102,14 +102,14 @@ header .failure-line {
 
 /*
  * An item of the bar is drawn as a tab (D-276, D-277) and is a link, not a button: text in
- * `text-label`, a transparent line at the bottom that keeps the line's place, the background
+ * `text-secondary`, a transparent line at the bottom that keeps the line's place, the background
  * `highlight` under the pointer with the role of the text unchanged. The item of the place the
  * player is at, which the page marks with `aria-current`, has its text in `text-strong` at the
- * emphasis weight and the line in `selected`. Focus is the one :focus-visible rule above.
+ * emphasis weight and the line in `accent`. Focus is the one :focus-visible rule above.
  */
 .menu-bar-item {
   padding: var(--space-2xs) var(--space-s);
-  color: var(--text-label);
+  color: var(--text-secondary);
   text-decoration: none;
   border-bottom: var(--bar-width) solid transparent;
 }
@@ -117,7 +117,7 @@ header .failure-line {
 .menu-bar-item[aria-current="page"] {
   color: var(--text-strong);
   font-weight: var(--font-weight-emphasis);
-  border-bottom-color: var(--selected);
+  border-bottom-color: var(--accent);
 }
 
 .menu-bar-item:hover {
@@ -305,24 +305,29 @@ header .failure-line {
  * under the pointer the background `highlight` with frame and text role unchanged; focus by the
  * one :focus-visible rule above; disabled text in `text-disabled`. Loading is the state of a
  * control that waits for a server: the button disabled under a changed text and the fields of its
- * form disabled, which the disabled rules below draw (D-44). The button has eight looks beside the
- * plain one: the destructive button, the button in `positive`, the button selected in its group,
- * the secondary action, the tab, the button of a cell of the body row, the tile of a slot of the gear
- * and the dashed button, each below, and the main look of the button that sends a form or is of the
- * kind `main`.
+ * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
+ * `--control-height` high, with a side padding of `--space-l` and the corners of
+ * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
+ * nine looks beside the plain one: the destructive button, the button in `positive`, the button
+ * selected in its group, the action of a section, the secondary action, the tab, the button of a
+ * cell of the body row, the tile of a slot of the gear and the dashed button, each below, and the
+ * main look of the button that sends a form or is of the kind `main`.
  */
 .button,
 .select-list,
 .input-field input {
+  box-sizing: border-box;
+  min-height: var(--control-height);
   font: inherit;
   color: var(--text);
   background: transparent;
   border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-control);
 }
 
 .select-list,
 .input-field input {
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-2xs) var(--space-l);
 }
 
 /*
@@ -338,20 +343,22 @@ header .failure-line {
 }
 
 .button {
-  padding: var(--space-2xs) var(--space-s);
-  font-size: var(--font-size-detail);
+  padding: var(--space-2xs) var(--space-l);
+  font-size: var(--font-size-body);
   cursor: pointer;
 }
 
 /*
  * The destructive button: „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten
- * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest, in every layout, so a player of a phone
- * sees it before a tap; under the pointer it adds only the background `highlight` from the rule
- * above, and disabled it looks as every disabled button does, which the disabled rule below draws
- * (D-39). The React button carries the class.
+ * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest and
+ * its frame in the colour of that text (D-279), in every layout, so a player of a phone sees it
+ * before a tap; under the pointer it adds only the background `highlight` from the rule below, and
+ * disabled it looks as every disabled button does, which the disabled rules below draw (D-39). The
+ * React button carries the class.
  */
 .button.destructive {
   color: var(--danger);
+  border-color: currentColor;
 }
 
 /*
@@ -373,17 +380,50 @@ header .failure-line {
 /*
  * The main look, of the button that sends its form, recognised by its type, one on a form, and of
  * the button of the kind `main`, which sends no form (D-274, „Wejdź” at a character in the card of a
- * map): the background of the card, text in `text-strong` at the emphasis weight and a frame in the
- * colour of that text, so the frame is part of the text (D-40). Under the pointer it gets the
- * background `highlight` from the rule below, its frame and text unchanged. While it waits or is
- * disabled it looks as every disabled button does, which the rule after the disabled rule below
- * draws.
+ * map): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
+ * fill stays, since `on-accent` on `highlight` would hardly be read, and its text is underlined;
+ * pressed, it draws besides a frame inside the fill in the colour of its text (D-279), with no
+ * `outline`, which is the ring of focus alone. While it waits or is disabled it looks as every
+ * disabled button does, which the rule after the disabled rule below draws.
  */
 .button[type="submit"],
 .button.main {
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-weight: var(--font-weight-emphasis);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.button[type="submit"]:hover:not(:disabled),
+.button.main:hover:not(:disabled) {
+  background: var(--accent);
+  text-decoration: underline;
+}
+
+.button[type="submit"]:active:not(:disabled),
+.button.main:active:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--frame-width) currentColor;
+}
+
+/*
+ * The action of a section (D-274): its text in `accent` and its frame in the colour of that text,
+ * with no fill. Under the pointer it takes the background `highlight`, as the plain button does.
+ */
+.button.action {
+  color: var(--accent);
   border-color: currentColor;
+}
+
+/*
+ * A link drawn as a button, such as the larger main button that leads to the next screen: the link
+ * carries the class `button` beside the classes of its look, and its text stands in the middle of the
+ * box, not underlined at rest.
+ */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /*
@@ -409,23 +449,40 @@ header .failure-line {
 
 /*
  * The tab, a button of a group drawn without a frame, in the size of the body text: the one
- * selected shows it by text in `text-strong` at the emphasis weight and a bottom line in `selected`
- * of the bar's width, the others by text in `text-label`; the line's place is kept in the others by
- * a transparent line. Under the pointer it gets the background `highlight`, while the form waits
- * its text is in `text-disabled` and the line of the choice stays. The class `tabs`, which a screen
- * sets on the container of its tabs, draws the thin line in `divider` under the whole group.
+ * selected shows it by text in `text-strong` at the emphasis weight and a bottom line in `accent`
+ * of the bar's width, the others by text in `text-secondary`; the line's place is kept in the others
+ * by a transparent line. Under the pointer it gets the background `highlight`, while the form waits
+ * its text is in `text-disabled` and the line of the choice stays. Under its name a tab may hold a
+ * counter in `text-label`, or in `accent` while the counter invites the player to act (D-276). The
+ * class `tabs`, which a screen sets on the container of its tabs, draws the thin line in `divider`
+ * under the whole group.
  */
 .button.tab {
-  color: var(--text-label);
-  font-size: var(--font-size-body);
+  color: var(--text-secondary);
   border-width: 0 0 var(--bar-width);
   border-color: transparent;
+  border-radius: 0;
 }
 
 .button.tab.selected {
   color: var(--text-strong);
   font-weight: var(--font-weight-emphasis);
-  border-color: var(--selected);
+  border-color: var(--accent);
+}
+
+.tab-counter {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-label);
+}
+
+.tab-counter.invites {
+  color: var(--accent);
+}
+
+.button.tab:disabled .tab-counter {
+  color: var(--text-disabled);
 }
 
 .tabs {
@@ -450,10 +507,20 @@ header .failure-line {
   cursor: default;
 }
 
-/* The main button while it waits or is disabled: text in `text-disabled` at the normal weight, frame in `control-border`. */
+/*
+ * The main button, the action of a section and the destructive button while they wait or are
+ * disabled look as every disabled button does: no fill, text in `text-disabled` at the normal weight,
+ * frame in `control-border` (D-44, D-274).
+ */
 .button[type="submit"]:disabled,
 .button.main:disabled {
   font-weight: var(--font-weight-body);
+  background: transparent;
+  border-color: var(--control-border);
+}
+
+.button.action:disabled,
+.button.destructive:disabled {
   border-color: var(--control-border);
 }
 
@@ -579,6 +646,7 @@ header .failure-line {
   width: 4lh;
   aspect-ratio: 1;
   padding: var(--space-2xs);
+  font-size: var(--font-size-detail);
   color: var(--text-strong);
   text-align: center;
   overflow-wrap: anywhere;
@@ -621,7 +689,8 @@ header .failure-line {
  * has a dashed frame, its name in `text-disabled` and its reason in `text-secondary` under the name,
  * and a chosen greyed one, such as a value a rule holds outside what may be picked (D-289), keeps
  * that look with its dashed frame in `selected`. It is `aria-disabled`, not `disabled`, so the
- * keyboard still reaches it to read the reason. Focus is the one :focus-visible rule above.
+ * keyboard still reaches it to read the reason. Focus is the one :focus-visible rule above. A cell
+ * takes its height from its content and its paddings, not from the height of a button.
  */
 /*
  * A row of flex items that wraps: the icon, then the name, which takes the rest of the line, so a
@@ -641,6 +710,8 @@ header .failure-line {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-xs);
+  min-height: 0;
+  padding: var(--pick-padding-block) var(--pick-padding-inline);
   overflow-wrap: break-word;
   text-align: left;
 }
@@ -695,6 +766,64 @@ header .failure-line {
 }
 
 /*
+ * The variants of size a place gives a button or a select list, as classes the screen asks the shared
+ * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
+ * a dense place and its lower select list; a button of a sign alone as a square; the „✕” of a block
+ * over the screen, with no frame and no side padding; the pills of the switch of the connective and
+ * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
+ * and the larger main button. In the phone layout the block below gives each of them the touch
+ * target's height, the larger main button keeping its own, and the pills become buttons.
+ */
+.button.small {
+  min-height: var(--control-height-small);
+  padding-left: var(--button-padding-small);
+  padding-right: var(--button-padding-small);
+  font-size: var(--font-size-detail);
+}
+
+.button.dense {
+  padding-left: var(--button-padding-dense);
+  padding-right: var(--button-padding-dense);
+}
+
+.select-list.dense {
+  min-height: var(--select-height-dense);
+}
+
+.button.square {
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+.button.close {
+  border-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.button.combiner-pill,
+.button.filter-pill {
+  min-height: 0;
+  border-radius: 1lh;
+  font-size: var(--font-size-pill);
+}
+
+.button.combiner-pill {
+  padding: var(--pill-padding-block) var(--pill-padding-inline);
+}
+
+.button.filter-pill {
+  padding: var(--space-2xs) var(--pill-padding-inline);
+}
+
+.button.large {
+  min-height: var(--control-height-large);
+  font-size: var(--font-size-button-large);
+}
+
+/*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
  * greyed cell (D-291, D-43). Where no text stands beside it — the badge over the mage's head, the
  * drawing of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
@@ -719,6 +848,12 @@ header .failure-line {
   display: inline-flex;
   flex-direction: column;
   vertical-align: middle;
+}
+
+/* The number field takes its height from its paddings. */
+.input-field input[type="number"] {
+  min-height: 0;
+  padding: var(--number-padding-block) var(--number-padding-inline);
 }
 
 /* Empty: the hint of an empty field in `text-label`. */
@@ -765,8 +900,23 @@ header .failure-line {
     min-height: var(--touch-target-min);
   }
 
-  /* These three are `content-box` by default, so the minimum would come on top of their padding and frame. */
-  .input-field input,
+  /* A kind or a variant whose height in the computer layout is its own holds the minimum here. */
+  .button.small,
+  .button.square,
+  .button.combiner-pill,
+  .button.filter-pill,
+  .button.pick-cell,
+  .select-list.dense,
+  .input-field input[type="number"] {
+    min-height: var(--touch-target-min);
+  }
+
+  .button.combiner-pill,
+  .button.filter-pill {
+    border-radius: var(--radius-control);
+  }
+
+  /* These two are `content-box` by default, so the minimum would come on top of their padding. */
   .menu-bar-item,
   .account-menu-panel-link {
     box-sizing: border-box;
@@ -794,7 +944,8 @@ header .failure-line {
  * one threshold between them"): a browser of touch keeps `:hover` on the element last tapped until the
  * next tap, so the background `highlight` would stay on the tapped control, a destructive button among
  * them. In the phone layout on a device whose pointer cannot hover, the controls of this file whose
- * background at rest is transparent keep it, and the button of a cell of the body row keeps its name
+ * background at rest is transparent keep it, the main button keeps its fill by its own rule above and
+ * loses the underline of the pointer, and the button of a cell of the body row keeps its name
  * in `text-label` unless its explanation stands open, so a cell closed by a tap does not look open (D-40);
  * a mouse, in a narrow window too, sees the rules above. The media feature `hover` is no threshold of
  * width and makes no layout of its own.
@@ -806,6 +957,11 @@ header .failure-line {
   .select-list:hover:not(:disabled),
   .input-field input:hover:not(:disabled) {
     background: transparent;
+  }
+
+  .button[type="submit"]:hover:not(:disabled),
+  .button.main:hover:not(:disabled) {
+    text-decoration: none;
   }
 
   .button.value-cell:hover:not(:disabled):not([aria-expanded="true"])

@@ -18,6 +18,8 @@ export type ReactSelectListProps = {
   value?: string;
   /** Locks the list. */
   disabled?: boolean;
+  /** Draws the lower list of a dense place, by the class `dense` of `styles.css`. */
+  dense?: boolean;
   onChange?: ChangeEventHandler<HTMLSelectElement>;
   /** The list's element, for the screen that moves focus to it. */
   selectRef?: Ref<HTMLSelectElement>;
@@ -29,13 +31,14 @@ export function ReactSelectList({
   options = [],
   value,
   disabled,
+  dense,
   onChange,
   selectRef,
 }: ReactSelectListProps) {
   return (
     <select
       ref={selectRef}
-      className="select-list"
+      className={dense ? "select-list dense" : "select-list"}
       aria-label={label}
       value={value}
       disabled={disabled}
