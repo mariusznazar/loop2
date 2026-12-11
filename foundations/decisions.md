@@ -4667,35 +4667,43 @@ map would become a case of its own, apart from „any other”, which opens Sied
 
 ### D-282 — What do the screens leave room for from the start?
 
-Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba draws
-the team as a section with a heading, and the rule panel offers its pick in steps, the action first
-and its target after it. The narrower layout is the phone layout (D-396).
+Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds
+the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of
+its own, and the rule panel offers its pick in steps, the action first and its target after it. The
+narrower layout is the phone layout (D-396).
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280
 - **Verification:** tests: the world, the program and the tabs of the screen of a map run, and the
-  list of programs and the program editor of Programy, each an area of its own; the team on
-  Siedziba as the section „Drużyna” under its heading; the rule panel offering the action „Zbierz”
-  as one cell and its target in a field after it. An agent compares a change with the part no test
-  holds:
+  list of programs and the program editor of Programy, each an area of its own; the rule panel
+  offering the action „Zbierz” as one cell and its target in a field after it. An agent compares a
+  change with the part no test holds:
   - complies: the phone layout placing the world, the program and the area with the tabs „Kronika”
     and „Teren” of the screen of a map run one above the other in that order; on Mapy the list of
-    maps and the card of a map each an area of its own
+    maps and the card of a map each an area of its own; the team on Siedziba in the tab „Drużyna”
+    beside the tab „Skrzynka”; a further section of Siedziba, such as its buildings, standing as a
+    third tab
   - violates: the list of maps and the card of a map of Mapy drawn as one block that the phone
-    layout cannot set apart; areas of a screen whose places the phone layout cannot change
+    layout cannot set apart; the chest of Siedziba set under the team on one page with no tab of its
+    own; areas of a screen whose places the phone layout cannot change
 - **Origin:** none
 
-*Rationale:* a layout for a phone, several teams and actions with targets of their own come later,
-and these three shapes make each of them an addition. In a review of the sketched screens against what the game was to grow into,
-only the scene forced a screen to be rebuilt with no condition; the layout for a phone, several
-teams, a look into an earning loop's map run, a map run for each character, and crafting and targets
-of actions were additions on condition of decisions taken at the start: areas in place of rigid
-columns, the team as a section with a heading, a number of the character in the address of a map run
-and the map run as a parameter of its screen (D-281), and a pick in steps. Those conditions cost a
-decision and no code.
+*Rationale:* a layout for a phone, several teams, further sections of Siedziba and actions with
+targets of their own come later, and these three shapes make each of them an addition. In a review
+of the sketched screens against what the game was to grow into, only the scene forced a screen to be
+rebuilt with no condition; the layout for a phone, several teams, a look into an earning loop's map
+run, a map run for each character, and crafting and targets of actions were additions on condition
+of decisions taken at the start: areas in place of rigid columns, the team set apart as a part of
+Siedziba of its own, a number of the character in the address of a map run and the map run as a
+parameter of its screen (D-281), and a pick in steps. The team stands in a tab, as the sections of
+every screen with several of them do, so that Siedziba, where the team, the resurrections, the chest
+and the credits stood one under another, is read one part at a time, and a further section or team
+is one more tab. Those conditions cost a decision and no code.
 *Rejected:* rigid columns, a plain list of characters and one flat pick — each of the three later
-additions becomes a rebuild of a screen.
+additions becomes a rebuild of a screen; the team as a section under its heading, with the chest and
+the credits under it on one page — a Siedziba with no order of its information, in which a new
+player did not find the way.
 
 ### D-285 — How does the menu „Konto” open and close?
 
@@ -5015,12 +5023,16 @@ The styleguide, design tokens, shared controls, accessibility, browsers and wind
 The game's icons are SVG files from game-icons.net, kept in `assets/icons/` outside the directory
 the account and save server serves and copied into that directory when the application is built.
 An icon file holds nothing that runs and refers to nothing outside itself. A section of credits,
-folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its
-last part, and credits each icon with its title as game-icons.net gives it, its author, its page on
-game-icons.net and its licence, and says how the icon file differs from its source.
+folded and opened with one click, stands on the login card as its last part, and the same section
+opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing
+of that screen; it credits each icon with its title as game-icons.net gives it, its author, its
+page on game-icons.net and its licence, and says how the icon file differs from its source.
 
-Each section of credits stands folded under the row of its collapser (D-500), whose caption reads
-„Autorzy grafiki”.
+On the login card the section of credits stands folded under the row of its collapser (D-500),
+whose caption reads „Autorzy grafiki”. The window of the credits stands in the middle of the screen
+in the computer layout, its list scrolling in it where the list is longer than the window, and in
+the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an
+item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape.
 
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** game-icons-licence · cc-by-3-adaptation-credit · cc-by-3-licence-copy
@@ -5031,14 +5043,20 @@ Each section of credits stands folded under the row of its collapser (D-500), wh
   the search of the catalog of maps, which no thing of the data names, standing as an SVG file in
   `assets/icons/` with its credit in the same section, after the credits of the data's icons; the section of credits
   folded under the row of its collapser, „Autorzy grafiki”, standing as the last part of the login
-  card in each of its states and as the last part of Siedziba, the game holding that one section.
+  card in each of its states, the game holding that one section.
   For where
-  the icons' source files stand and where the game draws its icons from, an agent compares the
-  change with the part no invariant and no test holds:
+  the icons' source files stand and where the game draws its icons from, and for the link „Autorzy
+  grafiki” on Siedziba and its window, an agent compares the change with the part no invariant and
+  no test holds:
   - complies: a campfire icon taken from game-icons.net into `assets/icons/`, reaching the
-    directory the server serves only through the build's copy
+    directory the server serves only through the build's copy; the link „Autorzy grafiki” as the
+    last thing of Siedziba, under the content of either tab, opening the same section of credits in
+    a window in the middle of the screen in the computer layout and in a sheet from the bottom in
+    the phone layout, the window closing with „✕”, with a click outside it and with Escape
   - violates: an icon file placed straight in the directory the server serves; an icon drawn from
-    an emoji, or loaded from another site while the game runs
+    an emoji, or loaded from another site while the game runs; the section of credits standing
+    folded at the bottom of Siedziba; a second list of credits for Siedziba apart from the section
+    of the login card; the window of the credits on Siedziba with no „✕”
 - **Origin:** none
 
 *Rationale:* game-icons.net holds a large set of game icons drawn in one style, under a licence that
@@ -5054,11 +5072,13 @@ one is supplied and the address the licensor gives for it, and to identify the u
 the changed work. game-icons.net supplies a title for each icon on its page. Saying how each icon
 file differs from its source goes beyond what the licence asks: it is the product's own choice. With
 dozens of icons a list of credits on every screen takes more room than the game can give, and
-folded on two screens it stays one click away, which keeps what the licence asks. On Siedziba it
-stands at the bottom, as the last part of the screen, where the old Loop, from whose views the
-product starts, stands its credits on the main screen. Accepted with it:
-a long list once it is opened on the login card, and, with a long team, a scroll down Siedziba to
-reach it, which the licence allows as long as the credits can be reached.
+folded on the login card and behind one link on Siedziba it stays one click away, which keeps what
+the licence asks. On Siedziba it is one link at the foot of the screen, where the old Loop, from
+whose views the product starts, stands its credits on the main screen, so that the credits take one
+line of a screen on which the team, the resurrections, the chest and the credits one under another
+left a new player no order to find; its window lies over the screen as every block that does
+(D-40). Accepted with it: a long list once it is opened on the login card or in the window, which
+the licence allows as long as the credits can be reached.
 *Rejected:* emoji — their look differs from one system to another; shapes drawn by hand — every new
 thing costs drawing work; an icon package from npm — a dependency more for files the product can
 keep itself, entering through what the product already treats as untrusted; the credits open in a
@@ -5066,7 +5086,11 @@ footer of every screen — dozens of rows standing below the game; the section o
 heading — the caption of the credits would be the first thing on the main screen of the game, and
 the screen would leave the old Loop's with no gain for the player; the section just
 under the chest — once the chest stands at the top of Siedziba the section would stand high on the
-main screen too.
+main screen too; the folded section as the last part of Siedziba — one more block of a screen whose
+parts stood one under another with no order a new player found; the credits as a tab of Siedziba
+beside „Drużyna” and „Skrzynka” — no cost to the product known; on Siedziba a small window beside
+the link at the foot of the screen, growing upwards and closing as the window does — a list of
+dozens of icons in a narrow window at the lower edge of the screen.
 
 ### D-38 — Which styleguide discipline does loop2 adopt for the browser view?
 
@@ -9667,18 +9691,23 @@ When „Zakończ” or „Restart” ends a map run before completion, or „Zat
 
 ### D-184 — How does the headquarters show the chest's capacity?
 
-The headquarters shows the chest section heading as „Skrzynka {pieces}/{cap}”, such as „Skrzynka 12/60”, and for an empty chest as „Skrzynka 0/60” above „Skrzynka jest pusta.”.
+Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-50
-- **Verification:** tests: the chest section heading as „Skrzynka {pieces}/{cap}”, the pieces of all
-  items together over the chest's cap, and for an empty chest „Skrzynka 0/60” above „Skrzynka jest
-  pusta.”.
+- **Verification:** an agent compares a change with the decision:
+  - complies: „12 / 60” under the name of the tab „Skrzynka” where the chest holds 12 pieces of all
+    its items together and its cap is 60; at the top of the tab the bar of how full the chest is,
+    its fill in `accent` over a fifth of its track; for an empty chest „0 / 60” under the name of
+    the tab and „Skrzynka jest pusta.” in the tab in place of the grid
+  - violates: the counter counting kinds of items in place of pieces; the heading „Skrzynka 12/60”
+    over the chest in the tab; the fill of the bar in `positive`; an empty grid with no sentence for
+    an empty chest
 - **Origin:** none
 
-*Rationale:* The shared space is visible where the player prepares the next attempt; the heading changes with its contents. It reads like the heading of the backpack, „Plecak {pieces}/{cap}”, since the chest has a cap on the total count of pieces by the same rule of capacity as the backpack. Accepted with it: the heading changes with every change of the chest's contents.
-*Rejected:* the cap kept out of the headquarters — its remaining room would be hidden.
+*Rationale:* The shared space is visible where the player prepares the next attempt, on the tab of the chest before it is opened, as every tab says under its name how much it holds, and the bar shows at a glance how near the chest is to full. It counts the pieces over the cap, as the backpack does, since the chest has a cap on the total count of pieces by the same rule of capacity as the backpack. Accepted with it: the counter changes with every change of the chest's contents.
+*Rejected:* the cap kept out of the headquarters — its remaining room would be hidden; the heading „Skrzynka {pieces}/{cap}” over the chest — the chest stands in a tab, whose counter under its name takes the place of that heading.
 
 ### D-185 — Where does the player read what completion deposited?
 
@@ -10117,7 +10146,7 @@ the rest of the report lies in the game state, so it survives a reload, and a fu
 „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning
 loop a death stopped opens it at any number of game minutes.
 
-While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each
+While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each
 line of an earning loop a death stopped as a loop that stopped and every other line as a loop that
 went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.”
 in `warning` where the chest is full, and one button „Zamknij” that closes the whole report. The
@@ -10151,7 +10180,7 @@ where it is zero.
   the others with the game minutes the catch-up passed, the character's own signed change of the
   chest, the practice waiting and „Odbierz” in `positive` beside it, which opens no screen, what is
   empty left out, and „ · wskrzeszenie zużyte” where a resurrection covered a death in the
-  catch-up; the row above „Drużyna” while the report holds a line, with the sentence counting the
+  catch-up; the row above the tabs of Siedziba while the report holds a line, with the sentence counting the
   loops that stopped and those that went on, declined by each count, a part of zero left out, „Bez
   ciebie” only where every line is one of a return, in `danger` where a loop stopped and in
   `positive` otherwise, „Skrzynka jest pełna.” after it where the chest is full, and one „Zamknij”
@@ -10199,17 +10228,18 @@ of an earlier return leaving the screen when that line stops in the open game, a
 with its report, and, with one character, a sentence that repeats what its card shows under it. The
 loop record closes the line as plain
 text, so it tells how long the program went without a death and is no goal to beat; read from the
-earning loop at each drawing, it is gone with its earning loop. Accepted with it: a number that the
-player cannot keep past the earning loop it counts.
-*Rejected:* the report as a section of its own above „Drużyna”, a line for each character with its
+earning loop at each drawing, it is gone with its earning loop. The row stands above the tabs, so
+that it shows whichever tab is open, while its lines stand in the cards of the tab „Drużyna”.
+Accepted with it: a number that the player cannot keep past the earning loop it counts.
+*Rejected:* the report as a section of its own above the tabs of Siedziba, a line for each character with its
 name — loop shows what a character earned at that character; a title, „Gdy cię nie było”, or
 „Pętle, które stanęły” where the report holds no line of a return, with one „Zamknij” closing the
 lines in every card — with the lines in the cards it no longer keeps the earning loops a death
-stopped first; nothing above „Drużyna” and a „Zamknij” in each card that closes the report of that
+stopped first; nothing above the tabs of Siedziba and a „Zamknij” in each card that closes the report of that
 character alone — a new function of the simulation, which closes the report only whole, its tests,
 and with several characters several „Zamknij”, each with a touch target of 48 px on a phone;
 „Skrzynka jest pełna.” in each card with a report, as loop has it — the same sentence repeated in
-each card; „Skrzynka jest pełna.” beside the section „Skrzynka {n}/{udźwig}” while the report stands
+each card; „Skrzynka jest pełna.” in the tab „Skrzynka” while the report stands
 — the sentence leaves the report and stands where the player looks at the chest, a new place in this
 decision; the number of completed map runs of the earning loop in place of the loop record — after
 a death a use of the resurrection covers it grows on and stops counting map runs with no death; a
@@ -11655,7 +11685,7 @@ campfire where the window is narrower than the picture, and never scaled down. T
 character being at the camp where it is neither in a manual map run, going, paused or ended and
 waiting for „Restart” or „Zakończ”, nor in an earning loop: the first of them in the order of
 creation that the band holds at the width of the window, the rest standing in the picture nowhere
-while the section „Drużyna” lists them all, and a picture band with none at the camp shows the fire and the chest
+while the tab „Drużyna” lists them all, and a picture band with none at the camp shows the fire and the chest
 alone. The picture band moves as the scene does, the fire in the frames of its flame and
 each character in the frames of its idle sheet, at the scene's fixed beat with no loop of drawing, and
 stands still under the system's setting for reduced motion; its campfire burns always and is no campfire
@@ -14432,33 +14462,33 @@ A branch of the tree of the skill that the making of an item grows, which raises
 
 ### D-474 — In what order do the chest and the backpack keep pieces, and which piece does the game take where it picks?
 
-The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first: at „Zabierz” (D-179), at the refill of an empty slot of the gear (D-457), at „Załóż — {rzecz}” (D-458) and at „Wyrzuć — {rzecz}” (D-484). At „Wynieś” the pieces that came first to the backpack go to the chest and the newer pieces beyond them are lost (D-179, D-183). The lists that name the pieces of one kind, the pick of a slot on the screen Postać and the chest list of Siedziba, show them in that order (D-461, D-475).
+The chest and the backpack keep the pieces of a kind kept piece by piece in the order they came into them, a piece that comes in taking the last place, and where the game itself picks a piece of such a kind it takes the first: at „Zabierz” (D-179), at the refill of an empty slot of the gear (D-457), at „Załóż — {rzecz}” (D-458) and at „Wyrzuć — {rzecz}” (D-484). At „Wynieś” the pieces that came first to the backpack go to the chest and the newer pieces beyond them are lost (D-179, D-183). The pick of a slot on the screen Postać and the chest of Siedziba show the pieces of one kind in that order (D-461, D-475).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-469
-- **Verification:** tests: the pieces of a kind kept piece by piece standing in the order they came into the chest and the backpack, a piece that comes in standing last — a club made, a club taken off, the club of the hand put back by „Załóż”; a strike at an empty hand, „Załóż — tłuk”, „Zabierz” and „Wyrzuć — tłuk” taking the piece that came first, whatever its numbers; „Wynieś” bringing to the chest the pieces that came first to the backpack and losing the newer; the chest list of Siedziba and the pick of a slot showing the pieces of a kind in that order, not in the order of their numbers. For „Wyrzuć — {rzecz}” between pieces of unequal wear, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: „Wyrzuć — Tłuk” with two clubs in the backpack throwing away the one that came first, though the other is more worn
-  - violates: „Wyrzuć — Tłuk” throwing away the more worn club though the other came first
+- **Verification:** tests: the pieces of a kind kept piece by piece standing in the order they came into the chest and the backpack, a piece that comes in standing last — a club made, a club taken off, the club of the hand put back by „Załóż”; a strike at an empty hand, „Załóż — tłuk”, „Zabierz” and „Wyrzuć — tłuk” taking the piece that came first, whatever its numbers; „Wynieś” bringing to the chest the pieces that came first to the backpack and losing the newer; the pick of a slot showing the pieces of a kind in that order, not in the order of their numbers. For „Wyrzuć — {rzecz}” between pieces of unequal wear and for the tiles of the chest of Siedziba, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: „Wyrzuć — Tłuk” with two clubs in the backpack throwing away the one that came first, though the other is more worn; the tiles of two clubs in the chest of Siedziba standing in the order the clubs came into the chest, the more worn first where it came first
+  - violates: „Wyrzuć — Tłuk” throwing away the more worn club though the other came first; the tiles of the clubs in the chest of Siedziba sorted by their damage or their wear
 - **Origin:** none
 
 *Rationale:* The order of arrival picks by no number of the piece, so it is no rule of the kind that D-451 refuses among the ways it rejects, a fixed rule of the game picking by a property of the piece such as the best one: the player can say which piece goes first, the one that came first, and no rule of a program names a piece or a property. One rule serves every place where the game picks, so the player learns one rule. Accepted with it: the order is a state of the game and stands on the screen where the player chooses, or the player does not know it; the player cannot rearrange it; at „Wynieś” the oldest pieces reach the chest and the newer are lost; on the screen of a map run, where the line of the backpack names kinds with counts, the player does not see which piece the hand takes after a break; cheap to undo.
 *Rejected:* the most worn piece first, the one that came first where the wear is equal, and to the chest at „Wynieś” the least worn first — the pieces differ in damage too, which the rule ignores, so the strongest piece may go on the trip because it is the most worn, and one rule has two sides to remember, cheap to undo; the best piece first everywhere, the highest damage and, where it is equal, the most blows left — the way D-451 refuses with „the player cannot say which piece is used up first”, which changes nothing of D-451 but goes against its reasoning, cheap to undo.
 
-### D-475 — How do the chest list of Siedziba, the end-of-run window and the lists of the trip plan name pieces?
+### D-475 — How do the chest of Siedziba, the end-of-run window and the lists of the trip plan show pieces?
 
-The chest list of Siedziba under the heading of D-184 names each piece of a kind kept piece by piece on a line of its own, with its numbers, in the order the pieces came into the chest, and a counted item as one kind with its count. The end-of-run window (D-185) and the lists of the trip plan (D-181) count the pieces of a kind kept piece by piece by kind, as they count counted items, such as „tłuk 2”.
+The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count. The end-of-run window (D-185) and the lists of the trip plan (D-181) count the pieces of a kind kept piece by piece by kind, as they count counted items, such as „tłuk 2”.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-469 · derives from D-474
-- **Verification:** tests: a chest with sticks and two clubs listing the sticks by count and each club on its own line with its numbers, in the order the clubs came into the chest; the chest holding pieces showing a line per kind held, in the order of the data. An agent compares a change with the part no test holds:
-  - complies: the line „Do skrzynki: tłuk 2, …” and the lists of the trip plan naming two clubs as „tłuk 2”
-  - violates: the end-of-run window naming the two clubs apart with their numbers
+- **Verification:** an agent compares a change with the decision:
+  - complies: a chest with sticks and two clubs showing the sticks as one tile with their count and each club as a tile of its own with its numbers in its name and in its details, the clubs in the order they came into the chest, and a tile for each counted item held, in the order of the data; the line „Do skrzynki: tłuk 2, …” and the lists of the trip plan naming two clubs as „tłuk 2”
+  - violates: the end-of-run window naming the two clubs apart with their numbers; two clubs of equal numbers in the chest as one tile with the count 2; a tile of a club with a count in its corner
 - **Origin:** none
 
-*Rationale:* The numbers of the pieces in the chest stand where the player reads the chest, not only at the putting on. The end-of-run window and the lists of the trip plan name a kind and a count, since a program names a kind and never a piece (D-26) and the plan of a trip is a count of a kind taken in the order of arrival (D-474). Accepted with it: the list of the chest is longer by a line for each piece, and it needs a rule of the look of the browser view of its own; cheap to undo.
-*Rejected:* the chest list of Siedziba counting pieces by kind with a count, as it counts items now, the numbers of the pieces standing on the screen Postać alone — the numbers of the pieces in the chest are seen only at the putting on, cheap to undo.
+*Rationale:* The numbers of the pieces in the chest stand where the player reads the chest, not only at the putting on: a tile for each piece gives them in its name and its details, while a count on a tile stays for what the game keeps as a count. The end-of-run window and the lists of the trip plan name a kind and a count, since a program names a kind and never a piece (D-26) and the plan of a trip is a count of a kind taken in the order of arrival (D-474). Accepted with it: the grid of the chest holds a tile for each piece, so two pieces of equal numbers stand as two tiles, and the numbers of a piece take a pointer or a click; cheap to undo.
+*Rejected:* the chest of Siedziba counting pieces by kind on one tile with a count, as it counts items, the numbers of the pieces standing on the screen Postać alone — the numbers of the pieces in the chest are seen only at the putting on, cheap to undo.
 
 ### D-476 — Does the game give a piece of a kind kept piece by piece in a way other than making it?
 
