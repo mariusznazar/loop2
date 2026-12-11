@@ -2609,8 +2609,8 @@ kafelki `src/browser/view/team-cards.tsx`, a ich wygląd stoi w `src/browser/hea
   action and tab), na całe pole kafelka, co najmniej tak wysoki jak kafelek z jednym wierszem tego,
   co postać robi. Dotknięcie otwiera w tym samym miejscu kafelek z przerywaną ramką
   w `control-border`, którą rysuje arkusz Siedziby, bo pole i „Załóż” nie są tym przyciskiem: w nim
-  znaczek i nazwa archetypu nowej postaci w `text-secondary`, pole „Imię nowej postaci”, zwykły
-  przycisk „Załóż” i pod nimi akcja poboczna „Anuluj” (D-275); fokus przechodzi do pola. „Załóż”
+  znaczek i nazwa archetypu nowej postaci w `text-secondary`, pole „Imię nowej postaci”, przycisk
+  główny „Załóż” (D-274) i pod nimi akcja poboczna „Anuluj” (D-275); fokus przechodzi do pola. „Załóż”
   i Enter w polu zakładają postać z imienia (D-52), a „Anuluj” i Escape w polu zamykają kafelek bez
   zakładania i czyszczą pole; po każdym z nich fokus dostaje zamknięte „+ postać”, które staje
   w miejscu pola (reguła Focus does not fall to the page). Imię puste po obcięciu zostawia kafelek
