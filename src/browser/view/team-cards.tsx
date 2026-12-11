@@ -1,19 +1,20 @@
 /**
- * The cards of the section „Drużyna” of Siedziba (D-280, D-446, D-447, D-39, D-217, D-246, D-44, D-51,
- * D-52): the card of a character, a tile with its archetype's icon before its name, the dot of a
- * running earning loop, its generation and archetype, the line of what it does and the lines of the
- * report in it; and the tile „+ postać” that ends the cards and opens the field of a new name in its
- * place. The screen, `headquarters.tsx`, places them in its grid. The texts come from the pure
- * functions of `team-lines.ts`, `character-status.ts` and `away-report.ts`, and every name of the
- * game's content from the data. Nothing runs when the module is imported.
+ * The cards of the tab „Drużyna” of Siedziba (D-280, D-446, D-447, D-39, D-246, D-44, D-51, D-52): the card
+ * of a character, with its picture and name, the dot and the line of what it does, the lines of the report
+ * in it and, at its foot, the button that fits its state; and the tile „+ nowa postać” that ends the cards
+ * and opens the field of a new name in its place. The screen, `headquarters.tsx`, places them in its grid
+ * and holds the plaque of the resurrection above them. The texts come from the pure functions of
+ * `team-lines.ts`, `character-status.ts` and `away-report.ts`, and every name of the game's content from
+ * the data. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { ARCHETYPES, CREATED_ARCHETYPE } from "../sim/data/archetypes.js";
 import { characterName } from "../sim/game.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { reportLinesOf } from "./away-report.js";
-import { statusLine } from "./character-status.js";
+import { CharacterPortrait } from "./character-portrait.js";
+import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { screenAddress } from "./screen-address.js";
@@ -22,7 +23,7 @@ import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 /** The message under the name field when the name typed is empty once trimmed. */
 export const EMPTY_NAME_MESSAGE = "Wpisz imię postaci.";
 
-/** The icon of an archetype, drawn as a mask in the colour of the text beside it (D-43, D-446). */
+/** The icon of an archetype, drawn as a mask in the colour of the text beside it (D-43). */
 function ArchetypeIcon({ icon }: { icon: string }) {
   return (
     <span
@@ -40,102 +41,185 @@ type CardProps = {
   onTake: (characterId: CharacterId) => void;
 };
 
+/** What a part of a card needs: the character, the game state and the link of the card, which takes the focus. */
+type PartProps = {
+  character: Character;
+  state: GameState;
+  name: RefObject<HTMLAnchorElement | null>;
+};
+
 /**
- * The card of one character. Its name is the one link of the card, to the screen Postać, and the
- * stylesheet stretches the link's area over the whole card, so the card leads there wherever it is
- * touched, while „Zatrzymaj” and „Odbierz” stand above that area as buttons of their own (D-280).
- * Once a stop or a take takes its button away, the focus goes to the name, the element of the card
- * that stays (styleguide, "Focus does not fall to the page").
+ * What the character does, under its name (D-447, D-39, D-244, D-245): the dot „●” and the line — „W obozie”,
+ * „Przejście: …” or the line of its earning loop — with „Zatrzymaj” under the line of an earning loop, and
+ * the line of a stop under „W obozie” after a stop. The dot stands in `positive` while the character is not
+ * in the camp, and hides from a reader of the screen, since the line names the state.
  */
-export function TeamCard({ character, state, onStop, onTake }: CardProps) {
-  const name = useRef<HTMLAnchorElement>(null);
+function CardStatus({
+  character,
+  state,
+  name,
+  onStop,
+}: PartProps & { onStop: (characterId: CharacterId) => void }) {
   const stop = useRef<HTMLButtonElement>(null);
-  const take = useRef<HTMLButtonElement>(null);
-  const archetype = ARCHETYPES[character.archetypeId];
-  const generation = generationLabel(character.generation);
   const status = statusLine(state, character.id);
   const loop = state.loops[character.id];
   const stoppedPractice =
     loop === undefined ? state.stoppedLoops[character.id] : undefined;
-  const report = reportLinesOf(state, character.id);
   return (
-    <li className={loop === undefined ? "team-member" : "team-member looping"}>
-      <p className="team-member-head">
-        <ArchetypeIcon icon={archetype.icon} />
-        <a
-          ref={name}
-          className="team-member-name"
-          href={screenAddress({ kind: "character", characterId: character.id })}
-        >
-          {character.name}
-        </a>
-        {loop === undefined ? null : (
-          <span className="team-member-dot" aria-hidden="true">
-            ●
-          </span>
-        )}
-      </p>
-      <p className="team-member-facts">
-        {generation === null ? null : (
-          <>
-            <span className="team-member-generation">{generation}</span>
-            {" · "}
-          </>
-        )}
-        <span className="team-member-archetype">{archetype.name}</span>
-      </p>
-      <div className="team-member-status">
+    <div className="team-member-status">
+      <div className="team-member-doing">
+        <span className="team-member-dot" aria-hidden="true">
+          ●
+        </span>
         {status === null ? null : <p className="team-member-state">{status}</p>}
         {loop === undefined ? null : (
-          <>
-            <p className="team-member-loop">{loopLine(loop)}</p>
-            <ReactButton
-              text="Zatrzymaj"
-              kind="destructive"
-              label={`Zatrzymaj: ${character.name}`}
-              buttonRef={stop}
-              onClick={() => {
-                onStop(character.id);
-                // The stop removes the button, which then has no element to keep: the focus moves on to
-                // the name, while a refused stop leaves the button, and its focus, where they stand.
-                if (stop.current === null) name.current?.focus();
-              }}
-            />
-          </>
-        )}
-        {stoppedPractice === undefined ? null : (
-          <p className="team-member-stopped">
-            {stoppedLoopLine(stoppedPractice)}
-          </p>
+          <p className="team-member-loop">{loopLine(loop)}</p>
         )}
       </div>
-      {report.length === 0 ? null : (
-        <ul className="team-member-report">
-          {report.map(({ text, danger, takeFor }, index) => (
-            <li
-              key={index}
-              className={
-                danger ? "away-report-line danger" : "away-report-line"
-              }
-            >
-              <span className="away-report-text">{text}</span>
-              {takeFor === null ? null : (
-                <ReactButton
-                  text="Odbierz"
-                  kind="positive"
-                  label={`Odbierz: ${character.name}`}
-                  buttonRef={take}
-                  onClick={() => {
-                    onTake(takeFor);
-                    // „Odbierz” leaves with the practice it paid: the focus moves on to the name.
-                    if (take.current === null) name.current?.focus();
-                  }}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+      {loop === undefined ? null : (
+        <ReactButton
+          text="Zatrzymaj"
+          kind="destructive"
+          label={`Zatrzymaj: ${character.name}`}
+          buttonRef={stop}
+          onClick={() => {
+            onStop(character.id);
+            // The stop removes the button, which then has no element to keep: the focus moves on to
+            // the card's link, while a refused stop leaves the button, and its focus, where they stand.
+            if (stop.current === null) name.current?.focus();
+          }}
+        />
       )}
+      {stoppedPractice === undefined ? null : (
+        <p className="team-member-stopped">
+          {stoppedLoopLine(stoppedPractice)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The lines of the report in the card, under a line, each with „Odbierz” where practice waits (D-246). */
+function CardReport({
+  character,
+  state,
+  name,
+  onTake,
+}: PartProps & { onTake: (characterId: CharacterId) => void }) {
+  const take = useRef<HTMLButtonElement>(null);
+  const report = reportLinesOf(state, character.id);
+  if (report.length === 0) return null;
+  return (
+    <ul className="team-member-report">
+      {report.map(({ text, danger, takeFor }, index) => (
+        <li
+          key={index}
+          className={danger ? "away-report-line danger" : "away-report-line"}
+        >
+          <span className="away-report-text">{text}</span>
+          {takeFor === null ? null : (
+            <ReactButton
+              text="Odbierz"
+              kind="positive"
+              label={`Odbierz: ${character.name}`}
+              buttonRef={take}
+              onClick={() => {
+                onTake(takeFor);
+                // „Odbierz” leaves with the practice it paid: the focus moves on to the card's link.
+                if (take.current === null) name.current?.focus();
+              }}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The foot of the card, the button that fits the state of the character (D-447, D-330, D-280): the main
+ * link „Wybierz mapę →” to the screen Mapy at a character in the camp, also after a stop, and the plain
+ * link „Podejrzyj wyprawę” to the screen of the map run at the character of a manual map run; at a
+ * character in an earning loop the card has no foot. Both are links in the look of a button, with a
+ * button's height.
+ */
+function CardFoot({
+  character,
+  state,
+}: Pick<PartProps, "character" | "state">) {
+  if (state.loops[character.id] !== undefined) return null;
+  return (
+    <div className="team-member-foot">
+      {inCamp(state, character.id) ? (
+        <a className="button main" href={screenAddress({ kind: "maps" })}>
+          Wybierz mapę →
+        </a>
+      ) : (
+        <a
+          className="button"
+          href={screenAddress({ kind: "run", characterId: character.id })}
+        >
+          Podejrzyj wyprawę
+        </a>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The card of one character. Its name is the one link of the card, to the screen Postać, and the
+ * stylesheet stretches the link's area over the whole card, so the card leads there wherever it is
+ * touched, while „Wybierz mapę →”, „Podejrzyj wyprawę”, „Zatrzymaj” and „Odbierz” stand above that area
+ * as controls of their own (D-280). Once a stop or a take takes its button away, the focus goes to the
+ * link, the element of the card that stays (styleguide, "Focus does not fall to the page").
+ */
+export function TeamCard({ character, state, onStop, onTake }: CardProps) {
+  const name = useRef<HTMLAnchorElement>(null);
+  const generation = generationLabel(character.generation);
+  const archetype = ARCHETYPES[character.archetypeId];
+  return (
+    <li
+      className={
+        inCamp(state, character.id) ? "team-member" : "team-member active"
+      }
+    >
+      <div className="team-member-head">
+        <CharacterPortrait archetypeId={character.archetypeId} size="card" />
+        <div className="team-member-who">
+          <a
+            ref={name}
+            className="team-member-name"
+            href={screenAddress({
+              kind: "character",
+              characterId: character.id,
+            })}
+          >
+            {character.name}
+          </a>
+          <p className="team-member-facts">
+            {generation === null ? null : (
+              <>
+                <span className="team-member-generation">{generation}</span>
+                {" · "}
+              </>
+            )}
+            <span className="team-member-archetype">{archetype.name}</span>
+          </p>
+        </div>
+      </div>
+      <CardStatus
+        character={character}
+        state={state}
+        name={name}
+        onStop={onStop}
+      />
+      <CardReport
+        character={character}
+        state={state}
+        name={name}
+        onTake={onTake}
+      />
+      <CardFoot character={character} state={state} />
     </li>
   );
 }
@@ -147,11 +231,12 @@ type CreationProps = {
 };
 
 /**
- * The tile „+ postać” at the end of the cards: closed, the dashed shared button; a touch opens in its
+ * The tile „+ nowa postać” at the end of the cards: closed, the dashed shared button, at least 150 px
+ * high (56 px on a phone); a touch opens in its
  * place the line of the archetype, the field of the name, „Załóż” and, under them, „Anuluj”, and
  * moves the focus to the field. An empty team has the field open from the start, with no „Anuluj”.
  * „Załóż” with a name hands it on and closes the tile; „Anuluj” and Escape in the field close it with
- * nothing created and the field emptied; after each the focus goes to the closed „+ postać” that
+ * nothing created and the field emptied; after each the focus goes to the closed „+ nowa postać” that
  * stands in the field's place. The name lives in the field itself, which the screen reads only when
  * the player asks, and the screen is one root kept while the page lives, so the open tile and its
  * text outlive every redraw and a visit to another screen. Enter in the field asks as „Załóż” does.
@@ -196,8 +281,9 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
     return (
       <li className="team-add">
         <ReactButton
-          text="+ postać"
+          text="+ nowa postać"
           kind="dashed"
+          variant="tall"
           buttonRef={add}
           onClick={() => {
             setOpened(true);
@@ -213,7 +299,7 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
       onKeyDown={(event) => {
         if (event.target !== field.current) return;
         if (event.key === "Enter") {
-          // The closed „+ postać” takes the focus at once, and the browser would press it with this
+          // The closed „+ nowa postać” takes the focus at once, and the browser would press it with this
           // same key, opening the tile again: the key does its one act here.
           event.preventDefault();
           submit();

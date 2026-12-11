@@ -6,14 +6,14 @@
  * of its sentence that counts the earning loops, with „Zamknij”; the bar of the tabs „Drużyna” and
  * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
  * a section in it; and, last on the screen, the link „Autorzy grafiki”, which opens the credits of the
- * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the team's resurrection line
- * while the team holds a character, and the grid of the cards of the characters in the order of creation,
- * each with the lines of the report in it, ended by the tile „+ postać” (`team-cards.tsx`); the tab
- * „Skrzynka” holds the team's chest. Both tabs stay in the page and the one not chosen is hidden, so what
+ * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
+ * resurrection at the right, while the team holds a character, and the grid of the cards of the characters
+ * in the order of creation, each with the lines of the report in it and the button of its state at its
+ * foot, ended by the tile „+ nowa postać” (`team-cards.tsx`); the tab „Skrzynka” holds the team's chest. Both tabs stay in the page and the one not chosen is hidden, so what
  * stands open in a tab, the tile with its typed name among it, stays through a change of tab. The screen
- * sends nobody and leads to no map: a character is sent from the card of a map on the screen Mapy, which
- * the bar's „Mapy” opens (D-53, D-330). It reads the manual map run, whose character is not in the camp
- * and whose minute its card shows.
+ * sends nobody: a character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” and
+ * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
+ * run, whose character is not in the camp and whose minute its card shows.
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the
  * screen Postać: an element of its own for the page to place, a first render that is synchronous,
@@ -56,14 +56,15 @@ import { Camp } from "./camp.js";
 import { countedName } from "./counted-name.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { CreditsWindow } from "./credits-section.js";
+import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { CharacterCreation, TeamCard } from "./team-cards.js";
-import { chestLines, resurrectionLine } from "./team-lines.js";
+import { chestLines, resurrectionPlaque } from "./team-lines.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type HeadquartersProps = {
   /** The game state the screen draws. */
   state: GameState;
-  /** The real moment of the clock's last reading, at which the resurrection lines are drawn. */
+  /** The real moment of the clock's last reading, at which the plaque of the resurrection is drawn. */
   nowMs: number;
 };
 
@@ -204,6 +205,24 @@ export function createSession(): Session {
   };
 }
 
+/**
+ * The plaque of the team's resurrection, at the right at the top of the tab „Drużyna” (D-217). Its
+ * explanation lies over the screen, so it closes with the tab and at a leaving (D-502): the closer draws
+ * the plaque anew under a new key, which takes its explanation down, since the plaque keeps whether it
+ * stands open to itself.
+ */
+function TeamPlaque({ team, nowMs }: { team: Team; nowMs: number }) {
+  const [round, setRound] = useState(0);
+  useClosesWithTab(() => {
+    setRound((now) => now + 1);
+  });
+  return (
+    <div className="team-plaque">
+      <ResurrectionPlaque key={round} team={team} nowMs={nowMs} />
+    </div>
+  );
+}
+
 /** The one sentence under the title that says what the place is (D-502). */
 const TITLE_SENTENCE =
   "Tu wraca drużyna: postacie wyruszają stąd na wyprawy, a to, co przyniosą, trafia do skrzynki.";
@@ -329,7 +348,6 @@ function HeadquartersView({
   const chest = state.team.chest;
   const lines = chestLines(chest, state.team.chestPieces);
   const characters = state.team.characters;
-  const resurrection = resurrectionLine(state.team, nowMs);
   const tabs: Tab<TabKey>[] = [
     {
       key: "team",
@@ -361,7 +379,7 @@ function HeadquartersView({
           <div className="headquarters-tabs card-stack">
             <ReactTabBar tabs={tabs} chosen={tab} onPick={session.pick} />
             <section
-              className="headquarters-section headquarters-team card"
+              className="headquarters-section headquarters-team card card-stack"
               hidden={tab !== "team"}
             >
               {characters.length === 0 ? (
@@ -369,17 +387,9 @@ function HeadquartersView({
                   Drużyna nie ma jeszcze postaci.
                 </p>
               ) : (
-                <p
-                  className={
-                    resurrection.danger
-                      ? "team-resurrection danger"
-                      : "team-resurrection"
-                  }
-                >
-                  {resurrection.text}
-                </p>
+                <TeamPlaque team={state.team} nowMs={nowMs} />
               )}
-              <ul className="team-list">
+              <ul className="team-list card-stack">
                 {characters.map((character) => (
                   <TeamCard
                     key={character.id}
@@ -429,7 +439,8 @@ type Drawn = {
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
-  resurrection: string;
+  /** The plaque of the resurrection with its explanation, as the moment gives it. */
+  plaque: string;
 };
 
 function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
@@ -441,7 +452,7 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
     awayReport: state.awayReport,
-    resurrection: JSON.stringify(resurrectionLine(state.team, nowMs)),
+    plaque: JSON.stringify(resurrectionPlaque(state.team, nowMs)),
   };
 }
 
@@ -453,7 +464,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
-    one.resurrection === other.resurrection
+    one.plaque === other.plaque
   );
 }
 
@@ -463,7 +474,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the line of the resurrection, nor the line of the manual map run its card shows, draws
+ * nor the plaque of the resurrection, nor the line of the manual map run its card shows, draws
  * nothing, so a reading of the clock within a game minute costs the screen nothing. The element takes focus when the page gives it, and stands outside the keyboard's
  * order otherwise.
  */

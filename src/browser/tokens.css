@@ -142,6 +142,7 @@
   --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */
   --radius-item-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the corners of an item tile of the chest */
   --radius-picture: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the corners of the picture in the header card of the screen Postać */
+  --radius-character-card: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 97 (`.s-wiekszy .char`, `border-radius:8px`): the corners of the card of a character on Siedziba */
   --radius-pill: 999px; /* Source:Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
 
   /* The window beside its anchor and the sheet of the block over the screen (D-40, D-499, D-503) */

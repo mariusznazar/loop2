@@ -90,7 +90,7 @@ The way into a map run:
    under the fields. „Nie udało się wysłać wiadomości. Spróbuj ponownie później.” is
    expected here.
 2. In „Drużyna”, fill „Imię nowej postaci” in the tile at the end of the cards and click „Załóż”. A new
-   team has that tile open; a team that holds a character opens it with „+ postać” first.
+   team has that tile open; a team that holds a character opens it with „+ nowa postać” first.
 3. Click „Mapy” in the bar, then the row „Skraj lasu” in the list, then „Wejdź” at the character (its button
    reads „Wejdź: <name>, mapa Skraj lasu”). The line „Minuta …” appears and its number grows once a second
    at the pace 1×.

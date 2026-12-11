@@ -280,7 +280,7 @@ test("the title stands in the size of a title, the sentence under it in text-sec
       "no block around the cards",
     );
     assert.match(declared(screenElement, "gap") ?? "", /var\(--space-l\)/);
-    const cards = all(page.root, ".card");
+    const cards = all(page.root, ".headquarters-tabs > .card");
     assert.deepEqual(
       cards.map((card) => card.className),
       [
@@ -966,9 +966,10 @@ test("the plaque follows the clock's moment in the very same element, in danger 
 });
 
 // Catches an explanation that stays over the screen after a change of tab or after the player leaves
-// Siedziba, where nothing under it would close it, one that a pick of the chosen tab closes, and one
-// that comes back open with the screen (D-502, task To do 1).
-test("the explanation of the plaque closes at a change of tab and at a leaving of Siedziba, and a pick of the chosen tab leaves it", async () => {
+// Siedziba, where nothing under it would close it, and one that comes back open with the screen (D-502,
+// task To do 1). A click on a tab is a click outside the explanation, which closes it as well; a leaving
+// by a change of address has no click, so only the closer the screen registers closes it there.
+test("the explanation of the plaque closes at a change of tab and at a leaving of Siedziba and does not come back with it", async () => {
   // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
   // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
   await withPage(async (page) => {
@@ -976,12 +977,6 @@ test("the explanation of the plaque closes at a change of tab and at a leaving o
     await inAct(() => registry.start());
     await press(plaqueOf(page.root));
     assert.ok(explanationOf(page.document), "the explanation stands open");
-
-    await press(tabNamed(page.root, "Drużyna"));
-    assert.ok(
-      explanationOf(page.document),
-      "a pick of the chosen tab keeps it",
-    );
 
     await press(tabNamed(page.root, "Skrzynka"));
     assert.equal(
@@ -1305,8 +1300,17 @@ test("the cards stand in columns 260 to 320 px wide, one a row on a phone, apart
       "repeat(auto-fill, minmax(260px, 320px))",
     );
     assert.ok(list.classList.contains("card-stack"), "the gap of the cards");
-    assert.equal(declared(list, "gap"), null, "no gap of its own");
+    assert.match(
+      declared(list, "gap"),
+      /var\(--space-l\)/,
+      "the gap of the cards, none of its own",
+    );
     assert.ok(teamPanel(page.root).classList.contains("card-stack"));
+    const picture = rowOf(page.root, "Ala").querySelector(
+      ".character-portrait",
+    );
+    assert.equal(declared(picture, "padding"), "0px", "no padding of a card");
+    assert.equal(declared(picture, "border-radius"), "0px", "a square field");
     const foot = footOf(rowOf(page.root, "Ala"));
     assert.equal(declared(foot, "margin-top"), "auto");
     const phone = phoneRules(page.document);
@@ -1316,7 +1320,8 @@ test("the cards stand in columns 260 to 320 px wide, one a row on a phone, apart
         .map((rule) => rule.style.getPropertyValue(property))
         .findLast((value) => value !== "");
     assert.equal(phoneValue(list, "grid-template-columns"), "minmax(0, 1fr)");
-    assert.equal(phoneValue(foot.firstElementChild, "flex"), "1");
+    // jsdom writes the shorthand `flex: 1` out whole.
+    assert.equal(phoneValue(foot.firstElementChild, "flex"), "1 1 0%");
     assert.equal(
       declared(foot.firstElementChild, "flex"),
       null,

@@ -1,7 +1,7 @@
 /*
  * The stylesheet of the screen Siedziba (D-421): the picture band at the top, the title with its sentence,
  * the tabs „Drużyna” and „Skrzynka” with the card of each, the cards of the team and the chest, the report
- * on earning loops, the tile „+ postać” and the link „Autorzy grafiki” at the foot. The window of the
+ * on earning loops, the tile „+ nowa postać” and the link „Autorzy grafiki” at the foot. The window of the
  * credits and the folded credits of the login card stand in credits.css. The frames of the characters and the fire of the
  * picture band (`.camp-member img`, `.camp-fire img`) are animated by a rule that stands whole in styles.css, beside
  * the frames of the scene's sprites, because one selector list holds both. The page links this file
@@ -172,50 +172,62 @@
   padding: 0;
 }
 
-/* The team's resurrection line, once under „Drużyna”: in `text-secondary`, at zero uses in `danger` (D-217, D-39, D-40). */
-.team-resurrection {
-  margin: 0 0 var(--space-s);
-  color: var(--text-secondary);
+/*
+ * The tab „Drużyna”: the card of the tab holds, one under the other and apart by the gap of the cards
+ * (`card-stack`), the plaque of the resurrection, the grid of the cards, or the note of an empty team.
+ */
+.headquarters-team {
+  display: flex;
+  flex-direction: column;
 }
 
-.team-resurrection.danger {
-  color: var(--danger);
+.headquarters-team .headquarters-empty {
+  margin: 0;
+}
+
+/* The plaque of the team's resurrection at the right of the card (D-217, `siedziba.html` lines 247–250). */
+.team-plaque {
+  display: flex;
+  justify-content: flex-end;
 }
 
 /*
  * The cards of the team in a grid (styleguide rule "The section „Drużyna” of Siedziba"): in the computer
- * layout cards of one fixed width, as many in a row as fit, about five at the full width of the game, as
- * the tiles of loop's team; the cards of one row take the height of the highest. The width of a column is
- * a layout dimension, which D-43 leaves out.
+ * layout columns from 260 px to 320 px wide, as many in a row as fit, and in the phone layout one card
+ * in a row (`siedziba.html` lines 187–188); the cards of one row take the height of the highest, and the
+ * gap between them is the gap of the cards of a section (`card-stack`, styles.css). The width of a column
+ * is a layout dimension, which D-43 leaves out.
  */
 .team-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 250px);
-  gap: var(--space-s);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 320px));
   list-style: none;
-  margin: 0 0 var(--space-s);
+  margin: 0;
   padding: 0;
 }
 
 /*
- * The card of a character: a thin frame in `control-border`, since the card can be clicked, with no
- * background of its own, so the `panel` of its section's card shows (D-40); while its earning loop goes
- * on, the frame in `positive` (D-39). The card is the box of its link: the name's area is stretched over
- * the card, so a touch anywhere on it follows the link, and under the pointer over that area the card
- * takes the background `highlight` (D-280, D-40); its buttons stand above that area.
+ * The card of a character (D-280, D-39, D-42): a thin frame in `control-border`, since the card can be
+ * clicked, with no background of its own, so the `panel` of its section's card shows (D-40); while the
+ * character is on a map run, in an earning loop or in a manual map run (`active`), the frame in `positive`.
+ * The card has the corners of its own, the padding of the card of a section and 8 px between its rows
+ * (`siedziba.html` lines 96–97). It is the box of its link: the name's area is stretched over the card, so
+ * a touch anywhere on it follows the link, and under the pointer over that area the card takes the
+ * background `highlight` (D-280, D-40); its buttons stand above that area.
  */
 .team-member {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--space-s);
   min-width: 0;
-  padding: var(--space-s) var(--space-m);
+  padding: var(--card-padding);
   border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-character-card);
   color: var(--text);
 }
 
-.team-member.looping {
+.team-member.active {
   border-color: var(--positive);
 }
 
@@ -228,15 +240,27 @@
   z-index: 1;
 }
 
-/* The first line: the archetype's icon in the colour of the name, the name, and the dot of a running earning loop at the line's end (D-446, D-39). */
+/* The first row: the picture of the character, and 12 px from it the name with its facts under it (D-446). */
 .team-member-head {
   display: flex;
   align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-strong);
+  gap: var(--space-m);
+}
+
+/*
+ * The picture's class `card` is its size, not the card of a section of styles.css, whose corners and padding
+ * the class would give it: the field of the picture is square, as the mockup draws it, and holds no padding
+ * (`siedziba.html` lines 99–100).
+ */
+.team-member .character-portrait {
+  padding: 0;
+  border-radius: 0;
+}
+
+.team-member-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 /* The name of a character, typed by the player: a name with no space breaks inside its card and does not
@@ -246,6 +270,8 @@
 .team-member-name {
   min-width: 0;
   overflow-wrap: anywhere;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
   text-decoration: none;
 }
@@ -256,36 +282,52 @@
   inset: 0;
 }
 
-.team-member-dot {
-  margin-left: auto;
-  font-size: var(--font-size-label);
-  color: var(--positive);
-}
-
-/* The generation and the archetype in `text-secondary` (D-218, D-40). */
+/* The generation and the archetype in `text-secondary` at the small size, with no icon of the archetype (D-218, D-446, D-40). */
 .team-member-facts {
   margin: 0;
   font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
-/* What the character does, in `text`, with „Zatrzymaj” under the line of an earning loop, and the line of a stop in `text-secondary` (D-447, D-244, D-245). */
+/*
+ * What the character does: the dot „●” and the line in `text`, with „Zatrzymaj” under the line of an earning
+ * loop, and the line of a stop in `text-secondary` under „W obozie” (D-447, D-244, D-245). The dot stands
+ * in `text-secondary` at the camp and in `positive` while the character is not in it (D-39).
+ */
 .team-member-status {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-xs);
-  font-size: var(--font-size-detail);
+}
+
+.team-member-doing {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.team-member-dot {
+  flex: none;
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.team-member.active .team-member-dot {
+  color: var(--positive);
 }
 
 .team-member-state,
 .team-member-loop {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
 .team-member-stopped {
   margin: 0;
+  font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
 
@@ -295,8 +337,8 @@
   flex-direction: column;
   gap: var(--space-xs);
   list-style: none;
-  margin: var(--space-2xs) 0 0;
-  padding: var(--space-xs) 0 0;
+  margin: 0;
+  padding: var(--space-s) 0 0;
   border-top: var(--frame-width) solid var(--divider);
   font-size: var(--font-size-detail);
 }
@@ -320,10 +362,21 @@
 }
 
 /*
- * The tile „+ postać” that ends the grid: closed, the shared dashed button over the whole tile, at least
- * as high as a card of one line of what the character does (a layout dimension); open, the same place
- * with a dashed frame in `control-border` drawn here, since the field and „Załóż” are not that button,
- * holding the archetype, the field, „Załóż” and „Anuluj” one under the other (D-44, D-275).
+ * The foot of the card (D-447): the one button of the state of the character, pressed to the bottom also in
+ * a card lower than its neighbours in the row; in the phone layout across the card.
+ */
+.team-member-foot {
+  display: flex;
+  gap: var(--space-s);
+  margin-top: auto;
+}
+
+/*
+ * The tile „+ nowa postać” that ends the grid: closed, the shared dashed button over the whole tile, at
+ * least 150 px high in the computer layout and 56 px in the phone layout (the variant `tall`); open, the
+ * same place with a dashed frame in `control-border` drawn here, since the field and „Załóż” are not that
+ * button, holding the archetype, the field, „Załóż” and „Anuluj” one under the other and growing with its
+ * content (D-44, D-275).
  */
 .team-add {
   display: flex;
@@ -332,7 +385,6 @@
 
 .team-add > .button.dashed {
   flex: 1;
-  min-height: 4lh;
 }
 
 .team-add.open {
@@ -367,15 +419,19 @@
  * keeps the rules above: in a window narrower than the clearing it crops the clearing at the sides around
  * the fire and never scales it down (D-389). The clearing, the sheets of the characters and the row of
  * cells that did not fit stand in boxes whose overflow is hidden, so the band takes no scrolling to the
- * side and the measurement of loop2-play lists them as signs only. The cards stand two in a row, as the
- * tiles of loop's team on a phone. The name of a character is the link of its card, the way to the screen
- * Postać (D-280), not a link inside a sentence, so it holds the minimum of the touch target,
- * `--touch-target-min`, high and wide, its text at the middle of the target; a name that does not fit the
- * card still breaks in it, as above.
+ * side and the measurement of loop2-play lists them as signs only. The cards stand one in a row, with
+ * the padding of the card of a section of the phone layout, and the button at the foot of a card across
+ * it. The name of a character is the link of its card, the way to the screen Postać (D-280), not a link
+ * inside a sentence, so it holds the minimum of the touch target, `--touch-target-min`, high and wide,
+ * its text at the middle of the target; a name that does not fit the card still breaks in it, as above.
  */
 @media (width < 1280px) {
   .team-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-member {
+    padding: var(--card-padding-phone);
   }
 
   .team-member-name {
@@ -383,6 +439,10 @@
     align-items: center;
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
+  }
+
+  .team-member-foot .button {
+    flex: 1;
   }
 }
 
