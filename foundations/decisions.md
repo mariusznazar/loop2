@@ -11362,7 +11362,7 @@ The switch works alike in the computer layout and in the phone layout, so that t
 
 ## Screen Mapy and Siedziba
 
-What the screen Mapy shows of maps and characters, and the picture band at the top of Siedziba.
+What the screen Mapy shows of maps and characters, and what Siedziba shows and in what order, from the picture band at its top to the tiles of its chest.
 
 ### D-53 — Where does the player send a character from, and where do the buttons that end a map run lead?
 
@@ -11718,6 +11718,57 @@ mage; a picture band that stands still, one frame of the fire and one of each ch
 screen that is to stop looking like a form; a click on a character that opens its screen Postać — a new kind
 of control outside the shared ones (D-44): a picture as a link, with focus, a name for readers and a look
 under the pointer, and, where not every character stands in the picture, a link for some of them alone.
+
+### D-502 — What stands on Siedziba, and in what order?
+
+Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen. The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać” after them (D-44); the tab „Skrzynka” has under its name the count of the chest's capacity (D-184) and holds the chest. Each entering of Siedziba opens the tab „Drużyna”.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-280 · derives from D-282
+- **Verification:** an agent compares a change with the decision:
+  - complies: Siedziba holding from the top the picture band, the heading „Siedziba” with one
+    sentence under it in `text-secondary`, the row of the report while it stands, the tabs
+    „Drużyna” and „Skrzynka”, the content of the chosen tab and the link „Autorzy grafiki” last;
+    „2 postacie” under the name of „Drużyna” at a team of two and „0 postaci” at an empty one; the
+    tab „Drużyna” holding the plaque of the resurrection above the cards and „+ nowa postać” after
+    them, and the tab „Skrzynka” the chest; „Drużyna” open when the player comes back to Siedziba
+    from another screen, or reloads the page, after leaving it on „Skrzynka”
+  - violates: the chest standing under the team on one page with no tab; the link „Autorzy grafiki”
+    standing above the tabs or inside the content of one tab alone; the plaque of the resurrection
+    in the card of each character; „Skrzynka” still open when the player comes back to Siedziba from
+    another screen; the heading „Siedziba” with two sentences under it
+- **Origin:** none
+
+*Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, with no order of its information, and a new player did not find the way in it; it takes the order of every screen with several sections: a heading with one sentence of what the place is, which a new player reads first, and tabs, so that one part stands at a time. The team opens first, since the way to a map run starts at a character, and the chest is one click away; the credits take one line at the foot. Accepted with it: the team and the chest never stand in sight together; a further section of Siedziba, such as its buildings, is one more tab.
+*Rejected:* the parts of Siedziba one under another under their headings — no order of its information, in which a new player did not find the way; the team and the chest as two columns side by side, the team wide and the chest narrow — no cost to the product known; one card with the tabs „Drużyna”, „Skrzynka” and „Autorzy grafiki”, the team as a table of one row for each character with its action always at the right — no cost to the product known; a bar at the top that says the next step with one button, the team and a chest cut to its most numerous kinds under it side by side — no cost to the product known.
+
+### D-503 — How does Siedziba show the items of the chest?
+
+The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest. A tile is a button that gives the name of its item under the pointer and opens its details at a click or a touch, in a window beside the tile in the computer layout and in a sheet that slides in from the bottom of the screen in the phone layout (D-396), each lying over the screen (D-40), and the tile stands framed in `accent` while its details stand open. The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape.
+
+The details give how many of the item the chest holds as „w skrzynce: {n}”, {n} counting the pieces of that item in the chest, in the details of a piece too, so that the details of each of two clubs read „w skrzynce: 2”.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** none
+- **Verification:** an agent compares a change with the decision:
+  - complies: a chest with sticks and two clubs showing a tile of the sticks with their count in
+    its corner and a tile for each club, in the order of the data and the clubs in the order they
+    came into the chest; the name of the item under the pointer; a
+    click on a tile opening its details in a window beside it in the computer layout and in a sheet
+    from the bottom in the phone layout, with the icon, the name, „w skrzynce: {n}”, the
+    description, where the item comes from and its base values as Wiedza gives them, and at a club
+    its numbers, the tile framed in `accent` meanwhile; „✕”, a click outside them and Escape closing
+    the details; the details of each of two clubs reading „w skrzynce: 2”
+  - violates: the chest as a list of lines; two clubs on one tile with the count 2; the details of
+    a club reading „w skrzynce: 1” or no count; a click on a tile that opens no details; the details
+    of an item saying where it comes from in other words than the screen Wiedza says it; the details
+    staying open after Escape
+- **Origin:** none
+
+*Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, and a new player found no order in it; the chest as a grid of icons, as the inventory of a game, takes a few rows where a list took one row for each kind and each piece, and what an item is and what it gives stands one click away, in the words Wiedza has for it, so the player reads the chest at a glance and an item in full on demand. The details lie beside the tile on a computer, so the grid stays in sight, and slide in from the bottom on a phone, where a window beside a tile has no room, and a phone, which has no pointer, reads the name of an item in its details. The count in the details says how many of that item the chest holds, at a piece too, so the details of a club say how many clubs the chest holds. Accepted with it: the name of an item takes a pointer or a click, and its numbers and its description a click; on a phone the details cover the lower part of the screen.
+*Rejected:* the chest as a list of lines under its heading, one for each counted item and each piece — a long column in a screen whose parts stood one under another with no order a new player found; the chest cut to its most numerous kinds with a link to the whole — no cost to the product known; no count in the details of a piece, whose numbers the details give — no cost to the product known; „w skrzynce: 1” in the details of a piece — a line that says the same at every piece.
 
 ## Screen of a map run and the end-of-run window
 
