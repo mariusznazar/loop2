@@ -47,11 +47,11 @@ function CardIcon({
   );
 }
 
-/** A part of the card: its name in `text-label` over what it holds (D-327). */
+/** A part of the card: its name, the heading of a section with no card of its own, over what it holds (D-327, D-499). */
 function CardPart({ name, children }: { name: string; children: ReactNode }) {
   return (
     <section className="maps-card-part">
-      <h3 className="maps-card-part-name">{name}</h3>
+      <h3 className="maps-card-part-name section-heading">{name}</h3>
       {children}
     </section>
   );

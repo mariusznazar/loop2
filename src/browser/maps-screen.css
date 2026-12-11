@@ -8,7 +8,9 @@
 /*
  * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): two areas as the
  * columns of Programy (in styles.css), one under the other in the phone layout, a window under 1280 px
- * (D-396, D-282). The left one holds the catalog of the maps (D-325): the search field with its
+ * (D-396, D-282), each a card (styles.css, `.card`). The headings of the regions, of the parts of a card
+ * of a map and of „Kto idzie” are headings of a section (styles.css, `.section-heading`), which lie in a
+ * card already and take no card of their own (D-499). The left one holds the catalog of the maps (D-325): the search field with its
  * magnifying glass, the three views as shared buttons selected in their group, the counter of the view,
  * and under it the regions or the resources, each a header over its rows. The catalog is a column that leaves no room to the side: every item of it shrinks to
  * the width of the area and breaks its text there.
@@ -69,10 +71,10 @@
 }
 
 /*
- * A region of „Dokąd” and „Postęp”, a resource of „Co daje”: a thin `divider` line above and a header
- * in `text-label`, a section name (D-40), whose text begins where the text of the rows below it does.
- * In „Co daje” the header holds the icon of the resource, its name and, at the right, how many maps
- * give it.
+ * A region of „Dokąd” and „Postęp”, a resource of „Co daje”: a thin `divider` line above and the heading of
+ * a section (`.section-heading`). In „Co daje” the header holds the icon of the resource, its name and, at
+ * the right, how many maps give it, a count beside the heading, so in `text-secondary` at the size of a
+ * label.
  */
 .maps-catalog-region {
   border-top: var(--frame-width) solid var(--divider);
@@ -83,17 +85,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  margin: 0 0 var(--space-xs);
-  padding-left: calc(var(--space-s) + var(--bar-width));
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
 }
 
 .maps-catalog-group-count {
   margin-left: auto;
   padding-right: var(--space-s);
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
 }
 
 .maps-list-items {
@@ -176,11 +175,15 @@
 }
 
 /*
- * The row that folds the solved maps of a region and unfolds them is the shared plain button (D-44),
- * set under the open rows and the picked solved map that stands above it while it is folded (D-331). It
- * works always, with a search typed or a map picked.
+ * The row that folds the solved maps of a region and unfolds them: the shared collapser (D-500) at its start,
+ * its words beside it, with no belt and no heading, for it is a list and no section; the whole row, of the
+ * class `collapser-row` (styles.css), takes `highlight` under the pointer and folds on a click. It stands
+ * under the open rows and the picked solved map that stands above it while it is folded (D-331), and it works
+ * always, with a search typed or a map picked. The paddings are in the touch target the row holds, and the
+ * collapser begins where the state circles of the rows do.
  */
 .maps-catalog-fold {
+  box-sizing: border-box;
   padding: var(--space-xs) var(--space-s) var(--space-xs)
     calc(var(--space-s) + var(--bar-width));
 }
@@ -225,7 +228,7 @@
  * wybierz postać” stands in the bar at the bottom of the screen, below. Under it the one short sentence of what the
  * map demands, written by hand in its data, in `text`; the whole sentence of the solving condition closes
  * „Żąda”, under its table, in `text-secondary` at the size of a detail. Then two columns, „Żąda” and „Teren” on the left and „Czyha”, „Leży tu” and
- * „Odbiera” on the right, each part with its name in `text-label` (D-40) over a thin `divider` line.
+ * „Odbiera” on the right, each part with its name, the heading of a section, under a thin `divider` line.
  * „Żąda” and „Teren” are tables: the labels in `text-secondary` in one column, the values in `text` in
  * the next, a note after a value in `text-secondary`. A row of „Leży tu” and „Czyha” has its icon in a
  * column of its own and its head in `text` over its detail in `text-secondary`; „nie odnawia się” and
@@ -301,13 +304,6 @@
   margin: 0;
 }
 
-.maps-card-part-name {
-  margin: 0 0 var(--space-s);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
-}
-
 .maps-card-part .maps-card-condition {
   margin-top: var(--space-s);
 }
@@ -381,7 +377,7 @@
 }
 
 /*
- * The section „Kto idzie” under the card (D-329): its name in `text-label` and, at each character,
+ * The section „Kto idzie” under the card (D-329): the heading of a section and, at each character,
  * the lines from the top. A divider tells one character from the next and the section from the card
  * (D-40). The name is a name, so `text-strong`; the resurrection line is `text-secondary`, in
  * `danger` at zero uses (D-217); the earning loop's line is `text` (D-244); „Wejdzie: …” and the
@@ -406,9 +402,6 @@
 .maps-who-heading {
   margin: 0 0 var(--space-l);
   scroll-margin-top: var(--space-m);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
 }
 
 .maps-who-empty {
@@ -479,7 +472,7 @@
 /*
  * „Puść w pętlę” with what stands over it: after its judging found a seed unsolved, the sentence about the
  * seeds in `warning`, as the other warnings of the card are (D-243, D-39), stands over the row of the
- * button, which then reads „Puść mimo to” and is the same plain shared button.
+ * button, which then reads „Puść mimo to” and stays the action of a section (D-274).
  */
 .maps-who-loop-start {
   display: flex;
@@ -546,8 +539,8 @@
  * note that the chest holds less than the judging took is `warning`, as the other warnings of the card
  * are. The result under the character has its heading in `text-strong`, each row in the role of its
  * result — solved `positive`, a death `danger`, a seed left undecided `warning` — and the sentence that
- * the judging costs nothing in `text-secondary`. The button is the shared plain one and takes its look,
- * waiting included, from styles.css.
+ * the judging costs nothing in `text-secondary`. The button is the action of a section (D-274) and takes
+ * its look, waiting included, from styles.css.
  */
 .maps-who-mark {
   color: var(--text);
