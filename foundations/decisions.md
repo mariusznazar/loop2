@@ -5431,31 +5431,37 @@ the scene would wait.
 ### D-272 — Where may a picture of the game stand?
 
 A picture of the game stands behind the login card, in a band at the top of Siedziba, as the
-scene and as the figure of a character at the top of the screen Postać, which stands with no
-clearing under it, on the flat background of its area, and text stands on a solid background, never
-on a picture.
+scene, and as the figure of a character in the header card of Postać, among the tiles of its gear
+(D-445) and on its card on Siedziba (D-446), and text stands on a solid background, never on a
+picture. A figure of a character stands with no clearing under it, on the flat background of its
+area.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-96
-- **Verification:** tests: the scene of a map run and the picture band at the top of Siedziba, the band over
-  the title and the cards of Siedziba, and the figure of a character on the screen Postać, each a
-  picture with no text in it. For the login card, text
-  laid over a picture from outside it and the screens with no picture, an agent compares a change
+- **Verification:** invariants: loop2-container-sprites. tests: the scene of a map run and the picture
+  band at the top of Siedziba, the band over the heading of Siedziba, and the figure of a character
+  on the screen Postać, each a picture with no text in it. For the login card, text
+  laid over a picture from outside it, the pictures of a character in the header card of Postać and
+  on its card on Siedziba and the screens with no picture, an agent compares a change
   with the part no invariant and no test holds:
   - complies: the screen of the login card with the picture over the whole window and every sentence
     of the page inside the card, on its solid `panel`; „Teraz” and „Potem” on the solid background
-    under the scene; the waiting screens with no picture
+    under the scene; the waiting screens with no picture; the picture of a character in the header
+    card of Postać and on its card on Siedziba, with no clearing under it and no text on it, its
+    name beside it
   - violates: a sentence of the page standing on the picture outside the card; the card's background
     made half-transparent over the picture; the game minute or the name of the map laid over the
-    scene from an element beside it
+    scene from an element beside it; the name of a character laid over its picture on its card on
+    Siedziba
 - **Origin:** none
 
 *Rationale:* the game stops looking like a form through pictures where there is nothing to read,
 and contrast stays what its check measures, since that check knows colours and not what lies under
 text. A picture stands beside the text and never under it, so the thresholds of contrast of D-42
 stay as they are, and the text stays on opaque panels. The figure of a character gives the screen
-Postać a picture of the character it speaks of, beside its name. Accepted with it: a pixel picture
+Postać and the card of a character on Siedziba a picture of the character they speak of, beside its
+name. Accepted with it: a pixel picture
 with an outline standing on a flat background may look like a sticker, which the picture band of
 Siedziba avoided with its clearing (D-389).
 *Rejected:* the figure of the screen Postać standing on a small piece of clearing composed of the

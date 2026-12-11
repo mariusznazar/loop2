@@ -1217,11 +1217,11 @@ Every file the build copies from `assets/sprites/` is a PNG image.
 
 ## loop2-container-sprites
 
-The loop2 container built from the repository serves, at the path `/sprites/<file name>` and with the same bytes as that file in `assets/sprites/`, every file the scene's drawing, the picture band's drawing or the picture behind the login card asks for.
+The loop2 container built from the repository serves, at the path `/sprites/<file name>` and with the same bytes as that file in `assets/sprites/`, every file the scene's drawing, the picture band's drawing, the picture behind the login card or another picture of the game D-272 places asks for.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-271 · D-316 · D-389
+- **Derives from:** D-271 · D-272 · D-316 · D-389
 - **Part:** browser-view · simulation · build-tools · account-server · deployment
 - **Violated:** no
 
