@@ -13,6 +13,7 @@ import type {
   SavedProgram,
   Team,
 } from "../sim/types.js";
+import { capitalized } from "./capitalized.js";
 import { pieceWords } from "./gear-lines.js";
 
 /** The words of the sentence under a character's sending that lead back to the map run (D-287). */
@@ -71,6 +72,19 @@ export function programPositions(
 const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_HOUR = 60;
 
+/** The minutes left to the next return at `nowMs`, rounded up to a whole minute, so the game never promises sooner. */
+function minutesToNextReturn(nextReturnMs: number, nowMs: number): number {
+  return Math.ceil((nextReturnMs - nowMs) / MS_PER_MINUTE);
+}
+
+/** The time to the next return in words, from whole minutes: in hours and minutes from an hour up. Lower case. */
+function nextReturnPhrase(minutes: number): string {
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  return hours === 0
+    ? `następne za ${minutes} min czasu realnego`
+    : `następne za ${hours} godz. ${minutes % MINUTES_PER_HOUR} min czasu realnego`;
+}
+
 /** The label of a character's generation number: „pokolenie {n}” from 2 up, nothing at 1. Pure. */
 export function generationLabel(generation: number): string | null {
   return generation >= 2 ? `pokolenie ${generation}` : null;
@@ -95,12 +109,7 @@ export function resurrectionLine(team: Team, nowMs: number): ResurrectionLine {
   const { usesLeft, nextReturnMs } = resurrectionAt(team, nowMs);
   const stock = `Wskrzeszenie drużyny: użycia ${usesLeft} z ${BALANCE.resurrectionUses}`;
   if (nextReturnMs === null) return { text: stock, danger: false };
-  const minutes = Math.ceil((nextReturnMs - nowMs) / MS_PER_MINUTE);
-  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  const next =
-    hours === 0
-      ? `następne za ${minutes} min czasu realnego`
-      : `następne za ${hours} godz. ${minutes % MINUTES_PER_HOUR} min czasu realnego`;
+  const next = nextReturnPhrase(minutesToNextReturn(nextReturnMs, nowMs));
   if (usesLeft > 0) return { text: `${stock}, ${next}`, danger: false };
   return {
     text: `${stock}, ${next} — śmierć zabierze wprawę i wykupione stopnie`,
@@ -124,4 +133,45 @@ export function stoppedLoopLine(practice: Practice): string {
   return gains.length
     ? `Pętla zatrzymana · wprawa: ${gains.join(", ")}`
     : "Pętla zatrzymana";
+}
+
+/** The explanation behind the plaque of the resurrection: its sentences, the last two where they stand. */
+export type ResurrectionExplanation = {
+  lead: string;
+  next: string | null;
+  death: string | null;
+};
+
+/** The plaque of the resurrection: its text, whether it stands in `danger`, and its explanation. */
+export type ResurrectionPlaque = {
+  text: string;
+  danger: boolean;
+  explanation: ResurrectionExplanation;
+};
+
+/**
+ * The plaque of the resurrection at the real moment `nowMs` (D-217): „♥ Wskrzeszenia {u} z {c}” with the
+ * count from the balance data, in `danger` at zero uses alone. Its explanation is the sentence on what a
+ * character's death keeps, then the time to the next return while the stock is not full (the same minutes
+ * as in `resurrectionLine`, capitalised), then the sentence of what a death takes at zero uses alone. Pure.
+ */
+export function resurrectionPlaque(
+  team: Team,
+  nowMs: number,
+): ResurrectionPlaque {
+  const { usesLeft, nextReturnMs } = resurrectionAt(team, nowMs);
+  const next =
+    nextReturnMs === null
+      ? null
+      : `${capitalized(nextReturnPhrase(minutesToNextReturn(nextReturnMs, nowMs)))}.`;
+  return {
+    text: `♥ Wskrzeszenia ${usesLeft} z ${BALANCE.resurrectionUses}`,
+    danger: usesLeft === 0,
+    explanation: {
+      lead: "Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.",
+      next,
+      death:
+        usesLeft === 0 ? "Śmierć zabierze wprawę i wykupione stopnie." : null,
+    },
+  };
 }
