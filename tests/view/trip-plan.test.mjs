@@ -57,7 +57,9 @@ async function drawAgain(document, program, items = OFFERED) {
   return { root: container, commits };
 }
 
-const lineButton = (root) => root.querySelector(".trip-plan-line button");
+const line = (root) => root.querySelector(".trip-plan-line");
+const lineButton = (root) => line(root).querySelector("button");
+const heading = (root) => line(root).querySelector("h3");
 const labelled = (root, label) => root.querySelector(`[aria-label="${label}"]`);
 const rows = (root) => [...root.querySelectorAll("ol li")];
 
@@ -74,7 +76,8 @@ test("an empty trip plan folds to the line „Plan wyprawy: pusty” with no ico
     const { root } = await draw(document, withTrip([], []));
     const button = lineButton(root);
     assert.ok(button, "the line holds a button");
-    assert.equal(button.textContent, "Plan wyprawy: pusty");
+    assert.equal(heading(root).textContent, "Plan wyprawy: pusty");
+    assert.equal(button.getAttribute("aria-label"), "Plan wyprawy: pusty");
     assert.equal(button.getAttribute("aria-expanded"), "false");
     assert.equal(
       root.querySelectorAll(".icon-mask").length,
@@ -157,6 +160,80 @@ test("a click on the line unfolds the lists, and a second click folds them again
       root.querySelectorAll("select").length,
       0,
       "the lists fold away",
+    );
+  });
+});
+
+test("the row of the section starts with the collapser, then the section heading, and a click anywhere on it opens and closes the lists", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser: a square button framed in `control-border`, at the start of the row it folds"
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  // decision: D-180 "The collapser of the section (D-500) folds it and unfolds it"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  await withPage(async ({ document }) => {
+    const { root } = await draw(
+      document,
+      withTrip([{ item: "stick", count: 5 }]),
+    );
+    const row = line(root);
+    assert.ok(row.classList.contains("collapser-row"), "the row of a fold");
+    const [first, second] = row.children;
+    assert.ok(first.classList.contains("collapser"), "the collapser is first");
+    assert.equal(first.getAttribute("aria-label"), "Plan wyprawy");
+    assert.equal(second.tagName, "H3");
+    assert.ok(second.classList.contains("section-heading"), "then the heading");
+    assert.equal(second.textContent, "Plan wyprawy");
+    assert.equal(
+      row.querySelectorAll("button, [tabindex]").length,
+      1,
+      "the keyboard stops at the collapser alone",
+    );
+    assert.equal(row.getAttribute("tabindex"), null);
+
+    await click(second);
+    assert.equal(first.getAttribute("aria-expanded"), "true");
+    assert.equal(root.querySelectorAll("select").length, 1, "a click opens");
+    await click(row);
+    assert.equal(first.getAttribute("aria-expanded"), "false");
+    assert.equal(root.querySelectorAll("select").length, 0, "a click closes");
+  });
+});
+
+test("the line of icons stands while folded alone, „Zabierz” and „Wynieś” are group headings, and the select lists are the lower ones", async () => {
+  // decision: D-180 "The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”"
+  await withPage(async ({ document }) => {
+    const { root } = await draw(
+      document,
+      withTrip([{ item: "stick", count: 5 }], [{ item: "berry", count: 2 }]),
+    );
+    const headingsIn = (part) =>
+      [...part.querySelectorAll(".group-heading")].map(
+        (element) => element.textContent,
+      );
+    assert.deepEqual(headingsIn(line(root)), ["Zabierz", "Wynieś"]);
+
+    await click(lineButton(root));
+    assert.equal(
+      line(root).querySelectorAll(".icon-mask").length,
+      0,
+      "the open section holds no line of icons",
+    );
+    assert.equal(line(root).textContent, "Plan wyprawy");
+    assert.deepEqual(
+      [...root.querySelectorAll("h4")].map((element) => [
+        element.textContent,
+        element.classList.contains("group-heading"),
+      ]),
+      [
+        ["Zabierz", true],
+        ["Wynieś", true],
+      ],
+    );
+    assert.deepEqual(
+      [...root.querySelectorAll("select")].map((select) =>
+        select.classList.contains("dense"),
+      ),
+      [true, true],
+      "each select list is the lower one of a dense place",
     );
   });
 });
@@ -403,7 +480,7 @@ test("a count typed as the number shown commits nothing", async () => {
 });
 
 test("Usuń is the destructive button of its position and commits the list without it", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-180 "Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list"
   await withPage(async ({ document }) => {
     const { root, commits } = await draw(

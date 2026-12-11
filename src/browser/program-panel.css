@@ -148,9 +148,12 @@
 }
 
 /*
- * The trip plan of a program in React: the folding line and the lists under it. The lists take the
- * look of the rows above (`trip-list`, `trip-entry`). The labels stand in `text-label` and the rest
- * in the text's own role; the icons keep the colour of their files, so no colour is set for them.
+ * The trip plan of a program in React: the row that folds it, of the class `collapser-row`
+ * (styles.css), which holds the collapser, the heading of the section and, while folded, the line of
+ * icons, going under them where the panel is narrow; and the lists under the row. The section lies in
+ * the program's block, so it takes the heading of a section and no card of its own (D-499). The lists
+ * take the look of the rows above (`trip-list`, `trip-entry`), and „Zabierz” and „Wynieś” are group
+ * headings (styles.css). An icon takes the colour of the text beside it (D-43), so none is set here.
  */
 .trip-plan {
   border-top: var(--frame-width) solid var(--divider);
@@ -159,11 +162,19 @@
 }
 
 .trip-plan-line {
-  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+
+.trip-plan-line > .section-heading {
+  margin: 0;
+}
+
+.trip-plan-icons {
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-m);
-  cursor: pointer;
 }
 
 .trip-plan-side {
@@ -173,15 +184,14 @@
   gap: var(--space-2xs) var(--space-s);
 }
 
-.trip-plan-label {
-  font-size: var(--font-size-label);
-  color: var(--text-label);
-}
-
 .trip-plan-position {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
+}
+
+.trip-plan-line + .trip-plan-list {
+  margin-top: var(--space-s);
 }
 
 .trip-plan-list {
@@ -190,9 +200,6 @@
 
 .trip-plan-heading {
   margin: 0 0 var(--space-s);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
 }
 
 .rule-group-header,

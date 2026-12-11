@@ -249,7 +249,7 @@ test("Programy holds the trip plan between the program's name and its rules; the
       "the plan is above the rules",
     );
     assert.equal(
-      game.root.querySelector(".trip-plan-line button").textContent,
+      game.root.querySelector(".trip-plan-line h3").textContent,
       "Plan wyprawy: pusty",
     );
   });
@@ -311,7 +311,7 @@ test("an edit of the trip plan on Programy goes to the program shown, and anothe
       "another program's section stands folded",
     );
     assert.equal(
-      game.root.querySelector(".trip-plan-line button").textContent,
+      game.root.querySelector(".trip-plan-line h3").textContent,
       "Plan wyprawy: pusty",
     );
   });
@@ -1405,7 +1405,7 @@ const SWITCH = "Przełącz postać na ten program";
 // D-174. Catches the button missing beside another program, shown
 // beside the copy, and a click that does not switch and show the copy at the top of the list.
 test("„Przełącz postać na ten program” stands beside another saved program only, and a click switches and shows the copy", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {
