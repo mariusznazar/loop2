@@ -114,6 +114,21 @@ function sameScreen(one: Screen, other: Screen): boolean {
   return screenAddress(one) === screenAddress(other);
 }
 
+/**
+ * Moves the focus to the container of a screen without scrolling the page. The container takes the
+ * focus from a script and no key reaches it (`tabindex` -1), so its ring is wanted only where the
+ * keyboard did the moving (D-47): the focus is moved with `focusVisible` false unless the element
+ * that held the focus shows its own ring, which is the sign of the keyboard, and then the browser's
+ * own rule for a focus a script moves is left as it is. Left to that rule alone, the browser counts
+ * the focus a script moves after a reload or a click as visible and draws the ring round the whole
+ * screen.
+ */
+function focusContainer(container: HTMLElement): void {
+  const fromKeyboard =
+    document.activeElement?.matches(":focus-visible") === true;
+  container.focus({ preventScroll: true, focusVisible: fromKeyboard });
+}
+
 function samePlace(one: ScreenPlace, other: ScreenPlace): boolean {
   return (
     sameScreen(one.screen, other.screen) &&
@@ -191,10 +206,12 @@ export function createScreenRegistry(
 
   /**
    * The focus moves to the screen without scrolling the page: a screen taller than the window would
-   * otherwise be scrolled to its top edge, past the menu bar above it, which stays in sight.
+   * otherwise be scrolled to its top edge, past the menu bar above it, which stays in sight. The
+   * screen draws no ring unless the keyboard moved the focus (`focusContainer`).
    */
   function focusShown(): void {
-    shownElement()?.focus({ preventScroll: true });
+    const shown = shownElement();
+    if (shown !== null) focusContainer(shown);
   }
 
   /**
@@ -210,7 +227,7 @@ export function createScreenRegistry(
       active === null ||
       active === document.body ||
       (element.contains(active) && shown?.contains(active) !== true);
-    if (lost) shown?.focus({ preventScroll: true });
+    if (lost && shown !== null) focusContainer(shown);
   }
 
   const port: ScreenPort = {
