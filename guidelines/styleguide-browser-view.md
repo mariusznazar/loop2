@@ -576,8 +576,9 @@ ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
 Visible focus).
 
 `src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
-regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, wspólny
-układ ekranów (miejsce ekranów, czyli `.app-main`, `.screen` i `.screen-area`,
+regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
+sekcji z jej stosem i nagłówki sekcji i grup (reguła Section headings, group
+headings and cards), wspólny układ ekranów (miejsce ekranów, czyli `.app-main`, `.screen` i `.screen-area`,
 oraz kolumny ekranów Programy, Mapy i Wiedza z ich `@media`) i reguły tego, co
 strona wszystkich stanów rysuje poza kontrolkami. Trzyma też regułę, której
 potrzebują elementy kilku ekranów, której nie da się podzielić bez zmiany jej
@@ -934,8 +935,15 @@ Kto bierze który poziom:
   „Kto idzie” karty mapy (D-274). Wygląd przycisku wysyłającego bierze się z samego
   wysyłania formularza (`<ReactButton submit>`), więc ekran nie daje mu rodzaju
   ani klasy; pozostałym przyciskom daje go rodzaj `main` wspólnego przycisku
-  (`<ReactButton kind="main">`, klasa `main`). Wyłączony „Wejdź” (D-287) traci
-  główny wygląd.
+  (`<ReactButton kind="main">`, klasa `main`). Tak jest z przyciskami, które
+  wysyłają formularz ekranu gry, bo żaden z nich nie stoi w elemencie `form`:
+  „Załóż” otwartego kafla „+ postać” Siedziby (formularzem są pole imienia,
+  „Załóż” z Enterem i „Anuluj”) i „Zapisz” każdego pola nazwy programu: tego,
+  które otwiera „Zmień nazwę” na liście programów, i tego, które otwierają
+  „Zmień nazwę” i „Zapisz jako nowy program” panelu programu (w panelu jako
+  mały przycisk główny). „Zapisz”
+  pytania „Zapisać, odrzucić, wrócić?” zostaje zwykłym przyciskiem: to pytanie,
+  nie formularz. Wyłączony „Wejdź” (D-287) traci główny wygląd.
 - Akcją sekcji są „Kup” gałęzi, „+ reguła”, „+ dodaj grupę”, „Oceń na 12
   ziarnach” (D-329) i „Puść w pętlę”, także jako „Puść mimo to” po pierwszym
   kliknięciu (D-243).
@@ -1529,14 +1537,15 @@ between them).
 - **Good:** Nad oboma blokami „← Siedziba” w `text-secondary`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text` i pod nim odnośnikiem „Wybierz mapę →” w wyglądzie przycisku głównego, wypełnionym `accent`, a pod tym blokiem sekcja „Wyposażenie” w swojej karcie z nagłówkiem sekcji: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku dziewięciu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki, czapki z włókna na kafelku „Głowa” i toporka na kafelku pierwszej kieszeni — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` cztery wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w karcie „Umiejętności” po prawej wiersz drzewa ze zwijakiem na początku i „Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`; pod rozwiniętym drzewem nagłówek grupy „od poziomu 4” w `text-strong` i pod nim obok siebie dwa kafelki w ramkach, każdy z „Kup” z tekstem i ramką w `accent`, a przy rzędzie, do którego postać nie doszła, nagłówek „od poziomu 6” w `text-secondary` i kafelek w przerywanej ramce z wyszarzoną nazwą, opisem do przeczytania i nieczynnymi „Kup” i „Cofnij”.
 - **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; „Wybierz mapę →” w ramce postaci w przejściu albo w pętli, nad linią zatrzymanej pętli, bez wyglądu przycisku głównego albo jako element `button` zamiast odnośnika; nagłówek „Wyposażenie” albo „Umiejętności” w `text-label` bez belki; „Kup” wypełniony `accent` albo zwykłym przyciskiem; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie; gałęzie drzewa jako jedna lista bez nagłówków rzędów albo jako rysowane drzewo z węzłami i liniami; „−” i „+” zamiast „Cofnij” i „Kup”; „Cofnij” tylko przy gałęzi z kupionym stopniem; rząd, do którego postać nie doszła, ukryty albo wyszarzony razem ze swoim nagłówkiem.
 
-Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282), i każdy stoi w bloku
-`screen-area`, jak kolumny ekranów Siedziba, Mapy, Wiedza i Przejście: na tle `panel` z cienką ramką
-w `divider`. Lewy obszar jest wąski, prawy szeroki — ta sama proporcja co kolumny ekranów Mapy i
-Wiedza, jedna czwarta i trzy czwarte szerokości w układzie komputera — a w układzie telefonu, w oknie
-węższym niż 1280 px, lewy stoi nad prawym (D-396), więc sekcja „Wyposażenie” lewego obszaru stoi
-wtedy nad „Umiejętnościami” prawego. „Wyposażenie” i „Umiejętności” są kartami (reguła Section
-headings, group headings and cards): „Wyposażenie” stoi we własnej karcie pod blokiem z imieniem
-i ramką tego, co postać robi, a nie wewnątrz niego.
+Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282). Lewy obszar nie ma bloku
+`screen-area` ani własnej karty: jest kolumną dwóch kart, karty z imieniem i ramką tego, co postać
+robi, i karty „Wyposażenie”. Prawy obszar jest kartą „Umiejętności”. Karta stoi na tle `panel` z cienką
+ramką w `divider` (reguła Section headings, group headings and cards). Lewy obszar jest wąski, prawy
+szeroki — ta sama proporcja co kolumny ekranów Mapy i Wiedza, jedna czwarta i trzy czwarte
+szerokości w układzie komputera — a w układzie telefonu, w oknie węższym niż 1280 px, lewy stoi nad
+prawym (D-396), więc sekcja „Wyposażenie” lewego obszaru stoi wtedy nad „Umiejętnościami”
+prawego. „Wyposażenie” stoi we własnej karcie pod kartą z imieniem i ramką tego, co postać robi,
+a nie wewnątrz niej.
 
 - Na górze ekranu, nad oboma obszarami, w obu układach, stoi „← Siedziba”, odnośnik do Siedziby
   (D-280, D-281), jak w starym Loopie. Jest odnośnikiem, nie przyciskiem, bo ma adres, i stoi sam jako
@@ -1679,9 +1688,8 @@ i ramką tego, co postać robi, a nie wewnątrz niego.
   telefonu kafelek i komórka wyboru trzymają cel dotyku `--touch-target-min` (reguła Everything is
   done by touch, and every control holds the touch target), a kafelek, który jest kwadratem, ma
   oba boki co najmniej tej wielkości; słowa komórki egzemplarza są dłuższe niż nazwa przedmiotu
-  liczonego w sztukach, więc łamią się między słowami w jej ramce, przy obszarze strony 360 px w
-  dwóch wierszach dla broni i narzędzia i w trzech dla odzieży i tarczy, a komórka nie jest przez
-  to niższa niż ten cel; ludzik z kafelkami po obu jego stronach mieści się przy obszarze strony 360 px w
+  liczonego w sztukach, więc łamią się między słowami w jej ramce, a komórka nie jest przez to
+  niższa niż ten cel; ludzik z kafelkami po obu jego stronach mieści się przy obszarze strony 360 px w
   szerokości sekcji i nic się nie przewija w bok (reguła Nothing scrolls to the side in the phone
   layout, and no text crosses its frame). Reguły układu telefonu sekcji sprawdza agent w
   przeglądarce, nie test (reguła Two layouts and one threshold between them).
@@ -1948,8 +1956,8 @@ Jak wygląda:
 Pole „Warunek” (D-288, D-306, D-491):
 
 - Pole jest listą. Nad każdą listą z co najmniej dwiema częściami stoi przełącznik „wszystkie /
-  którykolwiek”: dwie połówki wspólnego przycisku, wybrana jak przycisk wybrany w grupie (D-44),
-  narysowana nad drugą, żeby jej ramkę w `selected` było widać w całości. Pod nim stoją części
+  którykolwiek”: dwie pigułki wspólnego przycisku (wariant `combiner-pill`), wybrana jak przycisk
+  wybrany w grupie (D-44), narysowana nad drugą, żeby jej ramkę w `selected` było widać w całości. Pod nim stoją części
   listy, każda po słowie łącznika listy, „i” albo „lub”, w `text-label`, w kolumnie jednej
   szerokości, więc części jednej listy zaczynają się w jednym miejscu; pierwsza stoi bez słowa.
   Warunek z jednego wiersza to lista tego wiersza, bez przełącznika.
@@ -1968,7 +1976,7 @@ Pole „Warunek” (D-288, D-306, D-491):
   Głębsza lista stoi na wcięciu listy, w której jest, jej linia na linii tamtej, a słowo jej
   łącznika nad nią; głębokość pokazują linie w `text-label` u jej góry i dołu, które z linią po
   lewej rysują „[”, i napis „poziom {n}” u góry, w rozmiarze podpisu.
-- Pod każdą listą, na jej wcięciu, stoją „+ warunek” i „+ nawias”, zwykłe wspólne przyciski, nigdy
+- Pod każdą listą, na jej wcięciu, stoją „+ warunek” i „+ nawias”, małe wspólne przyciski, nigdy
   wyłączone: „+ warunek” dokłada na końcu listy wiersz „Zawsze”, a „+ nawias” nawias z jednym takim
   wierszem, z łącznikiem innym niż łącznik listy; nowy wiersz otwiera się na wyborze warunku z
   fokusem. Zmiana, po której warunek byłby za głęboki dla sprawdzenia programu, niczego nie zmienia
@@ -1977,8 +1985,8 @@ Pole „Warunek” (D-288, D-306, D-491):
   składa się tylko w oknie (D-288). Na końcu tego, co rozwija otwarty wiersz, stoją razem „↑” i „↓”
   z etykietami „Warunek w górę” i „Warunek w dół” oraz „W nawias”, a po nich „Usuń warunek”; pod
   przełącznikiem listy z co najmniej dwiema częściami stoi jej „W nawias”, z etykietą „Lista w
-  nawias”, a na początku nawiasu „Usuń nawias”. „Usuń warunek” i „Usuń nawias” to przyciski
-  niszczące, pozostałe — zwykłe wspólne przyciski (D-44). Nazwy różnią się od „W górę”, „W dół” i
+  nawias”, a na początku nawiasu „Usuń nawias”. „Usuń warunek” i „Usuń nawias” to małe przyciski
+  niszczące, „W nawias” — mały zwykły przycisk, a „↑” i „↓” — kwadraty z samym znakiem (D-44). Nazwy różnią się od „W górę”, „W dół” i
   „Usuń” reguły, bo w układzie telefonu stoją w jednym oknie z nimi. W układzie telefonu usuwanie
   stoi na prawym końcu swojej linii, z dala od strzałek i „W nawias”, jak „Usuń” w dolnym pasku
   okna, a każda z tych kontrolek trzyma cel dotyku `--touch-target-min`.
