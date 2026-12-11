@@ -271,22 +271,27 @@ jest na nim: wpis Postaci w `character-entry.ts` ma życie `while-shown` i klucz
 postaci, więc rejestr buduje ekran przy wejściu, buduje go od nowa, gdy adres wskazuje inną
 postać, i zdejmuje przy wyjściu. Ekran nie istnieje, gdy gracz jest na innym ekranie.
 
-Granicą jest `createCharacterScreen({ onBuy, onStop, props })`. Zwraca `element` do
+Granicą jest `createCharacterScreen({ onBuy, onTakeBack, onStop, props })`. Zwraca `element` do
 umieszczenia na stronie, `update(props)`, `focus()` i `dispose()`; pierwsze rysowanie jest
 synchroniczne, więc ekran stoi w elemencie, zanim granica zwróci wynik. Rejestr woła
 `update` przez wpis, z nowym stanem gry, gdy stan się zmienił (`drawResult` wpisu), oraz przy
 każdym odczycie zegara (`drawReading` wpisu, wołane przez magazyn stanu po odczycie), z chwilą
 odczytu w `nowMs`. Nigdy nie woła go z rysowania ani z Efektu.
 
-Ekran nie wykonuje działań sam: kupno gałęzi i zatrzymanie pętli wychodzą przez `onBuy` i
-`onStop`, a wpis zamienia je na działania magazynu stanu (`state-store.ts`): kupno przez
-`actWithoutCatchUp`, który nie dolicza czasu, zatrzymanie przez `act`, który przed działaniem
-czyta zegar. Przycisk „Kup” idzie za tym, kiedy
-symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): jest wyłączony tylko wtedy, gdy przejście
-ręczne trwa, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
-stopień działa. Funkcje układające tekst, `loopLine` z `team-lines.ts`
-i `branchText` z `character-skills.ts`, są czystymi funkcjami; nic nie rysują, więc ekran
-może je importować; import czystych funkcji dopuszcza D-265 niezależnie od statusu pliku.
+Ekran nie wykonuje działań sam: kupno gałęzi, cofnięcie jej stopnia i zatrzymanie pętli
+wychodzą przez `onBuy`, `onTakeBack` i `onStop`, a wpis zamienia je na działania magazynu
+stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
+czasu, zatrzymanie przez `act`, który przed działaniem
+czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
+symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy przejście ręczne trwa, oba są
+wyłączone, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
+stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
+gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez
+kupionego stopnia. Funkcje układające tekst, `loopLine` z `team-lines.ts`
+i `branchTiers` z `character-skills.ts` (rzędy gałęzi drzewa ze słowami ich kafelków,
+które importuje sekcja „Umiejętności” z `character-trees.tsx`), są czystymi funkcjami; nic
+nie rysują, więc ekran może je importować; import czystych funkcji dopuszcza D-265
+niezależnie od statusu pliku.
 Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-view.ts`.
 
 ### Pasek menu w Reactcie

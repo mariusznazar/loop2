@@ -128,9 +128,9 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 /**
  * The creature's part of a turn: its action lost to „Zawierucha” where one waits (D-140); otherwise
  * its rule's action, a strike taking the pending reduction and then the shield's reduction, its damage
- * floored at zero, one practice of the dodge where the pending reduction took some of it (D-193), the
- * shield one blow more worn where the blow reached it with damage above 0 after the dodge (D-481), and
- * one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
+ * floored at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
+ * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
+ * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
  * reduction pending (D-144).
  */
 function creatureTurn(
@@ -154,13 +154,16 @@ function creatureTurn(
   );
   const damage = Math.max(0, afterDodge - shieldReduction(fight.character));
   const characterHealth = Math.max(0, fight.characterHealth - damage);
-  const dodged = Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
+  const dodged =
+    fight.pendingDodge &&
+    Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
   return {
     fight: {
       ...fight,
       character: afterDodge > 0 ? shieldBlow(fight.character) : fight.character,
       characterHealth,
       pendingReduction: 0,
+      pendingDodge: false,
       wrap: struckWrap(fight.wrap),
       practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
@@ -169,12 +172,41 @@ function creatureTurn(
 }
 
 /**
+ * The fight after a blow that a bought rank of its branch weakens (D-144, D-498): „Parowanie” after
+ * „Uderz”, „Podcięcie” after „Kopnij”. The weakening replaces the waiting reduction with its source, which
+ * is not a dodge and gives no practice of it. With no rank bought the fight is as it was, and the
+ * waiting reduction stays.
+ */
+function weakenedAfter(
+  fight: Fight,
+  skills: CharacterSkills,
+  action: CombatCharacterAction["action"],
+): Fight {
+  const weakening = skillBonus(skills, "weakening", action.kind);
+  if (weakening === 0) return fight;
+  return { ...fight, pendingReduction: weakening, pendingDodge: false };
+}
+
+/**
+ * The damage „Odskocz” deals to the creature at the moment of the dodge with bought ranks of „Kontra”:
+ * none for a character with a shield in the second hand at that moment (D-144, D-498).
+ */
+function counterDamage(
+  character: RunCharacter,
+  skills: CharacterSkills,
+): number {
+  return shieldReduction(character) === 0
+    ? skillBonus(skills, "dodgeDamage")
+    : 0;
+}
+
+/**
  * The character's part of a turn: no action where it finds no feasible rule (D-146); otherwise the
  * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
  * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
- * damaging strike.
+ * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144).
  */
 function characterTurn(
   run: MapRun,
@@ -249,12 +281,16 @@ function characterTurn(
               )
             : fight.practice,
       };
+      next = weakenedAfter(next, skills, action);
     } else if ("reducesNextDamageBy" in effect) {
+      damage = counterDamage(armed.character, skills);
       next = {
         ...fight,
         character: armed.character,
+        creatureHealth: Math.max(0, fight.creatureHealth - damage),
         pendingReduction:
           effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
+        pendingDodge: true,
       };
     } else {
       throw new Error("combat: selected strike has no weapon to strike with");
@@ -353,6 +389,7 @@ export function resolveCombat(
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
     pendingReduction: 0,
+    pendingDodge: false,
     practice: {},
     character: acting.character,
     natureEnergy: run.natureEnergy,

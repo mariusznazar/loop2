@@ -1,4 +1,4 @@
-// Expectations: D-191, D-193, D-194, D-197, D-198, D-374 and D-379 in foundations/decisions.md.
+// Expectations: D-191, D-193, D-194, D-197, D-198, D-374, D-379 and D-495 in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -111,21 +111,26 @@ test("new characters own independent zero practice and empty ranks, with level o
   }
 });
 
-test("all cumulative thresholds of D-379 grant exactly one point and level each, then stop", () => {
+test("all cumulative thresholds of D-495 grant exactly one point and level each, then stop", () => {
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
-  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const expected = {
-    smallItemGathering: [30, 80, 160, 280, 450],
-    campfireCrafting: [20, 55, 110, 190],
-    flameSpell: [2, 6, 14],
-    exploration: [15, 45, 100, 200],
-    oneHandedCombat: [15, 40, 100, 300],
-    kicking: [10, 30],
-    dodging: [4, 15],
-    eating: [15, 40, 80],
-    tending: [10, 28, 60, 110],
+    smallItemGathering: [30, 80, 160, 280, 450, 680, 980],
+    campfireCrafting: [20, 55, 110, 190, 300, 450, 650],
+    flameSpell: [2, 6, 14, 30, 60],
+    exploration: [15, 45, 100, 200, 340, 540, 820],
+    oneHandedCombat: [15, 40, 100, 300, 550, 870],
+    kicking: [10, 30, 60, 105],
+    dodging: [4, 15, 35, 65],
+    eating: [15, 40, 80, 140, 230],
+    tending: [10, 28, 60, 110, 180, 275, 400, 560, 760],
     toolmaking: [5, 15, 35],
+    wrapSpell: [5, 15, 35, 80, 140, 220],
+    sparkSpell: [10, 30, 70, 130, 220],
+    gustSpell: [5, 15, 30, 55, 90],
+    senseSpell: [10, 30, 70, 130, 220, 340],
+    renewSpell: [5, 15, 35, 80, 140],
   };
   for (const [id, thresholds] of Object.entries(expected)) {
     thresholds.forEach((threshold, index) => {
@@ -161,14 +166,29 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    1,
+    4,
+  );
+  state = buyBranch(state, 1, "neatConstruction").state;
+  assert.equal(
+    branchRank(state.team.characters[0].skills, "neatConstruction"),
+    3,
+  );
+  assert.equal(
+    skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
+    2,
   );
   assert.equal(buyBranch(state, 1, "neatConstruction").state, state);
   state = buyBranch(state, 1, "carefulFeeding").state;
+  state = buyBranch(state, 1, "carefulFeeding").state;
+  assert.equal(
+    branchRank(state.team.characters[0].skills, "carefulFeeding"),
+    2,
+  );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
     0,
   );
+  assert.equal(buyBranch(state, 1, "carefulFeeding").state, state);
   assert.deepEqual(state.team.characters[1], original.team.characters[1]);
   let kicking = buyBranch(headquarters(), 1, "heavierKick").state;
   kicking = buyBranch(kicking, 1, "heavierKick").state;
@@ -190,7 +210,7 @@ test("Mocniejszy cios has four ranks at one point each, and its fifth purchase i
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "oneHandedCombat").points,
-    0,
+    2,
   );
   assert.equal(buyBranch(state, 1, "strongerStrike").state, state);
 });
@@ -293,9 +313,9 @@ test("a rank bought while the map run waits leaves its skills as they were; „R
 });
 
 // invariant: action-duration-minimum
-// D-374: 5 - 3*2 is clamped to one minute.
-test("every walking action with Długi krok rank three lasts at least one minute", () => {
-  const skills = ranks("exploration", { longStep: 3 }, 200);
+// D-374: 3 - 2*2 is clamped to one minute.
+test("every walking action with both ranks of Długi krok lasts at least one minute on a step of 3 minutes", () => {
+  const skills = ranks("exploration", { longStep: 2 }, 200);
   const run = ready({ kind: "wander" }, skills);
   for (const action of [
     { kind: "wander" },
@@ -310,6 +330,7 @@ test("every walking action with Długi krok rank three lasts at least one minute
       ...run,
       tiles: run.tiles.map((tile) => ({
         ...tile,
+        stepMinutes: 3,
         stock: tile === elsewhere ? { stick: 12 } : {},
       })),
       campfires: [{ at: elsewhere.at, minutesLeft: 0 }],
@@ -636,11 +657,12 @@ test("combat practice counts damaging effects and effective dodges, not last or 
   );
   assert.equal(kick.exchanges[0].characterAction.damage, 4);
   const dodged = resolveCombat(
-    base(ranks("dodging", { agileDodge: 2 }, 30)),
+    base(ranks("dodging", { agileDodge: 1 }, 30)),
     "wolf",
     program({ kind: "dodge" }),
   );
-  assert.equal(dodged.characterHealth, 93);
+  // The first bite takes 7 and each of the 39 after a dodge takes 7 - 6 = 1.
+  assert.equal(dodged.characterHealth, 54);
   assert.deepEqual(dodged.practice, { dodging: 39 });
   const dead = resolveCombat(
     { ...base(), body: { temperature: 37, satiety: 100, health: 7 } },

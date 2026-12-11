@@ -3,7 +3,7 @@
 // the same character and of another, and the pick of a slot the screen Postać shows. The expectations
 // come from D-452 (the gear goes with the character), D-453 (when the player may change it, and the
 // earning loop's next map run), D-287 (the manual map run refuses the act), D-456 (what fits a slot),
-// D-460 (the slots the player changed) and D-463 (the count of the gear changes) in
+// D-460 (the slots the player changed) and D-463 (the count of the judging resets) in
 // foundations/decisions.md; every number is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -56,9 +56,9 @@ function character(state, id) {
   return state.team.characters.find((listed) => listed.id === id);
 }
 
-test("putting a stick on at the camp moves it from the chest to the main hand and counts one gear change", () => {
+test("putting a stick on at the camp moves it from the chest to the main hand and counts one judging reset", () => {
   // decision: D-452 "A character's gear belongs to the character and stays at it between map runs, but for a death that D-190 says takes it; the player puts a piece of an item on from the chest on the screen Postać, and a piece taken off returns to the chest."
-  // decision: D-463 "The game state counts at each character, from 0, the gear changes the player makes on the screen Postać (D-461): each putting on, exchanging and taking off of a piece counts one"
+  // decision: D-463 "The game state counts at each character, from 0, the acts of the player on the screen Postać that erase the character's judgings: each putting on, exchanging and taking off of a piece (D-461) and each take-back of a rank (D-492) counts one"
   // decision: D-453 "The player changes a character's gear on the screen Postać outside an unfinished manual map run of that character, one that has ended counting as a map run until „Restart” or „Zakończ”, at a character in an earning loop too."
   const state = twoCharacters({ stick: 2 });
   const result = putOnPiece(state, ANNA, "mainHand", "stick");
@@ -66,7 +66,7 @@ test("putting a stick on at the camp moves it from the chest to the main hand an
   assert.deepEqual(result.events, []);
   assert.deepEqual(result.state.team.chest.pieces, { stick: 1 });
   assert.equal(character(result.state, ANNA).gear.mainHand, "stick");
-  assert.equal(character(result.state, ANNA).gearChanges, 1);
+  assert.equal(character(result.state, ANNA).judgingResets, 1);
   assert.deepEqual(character(result.state, ANNA).changedSlots, []);
 });
 
@@ -92,7 +92,7 @@ test("putting a stick on a main hand that holds one returns the held piece to th
   assert.equal(second.refusal, null);
   assert.deepEqual(second.state.team.chest.pieces, { stick: 1 });
   assert.equal(character(second.state, ANNA).gear.mainHand, "stick");
-  assert.equal(character(second.state, ANNA).gearChanges, 2);
+  assert.equal(character(second.state, ANNA).judgingResets, 2);
 });
 
 // Catches the screen Postać taking over the refusal „już założone” of the action „Załóż”, so that the
@@ -158,9 +158,9 @@ test("a put on refused for a character the team does not have", () => {
   assert.equal(result.refusal, "noCharacter");
 });
 
-test("taking the stick off the main hand at the camp returns it to the chest and counts one gear change", () => {
+test("taking the stick off the main hand at the camp returns it to the chest and counts one judging reset", () => {
   // decision: D-452 "A character's gear belongs to the character and stays at it between map runs, but for a death that D-190 says takes it; the player puts a piece of an item on from the chest on the screen Postać, and a piece taken off returns to the chest."
-  // decision: D-463 "The game state counts at each character, from 0, the gear changes the player makes on the screen Postać (D-461): each putting on, exchanging and taking off of a piece counts one"
+  // decision: D-463 "The game state counts at each character, from 0, the acts of the player on the screen Postać that erase the character's judgings: each putting on, exchanging and taking off of a piece (D-461) and each take-back of a rank (D-492) counts one"
   const worn = putOnPiece(
     twoCharacters({ stick: 1 }),
     ANNA,
@@ -171,7 +171,7 @@ test("taking the stick off the main hand at the camp returns it to the chest and
   assert.equal(result.refusal, null);
   assert.deepEqual(result.state.team.chest.pieces, { stick: 1 });
   assert.equal(character(result.state, ANNA).gear.mainHand, null);
-  assert.equal(character(result.state, ANNA).gearChanges, 2);
+  assert.equal(character(result.state, ANNA).judgingResets, 2);
 });
 
 test("taking a piece off an empty slot is refused", () => {
@@ -219,7 +219,7 @@ test("the gear acts of another character go on beside the manual map run of Anna
   const put = putOnPiece(going, BOB, "mainHand", "stick");
   assert.equal(put.refusal, null);
   assert.equal(character(put.state, BOB).gear.mainHand, "stick");
-  assert.equal(character(put.state, BOB).gearChanges, 1);
+  assert.equal(character(put.state, BOB).judgingResets, 1);
   const taken = takeOffPiece(put.state, BOB, "mainHand");
   assert.equal(taken.refusal, null);
   assert.deepEqual(taken.state.team.chest.pieces, { stick: 2 });
@@ -239,7 +239,7 @@ test("a put on in an earning loop leaves the chest at once and marks its slot as
   assert.deepEqual(character(annaLooped.state, ANNA).changedSlots, [
     "mainHand",
   ]);
-  assert.equal(character(annaLooped.state, ANNA).gearChanges, 1);
+  assert.equal(character(annaLooped.state, ANNA).judgingResets, 1);
 });
 
 test("a piece put on and taken off in an earning loop returns to the chest at once, the slot marked once", () => {
@@ -251,7 +251,7 @@ test("a piece put on and taken off in an earning loop returns to the chest at on
   assert.deepEqual(taken.state.team.chest.pieces, { stick: 1 });
   assert.equal(character(taken.state, ANNA).gear.mainHand, null);
   assert.deepEqual(character(taken.state, ANNA).changedSlots, ["mainHand"]);
-  assert.equal(character(taken.state, ANNA).gearChanges, 2);
+  assert.equal(character(taken.state, ANNA).judgingResets, 2);
 });
 
 test("the return to the same item in an earning loop marks the slot as changed by the player", () => {
@@ -309,7 +309,7 @@ test("taking off in an earning loop the piece the map run going on holds puts no
     assert.deepEqual(taken.state.team.chest.pieces, pieces, label);
     assert.equal(character(taken.state, ANNA).gear.mainHand, null, label);
     assert.deepEqual(character(taken.state, ANNA).changedSlots, ["mainHand"]);
-    assert.equal(character(taken.state, ANNA).gearChanges, 2, label);
+    assert.equal(character(taken.state, ANNA).judgingResets, 2, label);
     assert.equal(gearPick(looped, ANNA, "mainHand").takeOff, null, label);
   }
 });
@@ -415,8 +415,8 @@ test("the pick of an unknown character or slot is null", () => {
   assert.equal(gearPick(twoCharacters({}), ANNA, "tail"), null);
 });
 
-test("a created character starts with an empty gear and no gear change counted", () => {
+test("a created character starts with an empty gear and no judging reset counted", () => {
   const state = createCharacter(newGame(), "Anna").state;
-  assert.equal(character(state, ANNA).gearChanges, 0);
+  assert.equal(character(state, ANNA).judgingResets, 0);
   assert.equal(character(state, ANNA).gear.mainHand, null);
 });

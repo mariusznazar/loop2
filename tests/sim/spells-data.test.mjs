@@ -140,7 +140,7 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
 });
 
 test("the five spell trees stand last in the skills, with their thresholds and pairs", () => {
-  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   assert.deepEqual(ids.slice(-5), [
     "wrapSpell",
@@ -155,11 +155,11 @@ test("the five spell trees stand last in the skills, with their thresholds and p
       (id) => [SKILLS[id].name, SKILLS[id].thresholds],
     ),
     [
-      ["Rzucanie czaru Otulina", [5, 15, 35]],
-      ["Rzucanie czaru Iskra", [10, 30, 70]],
-      ["Rzucanie czaru Podmuch", [5, 15, 30]],
-      ["Rzucanie czaru Wyczucie", [10, 30, 70]],
-      ["Rzucanie czaru Odnowa", [5, 15, 35]],
+      ["Rzucanie czaru Otulina", [5, 15, 35, 80, 140, 220]],
+      ["Rzucanie czaru Iskra", [10, 30, 70, 130, 220]],
+      ["Rzucanie czaru Podmuch", [5, 15, 30, 55, 90]],
+      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340]],
+      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140]],
     ],
   );
   assert.deepEqual(SKILLS.gustSpell.grownBy, [
@@ -247,6 +247,55 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       [1, 1, 1],
       "Odnowa cofa więcej ciosów zużycia",
     ],
+    [
+      "cheaperFlame",
+      "flameSpell",
+      "Tańszy płomyk",
+      [1, 1],
+      "Zapalanie kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperSpark",
+      "sparkSpell",
+      "Tańsza iskra",
+      [1, 1],
+      "Iskra kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperGust",
+      "gustSpell",
+      "Tańszy podmuch",
+      [1, 1],
+      "Podmuch kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperGale",
+      "gustSpell",
+      "Tańsza zawierucha",
+      [1, 2],
+      "Zawierucha kosztuje mniej energii natury",
+    ],
+    [
+      "cheaperSense",
+      "senseSpell",
+      "Tańsze wyczucie",
+      [1, 2],
+      "Wyczucie kosztuje mniej energii natury",
+    ],
+    [
+      "enduringWrap",
+      "wrapSpell",
+      "Trwała otulina",
+      [2],
+      "Otulina trwa jeszcze dłużej",
+    ],
+    [
+      "quickRenew",
+      "renewSpell",
+      "Szybka odnowa",
+      [2, 3],
+      "Krótsze rzucanie Odnowy",
+    ],
   ];
   for (const [id, skill, name, costs, description] of expected) {
     assert.equal(BRANCHES[id].skill, skill, id);
@@ -272,11 +321,18 @@ test("the numeric branches carry their unit and preview, the others none", () =>
       unit: { one: "krok", few: "kroki", many: "kroków" },
     },
     widerSense: { base: 1, step: 1, unit: "szt." },
+    cheaperFlame: { base: 10, step: -3, unit: "energii natury" },
+    cheaperSpark: { base: 10, step: -3, unit: "energii natury" },
+    cheaperGust: { base: 20, step: -5, unit: "energii natury" },
+    cheaperGale: { base: 30, step: -5, unit: "energii natury" },
+    cheaperSense: { base: 10, step: -3, unit: "energii natury" },
     deeperRenew: {
       base: 4,
       step: 2,
       unit: { one: "cios", few: "ciosy", many: "ciosów" },
     },
+    enduringWrap: { base: 0, step: 30, unit: "min dłużej" },
+    quickRenew: { base: 10, step: -3, unit: "min", minimum: 1 },
   };
   for (const id of Object.keys(previews))
     assert.deepEqual(BRANCHES[id].preview, previews[id], id);
@@ -298,7 +354,7 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
     assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
     assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
   }
-  assert.equal(withForms, 7, "the inflecting units of the data");
+  assert.equal(withForms, 10, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

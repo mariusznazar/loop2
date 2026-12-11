@@ -76,7 +76,7 @@ export type StateStore = {
    * state with is a moment of saving (D-207).
    */
   act(body: (take: Take) => void): void;
-  /** An act of the player with no reading before it: a new character and a bought branch rank. */
+  /** An act of the player with no reading before it: a new character, a bought branch rank and one taken back (D-409). */
   actWithoutCatchUp(body: (take: Take) => void): void;
   /** Sends a character into a manual map run; the clock's reading comes first (D-207). */
   send(ids: {

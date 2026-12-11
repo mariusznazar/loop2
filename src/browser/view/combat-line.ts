@@ -83,16 +83,19 @@ function programText(creatureId: LastCombat["creatureId"]): string {
 }
 
 /**
- * The words of the creature's part of a turn, none where the turn holds none (D-146): its strike, its
- * dodge, or its turn lost to „Zawierucha”, in which it gets up from the ground (D-140).
+ * The words of the creature's part of a turn, none where the turn holds none (D-146): its strike with
+ * the health it took, or as a blocked blow where it took none (D-147), its dodge, or its turn lost to
+ * „Zawierucha”, in which it gets up from the ground (D-140).
  */
 function creatureTurnWords(
   blow: CombatCreatureAction | null,
   name: string,
 ): string[] {
   if (blow === null) return [];
-  if (blow.kind === "strike")
-    return [`${capitalized(name)} gryzie: −${blow.damage}`];
+  if (blow.kind === "strike") {
+    const taken = blow.damage === 0 ? "cios zablokowany" : `−${blow.damage}`;
+    return [`${capitalized(name)} gryzie: ${taken}`];
+  }
   if (blow.kind === "lost") return [`${capitalized(name)} zbiera się z ziemi`];
   return [`${capitalized(name)} odskakuje`];
 }
@@ -108,7 +111,9 @@ function characterTurnWords(
   const actions: string[] = [];
   // The refill of an empty slot is an element of its own, before the turn's action (D-457).
   if (character.refill) actions.push(`Mag ${refillWords(character.action)}`);
-  if (character.action.kind === "dodge") {
+  // A dodge that deals no damage reads as it always did; one that dealt the damage of „Kontra” reads the
+  // creature's health after it, as a strike does (D-144, D-147).
+  if (character.action.kind === "dodge" && character.damage === 0) {
     actions.push("Mag odskakuje");
   } else if (character.action.kind === "pressure") {
     // „Ucisk” gives the mage's own health after its turn, not the creature's (D-144, D-147).

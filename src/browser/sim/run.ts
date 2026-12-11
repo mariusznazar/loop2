@@ -263,7 +263,7 @@ type Landing = Pick<
  * tile; lighting gives the campfire there its minutes of burning; „Zapal” puts one piece of its
  * target burning on the tile; „Zasil” adds the minutes of its target's fuel to the campfire there,
  * whatever its minutes left, 0 included (D-69, D-71); „Zjedz” adds the satiety of its target's food,
- * not above the starting satiety (D-59);
+ * raised by the bought ranks of „Pożywny posiłek” (D-379), not above the starting satiety (D-59);
  * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
  * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
  * piece by piece draws its numbers from the generator of pieces with the skills the map run started
@@ -354,7 +354,10 @@ function landUse(
       return {
         ...state,
         character: using(action.item, 1),
-        body: eatenBody(state.body, food.satiety),
+        body: eatenBody(
+          state.body,
+          food.satiety + skillBonus(skills, "nourishment", "eat"),
+        ),
       };
     }
     case "craft": {

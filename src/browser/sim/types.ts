@@ -227,7 +227,10 @@ export type CombatCharacterAction = {
    * an empty pocket, which it then uses up.
    */
   refill: boolean;
-  /** The damage the action dealt: 0 for one that deals none, „Odskocz”, „Ucisk” and „Załóż”. */
+  /**
+   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for „Odskocz”
+   * unless the character bought „Kontra” and holds no shield in the second hand (D-144).
+   */
   damage: number;
   creatureHealth: number;
   characterHealth: number;
@@ -638,8 +641,8 @@ export type Character = {
    * character's earning loop, each once (D-460); none at a character with no earning loop.
    */
   changedSlots: GearSlot[];
-  /** The gear changes the player made on the screen Postać, from 0; it never goes down (D-463). */
-  gearChanges: number;
+  /** The acts of the player on the screen Postać that erase the character's judgings, from 0; it never goes down (D-463). */
+  judgingResets: number;
   /**
    * The maps this character has completed itself, by identifier, in the order of its first
    * completion of each, each once; `[]` at creation. Only the game minute of a completion of its

@@ -250,3 +250,77 @@ test("a break in one turn is read before the refill of the next turn, each turn 
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza: wilk 0/24 · Wilk pokonany.",
   );
 });
+
+// Catches a paragraph that reads a dodge with „Kontra” damage as a bare „Mag odskakuje”, which hides the
+// creature's health after the counter, and one that reads the health of a dodge that dealt none.
+// decision: D-144 "„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand, and that damage can end the encounter (D-146)"
+// decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+test("a dodge that dealt damage with „Kontra” reads „Mag odskakuje” with the creature's health after it, as a strike does", () => {
+  const text = (damage, creatureHealth, outcome) =>
+    combatText({
+      ...creature,
+      result: {
+        characterHealth: 93,
+        creatureHealth,
+        outcome,
+        ruleStarts: { 1: 1 },
+        exchanges: [
+          {
+            creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+            characterAction: {
+              ruleId: 1,
+              action: { kind: "dodge" },
+              refill: false,
+              damage,
+              creatureHealth,
+              characterHealth: 93,
+              broke: false,
+            },
+          },
+        ],
+      },
+    });
+  assert.equal(
+    text(4, 20, "creatureDeparted"),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag odskakuje: wilk 20/24 · Wilk odszedł.",
+  );
+  assert.equal(
+    text(0, 24, "creatureDeparted"),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag odskakuje · Wilk odszedł.",
+  );
+  assert.equal(
+    text(24, 0, "creatureDefeated"),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag odskakuje: wilk 0/24 · Wilk pokonany.",
+  );
+});
+
+// Catches a blow that takes no health written as „−0”, and the words of a blocked blow written for a
+// blow that takes health.
+test("a creature's blow that takes no health reads as a blocked blow, with no number", () => {
+  // decision: D-147 "A creature's blow that takes no health, its whole damage taken by a shield or by the waiting reduction (D-144), reads in the paragraph „{creature} gryzie: cios zablokowany”, with the creature's name and no number."
+  const turn = (damage, characterHealth) => ({
+    creatureAction: { kind: "strike", damage, characterHealth },
+    characterAction: null,
+  });
+  const text = (creatureId, exchanges) =>
+    combatText({
+      ...creature,
+      creatureId,
+      result: {
+        characterHealth: exchanges.at(-1).creatureAction.characterHealth,
+        creatureHealth: 24,
+        outcome: "creatureDeparted",
+        characterFirst: false,
+        ruleStarts: {},
+        exchanges,
+      },
+    });
+  assert.equal(
+    text("wolf", [turn(0, 100), turn(1, 99)]),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: cios zablokowany · Wilk gryzie: −1 · Wilk odszedł.",
+  );
+  assert.match(
+    text("bear", [turn(0, 100)]),
+    / Niedźwiedź gryzie: cios zablokowany · Niedźwiedź odszedł\.$/u,
+  );
+});

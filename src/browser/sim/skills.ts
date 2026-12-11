@@ -14,6 +14,7 @@ import {
 } from "./data/skills.js";
 import type {
   Action,
+  CharacterId,
   CharacterSkills,
   GameState,
   ItemId,
@@ -71,6 +72,15 @@ export function skillProgress(
 /** The rank in the branch's own skill, or zero for an unbought branch. */
 export function branchRank(skills: CharacterSkills, id: BranchId): number {
   return skills[BRANCHES[id].skill]?.ranks[id] ?? 0;
+}
+
+/**
+ * Whether the level of the branch's skill reaches the tier of the branch (D-494). The level comes
+ * from practice alone, so no rank bought moves it.
+ */
+export function tierReached(skills: CharacterSkills, id: BranchId): boolean {
+  const branch: BranchDef = BRANCHES[id];
+  return skillProgress(skills, branch.skill).level >= branch.tier;
 }
 
 /**
@@ -288,7 +298,7 @@ export function purchaseOpen(state: GameState): boolean {
 /**
  * Buys the next rank of a branch for a character, into the team's character alone, never into the
  * map run of the state. Refuses while purchases are closed (`purchaseOpen`), and refuses unknown
- * trees, missing skills and unaffordable ranks.
+ * trees, missing skills, branches whose tier is not reached (D-494) and unaffordable ranks.
  */
 export function buyBranch(
   state: GameState,
@@ -312,6 +322,7 @@ export function buyBranch(
   const cost = branch.costs[rank];
   if (
     cost === undefined ||
+    !tierReached(character.skills, branchId) ||
     skillProgress(character.skills, branch.skill).points < cost
   )
     return { state, events: [] };
@@ -330,6 +341,56 @@ export function buyBranch(
         ...state.team,
         characters: state.team.characters.map((entry) =>
           entry === character ? { ...entry, skills } : entry,
+        ),
+      },
+    },
+    events: [],
+  };
+}
+
+/**
+ * Takes back the last bought rank of a branch of a character (D-492), as `buyBranch` buys one. It refuses
+ * while purchases are closed (`purchaseOpen`, D-200), an unknown character or branch, and a branch with no
+ * rank bought. Otherwise the rank's points come back, since the points spent are counted from the ranks
+ * held; a branch left with no rank has no entry among the ranks; and the character's count of judging
+ * resets rises by one (D-463), which never falls. The skills of a map run going on or waiting are kept.
+ */
+export function takeBackBranch(
+  state: GameState,
+  characterId: CharacterId,
+  branchId: BranchId,
+): GameResult {
+  if (!purchaseOpen(state)) return { state, events: [] };
+  const branch: BranchDef | undefined = Object.hasOwn(BRANCHES, branchId)
+    ? BRANCHES[branchId]
+    : undefined;
+  const character = state.team.characters.find(
+    (entry) => entry.id === characterId,
+  );
+  if (!branch || !character?.skills[branch.skill]) return { state, events: [] };
+  const rank = branchRank(character.skills, branchId);
+  if (rank === 0) return { state, events: [] };
+  const skill = character.skills[branch.skill]!;
+  const ranks = { ...skill.ranks };
+  if (rank === 1) delete ranks[branchId];
+  else ranks[branchId] = rank - 1;
+  const skills = {
+    ...character.skills,
+    [branch.skill]: { ...skill, ranks },
+  };
+  return {
+    state: {
+      ...state,
+      team: {
+        ...state.team,
+        characters: state.team.characters.map((entry) =>
+          entry === character
+            ? {
+                ...entry,
+                skills,
+                judgingResets: entry.judgingResets + 1,
+              }
+            : entry,
         ),
       },
     },

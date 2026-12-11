@@ -34,13 +34,13 @@ const skills = {
   exploration: {
     name: "Eksploracja",
     grownBy: [{ action: "explore" }],
-    thresholds: [15, 45, 100, 200],
+    thresholds: [15, 45, 100, 200, 340, 540, 820],
     revealedBy: { kind: "explored" },
   },
   smallItemGathering: {
     name: "Zbieranie małych przedmiotów",
     grownBy: [{ action: "gather" }, { action: "patrol" }],
-    thresholds: [30, 80, 160, 280, 450],
+    thresholds: [30, 80, 160, 280, 450, 680, 980],
   },
   campfireCrafting: {
     name: "Wytwarzanie ogniska",
@@ -51,34 +51,34 @@ const skills = {
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],
-    thresholds: [20, 55, 110, 190],
+    thresholds: [20, 55, 110, 190, 300, 450, 650],
   },
   eating: {
     name: "Jedzenie",
     // „Zjedz” with every food, and the making of dried berries (D-479).
     grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
-    thresholds: [15, 40, 80],
+    thresholds: [15, 40, 80, 140, 230],
   },
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
     grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
-    thresholds: [2, 6, 14],
+    thresholds: [2, 6, 14, 30, 60],
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
     // „Uderz” with every target.
     grownBy: [{ action: "strike" }],
-    thresholds: [15, 40, 100, 300],
+    thresholds: [15, 40, 100, 300, 550, 870],
   },
   kicking: {
     name: "Kopanie",
     grownBy: [{ action: "kick" }],
-    thresholds: [10, 30],
+    thresholds: [10, 30, 60, 105],
   },
   dodging: {
     name: "Unik przed ciosem",
     grownBy: [{ action: "dodge" }],
-    thresholds: [4, 15],
+    thresholds: [4, 15, 35, 65],
   },
   tending: {
     name: "Opatrywanie małych ran",
@@ -90,7 +90,7 @@ const skills = {
       // „Ucisk” with every target of healing.
       { action: "pressure" },
     ],
-    thresholds: [10, 28, 60, 110],
+    thresholds: [10, 28, 60, 110, 180, 275, 400, 560, 760],
   },
   toolmaking: {
     name: "Wytwarzanie prostych narzędzi",
@@ -120,28 +120,28 @@ const skills = {
   wrapSpell: {
     name: "Rzucanie czaru Otulina",
     grownBy: [{ action: "wrap" }],
-    thresholds: [5, 15, 35],
+    thresholds: [5, 15, 35, 80, 140, 220],
   },
   sparkSpell: {
     name: "Rzucanie czaru Iskra",
     grownBy: [{ action: "spark" }],
-    thresholds: [10, 30, 70],
+    thresholds: [10, 30, 70, 130, 220],
   },
   gustSpell: {
     name: "Rzucanie czaru Podmuch",
     // „Zawierucha” grows the tree of „Podmuch” as well, the tree whose branch opens it (D-150).
     grownBy: [{ action: "gust" }, { action: "gale" }],
-    thresholds: [5, 15, 30],
+    thresholds: [5, 15, 30, 55, 90],
   },
   senseSpell: {
     name: "Rzucanie czaru Wyczucie",
     grownBy: [{ action: "sense" }],
-    thresholds: [10, 30, 70],
+    thresholds: [10, 30, 70, 130, 220, 340],
   },
   renewSpell: {
     name: "Rzucanie czaru Odnowa",
     grownBy: [{ action: "renew" }],
-    thresholds: [5, 15, 35],
+    thresholds: [5, 15, 35, 80, 140],
   },
 } as const;
 
@@ -157,6 +157,21 @@ export type BranchEffect =
    */
   | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Weakens the creature's next damaging strike after the actions named carry out a blow, by `amount` for
+   * each rank, as „Odskocz” sets its reduction; the strike takes it, and it gives no practice of the dodge
+   * (D-144, D-498).
+   */
+  | { kind: "weakening"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
+   */
+  | { kind: "spellEnergy"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Adds to the satiety the actions named give from their food, by `amount` for each rank, not above
+   * the starting satiety (D-379).
+   */
+  | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
   | {
       kind:
         | "gatherChance"
@@ -168,6 +183,11 @@ export type BranchEffect =
         | "bindingBlows";
       amount: number;
     }
+  /**
+   * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
+   * only while the character holds no shield in the second hand (D-144, D-498).
+   */
+  | { kind: "dodgeDamage"; amount: number }
   | {
       kind:
         | "wrapMinutes"
@@ -190,6 +210,8 @@ export type UnitForms = { one: string; few: string; many: string };
 
 export type BranchDef = {
   skill: SkillId;
+  /** The level of the skill from which the branch may be bought (D-494, D-496). */
+  tier: number;
   name: string;
   description: string;
   costs: readonly number[];
@@ -220,12 +242,20 @@ const DAMAGE_UNIT: UnitForms = {
   many: "obrażeń",
 };
 
+/** The unit of points of damage less after a number: 1 obrażenie mniej, 2 obrażenia mniej, 5 obrażeń mniej. */
+const DAMAGE_LESS_UNIT: UnitForms = {
+  one: "obrażenie mniej",
+  few: "obrażenia mniej",
+  many: "obrażeń mniej",
+};
+
 /** The unit of blows after a number: 1 cios, 2 ciosy, 5 ciosów. */
 const BLOW_UNIT: UnitForms = { one: "cios", few: "ciosy", many: "ciosów" };
 
 export const BRANCHES = {
   keenEye: {
     skill: "smallItemGathering",
+    tier: 1,
     name: "Wprawne oko",
     description: "Większa szansa zebrania przedmiotu",
     costs: [1, 1, 1],
@@ -234,6 +264,7 @@ export const BRANCHES = {
   },
   fullHand: {
     skill: "smallItemGathering",
+    tier: 4,
     name: "Pełna garść",
     description: "Więcej sztuk przy udanym zbieraniu",
     costs: [3],
@@ -242,13 +273,24 @@ export const BRANCHES = {
   },
   patrol: {
     skill: "smallItemGathering",
+    tier: 4,
     name: "Obchód",
     description: "Zbiera do 12 sztuk bez losowania przez 40 minut",
     costs: [3],
     effect: { kind: "action", action: "patrol" },
   },
+  nimbleFingers: {
+    skill: "smallItemGathering",
+    tier: 6,
+    name: "Zwinne palce",
+    description: "Krótsze zbieranie",
+    costs: [1, 1],
+    effect: { kind: "duration", actions: ["gather"], amount: 2 },
+    preview: { base: 10, step: -2, unit: "min", minimum: 1 },
+  },
   carefulFeeding: {
     skill: "campfireCrafting",
+    tier: 1,
     name: "Oszczędne dorzucanie",
     description: "Dłuższe palenie każdego dorzuconego opału",
     costs: [1, 1, 2],
@@ -257,14 +299,25 @@ export const BRANCHES = {
   },
   neatConstruction: {
     skill: "campfireCrafting",
+    tier: 2,
     name: "Zgrabna konstrukcja",
     description: "Krótsze wytwarzanie ogniska",
     costs: [1, 2, 2],
     effect: { kind: "duration", actions: ["craftCampfire"], amount: 5 },
     preview: { base: 20, step: -5, unit: "min", minimum: 1 },
   },
+  quickFeeding: {
+    skill: "campfireCrafting",
+    tier: 6,
+    name: "Szybkie dorzucanie",
+    description: "Krótsze dorzucanie do ogniska",
+    costs: [1, 1],
+    effect: { kind: "duration", actions: ["feedCampfire"], amount: 2 },
+    preview: { base: 5, step: -2, unit: "min", minimum: 1 },
+  },
   quickHand: {
     skill: "flameSpell",
+    tier: 1,
     name: "Szybka ręka",
     description: "Krótsze rzucanie Płomyka",
     costs: [1, 1, 1],
@@ -277,13 +330,28 @@ export const BRANCHES = {
   },
   cleanFlame: {
     skill: "flameSpell",
+    tier: 4,
     name: "Czysty płomień",
     description: "Zapala ognisko bez zużywania patyków",
     costs: [3],
     effect: { kind: "cleanFlame" },
   },
+  cheaperFlame: {
+    skill: "flameSpell",
+    tier: 5,
+    name: "Tańszy płomyk",
+    description: "Zapalanie kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: {
+      kind: "spellEnergy",
+      actions: ["lightCampfire", "lightItem"],
+      amount: 3,
+    },
+    preview: { base: 10, step: -3, unit: "energii natury" },
+  },
   practicedStep: {
     skill: "exploration",
+    tier: 1,
     name: "Wprawny krok",
     description: "Krótsza eksploracja",
     costs: [1, 1, 1],
@@ -292,9 +360,11 @@ export const BRANCHES = {
   },
   longStep: {
     skill: "exploration",
+    tier: 2,
     name: "Długi krok",
     description: "Krótsze przejście między polami",
-    costs: [1, 1, 2],
+    // Two ranks: a step of 5 minutes reaches the floor of one minute at the second (D-379).
+    costs: [1, 2],
     effect: {
       kind: "duration",
       actions: ["wander", "walkTo", "walkToCampfire"],
@@ -304,37 +374,78 @@ export const BRANCHES = {
   },
   scout: {
     skill: "exploration",
+    tier: 5,
     name: "Zwiad",
     description: "Odkrywa również sąsiednie pola",
     costs: [3],
     effect: { kind: "scout" },
   },
+  waryStep: {
+    skill: "exploration",
+    tier: 7,
+    name: "Czujny krok",
+    description: "Jeszcze krótsza eksploracja",
+    costs: [1],
+    effect: { kind: "duration", actions: ["explore"], amount: 4 },
+    preview: { base: 0, step: 4, unit: "min skrócenia" },
+  },
   strongerStrike: {
     skill: "oneHandedCombat",
+    tier: 1,
     name: "Mocniejszy cios",
     description: "Większe obrażenia bronią",
     costs: [1, 1, 1, 1],
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
   },
+  parry: {
+    skill: "oneHandedCombat",
+    tier: 5,
+    name: "Parowanie",
+    description: "Cios bronią osłabia następny cios stworzenia",
+    costs: [2, 3],
+    effect: { kind: "weakening", actions: ["strike"], amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
+  },
   heavierKick: {
     skill: "kicking",
+    tier: 1,
     name: "Cięższy kop",
     description: "Większe obrażenia kopnięciem",
     costs: [1, 1],
     effect: { kind: "damage", actions: ["kick"], amount: 1 },
     preview: { base: 3, step: 1, unit: DAMAGE_UNIT },
   },
+  legSweep: {
+    skill: "kicking",
+    tier: 4,
+    name: "Podcięcie",
+    description: "Kopnięcie osłabia następny cios stworzenia",
+    costs: [2, 2],
+    effect: { kind: "weakening", actions: ["kick"], amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
+  },
   agileDodge: {
     skill: "dodging",
+    tier: 1,
     name: "Zwinny odskok",
     description: "Większa redukcja obrażeń kolejnego ciosu",
-    costs: [1, 1],
+    costs: [2],
     effect: { kind: "reduction", amount: 1 },
     preview: { base: 5, step: 1, unit: DAMAGE_UNIT },
   },
+  counter: {
+    skill: "dodging",
+    tier: 4,
+    name: "Kontra",
+    description: "Odskok bez tarczy rani stworzenie",
+    costs: [2, 2],
+    effect: { kind: "dodgeDamage", amount: 2 },
+    preview: { base: 0, step: 2, unit: DAMAGE_UNIT },
+  },
   quickMeal: {
     skill: "eating",
+    tier: 1,
     name: "Szybki posiłek",
     description: "Krótsze jedzenie",
     costs: [1, 1, 1],
@@ -343,8 +454,18 @@ export const BRANCHES = {
     // `MINIMUM_ACTION_MINUTES`.
     preview: { base: 0, step: 1, unit: "min skrócenia", atMost: true },
   },
+  nourishingMeal: {
+    skill: "eating",
+    tier: 4,
+    name: "Pożywny posiłek",
+    description: "Jedzenie syci bardziej",
+    costs: [2, 2],
+    effect: { kind: "nourishment", actions: ["eat"], amount: 5 },
+    preview: { base: 0, step: 5, unit: "% sytości więcej" },
+  },
   strongerRoll: {
     skill: "tending",
+    tier: 1,
     name: "Mocniejszy zwój",
     description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
@@ -353,30 +474,34 @@ export const BRANCHES = {
   },
   deftHand: {
     skill: "tending",
+    tier: 1,
     name: "Wprawna dłoń",
     description: "Opatrujesz szybciej.",
     costs: [1, 1, 2],
     effect: { kind: "duration", actions: ["tend"], amount: 2 },
     preview: { base: 10, step: -2, unit: "min", minimum: 1 },
   },
-  quickHealing: {
-    skill: "tending",
-    name: "Szybkie gojenie",
-    description: "Rany schodzą same szybciej — cecha, działa zawsze.",
-    costs: [2, 3],
-    effect: { kind: "healthRegain", amount: 0.05 },
-    preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
-  },
   pressure: {
     skill: "tending",
+    tier: 2,
     name: "Ucisk",
     description:
       "Opatrzenie w trakcie starcia, za turę zamiast za dziesięć minut.",
     costs: [1],
     effect: { kind: "action", action: "pressure" },
   },
+  quickHealing: {
+    skill: "tending",
+    tier: 4,
+    name: "Szybkie gojenie",
+    description: "Rany schodzą same szybciej — cecha, działa zawsze.",
+    costs: [2, 3],
+    effect: { kind: "healthRegain", amount: 0.05 },
+    preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
+  },
   strongBinding: {
     skill: "toolmaking",
+    tier: 1,
     name: "Mocne wiązanie",
     description:
       "Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
@@ -396,6 +521,7 @@ export const BRANCHES = {
   },
   nimbleHands: {
     skill: "toolmaking",
+    tier: 1,
     name: "Sprawne ręce",
     description: "Krótsze wytwarzanie prostych narzędzi",
     costs: [1, 2],
@@ -404,15 +530,18 @@ export const BRANCHES = {
   },
   repair: {
     skill: "toolmaking",
+    tier: 4,
     name: "Naprawa",
     description: "Sznur cofa 10 ciosów zużycia tłuka.",
     costs: [3],
     effect: { kind: "action", action: "repair" },
   },
-  // The branches of the five spell trees, in the order of D-379. The numbers of the preview are the
-  // numbers the player sees before the purchase; the effects give only the change per rank.
+  // The branches of the five spell trees, tree by tree in the order of the spells' data and within a tree
+  // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the
+  // effects give only the change per rank.
   longerWrap: {
     skill: "wrapSpell",
+    tier: 1,
     name: "Dłuższa otulina",
     description: "Otulina trwa dłużej",
     costs: [1, 1],
@@ -421,6 +550,7 @@ export const BRANCHES = {
   },
   cheaperWrap: {
     skill: "wrapSpell",
+    tier: 2,
     name: "Tańsza otulina",
     description: "Otul kosztuje mniej energii natury",
     costs: [1, 1],
@@ -429,36 +559,79 @@ export const BRANCHES = {
   },
   secondSkin: {
     skill: "wrapSpell",
+    tier: 4,
     name: "Druga skóra",
     description: "Otulina nie mija z czasem, pęka po 3 ciosach",
     costs: [3],
     effect: { kind: "lastingWrap", blows: 3 },
   },
+  enduringWrap: {
+    skill: "wrapSpell",
+    tier: 6,
+    name: "Trwała otulina",
+    description: "Otulina trwa jeszcze dłużej",
+    costs: [2],
+    // Adds nothing under „Druga skóra”, which holds the Otulina by its blows and not by its time (D-379).
+    effect: { kind: "wrapMinutes", amount: 30 },
+    preview: { base: 0, step: 30, unit: "min dłużej" },
+  },
   strongerSpark: {
     skill: "sparkSpell",
+    tier: 1,
     name: "Mocniejsza iskra",
     description: "Większe obrażenia Iskrą",
     costs: [1, 1, 1],
     effect: { kind: "damage", actions: ["spark"], amount: 2 },
     preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
   },
+  cheaperSpark: {
+    skill: "sparkSpell",
+    tier: 4,
+    name: "Tańsza iskra",
+    description: "Iskra kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "spellEnergy", actions: ["spark"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "energii natury" },
+  },
   firstBlow: {
     skill: "sparkSpell",
+    tier: 5,
     name: "Rozbłysk",
     description:
       "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
     costs: [3],
     effect: { kind: "firstStrike" },
   },
+  cheaperGust: {
+    skill: "gustSpell",
+    tier: 1,
+    name: "Tańszy podmuch",
+    description: "Podmuch kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "spellEnergy", actions: ["gust"], amount: 5 },
+    preview: { base: 20, step: -5, unit: "energii natury" },
+  },
   galeOpening: {
     skill: "gustSpell",
+    tier: 5,
     name: "Zawierucha",
     description: "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
     costs: [3],
     effect: { kind: "action", action: "gale" },
   },
+  // Acts on „Zawierucha”, which the branch above opens: bought without it, it gives nothing.
+  cheaperGale: {
+    skill: "gustSpell",
+    tier: 6,
+    name: "Tańsza zawierucha",
+    description: "Zawierucha kosztuje mniej energii natury",
+    costs: [1, 2],
+    effect: { kind: "spellEnergy", actions: ["gale"], amount: 5 },
+    preview: { base: 30, step: -5, unit: "energii natury" },
+  },
   furtherSense: {
     skill: "senseSpell",
+    tier: 1,
     name: "Dalsze wyczucie",
     description: "Wyczucie sięga dalej",
     costs: [1, 2],
@@ -471,19 +644,39 @@ export const BRANCHES = {
   },
   widerSense: {
     skill: "senseSpell",
+    tier: 3,
     name: "Szersze wyczucie",
     description: "Więcej pól odsłoniętych jednym Wyczuciem",
     costs: [1, 2],
     effect: { kind: "senseTiles", amount: 1 },
     preview: { base: 1, step: 1, unit: "szt." },
   },
+  cheaperSense: {
+    skill: "senseSpell",
+    tier: 6,
+    name: "Tańsze wyczucie",
+    description: "Wyczucie kosztuje mniej energii natury",
+    costs: [1, 2],
+    effect: { kind: "spellEnergy", actions: ["sense"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "energii natury" },
+  },
   deeperRenew: {
     skill: "renewSpell",
+    tier: 1,
     name: "Głębsza odnowa",
     description: "Odnowa cofa więcej ciosów zużycia",
     costs: [1, 1, 1],
     effect: { kind: "renewBlows", amount: 2 },
     preview: { base: 4, step: 2, unit: BLOW_UNIT },
+  },
+  quickRenew: {
+    skill: "renewSpell",
+    tier: 5,
+    name: "Szybka odnowa",
+    description: "Krótsze rzucanie Odnowy",
+    costs: [2, 3],
+    effect: { kind: "duration", actions: ["renew"], amount: 3 },
+    preview: { base: 10, step: -3, unit: "min", minimum: 1 },
   },
 } as const satisfies Record<string, BranchDef>;
 

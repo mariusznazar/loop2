@@ -5,17 +5,19 @@
  * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
  * pkt” where points wait. The trees stand folded at each building of the screen; a click on a tree's
  * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
- * to its branches, each with its words and „Kup”. Which trees stand open is this section's own state.
+ * to the tiles of its branches in tiers, each tier under its heading „od poziomu {n}”, each tile with
+ * its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
- * that a rank bought acts from the character's next map run and not from „Restart” (D-287, D-200).
+ * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
+ * not from „Restart” (D-287, D-200).
  * Nothing runs when the module is imported.
  */
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties, type RefObject } from "react";
 import { MAPS } from "../sim/data/maps.js";
-import { BRANCHES, type BranchId, type SkillId } from "../sim/data/skills.js";
-import { branchRank, skillProgress } from "../sim/skills.js";
+import type { BranchId, SkillId } from "../sim/data/skills.js";
+import { skillProgress } from "../sim/skills.js";
 import type { Character, MapRun, Practice } from "../sim/types.js";
-import { branchText, treeRow } from "./character-skills.js";
+import { branchTiers, treeRow, type BranchCard } from "./character-skills.js";
 import { ReactButton } from "./controls/react-button.js";
 
 export type CharacterTreesProps = {
@@ -32,45 +34,126 @@ export type CharacterTreesProps = {
   /** Whether the game takes a purchase now; a manual map run that goes on stops it (D-200). */
   purchaseOpen: boolean;
   onBuy: (branch: BranchId) => void;
+  /** Takes back the last bought rank of a branch (D-492); the page refuses it where the game does. */
+  onTakeBack: (branch: BranchId) => void;
 };
 
 /**
- * The branches of an open tree, each with its words and „Kup”, which no point, a full branch or a
- * manual map run going on stops.
+ * The tile of a branch (D-199): its name, the dots of its ranks, which a reader of the screen reads as
+ * the count, its description, „teraz → po kupnie” at a branch with a number, its price until it is
+ * fully bought, „Kup” and „Cofnij”. „Kup” stays inactive where no point, a full branch, a tier the
+ * level does not reach or a manual map run going on stops it; „Cofnij” stays inactive at a branch with
+ * no bought rank and where the purchases are closed (D-199, D-492). A button that held the focus and
+ * disables itself by its own act hands the focus to the other button of the tile.
+ */
+function BranchTile({
+  card,
+  points,
+  purchaseOpen,
+  onBuy,
+  onTakeBack,
+}: {
+  card: BranchCard;
+  /** The points of the tree left to spend. */
+  points: number;
+  purchaseOpen: boolean;
+  onBuy: () => void;
+  onTakeBack: () => void;
+}) {
+  const unaffordable = card.price === null || points < card.price;
+  const buy = useRef<HTMLButtonElement>(null);
+  const takeBack = useRef<HTMLButtonElement>(null);
+  // The act draws the screen anew before it returns, so the pressed button then shows whether it stands.
+  const act = (
+    pressed: HTMLButtonElement,
+    other: RefObject<HTMLButtonElement | null>,
+    send: () => void,
+  ) => {
+    const held = pressed.ownerDocument.activeElement === pressed;
+    send();
+    if (held && pressed.disabled) other.current?.focus();
+  };
+  return (
+    <div className="character-screen-branch">
+      <div className="character-branch-head">
+        <span className="character-branch-name">{card.name}</span>
+        <span
+          className="character-branch-dots"
+          role="img"
+          aria-label={`stopnie ${card.rank} z ${card.maxRank}`}
+        >
+          {card.dots}
+        </span>
+      </div>
+      <p className="character-branch-description">{card.description}</p>
+      {card.value === null ? null : (
+        <p className="character-branch-value">{card.value}</p>
+      )}
+      {card.price === null ? null : (
+        <p className="character-branch-price">{`cena ${card.price}`}</p>
+      )}
+      <div className="character-branch-acts">
+        <ReactButton
+          text="Kup"
+          label={`Kup: ${card.name}`}
+          disabled={!purchaseOpen || !card.tierReached || unaffordable}
+          buttonRef={buy}
+          onClick={(event) => act(event.currentTarget, takeBack, onBuy)}
+        />
+        <ReactButton
+          text="Cofnij"
+          label={`Cofnij: ${card.name}`}
+          disabled={!purchaseOpen || card.rank === 0}
+          buttonRef={takeBack}
+          onClick={(event) => act(event.currentTarget, buy, onTakeBack)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The branches of an open tree as tiles in tiers, from the lowest, a tier the level of the skill does
+ * not reach greyed under its heading (D-199, D-494, D-496).
  */
 function Branches({
   character,
   tree,
   purchaseOpen,
   onBuy,
+  onTakeBack,
 }: {
   character: Character;
   tree: SkillId;
   purchaseOpen: boolean;
   onBuy: (branch: BranchId) => void;
+  onTakeBack: (branch: BranchId) => void;
 }) {
+  const { points } = skillProgress(character.skills, tree);
   return (
     <div className="character-branches">
-      {(Object.keys(BRANCHES) as BranchId[])
-        .filter((branch) => BRANCHES[branch].skill === tree)
-        .map((branch) => {
-          const costs: readonly number[] = BRANCHES[branch].costs;
-          const cost = costs[branchRank(character.skills, branch)];
-          const unaffordable =
-            cost === undefined ||
-            skillProgress(character.skills, tree).points < cost;
-          return (
-            <div key={branch} className="character-screen-branch">
-              <span>{branchText(character, branch)}</span>
-              <ReactButton
-                text="Kup"
-                label={`Kup: ${BRANCHES[branch].name}`}
-                disabled={!purchaseOpen || unaffordable}
-                onClick={() => onBuy(branch)}
+      {branchTiers(character, tree).map((tier) => (
+        <div
+          key={tier.heading}
+          className={
+            tier.reached ? "character-tier" : "character-tier unreached"
+          }
+        >
+          <h4 className="character-tier-heading">{tier.heading}</h4>
+          <div className="character-tier-tiles">
+            {tier.tiles.map(({ id, card }) => (
+              <BranchTile
+                key={id}
+                card={card}
+                points={points}
+                purchaseOpen={purchaseOpen}
+                onBuy={() => onBuy(id)}
+                onTakeBack={() => onTakeBack(id)}
               />
-            </div>
-          );
-        })}
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -83,6 +166,7 @@ export function CharacterTrees({
   run,
   purchaseOpen,
   onBuy,
+  onTakeBack,
 }: CharacterTreesProps) {
   const [open, setOpen] = useState<readonly SkillId[]>([]);
   const toggle = (id: SkillId) =>
@@ -94,7 +178,7 @@ export function CharacterTrees({
       <h3>Umiejętności</h3>
       {run === null ? null : (
         <p className="character-screen-skills-note">
-          {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez niego.`}
+          {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
         </p>
       )}
       <ul className="character-trees">
@@ -137,6 +221,7 @@ export function CharacterTrees({
                   tree={id}
                   purchaseOpen={purchaseOpen}
                   onBuy={onBuy}
+                  onTakeBack={onTakeBack}
                 />
               ) : null}
             </li>

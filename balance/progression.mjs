@@ -12,7 +12,7 @@
 // the maps before it pay, each by the best program of that map (the median of its solved map runs),
 // summed and added to the practice the caller gives the character before them, none by default; the
 // ranks of the branches that open the measured program's actions and of the passive branches it names,
-// bought from that practice as far as its points reach; and the stock of the program's take list with
+// bought from that practice as far as it reaches; and the stock of the program's take list with
 // one piece of each item of the gear it names, brought out by manual runs of the solved maps before
 // it (`balance/stock.mjs`, D-477). The gear the program names is then put on from that stock, and its
 // trip plan takes from what stays (`balance/character.mjs`, D-438). The stocks of all the programs of

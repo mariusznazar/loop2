@@ -6,7 +6,7 @@
  * player knows, in the order of the data, each a folded row across the area that a click anywhere
  * on it opens to its branches with their descriptions, the price of every rank and, for a branch
  * whose data give a number, the line of its steps. The screen shows what the player knows and
- * changes nothing: it has no level, no progress, no „Kup” and no act of the game (D-200). A group
+ * changes nothing: it has no level of a character, no progress, no „Kup” and no act of the game (D-200). A group
  * with no thing stands nowhere, and the right area stands only once a tree is known (D-199).
  *
  * The page holds the screen behind one boundary, `createKnowledgeScreen` (D-36), as it holds the
@@ -27,7 +27,8 @@
  * `knowledge-tree` holding its `knowledge-tree-row` — the fold, `knowledge-tree-name` and
  * `knowledge-tree-branches` — with `knowledge-branches` after it where it stands open, each branch a
  * `knowledge-branch` with `knowledge-branch-head` over `knowledge-branch-name` and
- * `knowledge-branch-steps`, `knowledge-branch-costs`, `knowledge-branch-description` and, where its
+ * `knowledge-branch-steps`, `knowledge-branch-tier` (a branch of a tier above the first),
+ * `knowledge-branch-costs`, `knowledge-branch-description` and, where its
  * data give a number, `knowledge-steps`, each `knowledge-step` with `knowledge-step-name`,
  * `knowledge-step-value` and, but for the one with no step bought, `knowledge-step-price`.
  */
@@ -199,7 +200,8 @@ function Tree({
 }
 
 /**
- * A branch of an open tree: „{nazwa} · {n} stopni” with the prices of its steps beside it, its
+ * A branch of an open tree: „{nazwa} · {n} stopni” with, for a branch of a tier above the first,
+ * „· od poziomu {n}” after it in the same line (D-416), the prices of its steps beside it, its
  * description under it and, for a branch whose data give a number, the line of its steps.
  */
 function Branch({ branch }: { branch: KnownBranch }) {
@@ -209,6 +211,12 @@ function Branch({ branch }: { branch: KnownBranch }) {
         <span className="knowledge-branch-name">{branch.name}</span>
         {" · "}
         <span className="knowledge-branch-steps">{branch.steps}</span>
+        {branch.tier === null ? null : (
+          <>
+            {" · "}
+            <span className="knowledge-branch-tier">{branch.tier}</span>
+          </>
+        )}
       </div>
       <span className="knowledge-branch-costs">{branch.costs}</span>
       <div className="knowledge-branch-description">{branch.description}</div>

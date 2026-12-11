@@ -1175,7 +1175,7 @@ test("every kind kept piece by piece draws each number of its row from an interv
 // load of a saved game refuses, so that the game saves a game state it then discards whole.
 test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker at the highest level of simple tools included", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // The tree of simple tools has the thresholds 5, 15 and 35 (D-379), so its highest level is the fourth,
+  // The tree of simple tools has the thresholds 5, 15 and 35 (D-495), so its highest level is the fourth,
   // three levels above the first.
   assert.deepEqual(SKILLS.toolmaking.thresholds, [5, 15, 35]);
   const clothing = Object.entries(ITEMS).filter(([, item]) => item.clothing);

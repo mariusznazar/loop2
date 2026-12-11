@@ -116,7 +116,7 @@ const withCatalogItems = (counts) => ({
 //
 // The document of version 11 is that of version 10 with the gear of each character (D-451, D-452,
 // D-456, D-460, D-463, D-206): each character of the team holds its gear, the slots the player changed
-// since the start of the map run going on of its earning loop and the count of its gear changes, and
+// since the start of the map run going on of its earning loop and the count of its judging resets, and
 // the character of each map run holds the gear of that map run. The result of an encounter holds the
 // gear and the backpack its turns left, and each action of the character in it the mark of a refill,
 // which says whether the action took its piece from the backpack into the empty main hand first (D-144,
@@ -1693,14 +1693,14 @@ const LOST_TURN = {
  */
 const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
 /**
- * Ola's skills in her earning loop's map run, with „Rozbłysk”, „Zawierucha” and „Druga skóra”: 70
- * practice of „Rzucanie czaru Iskra”, 30 of „Rzucanie czaru Podmuch” and 35 of „Rzucanie czaru Otulina”
- * give the 3 points each of them costs.
+ * Ola's skills in her earning loop's map run, with „Rozbłysk”, „Zawierucha” and „Druga skóra”: 130
+ * practice of „Rzucanie czaru Iskra”, 55 of „Rzucanie czaru Podmuch” and 35 of „Rzucanie czaru Otulina”
+ * give the 3 points each of them costs, the level of the tier of „Rozbłysk” and of „Zawierucha” (5).
  */
 const OLA_FLARE_SKILLS = {
   ...OLA_LOOP_RUN_V14.character.skills,
-  sparkSpell: { practice: 70, ranks: { firstBlow: 1 } },
-  gustSpell: { practice: 30, ranks: { galeOpening: 1 } },
+  sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
+  gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
   wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
 };
 const OLA_FLIGHT = {
@@ -2145,7 +2145,7 @@ function inShapeOf20(document, completed) {
 }
 
 /**
- * The document of version 20, the one before the current version 21. Ala has completed Skraj lasu and
+ * The document of version 20, the one before version 21. Ala has completed Skraj lasu and
  * Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map run is on forestDeep,
  * which she has not completed.
  */
@@ -2162,6 +2162,29 @@ const HEADQUARTERS_V20 = inShapeOf20(HEADQUARTERS_V19, { 1: ["forest"] });
 function inShapeOf21(document) {
   const copy = structuredClone(document);
   copy.version = 21;
+  return copy;
+}
+
+/** `value` with each character's `gearChanges` renamed `judgingResets`, in place, at any depth (D-463). */
+function renamedJudgingResets(value) {
+  if (Array.isArray(value)) value.forEach(renamedJudgingResets);
+  else if (value !== null && typeof value === "object") {
+    if ("gearChanges" in value) {
+      value.judgingResets = value.gearChanges;
+      delete value.gearChanges;
+    }
+    Object.values(value).forEach(renamedJudgingResets);
+  }
+  return value;
+}
+
+/**
+ * A copy of `document` raised to version 22: its game as it stands, but for the count of the player's
+ * judging resets, which version 22 names `judgingResets` (D-463, D-206).
+ */
+function inShapeOf22(document) {
+  const copy = renamedJudgingResets(structuredClone(document));
+  copy.version = 22;
   return copy;
 }
 
@@ -2228,14 +2251,14 @@ function joinedProgram(program, bracketed = 2) {
 }
 
 /**
- * The document of the current version, version 21: version 20 with the conditions of its programs,
+ * The document of version 21, the one before the current version 22: version 20 with the conditions of its programs,
  * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
  * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
  * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has
  * completed Skraj lasu and Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map
  * run is on forestDeep, which she has not completed.
  */
-const DOCUMENT = (() => {
+const DOCUMENT_V21 = (() => {
   const document = inShapeOf21(DOCUMENT_V20);
   const { game } = document;
   game.programs[1].program = joinedProgram(game.programs[1].program);
@@ -2247,8 +2270,14 @@ const DOCUMENT = (() => {
   return document;
 })();
 
-/** The document of `HEADQUARTERS_V20` as the current version 21, Ala having completed Las, where her earning loop goes. */
-const HEADQUARTERS = inShapeOf21(HEADQUARTERS_V20);
+/** The document of the current version 22: `DOCUMENT_V21` with its count of judging resets under its name. */
+const DOCUMENT = inShapeOf22(DOCUMENT_V21);
+
+/** The document of `HEADQUARTERS_V20` as version 21, Ala having completed Las, where her earning loop goes. */
+const HEADQUARTERS_V21 = inShapeOf21(HEADQUARTERS_V20);
+
+/** `HEADQUARTERS_V21` as the current version 22. */
+const HEADQUARTERS = inShapeOf22(HEADQUARTERS_V21);
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -2285,12 +2314,16 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 21,
+    version: 22,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 21 is the current version since the raise, so 20, 19 and 14 are other ones.
+  // D-206: 22 is the current version since the raise, so 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 21 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 20 }), {
     ok: false,
     reason: "version",
@@ -2928,7 +2961,25 @@ test("the document of version 19 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 20 is the one before the current version 21, which admits lists of
+// The document of version 21 is the one before the current version 22, which names its count of judging
+// resets `judgingResets`; the load refuses it as another version before it reads any of its game (D-206, D-463).
+// invariant: save-version
+test("the document of version 21 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V21.version, 21);
+  assertRefused(
+    "the document of version 21",
+    structuredClone(DOCUMENT_V21),
+    "version",
+  );
+  assertRefused(
+    "the document of version 21 with no manual map run",
+    structuredClone(HEADQUARTERS_V21),
+    "version",
+  );
+});
+
+// The document of version 20 is the one before version 21, which admits lists of
 // conditions; the load refuses it as another version before it reads any of its game (D-206, D-491).
 // invariant: save-version
 test("the document of version 20 is refused as version, whatever its game holds", () => {
@@ -2946,14 +2997,13 @@ test("the document of version 20 is refused as version, whatever its game holds"
     "version",
   );
   // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
-  // the game of version 20 takes the current version's shape as it stands; only its number refuses it.
-  assert.deepEqual(
-    loadSavedGame({
-      ...structuredClone(DOCUMENT_V20),
-      version: SAVED_GAME_VERSION,
-    }),
-    { ok: true, state: DOCUMENT_V20.game },
-  );
+  // the game of version 20 takes the current version's shape as it stands, its count of judging resets
+  // under its name of version 22; only its number refuses it.
+  const renamed = inShapeOf22(DOCUMENT_V20);
+  assert.deepEqual(loadSavedGame(structuredClone(renamed)), {
+    ok: true,
+    state: renamed.game,
+  });
 });
 
 // A condition of several is a list with one connective, each part a condition of the closed list or
@@ -3086,7 +3136,7 @@ test("the document of the current version holds an Otulina of minutes and one of
     },
   );
   assert.deepEqual(ola.character.skills.sparkSpell, {
-    practice: 70,
+    practice: 130,
     ranks: { firstBlow: 1 },
   });
   assert.equal(state.loops[2].run.attackCooldownStart, 25);
@@ -4770,16 +4820,16 @@ Object.assign(CRAFTED, {
   "a character without its gear": (document) => delete ala(document).gear,
   "a character without its changed slots": (document) =>
     delete ola(document).changedSlots,
-  "a character without its count of gear changes": (document) =>
-    delete ewa(document).gearChanges,
+  "a character without its count of judging resets": (document) =>
+    delete ewa(document).judgingResets,
   "the map run's character without its gear": (document) =>
     delete document.game.run.character.gear,
   "an earning loop's character without its gear": (document) =>
     delete olaLoop(document).run.character.gear,
   "the map run's character holding changed slots": (document) =>
     (document.game.run.character.changedSlots = []),
-  "the map run's character holding a count of gear changes": (document) =>
-    (document.game.run.character.gearChanges = 0),
+  "the map run's character holding a count of judging resets": (document) =>
+    (document.game.run.character.judgingResets = 0),
   // The changed slots: slots of the data, each once, and only at a character in an earning loop.
   "a changed slot at the character of the manual map run": (document) =>
     (ala(document).changedSlots = ["mainHand"]),
@@ -4804,21 +4854,21 @@ Object.assign(CRAFTED, {
     (ola(document).changedSlots = null),
   "the changed slots as an object": (document) =>
     (ola(document).changedSlots = { mainHand: true }),
-  // The count of the player's gear changes: a safe integer from 0 (D-463).
-  "a count of gear changes below 0": (document) =>
-    (ala(document).gearChanges = -1),
-  "a fractional count of gear changes": (document) =>
-    (ala(document).gearChanges = 2.5),
-  "a count of gear changes as text": (document) =>
-    (ala(document).gearChanges = "3"),
-  "a count of gear changes of none": (document) =>
-    (ala(document).gearChanges = null),
-  "a count of gear changes not a number": (document) =>
-    (ala(document).gearChanges = NaN),
-  "an infinite count of gear changes": (document) =>
-    (ala(document).gearChanges = Infinity),
-  "a count of gear changes beyond the safe integers": (document) =>
-    (ala(document).gearChanges = 2 ** 53),
+  // The count of the player's judging resets: a safe integer from 0 (D-463).
+  "a count of judging resets below 0": (document) =>
+    (ala(document).judgingResets = -1),
+  "a fractional count of judging resets": (document) =>
+    (ala(document).judgingResets = 2.5),
+  "a count of judging resets as text": (document) =>
+    (ala(document).judgingResets = "3"),
+  "a count of judging resets of none": (document) =>
+    (ala(document).judgingResets = null),
+  "a count of judging resets not a number": (document) =>
+    (ala(document).judgingResets = NaN),
+  "an infinite count of judging resets": (document) =>
+    (ala(document).judgingResets = Infinity),
+  "a count of judging resets beyond the safe integers": (document) =>
+    (ala(document).judgingResets = 2 ** 53),
   // The gear and the backpack a combat result holds (D-457): a gear as any gear, a backpack of the
   // data's items within the height of the backpack of the map run's character's traits with the gear the
   // result holds (D-64), 20 in this document, its carrying capacity of 15 with nothing on „Plecy”.
@@ -5650,10 +5700,10 @@ test("a document at the edges of what the gear admits loads", () => {
     ) => (olaLoop(document).run.character.backpack.stick = 15),
     "no slot changed at the character of the earning loop": (document) =>
       (ola(document).changedSlots = []),
-    "the highest safe count of gear changes": (document) =>
-      (ewa(document).gearChanges = Number.MAX_SAFE_INTEGER),
-    "a count of gear changes of 0 beside a held gear": (document) =>
-      (ala(document).gearChanges = 0),
+    "the highest safe count of judging resets": (document) =>
+      (ewa(document).judgingResets = Number.MAX_SAFE_INTEGER),
+    "a count of judging resets of 0 beside a held gear": (document) =>
+      (ala(document).judgingResets = 0),
     "a combat result whose backpack holds the whole carrying capacity": (
       document,
     ) => {

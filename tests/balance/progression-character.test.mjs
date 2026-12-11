@@ -195,7 +195,7 @@ async function measuredOn({ ladder, programIds, programId, gear }) {
 // Catches a program's named branches bought in another order than the branches' data, or bought before
 // those that open an action. „Wprawne oko” costs 1, 1 and 1 and stands in the data before „Obchód”,
 // which costs 3 (D-379): the three points of 160 practice all go to the first.
-test("the branches a program names are bought in one pass with those that open its actions, in the order of the branches' data, as far as the points reach", () => {
+test("the branches a program names are bought in one pass with those that open its actions, in the order of the branches' data, as far as the practice reaches", () => {
   const skills = skillsFor(forestSettledPatrol, { smallItemGathering: 160 }, [
     "keenEye",
   ]);

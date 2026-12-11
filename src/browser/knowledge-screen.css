@@ -167,7 +167,8 @@
   color: var(--text-strong);
 }
 
-.knowledge-branch-steps {
+.knowledge-branch-steps,
+.knowledge-branch-tier {
   font-size: var(--font-size-label);
 }
 

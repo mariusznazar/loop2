@@ -5,7 +5,12 @@ import {
   type BranchId,
   type SkillId,
 } from "../sim/data/skills.js";
-import { branchRank, paidPractice, skillProgress } from "../sim/skills.js";
+import {
+  branchRank,
+  paidPractice,
+  skillProgress,
+  tierReached,
+} from "../sim/skills.js";
 import type { Character, Practice } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 
@@ -82,20 +87,78 @@ export function rankValue(
   return `${lead}${previewNumber(value)} ${unit}`;
 }
 
-/** The branch's current rank and, while another is available, its preview and price. Pure. */
-export function branchText(character: Character, id: BranchId): string {
+/**
+ * The words of a tile of a branch on the screen Postać (D-199), each part on its own: the name, the
+ * ranks bought and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
+ * {v}” (the value alone once fully bought, null at a branch with no number), the price of the next
+ * rank (null once fully bought), and the heading of its tier „od poziomu {n}” with whether the
+ * character's level of the skill reaches that tier (D-494, D-496).
+ */
+export type BranchCard = {
+  name: string;
+  rank: number;
+  maxRank: number;
+  dots: string;
+  description: string;
+  value: string | null;
+  price: number | null;
+  tier: string;
+  tierReached: boolean;
+};
+
+/** The tile of the branch `id` of the character, every part read from the data. Pure. */
+export function branchCard(character: Character, id: BranchId): BranchCard {
   const branch: BranchDef = BRANCHES[id];
   const rank = branchRank(character.skills, id);
-  const cost = branch.costs[rank];
-  let text = `${branch.name} ${rank}/${branch.costs.length} — ${branch.description}`;
+  const maxRank = branch.costs.length;
+  let value: string | null = null;
   if (branch.preview) {
-    const preview = branch.preview;
-    text += ` · teraz ${rankValue(preview, rank)}`;
-    if (cost !== undefined)
-      text += ` → po kupnie ${rankValue(preview, rank + 1)}`;
+    value = `teraz ${rankValue(branch.preview, rank)}`;
+    if (rank < maxRank)
+      value += ` → po kupnie ${rankValue(branch.preview, rank + 1)}`;
   }
-  if (cost !== undefined) text += ` · cena ${cost}`;
-  return text;
+  return {
+    name: branch.name,
+    rank,
+    maxRank,
+    dots: "●".repeat(rank) + "○".repeat(maxRank - rank),
+    description: branch.description,
+    value,
+    price: branch.costs[rank] ?? null,
+    tier: `od poziomu ${branch.tier}`,
+    tierReached: tierReached(character.skills, id),
+  };
+}
+
+/**
+ * A tier of an open tree on the screen Postać (D-199): the heading „od poziomu {n}” its branches
+ * share, whether the character's level of the skill reaches it, and the tiles of its branches.
+ */
+export type BranchTier = {
+  heading: string;
+  reached: boolean;
+  tiles: { id: BranchId; card: BranchCard }[];
+};
+
+/**
+ * The tiers of the tree `tree` of the character, from the lowest level up, the branches of a tier in
+ * the order of the data. Pure.
+ */
+export function branchTiers(character: Character, tree: SkillId): BranchTier[] {
+  const ids = (Object.keys(BRANCHES) as BranchId[])
+    .filter((id) => BRANCHES[id].skill === tree)
+    .sort((a, b) => BRANCHES[a].tier - BRANCHES[b].tier);
+  const tiers: BranchTier[] = [];
+  for (const id of ids) {
+    const card = branchCard(character, id);
+    let last = tiers.at(-1);
+    if (last?.heading !== card.tier) {
+      last = { heading: card.tier, reached: card.tierReached, tiles: [] };
+      tiers.push(last);
+    }
+    last.tiles.push({ id, card });
+  }
+  return tiers;
 }
 
 /**

@@ -94,8 +94,8 @@ const BUILDING = programFromRules(
 const SKILLS = {
   oneHandedCombat: { practice: 300, ranks: { strongerStrike: 4 } },
   kicking: { practice: 30, ranks: { heavierKick: 2 } },
-  sparkSpell: { practice: 70, ranks: { firstBlow: 1 } },
-  gustSpell: { practice: 30, ranks: { galeOpening: 1 } },
+  sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
+  gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
   flameSpell: { practice: 14, ranks: { cleanFlame: 1 } },
   wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
 };

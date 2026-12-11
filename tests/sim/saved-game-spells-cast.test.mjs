@@ -184,7 +184,7 @@ test("the Otulina „Otul” casts loads back at its most, and a minute more, or
     changed(
       documentOf(
         playing({
-          practice: { gustSpell: 30 },
+          practice: { gustSpell: 55 },
           branches: ["galeOpening"],
           kinds: ["wrap"],
         }).state,
@@ -207,7 +207,7 @@ test("an encounter whose turns „Zawierucha” took loads back, and a lost turn
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   // decision: D-140 "After „Zawierucha” the creature loses its next two turns and the encounter goes on."
   const { state, program } = playing({
-    practice: { gustSpell: 30 },
+    practice: { gustSpell: 55 },
     branches: ["galeOpening"],
     kinds: ["gale", "kick"],
   });
@@ -259,7 +259,7 @@ test("a turn of „Podmuch” or „Zawierucha” loads back with no damage, and
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140)."
   const gale = playing({
-    practice: { gustSpell: 30 },
+    practice: { gustSpell: 55 },
     branches: ["galeOpening"],
     kinds: ["gale", "kick"],
   });

@@ -193,7 +193,7 @@ the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not
 stands before Las — matecznik, Las — jar and Martwa strefa though it opens none of them. The state is
 built through the game's own functions: the practice that the first solvings of all those maps pay,
 each by the best program of that map (the median of its solved runs), summed; the ranks bought from
-that practice, as far as its points reach, of the branches that open an action the measured program's
+that practice, as far as it reaches, of the branches that open an action the measured program's
 rules use and of the passive branches it names; and the stock of the program's take list with one
 piece of each item of the gear it names, brought out by manual runs of the solved maps before it
 within the chest's capacity, counted. The gear it names is then put on from that stock, and a map run
@@ -238,8 +238,9 @@ more items of the pockets than there are pockets, or an item that fits no slot.
 
 - **Branches.** The passive branches named are bought with the game's `buyBranch` in one pass with the
   branches that open an action of the program's rules, in the order of the branches' data, each branch
-  rank by rank as far as the points of the practice reach. So a branch that stands earlier in the data
-  takes the points of its skill first, also from a branch that opens an action.
+  rank by rank as far as the practice reaches: its points, and the tiers its levels open (D-494). So a
+  branch that stands earlier in the data takes the points of its skill first, also from a branch that
+  opens an action.
 - **Gear.** The stock is brought out for the take list with one piece of each item of the gear added,
   an item named twice counted twice (D-477). After the stock, each item is put on from the chest with
   the game's act of the screen Postać, `putOnPiece`, in the order of the list: into the slot it fits,
@@ -425,13 +426,22 @@ with the agent (D-428, D-429).
 
 ## Changes that need a full measurement before the merge
 
-A change of the curves of practice or the prices of the branches (D-379), of healing — the items that
-heal, „Opatrz”, „Ucisk” and the health a character regains by itself — or of the reference programs,
-`tests/sim/reference-programs.mjs`, needs before its merge one full run of `progression`, as a new
-rung does above, in which every map passes every condition: each `Can be solved` and each `Harder than
-the opener` is `yes`, and the line under the second table names no map. Such a change can move what
-the character built for a later map holds, as the practice that buys „Ucisk” for the reference program
-of Las — matecznik, with no test of the gate failing.
+A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
+D-495, D-496, D-497, D-498), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a
+character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`, needs
+before its merge one full run of `progression`, as a new rung does above, in which every map passes
+every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
+the second table names no map. Such a change can move what the character built for a later map holds,
+as the practice that buys „Ucisk” for the reference program of Las — matecznik, with no test of the
+gate failing.
+
+Where a map fails such a measurement, the change follows first the rule for such failures that the
+document of the change accepted. Without such a rule, or where it does not suffice, the change first
+changes the numbers it brings — thresholds, prices, branches and their tiers, also those of a map
+it adds or changes — by the smallest change, and says so in the request for the merge. Where that does
+not suffice, the change stops in a blocked request and asks the human. The numbers of a map the change
+does not change, and a reference program beyond what the change itself changes, are never changed. This
+rule binds every such change, also a later one.
 
 ## Threads
 

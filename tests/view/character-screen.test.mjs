@@ -17,9 +17,10 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
@@ -59,10 +60,15 @@ function teamWithUses(spent, nextMs) {
 
 /** A state where the player knows the tree of exploration, with 100 practice in it. */
 function knowingExploration(extra = {}) {
+  return knowingExplorationAt(100, extra);
+}
+
+/** A state where the player knows the tree of exploration, with `practice` in it. */
+function knowingExplorationAt(practice, extra = {}) {
   return stateWith(
     {
       skills: {
-        exploration: { practice: 100, ranks: {} },
+        exploration: { practice, ranks: {} },
         smallItemGathering: { practice: 160, ranks: {} },
       },
       ...extra,
@@ -90,6 +96,9 @@ async function mount({ root }, props) {
       onStop: () => {
         calls.push(["stop"]);
       },
+      onTakeBack: (branch) => {
+        calls.push(["takeBack", branch]);
+      },
       props,
     });
     root.append(screen.element);
@@ -111,6 +120,16 @@ const LOOP = {
 
 /** Opens the tree whose fold the screen labels with the tree's name, by a click on that fold. */
 const openTree = (root, name) => press(buttonLabelled(root, name));
+
+/** The tile of the branch named `name`, found by its „Kup”. */
+const tileOf = (root, name) =>
+  buttonLabelled(root, `Kup: ${name}`).closest(".character-screen-branch");
+
+/** The words of a tile above its buttons, in the order they stand: name, dots, description and, where given, value and price. */
+const linesOf = (tile) =>
+  all(tile, ".character-branch-name, .character-branch-dots, p").map(
+    (line) => line.textContent,
+  );
 
 /**
  * A property of an element as the game's stylesheets, laid on its page, give it: jsdom resolves the
@@ -310,17 +329,18 @@ test("the section „Umiejętności” is absent before a tree is known, then sh
 });
 
 test("unknown trees are hidden, purchases update existing buttons and refuse unaffordable and maximum ranks", async () => {
-  // decision: D-199 "Below an open tree each branch gives its name, rank and maximum rank, description from data and a „Kup” button disabled when points are insufficient or all ranks are bought; a numerical branch also gives „teraz {wartość} → po kupnie {wartość} · cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description from data, „teraz → po kupnie” at a numerical branch, its price, „Kup”, disabled also where points are insufficient, all ranks are bought or the game refuses a purchase (D-200), and „Cofnij”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   await withPage(async (page) => {
-    let state = withTrees(knowingExploration(), ["exploration"]);
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
     const { screen, calls } = await mount(page, propsOf(state));
     await openTree(page.root, "Eksploracja");
     const scout = buttonLabelled(page.root, "Kup: Zwiad");
     const step = buttonLabelled(page.root, "Kup: Wprawny krok");
-    assert.equal(scout.disabled, false, "3 points buy Zwiad at 3");
-    assert.equal(step.disabled, false, "3 points buy Wprawny krok at 1");
+    assert.equal(scout.disabled, false, "4 points buy Zwiad at 3");
+    assert.equal(step.disabled, false, "4 points buy Wprawny krok at 1");
     await press(scout);
     assert.deepEqual(calls, [["buy", "scout"]]);
     state = buyBranch(state, ID, "scout").state;
@@ -333,13 +353,14 @@ test("unknown trees are hidden, purchases update existing buttons and refuse una
     assert.equal(scout.disabled, true, "a maximum rank refuses");
     assert.equal(
       step.disabled,
-      true,
-      "the points left, none, refuse Wprawny krok",
+      false,
+      "the one point left buys Wprawny krok at 1",
     );
-    assert.equal(
-      scout.parentElement.querySelector("span").textContent,
-      "Zwiad 1/1 — Odkrywa również sąsiednie pola",
-    );
+    assert.deepEqual(linesOf(tileOf(page.root, "Zwiad")), [
+      "Zwiad",
+      "●",
+      "Odkrywa również sąsiednie pola",
+    ]);
   });
 });
 
@@ -361,33 +382,32 @@ test("a branch writes its unit in the form of its value on the screen: 3 and 4 o
     const { screen } = await mount(page, propsOf(state));
     await openTree(page.root, "Kopanie");
     await openTree(page.root, "Rzucanie czaru Odnowa");
-    const wordsOf = (name) =>
-      buttonLabelled(page.root, `Kup: ${name}`).parentElement.querySelector(
-        "span",
-      ).textContent;
+    const valueOf = (name) =>
+      tileOf(page.root, name).querySelector(".character-branch-value")
+        .textContent;
     assert.equal(
-      wordsOf("Cięższy kop"),
-      "Cięższy kop 0/2 — Większe obrażenia kopnięciem · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+      valueOf("Cięższy kop"),
+      "teraz 3 obrażenia → po kupnie 4 obrażenia",
     );
     assert.equal(
-      wordsOf("Głębsza odnowa"),
-      "Głębsza odnowa 0/3 — Odnowa cofa więcej ciosów zużycia · teraz 4 ciosy → po kupnie 6 ciosów · cena 1",
+      valueOf("Głębsza odnowa"),
+      "teraz 4 ciosy → po kupnie 6 ciosów",
     );
     const bought = buyBranch(state, ID, "heavierKick").state;
     await inAct(() => screen.update(propsOf(bought)));
     assert.equal(
-      wordsOf("Cięższy kop"),
-      "Cięższy kop 1/2 — Większe obrażenia kopnięciem · teraz 4 obrażenia → po kupnie 5 obrażeń · cena 1",
+      valueOf("Cięższy kop"),
+      "teraz 4 obrażenia → po kupnie 5 obrażeń",
     );
   });
 });
 
 /**
- * Ala, who knows exploration with 3 points, sent to the forest, and Ola with the same points beside
+ * Ala, who knows exploration with 4 points, sent to the forest, and Ola with the same points beside
  * her; the map run goes on, unpaused.
  */
 function alaRunningBesideOla() {
-  const ala = withTrees(knowingExploration(), ["exploration"]);
+  const ala = withTrees(knowingExplorationAt(200), ["exploration"]);
   const both = createCharacter(ala, "Ola").state;
   const team = {
     ...both.team,
@@ -400,14 +420,14 @@ function alaRunningBesideOla() {
 }
 
 const RANK_NOTE =
-  "Przejście na mapie Las jest niezakończone. Kupiony stopień działa od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez niego.";
+  "Przejście na mapie Las jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.";
 
 // D-287 and D-200. Catches „Kup” left inactive beside a map run that waits or has ended, a purchase
 // that does not reach the page, the sentence at „Umiejętności” standing at a character the map run
 // is not of, and the old sentence that ranks are bought after the end.
 test("„Kup” is active beside a map run that waits in a pause and beside an ended one, and the sentence of when a rank acts stands at that map run's character alone", async () => {
   // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows"
-  // decision: D-287 "Under the inactive buttons of each character in the section „Kto idzie” of the card of a map stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”, and at the section „Umiejętności” of the screen Postać of that map run's character alone „Przejście na mapie {mapa} jest niezakończone. Kupiony stopień działa od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez niego.”"
+  // decision: D-287 "Under the inactive buttons of each character in the section „Kto idzie” of the card of a map stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”, and at the section „Umiejętności” of the screen Postać of that map run's character alone „Przejście na mapie {mapa} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.”"
   // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”"
   await withPage(async (page) => {
     const started = alaRunningBesideOla();
@@ -511,6 +531,225 @@ test("a purchase leaves focus on its button, which stays buyable after it", asyn
       "2 points left still buy the next rank at 1",
     );
     assert.equal(globalThis.document.activeElement, step);
+  });
+});
+
+/** The rank of a branch the character of ID holds, read from the state the screen draws. */
+function branchRankOf(state, branch) {
+  const character = state.team.characters.find((entry) => entry.id === ID);
+  return character.skills.exploration.ranks[branch] ?? 0;
+}
+
+/** The state given with the character of ID holding `branch` bought in its skill `skill`, by its rank alone. */
+function withRank(state, skill, branch) {
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) =>
+        character.id === ID
+          ? {
+              ...character,
+              skills: {
+                ...character.skills,
+                [skill]: {
+                  ...character.skills[skill],
+                  ranks: { [branch]: 1 },
+                },
+              },
+            }
+          : character,
+      ),
+    },
+  };
+}
+
+// D-199, D-492. Catches „Cofnij” missing beside „Kup”, standing at a branch only once it has a rank,
+// inactive at a branch with a bought rank, and a take-back that does not reach the page or does not give
+// the points back.
+test("„Cofnij” stands beside „Kup” at every branch, inactive with no rank bought and active with one, and takes the rank back", async () => {
+  // decision: D-199 "„Cofnij”, which takes back the last bought rank of the branch (D-492), is an ordinary button beside „Kup”, standing at every branch and disabled at a branch with no bought rank and wherever the game refuses a purchase (D-200)."
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  await withPage(async (page) => {
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
+    const { screen, calls } = await mount(page, propsOf(state));
+    await openTree(page.root, "Eksploracja");
+    const back = buttonLabelled(page.root, "Cofnij: Zwiad");
+    assert.ok(back, "„Cofnij” stands at every branch");
+    assert.equal(back.textContent, "Cofnij");
+    assert.equal(
+      back.parentElement,
+      buttonLabelled(page.root, "Kup: Zwiad").parentElement,
+      "„Cofnij” stands beside „Kup”",
+    );
+    assert.equal(back.disabled, true, "no rank bought, nothing to take back");
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Wprawny krok").disabled,
+      true,
+    );
+    state = buyBranch(state, ID, "scout").state;
+    await inAct(() => screen.update(propsOf(state)));
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Zwiad").disabled,
+      false,
+      "a bought rank can be taken back",
+    );
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(calls, [["takeBack", "scout"]]);
+    state = takeBackBranch(state, ID, "scout").state;
+    await inAct(() => screen.update(propsOf(state)));
+    assert.equal(buttonLabelled(page.root, "Cofnij: Zwiad").disabled, true);
+    assert.equal(
+      buttonLabelled(page.root, "Kup: Zwiad").disabled,
+      false,
+      "the 3 points come back, so Zwiad is buyable again",
+    );
+  });
+});
+
+// A button that disables itself by its own act would leave the keyboard's focus on the page. Catches a
+// focus lost after „Kup” or „Cofnij” disables itself, and one moved although the button still stands.
+test("„Kup” or „Cofnij” that disables itself hands the focus to the other button of its tile", async () => {
+  await withPage(async (page) => {
+    let state = withTrees(knowingExplorationAt(200), ["exploration"]);
+    let screen = null;
+    const took = (result) => {
+      state = result.state;
+      screen.update(propsOf(state));
+    };
+    await inAct(() => {
+      screen = createCharacterScreen({
+        onBuy: (branch) => took(buyBranch(state, ID, branch)),
+        onTakeBack: (branch) => took(takeBackBranch(state, ID, branch)),
+        onStop: () => {},
+        onPutOn: () => {},
+        onTakeOff: () => {},
+        props: propsOf(state),
+      });
+      page.root.append(screen.element);
+    });
+    await openTree(page.root, "Eksploracja");
+    const focused = () => globalThis.document.activeElement;
+    const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`);
+    const back = (name) => buttonLabelled(page.root, `Cofnij: ${name}`);
+
+    buy("Wprawny krok").focus();
+    await press(buy("Wprawny krok"));
+    assert.equal(focused(), buy("Wprawny krok"), "„Kup” still stands");
+
+    back("Wprawny krok").focus();
+    await press(back("Wprawny krok"));
+    assert.equal(back("Wprawny krok").disabled, true, "„Cofnij” closed");
+    assert.equal(focused(), buy("Wprawny krok"));
+
+    buy("Zwiad").focus();
+    await press(buy("Zwiad"));
+    assert.equal(buy("Zwiad").disabled, true, "„Kup” closed");
+    assert.equal(focused(), back("Zwiad"));
+  });
+});
+
+// D-492, D-200. Catches „Cofnij” active while the map run goes on, which the game refuses, and „Cofnij”
+// inactive beside a map run that waits in a pause, which the game allows.
+test("„Cofnij” is inactive while the map run goes on, and active beside a map run that waits in a pause", async () => {
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”, and „Restart” then starts with the skills of the map run it replaces, or, after a death that took the character's practice and ranks, with what the character was left with, so not with a rank bought in that wait; while a manual map run goes on, neither paused nor ended, the game refuses a purchase."
+  await withPage(async (page) => {
+    const running = withRank(alaRunningBesideOla(), "exploration", "scout");
+    const { screen, calls } = await mount(page, propsOf(running));
+    await openTree(page.root, "Eksploracja");
+    assert.equal(
+      buttonLabelled(page.root, "Cofnij: Zwiad").disabled,
+      true,
+      "the map run goes on, so the game refuses the take-back",
+    );
+    const waiting = setPaused(running, true).state;
+    await inAct(() => screen.update(propsOf(waiting)));
+    assert.equal(buttonLabelled(page.root, "Cofnij: Zwiad").disabled, false);
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(calls, [["takeBack", "scout"]]);
+  });
+});
+
+// D-199, D-494. Catches „Kup” active at a branch whose tier the character's level of its skill does not
+// reach, while its points would buy it.
+test("„Kup” is inactive at a branch whose tier the level of its skill does not reach, though its points would buy it", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    // 100 practice is level 4, below Zwiad's tier 5, while its 3 points are enough for its cost.
+    await mount(
+      page,
+      propsOf(withTrees(knowingExplorationAt(100), ["exploration"])),
+    );
+    await openTree(page.root, "Eksploracja");
+    assert.equal(buttonLabelled(page.root, "Kup: Zwiad").disabled, true);
+    assert.equal(
+      buttonLabelled(page.root, "Kup: Wprawny krok").disabled,
+      false,
+    );
+  });
+});
+
+/**
+ * A store of the test that holds one state, records which of its two acts each call of the screen goes
+ * through, and takes the result of each act into the state.
+ */
+function recordingStore(state) {
+  const log = [];
+  let current = state;
+  return {
+    log,
+    get: () => current,
+    moment: () => NOW,
+    after: () => {},
+    act(body) {
+      log.push("act");
+      body((result) => {
+        current = result.state;
+      });
+    },
+    actWithoutCatchUp(body) {
+      log.push("actWithoutCatchUp");
+      body((result) => {
+        current = result.state;
+      });
+    },
+  };
+}
+
+// D-199, D-492. Catches „Cofnij” going through the store's act, which catches the game's time up, where a
+// take-back does not catch it up, as „Kup” does not; and a take-back that does not reach the state.
+test("„Cofnij” takes its rank back through the store's act without catch-up, as „Kup” buys through it, and the state the screen draws loses the rank", async () => {
+  // decision: D-409 "A new character, the purchase of a branch rank and the take-back of a rank (D-492) do not catch up time"
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200), and the character gets back the points that rank cost, at no other cost."
+  await withPage(async (page) => {
+    const bought = buyBranch(
+      withTrees(knowingExplorationAt(200), ["exploration"]),
+      ID,
+      "scout",
+    ).state;
+    const store = recordingStore(bought);
+    let instance = null;
+    await inAct(() => {
+      instance = createCharacterEntry({ store }).build(
+        {
+          current: () => ({ kind: "character", characterId: ID }),
+          show() {},
+          focusShown() {},
+          focusIfLost() {},
+        },
+        { kind: "character", characterId: ID },
+      );
+      page.root.append(instance.element);
+    });
+    await openTree(page.root, "Eksploracja");
+    await press(buttonLabelled(page.root, "Cofnij: Zwiad"));
+    assert.deepEqual(store.log, ["actWithoutCatchUp"]);
+    assert.equal(
+      branchRankOf(store.get(), "scout"),
+      0,
+      "the rank is taken back",
+    );
   });
 });
 
@@ -720,8 +959,8 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(knowingTwo()));
     const branches = () =>
-      all(page.root, ".character-screen-branch").map(
-        (branch) => branch.querySelector("span").textContent.split(" ")[0],
+      all(page.root, ".character-branch-name").map(
+        (name) => name.textContent.split(" ")[0],
       );
     const fold = (name) => buttonLabelled(page.root, name);
     assert.deepEqual(branches(), []);
@@ -734,7 +973,7 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
         "Eksploracja",
     );
     await press(row.querySelector(".character-tree-level"));
-    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad"]);
+    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "true");
     assert.equal(fold("Eksploracja").textContent, "▾");
     assert.equal(
@@ -747,7 +986,7 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "false");
 
     await press(fold("Eksploracja"));
-    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad"]);
+    assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     await inAct(() => screen.dispose());
     await mount(page, propsOf(knowingTwo()));
     assert.deepEqual(
@@ -858,5 +1097,130 @@ test("the screen stands as two areas of their own, the character's on the left a
       "screen-area character-identity",
       "screen-area character-screen-skills",
     ]);
+  });
+});
+
+// --- the tiles of an open tree ---------------------------------------------------------------
+
+/**
+ * A state knowing the tree of gathering, with `practice` in it and `ranks` bought: at 160 practice
+ * its thresholds 30, 80 and 160 give level 4 and three points, so the tier of level 6 stands unreached.
+ */
+const gatheringAt = (practice, ranks) =>
+  withTrees(
+    stateWith({ skills: { smallItemGathering: { practice, ranks } } }),
+    ["smallItemGathering"],
+  );
+
+// Catches the branches drawn as one list again, a tier with no heading or the wrong level in it, a
+// branch under another tier than its own, and a tier drawn twice for two branches of one level.
+test("an open tree stands as tiles of its branches in tiers from the lowest, each under the heading „od poziomu {n}”", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    assert.deepEqual(
+      all(page.root, ".character-tier").map((tier) => [
+        tier.querySelector("h4").textContent,
+        all(tier, ".character-branch-name").map((name) => name.textContent),
+      ]),
+      [
+        ["od poziomu 1", ["Wprawne oko"]],
+        ["od poziomu 4", ["Pełna garść", "Obchód"]],
+        ["od poziomu 6", ["Zwinne palce"]],
+      ],
+    );
+    assert.equal(
+      all(page.root, ".character-screen-branch").length,
+      4,
+      "no tile stands outside a tier",
+    );
+  });
+});
+
+// Catches a tile that leaves out one of its parts or writes it of another rank: dots that count the
+// bought ranks wrong, a price kept at a fully bought branch, a next value kept there, a value at a
+// branch with no number, and dots a reader of the screen reads only as circles.
+test("a tile gives the name, the dots of the ranks, the description, „teraz → po kupnie”, the price, „Kup” and „Cofnij”; a fully bought one its present value and no price, one with no number no value", async () => {
+  // decision: D-199 "Within a tier the tiles stand side by side, as many as the area holds, and one under another in the phone layout, and a tile gives the branch's name, its ranks bought and not bought as dots, such as ●●○, its description from data, „teraz → po kupnie” at a numerical branch, its price, „Kup”, disabled also where points are insufficient, all ranks are bought or the game refuses a purchase (D-200), and „Cofnij”."
+  await withPage(async (page) => {
+    const { screen } = await mount(
+      page,
+      propsOf(gatheringAt(160, { keenEye: 1 })),
+    );
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const eye = () => tileOf(page.root, "Wprawne oko");
+    assert.deepEqual(linesOf(eye()), [
+      "Wprawne oko",
+      "●○○",
+      "Większa szansa zebrania przedmiotu",
+      "teraz 75 % → po kupnie 80 %",
+      "cena 1",
+    ]);
+    assert.deepEqual(
+      all(eye(), "button").map((button) => button.textContent),
+      ["Kup", "Cofnij"],
+    );
+    const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`).disabled;
+    assert.equal(buy("Wprawne oko"), false, "two points left buy it at 1");
+    assert.equal(buy("Pełna garść"), true, "two points do not buy it at 3");
+    const dots = eye().querySelector(".character-branch-dots");
+    assert.equal(dots.getAttribute("role"), "img");
+    assert.equal(dots.getAttribute("aria-label"), "stopnie 1 z 3");
+    assert.deepEqual(linesOf(tileOf(page.root, "Obchód")), [
+      "Obchód",
+      "○",
+      "Zbiera do 12 sztuk bez losowania przez 40 minut",
+      "cena 3",
+    ]);
+    await inAct(() => screen.update(propsOf(gatheringAt(160, { keenEye: 3 }))));
+    assert.deepEqual(linesOf(eye()), [
+      "Wprawne oko",
+      "●●●",
+      "Większa szansa zebrania przedmiotu",
+      "teraz 85 %",
+    ]);
+  });
+});
+
+// Catches a tier above the level drawn as a reached one, a greyed tier whose heading, the reason, is
+// greyed too, words of what a further level opens that cannot be read, „Kup” active there although
+// the points are enough, and a tier still greyed once the level reaches it.
+test("a tier the level does not reach is greyed with its heading as the reason, its description, value and price still in text-secondary and its „Kup” inactive, until the level reaches it", async () => {
+  // decision: D-199 "The branches of an open tree stand as tiles in tiers, one tier after another from the lowest, each under the heading „od poziomu {n}” with the level of the tier (D-496), and a tier that the character's level of the skill does not reach is greyed with that heading as its reason, the „Kup” of its branches disabled (D-494)."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const rolesOf = (name) => {
+      const tile = tileOf(page.root, name);
+      const heading = tile.closest(".character-tier").querySelector("h4");
+      return [
+        heading,
+        ...all(tile, ".character-branch-name, .character-branch-dots, p"),
+      ].map((element) => computed(element, "color"));
+    };
+    assert.deepEqual(rolesOf("Zwinne palce"), [
+      "var(--text-secondary)",
+      "var(--text-disabled)",
+      "var(--text-disabled)",
+      "var(--text-secondary)",
+      "var(--text-secondary)",
+      "var(--text-secondary)",
+    ]);
+    const reached = [
+      "var(--text-label)",
+      "var(--text-strong)",
+      "var(--text)",
+      "var(--text-secondary)",
+      "var(--text)",
+      "var(--text-secondary)",
+    ];
+    assert.deepEqual(rolesOf("Wprawne oko"), reached);
+    const nimble = () => buttonLabelled(page.root, "Kup: Zwinne palce");
+    assert.equal(nimble().disabled, true, "three points, but level 4 of 6");
+    // 450 practice reaches five thresholds: level 6.
+    await inAct(() => screen.update(propsOf(gatheringAt(450, {}))));
+    assert.deepEqual(rolesOf("Zwinne palce"), reached);
+    assert.equal(nimble().disabled, false);
   });
 });

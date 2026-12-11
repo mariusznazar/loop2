@@ -76,14 +76,19 @@ export type RunView = Pick<
 
 /**
  * The nature energy a kind of action costs a character of `skills`, from the actions' data; 0 for one
- * that costs none. „Otul” costs 5 less for each rank of „Tańsza otulina” (D-379), never below 0; no other
- * spell is changed by a branch.
+ * that costs none. „Otul” costs 5 less for each rank of „Tańsza otulina” (D-379); a spell that a
+ * „tańszy czar” branch names costs the amount of that branch less for each rank (D-497), and only
+ * while the action is open to the character, so a branch that acts on the action of another branch
+ * gives nothing before that branch is bought. Never below 0.
  */
 function energyPrice(kind: Action["kind"], skills: CharacterSkills): number {
   const price = (ACTIONS[kind] as ActionDef).natureEnergy ?? 0;
-  return kind === "wrap"
-    ? Math.max(0, price - skillBonus(skills, "wrapEnergy"))
-    : price;
+  if (kind === "wrap")
+    return Math.max(0, price - skillBonus(skills, "wrapEnergy"));
+  const cheaper = branchActionAvailable(skills, kind)
+    ? skillBonus(skills, "spellEnergy", kind)
+    : 0;
+  return Math.max(0, price - cheaper);
 }
 
 /** The nature energy an action costs a character of `skills`; 0 for an action that costs none. */

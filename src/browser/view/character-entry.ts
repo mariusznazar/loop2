@@ -5,7 +5,7 @@
  */
 import { putOnPiece, takeOffPiece } from "../sim/gear.js";
 import { stopLoop } from "../sim/loop.js";
-import { buyBranch } from "../sim/skills.js";
+import { buyBranch, takeBackBranch } from "../sim/skills.js";
 import { createCharacterScreen } from "./character-screen.js";
 import type { ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
@@ -37,10 +37,16 @@ export function createCharacterEntry(
         characterId,
       });
       const character = createCharacterScreen({
-        // A bought rank does not catch up time: the screen draws what the state holds (D-04).
+        // A bought rank does not catch up time: the screen draws what the state holds (D-409).
         onBuy(branch) {
           store.actWithoutCatchUp((take) =>
             take(buyBranch(store.get(), characterId, branch)),
+          );
+        },
+        // A take-back does not catch up time either (D-409); the game refuses it where it refuses a purchase.
+        onTakeBack(branch) {
+          store.actWithoutCatchUp((take) =>
+            take(takeBackBranch(store.get(), characterId, branch)),
           );
         },
         onStop() {

@@ -29,7 +29,13 @@ import { checkProgram, ProgramCheckError } from "./programs.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
-import { branchActionAvailable, skillProgress, targetItem } from "./skills.js";
+import {
+  branchActionAvailable,
+  branchRank,
+  skillProgress,
+  targetItem,
+  tierReached,
+} from "./skills.js";
 import { wrapMost } from "./spells.js";
 import { pieceCount } from "./trip.js";
 import {
@@ -128,9 +134,12 @@ import type {
  * character has completed itself and, in a manual map run, whether its character had completed the map
  * when it started (D-489, D-490, D-214, D-206). Version 21 holds the conditions of a program rule and of
  * a rule group as one condition or a list of conditions with one connective, brackets among them, and
- * „Mam co najmniej” among the conditions (D-491, D-376, D-206).
+ * „Mam co najmniej” among the conditions (D-491, D-376, D-206). Version 22 holds the count of the acts
+ * that erase a character's judgings, `judgingResets`: the shape of the character holds it (D-463). It
+ * rises too because the tiers and the numbers of the dodge branches change what the rules make, so an
+ * old document describes a game the rules no longer make (D-206).
  */
-export const SAVED_GAME_VERSION = 21;
+export const SAVED_GAME_VERSION = 22;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -460,7 +469,8 @@ function practice(value: unknown, mapId?: MapId): Practice {
 /**
  * A character's skills (D-191): only skills its archetype predisposes it to, each its practice and
  * the ranks bought of branches of its own tree, each rank from 1 up to the branch's prices, bought
- * only in a tree the Understanding holds, and no more points spent than the practice's levels gave.
+ * only in a tree the Understanding holds, no more points spent than the practice's levels gave, and
+ * only at the level of its branch's tier, which the practice of the same record reaches (D-494).
  */
 function characterSkills(
   value: unknown,
@@ -490,6 +500,8 @@ function characterSkills(
   }
   for (const id of Object.keys(skills) as SkillId[])
     if (skillProgress(skills, id).points < 0) refuse();
+  for (const id of Object.keys(BRANCHES) as BranchId[])
+    if (branchRank(skills, id) > 0 && !tierReached(skills, id)) refuse();
   return skills;
 }
 
@@ -597,7 +609,7 @@ function resurrectionUses(
  * next returns. The chest's counts of the kinds kept piece by piece are the pieces it keeps of them.
  * Each character holds its gear and the pieces of it, which agree with the gear's slots, the slots of
  * the data the player changed, each once, which the game reads against the earning loops once it has
- * read them, the count of its gear changes, a safe integer from 0 (D-463), and the blows lost by each
+ * read them, the count of its judging resets, a safe integer from 0 (D-463), and the blows lost by each
  * kind of weapon counted in pieces, below the limit of blows its data give (D-145). The maps a
  * character completed are maps of the data, each once, which the game reads against its solved maps
  * once it has read them.
@@ -626,7 +638,7 @@ function team(
       "gear",
       "gearPieces",
       "changedSlots",
-      "gearChanges",
+      "judgingResets",
       "wear",
       "completedMaps",
     ]);
@@ -648,7 +660,7 @@ function team(
       gear: held,
       gearPieces: heldPieces,
       changedSlots: uniqueOf(character.changedSlots, GEAR_SLOTS),
-      gearChanges: count(character.gearChanges),
+      judgingResets: count(character.judgingResets),
       wear: wear(character.wear),
       completedMaps: uniqueOf(character.completedMaps, MAPS),
     };
@@ -879,7 +891,7 @@ const WRAPS: {
 /**
  * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to those a landing „Otul”
  * gives the map run's character, `skills` being its skills, the minutes of the spell's data and of
- * each rank of „Dłuższa otulina” it bought; or its whole blows left, from 1 up to those of „Druga
+ * each rank of „Dłuższa otulina” and „Trwała otulina” it bought; or its whole blows left, from 1 up to those of „Druga
  * skóra”, which a character that did not buy it has none of; each form with its own key alone. A map
  * run keeps the skills of its start (D-200), so every Otulina the game casts in it stands within them.
  * On a map `mapId` that suppresses „Otul” there is none, since only „Otul” gives one (D-120).
@@ -1042,7 +1054,8 @@ function takesTurns(acted: Action): boolean {
  * „Podmuch” and „Zawierucha” (D-144), deal 0, and the mark of a broken weapon, which only a strike
  * makes (D-145). An action a branch opens was carried out by a character that bought the branch,
  * `skills` being the skills of the map run's character, and no action whose pair the map `mapId` of
- * the map run suppresses was carried out there (D-120).
+ * the map run suppresses was carried out there (D-120). A turn of „Odskocz” deals damage above 0 only
+ * where the map run's character bought a rank of „Kontra” (D-144); the amount is not compared with the ranks.
  */
 function characterAction(
   value: unknown,
@@ -1073,6 +1086,12 @@ function characterAction(
       healsInCombat(acted.kind) ||
       spellWithoutDamage(acted)) &&
     damage !== 0
+  )
+    refuse();
+  if (
+    acted.kind === "dodge" &&
+    damage > 0 &&
+    branchRank(skills, "counter") === 0
   )
     refuse();
   const broke = flag(read.broke);

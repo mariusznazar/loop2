@@ -1207,10 +1207,10 @@ Katalog (D-325) stoi w jednej kolumnie, od góry:
 
 ### The screen Wiedza
 
-- **Decision:** D-416 · D-487 · D-363 · D-280 · D-281 · D-282 · D-291 · D-199 · D-200 · D-44 · D-39 · D-40 · D-43 · D-396
+- **Decision:** D-416 · D-487 · D-363 · D-280 · D-281 · D-282 · D-291 · D-199 · D-200 · D-44 · D-39 · D-40 · D-43 · D-396 · D-496
 - **Invariant:** none
-- **Good:** Nagłówek „Wiedza” w `text-strong` nad dwoma obszarami; „Czynności · 18” w `text-label` nad rzeczami w dwóch kolumnach w układzie komputera i przy 360 px, a w sześciu w oknie układu telefonu szerokim na 1100 px, każda z ikoną w kolorze nazwy; wiersz drzewa na całą szerokość obszaru, pod cienką linią w `divider`, ze zwijakiem „▸” na początku, nazwą „Eksploracja” w `text-strong` i „3 gałęzie” w `text-secondary` przy prawym brzegu; po rozwinięciu gałąź „Długi krok · 3 stopnie” z „1 · 1 · 2 pkt” w kolumnie po prawej, pod nią „Krótsze przejście między polami” w `text-secondary`, a pod opisem linia stopni: „bez gałęzi” nad „5 min”, „I · 1 pkt” nad „3 min”, „II · 1 pkt” nad „1 min” i „III · 2 pkt” nad „1 min”; „Zwiad · 1 stopień” z samym opisem i „3 pkt”.
-- **Bad:** Przy drzewie albo gałęzi poziom, wprawa, punkty do wydania, kupiony stopień, „teraz → po kupnie” albo „Kup”; zdanie w obszarze, który nie ma jeszcze rzeczy; obszar „Umiejętności” przed pierwszym poznanym drzewem; nazwa rzeczy bez jej ikony; rzeczy Zrozumienia w jednej kolumnie; wiersz drzewa jako przycisk z ramką szeroki na swój napis albo rozwijany tylko zwijakiem; zwijak jako osobna kontrolka zamiast wspólnego przycisku; linia stopni schowana w układzie telefonu albo stopień przecięty między dwie linie; linia stopni przy „Zwiad”, „Obchód”, „Czysty płomień” albo „Ucisk”.
+- **Good:** Nagłówek „Wiedza” w `text-strong` nad dwoma obszarami; „Czynności · 18” w `text-label` nad rzeczami w dwóch kolumnach w układzie komputera i przy 360 px, a w sześciu w oknie układu telefonu szerokim na 1100 px, każda z ikoną w kolorze nazwy; wiersz drzewa na całą szerokość obszaru, pod cienką linią w `divider`, ze zwijakiem „▸” na początku, nazwą „Eksploracja” w `text-strong` i „4 gałęzie” w `text-secondary` przy prawym brzegu; po rozwinięciu gałąź „Długi krok · 2 stopnie · od poziomu 2” z „1 · 2 pkt” w kolumnie po prawej, pod nią „Krótsze przejście między polami” w `text-secondary`, a pod opisem linia stopni: „bez gałęzi” nad „5 min”, „I · 1 pkt” nad „3 min” i „II · 2 pkt” nad „1 min”; „Zwiad · 1 stopień · od poziomu 5” z samym opisem i „3 pkt”.
+- **Bad:** Przy drzewie albo gałęzi poziom postaci, wprawa, punkty do wydania, kupiony stopień, „teraz → po kupnie” albo „Kup”; gałąź rzędu wyższego niż pierwszy bez „od poziomu {n}” albo z poziomem postaci w miejscu poziomu rzędu z danych; zdanie w obszarze, który nie ma jeszcze rzeczy; obszar „Umiejętności” przed pierwszym poznanym drzewem; nazwa rzeczy bez jej ikony; rzeczy Zrozumienia w jednej kolumnie; wiersz drzewa jako przycisk z ramką szeroki na swój napis albo rozwijany tylko zwijakiem; zwijak jako osobna kontrolka zamiast wspólnego przycisku; linia stopni schowana w układzie telefonu albo stopień przecięty między dwie linie; linia stopni przy „Zwiad”, „Obchód”, „Czysty płomień” albo „Ucisk”.
 
 Ekran Wiedza (`#/wiedza`, D-416, D-281) ma nagłówek „Wiedza” i pod nim dwa obszary, każdy
 osobny (D-282): po lewej Zrozumienie, po prawej drzewa umiejętności. Nagłówek jest w
@@ -1263,8 +1263,11 @@ between them).
   telefonu zwijak trzyma cel dotyku jak każdy przycisk, a wiersz rozwija się dotknięciem
   w dowolnym miejscu.
 - Gałąź rozwiniętego drzewa stoi pod wierszem, wcięta: w pierwszej linii nazwa w `text-strong`
-  i „· {n} stopni” w `text-label`, a ceny wszystkich stopni po kolei, „1 · 1 · 2 pkt”, w `text`
-  w osobnej kolumnie po prawej, jak w starym Loopie; pod nazwą opis w `text-secondary`.
+  i „· {n} stopni” w `text-label`, a przy gałęzi rzędu wyższego niż pierwszy dalej w tej samej
+  linii „· od poziomu {n}” w `text-label` (D-496), gdzie {n} to poziom rzędu z danych gry, nie
+  poziom postaci; gałąź pierwszego rzędu tego dopisku nie ma. Ceny wszystkich stopni po kolei,
+  „1 · 1 · 2 pkt”, stoją w `text` w osobnej kolumnie po prawej, jak w starym Loopie; pod nazwą
+  opis w `text-secondary`.
 - Gałąź, której dane dają liczbę, ma pod opisem linię stopni (D-416), w obu układach: najpierw
   „bez gałęzi” nad wartością bez żadnego stopnia, potem każdy stopień po kolei, jego numer
   rzymski i „· {cena} pkt” nad wartością, którą daje — numer i „bez gałęzi” w `text-label`, cena
@@ -1272,8 +1275,9 @@ between them).
   który się nie łamie w środku; linia łamie się między stopniami, gdy obszar jest za wąski, i stoi
   wtedy w kilku rzędach stopni. Gałąź, której dane liczby nie dają, ma sam opis i ceny, bez linii
   stopni.
-- Ekran nie pokazuje poziomu, wprawy, punktów do wydania, kupionych stopni ani „Kup” i niczego
-  w grze nie zmienia (D-416); kupuje się na ekranie Postać (D-200). Linia stopni bierze liczby
+- Ekran nie pokazuje poziomu postaci, wprawy, punktów do wydania, kupionych stopni ani „Kup” i
+  niczego w grze nie zmienia (D-416); kupuje się na ekranie Postać (D-200). „od poziomu {n}” przy
+  gałęzi to poziom rzędu z danych gry, a nie poziom postaci. Linia stopni bierze liczby
   z tych samych danych gry co podgląd „teraz → po kupnie” ekranu Postać, ale nie ma słów „teraz”,
   „po kupnie” ani strzałki, bo nie mówi o żadnej postaci.
 - Ekran mieści się przy obszarze strony 360 px bez przewijania w bok i bez napisu poza ramką,
@@ -1283,10 +1287,10 @@ between them).
 
 ### The screen Postać
 
-- **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
+- **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396
 - **Invariant:** none
-- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text` i pod nim odnośnikiem „Wybierz mapę →” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku dziewięciu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki, czapki z włókna na kafelku „Głowa” i toporka na kafelku pierwszej kieszeni — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` cztery wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`.
-- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; „Wybierz mapę →” w ramce postaci w przejściu albo w pętli, nad linią zatrzymanej pętli albo jako przycisk; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie.
+- **Good:** Nad oboma blokami „← Siedziba” w `text-label`, bez podkreślenia, a pod kursorem na `highlight`; lewy blok z imieniem w `text-strong` u góry, pod nim „pokolenie 2”, znaczek maga i „Mag żywiołów” w `text-secondary`, pod nimi ramka z „W obozie” w `text` i pod nim odnośnikiem „Wybierz mapę →” w `text`, a pod ramką sekcja „Wyposażenie” z nagłówkiem w `text-label`: ludzik dwa razy większy niż na pasie obozu, na płaskim tle bloku, pośrodku dziewięciu kwadratowych kafelków — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` — tłuka na kafelku ręki głównej, tarczy ze skóry na kafelku drugiej ręki, czapki z włókna na kafelku „Głowa” i toporka na kafelku pierwszej kieszeni — i z bladymi nazwami miejsc w `text-label` na pustych, a pod kafelkami w `text` cztery wiersze, „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej”; po dotknięciu kafelka ręki jego ramka w `selected`, a pod kafelkami, pod wierszami zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` i komórki wyboru: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami — „Tłuk — 19/19 ciosów, 11 obrażeń” i „Tłuk — 25/27 ciosów, 17 obrażeń” — w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli nad kafelkami „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w prawym bloku wiersz drzewa „▸ Eksploracja · poziom 4 · pasek · 100 / 200 · 3 pkt” z paskiem o torze w `text-disabled` i wypełnieniu w `text`, „3 pkt” w `text-strong`, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`; pod rozwiniętym drzewem nagłówek „od poziomu 4” w `text-label` i pod nim obok siebie dwa kafelki w ramkach, a przy rzędzie, do którego postać nie doszła, nagłówek „od poziomu 6” w `text-secondary` i kafelek w przerywanej ramce z wyszarzoną nazwą, opisem do przeczytania i nieczynnymi „Kup” i „Cofnij”.
+- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na `panel` prawie nie widać; „+1 pkt czeka w pętli” na zielono; ramka z nagłówkiem albo z przyciskiem innym niż „Zatrzymaj”; „Wybierz mapę →” w ramce postaci w przejściu albo w pętli, nad linią zatrzymanej pętli albo jako przycisk; ludzik obok imienia u góry lewego bloku albo w wielkości ludzika z pasa obozu; ludzik na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; sekcja „Wyposażenie” w prawym bloku nad „Umiejętnościami”; ekran w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte i kafelek wybrany przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” w lewym bloku zamiast nad oboma, jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie; gałęzie drzewa jako jedna lista bez nagłówków rzędów albo jako rysowane drzewo z węzłami i liniami; „−” i „+” zamiast „Cofnij” i „Kup”; „Cofnij” tylko przy gałęzi z kupionym stopniem; rząd, do którego postać nie doszła, ukryty albo wyszarzony razem ze swoim nagłówkiem.
 
 Ekran Postać (`#/postac/{n}`, D-281) ma dwa obszary, każdy osobny (D-282), i każdy stoi w bloku
 `screen-area`, jak kolumny ekranów Siedziba, Mapy, Wiedza i Przejście: na tle `panel` z cienką ramką
@@ -1445,7 +1449,8 @@ wtedy nad „Umiejętnościami” prawego.
 - Prawy obszar: nagłówek „Umiejętności” w `text-label`; obszaru nie ma, póki gracz nie zna żadnego
   drzewa (D-199). Tylko przy postaci przejścia ręcznego, które stoi w grze niezakończone, pod
   nagłówkiem stoi w `text-secondary`, jako wyjaśnienie (D-40), zdanie D-287 o tym, od kiedy kupiony
-  stopień działa (D-200). Przy innej postaci zdania nie ma: „Restart” jej nie dotyczy.
+  stopień działa, a cofnięty przestaje działać (D-200, D-492). Przy innej postaci zdania nie ma:
+  „Restart” jej nie dotyczy.
 - Wiersz drzewa (D-199) w kolumnach, oddzielony od sąsiednich cienką linią w `divider`: zwijak —
   zwykły wspólny przycisk „▸”, po rozwinięciu „▾”, z nazwą drzewa jako nazwą dostępną, który mówi
   `aria-expanded` (D-44); nazwa w `text-strong`, zaraz po niej „+{n} pkt czeka w pętli” w `text`, nie
@@ -1458,9 +1463,30 @@ wtedy nad „Umiejętnościami” prawego.
   a klawiatura dochodzi do zwijaka, który robi to samo Enterem albo Spacją, jak każdy przycisk. Stany
   zwijaka podaje reguła States of shared controls: error, empty i loading go nie dotyczą, bo nie ma
   wpisu, listy i nie czeka na serwer. Każde wejście na ekran zaczyna ze zwiniętymi drzewami.
-- Gałąź rozwiniętego drzewa: jej słowa w `text` i „Kup” jako zwykły wspólny przycisk, wyłączony, gdy
-  brak punktów, gałąź jest pełna albo przejście ręczne trwa, ani nie czekając w pauzie, ani się nie
-  skończywszy (D-199, D-200); przy przejściu, które czeka albo się skończyło, „Kup” działa (D-287).
+- Gałęzie rozwiniętego drzewa stoją pod jego wierszem jako kafelki w rzędach (D-199, D-496): rząd za
+  rzędem od najniższego poziomu, każdy pod nagłówkiem „od poziomu {n}” w `text-label`, jak nazwa
+  sekcji (D-40). W rzędzie kafelki stoją obok siebie, tyle, ile zmieści obszar, w kolumnach równej
+  szerokości, wspólnych dla rzędów, i są w jednym rzędzie równej wysokości; w układzie telefonu stoją
+  jeden pod drugim. Kafelek to blok obrysowany cienką linią w `divider`, nie kontrolka: nazwa gałęzi
+  w `text-strong`, obok niej kropki stopni w `text`, kupione „●” i niekupione „○”, które czytnik
+  ekranu czyta jako „stopnie {r} z {m}”; opis z danych w `text-secondary`; przy gałęzi-liczbie
+  „teraz {wartość} → po kupnie {wartość}” w `text`, a przy kupionej w pełni sama „teraz {wartość}”;
+  „cena {c}” w `text-secondary`, póki jest następny stopień; na dole dwa zwykłe wspólne przyciski,
+  „Kup” i „Cofnij” (D-199, D-492). Słowa łamią się w kafelku, a nic nie wychodzi poza jego ramkę.
+- Rząd, do którego poziom drzewa nie sięga (D-494), jest wyszarzony, a jego nagłówek jest powodem:
+  nagłówek w `text-secondary`, jak powód wyszarzonej komórki wyboru, ramki kafelków przerywane
+  i w `text-disabled`, nazwa i kropki w `text-disabled`, a opis, „teraz → po kupnie” i cena
+  w `text-secondary`, bo `text-disabled` nie ma kontrastu, przy którym da się je przeczytać (D-42),
+  a gracz ma widzieć, co otworzy dalszy poziom.
+- „Kup” jest wyłączone, gdy brak punktów, gałąź jest pełna, poziom drzewa nie sięga jej poziomu
+  (D-494) albo przejście ręczne trwa, ani nie czekając w pauzie, ani się nie skończywszy (D-199,
+  D-200); przy przejściu, które czeka albo się skończyło, „Kup” działa (D-287). „Cofnij” stoi przy
+  każdej gałęzi, także przy takiej, której stopnia nie kupiono, i jest wyłączone przy gałęzi bez
+  kupionego stopnia oraz wszędzie tam, gdzie gra odmawia kupna (D-200): zdejmuje ostatni kupiony
+  stopień i zwraca punkty, których ten stopień kosztował, bez innego kosztu. Gdy „Kup” albo
+  „Cofnij” z fokusem klawiatury po naciśnięciu samo się wyłącza, fokus przechodzi na drugi przycisk
+  tego kafelka. W układzie telefonu „Kup” i „Cofnij” trzymają cel dotyku `--touch-target-min`, a nic
+  nie przewija się w bok.
 - Ekran nie wnosi nowej roli, wartości tokenu ani znaczenia roli.
 
 ### Program editor

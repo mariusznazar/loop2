@@ -1,6 +1,6 @@
 // The screen Wiedza (D-416, D-281, D-282) on jsdom through tests/view/page-document.mjs (D-264): which
 // elements the screen builds, what it shows of the Understanding and of the data, which trees stand
-// folded and open, and that it shows no level and offers no buying. Real keys, focus and the layout of
+// folded and open, and that it shows no level of a character and offers no buying. Real keys, focus and the layout of
 // the two areas are the browser check's (D-88); the fold at the start of a tree's row is a native
 // button, which a browser presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -213,9 +213,9 @@ test("the right area lists the known trees in the order of the data, each folded
         row.querySelector(".knowledge-tree-branches").textContent,
       ]),
       [
-        ["Eksploracja", "3 gałęzie"],
-        ["Zbieranie małych przedmiotów", "3 gałęzie"],
-        ["Kopanie", "1 gałąź"],
+        ["Eksploracja", "4 gałęzie"],
+        ["Zbieranie małych przedmiotów", "4 gałęzie"],
+        ["Kopanie", "2 gałęzie"],
       ],
     );
     assert.deepEqual(
@@ -272,20 +272,26 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         ],
       },
       {
-        head: "Pełna garść · 1 stopień",
+        head: "Pełna garść · 1 stopień · od poziomu 4",
         costs: "3 pkt",
         description: "Więcej sztuk przy udanym zbieraniu",
         steps: ["bez gałęzi 1 szt.", "I 2 szt. · 3 pkt"],
       },
       {
-        head: "Obchód · 1 stopień",
+        head: "Obchód · 1 stopień · od poziomu 4",
         costs: "3 pkt",
         description: "Zbiera do 12 sztuk bez losowania przez 40 minut",
         steps: [],
       },
+      {
+        head: "Zwinne palce · 2 stopnie · od poziomu 6",
+        costs: "1 · 1 pkt",
+        description: "Krótsze zbieranie",
+        steps: ["bez gałęzi 10 min", "I 8 min · 1 pkt", "II 6 min · 1 pkt"],
+      },
     ]);
     await press(rowNamed(page.root, "Eksploracja"));
-    assert.equal(all(page.root, ".knowledge-branch").length, 6, "both open");
+    assert.equal(all(page.root, ".knowledge-branch").length, 8, "both open");
     await press(gathering);
     assert.equal(gathering.getAttribute("aria-expanded"), "false");
     assert.deepEqual(branchesOf(page.root), [
@@ -301,28 +307,56 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         ],
       },
       {
-        head: "Długi krok · 3 stopnie",
-        costs: "1 · 1 · 2 pkt",
+        head: "Długi krok · 2 stopnie · od poziomu 2",
+        costs: "1 · 2 pkt",
         description: "Krótsze przejście między polami",
-        steps: [
-          "bez gałęzi 5 min",
-          "I 3 min · 1 pkt",
-          "II 1 min · 1 pkt",
-          "III 1 min · 2 pkt",
-        ],
+        steps: ["bez gałęzi 5 min", "I 3 min · 1 pkt", "II 1 min · 2 pkt"],
       },
       {
-        head: "Zwiad · 1 stopień",
+        head: "Zwiad · 1 stopień · od poziomu 5",
         costs: "3 pkt",
         description: "Odkrywa również sąsiednie pola",
         steps: [],
       },
+      {
+        head: "Czujny krok · 1 stopień · od poziomu 7",
+        costs: "1 pkt",
+        description: "Jeszcze krótsza eksploracja",
+        steps: ["bez gałęzi 0 min skrócenia", "I 4 min skrócenia · 1 pkt"],
+      },
     ]);
     assert.equal(
       all(page.root, ".knowledge-branch .knowledge-steps").length,
-      2,
+      3,
       "no line of steps under Zwiad",
     );
+  });
+});
+
+// Catches a branch of a higher tier with no „od poziomu {n}” in its first line, the level written in
+// place of the tier of the data, a branch of the first tier given the words, and the words put in
+// the description or the line of steps instead of the first line.
+test("a branch of a tier above the first reads „od poziomu {n}” after its steps in its first line, and the first tier reads none", async () => {
+  // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
+  await withPage(async (page) => {
+    await mount(page, stateKnowing({ trees: ["smallItemGathering"] }));
+    await press(rowNamed(page.root, "Zbieranie małych przedmiotów"));
+    const heads = branchesOf(page.root).map((branch) => [
+      branch.head,
+      branch.description,
+    ]);
+    assert.deepEqual(heads, [
+      ["Wprawne oko · 3 stopnie", "Większa szansa zebrania przedmiotu"],
+      [
+        "Pełna garść · 1 stopień · od poziomu 4",
+        "Więcej sztuk przy udanym zbieraniu",
+      ],
+      [
+        "Obchód · 1 stopień · od poziomu 4",
+        "Zbiera do 12 sztuk bez losowania przez 40 minut",
+      ],
+      ["Zwinne palce · 2 stopnie · od poziomu 6", "Krótsze zbieranie"],
+    ]);
   });
 });
 
@@ -344,11 +378,17 @@ test("the line of steps writes the unit in the form of each value: 3 and 4 obra�
           "II 5 obrażeń · 1 pkt",
         ],
         [
+          "bez gałęzi 0 obrażeń mniej",
+          "I 2 obrażenia mniej · 2 pkt",
+          "II 4 obrażenia mniej · 2 pkt",
+        ],
+        [
           "bez gałęzi 4 ciosy",
           "I 6 ciosów · 1 pkt",
           "II 8 ciosów · 1 pkt",
           "III 10 ciosów · 1 pkt",
         ],
+        ["bez gałęzi 10 min", "I 7 min · 2 pkt", "II 4 min · 3 pkt"],
       ],
     );
   });
@@ -389,7 +429,7 @@ test("an open tree stays open when the game state is drawn again, and a screen b
 // Catches a level, practice, points, a rank bought or a button of buying drawn on the screen, and a
 // control other than the folds of the trees; and a draw that writes anything into the game state.
 test("the screen shows no level, practice, points or buying, and changes nothing in the game state", async () => {
-  // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read, with no levels and no buying"
+  // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read, with no level of a character and no buying"
   await withPage(async (page) => {
     const base = createCharacter(withEdgeSolved(newGame()), "Ala").state;
     const [character] = base.team.characters;
@@ -415,7 +455,8 @@ test("the screen shows no level, practice, points or buying, and changes nothing
     const before = JSON.stringify(state);
     await mount(page, state);
     for (const row of rowsOf(page.root)) await press(row);
-    const shown = page.root.textContent;
+    // The tier of a branch, „od poziomu {n}”, is the data's and may stand; a level of the character may not.
+    const shown = page.root.textContent.replace(/od poziomu \d+/g, "");
     for (const word of ["poziom", "wprawa", "punkty", "Kup", "→", "kupion"])
       assert.ok(!shown.includes(word), `no "${word}" on the screen`);
     assert.equal(all(page.root, "button").length, 2, "only the folds of trees");

@@ -21,10 +21,10 @@ const STRONGER_FULL = {
 };
 /** The skills with the bought branch „Zawierucha”: 30 practice give the 3 points it costs. */
 const GALE = { gustSpell: { practice: 30, ranks: { galeOpening: 1 } } };
-/** „Druga skóra” with the two ranks of „Zwinny odskok”, whose dodge takes the wolf's 7 whole. */
+/** „Druga skóra” with the rank of „Zwinny odskok”, whose dodge takes 6 of the wolf's 7. */
 const SECOND_SKIN_DODGING = {
   wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
-  dodging: { practice: 15, ranks: { agileDodge: 2 } },
+  dodging: { practice: 15, ranks: { agileDodge: 1 } },
 };
 
 /**
@@ -228,7 +228,7 @@ test("a second „Zawierucha” sets the lost turns back to two, and each lost t
   assert.equal(result.practice.gustSpell, 3);
 });
 
-test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brought to 0 counted, and Otulina takes no damage off", () => {
+test("with „Druga skóra” the third bite breaks Otulina, a bite the dodge and the shield brought to 0 counted, and Otulina takes no damage off", () => {
   // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows"
   // decision: D-141 "The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there."
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”"
@@ -237,15 +237,22 @@ test("with „Druga skóra” the third bite breaks Otulina, a bite a dodge brou
     skills: SECOND_SKIN_DODGING,
     wrap: { kind: "lasting", blowsLeft: 3 },
   });
+  // A shield of 2 in the second hand takes 2 of the first bite and the 1 the dodge of 6 leaves.
+  run.character.gear.secondHand = "hideShield";
+  run.character.gearPieces.secondHand = {
+    kind: "hideShield",
+    numbers: { reduction: 2, blows: 20 },
+    wear: 0,
+  };
 
   const result = resolveCombat(run, "wolf", program);
 
   assert.deepEqual(
     result.exchanges.slice(0, 3).map((exchange) => exchange.creatureAction),
     [
-      { kind: "strike", damage: 7, characterHealth: 93 },
-      { kind: "strike", damage: 0, characterHealth: 93 },
-      { kind: "strike", damage: 0, characterHealth: 93 },
+      { kind: "strike", damage: 5, characterHealth: 95 },
+      { kind: "strike", damage: 0, characterHealth: 95 },
+      { kind: "strike", damage: 0, characterHealth: 95 },
     ],
   );
   assert.equal(result.wrap, null);

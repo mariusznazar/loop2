@@ -210,8 +210,8 @@ test("an encounter loaded from a saved game reads the same words, the character'
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // Ala bought „Rozbłysk”, so that the saved result may say the character acted first, and „Zawierucha”,
   // so that it may hold the turns the wolf lost to it (D-140).
-  const bought = { practice: 70, ranks: { firstBlow: 1 } };
-  const gale = { practice: 30, ranks: { galeOpening: 1 } };
+  const bought = { practice: 130, ranks: { firstBlow: 1 } };
+  const gale = { practice: 55, ranks: { galeOpening: 1 } };
   const state = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
   const sent = send(
     {

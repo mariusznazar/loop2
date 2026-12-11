@@ -2,9 +2,10 @@
 // its practice from each pair, its entry into the Understanding with „Wytwórz”, and the numerical
 // branches that shorten „Opatrz” or raise what a bandage gives back. Expectations come from D-193
 // (one practice per action that ends in effect), D-195 (a tree enters with the first pair it grows),
-// D-120 (an archetype opens character skills through the pairs), D-374 (the floor of one minute) and
-// D-379 (the thresholds, effects and prices of the tree), in foundations/decisions.md. The numbers of
-// the bandage's row are read from the data (D-82); every other number is written out here.
+// D-120 (an archetype opens character skills through the pairs), D-374 (the floor of one minute),
+// D-495 (the thresholds of the tree) and D-379 (its effects and prices), in foundations/decisions.md.
+// The numbers of the bandage's row are read from the data (D-82); every other number is written out
+// here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -103,7 +104,7 @@ function afterOne(run) {
 }
 
 test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the bandage and of „Ucisk” with every target, and holds its thresholds and name", () => {
-  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice: „Zbieranie małych przedmiotów” at 30, 80, 160, 280 and 450; „Wytwarzanie ogniska” at 20, 55, 110 and 190; „Rzucanie czaru Płomyk” at 2, 6 and 14; „Eksploracja” at 15, 45, 100 and 200; „Walka bronią jednoręczną” at 15, 40, 100 and 300; „Kopanie” at 10 and 30; „Unik przed ciosem” at 4 and 15; „Jedzenie” at 15, 40 and 80; „Opatrywanie małych ran” at 10, 28, 60 and 110"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
   assert.equal(SKILLS.tending.name, "Opatrywanie małych ran");
@@ -115,13 +116,16 @@ test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the banda
     { action: "tend", item: "poultice" },
     { action: "pressure" },
   ]);
-  assert.deepEqual(SKILLS.tending.thresholds, [10, 28, 60, 110]);
+  assert.deepEqual(
+    SKILLS.tending.thresholds,
+    [10, 28, 60, 110, 180, 275, 400, 560, 760],
+  );
   assert.equal("revealedBy" in SKILLS.tending, false);
 });
 
 test("the elemental mage holds the tree as a predisposition", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
-  // decision: D-379 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
   assert.ok(ARCHETYPES.elementalMage.predispositions.includes("tending"));
 });
 
@@ -261,6 +265,7 @@ test("the three numerical branches carry their costs, effects, previews and the 
   // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocniejszy zwój” +5 health from every item that heals, prices 1, 1, 2; „Wprawna dłoń” −2 minutes of „Opatrz”, prices 1, 1, 2; „Szybkie gojenie” +0.05 health regained by itself in a game minute, prices 2, 3; „Ucisk”, price 1"
   assert.deepEqual(BRANCHES.strongerRoll, {
     skill: "tending",
+    tier: 1,
     name: "Mocniejszy zwój",
     description: "Leczenie przedmiotem leczy więcej.",
     costs: [1, 1, 2],
@@ -269,6 +274,7 @@ test("the three numerical branches carry their costs, effects, previews and the 
   });
   assert.deepEqual(BRANCHES.deftHand, {
     skill: "tending",
+    tier: 1,
     name: "Wprawna dłoń",
     description: "Opatrujesz szybciej.",
     costs: [1, 1, 2],
@@ -277,6 +283,7 @@ test("the three numerical branches carry their costs, effects, previews and the 
   });
   assert.deepEqual(BRANCHES.quickHealing, {
     skill: "tending",
+    tier: 4,
     name: "Szybkie gojenie",
     description: "Rany schodzą same szybciej — cecha, działa zawsze.",
     costs: [2, 3],

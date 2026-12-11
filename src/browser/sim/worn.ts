@@ -63,9 +63,9 @@ export function shieldReduction(
 
 /**
  * The character after a blow of a creature reached the shield in its second hand with damage above 0
- * after the dodge (D-481): the shield one blow more worn at its piece, and broken out of its slot and
- * the game where that blow reaches its blows, with no event and no mark of the break (D-481). The very
- * character where the hand holds no shield. The character passed is not changed.
+ * after any waiting reduction (D-481): the shield one blow more worn at its piece, and broken out of its
+ * slot and the game where that blow reaches its blows, with no event and no mark of the break (D-481). The
+ * very character where the hand holds no shield. The character passed is not changed.
  */
 export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
   character: C,

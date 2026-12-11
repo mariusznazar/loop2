@@ -123,9 +123,9 @@ test("the known trees stand in the order of the data, each with its branches, th
   assert.deepEqual(
     trees.map((tree) => [tree.name, tree.branches]),
     [
-      ["Eksploracja", "3 gałęzie"],
-      ["Zbieranie małych przedmiotów", "3 gałęzie"],
-      ["Kopanie", "1 gałąź"],
+      ["Eksploracja", "4 gałęzie"],
+      ["Zbieranie małych przedmiotów", "4 gałęzie"],
+      ["Kopanie", "2 gałęzie"],
     ],
   );
   assert.deepEqual(
@@ -154,14 +154,16 @@ test("the known trees stand in the order of the data, each with its branches, th
         "Zbiera do 12 sztuk bez losowania przez 40 minut",
         "3 pkt",
       ],
+      ["Zwinne palce", "2 stopnie", "Krótsze zbieranie", "1 · 1 pkt"],
     ],
   );
   assert.deepEqual(
     trees[0].branchList.map((branch) => [branch.name, branch.costs]),
     [
       ["Wprawny krok", "1 · 1 · 1 pkt"],
-      ["Długi krok", "1 · 1 · 2 pkt"],
+      ["Długi krok", "1 · 2 pkt"],
       ["Zwiad", "3 pkt"],
+      ["Czujny krok", "1 pkt"],
     ],
   );
   assert.deepEqual(knownTrees(understanding()), []);
@@ -173,8 +175,7 @@ const stepsOf = (tree, id) =>
     (branch) => branch.id === id,
   ).values;
 
-// Catches a step whose number leaves out the floor of the data („Długi krok” below one minute), a
-// number with the computer's rounding or a decimal point („0,15”), a step left out or one too many,
+// Catches a number with the computer's rounding or a decimal point („0,15”), a step left out or one too many,
 // the prices in another order than the steps, a numeral that does not count the steps, and a line of
 // numbers for a branch whose data give none.
 test("a branch with a number gives its value with no step bought and each step in turn with its value and price, and a branch without one gives none", () => {
@@ -189,13 +190,12 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "III", value: "85 %", price: "1 pkt" },
     ],
   });
-  // Długi krok: 5 min and −2 a step, never below 1 min, prices 1 · 1 · 2.
+  // Długi krok: 5 min and −2 a step, prices 1 · 2.
   assert.deepEqual(stepsOf("exploration", "longStep"), {
     without: "5 min",
     steps: [
       { numeral: "I", value: "3 min", price: "1 pkt" },
-      { numeral: "II", value: "1 min", price: "1 pkt" },
-      { numeral: "III", value: "1 min", price: "2 pkt" },
+      { numeral: "II", value: "1 min", price: "2 pkt" },
     ],
   });
   // Mocniejszy cios: 6 and +2 a step, four steps at 1 each.
@@ -230,8 +230,32 @@ test("a branch with a number gives its value with no step bought and each step i
     ["flameSpell", "cleanFlame"],
     ["exploration", "scout"],
     ["tending", "pressure"],
+    ["toolmaking", "repair"],
   ])
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
+});
+
+// Catches a branch of a higher tier with no word of its level, a branch of the first tier given one,
+// a level taken from the character instead of the tier of the data, and a level off by one.
+test("a branch of a tier above the first gives its level as „od poziomu {n}”, and a branch of the first tier gives none", () => {
+  // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
+  const tiersOf = (tree) =>
+    knownTrees(understanding({ trees: [tree] }))[0].branchList.map((branch) => [
+      branch.name,
+      branch.tier,
+    ]);
+  assert.deepEqual(tiersOf("exploration"), [
+    ["Wprawny krok", null],
+    ["Długi krok", "od poziomu 2"],
+    ["Zwiad", "od poziomu 5"],
+    ["Czujny krok", "od poziomu 7"],
+  ]);
+  assert.deepEqual(tiersOf("smallItemGathering"), [
+    ["Wprawne oko", null],
+    ["Pełna garść", "od poziomu 4"],
+    ["Obchód", "od poziomu 4"],
+    ["Zwinne palce", "od poziomu 6"],
+  ]);
 });
 
 // Catches a line of steps of „Szybki posiłek” that gives a bare number of minutes where the screen Postać
