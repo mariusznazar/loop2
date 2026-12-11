@@ -157,6 +157,12 @@
   --sheet-handle-height: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `height:4px`): the height of the handle of the sheet */
   --sheet-handle-radius: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `border-radius:2px`): the corners of the handle of the sheet */
 
+  /* The content of an item's details: its icon in a square, and the parts under the name (D-503) */
+  --item-details-icon-size: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 134 (`.itempop .hd img`, `width:40px;height:40px`): the side of the icon of an item in its details */
+  --item-details-icon-padding: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 134 (`.itempop .hd img`, `padding:5px`): the space between the icon and the frame of its square */
+  --radius-item-details-icon: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 134 (`.itempop .hd img`, `border-radius:6px`): the corners of the square of the icon in the details */
+  --item-details-part-gap: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 136 (`.itempop p`, `margin:10px 0`): over and under the description and the numbers of a piece in the details */
+
   /* Spacing scale */
   --space-2xs: 2px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
   --space-xs: 4px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
