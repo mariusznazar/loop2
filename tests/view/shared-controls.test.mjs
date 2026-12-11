@@ -2878,7 +2878,7 @@ test("the hints stand as one stack in one place, each an aside holding its text 
       const close = aside.querySelector("button");
       assert.deepEqual(attributesOf(close), {
         type: "button",
-        class: "button",
+        class: "button close",
         "aria-label": "Zamknij podpowiedź",
       });
       assert.equal(close.textContent, "✕");

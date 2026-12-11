@@ -509,9 +509,13 @@
   align-self: flex-start;
 }
 
-/* The arrows and „Usuń” of a row, the arrows and „✕” of a header, at the end of the line. */
+/*
+ * The arrows and „Usuń” of a row, the arrows and „✕” of a header, at the end of the line, each in its
+ * own height, so none is stretched to the height of what stands beside it.
+ */
 .rule-list-controls {
   display: inline-flex;
+  align-items: flex-start;
   gap: var(--space-xs);
   margin-left: auto;
 }
@@ -575,8 +579,9 @@
  * The rule panel (styleguide rule "Program editor", D-288, D-290, D-293, D-302, D-306): a block on
  * `panel` with its text in `text` and a frame of `--frame-width`, in `divider` here and in
  * `accent` where it stands as the window, by the rule below; the heading, a name, in `text-strong`; the
- * labels of its fields, the names of the groups of actions and the time beside an action in
- * `text-label`; the sentence of the copy, an explanation, in `text-secondary`. One field at a time
+ * labels of its fields and the time beside an action in `text-label`; the names of the sections of a
+ * pick headings of a group (styles.css, `group-heading`); the sentence of the copy, an explanation, in
+ * `text-secondary`. One field at a time
  * shows its pick: the cells of the pick cell control in a grid of four to a line, the conditions in
  * two (`two-columns`, the number `columnsOf` in `rule-pick.tsx` gives), and every pick in two in the
  * phone layout (the block `@media (width < 1280px)` below), the sections of the
@@ -682,7 +687,6 @@
 }
 
 .rule-panel-label,
-.rule-panel-section-name,
 .rule-panel-time {
   font-size: var(--font-size-label);
   color: var(--text-label);
@@ -701,9 +705,9 @@
   align-self: stretch;
 }
 
+/* The name of a section of a pick, a heading of a group, apart from the cells under it. */
 .rule-panel-section-name {
   margin: 0 0 var(--space-xs);
-  font-weight: var(--font-weight-body);
 }
 
 /* The sections of the conditions, which bear no names, parted by a line (D-290). */

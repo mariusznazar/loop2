@@ -139,7 +139,12 @@ export function RuleWindowTop({
             onClick={() => descriptions.set(!described)}
           />
         )}
-        <ReactButton text="✕" label="Zamknij okno" onClick={onClose} />
+        <ReactButton
+          text="✕"
+          label="Zamknij okno"
+          variant="square"
+          onClick={onClose}
+        />
       </span>
     </div>
   );
@@ -419,6 +424,7 @@ export function RuleWindowBar({
         <ReactButton
           text="↑"
           label={isRule ? "W górę" : "Grupa w górę"}
+          variant="square"
           disabled={!arrows.up}
           buttonRef={up}
           onClick={() => move(-1)}
@@ -426,6 +432,7 @@ export function RuleWindowBar({
         <ReactButton
           text="↓"
           label={isRule ? "W dół" : "Grupa w dół"}
+          variant="square"
           disabled={!arrows.down}
           buttonRef={down}
           onClick={() => move(1)}
@@ -434,6 +441,7 @@ export function RuleWindowBar({
       <ReactButton
         text={isRule ? "Usuń" : "Usuń z regułami"}
         kind="destructive"
+        variant="small"
         onClick={remove}
       />
     </div>

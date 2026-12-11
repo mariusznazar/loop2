@@ -448,6 +448,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
             <ReactButton
               text="↑"
               label="W górę"
+              variant="square"
               disabled={!arrows.up}
               buttonRef={track(`rule:${each.id}:up`)}
               onClick={() => edits.move(group, index, -1)}
@@ -456,6 +457,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
             <ReactButton
               text="↓"
               label="W dół"
+              variant="square"
               disabled={!arrows.down}
               buttonRef={track(`rule:${each.id}:down`)}
               onClick={() => edits.move(group, index, 1)}
@@ -573,6 +575,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           <ReactButton
             text="↑"
             label="Grupa w górę"
+            variant="square"
             disabled={!arrows.up}
             buttonRef={track(`group:${group.id}:up`)}
             onClick={() => edits.moveGroup(groupIndex, -1)}
@@ -581,6 +584,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           <ReactButton
             text="↓"
             label="Grupa w dół"
+            variant="square"
             disabled={!arrows.down}
             buttonRef={track(`group:${group.id}:down`)}
             onClick={() => edits.moveGroup(groupIndex, 1)}
@@ -591,6 +595,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           text="✕"
           label="Usuń grupę"
           kind="destructive"
+          variant="square"
           buttonRef={track(`group:${group.id}:remove`)}
           onClick={() => edits.removeWholeGroup(group)}
         />

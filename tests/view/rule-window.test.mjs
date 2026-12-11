@@ -560,6 +560,58 @@ test("„Usuń z regułami” of the window of a group deletes it with its rules
   });
 });
 
+// Breaks: „✕”, „↑” or „↓” of the window drawn wider than they are high, or the deletion of its bar
+// in the full size of a button.
+test("the window draws „✕”, „↑” and „↓” as squares and „Usuń” and „Usuń z regułami” of its bar small", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    await openRow(game.root, 1);
+    assert.equal(
+      buttonNamed(windowOf(game.root), "✕").className,
+      "button square",
+    );
+    assert.equal(barButton(game.root, "↑").className, "button square");
+    assert.equal(barButton(game.root, "↓").className, "button square");
+    assert.equal(
+      barButton(game.root, "Usuń").className,
+      "button destructive small",
+    );
+    await press(headerOf(game.root, 2));
+    assert.equal(
+      barButton(game.root, "Usuń z regułami").className,
+      "button destructive small",
+    );
+  });
+});
+
+// Breaks: the name of a section of a pick left in the role and size of a label, whether its element
+// lacks the class of a group heading or a rule of the panel's stylesheet still overrides it.
+test("the name of a section of the pick of actions is drawn as the heading of a group", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await openRow(game.root, 1);
+    await press(buttonNamed(windowOf(game.root), "Eksploruj"));
+    const name = windowOf(game.root).querySelector(".rule-panel-section-name");
+    assert.ok(name, "precondition: a pick with named sections stands");
+    const declared = (property) =>
+      [...style.sheet.cssRules]
+        .filter(
+          (each) =>
+            each.selectorText !== undefined &&
+            name.matches(each.selectorText) &&
+            each.style.getPropertyValue(property) !== "",
+        )
+        .at(-1)
+        ?.style.getPropertyValue(property);
+    assert.equal(declared("color"), "var(--text-strong)");
+    assert.equal(declared("font-size"), "var(--font-size-body)");
+    assert.equal(declared("font-weight"), "var(--font-weight-emphasis)");
+  });
+});
+
 // Breaks: Escape that closes the window and drops the number typed into it, the rule keeping the
 // number it held.
 test("Escape in the number field of the window confirms the number typed, closes the window and gives the focus to the row", async () => {

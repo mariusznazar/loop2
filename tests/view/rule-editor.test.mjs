@@ -854,6 +854,24 @@ test("„+ reguła” and „+ dodaj grupę” are actions of a section, and eve
   });
 });
 
+// Breaks: an arrow of a row or a header, or the „✕” of a header, drawn as a plain button wider than
+// it is high.
+test("every button of the list that carries a sign alone is a square", async () => {
+  await withPage(async (page) => {
+    await mount(page, twoGroups());
+    const classesOf = (text) =>
+      [...page.root.querySelectorAll("button")]
+        .filter((button) => button.textContent === text)
+        .map((button) => button.className);
+    assert.deepEqual(classesOf("↑"), Array(5).fill("button square"));
+    assert.deepEqual(classesOf("↓"), Array(5).fill("button square"));
+    assert.deepEqual(
+      classesOf("✕"),
+      Array(2).fill("button destructive square"),
+    );
+  });
+});
+
 test("„zwiń wszystkie” and „rozwiń wszystkie” stand only beside more than one group, every group unfolded at the start", async () => {
   // decision: D-298 "Beside the rule groups of a program that holds more than one rule group stands a plain button, „zwiń wszystkie” or „rozwiń wszystkie”, that folds or unfolds every rule group of the program"
   await withPage(async (page) => {
@@ -1932,6 +1950,13 @@ test("the actions stand in the six groups Ruch, Zbieranie, Ogień, Żywność i 
         textIn(section, ".rule-panel-section-name"),
         cellsIn(section).map(nameOf),
       ],
+    );
+    assert.deepEqual(
+      [...panel.querySelectorAll(".rule-panel-section-name")].map((name) =>
+        name.classList.contains("group-heading"),
+      ),
+      Array(6).fill(true),
+      "each name of a section is the heading of a group",
     );
     // „Zapal”, „Zasil” and „Zjedz” name only the verb at their cell, with no price; their targets and
     // prices stand in the pick of the target (D-363, D-443). „Zapal — ognisko” takes no target.

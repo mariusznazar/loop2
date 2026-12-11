@@ -284,6 +284,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="↑"
                         label={`${label}: w górę`}
+                        variant="square"
                         disabled={index === 0}
                         buttonRef={register(slot(side, index, "up"))}
                         onClick={() => move(side, index, -1)}
@@ -291,6 +292,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="↓"
                         label={`${label}: w dół`}
+                        variant="square"
                         disabled={index === list.length - 1}
                         buttonRef={register(slot(side, index, "down"))}
                         onClick={() => move(side, index, 1)}
@@ -298,6 +300,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="Usuń"
                         kind="destructive"
+                        variant="small"
                         label={`${label}: usuń przedmiot`}
                         buttonRef={register(slot(side, index, "remove"))}
                         onClick={() => remove(side, index)}
@@ -307,6 +310,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                 </ol>
                 <ReactButton
                   text="Dodaj przedmiot"
+                  variant="small"
                   label={`${label}: dodaj przedmiot`}
                   disabled={tripChoices(items, list).length === 0}
                   buttonRef={register(slot(side, "add", "add"))}
