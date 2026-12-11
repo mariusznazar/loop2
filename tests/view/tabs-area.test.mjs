@@ -22,6 +22,7 @@ import {
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { TabsArea } from "../../dist/browser/view/tabs-area.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 // The hook of React's developer tools: react-dom looks for it once, when it loads, and then hands it
 // every commit, so react-dom is loaded only after the hook stands. A case that watches the commits
@@ -163,6 +164,11 @@ test("the area under the drawing holds the tabs Kronika and Teren with Kronika p
     const { chronicle, state } = sentChronicle();
     const { container } = await draw(document, chronicle, state);
     const tabs = byClass(container, "tabs")[0];
+    assert.equal(
+      tabs.parentElement.className,
+      "tab-bar on-panel dense run-tabs-row",
+      "the shared bar of tabs, dense, on the panel of the area",
+    );
     assert.deepEqual(
       [...tabs.children].map((tab) => [
         tab.textContent,
@@ -190,6 +196,33 @@ test("the area under the drawing holds the tabs Kronika and Teren with Kronika p
     assert.equal(chronicle.snapshot().tab, "chronicle");
     assert.equal(byClass(container, "chronicle").length, 1);
     assert.equal(byClass(container, "tile-list").length, 0);
+  });
+});
+
+// D-276. Catches the area made a scroll container for the sake of a wide table, against which the
+// bar of tabs would stick in place of the window, so it would leave with the page; and a table that
+// widens the page.
+test("the table of revealed tiles scrolls to the side in a box of its own, and the area with the tabs is no scroll container", async () => {
+  // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
+  await withPage(async ({ document, window }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const { chronicle, state } = sentChronicle();
+    const { container } = await draw(document, chronicle, state);
+    container.className = "screen-area run-tabs";
+    await inAct(() => chronicle.pickTab("terrain"));
+    const scrolling = (element) => {
+      const { overflow, overflowX, overflowY } =
+        window.getComputedStyle(element);
+      return [overflow, overflowX, overflowY].filter(
+        (value) => value !== "" && value !== "visible",
+      );
+    };
+    assert.deepEqual(scrolling(container), [], "the area");
+    const box = byClass(container, "tile-list")[0].parentElement;
+    assert.equal(box.className, "run-tabs-table");
+    assert.deepEqual(scrolling(box), ["auto"]);
   });
 });
 

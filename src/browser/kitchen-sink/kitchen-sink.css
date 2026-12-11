@@ -129,6 +129,11 @@
   background-color: var(--text-strong);
 }
 
+/* A frame the made-up tabs of the bar do not fit, so that it scrolls sideways. */
+.sample-narrow-tabs {
+  width: 240px;
+}
+
 /* A section may be narrower than its table, which then scrolls inside its panel. */
 .sample-section {
   min-width: 0;

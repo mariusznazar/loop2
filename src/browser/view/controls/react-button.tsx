@@ -178,14 +178,22 @@ type ReactButtonCommon = {
 export type TileFace = { icon: string; name: string } | { slotName: string };
 
 /**
- * The chevron of a collapser, pointing right; the stylesheet draws its stroke in the colour of the
- * button's text and turns it a quarter while the collapser says it stands open. It is no icon of
- * `assets/icons/`, and it is hidden from a reader of the screen, which the button's name serves.
+ * The thick chevron of the shared controls, pointing right or, given `left`, left; the stylesheet
+ * draws its stroke in the colour of the text beside it, by the class the control gives it. The
+ * chevron of a collapser the stylesheet turns a quarter while the collapser says it stands open. It
+ * is no icon of `assets/icons/`, and it is hidden from a reader of the screen, which the name of the
+ * control it stands in serves.
  */
-function CollapserChevron() {
+export function Chevron({
+  className,
+  left = false,
+}: {
+  className: string;
+  left?: boolean;
+}) {
   return (
-    <svg className="collapser-chevron" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M6 3.5 10.5 8 6 12.5" />
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={left ? "M10 3.5 5.5 8 10 12.5" : "M6 3.5 10.5 8 6 12.5"} />
     </svg>
   );
 }
@@ -318,7 +326,7 @@ export function ReactButton(props: ReactButtonProps) {
       onClick={onClick}
     >
       {props.kind === "collapser" ? (
-        <CollapserChevron />
+        <Chevron className="collapser-chevron" />
       ) : props.kind === "value-cell" ? (
         <ValueCellParts cell={props.cell} />
       ) : props.kind === "tile" ? (

@@ -71,12 +71,10 @@
 }
 
 /*
- * The switch between „Zaloguj się” and „Załóż konto”: two tabs, buttons selected in their group,
- * in a container of the class `tabs`, which draws the thin line under them.
+ * The switch between „Zaloguj się” and „Załóż konto”: the shared bar of tabs (styles.css), with the
+ * space under it.
  */
 .account-card-switch {
-  display: flex;
-  gap: var(--space-s);
   margin-bottom: var(--space-l);
 }
 

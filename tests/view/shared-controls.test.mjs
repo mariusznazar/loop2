@@ -26,6 +26,7 @@ import { ReactPickCell } from "../../dist/browser/view/controls/react-pick-cell.
 import { ReactSelectList } from "../../dist/browser/view/controls/react-select-list.js";
 import { ReactNumberField } from "../../dist/browser/view/controls/react-number-field.js";
 import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
+import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
 import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
 import { readTripCount } from "../../dist/browser/view/trip-editor.js";
@@ -3334,5 +3335,296 @@ test("a switch of a setting is 32 px high with text of the detail size in the co
       [read(knob, "width"), read(knob, "height")],
       ["10px", "10px"],
     );
+  });
+});
+
+// --- the bar of tabs (D-276) -------------------------------------------------------------------
+
+// Made-up tabs, as a screen gives them; the bar knows no screen (D-395).
+const BAR_TABS = [
+  { key: "a", text: "Mapy" },
+  { key: "b", text: "Postać", counter: { text: "2", invites: true } },
+  { key: "c", text: "Wiedza" },
+  { key: "d", text: "Siedziba" },
+];
+
+const tabBar = (props = {}) =>
+  createElement(ReactTabBar, {
+    tabs: BAR_TABS,
+    chosen: "a",
+    onPick() {},
+    ...props,
+  });
+
+/** The container of the tabs of a drawn bar, which scrolls when they do not fit. */
+const scrollerOf = (frame) => frame.querySelector(".tabs");
+
+/** The edges of a drawn bar that show their fade, left first. */
+const fadesOf = (frame) =>
+  [...frame.querySelectorAll(".tab-bar-fade")].map((fade) =>
+    fade.getAttribute("class").replace("tab-bar-fade ", ""),
+  );
+
+/**
+ * The geometry a browser would give the bar, since jsdom lays nothing out: a view `view` wide over
+ * the four tabs, each 100 wide side by side, scrolled by `scrolled`.
+ */
+function layOut(scroller, { view, scrolled }) {
+  const give = (element, property, value) =>
+    Object.defineProperty(element, property, {
+      value,
+      writable: true,
+      configurable: true,
+    });
+  give(scroller, "clientWidth", view);
+  give(scroller, "scrollWidth", 400);
+  give(scroller, "scrollLeft", scrolled);
+  [...scroller.children].forEach((tab, index) => {
+    give(tab, "offsetLeft", index * 100);
+    give(tab, "offsetWidth", 100);
+  });
+}
+
+const scrolled = (scroller) => inAct(() => fire(scroller, "scroll"));
+
+// Breaks: a tab wrapped in an element of its own, which the rules of the tabs and the screens that
+// read the container's buttons miss; a chosen tab not pressed; a counter left out of its tab.
+test("the bar of tabs holds its tabs as the direct children of a container of the class tabs, the chosen one pressed and a counter under the name of one", async () => {
+  // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
+  await withPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar({ chosen: "c" })));
+    assert.equal(frame.getAttribute("class"), "tab-bar");
+    assert.deepEqual(childClasses(frame), ["tabs"], "no fade of nothing");
+    assert.deepEqual(
+      [...scrollerOf(frame).children].map((tab) => [
+        tab.nodeName,
+        tab.getAttribute("class"),
+        tab.getAttribute("aria-pressed"),
+        tab.textContent,
+      ]),
+      [
+        ["BUTTON", "button tab", "false", "Mapy"],
+        ["BUTTON", "button tab", "false", "Postać 2"],
+        ["BUTTON", "button tab selected", "true", "Wiedza"],
+        ["BUTTON", "button tab", "false", "Siedziba"],
+      ],
+    );
+    assert.equal(
+      scrollerOf(frame).children[1].lastElementChild.getAttribute("class"),
+      "tab-counter invites",
+    );
+  });
+});
+
+test("a click on a tab of the bar picks its key, and a disabled bar disables each tab", async () => {
+  // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const drawing = await drawn(
+      document,
+      tabBar({ onPick: (key) => picks.push(key) }),
+    );
+    const tabs = scrollerOf(drawnElement(drawing)).children;
+    await press(tabs[3]);
+    await press(tabs[1]);
+    assert.deepEqual(picks, ["d", "b"]);
+    await inAct(() =>
+      drawing.root.render(
+        tabBar({ onPick: (key) => picks.push(key), disabled: true }),
+      ),
+    );
+    assert.deepEqual(
+      [...tabs].map((tab) => tab.getAttribute("disabled")),
+      ["", "", "", ""],
+    );
+    await press(tabs[2]);
+    assert.deepEqual(picks, ["d", "b"], "a disabled tab is not clicked");
+  });
+});
+
+// Breaks: a fade left at an edge with nothing beyond it, none where tabs remain, and a fade that a
+// reader of the screen or the keyboard reaches.
+test("the bar shows a fade with a chevron at each edge beyond which tabs remain, hidden from the reader and holding no control", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar()));
+    const scroller = scrollerOf(frame);
+    for (const [view, left, edges] of [
+      [200, 0, ["right"]],
+      [200, 100, ["left", "right"]],
+      [200, 200, ["left"]],
+      [400, 0, []],
+    ]) {
+      layOut(scroller, { view, scrolled: left });
+      await scrolled(scroller);
+      assert.deepEqual(fadesOf(frame), edges, `${view} wide, scrolled ${left}`);
+    }
+    layOut(scroller, { view: 200, scrolled: 100 });
+    await scrolled(scroller);
+    for (const fade of frame.querySelectorAll(".tab-bar-fade")) {
+      assert.equal(fade.getAttribute("aria-hidden"), "true");
+      assert.equal(fade.querySelector("button, a, [tabindex]"), null);
+      assert.equal(
+        fade.firstElementChild.getAttribute("class"),
+        "tab-bar-chevron",
+      );
+    }
+  });
+});
+
+// Breaks: a chosen tab left out of view; a bar that moves though the chosen tab is in view; a bar
+// pulled back to the chosen tab by each new drawing of a screen that redraws five times a second.
+test("a newly chosen tab out of view scrolls into view, and a drawing with the same choice leaves the bar where the player put it", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const drawing = await drawn(document, tabBar());
+    const scroller = scrollerOf(drawnElement(drawing));
+    layOut(scroller, { view: 250, scrolled: 0 });
+    const choose = (chosen) =>
+      inAct(() => drawing.root.render(tabBar({ chosen })));
+
+    await choose("b");
+    assert.equal(scroller.scrollLeft, 0, "a tab in view moves nothing");
+    await choose("d");
+    assert.equal(scroller.scrollLeft, 300, "a tab beyond the right edge");
+    scroller.scrollLeft = 150;
+    await choose("d");
+    assert.equal(scroller.scrollLeft, 150, "the same choice drawn again");
+    await choose("a");
+    assert.equal(scroller.scrollLeft, 0, "a tab beyond the left edge");
+  });
+});
+
+// Breaks: a chosen tab scrolled to the very edge, where the fade lies over it. The padding is the one
+// the browser would compute from the scroll padding of the stylesheets.
+test("a chosen tab scrolls into view clear of the fade, by the scroll padding of the bar", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = ".tabs { scroll-padding-left: 44px; }";
+    document.head.append(style);
+    const drawing = await drawn(document, tabBar());
+    const scroller = scrollerOf(drawnElement(drawing));
+    layOut(scroller, { view: 250, scrolled: 0 });
+    const choose = (chosen) =>
+      inAct(() => drawing.root.render(tabBar({ chosen })));
+
+    // „c” stands from 200 to 300: in view, but under the fade at the right edge, from 206 to 250.
+    await choose("c");
+    assert.equal(scroller.scrollLeft, 156);
+    // „b” stands from 100 to 200, now under the fade at the left edge, from 156 to 200.
+    await choose("b");
+    assert.equal(scroller.scrollLeft, 56);
+    // The first tab has no room for a fade before it.
+    await choose("a");
+    assert.equal(scroller.scrollLeft, 0);
+  });
+});
+
+// Breaks: a bar built out of the page, as the login card is, or hidden, as the area under the world
+// can be, that never scrolls to its chosen tab nor shows its fades once it has a width; and a bar
+// that jumps back to the chosen tab when only a tab changes its size.
+test("a bar that gets its width after it was drawn scrolls to its chosen tab and shows its fades, and keeps its place while its width stays", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document, window }) => {
+    const resized = [];
+    window.ResizeObserver = class {
+      constructor(callback) {
+        resized.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const frame = drawnElement(await drawn(document, tabBar({ chosen: "d" })));
+    const scroller = scrollerOf(frame);
+    layOut(scroller, { view: 250, scrolled: 0 });
+    await inAct(() => resized.at(-1)([]));
+    assert.equal(scroller.scrollLeft, 300);
+    assert.deepEqual(fadesOf(frame), ["left"]);
+
+    scroller.scrollLeft = 0;
+    await inAct(() => resized.at(-1)([]));
+    assert.equal(scroller.scrollLeft, 0, "the width stayed");
+    assert.deepEqual(fadesOf(frame), ["right"]);
+  });
+});
+
+/** A page with the game's stylesheets and a bar of the given props drawn in it, the fades shown. */
+async function withStyledBar(props, run) {
+  await withStyledPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar(props)));
+    const scroller = scrollerOf(frame);
+    layOut(scroller, { view: 200, scrolled: 100 });
+    await scrolled(scroller);
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    await run({ frame, scroller, tab: scroller.firstElementChild, read });
+  });
+}
+
+// Breaks: a bar that scrolls away with the page, one see-through or on the background of another
+// surface, one that scrolls the page or wraps its tabs to a second line, one with a scrollbar or one
+// that stops half a tab in.
+test("the stylesheets keep the bar at the top of the window on the surface it stands on, and scroll its tabs sideways, whole, with no scrollbar", async () => {
+  // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
+  for (const [props, surface] of [
+    [{}, "var(--page)"],
+    [{ onPanel: true }, "var(--panel)"],
+  ]) {
+    await withStyledBar(props, ({ frame, scroller, tab, read }) => {
+      assert.equal(read(frame, "position"), "sticky");
+      assert.ok(["0", "0px"].includes(read(frame, "top")), "at the top");
+      assert.equal(read(frame, "background"), "var(--tab-bar-surface)");
+      assert.equal(read(frame, "--tab-bar-surface"), surface);
+      assert.equal(
+        read(frame, "border-bottom"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      for (const [property, expected] of [
+        ["display", "flex"],
+        ["overflow-x", "auto"],
+        ["scroll-snap-type", "x mandatory"],
+        ["scroll-padding-inline", "var(--tab-fade-width)"],
+        ["scrollbar-width", "none"],
+      ]) {
+        assert.equal(read(scroller, property), expected, property);
+      }
+      assert.equal(read(tab, "flex"), "0 0 auto", "no tab shrinks to fit");
+      assert.equal(read(tab, "white-space"), "nowrap");
+      assert.equal(read(tab, "scroll-snap-align"), "start");
+    });
+  }
+});
+
+// Breaks: tabs at the height of a plain button, the dense height lost to the base one, or a tab of
+// the phone layout under the touch target.
+test("a tab of the bar is higher than a button, lower in a dense place, and holds the touch target in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  for (const [props, height] of [
+    [{}, "var(--tab-height)"],
+    [{ dense: true }, "var(--tab-height-dense)"],
+  ]) {
+    await withStyledBar(props, ({ tab, read }) => {
+      assert.equal(read(tab, "min-height"), height);
+      assert.equal(read(tab, "min-height", [PHONE]), "var(--touch-target-min)");
+    });
+  }
+});
+
+// Breaks: a fade that takes the click or the touch meant for the tab under it, one of another width,
+// and a scroll that glides though the system asks for less motion.
+test("a fade of the bar is --tab-fade-width wide at its edge and takes no pointer, and the bar glides only where no less motion is asked for", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withStyledBar({}, ({ frame, scroller, read }) => {
+    const [left, right] = frame.querySelectorAll(".tab-bar-fade");
+    for (const fade of [left, right]) {
+      assert.equal(read(fade, "position"), "absolute");
+      assert.equal(read(fade, "width"), "var(--tab-fade-width)");
+      assert.equal(read(fade, "pointer-events"), "none");
+    }
+    assert.ok(["0", "0px"].includes(read(left, "left")), "at the left edge");
+    assert.ok(["0", "0px"].includes(read(right, "right")), "at the right edge");
+    assert.equal(read(scroller, "scroll-behavior"), null);
+    assert.equal(read(scroller, "scroll-behavior", [MOTION]), "smooth");
   });
 });

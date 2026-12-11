@@ -50,9 +50,16 @@
   grid-area: program;
 }
 
-/* The table of revealed tiles keeps its numbers on one line, so a table wider than its area scrolls; the phone layout's block below takes the scroll off. */
 .screen-area.run-tabs {
   grid-area: tabs;
+}
+
+/*
+ * The table of revealed tiles keeps its numbers on one line, so a table wider than its area scrolls,
+ * in a box of its own: the area is no box that scrolls, so the bar of tabs in it stays at the top of
+ * the window. The phone layout's block below takes the scroll off.
+ */
+.run-tabs-table {
   overflow-x: auto;
 }
 
@@ -70,9 +77,9 @@
  * The phone layout of the screen of a map run (D-396, D-311, D-282): in a window narrower than 1280 px
  * one column of the three areas in the order of the document, the world, the program and the area with
  * the tabs. It undoes the two columns, the rows and the stretch of the program above, and the scroll to
- * the side of the area with the tabs: nothing in the phone layout scrolls to the side, in a frame either,
- * so the table of revealed tiles fits the area (the rules of its rows are in styles.css) and the area has
- * no scroll of its own.
+ * the side of the table of revealed tiles: nothing in the phone layout scrolls to the side, in a frame
+ * either, save a bar of tabs, so the table fits the area (the rules of its rows are in styles.css) and
+ * its box has no scroll of its own.
  */
 @media (width < 1280px) {
   .run-screen-areas {
@@ -88,7 +95,7 @@
     align-self: start;
   }
 
-  .screen-area.run-tabs {
+  .run-tabs-table {
     overflow-x: visible;
   }
 }
@@ -115,7 +122,7 @@
 
 /*
  * The area under the drawing (D-311, D-346): the tabs „Kronika” and „Teren” over the chronicle or
- * the table of revealed tiles. The class `tabs` draws the thin line under the group; the space under
+ * the table of revealed tiles. The tabs stand in the shared bar of tabs (styles.css); the space under
  * it separates the tabs from their content.
  */
 .run-tabs-row {

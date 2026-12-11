@@ -311,8 +311,8 @@ header .failure-line {
  * ten looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
  * cell of the body row, the tile of a slot of the gear, the dashed button and the collapser, each
- * below, and the main look of the button that sends a form or is of the kind `main`; the switch of a
- * setting is a control of its own, below too.
+ * below, and the main look of the button that sends a form or is of the kind `main`; the bar of tabs
+ * and the switch of a setting are controls of their own, below too.
  */
 .button,
 .select-list,
@@ -455,8 +455,7 @@ a.button {
  * by a transparent line. Under the pointer it gets the background `highlight`, while the form waits
  * its text is in `text-disabled` and the line of the choice stays. Under its name a tab may hold a
  * counter in `text-label`, or in `accent` while the counter invites the player to act (D-276). The
- * class `tabs`, which a screen sets on the container of its tabs, draws the thin line in `divider`
- * under the whole group.
+ * tabs stand in the bar of tabs, below.
  */
 .button.tab {
   color: var(--text-secondary);
@@ -486,13 +485,84 @@ a.button {
   color: var(--text-disabled);
 }
 
-.tabs {
+/*
+ * The bar of tabs (D-276), the React control of `react-tab-bar.tsx`: a frame that stays at the top of
+ * the window while the content under it scrolls, on the background of the surface it stands on —
+ * `page`, or `panel` where the place says so — with the thin line in `divider` under all its tabs;
+ * and in it the container of the class `tabs`, which scrolls sideways where the tabs do not fit,
+ * snapping to whole tabs, with no scrollbar. A tab keeps its name on one line, and its height is the
+ * bar's, lower in a dense place; the phone layout's block below gives every tab the touch target's.
+ *
+ * A box that scrolls cuts what leaves it, the ring of focus among that, so the container keeps room
+ * for the ring round its tabs, and hangs by the room under them below the frame, so that the bottom
+ * line of the selected tab still lies over the thin line.
+ */
+.tab-bar {
+  --tab-bar-surface: var(--page);
+  position: sticky;
+  top: 0;
+  background: var(--tab-bar-surface);
   border-bottom: var(--frame-width) solid var(--divider);
 }
 
-/* The bottom line of the selected tab lies over the thin line of the group. */
+.tab-bar.on-panel {
+  --tab-bar-surface: var(--panel);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-s);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--tab-fade-width);
+  scrollbar-width: none;
+  padding: var(--space-xs);
+  margin-bottom: calc(-1 * (var(--space-xs) + var(--frame-width)));
+}
+
 .tabs > .button.tab {
-  margin-bottom: calc(-1 * var(--frame-width));
+  flex: none;
+  min-height: var(--tab-height);
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.tab-bar.dense .button.tab {
+  min-height: var(--tab-height-dense);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * The fade at an edge beyond which tabs remain, with its chevron in `text-strong`: a drawing over the
+ * tabs that takes no pointer, so a click or a touch reaches the tab under it.
+ */
+.tab-bar-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--tab-fade-width);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: var(--text-strong);
+}
+
+.tab-bar-fade.left {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(90deg, var(--tab-bar-surface) 45%, transparent);
+}
+
+.tab-bar-fade.right {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(270deg, var(--tab-bar-surface) 45%, transparent);
 }
 
 .button:hover:not(:disabled),
@@ -845,7 +915,8 @@ a.button {
   padding: 0;
 }
 
-.collapser-chevron {
+.collapser-chevron,
+.tab-bar-chevron {
   width: 16px;
   height: 16px;
   fill: none;
@@ -1027,7 +1098,9 @@ a.button {
   .button.pick-cell,
   .button.setting-switch,
   .select-list.dense,
-  .input-field input[type="number"] {
+  .input-field input[type="number"],
+  .tabs > .button.tab,
+  .tab-bar.dense .button.tab {
     min-height: var(--touch-target-min);
   }
 

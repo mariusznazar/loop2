@@ -24,6 +24,8 @@ import type { NumberRule } from "../view/controls/react-number-field.js";
 import { ReactPickCell } from "../view/controls/react-pick-cell.js";
 import { ReactSelectList } from "../view/controls/react-select-list.js";
 import { ReactSwitch } from "../view/controls/react-switch.js";
+import { ReactTabBar } from "../view/controls/react-tab-bar.js";
+import type { Tab } from "../view/controls/react-tab-bar.js";
 import {
   ReactPasswordField,
   ReactTextField,
@@ -78,6 +80,11 @@ const NOT_APPLYING = {
   switchError: "Nie dotyczy: przełącznik nie ma wpisu.",
   switchEmpty: "Nie dotyczy: przełącznik nie ma listy.",
   switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
+  barOfTabs:
+    "Nie dotyczy: pod kursorem, z fokusem i wyłączone są zakładki, nie pasek (D-276).",
+  barError: "Nie dotyczy: pasek nie ma wpisu.",
+  barEmpty: "Nie dotyczy: pasek nie stoi bez zakładek.",
+  barLoading: "Nie dotyczy: pasek nie czeka na serwer.",
 };
 
 /**
@@ -97,8 +104,8 @@ type ButtonLook = {
 };
 
 /**
- * A button of the given look in each state. A tab is shown as a group of its kind sets it, selected
- * or not, inside the container of the class `tabs`.
+ * A button of the given look in each state. A tab is shown in the bar of tabs, which alone holds
+ * tabs, chosen or not.
  */
 function buttonSample(text: string, look: ButtonLook, loading: Loading) {
   return (state: State): ReactNode => {
@@ -116,16 +123,54 @@ function buttonSample(text: string, look: ButtonLook, loading: Loading) {
         />
       );
     }
-    const button = (
-      <ReactButton text={text} {...look} disabled={state === "disabled"} />
-    );
-    // The container stands inside the wrapper, so `.tabs > .button.tab` of styles.css still holds.
     return (
       <Forced state={state}>
-        {look.kind === "tab" ? <div className="tabs">{button}</div> : button}
+        {look.kind === "tab" ? (
+          <ReactTabBar
+            onPanel
+            tabs={[{ key: "sample", text, counter: look.counter }]}
+            chosen={look.selected ? "sample" : ""}
+            disabled={state === "disabled"}
+            onPick={() => {}}
+          />
+        ) : (
+          <ReactButton text={text} {...look} disabled={state === "disabled"} />
+        )}
       </Forced>
     );
   };
+}
+
+/** The made-up tabs of the bar that does not fit its frame. */
+const SAMPLE_TABS: readonly Tab<string>[] = [
+  { key: "maps", text: "Mapy" },
+  { key: "character", text: "Postać", counter: { text: "2", invites: true } },
+  { key: "knowledge", text: "Wiedza", counter: { text: "3" } },
+  { key: "headquarters", text: "Siedziba" },
+];
+
+/** A bar of tabs in a frame its tabs do not fit, which keeps the tab picked as a screen would. */
+function TabBarSample() {
+  const [chosen, setChosen] = useState("character");
+  return (
+    <div className="sample-narrow-tabs">
+      <ReactTabBar
+        onPanel
+        tabs={SAMPLE_TABS}
+        chosen={chosen}
+        onPick={setChosen}
+      />
+    </div>
+  );
+}
+
+/** The bar of tabs has a look of its own in the plain state alone; the rest belong to its tabs. */
+function tabBarSample(state: State): ReactNode {
+  if (state === "error") return reason(NOT_APPLYING.barError);
+  if (state === "empty") return reason(NOT_APPLYING.barEmpty);
+  if (state === "loading") return reason(NOT_APPLYING.barLoading);
+  if (state === "default") return <TabBarSample />;
+  return reason(NOT_APPLYING.barOfTabs);
 }
 
 /**
@@ -469,7 +514,7 @@ function NumberFieldSample({ state }: { state: State }) {
  * beside the button the looks other kinds of it have: the main button of D-274, the one that sends
  * a form and, as the kind `main`, the one that sends none, the action of a section of D-274, and the
  * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
- * counter; after them the variants of size of the button and the select list, and the larger main
+ * counter, and the bar of tabs that scrolls sideways; after them the variants of size of the button and the select list, and the larger main
  * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
  * the switch of a setting of D-501, off and on, each disabled in its column of that state. The plain button of a judging, „Oceń na 12 ziarnach”
  * (D-329, D-439), has a row of its own: it waits for no server and still shows the loading state,
@@ -562,6 +607,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
       NOT_APPLYING.tabLoading,
     ),
   ],
+  ["Pasek zakładek przewijany w bok", tabBarSample],
   [
     "Mały przycisk",
     buttonSample("Usuń", { variant: "small" }, NOT_APPLYING.buttonLoading),
