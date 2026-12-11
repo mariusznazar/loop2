@@ -25,6 +25,8 @@ import {
 import { ReactPickCell } from "../../dist/browser/view/controls/react-pick-cell.js";
 import { ReactSelectList } from "../../dist/browser/view/controls/react-select-list.js";
 import { ReactNumberField } from "../../dist/browser/view/controls/react-number-field.js";
+import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
+import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
 import { readTripCount } from "../../dist/browser/view/trip-editor.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -2948,5 +2950,389 @@ test("a stack of no hints draws nothing", async () => {
       root.render(createElement(ReactHints, stack({ hints: [] }))),
     );
     assert.equal(container.children.length, 0, "no place is drawn");
+  });
+});
+
+// --- the collapser (D-500) ---------------------------------------------------------------------
+
+/** The blocks that hold only where the system does not ask for less motion. */
+const MOTION = "(prefers-reduced-motion: no-preference)";
+
+const COLLAPSER_NAME = "Eksploracja";
+
+/** A collapser, folded unless `extra` says otherwise. */
+const collapser = (extra = {}) =>
+  createElement(ReactButton, {
+    kind: "collapser",
+    label: COLLAPSER_NAME,
+    expanded: false,
+    ...extra,
+  });
+
+// Breaks: a collapser with no name for a reader of the screen, one that says nothing of what stands
+// open, or one that shows a sign „▸” in place of a chevron of its own.
+test("a collapser is a button of the type button with the class collapser, named, saying by aria-expanded whether it stands open, with a chevron alone", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  await withPage(async ({ document }) => {
+    for (const expanded of [false, true]) {
+      const button = drawnElement(
+        await drawn(document, collapser({ expanded })),
+      );
+      assert.equal(button.nodeName, "BUTTON");
+      assert.deepEqual(attributesOf(button), {
+        type: "button",
+        class: "button collapser",
+        "aria-label": COLLAPSER_NAME,
+        "aria-expanded": String(expanded),
+      });
+      assert.equal(button.textContent, "");
+      assert.equal(button.children.length, 1);
+      const chevron = button.firstElementChild;
+      assert.equal(chevron.nodeName.toLowerCase(), "svg");
+      assert.equal(chevron.getAttribute("class"), "collapser-chevron");
+      assert.equal(chevron.getAttribute("aria-hidden"), "true");
+    }
+  });
+});
+
+test("a click on a collapser reaches the screen's handler and the row it stands in", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch"
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    const drawing = await drawn(
+      document,
+      createElement(
+        "div",
+        { className: "collapser-row", onClick: () => clicks.push("row") },
+        collapser({ onClick: () => clicks.push("collapser") }),
+      ),
+    );
+    await press(drawing.container.querySelector("button"));
+    assert.deepEqual(clicks, ["collapser", "row"]);
+  });
+});
+
+test("a collapser a screen gives its own touch field carries the class own-touch-field", async () => {
+  // decision: D-500 "In the phone layout the collapser is larger than in the computer layout, and its touch target, the row it stands in included, keeps the size D-396 gives every control."
+  await withPage(async ({ document }) => {
+    const button = drawnElement(
+      await drawn(document, collapser({ ownTouchField: true })),
+    );
+    assert.equal(
+      button.getAttribute("class"),
+      "button collapser own-touch-field",
+    );
+  });
+});
+
+/** The box the stylesheets give `element`. */
+function boxOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    width: read("width"),
+    height: read("height"),
+    minWidth: read("min-width"),
+    minHeight: read("min-height"),
+  };
+}
+
+const square = (side) => ({
+  width: side,
+  height: side,
+  minWidth: side,
+  minHeight: side,
+});
+
+// Breaks: a collapser as wide as its text, one that keeps the height of a plain button, and one the
+// phone layout stretches to the touch target in place of drawing it larger.
+test("a collapser is a square of 32 px framed in control-border in the computer layout and of 40 px in the phone layout", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser: a square button framed in `control-border`, at the start of the row it folds, with a thick chevron that points to the right while what it folds is folded and turns a quarter, downwards, while it stands open."
+  await withStyledPage(async ({ document, button }) => {
+    const folded = await button({
+      kind: "collapser",
+      label: COLLAPSER_NAME,
+      expanded: false,
+    });
+    assert.deepEqual(
+      boxOf(document, folded),
+      square("var(--control-height-small)"),
+    );
+    assert.equal(resolved(document, folded, ["padding"]), "0px");
+    assert.equal(
+      resolved(document, folded, ["border-color", "border"]),
+      BASE_FRAME,
+    );
+    assert.deepEqual(boxOf(document, folded, [PHONE]), square("40px"));
+  });
+});
+
+// Breaks: a chevron filled or drawn in a colour of its own, one that does not turn, turns while
+// folded, or turns with a motion the system asked to leave out.
+test("the chevron of a collapser is a stroke of 16 px in the colour of its text, turned a quarter while open, in 0.15 s unless less motion is asked for", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser: a square button framed in `control-border`, at the start of the row it folds, with a thick chevron that points to the right while what it folds is folded and turns a quarter, downwards, while it stands open."
+  await withStyledPage(async ({ document, button }) => {
+    const props = { kind: "collapser", label: COLLAPSER_NAME };
+    const folded = await button({ ...props, expanded: false });
+    const open = await button({ ...props, expanded: true });
+    const chevron = folded.querySelector("svg");
+    const read = (property, element, medias) =>
+      resolved(document, element, [property], medias);
+    for (const [property, expected] of [
+      ["width", "16px"],
+      ["height", "16px"],
+      ["fill", "none"],
+      ["stroke", "currentcolor"],
+      ["stroke-width", "var(--chevron-stroke-width)"],
+      ["stroke-linecap", "round"],
+      ["stroke-linejoin", "round"],
+    ]) {
+      assert.equal(
+        String(read(property, chevron)).toLowerCase(),
+        expected,
+        `the ${property} of the chevron`,
+      );
+    }
+    assert.equal(read("transform", chevron), null);
+    assert.equal(read("transform", open.querySelector("svg")), "rotate(90deg)");
+    assert.equal(read("transition", chevron), null);
+    assert.equal(read("transition", chevron, [MOTION]), "transform 0.15s");
+  });
+});
+
+// Breaks: a row that gives no answer to the pointer, one that keeps it after a tap, and one too low
+// for the finger in the phone layout.
+test("the row of a collapser takes highlight under the pointer, not on a device that cannot hover, and holds the touch target in the phone layout", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer"
+  await withStyledPage(async ({ document }) => {
+    const row = document.createElement("div");
+    row.className = "collapser-row";
+    document.body.append(row);
+    const fill = (medias) =>
+      resolved(document, row, ["background-color", "background"], medias);
+    assert.equal(fill(), null);
+    assert.equal(resolved(document, row, ["min-height"]), null);
+    assert.equal(
+      resolved(document, row, ["min-height"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+    row.classList.add("is-hovered");
+    assert.equal(fill(), "var(--highlight)");
+    assert.equal(fill([PHONE, TOUCH]), "transparent");
+  });
+});
+
+// Breaks: the own field of a collapser left out, so a header of a rule group offers the finger a
+// square of 40 px, or a field that lies over the controls beside it.
+test("in the phone layout a collapser with its own touch field takes touches over 48 px and keeps that room in its place", async () => {
+  // decision: D-500 "In the phone layout the collapser is larger than in the computer layout, and its touch target, the row it stands in included, keeps the size D-396 gives every control."
+  await withStyledPage(async ({ document, button }) => {
+    const props = {
+      kind: "collapser",
+      label: COLLAPSER_NAME,
+      expanded: false,
+    };
+    const own = await button({ ...props, ownTouchField: true });
+    const held = await button(props);
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    assert.equal(read(own, "position", [PHONE]), "relative");
+    // 40 px of the square and 4 px (`--space-xs`) at each side make 48 px of layout and of touch.
+    assert.equal(read(own, "margin", [PHONE]), "var(--space-xs)");
+    assert.equal(read(held, "margin", [PHONE]), null);
+    assert.equal(read(own, "margin"), null);
+    const field = [...document.styleSheets[0].cssRules]
+      .filter((rule) => rule.media?.mediaText === PHONE)
+      .flatMap((rule) => [...rule.cssRules])
+      .find(
+        (rule) =>
+          rule.selectorText === ".button.collapser.own-touch-field::after",
+      );
+    assert.ok(field, "the field is the pseudo-element of the collapser");
+    // The inset counts from inside the frame of 1 px, so the frame's width is added.
+    assert.equal(
+      field.style.getPropertyValue("inset"),
+      "calc(-1 * (var(--space-xs) + var(--frame-width)))",
+    );
+    assert.equal(field.style.getPropertyValue("position"), "absolute");
+  });
+});
+
+// --- the switch of a setting (D-501) -----------------------------------------------------------
+
+const SWITCH_LABEL = "Opisy";
+
+const settingSwitch = (props = {}) =>
+  createElement(ReactSwitch, { label: SWITCH_LABEL, on: false, ...props });
+
+// Breaks: a switch drawn as a button selected in its group, one that says nothing of its state, one
+// whose text holds more than its label, or a track a reader of the screen hears.
+test("a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)."
+  await withPage(async ({ document }) => {
+    for (const on of [false, true]) {
+      const button = drawnElement(await drawn(document, settingSwitch({ on })));
+      assert.equal(button.nodeName, "BUTTON");
+      assert.deepEqual(attributesOf(button), {
+        type: "button",
+        class: "button setting-switch",
+        "aria-pressed": String(on),
+      });
+      assert.equal(button.textContent, SWITCH_LABEL);
+      const track = button.firstElementChild;
+      assert.equal(track.getAttribute("class"), "setting-switch-track");
+      assert.equal(track.getAttribute("aria-hidden"), "true");
+      assert.equal(
+        track.firstElementChild.getAttribute("class"),
+        "setting-switch-knob",
+      );
+    }
+  });
+});
+
+test("a click on a switch of a setting reaches the screen's handler, and a disabled one takes no click", async () => {
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    const onClick = () => clicks.push("click");
+    await press(
+      drawnElement(await drawn(document, settingSwitch({ onClick }))),
+    );
+    assert.deepEqual(clicks, ["click"]);
+    const locked = drawnElement(
+      await drawn(document, settingSwitch({ onClick, disabled: true })),
+    );
+    assert.equal(locked.getAttribute("disabled"), "");
+    await press(locked);
+    assert.deepEqual(clicks, ["click"], "a disabled switch is not clicked");
+  });
+});
+
+// Breaks: a switch of the window of a rule that is still the button selected in its group, or one
+// that does not turn the setting.
+for (const described of [true, false]) {
+  test(`the window of a rule holds „Opisy” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
+    // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+    await withPage(async ({ document }) => {
+      const set = [];
+      const drawing = await drawn(
+        document,
+        createElement(RuleWindowTop, {
+          headingId: "heading",
+          heading: "Reguła 1.1",
+          descriptions: {
+            on: () => described,
+            set: (value) => set.push(value),
+            subscribe: () => () => {},
+          },
+          described,
+          onClose: () => {},
+        }),
+      );
+      const button = drawing.container.querySelector(".setting-switch");
+      assert.ok(button, "the window holds the switch of a setting");
+      assert.equal(button.textContent, "Opisy");
+      assert.equal(button.getAttribute("aria-pressed"), String(described));
+      await press(button);
+      assert.deepEqual(set, [!described]);
+    });
+  });
+}
+
+/** The roles the stylesheets give a switch, its track and its knob. */
+function switchLook(document, button) {
+  const read = (element, ...properties) =>
+    resolved(document, element, properties);
+  const track = button.querySelector(".setting-switch-track");
+  const knob = button.querySelector(".setting-switch-knob");
+  return {
+    frame: read(button, "border-color", "border"),
+    label: read(button, "color"),
+    track: read(track, "background-color", "background"),
+    knob: read(knob, "background-color", "background"),
+    knobAt: read(track, "justify-content"),
+  };
+}
+
+const OFF_LOOK = {
+  frame: BASE_FRAME,
+  label: "var(--text-secondary)",
+  track: "var(--text-disabled)",
+  knob: "var(--text-secondary)",
+  knobAt: null,
+};
+
+const ON_LOOK = {
+  frame: "var(--selected)",
+  label: "var(--text-strong)",
+  track: "var(--accent)",
+  knob: "var(--on-accent)",
+  knobAt: "flex-end",
+};
+
+// A disabled switch takes the roles of one that is off, whatever its setting; its knob still stands
+// by the setting.
+const LOCKED_LOOK = {
+  frame: "var(--control-border)",
+  label: "var(--text-disabled)",
+  track: "var(--text-disabled)",
+  knob: "var(--text-secondary)",
+};
+
+// Breaks: a state drawn in other roles, a disabled switch that keeps the accent, or the pointer
+// changing more than the background.
+test("a switch of a setting takes the roles of D-40 off, on and disabled, and under the pointer changes its background alone", async () => {
+  // decision: D-40 "While off: frame `control-border`, track `text-disabled`, knob and label `text-secondary`; while on: frame `selected`, track `accent`, knob `on-accent`, label `text-strong`. While unusable, its label is `text-disabled` and its track and knob as while off."
+  await withStyledPage(async ({ document }) => {
+    const drawnSwitch = async (props) =>
+      drawnElement(await drawn(document, settingSwitch(props)));
+    for (const [on, look] of [
+      [false, OFF_LOOK],
+      [true, ON_LOOK],
+    ]) {
+      const button = await drawnSwitch({ on });
+      assert.deepEqual(switchLook(document, button), look);
+      button.classList.add("is-hovered");
+      assert.deepEqual(switchLook(document, button), look);
+      assert.equal(
+        resolved(document, button, ["background-color", "background"]),
+        "var(--highlight)",
+      );
+      const locked = await drawnSwitch({ on, disabled: true });
+      locked.classList.add("is-hovered");
+      assert.deepEqual(switchLook(document, locked), {
+        ...LOCKED_LOOK,
+        knobAt: look.knobAt,
+      });
+    }
+  });
+});
+
+// Breaks: a switch as high as a plain button, one under the touch target on a phone, a text of the
+// size of the body, or a track and knob of other sizes.
+test("a switch of a setting is 32 px high with text of the detail size in the computer layout and holds the touch target in the phone layout, with a track of 26 by 14 px and a knob of 10 px", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document }) => {
+    const button = drawnElement(await drawn(document, settingSwitch()));
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    assert.equal(read(button, "min-height"), "var(--control-height-small)");
+    assert.equal(read(button, "font-size"), "var(--font-size-detail)");
+    assert.equal(read(button, "padding-left"), "var(--switch-padding-inline)");
+    assert.equal(read(button, "gap"), "var(--switch-gap)");
+    assert.equal(
+      read(button, "min-height", [PHONE]),
+      "var(--touch-target-min)",
+    );
+    assert.equal(read(button, "min-width", [PHONE]), "var(--touch-target-min)");
+    const track = button.querySelector(".setting-switch-track");
+    const knob = button.querySelector(".setting-switch-knob");
+    assert.deepEqual(
+      [read(track, "width"), read(track, "height")],
+      ["26px", "14px"],
+    );
+    assert.deepEqual(
+      [read(knob, "width"), read(knob, "height")],
+      ["10px", "10px"],
+    );
   });
 });

@@ -24,6 +24,7 @@ import { mapRunEnded } from "../sim/run.js";
 import type { GameState, GroupId, Program } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactSwitch } from "./controls/react-switch.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
   focusClearOfHints,
@@ -109,8 +110,8 @@ export function closeConfirmingTyped(
 /**
  * The top of the window: its heading and, at its right end, the switch „Opisy” (D-486), where the page
  * gives the window its setting, and „✕”, which asks the window to close. The switch is the shared
- * button selected in its group while it stands on; pressing it changes the setting alone, never the
- * rule, the field open or the window's place.
+ * switch of a setting (D-501); pressing it changes the setting alone, never the rule, the field open
+ * or the window's place.
  */
 export function RuleWindowTop({
   headingId,
@@ -132,9 +133,9 @@ export function RuleWindowTop({
       </h3>
       <span className="rule-panel-top-controls">
         {descriptions === undefined ? null : (
-          <ReactButton
-            text="Opisy"
-            selected={described}
+          <ReactSwitch
+            label="Opisy"
+            on={described}
             onClick={() => descriptions.set(!described)}
           />
         )}

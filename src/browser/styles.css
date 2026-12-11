@@ -308,10 +308,11 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * nine looks beside the plain one: the destructive button, the button in `positive`, the button
+ * ten looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
- * cell of the body row, the tile of a slot of the gear and the dashed button, each below, and the
- * main look of the button that sends a form or is of the kind `main`.
+ * cell of the body row, the tile of a slot of the gear, the dashed button and the collapser, each
+ * below, and the main look of the button that sends a form or is of the kind `main`; the switch of a
+ * setting is a control of its own, below too.
  */
 .button,
 .select-list,
@@ -824,6 +825,124 @@ a.button {
 }
 
 /*
+ * The collapser (D-500): a square button framed as the plain one, which folds and unfolds what its row
+ * names, with a chevron in place of a text, drawn in the colour of the button's text with rounded ends,
+ * pointing right while folded and turned a quarter, downwards, while `aria-expanded` says open. The
+ * turn takes 0.15 s and stands at once under the system's setting for reduced motion. The row of a
+ * collapser, of the class `collapser-row`, takes `highlight` under the pointer, as the whole row folds;
+ * a screen draws the rest of the row. In the phone layout the square is larger (the block below). Widths
+ * and heights are layout dimensions, which D-43 leaves out.
+ */
+.button.collapser {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-width: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+.collapser-chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--chevron-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button.collapser[aria-expanded="true"] .collapser-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collapser-chevron {
+    transition: transform 0.15s;
+  }
+}
+
+.collapser-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  cursor: pointer;
+}
+
+.collapser-row:hover {
+  background: var(--highlight);
+}
+
+/*
+ * The switch of a setting (D-501, D-40): a button with `aria-pressed`, a track with its knob before its
+ * label. While off: the frame of the plain button in `control-border`, the track in `text-disabled`,
+ * the knob and the label in `text-secondary`. While on: the frame in `selected`, the track in `accent`
+ * with the knob at its end in `on-accent`, the label in `text-strong`. Disabled: the label in
+ * `text-disabled`, the frame in `control-border`, the track and the knob as while off, with no accent,
+ * the knob still where the setting puts it. Under the pointer it takes the background `highlight` as
+ * every button, with nothing else changed. The track is round at its ends, since `1lh` is more than
+ * half its height.
+ */
+.button.setting-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--switch-gap);
+  min-height: var(--control-height-small);
+  padding-left: var(--switch-padding-inline);
+  padding-right: var(--switch-padding-inline);
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.setting-switch-track {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 26px;
+  height: 14px;
+  padding: var(--space-2xs);
+  border-radius: 1lh;
+  background: var(--text-disabled);
+}
+
+.setting-switch-knob {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.button.setting-switch[aria-pressed="true"] {
+  color: var(--text-strong);
+  border-color: var(--selected);
+}
+
+.button.setting-switch[aria-pressed="true"] .setting-switch-track {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+
+.button.setting-switch[aria-pressed="true"] .setting-switch-knob {
+  background: var(--on-accent);
+}
+
+.button.setting-switch:disabled {
+  color: var(--text-disabled);
+  border-color: var(--control-border);
+}
+
+.button.setting-switch:disabled .setting-switch-track {
+  background: var(--text-disabled);
+}
+
+.button.setting-switch:disabled .setting-switch-knob {
+  background: var(--text-secondary);
+}
+
+/*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
  * greyed cell (D-291, D-43). Where no text stands beside it — the badge over the mage's head, the
  * drawing of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
@@ -906,9 +1025,38 @@ a.button {
   .button.combiner-pill,
   .button.filter-pill,
   .button.pick-cell,
+  .button.setting-switch,
   .select-list.dense,
   .input-field input[type="number"] {
     min-height: var(--touch-target-min);
+  }
+
+  /*
+   * The collapser is drawn larger and smaller than the target: its row holds the target, or, where the
+   * row folds nothing, such as the header of a rule group, its own field of 48 px round the square, laid
+   * by the pseudo-element, with the room for it kept by the margin (D-396, D-500).
+   */
+  .button.collapser {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .collapser-row {
+    min-height: var(--touch-target-min);
+  }
+
+  .button.collapser.own-touch-field {
+    position: relative;
+    margin: var(--space-xs);
+  }
+
+  /* The inset counts from inside the frame, so the frame's width is added to the 4 px of each side. */
+  .button.collapser.own-touch-field::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--space-xs) + var(--frame-width)));
   }
 
   .button.combiner-pill,
@@ -953,6 +1101,7 @@ a.button {
 @media (width < 1280px) and (hover: none) {
   .menu-bar-item:hover,
   .account-menu-panel-link:hover,
+  .collapser-row:hover,
   .button:hover:not(:disabled),
   .select-list:hover:not(:disabled),
   .input-field input:hover:not(:disabled) {

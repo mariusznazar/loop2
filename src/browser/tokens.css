@@ -90,6 +90,8 @@
   --number-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: at the sides of the number of a number field */
   --pick-padding-block: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: over and under the content of a pick cell */
   --pick-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: at the sides of the content of a pick cell */
+  --switch-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 141–146: at the sides of the content of a switch of a setting */
+  --switch-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 141–146: between the track of a switch of a setting and its label */
 
   /* Radius of the controls */
   --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
@@ -109,6 +111,7 @@
 
   /* Lines */
   --frame-width: 1px; /* Source: Mariusz's choice, 2026-10-20: frames 1 px */
+  --chevron-stroke-width: 2.2; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 104–106 and 312: the stroke of the chevron of a collapser, in the units of its box of 16 */
   --bar-width: 2px; /* Source: Mariusz's choice, 2026-10-20: bars, the vertical lines at the left edge of a row, 2 px; also the bar at the left of the sentence under a form and the bottom line of the selected tab: Mariusz's choice from the preview of the variants of the card, 2026-11-02 */
   --character-outline-width: 4px; /* Source: Mariusz's choice, 2026-10-20: the character's outline 4 px, as in the preview of the terrain and focus */
   --step-target-width: 2px; /* Source: Mariusz's choice, 2026-10-20: the step target 2 px, as in the preview of the terrain and focus */

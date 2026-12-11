@@ -23,6 +23,7 @@ import { ReactNumberField } from "../view/controls/react-number-field.js";
 import type { NumberRule } from "../view/controls/react-number-field.js";
 import { ReactPickCell } from "../view/controls/react-pick-cell.js";
 import { ReactSelectList } from "../view/controls/react-select-list.js";
+import { ReactSwitch } from "../view/controls/react-switch.js";
 import {
   ReactPasswordField,
   ReactTextField,
@@ -70,6 +71,13 @@ const NOT_APPLYING = {
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma komórki wyboru (D-44).",
   numberLoading:
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma pola liczby (D-44).",
+  collapserDisabled: "Nie dotyczy: żaden stan gry nie wyłącza zwijaka (D-500).",
+  collapserError: "Nie dotyczy: zwijak nie ma wpisu.",
+  collapserEmpty: "Nie dotyczy: zwijak nie ma listy ani wpisu.",
+  collapserLoading: "Nie dotyczy: zwijak nie czeka na serwer.",
+  switchError: "Nie dotyczy: przełącznik nie ma wpisu.",
+  switchEmpty: "Nie dotyczy: przełącznik nie ma listy.",
+  switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
 };
 
 /**
@@ -81,7 +89,7 @@ type Loading = string | readonly [string, string | null];
 
 /** The kinds, variants and flags that make a button the kind a row of the page shows. */
 type ButtonLook = {
-  kind?: Exclude<ReactButtonKind, "value-cell" | "tile">;
+  kind?: Exclude<ReactButtonKind, "value-cell" | "tile" | "collapser">;
   variant?: ReactButtonVariant;
   submit?: boolean;
   selected?: boolean;
@@ -136,6 +144,87 @@ function linkSample(state: State): ReactNode {
       </a>
     </Forced>
   );
+}
+
+/**
+ * A collapser at the start of a made-up row, folded or open at the start; a click anywhere on the row,
+ * or the keyboard on the collapser, folds and unfolds it, as a screen does (D-500). In the phone layout
+ * the row holds its touch target.
+ */
+function CollapserSample({ state, open }: { state: State; open: boolean }) {
+  const [expanded, setExpanded] = useState(open);
+  return (
+    <Forced state={state}>
+      <div className="collapser-row" onClick={() => setExpanded(!expanded)}>
+        <ReactButton
+          kind="collapser"
+          label="Przykładowa sekcja"
+          expanded={expanded}
+        />
+        <span>Sekcja</span>
+      </div>
+    </Forced>
+  );
+}
+
+/** Why a state does not apply to a collapser, null where it does. */
+function collapserReason(state: State): ReactNode {
+  if (state === "disabled") return reason(NOT_APPLYING.collapserDisabled);
+  if (state === "error") return reason(NOT_APPLYING.collapserError);
+  if (state === "empty") return reason(NOT_APPLYING.collapserEmpty);
+  if (state === "loading") return reason(NOT_APPLYING.collapserLoading);
+  return null;
+}
+
+function collapserSample(open: boolean) {
+  return (state: State): ReactNode =>
+    collapserReason(state) ?? <CollapserSample state={state} open={open} />;
+}
+
+/**
+ * A collapser with its own touch field of 48 px, which a screen asks for where the row folds nothing,
+ * as the header of a rule group will: only the collapser folds (D-500).
+ */
+function OwnFieldSample({ state }: { state: State }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Forced state={state}>
+      <ReactButton
+        kind="collapser"
+        label="Przykładowa grupa"
+        expanded={expanded}
+        ownTouchField
+        onClick={() => setExpanded(!expanded)}
+      />
+    </Forced>
+  );
+}
+
+/**
+ * The switch of a setting in a state, on or off, keeping its setting in its own state as a screen
+ * would; disabled shows it unusable, with the knob where the setting puts it (D-501, D-40).
+ */
+function SwitchSample({ state, on }: { state: State; on: boolean }) {
+  const [held, setHeld] = useState(on);
+  return (
+    <Forced state={state}>
+      <ReactSwitch
+        label="Opisy"
+        on={held}
+        disabled={state === "disabled"}
+        onClick={() => setHeld(!held)}
+      />
+    </Forced>
+  );
+}
+
+function switchSample(on: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.switchError);
+    if (state === "empty") return reason(NOT_APPLYING.switchEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.switchLoading);
+    return <SwitchSample state={state} on={on} />;
+  };
 }
 
 /**
@@ -381,7 +470,8 @@ function NumberFieldSample({ state }: { state: State }) {
  * a form and, as the kind `main`, the one that sends none, the action of a section of D-274, and the
  * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
  * counter; after them the variants of size of the button and the select list, and the larger main
- * button on a link too. The plain button of a judging, „Oceń na 12 ziarnach”
+ * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
+ * the switch of a setting of D-501, off and on, each disabled in its column of that state. The plain button of a judging, „Oceń na 12 ziarnach”
  * (D-329, D-439), has a row of its own: it waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
@@ -513,6 +603,14 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     ),
   ],
   ["Odnośnik jako przycisk główny większy", linkSample],
+  ["Zwijak zwinięty", collapserSample(false)],
+  ["Zwijak otwarty", collapserSample(true)],
+  [
+    "Zwijak z własnym celem dotyku",
+    (state) => collapserReason(state) ?? <OwnFieldSample state={state} />,
+  ],
+  ["Przełącznik ustawienia wyłączony", switchSample(false)],
+  ["Przełącznik ustawienia włączony", switchSample(true)],
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
   ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],
