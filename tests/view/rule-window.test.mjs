@@ -584,6 +584,22 @@ test("the window draws „✕”, „↑” and „↓” as squares and „Usu�
   });
 });
 
+// Breaks: a value button of a field of the window, such as „Czynność: Eksploruj”, drawn in the full
+// size of a plain button, 40 px high, where the window of a rule draws it small.
+test("the value buttons of the fields of the window of a rule are the small shared button", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    await openRow(game.root, 1);
+    const valueButtons = [
+      ...windowOf(game.root).querySelectorAll(".rule-panel-value button"),
+    ].map((button) => [button.getAttribute("aria-label"), button.className]);
+    assert.deepEqual(valueButtons, [
+      ["Cel warunku: Patyk", "button small"],
+      ["Czynność: Eksploruj", "button small"],
+    ]);
+  });
+});
+
 // Breaks: the name of a section of a pick left in the role and size of a label, whether its element
 // lacks the class of a group heading or a rule of the panel's stylesheet still overrides it.
 test("the name of a section of the pick of actions is drawn as the heading of a group", async () => {
