@@ -79,6 +79,16 @@ export type Headquarters = {
   dispose(): void;
 };
 
+/** What the boundary gives the content of a tab to close what stands open (D-502). */
+export type TabClosers = {
+  add(close: () => void): () => void;
+  closeAll(): void;
+};
+
+export function createTabClosers(): TabClosers {
+  return { add: () => () => undefined, closeAll: () => undefined };
+}
+
 type ReportProps = {
   state: Pick<GameState, "awayReport" | "team">;
   onClose: () => void;

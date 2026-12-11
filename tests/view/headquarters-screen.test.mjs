@@ -1,5 +1,5 @@
 // The screen Siedziba in React (D-282, D-246, D-217, D-218, D-244, D-245, D-447, D-446, D-280, D-39, D-44,
-// D-184, D-51, D-330, D-389) on
+// D-184, D-51, D-330, D-389, D-502, D-276, D-287, D-27) on
 // jsdom through tests/view/page-document.mjs (D-264): which elements the screen builds, what it
 // shows of the game state and of the clock's moment, what its acts hand the page, and that
 // nothing on it sends a character. Real focus order, Enter in a field and rendering are the browser
@@ -11,7 +11,12 @@ import {
   CREATED_ARCHETYPE,
 } from "../../dist/browser/sim/data/archetypes.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
-import { createHeadquarters } from "../../dist/browser/view/headquarters.js";
+import {
+  createHeadquarters,
+  createTabClosers,
+} from "../../dist/browser/view/headquarters.js";
+import { createHeadquartersEntry } from "../../dist/browser/view/headquarters-entry.js";
+import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 
@@ -27,7 +32,7 @@ const ARCHETYPE_ICON = `url("/icons/${ARCHETYPES[CREATED_ARCHETYPE].icon}.svg")`
 /** Ala (1), Ola (2) and Ela (3), in the order they were created, from the new game. */
 function teamOf(count = 3) {
   let state = withEdgeSolved(newGame());
-  for (const name of ["Ala", "Ola", "Ela"].slice(0, count))
+  for (const name of ["Ala", "Ola", "Ela", "Ula", "Ewa"].slice(0, count))
     state = createCharacter(state, name).state;
   return state;
 }
@@ -128,13 +133,33 @@ const rowOf = (root, name) =>
   );
 /** The closed tile „+ postać” at the end of the cards. */
 const addTile = (root) => buttonNamed(root, "+ postać");
-/** The section that holds the heading `heading` among its children. */
-const sectionOf = (root, heading) =>
-  all(root, "section").find(
-    (section) =>
-      [...section.children].find((child) => child.localName === "h3")
-        ?.textContent === heading,
+/** The tab button named `name`: its text is the name, a space and the counter under it. */
+const tabNamed = (root, name) =>
+  all(root, ".tabs button").find((button) =>
+    button.textContent.startsWith(`${name} `),
   );
+/** The counter under the name of a tab. */
+const counterOf = (root, name) => text(tabNamed(root, name), ".tab-counter");
+/** The card of the tab „Drużyna” and that of the tab „Skrzynka”, whichever of them shows. */
+const teamPanel = (root) => root.querySelector(".headquarters-team");
+const chestPanel = (root) => root.querySelector(".headquarters-chest");
+/** Whether `second` follows `first` in the document. */
+const inOrder = (first, second) =>
+  (first.compareDocumentPosition(second) & 4) !== 0;
+/** The window „Autorzy grafiki” or its sheet, which lie over the screen in the body of the page. */
+const creditsBlock = (document) =>
+  document.querySelector(".over-screen.credits-window");
+
+const COMPUTER = 1400;
+const PHONE = 800;
+
+/** Sets the width the layout is read from, as a browser reports the page area (D-396). */
+function setWidth(window, width) {
+  Object.defineProperty(window, "innerWidth", {
+    value: width,
+    configurable: true,
+  });
+}
 
 /** The condition of the blocks of the phone layout on a device whose pointer cannot hover (D-396). */
 const TOUCH = "(width < 1280px) and (hover: none)";
@@ -163,29 +188,70 @@ function lastDeclared(document, element, ...properties) {
 
 // --- the sections ----------------------------------------------------------------------------
 
-// Catches a screen without its heading, a team drawn as a bare list with no heading (D-282) and the
-// sections in an order other than the report, the team, the chest.
-test("the screen holds its heading Siedziba, then the sections „Drużyna” and „Skrzynka {n}/{cap}” under it", async () => {
-  // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba draws the team as a section with a heading"
-  // decision: D-184 "The headquarters shows the chest section heading as „Skrzynka {pieces}/{cap}”, such as „Skrzynka 12/60”, and for an empty chest as „Skrzynka 0/60” above „Skrzynka jest pusta.”"
+// Catches a screen that stands in another order than the title with its one sentence, the row of the
+// report, the tabs with the content of the chosen one and „Autorzy grafiki” last, a title with a second
+// sentence, and a heading of a section left inside a tab, which would say the name of the tab twice.
+test("Siedziba stands from the top as the title with one sentence under it, the row of the report, the tabs, the content of the chosen tab and „Autorzy grafiki” last, with no heading of a section", async () => {
+  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   await withPage(async (page) => {
-    await mount(page, propsOf(teamOf(1)));
-    assert.equal(text(page.root, "h2"), "Siedziba");
-    const headings = all(page.root, "h3").map((heading) => heading.textContent);
-    assert.deepEqual(headings, ["Drużyna", "Skrzynka 0/60"]);
-    const sections = all(page.root, ".headquarters > section");
-    assert.equal(sections.length, 3);
-    assert.ok(sections[0].classList.contains("away-report"));
-    assert.equal(sections[0].hidden, true, "no report, no section");
+    const state = {
+      ...teamOf(1),
+      awayReport: [reportLine(1, { minutes: 3 })],
+    };
+    await mount(page, propsOf(state));
+    const screenElement = page.root.querySelector(".headquarters");
+    const title = screenElement.querySelector("h2");
+    assert.equal(title.textContent, "Siedziba");
+    const lead = title.nextElementSibling;
+    assert.equal(lead.localName, "p");
+    assert.equal(
+      lead.textContent,
+      "Tu wraca drużyna: postacie wyruszają stąd na wyprawy, a to, co przyniosą, trafia do skrzynki.",
+    );
+    assert.equal(lead.nextElementSibling, null, "one sentence under the title");
+    const camp = page.root.querySelector(".camp");
+    const row = page.root.querySelector(".away-report");
+    const bar = page.root.querySelector(".tab-bar");
+    const credits = buttonNamed(page.root, "Autorzy grafiki");
+    assert.equal(row.hidden, false);
+    for (const [first, second] of [
+      [camp, title],
+      [title, row],
+      [row, bar],
+      [bar, teamPanel(page.root)],
+      [teamPanel(page.root), credits],
+    ])
+      assert.ok(inOrder(first, second));
+    assert.equal(
+      all(screenElement, "button").at(-1),
+      credits,
+      "the link is the last control of the screen",
+    );
+    assert.equal(all(page.root, "h3").length, 0, "no heading of a section");
+    assert.equal(
+      all(page.root, ".card").every(
+        (card) => card.querySelector("h2, h3") === null,
+      ),
+      true,
+      "no heading in a card of a tab",
+    );
+    assert.equal(
+      all(page.root, ".card").some(
+        (card) => card.contains(bar) || card.contains(credits),
+      ),
+      false,
+      "the bar of tabs and the link stand outside the cards",
+    );
   });
 });
 
-// Catches the title left in the size of a panel's heading, a section drawn with no card or the cards
-// still inside one block, a card that lost its background, frame, corners or padding, and a section
-// heading that lost its size, its colour or its belt.
-test("the title Siedziba stands in the size of a title, and „Drużyna” and „Skrzynka” each in a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
+// Catches the title left in the size of a panel's heading, the sentence under it in a role other than
+// `text-secondary`, a card of a tab that lost its background, frame, corners or padding, a block round
+// the cards, and a belt or a heading that came back into a card.
+test("the title stands in the size of a title, the sentence under it in text-secondary, and the content of each tab in a card of a section", async () => {
+  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -195,7 +261,10 @@ test("the title Siedziba stands in the size of a title, and „Drużyna” and �
       lastDeclared(page.document, element, ...properties);
     const title = page.root.querySelector(".headquarters h2");
     assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "color"), "var(--text-strong)");
     assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    const lead = title.nextElementSibling;
+    assert.equal(declared(lead, "color"), "var(--text-secondary)");
     const screenElement = page.root.querySelector(".headquarters");
     assert.equal(
       declared(screenElement, "background-color", "background"),
@@ -205,8 +274,11 @@ test("the title Siedziba stands in the size of a title, and „Drużyna” and �
     assert.match(declared(screenElement, "gap") ?? "", /var\(--space-l\)/);
     const cards = all(page.root, ".card");
     assert.deepEqual(
-      cards.map((card) => text(card, "h3")),
-      ["Drużyna", "Skrzynka 0/60"],
+      cards.map((card) => card.className),
+      [
+        "headquarters-section headquarters-team card",
+        "headquarters-section headquarters-chest card",
+      ],
     );
     for (const card of cards) {
       assert.equal(
@@ -219,82 +291,72 @@ test("the title Siedziba stands in the size of a title, and „Drużyna” and �
       );
       assert.equal(declared(card, "border-radius"), "var(--radius-card)");
       assert.match(declared(card, "padding"), /var\(--card-padding\)/);
-      const heading = card.firstElementChild;
-      assert.equal(heading.localName, "h3");
-      assert.equal(declared(heading, "color"), "var(--text-strong)");
-      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
-      assert.equal(
-        declared(heading, "border-left", "border"),
-        "var(--section-belt-width) solid var(--accent)",
-      );
     }
   });
 });
 
-// Catches the credits of the icons left off Siedziba, opened by default, standing above the last
-// part of the screen (D-27), a section that folds on the collapser alone, or lost at a refresh of the
-// game state.
-test("the folded section „Autorzy grafiki” stands last on the screen as the row of a collapser, whatever the team and the chest hold, folds on a click anywhere on its row, and stays as the player left it", async () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part"
-  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
+// Catches a tab without its count under the name, a count that is not declined, a counter of the chest
+// that counts kinds or leaves the cap out, a counter that does not follow the game state, and two tabs
+// that show at once or none that shows.
+test("the tabs carry under their names the number of characters declined and the pieces of the chest over its cap, and one tab's content shows at a time", async () => {
+  // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
+  // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
+  // decision: D-276 "On Siedziba and on the screen Postać the sections the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike: Drużyna and Skrzynka of Siedziba, and Wyposażenie and Umiejętności of Postać."
   await withPage(async (page) => {
-    const state = teamOf(1);
-    const { screen } = await mount(page, propsOf(state));
-    const screenElement = page.root.querySelector(".headquarters");
-    const credits = () => screenElement.lastElementChild;
-    assert.ok(credits().classList.contains("credits-section"));
-    assert.equal(
-      all(page.root, ".credits-section").length,
-      1,
-      "one section stands",
-    );
-    assert.equal(all(page.root, "details").length, 0, "no details element");
-    const row = credits().querySelector(".credits-row");
-    const collapser = row.querySelector("button.collapser");
-    const list = credits().querySelector("ul.credits");
-    assert.equal(row.textContent, "Autorzy grafiki");
-    assert.equal(collapser.getAttribute("aria-label"), "Autorzy grafiki");
-    assert.equal(collapser.getAttribute("aria-expanded"), "false", "folded");
-    assert.equal(collapser.getAttribute("aria-controls"), list.id);
-    assert.equal(list.hidden, true, "hidden until the player unfolds it");
-    assert.ok(
-      all(credits(), "li").length > 0,
-      "it holds the credit of each icon while folded",
-    );
-
-    // A click beside the collapser, on the caption, unfolds the section; the collapser's own click
-    // folds it once, bubbling to the row, which holds the one handler.
-    await press(row.querySelector(".credits-caption"));
-    assert.equal(collapser.getAttribute("aria-expanded"), "true");
-    assert.equal(list.hidden, false);
-    await press(collapser);
-    assert.equal(collapser.getAttribute("aria-expanded"), "false");
-    assert.equal(list.hidden, true);
-    await press(row);
-    assert.equal(list.hidden, false);
-
-    const section = credits();
-    for (const next of [
-      propsOf(withChest(createCharacter(state, "Ola").state, { stick: 1 })),
-      propsOf({ ...state, awayReport: [reportLine(1, { minutes: 3 })] }),
+    for (const [count, words] of [
+      [0, "0 postaci"],
+      [1, "1 postać"],
+      [2, "2 postacie"],
+      [5, "5 postaci"],
     ]) {
-      await inAct(() => screen.update(next));
-      assert.equal(credits(), section, "the same section after a refresh");
-      assert.equal(
-        collapser.getAttribute("aria-expanded"),
-        "true",
-        "the player's opening is kept",
-      );
-      assert.equal(list.hidden, false);
+      const state = count === 0 ? newGame() : teamOf(count);
+      page.root.replaceChildren();
+      const { screen } = await mount(page, propsOf(state));
+      assert.equal(counterOf(page.root, "Drużyna"), words);
+      await inAct(() => screen.dispose());
     }
+    page.root.replaceChildren();
+    const state = teamOf(2);
+    const { screen } = await mount(
+      page,
+      propsOf(withChest(state, { stick: 9, moss: 3 })),
+    );
+    assert.equal(counterOf(page.root, "Skrzynka"), "12 / 60");
+    assert.equal(counterOf(page.root, "Drużyna"), "2 postacie");
+    await inAct(() => screen.update(propsOf(withChest(state, { stick: 4 }))));
+    assert.equal(counterOf(page.root, "Skrzynka"), "4 / 60");
+    await inAct(() => screen.update(propsOf(withChest(state, {}))));
+    assert.equal(counterOf(page.root, "Skrzynka"), "0 / 60");
+
+    const pressed = () =>
+      all(page.root, ".tabs button").map((tab) =>
+        tab.getAttribute("aria-pressed"),
+      );
+    assert.deepEqual(
+      pressed(),
+      ["true", "false"],
+      "„Drużyna” is the chosen tab",
+    );
+    assert.equal(teamPanel(page.root).hidden, false);
+    assert.equal(chestPanel(page.root).hidden, true);
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.deepEqual(pressed(), ["false", "true"]);
+    assert.equal(teamPanel(page.root).hidden, true);
+    assert.equal(chestPanel(page.root).hidden, false);
+    await press(tabNamed(page.root, "Drużyna"));
+    assert.deepEqual(pressed(), ["true", "false"]);
+    assert.equal(teamPanel(page.root).hidden, false);
+    assert.equal(chestPanel(page.root).hidden, true);
   });
 });
 
-// Catches the credits drawn as a card, set off by a belt or a line, in a colour or a size other than
-// the caption's of D-27, and a row that does not take `highlight` under the pointer (D-500).
-test("the row of „Autorzy grafiki” is no card and has no belt or line, its caption stands in text-secondary at the size of a detail, and the row takes highlight under the pointer", async () => {
-  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
-  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note"
+// Catches the link „Autorzy grafiki” drawn as the folded section of the login card, as a link with an
+// address, above the tabs, inside a card, or too near the content of the tab; and a window that stays in
+// the page, which the link opens, while the section of the login card stays as it is (D-27).
+test("„Autorzy grafiki” is a secondary action of the shared button, last on the screen outside the cards, 32 px under the content of the tab, in text-secondary at the size of a detail", async () => {
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen"
+  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -302,33 +364,200 @@ test("the row of „Autorzy grafiki” is no card and has no belt or line, its c
     await mount(page, propsOf(teamOf(1)));
     const declared = (element, ...properties) =>
       lastDeclared(page.document, element, ...properties);
-    const section = page.root.querySelector(".credits-section");
-    const row = section.querySelector(".credits-row");
-    assert.equal(section.classList.contains("card"), false, "no card");
+    const link = buttonNamed(page.root, "Autorzy grafiki");
+    assert.ok(link.classList.contains("button"));
+    assert.ok(link.classList.contains("secondary"), "a secondary action");
     assert.equal(
-      all(section, ".section-heading").length,
+      link.getAttribute("type"),
+      "button",
+      "a button, with no address",
+    );
+    assert.equal(link.getAttribute("href"), null);
+    assert.equal(link.getAttribute("aria-expanded"), "false");
+    assert.equal(
+      all(page.root, ".credits-section, details, .collapser").length,
       0,
-      "no heading of a section",
-    );
-    for (const element of [section, row]) {
-      assert.equal(declared(element, "border-top", "border"), null, "no line");
-      assert.equal(declared(element, "border-left", "border"), null, "no belt");
-      assert.equal(
-        declared(element, "background-color", "background"),
-        null,
-        "no background at rest",
-      );
-    }
-    assert.equal(declared(section, "color"), "var(--text-secondary)");
-    assert.equal(declared(section, "font-size"), "var(--font-size-detail)");
-    const hovered = [...page.document.styleSheets[0].cssRules].find(
-      (rule) => rule.selectorText === ".collapser-row:hover",
     );
     assert.equal(
-      hovered.style.getPropertyValue("background"),
-      "var(--highlight)",
+      all(page.root, "ul.credits").length,
+      0,
+      "no list stands in the page",
     );
-    assert.ok(row.classList.contains("collapser-row"));
+    assert.equal(
+      all(page.root, ".card").some((card) => card.contains(link)),
+      false,
+    );
+    const place = link.closest(".headquarters-credits");
+    assert.equal(declared(place, "margin-top"), "var(--space-2xl)");
+    assert.equal(declared(link, "color"), "var(--text-secondary)");
+    assert.equal(declared(link, "font-size"), "var(--font-size-detail)");
+  });
+});
+
+// Catches a window that does not open, opens folded or with its list hidden, has no „✕” or no heading,
+// takes no focus, and the focus after each way of closing it: „✕”, Escape and the link to the link, a
+// click outside to where the click landed, and a second click on the link, which toggles.
+test("the link opens the window „Autorzy grafiki” in the middle of the screen with the heading and the list unfolded, and it closes by „✕”, Escape and a click outside, the focus following the way it closed", async () => {
+  // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it where the list is longer than the window, and in the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape."
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    await mount(page, propsOf(teamOf(1)));
+    const { document } = page;
+    const link = buttonNamed(page.root, "Autorzy grafiki");
+    assert.equal(creditsBlock(document), null, "closed at first");
+
+    await press(link);
+    const block = creditsBlock(document);
+    assert.ok(block.classList.contains("over-screen-middle"));
+    assert.equal(block.getAttribute("role"), "dialog");
+    assert.equal(block.getAttribute("aria-label"), "Autorzy grafiki");
+    assert.equal(block.parentElement, document.body, "lies over the screen");
+    assert.equal(link.getAttribute("aria-expanded"), "true");
+    assert.equal(text(block, "h2"), "Autorzy grafiki");
+    const list = block.querySelector("ul.credits");
+    assert.equal(list.hidden, false, "the list stands unfolded");
+    assert.ok(all(list, "li").length > 0, "it holds the credit of each icon");
+    assert.equal(block.querySelector(".collapser"), null, "no second folding");
+    assert.equal(
+      all(block, "button")
+        .map((button) => button.textContent)
+        .join(),
+      "✕",
+    );
+    assert.equal(
+      document.activeElement,
+      block,
+      "the focus moves to the window",
+    );
+
+    await press(buttonNamed(block, "✕"));
+    assert.equal(creditsBlock(document), null);
+    assert.equal(document.activeElement, link, "„✕” gives the link the focus");
+
+    await press(link);
+    await inAct(() =>
+      document.dispatchEvent(
+        new page.window.KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+        }),
+      ),
+    );
+    assert.equal(creditsBlock(document), null);
+    assert.equal(
+      document.activeElement,
+      link,
+      "Escape gives the link the focus",
+    );
+
+    await press(link);
+    await press(link);
+    assert.equal(
+      creditsBlock(document),
+      null,
+      "a second click on the link closes it",
+    );
+    assert.equal(document.activeElement, link);
+
+    // A click outside acts where it landed and leaves the focus where it landed: here on a tab.
+    await press(link);
+    const tab = tabNamed(page.root, "Skrzynka");
+    tab.focus();
+    await press(tab);
+    assert.equal(creditsBlock(document), null);
+    assert.equal(
+      tab.getAttribute("aria-pressed"),
+      "true",
+      "the click reached the tab",
+    );
+    assert.equal(
+      document.activeElement,
+      tab,
+      "the focus stays where the click landed",
+    );
+
+    // Where the place takes no focus, the link has it.
+    await press(link);
+    await press(page.root.querySelector(".headquarters h2"));
+    assert.equal(creditsBlock(document), null);
+    assert.equal(document.activeElement, link);
+  });
+});
+
+// Catches a sheet that stands as a window in the phone layout, a layer that is missing or does not
+// close the sheet, and a window of the credits that does not give the focus back to the link.
+test("in the phone layout the link opens the credits as a sheet over a layer, and a touch on the layer closes it and gives the focus to the link", async () => {
+  // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it where the list is longer than the window, and in the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape."
+  await withPage(async (page) => {
+    setWidth(page.window, PHONE);
+    await mount(page, propsOf(teamOf(1)));
+    const { document } = page;
+    const link = buttonNamed(page.root, "Autorzy grafiki");
+    await press(link);
+    const sheet = creditsBlock(document);
+    assert.ok(sheet.classList.contains("over-screen-sheet"));
+    assert.equal(sheet.classList.contains("over-screen-middle"), false);
+    const layer = document.querySelector(".over-screen-layer");
+    assert.ok(layer, "the layer stands under the sheet");
+    assert.ok(inOrder(layer, sheet));
+    assert.equal(document.activeElement, sheet);
+    assert.equal(text(sheet, "h2"), "Autorzy grafiki");
+    assert.equal(sheet.querySelector("ul.credits").hidden, false);
+    await press(layer);
+    assert.equal(creditsBlock(document), null);
+    assert.equal(document.activeElement, link);
+  });
+});
+
+// Catches the look of the window left to the part's defaults: a window not 400 px wide with the radius
+// of the end-of-run window and the padding of the details window, a sheet given that width, a heading
+// with a belt, and no room left for „✕” at the right of the heading.
+test("the window stands 400 px wide with the radius of the end-of-run window and the padding of the details, its sheet takes none of it, and its heading has no belt", async () => {
+  // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it where the list is longer than the window, and in the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    setWidth(page.window, COMPUTER);
+    await mount(page, propsOf(teamOf(1)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    await press(buttonNamed(page.root, "Autorzy grafiki"));
+    const block = creditsBlock(page.document);
+    assert.equal(declared(block, "width"), "400px");
+    assert.equal(declared(block, "border-radius"), "var(--radius-end-window)");
+    assert.equal(
+      declared(block, "padding"),
+      "var(--over-window-padding-block) var(--over-window-padding-inline)",
+    );
+    const heading = block.querySelector("h2");
+    assert.equal(declared(heading, "color"), "var(--text-strong)");
+    assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+    assert.equal(declared(heading, "border-left", "border"), null, "no belt");
+    assert.equal(declared(heading, "padding-right"), "var(--touch-target-min)");
+    assert.equal(
+      declared(block.querySelector("ul.credits"), "color"),
+      "var(--text-secondary)",
+    );
+    assert.equal(
+      declared(block.querySelector("ul.credits"), "font-size"),
+      "var(--font-size-detail)",
+    );
+
+    await press(page.root.querySelector(".headquarters-credits button"));
+    setWidth(page.window, PHONE);
+    await press(page.root.querySelector(".headquarters-credits button"));
+    const sheet = creditsBlock(page.document);
+    assert.ok(sheet.classList.contains("over-screen-sheet"));
+    assert.equal(declared(sheet, "width"), null);
+    assert.equal(
+      declared(sheet, "border-radius"),
+      "var(--radius-sheet) var(--radius-sheet) 0 0",
+    );
+    assert.equal(
+      declared(sheet, "padding"),
+      "var(--sheet-padding-top) var(--sheet-padding-inline) var(--sheet-padding-bottom)",
+    );
   });
 });
 
@@ -408,37 +637,203 @@ test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile 
   });
 });
 
-// Catches the chest heading without the capacity (D-184), a list for an empty chest and a line that
-// does not follow the data's order of items.
-test("the chest heading reads the pieces and the capacity, its lines follow the items, and an empty chest says so under „Skrzynka 0/60”", async () => {
-  // decision: D-184 "The headquarters shows the chest section heading as „Skrzynka {pieces}/{cap}”, such as „Skrzynka 12/60”, and for an empty chest as „Skrzynka 0/60” above „Skrzynka jest pusta.”"
+// Catches a chest counted by kinds, a list that does not follow the data's order of items, and an empty
+// chest with no sentence in the tab, or one that keeps a heading with its counter (D-184).
+test("the tab „Skrzynka” holds today's list in the order of the items, and an empty chest says so under „0 / 60”, with no heading in the tab", async () => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   await withPage(async (page) => {
     const state = teamOf(1);
     const { screen } = await mount(
       page,
       propsOf(withChest(state, { moss: 2, stick: 5 })),
     );
-    const chest = () => sectionOf(page.root, "Skrzynka 7/60");
-    assert.ok(chest(), "the heading holds the sum of all items");
+    const chest = () => chestPanel(page.root);
+    assert.equal(counterOf(page.root, "Skrzynka"), "7 / 60");
     assert.deepEqual(
       all(chest(), ".chest-list li").map((item) => item.textContent),
       ["patyk: 5", "mech: 2"],
     );
     assert.equal(chest().querySelector(".headquarters-empty"), null);
+    assert.equal(all(chest(), "h2, h3").length, 0, "no heading in the tab");
 
     await inAct(() => screen.update(propsOf(withChest(state, {}))));
-    const empty = sectionOf(page.root, "Skrzynka 0/60");
-    assert.ok(empty);
-    assert.equal(text(empty, ".headquarters-empty"), "Skrzynka jest pusta.");
-    assert.equal(empty.querySelector(".chest-list"), null);
+    assert.equal(counterOf(page.root, "Skrzynka"), "0 / 60");
+    assert.equal(text(chest(), ".headquarters-empty"), "Skrzynka jest pusta.");
+    assert.equal(chest().querySelector(".chest-list"), null);
+    assert.equal(all(chest(), "h2, h3").length, 0);
   });
+});
+
+// --- entering and leaving ----------------------------------------------------------------------
+
+/**
+ * A registry of screens in `root` that holds the entry of Siedziba and one stand-in entry for every
+ * other kind of screen, over `state`, with `first` as the first screen; the screens' own hooks are the
+ * ones the registry calls when the player moves (D-280).
+ */
+function registryOn(root, state, first = { kind: "headquarters" }) {
+  const others = (kinds) => ({
+    kinds,
+    lives: "always",
+    build: () => ({
+      element: root.ownerDocument.createElement("section"),
+      drawResult() {},
+      drawReading() {},
+      dispose() {},
+    }),
+  });
+  const store = {
+    get: () => state,
+    moment: () => NOW,
+    act() {},
+    actWithoutCatchUp() {},
+  };
+  return createScreenRegistry({
+    element: root,
+    entries: [
+      createHeadquartersEntry({ store }),
+      others([
+        "character",
+        "programs",
+        "program",
+        "run",
+        "maps",
+        "map",
+        "knowledge",
+        "accounts",
+      ]),
+    ],
+    first,
+    address: { go() {}, replace() {} },
+    state: () => state,
+    onPlace() {},
+  });
+}
+
+const chosenTab = (root) =>
+  all(root, ".tabs button")
+    .find((tab) => tab.getAttribute("aria-pressed") === "true")
+    ?.firstChild.textContent.trim();
+
+// Catches a tab that stays where the player left it when they come back, and one that is lost at a
+// redraw or at the item „Siedziba” of the menu bar on Siedziba, which changes no address.
+test("every entering of Siedziba opens „Drużyna”, a change of address to it from another screen, back and forward included, and a redraw or the item of the bar on Siedziba does not", async () => {
+  // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
+  await withPage(async (page) => {
+    const state = withChest(teamOf(2), { stick: 3 });
+    const registry = registryOn(page.root, state);
+    await inAct(() => registry.start());
+    assert.equal(chosenTab(page.root), "Drużyna", "the first screen opens it");
+
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.equal(chosenTab(page.root), "Skrzynka");
+    // The item „Siedziba” on Siedziba shows the same screen again, with no new entry of the history; a
+    // result of the simulation and a reading of the clock draw it again.
+    await inAct(() => registry.show({ kind: "headquarters" }, "none"));
+    await inAct(() => registry.drawResult([]));
+    await inAct(() => registry.drawReading());
+    assert.equal(chosenTab(page.root), "Skrzynka");
+
+    // To another screen and back by a link, the browser's back, or „← Siedziba”: each shows the screen
+    // again from another screen.
+    for (const how of ["go", "none", "replace"]) {
+      await press(tabNamed(page.root, "Skrzynka"));
+      await inAct(() => registry.show({ kind: "maps" }, how));
+      assert.equal(
+        page.root.querySelector(".headquarters-screen").hidden,
+        true,
+      );
+      await inAct(() => registry.show({ kind: "headquarters" }, how));
+      assert.equal(chosenTab(page.root), "Drużyna", how);
+      assert.equal(teamPanel(page.root).hidden, false);
+      assert.equal(chestPanel(page.root).hidden, true);
+    }
+    await inAct(() => registry.dispose());
+  });
+});
+
+// Catches a screen built on another screen's address, a reload on Siedziba or a page that begins on
+// another screen, that shows the chest.
+test("a page that begins on Siedziba, or on another screen and goes to it, shows „Drużyna”", async () => {
+  // decision: D-502 "Each entering of Siedziba opens the tab „Drużyna”."
+  await withPage(async (page) => {
+    const state = teamOf(1);
+    const registry = registryOn(page.root, state, { kind: "maps" });
+    await inAct(() => registry.start());
+    await inAct(() => registry.show({ kind: "headquarters" }, "go"));
+    assert.equal(chosenTab(page.root), "Drużyna");
+    await inAct(() => registry.dispose());
+  });
+});
+
+// Catches the open tile of a new character, with its typed name, lost at a change of tab or at a leaving,
+// and one that comes back as another element.
+test("„+ postać” open with its typed name stays through a change of tab and through a leaving of Siedziba", async () => {
+  await withPage(async (page) => {
+    const registry = registryOn(page.root, teamOf(1));
+    await inAct(() => registry.start());
+    await press(addTile(page.root));
+    const field = nameField(page.root);
+    await typeInto(field, "Ol");
+    await press(tabNamed(page.root, "Skrzynka"));
+    await press(tabNamed(page.root, "Drużyna"));
+    assert.equal(
+      nameField(page.root),
+      field,
+      "the same field after a change of tab",
+    );
+    assert.equal(field.value, "Ol");
+    await inAct(() => registry.show({ kind: "maps" }, "go"));
+    await inAct(() => registry.show({ kind: "headquarters" }, "go"));
+    assert.equal(nameField(page.root), field, "the same field after a leaving");
+    assert.equal(field.value, "Ol");
+    await inAct(() => registry.dispose());
+  });
+});
+
+// Catches a window „Autorzy grafiki” that stays over the next screen after the player leaves Siedziba,
+// where nothing under it would close it, and one that a change of tab leaves open.
+test("the window „Autorzy grafiki” closes when the player leaves Siedziba and does not come back with it", async () => {
+  // decision: D-27 "The window of the credits stands in the middle of the screen in the computer layout, its list scrolling in it where the list is longer than the window, and in the phone layout it is a sheet that slides in from the bottom of the screen, as the details of an item of the chest are (D-503); it closes with „✕”, with a click outside it and with Escape."
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const registry = registryOn(page.root, teamOf(1));
+    await inAct(() => registry.start());
+    const link = buttonNamed(page.root, "Autorzy grafiki");
+    await press(link);
+    assert.ok(creditsBlock(page.document));
+    await inAct(() => registry.show({ kind: "maps" }, "go"));
+    assert.equal(creditsBlock(page.document), null);
+    await inAct(() => registry.show({ kind: "headquarters" }, "go"));
+    assert.equal(creditsBlock(page.document), null, "it does not come back");
+    assert.equal(link.getAttribute("aria-expanded"), "false");
+    await press(link);
+    assert.ok(creditsBlock(page.document));
+    await inAct(() => registry.dispose());
+  });
+});
+
+// Catches the boundary's way to close what stands open in a tab: a closer that is not called at a
+// change of tab or at a leaving, one called twice, and one called after it was taken back.
+test("the closers of the tabs close what is registered, each once at each closing, and none after it is taken back", () => {
+  const closers = createTabClosers();
+  const calls = [];
+  const takeBackFirst = closers.add(() => calls.push("first"));
+  closers.add(() => calls.push("second"));
+  closers.closeAll();
+  assert.deepEqual(calls, ["first", "second"]);
+  takeBackFirst();
+  closers.closeAll();
+  assert.deepEqual(calls, ["first", "second", "second"]);
 });
 
 // --- time, earning loops -----------------------------------------------------------------------------
 
-// Catches the resurrection line drawn in each card again, or anywhere but under the heading „Drużyna”
-// and above the cards (D-217).
-test("the team's resurrection line stands once, under „Drużyna” and above the cards, and in no card", async () => {
+// Catches the resurrection line drawn in each card again, or anywhere but at the top of the tab „Drużyna”
+// and above the cards, or standing under a heading of a section that D-287 takes out of the tab (D-217).
+test("the team's resurrection line stands once, at the top of the tab „Drużyna” with no heading over it and above the cards, and in no card", async () => {
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   // decision: D-217 "Siedziba shows that line once, in the same words and roles, under the heading „Drużyna” and above the cards of the characters while the team holds a character, and the card of a character on Siedziba holds none of it."
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(3)));
@@ -446,7 +841,7 @@ test("the team's resurrection line stands once, under „Drużyna” and above t
     assert.equal(lines.length, 1);
     const [line] = lines;
     assert.equal(line.textContent, "Wskrzeszenie drużyny: użycia 3 z 3");
-    assert.equal(line.previousElementSibling.textContent, "Drużyna");
+    assert.equal(line, teamPanel(page.root).firstElementChild);
     assert.ok(line.nextElementSibling.classList.contains("team-list"));
     for (const card of all(page.root, ".team-member"))
       assert.equal(card.textContent.includes("Wskrzeszenie"), false);
@@ -738,12 +1133,12 @@ const reportIn = (root, name) =>
     line.classList.contains("danger"),
   ]);
 
-// Catches the lines drawn above „Drużyna” or in another character's card, with the name before them,
+// Catches the lines drawn above the tabs or in another character's card, with the name before them,
 // a line not under the character's own lines, `danger` missing or on the wrong line, and the row above
-// „Drużyna” missing its sentence or holding a title (D-246).
-test("each line of a report stands in its character's card, under its own lines, with no name, the stopped one in danger; above „Drużyna” stands the sentence that counts them", async () => {
+// the tabs missing its sentence or holding a title (D-246).
+test("each line of a report stands in its character's card, under its own lines, with no name, the stopped one in danger; above the tabs stands the sentence that counts them", async () => {
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     await mount(page, propsOf(reported()));
     assert.deepEqual(reportIn(page.root, "Ala"), [
@@ -777,9 +1172,14 @@ test("each line of a report stands in its character's card, under its own lines,
       all(row, "button").map((button) => button.textContent),
       ["Zamknij"],
     );
-    const sections = all(page.root, ".headquarters > section");
-    assert.equal(sections[0], row);
-    assert.equal(sections[1].children[0].textContent, "Drużyna");
+    const bar = page.root.querySelector(".tab-bar");
+    assert.ok(inOrder(row, bar), "the row stands above the tabs");
+    assert.equal(
+      row.nextElementSibling.contains(bar),
+      true,
+      "the tabs stand right under the row",
+    );
+    assert.ok(row.parentElement.classList.contains("headquarters"));
   });
 });
 
@@ -788,7 +1188,7 @@ test("each line of a report stands in its character's card, under its own lines,
 test("a stop in the open game opens the sentence with its count, a report with no stop stands in positive, and a full chest adds „Skrzynka jest pełna.” after the sentence", async () => {
   // decision: D-246 "The sentence reads „Bez ciebie {s} pętla stanęła, {k} chodziła bez przeszkód.” with each count declined — „1 pętla stanęła”, „2 pętle stanęły”, „5 pętli stanęło”, then „1 chodziła”, „2 chodziły”, „5 chodziło” — and a part of zero left out, the part of the loops that went on then reading „{k} pętla chodziła bez przeszkód”, „2 pętle chodziły”, „5 pętli chodziło”; „Bez ciebie” opens it only where every line is a line of a return, and otherwise the sentence opens with its first count."
   // decision: D-246 "An earning loop a death stops in the open game enters the same report, as the one kind of line that is no line of a return, „pętla stanęła — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”"
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     const state = withChest(
       {
@@ -837,8 +1237,8 @@ test("a stop in the open game opens the sentence with its count, a report with n
 // Catches a „Zamknij” that does not reach the page's `closeReport`, a row or lines that stay once the
 // page has emptied the report, and focus left on the body once the button is gone, which the next key
 // press would lose (D-246).
-test("„Zamknij” asks the page to close the report; once the report is empty the row and the lines in the cards go and the focus stands on „Drużyna”", async () => {
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+test("„Zamknij” asks the page to close the report; once the report is empty the row and the lines in the cards go and the focus stands on the chosen tab", async () => {
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   await withPage(async (page) => {
     const open = reported();
     let screen = null;
@@ -866,8 +1266,40 @@ test("„Zamknij” asks the page to close the report; once the report is empty 
     assert.deepEqual(calls, ["closeReport"]);
     assert.equal(page.root.querySelector(".away-report").hidden, true);
     assert.equal(all(page.root, ".team-member-report").length, 0);
-    const heading = sectionOf(page.root, "Drużyna").children[0];
-    assert.equal(globalThis.document.activeElement, heading);
+    assert.equal(
+      globalThis.document.activeElement,
+      tabNamed(page.root, "Drużyna"),
+    );
+  });
+});
+
+// Catches the focus sent to the first tab whichever tab is chosen: the tab that stood under the player's
+// hand is the one that keeps it, since the heading that took it before is gone from the tab (D-287).
+test("„Zamknij” gives the focus to the chosen tab, „Skrzynka” where the player chose it", async () => {
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
+  await withPage(async (page) => {
+    const open = reported();
+    let screen = null;
+    await inAct(() => {
+      screen = createHeadquarters({
+        controls: {
+          create: () => {},
+          stop: () => {},
+          closeReport: () =>
+            screen.update(propsOf({ ...open, awayReport: [] })),
+          takePractice: () => {},
+        },
+        props: propsOf(open),
+      });
+      page.root.append(screen.element);
+    });
+    await press(tabNamed(page.root, "Skrzynka"));
+    await press(buttonNamed(page.root, "Zamknij"));
+    assert.equal(page.root.querySelector(".away-report").hidden, true);
+    assert.equal(
+      globalThis.document.activeElement,
+      tabNamed(page.root, "Skrzynka"),
+    );
   });
 });
 
@@ -1397,16 +1829,24 @@ test("nothing on the screen sends a character or leads to the screen Mapy", asyn
           (button) => button.getAttribute("aria-label") ?? button.textContent,
         )
         .sort(),
-      ["+ postać", "Autorzy grafiki", "Zamknij", "Zatrzymaj: Ola"],
+      [
+        "+ postać",
+        "Autorzy grafiki",
+        "Drużyna 2 postacie",
+        "Skrzynka 0 / 60",
+        "Zamknij",
+        "Zatrzymaj: Ola",
+      ],
     );
-    // The links of the folded section of credits lead outside the game, not to a screen of the game.
+    // The only links on the screen are the names of the cards; the credits open in a window and lead
+    // outside the game only from there.
     assert.deepEqual(
-      all(page.root, ".headquarters > :not(.credits-section) a").map((link) =>
+      all(page.root, ".headquarters a").map((link) =>
         link.getAttribute("href"),
       ),
       ["#/postac/1", "#/postac/2"],
     );
-    const words = all(page.root, ".headquarters > :not(.credits-section)")
+    const words = all(page.root, ".headquarters")
       .map((part) => part.textContent)
       .join(" ");
     for (const word of [
