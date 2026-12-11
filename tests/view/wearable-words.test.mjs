@@ -178,7 +178,7 @@ test("under the tiles stands a line for each held piece, the main hand first, th
     assert.deepEqual(
       [...section.children].map((child) => child.className.split(" ")[0]),
       [
-        "",
+        "section-heading",
         "character-gear-body",
         ...expected.map(() => "character-gear-wear"),
         "character-gear-pick",

@@ -1,18 +1,22 @@
 /*
- * The stylesheet of the screen Postać (D-421): its two areas, the name and the facts of a character with
- * its resurrection line, the frame of what the character does, the section „Wyposażenie” with the
- * figure and the tiles of its slots and the pick under them, and the section „Umiejętności” with its
- * rows of trees and the tiles of their branches in tiers. The page links it after styles.css, and it
- * reads each value of appearance from the design tokens of tokens.css by var(--…).
+ * The stylesheet of the screen Postać (D-421): its two areas and the column of the left one, the name
+ * and the facts of a character with its resurrection line, the frame of what the character does, the
+ * section „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the
+ * section „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The page links
+ * it after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
+ * var(--…).
  */
 
 /*
  * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245; styleguide rule "The
- * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas,
- * each a block of `.screen-area` of styles.css. The areas take the proportion of the columns of Mapy
- * and Wiedza, a quarter and three quarters, and stand one over the other in the phone layout, a window
- * under 1280 px (D-282, D-396); the rule is the screen's own, with the same column sizes and threshold as
- * the shared rule of those screens in styles.css.
+ * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas.
+ * The left one is a column of two cards, the block of the character over the card „Wyposażenie”, with no
+ * block round the two, and the right one is one card; the cards, the gap between them and their padding
+ * are the shared ones of styles.css (D-499; styleguide rule "Section headings, group headings and
+ * cards"). The areas take the proportion of the columns of Mapy and Wiedza, a quarter and three
+ * quarters, and stand one over the other in the phone layout, a window under 1280 px (D-282, D-396); the
+ * rule is the screen's own, with the same column sizes and threshold as the shared rule of those screens
+ * in styles.css.
  */
 .character-screen {
   box-sizing: border-box;
@@ -23,6 +27,11 @@
 
 .screen.character-areas {
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
+}
+
+.character-left {
+  display: flex;
+  flex-direction: column;
 }
 
 /*
@@ -73,23 +82,19 @@
 }
 
 /*
- * The section „Wyposażenie” (D-461) under the frame of what the character does, in the left area, from
- * the creation of the character. Its heading is a heading of a section as „Umiejętności” has, in
- * `text-label` (D-40; rule of `.character-screen-skills h3` below). The body of the section holds the
- * figure of the character (D-445) in the middle of its width, with the tiles of the slots around it
+ * The section „Wyposażenie” (D-461) in its card under the block of the character, in the left area, from
+ * the creation of the character, with a heading of a section as „Umiejętności” has (`.section-heading`
+ * of styles.css, D-499). The body of the section holds the figure
+ * of the character (D-445) in the middle of its width, with the tiles of the slots around it
  * (D-461): the column of the head, the torso and the legs on its left, that of the two hands and „Plecy”
  * (D-456) on its right, so that three tiles stand on each side, each tile next to the figure's side, and
  * the row of the three pockets under all three, in the middle. The tiles are the shared button's own
  * (styles.css gives their look and their size); this rule
  * only gives them their places, and the columns may shrink below the tiles in them (`minmax(0, 1fr)`) so
  * that nothing in the section widens the area. The gap between the columns is the narrower step, `--space-xs`,
- * so that the two tiles, the figure and the gaps fit the left area of a window 1280 px wide, the narrowest
- * the computer layout has, where it is the narrowest.
+ * which leaves the tiles the most room in the left area of a window 1280 px wide, the narrowest the
+ * computer layout has; a tile wider than its column there reaches evenly into the padding of the card.
  */
-.character-screen-gear {
-  margin-top: var(--space-m);
-}
-
 .character-gear-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -211,12 +216,13 @@
   margin-bottom: var(--space-m);
 }
 
-/* The heading is the name of the character, typed by the player: a name with no space breaks inside the
- * screen (styleguide rule "A name typed by the player breaks in its row"). */
+/* The heading is the name of the character, the title of the screen, in the size of a title with no
+ * belt (styleguide rule "Section headings, group headings and cards"). The player types it: a name with
+ * no space breaks inside the screen (styleguide rule "A name typed by the player breaks in its row"). */
 .character-screen h2 {
   margin: 0 0 var(--space-xs);
   overflow-wrap: anywhere;
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -308,18 +314,10 @@
 }
 
 /*
- * The sections „Wyposażenie” and „Umiejętności”, their names in `text-label` (D-40); under the heading
- * the sentence of an unfinished map run in `text-secondary` (D-287), and in „Wyposażenie” also that of
- * an earning loop (D-462), in the same role, as an explanation (D-40).
+ * Under the heading of „Wyposażenie” and of „Umiejętności” the sentence of an unfinished map run in
+ * `text-secondary` (D-287), and in „Wyposażenie” also that of an earning loop (D-462), in the same
+ * role, as an explanation (D-40).
  */
-.character-screen-gear h3,
-.character-screen-skills h3 {
-  margin: 0 0 var(--space-s);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
-}
-
 .character-gear-note,
 .character-screen-skills-note {
   margin: 0 0 var(--space-s);
@@ -399,10 +397,10 @@
 
 /*
  * The branches of an open tree, under its row, as tiles in tiers (D-199, D-496): one tier after
- * another from the lowest, each under its heading „od poziomu {n}” in `text-label`, as the name of a
- * section (D-40), and within a tier the tiles side by side, as many as the area holds, each column as
- * wide as the others, so that the tiles of the tiers stand in the same columns. The tiles of a row are
- * equally high, their buttons at the bottom.
+ * another from the lowest, each under its heading „od poziomu {n}”, a heading of a group
+ * (`.group-heading` of styles.css, D-499), and within a tier the tiles side by side, as many as the
+ * area holds, each column as wide as the others, so that the tiles of the tiers stand in the same
+ * columns. The tiles of a row are equally high, their buttons at the bottom.
  */
 .character-branches {
   display: flex;
@@ -412,10 +410,7 @@
 }
 
 .character-tier-heading {
-  margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
+  margin-bottom: var(--space-xs);
 }
 
 .character-tier-tiles {

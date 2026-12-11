@@ -136,14 +136,64 @@ const linesOf = (tile) =>
  * cascade and leaves a custom property unresolved, so the value is the token a rule lands on.
  */
 function computed(element, property) {
-  const { document, getComputedStyle } = element.ownerDocument.defaultView;
-  if (!document.querySelector("style[data-test-styles]")) {
-    const style = document.createElement("style");
+  const { getComputedStyle } = element.ownerDocument.defaultView;
+  styleSheetOf(element);
+  return getComputedStyle(element).getPropertyValue(property);
+}
+
+/** The game's stylesheets on the page of an element, laid there once. */
+function styleSheetOf(element) {
+  const { document } = element.ownerDocument.defaultView;
+  let style = document.querySelector("style[data-test-styles]");
+  if (style === null) {
+    style = document.createElement("style");
     style.setAttribute("data-test-styles", "");
     style.textContent = gameStylesheetText();
     document.head.append(style);
   }
-  return getComputedStyle(element).getPropertyValue(property);
+  return style.sheet;
+}
+
+/**
+ * The value the last rule outside a media query declares for an element, of the first of `properties`
+ * a rule declares, or null: jsdom does not expand a shorthand that holds var(), so a frame or a belt
+ * is read as the rules write it.
+ */
+function declared(element, ...properties) {
+  let last = null;
+  for (const rule of styleSheetOf(element).cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    const property = properties.find(
+      (each) => rule.style.getPropertyValue(each) !== "",
+    );
+    if (property !== undefined) last = rule.style.getPropertyValue(property);
+  }
+  return last;
+}
+
+/** A card of a section: on `panel`, with a thin frame in `divider`, its corners and its padding. */
+function assertCard(card) {
+  assert.equal(
+    declared(card, "background-color", "background"),
+    "var(--panel)",
+  );
+  assert.equal(
+    declared(card, "border"),
+    "var(--frame-width) solid var(--divider)",
+  );
+  assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+  assert.match(declared(card, "padding") ?? "", /var\(--card-padding\)/);
+}
+
+/** A heading of a section: in its size, in `text-strong`, with the belt of `accent` at its left. */
+function assertSectionHeading(heading) {
+  assert.equal(computed(heading, "color"), "var(--text-strong)");
+  assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+  assert.equal(
+    declared(heading, "border-left", "border"),
+    "var(--section-belt-width) solid var(--accent)",
+  );
 }
 
 // --- the screen -----------------------------------------------------------------------------
@@ -157,11 +207,17 @@ test("the screen names the character at the top of the left area, above the fram
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(stateWith()));
+    const column = page.root.querySelector(".character-left");
+    assert.deepEqual(
+      [...column.children].map((child) => child.className),
+      ["screen-area card character-identity", "card character-screen-gear"],
+      "the block of the character first, and the figure's section under it, not inside it",
+    );
     const area = page.root.querySelector(".character-identity");
     assert.deepEqual(
       [...area.children].map((child) => child.className),
-      ["character-facts", "character-screen-status", "character-screen-gear"],
-      "the facts first, above the frame of what the character does, and the figure's section after it",
+      ["character-facts", "character-screen-status"],
+      "the facts first, above the frame of what the character does",
     );
     assert.equal(
       area.querySelector(".character-facts .character-figure"),
@@ -825,24 +881,44 @@ test("the figure stands in the section „Wyposażenie” under the frame of wha
   });
 });
 
-// Catches a section „Wyposażenie” that waits for something to stand — a known tree, a piece held — and a
-// heading in another role than the one of „Umiejętności”.
-test("the section „Wyposażenie” stands from the creation of the character, before any tree is known, with its heading in text-label like „Umiejętności”", async () => {
+// Catches a section „Wyposażenie” that waits for something to stand — a known tree, a piece held —, a
+// section drawn with no card or inside the block of the character, a card that lost its background,
+// frame, corners or padding, and a section heading that lost its size, its colour or its belt.
+test("the sections „Wyposażenie”, from the creation of the character, and „Umiejętności” each stand as a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   await withPage(async (page) => {
     const bare = withTrees(stateWith(), []);
     const { screen } = await mount(page, propsOf(bare));
-    const heading = () => page.root.querySelector(".character-screen-gear h3");
-    assert.equal(heading().textContent, "Wyposażenie");
-    assert.equal(page.root.querySelector(".character-screen-skills"), null);
-    assert.equal(computed(heading(), "color"), "var(--text-label)");
+    const find = (selector) => page.root.querySelector(selector);
+    assert.equal(find(".character-screen-skills"), null);
+    const check = (selector, name) => {
+      const card = find(selector);
+      assertCard(card);
+      const heading = card.firstElementChild;
+      assert.equal(heading.localName, "h3");
+      assert.equal(heading.textContent, name);
+      assertSectionHeading(heading);
+      assert.equal(card.parentElement.closest(".card"), null, "no card in one");
+    };
+    check(".character-screen-gear", "Wyposażenie");
+    assertCard(find(".character-identity"));
     await inAct(() => screen.update(propsOf(knowingTwo())));
-    const skills = page.root.querySelector(".character-screen-skills h3");
-    assert.equal(
-      computed(heading(), "color"),
-      computed(skills, "color"),
-      "the same role as the heading of „Umiejętności”",
-    );
-    assert.equal(heading().textContent, "Wyposażenie");
+    check(".character-screen-gear", "Wyposażenie");
+    check(".character-screen-skills", "Umiejętności");
+  });
+});
+
+// Catches the name of the character left in the size of a panel's heading, or drawn with the belt of a
+// section's heading.
+test("the name of the character, the title of the screen, stands in the size of a title in text-strong with no belt", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith()));
+    const title = page.root.querySelector(".character-screen-name");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(computed(title, "color"), "var(--text-strong)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
   });
 });
 
@@ -1091,11 +1167,11 @@ test("the screen stands as two areas of their own, the character's on the left a
       [...page.root.querySelector(".screen.character-areas").children].map(
         (area) => area.className,
       );
-    assert.deepEqual(areas(), ["screen-area character-identity"]);
+    assert.deepEqual(areas(), ["character-left card-stack"]);
     await inAct(() => screen.update(propsOf(knowingTwo())));
     assert.deepEqual(areas(), [
-      "screen-area character-identity",
-      "screen-area character-screen-skills",
+      "character-left card-stack",
+      "screen-area card character-screen-skills",
     ]);
   });
 });
@@ -1134,6 +1210,26 @@ test("an open tree stands as tiles of its branches in tiers from the lowest, eac
       all(page.root, ".character-screen-branch").length,
       4,
       "no tile stands outside a tier",
+    );
+  });
+});
+
+// Catches a heading of a tier drawn as the name of a section: with a belt, in the size of a section's
+// heading, in a card of its own, or left in `text-label`.
+test("the heading „od poziomu {n}” of a tier is a heading of a group: in text-strong in the size of the content, with no belt and no card", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const tier = page.root.querySelector(".character-tier");
+    const heading = tier.querySelector("h4");
+    assert.equal(computed(heading, "color"), "var(--text-strong)");
+    assert.equal(declared(heading, "font-size"), "var(--font-size-body)");
+    assert.equal(declared(heading, "border-left", "border"), null, "no belt");
+    assert.equal(
+      tier.closest(".card"),
+      page.root.querySelector(".character-screen-skills"),
+      "no card of its own",
     );
   });
 });
@@ -1208,7 +1304,7 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
       "var(--text-secondary)",
     ]);
     const reached = [
-      "var(--text-label)",
+      "var(--text-strong)",
       "var(--text-strong)",
       "var(--text)",
       "var(--text-secondary)",

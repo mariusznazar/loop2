@@ -1,6 +1,6 @@
 /**
- * The section „Wyposażenie” of the screen Postać (D-461, D-454, D-462, D-287, D-445): the heading, the
- * sentence of the character's situation, where one stands, and under it the figure of the character
+ * The section „Wyposażenie” of the screen Postać (D-461, D-454, D-462, D-287, D-445), a card of its own
+ * (D-499): the heading, the sentence of the character's situation, where one stands, and under it the figure of the character
  * with the tiles of the nine slots of its gear around it — on its left „Głowa”, „Tułów” and „Nogi”, on
  * its right „Ręka główna”, „Druga ręka” and, under „Druga ręka”, „Plecy” (D-456), under the figure a row
  * of the three pockets. Each tile is a tile of
@@ -328,8 +328,8 @@ export function CharacterGear({
       ? "Postać jest w pętli. Zmiana działa od następnego przejścia."
       : null;
   return (
-    <section className="character-screen-gear">
-      <h3>Wyposażenie</h3>
+    <section className="card character-screen-gear">
+      <h3 className="section-heading">Wyposażenie</h3>
       {sentence === null ? null : (
         <p className="character-gear-note">{sentence}</p>
       )}

@@ -1,5 +1,5 @@
 /**
- * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40): the trees the player
+ * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40), a card (D-499): the trees the player
  * knows that the character's archetype grows, in the order of the data, each a row in columns — the
  * fold, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning loop
  * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
@@ -139,7 +139,9 @@ function Branches({
             tier.reached ? "character-tier" : "character-tier unreached"
           }
         >
-          <h4 className="character-tier-heading">{tier.heading}</h4>
+          <h4 className="character-tier-heading group-heading">
+            {tier.heading}
+          </h4>
           <div className="character-tier-tiles">
             {tier.tiles.map(({ id, card }) => (
               <BranchTile
@@ -174,8 +176,8 @@ export function CharacterTrees({
       now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
     );
   return (
-    <section className="screen-area character-screen-skills">
-      <h3>Umiejętności</h3>
+    <section className="screen-area card character-screen-skills">
+      <h3 className="section-heading">Umiejętności</h3>
       {run === null ? null : (
         <p className="character-screen-skills-note">
           {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
