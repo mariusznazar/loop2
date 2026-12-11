@@ -74,7 +74,7 @@ test("a chest holding nothing gives no tile, and an item counted at zero gives n
 // Catches a share that counts only the counted items, or counts the pieces of one kind against a cap of
 // its own instead of the chest's cap of 60 pieces together.
 test("the share of the chest is the pieces of all items together over its cap of 60", () => {
-  // decision: D-184 "the pieces of all items together over the chest's cap"
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”"
   assert.equal(
     chestShare({ pieces: { stick: 4 } }, [club(6), club(2)]),
     6 / 60,
@@ -86,7 +86,7 @@ test("the share of the chest is the pieces of all items together over its cap of
 // the screen Wiedza lost on the way to the pair. The expected pairs are written out from the data: a stick
 // is gathered from the tiles of maps, and as fuel, a thing to light and a weapon it gives the numbers below.
 test("the facts of a stick are where it comes from and its base values, each split at its first colon", () => {
-  // decision: D-416 "under the name of each thing ... where it comes from and its base values"
+  // decision: D-416 "Under the name of each thing of the left area stands, always and with no click, its description from the game's data, and under the description of an item and of the campfire stands where it comes from (D-487)."
   assert.deepEqual(itemFacts("stick"), [
     { name: "Skąd", value: "Zbierz z kafelków mapy" },
     {

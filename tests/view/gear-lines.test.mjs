@@ -286,7 +286,7 @@ test("the words of the wear of a weapon counted in pieces are „{Przedmiot} —
 // Catches the numbers of a piece written with its name in front where the details need them alone, and a
 // name missing from the words the line of the gear and the tiles of the chest share.
 test("the numbers of a club read apart from its name, and its words are the name, a dash and those numbers", () => {
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; ... the words of that piece give its damage beside its wear, as one number, „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, such as „Tłuk — 16/22 ciosów, 14 obrażeń”, wherever they stand"
+  // decision: D-467 "Where the weapon is kept piece by piece, the blows left and the limit read are those of the piece in the main hand, its own wear and its own limit (D-471), and the words of that piece give its damage beside its wear, as one number, „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, such as „Tłuk — 16/22 ciosów, 14 obrażeń”, wherever they stand"
   const club = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 6 };
   assert.equal(pieceNumbers(club), "16/22 ciosów, 14 obrażeń");
   assert.equal(pieceWords(club), "Tłuk — 16/22 ciosów, 14 obrażeń");

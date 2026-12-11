@@ -52,7 +52,7 @@ function texts(host, selector) {
 // Catches the icon drawn at its box with the frame and the padding counted inside it, which would make the
 // square 40 px instead of an icon of 40 px in a square, and an icon missing its square on highlight.
 test("the icon is 40 by 40 px in a square on highlight framed in divider, with radius 6 px and padding 5 px", () => {
-  // decision: D-503 "the icon of the item in its details in a square" and the mockup's line 134 (`.itempop .hd img`)
+  // The values are the mockup's (siedziba.html, line 134, `.itempop .hd img`), each with its source in tokens.css.
   assert.equal(tokenValue("item-details-icon-size"), "40px");
   assert.equal(tokenValue("item-details-icon-padding"), "5px");
   assert.equal(tokenValue("radius-item-details-icon"), "6px");
@@ -81,7 +81,7 @@ test("the icon is 40 by 40 px in a square on highlight framed in divider, with r
 
 // Catches the name in a text size of its own, a name not in text-strong, and the count in the name's role.
 test("the name stands in text-strong at the size of a name, the count in the chest under it in text-secondary at the small size", () => {
-  // decision: D-503 "the name of the item beside it ... and under it „w skrzynce: {n}” in `text-secondary` at the small size"
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”, {n} counting the pieces of that item in the chest, in the details of a piece too"
   assert.match(ruleOf(".item-details-name"), /color: var\(--text-strong\)/);
   assert.match(
     ruleOf(".item-details-name"),
@@ -97,7 +97,7 @@ test("the name stands in text-strong at the size of a name, the count in the che
 // Catches the names of the pairs and their values swapped in their roles, the name in text where it is a
 // field's name, and the value in text-label.
 test("the pairs take the name in text-label and the value in text", () => {
-  // decision: D-503 "pairs of name and value, the name in `text-label` and the value in `text`"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and the lines of a bracket of a condition, and `text-disabled` that this cannot be used now"
   assert.match(ruleOf(".item-details-facts dt"), /color: var\(--text-label\)/);
   assert.match(ruleOf(".item-details-facts dd"), /color: var\(--text\)/);
 });
@@ -140,7 +140,7 @@ test("the details of a counted item show its icon, its name, the count in the ch
 // already gives, a count of the piece's own in place of the count of the item in the chest, and a missing
 // count for the second of two clubs.
 test("the details of a club give its numbers in one line with no name of a field, and the count of the clubs in the chest", async () => {
-  // decision: D-503 "and of a piece its numbers in the words of its kind (D-471)"; D-467 "„16/22 ciosów, 14 obrażeń”"
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
@@ -166,7 +166,7 @@ test("the details of a club give its numbers in one line with no name of a field
 // Catches a control drawn inside the content: the window around the details closes with „✕”, a click
 // outside or Escape, and none of that belongs to the part that draws the content.
 test("the content of the details draws no button and no control of its own", async () => {
-  // decision: D-503 "they close with „✕”, with a click outside them and with Escape" (the window, not the part)
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
