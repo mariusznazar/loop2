@@ -1,0 +1,77 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/condition-window.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it (636.5651ms)
+✔ the window of a joined condition opens on the first row in the order the row reads, into the bracket, on its pick of a condition with the focus on the chosen cell (148.5801ms)
+✔ a pick in a row changes that row alone, and after the last field of a row the window of a rule goes on to the action (334.8672ms)
+✔ in the window of a group the window stays on the row after its last field (83.5215ms)
+✔ a tap on another row opens it on its pick of a condition and closes the row open before (58.1777ms)
+✔ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (63.5617ms)
+✖ „+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button (42.941ms)
+✔ „+ warunek” at a condition of one row makes it a list „wszystkie” of that row and „Zawsze”, and „+ nawias” appends a bracket „którykolwiek” of „Zawsze”; the new row stands open at the end on its pick of a condition, with the focus there (99.115ms)
+✔ „+ warunek” and „+ nawias” under a bracket append at the end of that bracket, and those under the whole condition at its end (144.9802ms)
+✔ in the window of a group „+ warunek” appends to the group's condition and opens the new row (55.8276ms)
+✖ the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off (47.4759ms)
+✔ „W nawias” at a row puts it alone into a bracket of the other connective, and the row stays open on the same field with the focus on its „W nawias” (101.4665ms)
+✔ „W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once (186.2684ms)
+✔ an arrow moves the open row one place within its list, past a bracket whole, the row staying open on the same field and the focus on the arrow, or on the other where it stands off now (103.7133ms)
+✔ „Usuń warunek” deletes the open row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list (263.3655ms)
+✔ „Usuń nawias” deletes the bracket with what it holds at once, the row open outside it staying open on its field, and the focus going to the row now in its place (100.1808ms)
+✔ „Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open on its field and the focus going to the first row it held (132.5004ms)
+✔ where the page draws the new program a moment later, „W nawias”, an arrow and „Usuń warunek” keep the open row and give the focus where they do at once (190.539ms)
+✔ „+ warunek” and „+ nawias” stand under every list at any depth and are never off; at a condition 100 lists deep „+ nawias” of its innermost list changes nothing and „+ warunek” still adds (962.2513ms)
+✔ the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its line on that list's line, with its depth written at its top (519.4936ms)
+✔ where the page draws the new program a moment later, „+ warunek” and „+ nawias” still open the new row with the focus on its pick, and the pick that follows changes the new row (140.1975ms)
+✖ the field „Warunek” draws „↑” and „↓” as squares, its other buttons small, its switch as a pill, its rows padded 6 px and 8 px, and the word of a connective level with the first line of its row (37.5876ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 19
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6210.7096
+
+✖ failing tests:
+
+test at tests\view\condition-window.test.mjs:548:1
+✖ „+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the plain shared button (42.941ms)
+  Error: expected [["+ warunek","button small",null],["+ nawias","button small",null]], got [["+ warunek","button",null],["+ nawias","button",null]]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/condition-window.test.mjs:565:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:551:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:754:1
+✖ the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off (47.4759ms)
+  Error: the first row of the bracket, open: its „↑” off: expected [["↑","Warunek w górę",true,"button square"],["↓","Warunek w dół",false,"button square"],["W nawias","Warunek w nawias",, got [["↑","Warunek w górę",true,"button"],["↓","Warunek w dół",false,"button"],["W nawias","Warunek w nawias",false,"button"
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/condition-window.test.mjs:764:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:758:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1449:1
+✖ the field „Warunek” draws „↑” and „↓” as squares, its other buttons small, its switch as a pill, its rows padded 6 px and 8 px, and the word of a connective level with the first line of its row (37.5876ms)
+  Error: „↑” and „↓” squares, „W nawias” and „Usuń warunek” small: expected ["button square","button square","button small","button destructive small"], got ["button","button","button","button destructive"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/condition-window.test.mjs:1461:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1452:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+real	0m9.857s
+user	0m0.046s
+sys	0m0.137s

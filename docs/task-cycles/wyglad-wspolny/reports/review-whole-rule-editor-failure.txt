@@ -1,0 +1,24 @@
+Command (in a detached worktree of f33d8fb1, after node scripts/build.mjs): node scripts/test-node-file.mjs tests/view/rule-editor.test.mjs
+Exit code: 1
+
+ℹ tests 92
+ℹ suites 0
+ℹ pass 91
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3846.0992
+
+✖ failing tests:
+
+test at tests\view\rule-editor.test.mjs:911:1
+✖ the panel of a map run draws „Zapisz w programie” as the main button, the buttons of its head small and the list „Program:” lower, as a dense place (82.5315ms)
+  Error: expected ["button destructive small","button small","button destructive small","button small"], got ["button destructive small","button small","button destructive small","button main small"]
+      at refuse (file:///.runs/review-whole/head/tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///.runs/review-whole/head/tests/view/page-document.mjs:242:5)
+      at file:///.runs/review-whole/head/tests/view/rule-editor.test.mjs:937:12
+      at async withPage (file:///.runs/review-whole/head/tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///.runs/review-whole/head/tests/view/rule-editor.test.mjs:913:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
