@@ -12,7 +12,7 @@
   image-rendering: pixelated;
 }
 
-.character-portrait.card {
+.character-portrait-card {
   width: var(--portrait-card-size);
   height: var(--portrait-card-size);
   background-color: var(--panel);
@@ -21,7 +21,7 @@
   background-position: var(--portrait-card-shift-x) var(--portrait-card-shift-y);
 }
 
-.character-portrait.head {
+.character-portrait-head {
   width: var(--portrait-head-size);
   height: var(--portrait-head-size);
   border-radius: var(--radius-picture);

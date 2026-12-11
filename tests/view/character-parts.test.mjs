@@ -57,15 +57,15 @@ test("the picture on the card is a field of 56 px with the idle sheet drawn 336 
   assert.equal(tokenValue("portrait-card-shift-x"), "-14px");
   assert.equal(tokenValue("portrait-card-shift-y"), "-28px");
   assert.match(
-    ruleOf(".character-portrait.card"),
+    ruleOf(".character-portrait-card"),
     /width: var\(--portrait-card-size\)/,
   );
   assert.match(
-    ruleOf(".character-portrait.card"),
+    ruleOf(".character-portrait-card"),
     /background-size: var\(--portrait-card-sheet-width\) var\(--portrait-card-sheet-height\)/,
   );
   assert.match(
-    ruleOf(".character-portrait.card"),
+    ruleOf(".character-portrait-card"),
     /background-position: var\(--portrait-card-shift-x\) var\(--portrait-card-shift-y\)/,
   );
 });
@@ -79,15 +79,15 @@ test("the picture in the header card is a field of 96 px with the idle sheet dra
   assert.equal(tokenValue("portrait-head-shift-y"), "-48px");
   assert.equal(tokenValue("radius-picture"), "8px");
   assert.match(
-    ruleOf(".character-portrait.head"),
+    ruleOf(".character-portrait-head"),
     /width: var\(--portrait-head-size\)/,
   );
   assert.match(
-    ruleOf(".character-portrait.head"),
+    ruleOf(".character-portrait-head"),
     /border-radius: var\(--radius-picture\)/,
   );
   assert.match(
-    ruleOf(".character-portrait.head"),
+    ruleOf(".character-portrait-head"),
     /background-color: var\(--highlight\)/,
   );
 });
@@ -95,7 +95,7 @@ test("the picture in the header card is a field of 96 px with the idle sheet dra
 test("the picture on the card stands on panel framed in divider and stays on panel under the pointer", () => {
   // decision: D-446 "on a `panel` field framed in `divider` that stays on `panel` under the pointer"
   assert.match(
-    ruleOf(".character-portrait.card"),
+    ruleOf(".character-portrait-card"),
     /background-color: var\(--panel\)/,
   );
   assert.match(

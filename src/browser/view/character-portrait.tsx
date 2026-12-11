@@ -1,8 +1,9 @@
 /**
  * The picture of a character (D-446, D-445, D-280): one still frame of the idle sheet of the character's
  * archetype, in a field that the screens place, on the card of a character on Siedziba and in the header
- * card of the screen Postać. The same part of the frame is drawn at two sizes, `card` and `head`; the
- * sizes, the drawn size of the sheet and its shift stand in the stylesheet `src/browser/character-portrait.css`,
+ * card of the screen Postać. The same part of the frame is drawn at two sizes, `card` and `head`, by the
+ * classes `character-portrait-card` and `character-portrait-head`, which no rule of a card of a section
+ * reads; the sizes, the drawn size of the sheet and its shift stand in the stylesheet `src/browser/character-portrait.css`,
  * read from `src/browser/tokens.css`. The file of the idle sheet comes from the scene's data; the view names none.
  *
  * The picture is still: it has no animation, and it is hidden from a reader of the screen, since the card
@@ -29,7 +30,7 @@ export function CharacterPortrait({
   const { file } = SCENE_MAGES[archetypeId].idle;
   return (
     <div
-      className={`character-portrait ${size}`}
+      className={`character-portrait character-portrait-${size}`}
       aria-hidden="true"
       style={{ backgroundImage: `url("/sprites/${file}")` }}
     />

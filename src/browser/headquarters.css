@@ -247,16 +247,6 @@
   gap: var(--space-m);
 }
 
-/*
- * The picture's class `card` is its size, not the card of a section of styles.css, whose corners and padding
- * the class would give it: the field of the picture is square, as the mockup draws it, and holds no padding
- * (`siedziba.html` lines 99–100).
- */
-.team-member .character-portrait {
-  padding: 0;
-  border-radius: 0;
-}
-
 .team-member-who {
   display: flex;
   flex-direction: column;

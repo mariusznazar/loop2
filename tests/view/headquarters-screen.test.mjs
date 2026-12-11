@@ -608,7 +608,8 @@ test("each character stands in a card in the order of creation, with its picture
       const head = row.querySelector(".team-member-head");
       const picture = head.firstElementChild;
       assert.ok(picture.classList.contains("character-portrait"));
-      assert.ok(picture.classList.contains("card"));
+      assert.ok(picture.classList.contains("character-portrait-card"));
+      assert.equal(picture.classList.contains("card"), false);
       assert.equal(picture.getAttribute("aria-hidden"), "true");
       assert.ok(picture.style.backgroundImage.includes(sheet));
       assert.equal(
@@ -1309,8 +1310,13 @@ test("the cards stand in columns 260 to 320 px wide, one a row on a phone, apart
     const picture = rowOf(page.root, "Ala").querySelector(
       ".character-portrait",
     );
-    assert.equal(declared(picture, "padding"), "0px", "no padding of a card");
-    assert.equal(declared(picture, "border-radius"), "0px", "a square field");
+    assert.equal(
+      picture.matches(".card"),
+      false,
+      "no rule of a card of a section",
+    );
+    assert.equal(declared(picture, "padding"), null, "no padding of a card");
+    assert.equal(declared(picture, "border-radius"), null, "a square field");
     const foot = footOf(rowOf(page.root, "Ala"));
     assert.equal(declared(foot, "margin-top"), "auto");
     const phone = phoneRules(page.document);
