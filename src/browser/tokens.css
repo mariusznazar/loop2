@@ -112,6 +112,18 @@
   --explain-padding-block: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`): over and under the text of an explanation button */
   --explain-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`): at the sides of the text of an explanation button */
 
+  /* The picture of a character: its field, and the idle sheet drawn in the field at the fractional scales of the mockups */
+  --portrait-card-size: 56px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 99–100 (`.char .pic`): the field of the picture on the card of a character */
+  --portrait-card-sheet-width: 336px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 99–100 (`.char .pic`): the idle sheet drawn 336 px wide, the scale 1.3125 */
+  --portrait-card-sheet-height: 84px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 99–100 (`.char .pic`): the idle sheet drawn 84 px high, the scale 1.3125 */
+  --portrait-card-shift-x: -14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 99–100 (`.char .pic`): the left shift of the sheet in the field */
+  --portrait-card-shift-y: -28px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 99–100 (`.char .pic`): the top shift of the sheet in the field */
+  --portrait-head-size: 96px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the field of the picture in the header card of the screen Postać */
+  --portrait-head-sheet-width: 576px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the idle sheet drawn 576 px wide, the scale 2.25 */
+  --portrait-head-sheet-height: 144px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the idle sheet drawn 144 px high, the scale 2.25 */
+  --portrait-head-shift-x: -24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the left shift of the sheet in the field */
+  --portrait-head-shift-y: -48px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the top shift of the sheet in the field */
+
   /* Radius of the controls */
   --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
 
@@ -129,7 +141,8 @@
   --shadow-end-window: 0 12px 40px rgba(0, 0, 0, 0.6); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its shadow */
   --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */
   --radius-item-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the corners of an item tile of the chest */
-  --radius-pill: 999px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
+  --radius-picture: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the corners of the picture in the header card of the screen Postać */
+  --radius-pill: 999px; /* Source:Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
 
   /* The window beside its anchor and the sheet of the block over the screen (D-40, D-499, D-503) */
   --over-window-width: 300px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 130 (`.itempop`, `width:300px`): the width of the window of the details of an item beside its tile */

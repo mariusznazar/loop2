@@ -1,0 +1,32 @@
+/*
+ * The picture of a character (D-446): one still frame of its idle sheet in a field, at the two sizes the
+ * screens take, the card of a character on Siedziba and the header card of the screen Postać. The field,
+ * the drawn size of the sheet and its shift are tokens read from `tokens.css`; the file of the sheet is set
+ * in the element's style. The picture is no control and draws no text.
+ */
+
+.character-portrait {
+  flex: none;
+  border: var(--frame-width) solid var(--divider);
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.character-portrait.card {
+  width: var(--portrait-card-size);
+  height: var(--portrait-card-size);
+  background-color: var(--panel);
+  background-size: var(--portrait-card-sheet-width)
+    var(--portrait-card-sheet-height);
+  background-position: var(--portrait-card-shift-x) var(--portrait-card-shift-y);
+}
+
+.character-portrait.head {
+  width: var(--portrait-head-size);
+  height: var(--portrait-head-size);
+  border-radius: var(--radius-picture);
+  background-color: var(--highlight);
+  background-size: var(--portrait-head-sheet-width)
+    var(--portrait-head-sheet-height);
+  background-position: var(--portrait-head-shift-x) var(--portrait-head-shift-y);
+}
