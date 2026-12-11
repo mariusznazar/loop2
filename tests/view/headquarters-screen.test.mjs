@@ -232,37 +232,103 @@ test("the title Siedziba stands in the size of a title, and „Drużyna” and �
 });
 
 // Catches the credits of the icons left off Siedziba, opened by default, standing above the last
-// part of the screen (D-27), or lost at a refresh of the game state.
-test("the folded section „Autorzy grafiki” stands last on the screen, whatever the team and the chest hold, and stays as the player left it", async () => {
+// part of the screen (D-27), a section that folds on the collapser alone, or lost at a refresh of the
+// game state.
+test("the folded section „Autorzy grafiki” stands last on the screen as the row of a collapser, whatever the team and the chest hold, folds on a click anywhere on its row, and stays as the player left it", async () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part"
+  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
   await withPage(async (page) => {
     const state = teamOf(1);
     const { screen } = await mount(page, propsOf(state));
     const screenElement = page.root.querySelector(".headquarters");
     const credits = () => screenElement.lastElementChild;
-    assert.equal(credits().localName, "details");
+    assert.ok(credits().classList.contains("credits-section"));
     assert.equal(
-      screenElement.querySelectorAll("details").length,
+      all(page.root, ".credits-section").length,
       1,
       "one section stands",
     );
-    assert.equal(text(credits(), "summary"), "Autorzy grafiki");
-    assert.equal(credits().open, false, "folded until the player opens it");
+    assert.equal(all(page.root, "details").length, 0, "no details element");
+    const row = credits().querySelector(".credits-row");
+    const collapser = row.querySelector("button.collapser");
+    const list = credits().querySelector("ul.credits");
+    assert.equal(row.textContent, "Autorzy grafiki");
+    assert.equal(collapser.getAttribute("aria-label"), "Autorzy grafiki");
+    assert.equal(collapser.getAttribute("aria-expanded"), "false", "folded");
+    assert.equal(collapser.getAttribute("aria-controls"), list.id);
+    assert.equal(list.hidden, true, "hidden until the player unfolds it");
     assert.ok(
       all(credits(), "li").length > 0,
-      "it holds the credit of each icon",
+      "it holds the credit of each icon while folded",
     );
 
+    // A click beside the collapser, on the caption, unfolds the section; the collapser's own click
+    // folds it once, bubbling to the row, which holds the one handler.
+    await press(row.querySelector(".credits-caption"));
+    assert.equal(collapser.getAttribute("aria-expanded"), "true");
+    assert.equal(list.hidden, false);
+    await press(collapser);
+    assert.equal(collapser.getAttribute("aria-expanded"), "false");
+    assert.equal(list.hidden, true);
+    await press(row);
+    assert.equal(list.hidden, false);
+
     const section = credits();
-    section.open = true;
     for (const next of [
       propsOf(withChest(createCharacter(state, "Ola").state, { stick: 1 })),
       propsOf({ ...state, awayReport: [reportLine(1, { minutes: 3 })] }),
     ]) {
       await inAct(() => screen.update(next));
       assert.equal(credits(), section, "the same section after a refresh");
-      assert.equal(section.open, true, "the player's opening is kept");
+      assert.equal(
+        collapser.getAttribute("aria-expanded"),
+        "true",
+        "the player's opening is kept",
+      );
+      assert.equal(list.hidden, false);
     }
+  });
+});
+
+// Catches the credits drawn as a card, set off by a belt or a line, in a colour or a size other than
+// the caption's of D-27, and a row that does not take `highlight` under the pointer (D-500).
+test("the row of „Autorzy grafiki” is no card and has no belt or line, its caption stands in text-secondary at the size of a detail, and the row takes highlight under the pointer", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note"
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(1)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    const section = page.root.querySelector(".credits-section");
+    const row = section.querySelector(".credits-row");
+    assert.equal(section.classList.contains("card"), false, "no card");
+    assert.equal(
+      all(section, ".section-heading").length,
+      0,
+      "no heading of a section",
+    );
+    for (const element of [section, row]) {
+      assert.equal(declared(element, "border-top", "border"), null, "no line");
+      assert.equal(declared(element, "border-left", "border"), null, "no belt");
+      assert.equal(
+        declared(element, "background-color", "background"),
+        null,
+        "no background at rest",
+      );
+    }
+    assert.equal(declared(section, "color"), "var(--text-secondary)");
+    assert.equal(declared(section, "font-size"), "var(--font-size-detail)");
+    const hovered = [...page.document.styleSheets[0].cssRules].find(
+      (rule) => rule.selectorText === ".collapser-row:hover",
+    );
+    assert.equal(
+      hovered.style.getPropertyValue("background"),
+      "var(--highlight)",
+    );
+    assert.ok(row.classList.contains("collapser-row"));
   });
 });
 
@@ -1305,16 +1371,16 @@ test("nothing on the screen sends a character or leads to the screen Mapy", asyn
           (button) => button.getAttribute("aria-label") ?? button.textContent,
         )
         .sort(),
-      ["+ postać", "Zamknij", "Zatrzymaj: Ola"],
+      ["+ postać", "Autorzy grafiki", "Zamknij", "Zatrzymaj: Ola"],
     );
     // The links of the folded section of credits lead outside the game, not to a screen of the game.
     assert.deepEqual(
-      all(page.root, ".headquarters > :not(details) a").map((link) =>
+      all(page.root, ".headquarters > :not(.credits-section) a").map((link) =>
         link.getAttribute("href"),
       ),
       ["#/postac/1", "#/postac/2"],
     );
-    const words = all(page.root, ".headquarters > :not(details)")
+    const words = all(page.root, ".headquarters > :not(.credits-section)")
       .map((part) => part.textContent)
       .join(" ");
     for (const word of [

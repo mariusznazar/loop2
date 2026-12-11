@@ -145,6 +145,21 @@ const formIn = (root) => tagged(root, "form")[0];
 /** The card in the page; the page holds one at most. */
 const cardOf = (root) => byClass(root, "account-card")[0];
 
+/**
+ * The section of credits in `root` with its parts: the row of the collapser, the collapser and the
+ * list of the credits; undefined where none stands.
+ */
+function creditsIn(root) {
+  const [section] = byClass(root, "credits-section");
+  if (section === undefined) return undefined;
+  return {
+    section,
+    row: byClass(section, "credits-row")[0],
+    collapser: byClass(section, "collapser")[0],
+    list: tagged(section, "ul")[0],
+  };
+}
+
 /** Types into the fields of the form that stands, in their order. */
 async function fillIn(root, ...texts) {
   const inputs = inputsIn(root);
@@ -240,11 +255,14 @@ function assertInOrder(root, elements) {
   );
 }
 
-/** Every field and button under `root` with whether it is locked, as plain data. */
+/**
+ * Every field and button under `root` with whether it is locked, as plain data, but the collapser of
+ * the credits, which no lock holds (D-381) and which a case of its own reads.
+ */
 const lockOf = (root) =>
-  [...tagged(root, "input"), ...tagged(root, "button")].map(
-    (control) => control.disabled,
-  );
+  [...tagged(root, "input"), ...tagged(root, "button")]
+    .filter((control) => control.closest(".credits-section") === null)
+    .map((control) => control.disabled);
 
 /** The game in the page: its program panel and its headquarters. */
 function gameShown(root) {
@@ -2882,7 +2900,7 @@ function alaLoopingOlaFree() {
 // buttons disabled for the whole team (or by the one map run, as before) when only the character in
 // the earning loop must be shut out; „Kup” and the program list must stay active (D-200, D-170).
 test("a character in an earning loop shows its line and „Zatrzymaj” in Siedziba and in „Kto idzie”; its „Wejdź” and „Puść w pętlę” are disabled, another character's are not, and „Kup” and the program list stay active", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the item „Mapy” of the menu bar"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
@@ -4550,7 +4568,9 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
     assert.equal(shownScreen(root), "headquarters");
     assert.deepEqual(
       tagged(byClass(root, "headquarters")[0], "button")
-        .filter(shown)
+        .filter(
+          (button) => shown(button) && !button.closest(".credits-section"),
+        )
         .map((button) => button.textContent),
       ["+ postać"],
       "no button of Siedziba leads to the maps or sends",
@@ -5553,7 +5573,7 @@ test("the card stands alone in the page's body, and the screens before and after
       "no footer on a waiting screen",
     );
     assert.equal(
-      tagged(root, "details").length,
+      byClass(root, "credits-section").length,
       0,
       "no credits on a waiting screen",
     );
@@ -5573,17 +5593,22 @@ test("the card stands alone in the page's body, and the screens before and after
     assert.equal(waitingText(root), "Sprawdzanie logowania…");
     assert.deepEqual(partsShown(root), [true, true]);
     assert.equal(tagged(root, "footer").length, 0, "no footer after sign-in");
-    assert.equal(tagged(root, "details").length, 0, "no credits after sign-in");
+    assert.equal(
+      byClass(root, "credits-section").length,
+      0,
+      "no credits after sign-in",
+    );
 
     await held.answer("loadSavedGame", NO_SAVE);
     assert.equal(gameShown(root), true);
     assert.deepEqual(partsShown(root), [true, true]);
     assert.equal(tagged(root, "footer").length, 0, "no footer over the game");
     assert.equal(
-      tagged(root, "details").length,
+      byClass(root, "credits-section").length,
       1,
       "the game holds its one folded section of credits, on Siedziba",
     );
+    assert.equal(tagged(root, "details").length, 0, "no details element");
   });
 });
 
@@ -5908,7 +5933,7 @@ test("the card opens on „Zaloguj się” with the name, the sentence, the swit
     const opener = buttonNamed(root, "Nie pamiętam hasła");
     assert.ok(opener, "the button „Nie pamiętam hasła” stands");
     assert.equal(formIn(root).contains(opener), false);
-    const [credits] = tagged(root, "details");
+    const { section: credits } = creditsIn(root);
     const [firstSwitch] = tagged(root, "button");
     assertInOrder(root, [
       names[0],
@@ -6174,50 +6199,70 @@ test("the page's sentence stands in the card above the switch, or above the form
   });
 });
 
-// D-96. Catches credits missing from a state, not last, unfolded at the opening,
-// remounted by a change of state, which folds them again, or caught by the lock.
-test("the folded credits stand last in all four states, stay open across a change of state and stay usable while the card waits", async () => {
+// D-96, D-27, D-500. Catches credits missing from a state, not last, unfolded at the opening, a
+// section that folds on the collapser alone or twice on one click, remounted by a change of state,
+// which folds them again, or caught by the lock.
+test("the folded credits stand last in all four states as the row of a collapser, fold on a click anywhere on the row, stay open across a change of state and stay usable while the card waits", async () => {
   // decision: D-96 "A signed-out visitor sees one card on a picture of the game: the game's name, one sentence about the game from the game's data, a switch between „Zaloguj się” and „Załóż konto”, the form of the state picked — email and password with the button „Nie pamiętam hasła”, or email, password and repeated password — and the folded credits, with neither headquarters nor program panel visible; that button puts in the card the form „Nie pamiętam hasła” with an empty field „Adres e-mail” and the buttons „Wyślij odnośnik” and „Wróć do logowania”, the last of which brings back „Zaloguj się”, and a page opened by a password-reset link shows the form „Ustaw nowe hasło” (D-225) in the card, for a signed-in player too, and builds no game while that form stands."
   // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card"
+  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
   await onPage(async ({ root }) => {
     const held = heldClient();
     await openCard(root, held.client);
     const [card] = byClass(root, "account-card");
-    const [credits] = tagged(root, "details");
+    const credits = creditsIn(root);
     assert.ok(credits, "the credits stand");
-    assert.equal(credits.open, false, "folded at the opening");
-    assert.equal(tagged(credits, "summary")[0].textContent, "Autorzy grafiki");
-    assert.ok(tagged(credits, "a").length > 0, "the credits hold their links");
-    assert.equal(childrenOf(card).at(-1), credits);
+    const { section, row, collapser, list } = credits;
+    assert.equal(tagged(root, "details").length, 0, "no details element");
+    assert.equal(row.textContent, "Autorzy grafiki", "the caption of the row");
+    assert.equal(collapser.getAttribute("aria-label"), "Autorzy grafiki");
+    assert.equal(collapser.getAttribute("aria-expanded"), "false", "folded");
+    assert.equal(list.hidden, true, "the list is hidden while folded");
+    assert.ok(tagged(list, "a").length > 0, "the credits hold their links");
+    assert.equal(collapser.getAttribute("aria-controls"), list.id);
+    assert.equal(childrenOf(card).at(-1), section);
 
-    credits.open = true;
+    // A click on the caption, outside the collapser, unfolds the section; a click on the collapser
+    // folds it once, the click bubbling to the row, which holds the one handler.
+    await press(row.querySelector(".credits-caption"));
+    assert.equal(collapser.getAttribute("aria-expanded"), "true", "unfolded");
+    assert.equal(list.hidden, false);
+    await press(collapser);
+    assert.equal(collapser.getAttribute("aria-expanded"), "false", "folded");
+    assert.equal(list.hidden, true);
+    await press(row);
+    assert.equal(list.hidden, false, "a click on the row itself unfolds it");
+
     for (const opener of ["Załóż konto", "Zaloguj się", "Nie pamiętam hasła"]) {
       await press(buttonNamed(root, opener));
-      assert.equal(tagged(root, "details")[0], credits, opener);
-      assert.equal(credits.open, true, opener);
-      assert.equal(childrenOf(card).at(-1), credits, opener);
+      assert.equal(creditsIn(root).section, section, opener);
+      assert.equal(creditsIn(root).list.hidden, false, opener);
+      assert.equal(childrenOf(card).at(-1), section, opener);
     }
 
     await fillIn(root, "ala@example.com");
     await sendForm(formIn(root));
     assert.equal(submitIn(root).textContent, "Wysyłanie…", "precondition");
-    assert.equal(tagged(root, "details")[0], credits);
-    assert.equal(credits.open, true);
+    assert.equal(creditsIn(root).section, section);
+    assert.equal(list.hidden, false);
     assert.equal(
-      credits.closest("fieldset, [inert]"),
+      section.closest("fieldset, [inert]"),
       null,
       "no lock holds it",
     );
+    assert.equal(collapser.disabled, false, "the collapser is not locked");
+    await press(collapser);
+    assert.equal(list.hidden, true, "the section folds while the card waits");
   });
 
   await onPage(async ({ root }) => {
     const held = heldClient();
     await openCard(root, held.client, { reset: resetLink().reset });
     const [card] = byClass(root, "account-card");
-    const [credits] = tagged(root, "details");
+    const credits = creditsIn(root);
     assert.ok(credits, "the credits stand");
-    assert.equal(childrenOf(card).at(-1), credits);
+    assert.equal(childrenOf(card).at(-1), credits.section);
+    assert.equal(credits.list.hidden, true, "folded under the reset form too");
   });
 });
 

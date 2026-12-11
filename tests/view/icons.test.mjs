@@ -588,16 +588,25 @@ test("each icon file has a credit with an author and the source commit", () => {
     assert.ok(ICON_CREDITS[name.replace(/\.svg$/, "")], name);
 });
 
-test("the section is a folded details whose summary reads Autorzy grafiki, with no state", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click"
+test("the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names", () => {
+  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
   assert.equal(globalThis.document, undefined);
   const markup = sectionMarkup();
+  const listId = /aria-controls="([^"]+)"/.exec(markup)?.[1];
+  assert.ok(listId, "the collapser names the list it folds");
   assert.match(
     markup,
-    /^<details><summary>Autorzy grafiki<\/summary><ul class="credits">.*<\/ul><\/details>$/,
+    new RegExp(
+      `^<div class="credits-section"><div class="credits-row collapser-row"><button type="button" class="button collapser" aria-label="Autorzy grafiki" aria-expanded="false" aria-controls="${listId}"><svg [^>]*>.*?</svg></button><span class="credits-caption">Autorzy grafiki</span></div><ul class="credits" id="${listId}" hidden="">.*</ul></div>$`,
+    ),
   );
-  assert.doesNotMatch(markup, /<details[^>]*\sopen/, "folded by default");
+  assert.doesNotMatch(markup, /<details|<summary/, "no details element");
   assert.doesNotMatch(markup, /\son[a-z]+=|<script/i, "no script");
+  assert.equal(
+    itemsOf(markup).length,
+    NAMED.length + PACK_LINES.length,
+    "every credit stands in the markup while the section is folded",
+  );
 });
 
 test("each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit", () => {
