@@ -1,12 +1,13 @@
 /**
  * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40), a card (D-499): the trees the player
  * knows that the character's archetype grows, in the order of the data, each a row in columns — the
- * fold, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning loop
- * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
- * pkt” where points wait. The trees stand folded at each building of the screen; a click on a tree's
- * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
- * to the tiles of its branches in tiers, each tier under its heading „od poziomu {n}”, each tile with
- * its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
+ * collapser, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning
+ * loop gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and
+ * „{k} pkt” where points wait. The trees stand folded at each building of the screen; a click on a
+ * tree's row, or the keyboard on its collapser, the shared control that says whether the tree stands
+ * open (D-500), opens it to the tiles of its branches in tiers, each tier under its heading „od
+ * poziomu {n}”, each tile with its words, „Kup” and „Cofnij”. Which trees stand open is this
+ * section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
  * not from „Restart” (D-287, D-200).
@@ -191,11 +192,14 @@ export function CharacterTrees({
           const isOpen = open.includes(id);
           return (
             <li key={id} className="character-screen-tree">
-              {/* The fold is the row's one control; a click anywhere on the row reaches the same
-                  toggle, the fold's own click included, which bubbles to it. */}
-              <div className="character-tree-row" onClick={() => toggle(id)}>
+              {/* The collapser is the row's one control; a click anywhere on the row reaches the same
+                  toggle, the collapser's own click included, which bubbles to it. */}
+              <div
+                className="character-tree-row collapser-row"
+                onClick={() => toggle(id)}
+              >
                 <ReactButton
-                  text={isOpen ? "▾" : "▸"}
+                  kind="collapser"
                   label={row.name}
                   expanded={isOpen}
                 />

@@ -1077,9 +1077,9 @@ const knowingTwo = (patch = {}) =>
   ]);
 
 // Catches trees open when the screen is built, a click on the row that opens no tree or every tree,
-// a fold that does not say whether its tree stands open, and the open trees kept by a new screen.
-test("the trees stand folded when the screen is built; a click on a tree's row opens it to its branches, a click on its fold folds it, and a new screen starts folded", async () => {
-  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded"
+// a collapser that does not say whether its tree stands open, and the open trees kept by a new screen.
+test("the trees stand folded when the screen is built; a click on a tree's row opens it to its branches, a click on its collapser folds it, and a new screen starts folded", async () => {
+  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded; the row of a tree starts with its collapser (D-500), at which the keyboard stops."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(knowingTwo()));
     const branches = () =>
@@ -1089,7 +1089,6 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     const fold = (name) => buttonLabelled(page.root, name);
     assert.deepEqual(branches(), []);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "false");
-    assert.equal(fold("Eksploracja").textContent, "▸");
 
     const row = all(page.root, ".character-tree-row").find(
       (each) =>
@@ -1099,7 +1098,6 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     await press(row.querySelector(".character-tree-level"));
     assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "true");
-    assert.equal(fold("Eksploracja").textContent, "▾");
     assert.equal(
       fold("Zbieranie małych przedmiotów").getAttribute("aria-expanded"),
       "false",
@@ -1118,6 +1116,46 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
       [],
       "a new screen starts with its trees folded",
     );
+  });
+});
+
+// Catches a tree folded by a button with a sign „▸” or „▾” in place of the collapser, a collapser that
+// does not start its row or is named by another word than the tree, a row that is not the row of its
+// collapser, so it takes no `highlight` and holds no touch target, and a row with a second stop of the
+// keyboard.
+test("the row of a tree starts with its collapser, named by the tree, the one stop of the keyboard in it, and no „▸” or „▾” stands on the screen", async () => {
+  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded; the row of a tree starts with its collapser (D-500), at which the keyboard stops."
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const rows = () => all(page.root, ".character-tree-row");
+    const shows = () => {
+      assert.equal(rows().length, 2);
+      for (const row of rows()) {
+        assert.equal(row.classList.contains("collapser-row"), true);
+        const collapser = row.firstElementChild;
+        assert.equal(collapser.className, "button collapser");
+        assert.equal(
+          collapser.getAttribute("aria-label"),
+          row.querySelector(".character-tree-name").firstChild.textContent,
+        );
+        assert.ok(collapser.querySelector("svg.collapser-chevron"), "chevron");
+        assert.equal(collapser.textContent, "");
+        const stops = all(row, "button, a, input, select, [tabindex]");
+        assert.equal(stops.length, 1);
+        assert.equal(stops[0], collapser);
+        assert.equal(row.hasAttribute("tabindex"), false);
+      }
+      assert.doesNotMatch(page.root.textContent, /[▸▾]/);
+    };
+    shows();
+    await openTree(page.root, "Eksploracja");
+    assert.equal(
+      rows()[0].firstElementChild.getAttribute("aria-expanded"),
+      "true",
+    );
+    shows();
   });
 });
 

@@ -25,7 +25,7 @@
  * `icon-mask` and `knowledge-thing-words` — `knowledge-thing-name`, `knowledge-thing-description` and,
  * for an item and the campfire, a `knowledge-thing-fact` for each line of where it comes from and one
  * for its base values; `knowledge-trees` the list of trees, each
- * `knowledge-tree` holding its `knowledge-tree-row` — the fold, `knowledge-tree-name` and
+ * `knowledge-tree` holding its `knowledge-tree-row` — the collapser, `knowledge-tree-name` and
  * `knowledge-tree-branches` — with `knowledge-branches` after it where it stands open, each branch a
  * `knowledge-branch` with `knowledge-branch-head` over `knowledge-branch-name` and
  * `knowledge-branch-steps`, `knowledge-branch-tier` (a branch of a tier above the first, a
@@ -170,7 +170,7 @@ function ThingWords({ thing }: { thing: KnownThing }) {
 }
 
 /**
- * A known tree: its row across the area — the fold, the name and „{n} gałęzi” — which a click
+ * A known tree: its row across the area — the collapser, the name and „{n} gałęzi” — which a click
  * anywhere on it opens and folds, and under it, while it stands open, its branches.
  */
 function Tree({
@@ -184,15 +184,10 @@ function Tree({
 }) {
   return (
     <li className="knowledge-tree">
-      {/* The fold is the row's one control, the one the keyboard reaches; a click anywhere on the
-          row reaches the same toggle, the fold's own click included, which bubbles to it. */}
-      <div className="knowledge-tree-row" onClick={onToggle}>
-        <ReactButton
-          variant="dense"
-          text={isOpen ? "▾" : "▸"}
-          label={tree.name}
-          expanded={isOpen}
-        />
+      {/* The collapser is the row's one control, the one the keyboard reaches; a click anywhere on
+          the row reaches the same toggle, the collapser's own click included, which bubbles to it. */}
+      <div className="knowledge-tree-row collapser-row" onClick={onToggle}>
+        <ReactButton kind="collapser" label={tree.name} expanded={isOpen} />
         <span className="knowledge-tree-name">{tree.name}</span>
         <span className="knowledge-tree-branches">{tree.branches}</span>
       </div>

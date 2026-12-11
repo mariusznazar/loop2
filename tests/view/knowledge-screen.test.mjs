@@ -1,7 +1,7 @@
 // The screen Wiedza (D-416, D-281, D-282) on jsdom through tests/view/page-document.mjs (D-264): which
 // elements the screen builds, what it shows of the Understanding and of the data, which trees stand
 // folded and open, and that it shows no level of a character and offers no buying. Real keys, focus and the layout of
-// the two areas are the browser check's (D-88); the fold at the start of a tree's row is a native
+// the two areas are the browser check's (D-88); the collapser at the start of a tree's row is a native
 // button, which a browser presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -71,7 +71,7 @@ const texts = (root, selector) =>
   all(root, selector).map((node) => node.textContent);
 const iconsOf = (root) =>
   all(root, ".icon-mask").map((icon) => icon.style.getPropertyValue("--icon"));
-/** The folds of the trees, the buttons at the start of their rows that fold and open them. */
+/** The collapsers of the trees, the buttons at the start of their rows that fold and open them. */
 const rowsOf = (root) => all(root, ".knowledge-tree-row > button");
 /** The row of the tree named `name`, the whole row the player clicks. */
 const rowNamed = (root, name) =>
@@ -291,9 +291,13 @@ test("a group with no thing stands nowhere, and the others stand", async () => {
 });
 
 // Catches trees in the order of discovery, a tree the player does not know, a tree that stands open at
-// the start and branches that stand before the click.
-test("the right area lists the known trees in the order of the data, each folded with its number of branches", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data"
+// the start, branches that stand before the click, a tree folded by a button with a sign „▸” or „▾” in
+// place of the collapser, a row that is not the row of its collapser, so it takes no `highlight` and
+// holds no touch target, and a row with a second stop of the keyboard.
+test("the right area lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches", async () => {
+  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
   await withPage(async (page) => {
     await mount(
       page,
@@ -327,22 +331,33 @@ test("the right area lists the known trees in the order of the data, each folded
         fold.getAttribute("type"),
       ]),
       [
-        ["▸", "Eksploracja", "false", "BUTTON", "button"],
-        ["▸", "Zbieranie małych przedmiotów", "false", "BUTTON", "button"],
-        ["▸", "Kopanie", "false", "BUTTON", "button"],
+        ["", "Eksploracja", "false", "BUTTON", "button"],
+        ["", "Zbieranie małych przedmiotów", "false", "BUTTON", "button"],
+        ["", "Kopanie", "false", "BUTTON", "button"],
       ],
     );
+    for (const row of all(page.root, ".knowledge-tree-row")) {
+      assert.equal(row.classList.contains("collapser-row"), true);
+      const collapser = row.firstElementChild;
+      assert.equal(collapser.className, "button collapser");
+      assert.ok(collapser.querySelector("svg.collapser-chevron"), "chevron");
+      const stops = all(row, "button, a, input, select, [tabindex]");
+      assert.equal(stops.length, 1);
+      assert.equal(stops[0], collapser);
+      assert.equal(row.hasAttribute("tabindex"), false);
+    }
+    assert.doesNotMatch(page.root.textContent, /[▸▾]/);
     assert.equal(all(page.root, ".knowledge-branch").length, 0, "all folded");
     assert.equal(all(page.root, ".screen-area").length, 2, "two areas");
   });
 });
 
-// Catches a row that only its fold opens, a click that opens the wrong tree or closes the others, a
-// fold that does not say the tree stands open, a branch that lacks its number of steps, its
+// Catches a row that only its collapser opens, a click that opens the wrong tree or closes the others, a
+// collapser that does not say the tree stands open, a branch that lacks its number of steps, its
 // description or its prices, a branch with a number but no line of its steps, a line of steps for a
 // branch whose data give no number, and a tree that does not fold again.
-test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its fold folds it", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again"
+test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its collapser folds it", async () => {
+  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description"
   // decision: D-416 "A branch whose data give no number"
   await withPage(async (page) => {
@@ -357,7 +372,6 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
       ),
     );
     assert.equal(gathering.getAttribute("aria-expanded"), "true");
-    assert.equal(gathering.textContent, "▾");
     assert.equal(exploration.getAttribute("aria-expanded"), "false");
     assert.deepEqual(branchesOf(page.root), [
       {
@@ -527,7 +541,7 @@ test("an open tree stays open when the game state is drawn again, and a screen b
 });
 
 // Catches a level, practice, points, a rank bought or a button of buying drawn on the screen, and a
-// control other than the folds of the trees; and a draw that writes anything into the game state.
+// control other than the collapsers of the trees; and a draw that writes anything into the game state.
 test("the screen shows no level, practice, points or buying, and changes nothing in the game state", async () => {
   // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read, with no level of a character and no buying"
   await withPage(async (page) => {
@@ -559,7 +573,7 @@ test("the screen shows no level, practice, points or buying, and changes nothing
     const shown = page.root.textContent.replace(/od poziomu \d+/g, "");
     for (const word of ["poziom", "wprawa", "punkty", "Kup", "→", "kupion"])
       assert.ok(!shown.includes(word), `no "${word}" on the screen`);
-    assert.equal(all(page.root, "button").length, 2, "only the folds of trees");
+    assert.equal(all(page.root, "button").length, 2, "only the collapsers");
     assert.ok(
       all(page.root, "button").every((button) =>
         button.hasAttribute("aria-expanded"),
