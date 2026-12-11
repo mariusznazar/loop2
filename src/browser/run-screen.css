@@ -19,6 +19,9 @@
  * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
  * px wide in the computer layout (D-349).
  *
+ * The areas are cards of a dense place (styles.css, `.card`, `.dense-place`), and the gap between
+ * them is the gap of the cards, which `.card-stack` sets on the grid.
+ *
  * - The left column is the scene's width with the area's padding and frame, 2 × 16 px and 2 × 1 px:
  *   672 + 34 = 706 px.
  * - The program takes the rest of the content, at least 320 px; with the gap of 16 px between the
@@ -38,7 +41,6 @@
   grid-template-areas:
     "world program"
     "tabs program";
-  gap: var(--space-l);
   align-items: start;
 }
 
@@ -1054,8 +1056,8 @@
 
 /*
  * The place of the scene in the phone layout (D-396, D-349): it takes the side padding of the world
- * area, `--space-m` there (the phone block of `.screen-area` in styles.css), so the scene may reach the
- * area's frame before its sides are cropped. In a page area 360 px wide the place is
+ * area, `--space-m` there (the padding of a card of a dense place, `.card` and `.dense-place` in
+ * styles.css), so the scene may reach the area's frame before its sides are cropped. In a page area 360 px wide the place is
  * 360 - 2 × 8 (the page) - 2 × 1 (the area's frame) = 342 px and holds the whole picture of 336 px,
  * 3 px to spare on each side: the creature that fights the mage at the berry bush, whose frame ends on
  * column 334 of 336, and the mage at the right edge, whose figure ends on column 319, stand whole.

@@ -161,7 +161,8 @@ export function createProgramsEntry(
       }
 
       const section = document.createElement("section");
-      section.className = "screen programs-screen";
+      // The two areas are cards of a dense place, set apart by the gap of the cards (styles.css).
+      section.className = "screen programs-screen card-stack dense-place";
       section.tabIndex = -1;
       // The panel of Programy shows a saved program, which the list beside it and the address name.
       const panel = createProgramPanel(
@@ -169,7 +170,7 @@ export function createProgramsEntry(
         "programs",
         options.folding,
       );
-      panel.element.classList.add("screen-area");
+      panel.element.classList.add("screen-area", "card");
       // The list of programs on Programy. A pick is a link to the program's address, which the
       // address listener turns into the screen; the list's acts go to the simulation (D-166, D-167,
       // D-169).
@@ -207,7 +208,7 @@ export function createProgramsEntry(
           reset: reset.view(),
         },
       });
-      list.element.classList.add("screen-area");
+      list.element.classList.add("screen-area", "card");
       // Programy has two areas, the list and the program panel; an open rule's panel stands in the
       // panel's rule list, under the row or header it changes (D-288, D-282).
       section.append(list.element, panel.element);

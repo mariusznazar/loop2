@@ -10,6 +10,7 @@
 // (D-88). Every comparison is of plain data or of a handful of words (D-268).
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -160,6 +161,22 @@ function areasOf(screen) {
   return areas;
 }
 
+/**
+ * The last value the plain rules of the stylesheet in the page declare for `element` under
+ * `property`, or null where none does: jsdom drops a declaration that holds `var()` from its
+ * computed style where it stands in a shorthand. Of two rules that match, the later one wins here;
+ * blocks of `@media` are left out, as jsdom leaves them out.
+ */
+function lastDeclared(document, element, property) {
+  let last = null;
+  for (const rule of document.styleSheets[0].cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    last = rule.style.getPropertyValue(property) || last;
+  }
+  return last;
+}
+
 /** The text of the first element of the class `name` under `root`, or undefined where none stands. */
 const textOf = (root, name) => byClass(root, name)[0]?.textContent;
 
@@ -260,6 +277,46 @@ test("the header stands above three areas of their own in the order world, progr
       byClass(element, "run-rule-host").length,
       0,
       "the rule panel has no host of its own",
+    );
+  });
+});
+
+// Catches an area left as a plain block, an area without the spacing of a dense place — the
+// program's among them, which the dense place of the program panel inside it does not reach —, a gap
+// between the cards that a rule of the screen's stylesheet takes back from the cards' own, a padding
+// that a rule of an area takes back from the card's, and a card standing inside another.
+test("the areas world, program and tabs stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const { screen } = await wiredScreen(page, firstChill());
+    const areas = areasOf(screen.element);
+    assert.deepEqual(
+      areas.map((area) => area.classList.contains("card")),
+      [true, true, true],
+    );
+    assert.deepEqual(
+      areas.map((area) => area.closest(".dense-place") !== null),
+      [true, true, true],
+    );
+    const stack = areas[0].parentElement;
+    assert.ok(stack.classList.contains("card-stack"), "a box of cards");
+    assert.match(
+      lastDeclared(page.document, stack, "gap"),
+      /var\(--dense-card-gap/,
+    );
+    for (const area of areas)
+      assert.match(
+        lastDeclared(page.document, area, "padding"),
+        /var\(--dense-card-padding/,
+      );
+    assert.equal(
+      byClass(screen.element, "card").filter(
+        (card) => card.parentElement.closest(".card") !== null,
+      ).length,
+      0,
+      "no card inside another",
     );
   });
 });
