@@ -12,8 +12,13 @@ out, which the check parses. The SVG files are the files with the extension `.sv
 or would track directly in `assets/icons/`.
 
 Reading of the sentence:
-- the section of credits: the `<details>` that `CreditsSection` renders, folded, with the summary
-  "Autorzy grafiki"; that the login card and Siedziba draw it is held by D-27 and by
+- the section of credits: the element that `CreditsSection` renders, standing folded under the row
+  of its collapser (D-27, D-500). The row is the shared collapser, a `<button>` of the class
+  `collapser` named "Autorzy grafiki" that says by `aria-expanded="false"` that it stands folded,
+  and the caption "Autorzy grafiki" beside it; the list of the credits is a `<ul>` that stands in
+  the markup, whatever the state, with the attribute `hidden` while folded, so the credits are in
+  the text this check reads, and which the collapser names by `aria-controls`. No `<details>` and
+  no `<summary>` stands in it. That the login card and Siedziba draw it is held by D-27 and by
   `tests/view/account-screen.test.mjs` and `tests/view/headquarters-screen.test.mjs`, not by this
   check;
 - shows: stands in the section's text, or, for a page, as the target of a link (`href`) or in text;
@@ -57,7 +62,7 @@ import loop2_invariant_support as support
 
 ICON_DIRECTORY = "assets/icons/"
 SECTION_MODULE = "dist/browser/view/credits-section.js"
-SECTION_SUMMARY = "Autorzy grafiki"
+SECTION_CAPTION = "Autorzy grafiki"
 LICENCE = "CC BY 3.0"
 PAGE = re.compile(r"https://game-icons\.net/1x1/([\w-]+)/([\w-]+)\.html")
 # Stems of a statement that a file was changed: zmienione, zmodyfikowane, przerobione; changed,
@@ -220,9 +225,11 @@ writeFileSync(outPath, JSON.stringify({ html: renderToStaticMarkup(element), doc
 MADE_UP_SECTION = r"""
 export function made(createElement) {
   const item = (stem, ...rest) => createElement('li', { key: stem }, ...rest);
-  return createElement('details', null,
-    createElement('summary', null, 'Autorzy grafiki'),
-    createElement('ul', null,
+  return createElement('div', null,
+    createElement('div', null,
+      createElement('button', { type: 'button', className: 'collapser', 'aria-label': 'Autorzy grafiki', 'aria-expanded': false, 'aria-controls': 'list' }),
+      createElement('span', null, 'Autorzy grafiki')),
+    createElement('ul', { id: 'list', hidden: true },
       item('fern', 'Paproć: „Fern icon”, Delapouite, ',
         createElement('a', { href: 'https://game-icons.net/1x1/delapouite/fern.html' }, 'game-icons.net'),
         ', CC BY 3.0, zmienione'),
@@ -232,11 +239,13 @@ export function made(createElement) {
 }
 """
 MADE_UP_SECTION_EXPECTED = (
-    "<details><summary>Autorzy grafiki</summary><ul><li>Paproć: „Fern icon”, Delapouite, "
+    '<div><div><button type="button" class="collapser" aria-label="Autorzy grafiki" '
+    'aria-expanded="false" aria-controls="list"></button><span>Autorzy grafiki</span></div>'
+    '<ul id="list" hidden=""><li>Paproć: „Fern icon”, Delapouite, '
     '<a href="https://game-icons.net/1x1/delapouite/fern.html">game-icons.net</a>, CC BY 3.0, '
     "zmienione</li><li>Len: „Flax icon”, Delapouite, "
     '<a href="https://game-icons.net/1x1/delapouite/flax.html">game-icons.net</a>, CC BY 3.0, '
-    "zmienione</li></ul></details>"
+    "zmienione</li></ul></div>"
 )
 
 
@@ -402,7 +411,7 @@ def credit_html(
 class IconCredits(unittest.TestCase):
     def test_credits_section_credits_each_icon_file(self):
         # invariant: icon-credits
-        # decision: D-27 "A section of credits, folded and opened with one click"
+        # decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
         files = icon_files()
         self.assertTrue(files, f"the working tree holds no SVG file in {ICON_DIRECTORY}")
         copy = support.built_copy()
@@ -410,11 +419,23 @@ class IconCredits(unittest.TestCase):
         self.assertTrue(os.path.isfile(section), f"`npm run build` placed no {SECTION_MODULE}")
         markup = render_section(section, "CreditsSection", copy.path, "component")
         root = parse(markup)
-        details = root["children"]
-        self.assertEqual([d["tag"] for d in details], ["details"], f"the section:\n{markup}")
-        self.assertNotIn("open", details[0]["attrs"], "the section is not folded")
-        summary = next(c for c in details[0]["children"] if not isinstance(c, str))
-        self.assertEqual((summary["tag"], text_of(summary)), ("summary", SECTION_SUMMARY))
+        wrappers = root["children"]
+        self.assertEqual(len(wrappers), 1, f"the section is one element:\n{markup}")
+        self.assertNotIn("<details", markup, "the section is a `details` element")
+        self.assertNotIn("<summary", markup, "the section holds a `summary` element")
+        row, credits = [c for c in wrappers[0]["children"] if not isinstance(c, str)]
+        self.assertIn("collapser-row", row["attrs"].get("class", "").split(), f"the row:\n{markup}")
+        self.assertEqual(text_of(row), SECTION_CAPTION, "the caption of the row")
+        collapser = next(
+            c for c in row["children"] if not isinstance(c, str) and c["tag"] == "button"
+        )
+        self.assertIn("collapser", collapser["attrs"]["class"].split())
+        self.assertEqual(collapser["attrs"]["aria-label"], SECTION_CAPTION)
+        self.assertEqual(collapser["attrs"]["aria-expanded"], "false", "the section is not folded")
+        self.assertEqual(credits["tag"], "ul", f"the list of credits follows the row:\n{markup}")
+        self.assertIn("hidden", credits["attrs"], "the list of credits shows while folded")
+        self.assertTrue(credits["attrs"].get("id"), "the list of credits has no id to name")
+        self.assertEqual(collapser["attrs"].get("aria-controls"), credits["attrs"]["id"])
         self.assertEqual(violations(markup, files), [], f"the section:\n{markup}")
 
     def test_control_the_section_script_renders_what_a_section_means(self):
@@ -431,7 +452,7 @@ class IconCredits(unittest.TestCase):
         self.assertEqual(markup, MADE_UP_SECTION_EXPECTED)
         self.assertEqual(violations(markup, ["fern.svg", "flax.svg"]), [])
         self.assertTrue(
-            violations(markup.split("<li>Len")[0] + "</ul></details>", ["flax.svg"]),
+            violations(markup.split("<li>Len")[0] + "</ul></div>", ["flax.svg"]),
             "a section without the credit of a file goes unseen",
         )
 

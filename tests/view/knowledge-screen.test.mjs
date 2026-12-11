@@ -1,7 +1,7 @@
 // The screen Wiedza (D-416, D-281, D-282) on jsdom through tests/view/page-document.mjs (D-264): which
 // elements the screen builds, what it shows of the Understanding and of the data, which trees stand
 // folded and open, and that it shows no level of a character and offers no buying. Real keys, focus and the layout of
-// the two areas are the browser check's (D-88); the fold at the start of a tree's row is a native
+// the two areas are the browser check's (D-88); the collapser at the start of a tree's row is a native
 // button, which a browser presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -12,6 +12,7 @@ import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 /** The new game's state with the Understanding the case gives, every list empty but the ones named. */
 function stateKnowing(lists = {}) {
@@ -38,12 +39,39 @@ async function mount({ root }, state) {
   return screen;
 }
 
+/**
+ * Puts the game's stylesheets in the page and gives a reader of the last value their plain rules
+ * declare for an element as the first of `properties` a rule holds, or null: jsdom drops a
+ * declaration that holds `var()` in a shorthand from its computed style. Blocks of `@media` are
+ * left out, as jsdom leaves them out.
+ */
+function styled({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of document.styleSheets[0].cssRules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
+
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 const texts = (root, selector) =>
   all(root, selector).map((node) => node.textContent);
 const iconsOf = (root) =>
   all(root, ".icon-mask").map((icon) => icon.style.getPropertyValue("--icon"));
-/** The folds of the trees, the buttons at the start of their rows that fold and open them. */
+/** The collapsers of the trees, the buttons at the start of their rows that fold and open them. */
 const rowsOf = (root) => all(root, ".knowledge-tree-row > button");
 /** The row of the tree named `name`, the whole row the player clicks. */
 const rowNamed = (root, name) =>
@@ -59,6 +87,78 @@ const branchesOf = (root) =>
       .textContent,
     steps: texts(branch, ".knowledge-step"),
   }));
+
+// Catches the title left in the size of a panel's heading, an area that is no card, and an area's
+// heading that lost its size, its colour or its belt, or a counter in the colour of the heading.
+test("the heading Wiedza stands in the size of a title, and each area is a card whose heading stands in text-strong with a belt of accent at its left, its counter in text-secondary", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mount(page, stateKnowing({ trees: ["exploration"] }));
+    const title = page.root.querySelector(".knowledge-heading");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    const columns = page.root.querySelector(".knowledge-areas");
+    assert.match(declared(columns, "gap"), /var\(--space-l\)/);
+    const cards = all(page.root, ".card");
+    assert.deepEqual(
+      cards.map((card) => texts(card, "h3")),
+      [["Zrozumienie"], ["Umiejętności"]],
+    );
+    for (const card of cards) {
+      assert.equal(
+        declared(card, "border"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+      const heading = card.querySelector("h3");
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+      assert.equal(
+        declared(heading, "border-left", "border"),
+        "var(--section-belt-width) solid var(--accent)",
+      );
+      assert.equal(
+        declared(card.querySelector(".knowledge-area-count"), "color"),
+        "var(--text-secondary)",
+      );
+    }
+  });
+});
+
+// Catches a group heading, or „od poziomu {n}” of a branch, left in the grey of labels or in their
+// size, drawn with the belt or the card of a section, a count in the colour of its name, and a level
+// of a tier whose number may break off from its words on a narrow screen.
+test("each group heading of the left area, and „od poziomu {n}” of a branch, stands in text-strong at the size of the content with no belt and no card, a group's count in text-secondary", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mount(
+      page,
+      stateKnowing({ actions: ["wander"], trees: ["exploration"] }),
+    );
+    await press(rowsOf(page.root)[0]);
+    const headings = [
+      page.root.querySelector(".knowledge-group-name"),
+      page.root.querySelector(".knowledge-branch-tier"),
+    ];
+    for (const heading of headings) {
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-body)");
+      assert.equal(declared(heading, "border-left", "border"), null);
+    }
+    const [name, tier] = headings;
+    assert.equal(declared(tier, "white-space"), "nowrap", "one piece");
+    assert.equal(name.closest(".knowledge-group").matches(".card"), false);
+    assert.equal(name.textContent, "Czynności · 1");
+    const count = name.querySelector(".group-heading-count");
+    assert.equal(count?.textContent, " · 1");
+    assert.equal(declared(count, "color"), "var(--text-secondary)");
+  });
+});
 
 // Catches an area that says something of nothing known, a right area standing before a tree is known,
 // and a screen without its heading.
@@ -191,9 +291,13 @@ test("a group with no thing stands nowhere, and the others stand", async () => {
 });
 
 // Catches trees in the order of discovery, a tree the player does not know, a tree that stands open at
-// the start and branches that stand before the click.
-test("the right area lists the known trees in the order of the data, each folded with its number of branches", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data"
+// the start, branches that stand before the click, a tree folded by a button with a sign „▸” or „▾” in
+// place of the collapser, a row that is not the row of its collapser, so it takes no `highlight` and
+// holds no touch target, and a row with a second stop of the keyboard.
+test("the right area lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches", async () => {
+  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
   await withPage(async (page) => {
     await mount(
       page,
@@ -227,22 +331,33 @@ test("the right area lists the known trees in the order of the data, each folded
         fold.getAttribute("type"),
       ]),
       [
-        ["▸", "Eksploracja", "false", "BUTTON", "button"],
-        ["▸", "Zbieranie małych przedmiotów", "false", "BUTTON", "button"],
-        ["▸", "Kopanie", "false", "BUTTON", "button"],
+        ["", "Eksploracja", "false", "BUTTON", "button"],
+        ["", "Zbieranie małych przedmiotów", "false", "BUTTON", "button"],
+        ["", "Kopanie", "false", "BUTTON", "button"],
       ],
     );
+    for (const row of all(page.root, ".knowledge-tree-row")) {
+      assert.equal(row.classList.contains("collapser-row"), true);
+      const collapser = row.firstElementChild;
+      assert.equal(collapser.className, "button collapser");
+      assert.ok(collapser.querySelector("svg.collapser-chevron"), "chevron");
+      const stops = all(row, "button, a, input, select, [tabindex]");
+      assert.equal(stops.length, 1);
+      assert.equal(stops[0], collapser);
+      assert.equal(row.hasAttribute("tabindex"), false);
+    }
+    assert.doesNotMatch(page.root.textContent, /[▸▾]/);
     assert.equal(all(page.root, ".knowledge-branch").length, 0, "all folded");
     assert.equal(all(page.root, ".screen-area").length, 2, "two areas");
   });
 });
 
-// Catches a row that only its fold opens, a click that opens the wrong tree or closes the others, a
-// fold that does not say the tree stands open, a branch that lacks its number of steps, its
+// Catches a row that only its collapser opens, a click that opens the wrong tree or closes the others, a
+// collapser that does not say the tree stands open, a branch that lacks its number of steps, its
 // description or its prices, a branch with a number but no line of its steps, a line of steps for a
 // branch whose data give no number, and a tree that does not fold again.
-test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its fold folds it", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again"
+test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its collapser folds it", async () => {
+  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description"
   // decision: D-416 "A branch whose data give no number"
   await withPage(async (page) => {
@@ -257,7 +372,6 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
       ),
     );
     assert.equal(gathering.getAttribute("aria-expanded"), "true");
-    assert.equal(gathering.textContent, "▾");
     assert.equal(exploration.getAttribute("aria-expanded"), "false");
     assert.deepEqual(branchesOf(page.root), [
       {
@@ -427,7 +541,7 @@ test("an open tree stays open when the game state is drawn again, and a screen b
 });
 
 // Catches a level, practice, points, a rank bought or a button of buying drawn on the screen, and a
-// control other than the folds of the trees; and a draw that writes anything into the game state.
+// control other than the collapsers of the trees; and a draw that writes anything into the game state.
 test("the screen shows no level, practice, points or buying, and changes nothing in the game state", async () => {
   // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read, with no level of a character and no buying"
   await withPage(async (page) => {
@@ -459,7 +573,7 @@ test("the screen shows no level, practice, points or buying, and changes nothing
     const shown = page.root.textContent.replace(/od poziomu \d+/g, "");
     for (const word of ["poziom", "wprawa", "punkty", "Kup", "→", "kupion"])
       assert.ok(!shown.includes(word), `no "${word}" on the screen`);
-    assert.equal(all(page.root, "button").length, 2, "only the folds of trees");
+    assert.equal(all(page.root, "button").length, 2, "only the collapsers");
     assert.ok(
       all(page.root, "button").every((button) =>
         button.hasAttribute("aria-expanded"),

@@ -249,7 +249,7 @@ test("Programy holds the trip plan between the program's name and its rules; the
       "the plan is above the rules",
     );
     assert.equal(
-      game.root.querySelector(".trip-plan-line button").textContent,
+      game.root.querySelector(".trip-plan-line h3").textContent,
       "Plan wyprawy: pusty",
     );
   });
@@ -311,7 +311,7 @@ test("an edit of the trip plan on Programy goes to the program shown, and anothe
       "another program's section stands folded",
     );
     assert.equal(
-      game.root.querySelector(".trip-plan-line button").textContent,
+      game.root.querySelector(".trip-plan-line h3").textContent,
       "Plan wyprawy: pusty",
     );
   });
@@ -1339,6 +1339,29 @@ test("Enter in the name field saves the name as Zapisz does, for „Zmień nazw�
   });
 });
 
+// Catches the button that sends the name field of the panel drawn as a plain button, in both uses of
+// the field: the field stands in no `form` element, so „Zapisz” takes the main kind, small like the
+// other buttons of the column.
+test("Zapisz of the name field is the small main button of its form, for „Zmień nazwę” and for „Zapisz jako nowy program”", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  await withPage(async (page) => {
+    const game = await wiredPanel(page);
+    await click(actionButton(game.root, "Nowy program"));
+    await click(actionButton(game.root, "Zmień nazwę"));
+    assert.equal(nameSave(game.root).className, "button main small");
+    assert.equal(
+      game.root.querySelector(".program-name").querySelectorAll(".button.main")
+        .length,
+      1,
+    );
+  });
+  await withPage(async (page) => {
+    const game = await editedCopyGame(page);
+    await click(copyButton(game.root, "Zapisz jako nowy program"));
+    assert.equal(nameSave(game.root).className, "button main small");
+  });
+});
+
 // D-171, D-169. Catches the suggestion ignoring the names taken, the field staying
 // open after the copy lost its changes, and the same action not leaving the field.
 test("„Zapisz jako nowy program” suggests „Program 3” beside „Program 2”, and its field leaves at the same action again", async () => {
@@ -1405,7 +1428,7 @@ const SWITCH = "Przełącz postać na ten program";
 // D-174. Catches the button missing beside another program, shown
 // beside the copy, and a click that does not switch and show the copy at the top of the list.
 test("„Przełącz postać na ten program” stands beside another saved program only, and a click switches and shows the copy", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-174 "Beside the program the copy belongs to, the button is gone"
   await withPage(async (page) => {

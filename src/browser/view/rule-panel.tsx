@@ -428,6 +428,7 @@ function FieldRow({
         <span className="rule-panel-value">
           <ReactButton
             text={value}
+            variant="small"
             label={`${label}: ${value}`}
             onClick={() => moveTo(field)}
           />

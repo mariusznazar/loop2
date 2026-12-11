@@ -9,26 +9,28 @@
  */
 :root {
   /* Backgrounds */
-  --page: #09090b; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the background of the page */
-  --panel: #18181b; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the background of the chronicle and of the end of a map run */
-  --highlight: #27272a; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the highlighted row and the unfilled part of the progress bar */
-  --rule-winning: #152a26; /* Source: changed for the thresholds 4.5:1 of text-label and 3:1 of control-border of D-42 (WCAG 2.2 1.4.3, 1.4.11) on it: the green of the rule that wins now in loop (bg-emerald-500/15, #00bc7d at a cover of 15%) laid on panel, the cover lowered to 11%, the greatest that keeps both thresholds; Mariusz's choice, 2026-11-03 */
-  --rule-running: #152a37; /* Source: changed for the thresholds 4.5:1 of text-label and 3:1 of control-border of D-42 (WCAG 2.2 1.4.3, 1.4.11) on it: the blue of the rule whose action is being carried out in loop (bg-sky-500/15, #00a6f4 at a cover of 15%) laid on panel, the cover lowered to 13%, the greatest that keeps text-label at 4.5:1; Mariusz's choice, 2026-11-03 */
-  --hint: #4b004f; /* Source: the agent's choice, which task drobiazgi-czytelnosci-nowego-gracza (To do 1, question Q2: „odcień spoza kolorów sygnałowych gry”) leaves to it, 2026-12-09, bounded by the thresholds of D-42 (WCAG 2.2 1.4.3, 1.4.11) on it: 4.5:1 of every role of the kind text and 3:1 of control-border, focus and window-frame, kept at 10.06:1 for text, 4.52:1 for text-label at the least, 3.08:1 for control-border and window-frame and 13.53:1 for focus; fuchsia-950 of the palette of Tailwind CSS v4, from which loop's colours come, oklch(29.3% 0.136 325.661) at line 188 of node_modules/tailwindcss/theme.css of Tailwind CSS 4.3.3 installed in the repository loop, converted to sRGB; a deep fuchsia, a hue at least 44 degrees from each signal colour, player-change included, and from the greys and the green and the blue of the backgrounds of the rules */
+  --page: #12100e; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 11 (`--page`): the background of the page */
+  --panel: #1c1814; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 11 (`--panel`): the background of a block set apart and of a block over the screen */
+  --highlight: #29221c; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 11 (`--panel2`): the highlighted row and the unfilled part of a progress bar */
+  --rule-winning: #16271f; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 13 (`--rule-win`): the background of the rule that wins now */
+  --rule-running: #14232c; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 13 (`--rule-run`): the background of the rule whose action runs now */
 
   /* Lines and frames */
-  --divider: #27272a; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the lines between sections */
-  --control-border: #71717b; /* Source: changed for the threshold 3:1 of D-42 (WCAG 2.2 1.4.11) on page, panel and highlight, which loop's frame #3f3f46 misses: the colour of labels of loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page */
-  --selected: #d4d4d8; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the frame of the selected button */
-  --window-frame: #71717b; /* Source: the agent's choice, which the human's remark on task edytor-programu-modale before its request leaves to it, 2026-11-26: loop's frame of a window over the screen (border-zinc-700, #3f3f46), src/components/probe/Sheet.tsx of branch origin/test 715026e of the repository loop, misses the threshold 3:1 of D-42 (WCAG 2.2 1.4.11) against panel and highlight, so the grey of labels of loop that control-border takes for the same threshold, loop https://kantarion.bieda.it/ read 2026-10-20 from the rendered page, kept at 3.67:1 on panel, 3.09:1 on highlight, 3.13:1 on rule-winning, 3.07:1 on rule-running and 4.12:1 on page */
-  --condition-unmet: #27272a; /* Source: loop, the dark bar of a rule whose condition does not hold (border-zinc-800, #27272a); no threshold of contrast; Mariusz's choice, 2026-11-03 */
+  --divider: #30281f; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 11 (`--line`): the lines between sections and the frame of a card */
+  --control-border: #7a6b58; /* Source: the threshold 3:1 of D-42 (WCAG 2.2 1.4.11), which sets this value in place of the mockup's value #6e604f (makiety_interfejsu/postac.html line 11, `--border`), which misses it on page, panel, highlight, rule-winning and rule-running; Mariusz's choice, question Q6 of the task wyglad-wspolny, 2026-12-11: the same hue and saturation as the mockup's value, lighter only as far as the threshold needs */
+  --selected: #fbf4ea; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 64 (`.seg button.on`), mapy.html line 115 (`.whoc.sel`) and postac.html line 74 (`.slot.sel`), the value of `--strong`: the frame of a value chosen in a setting */
+  --condition-unmet: #5e5348; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 65 (`.rulex`), the value of `--disabled`: the bar of a rule whose condition does not hold */
 
   /* Text */
-  --text-strong: #f4f4f5; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: names and headings */
-  --text: #d4d4d8; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: content text */
-  --text-secondary: #9f9fa9; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: descriptions */
-  --text-label: #8d8d97; /* Source: changed for the threshold 4.5:1 of D-42 (WCAG 2.2 1.4.3) on page, panel and highlight: the darkest shade of loop's label grey with at least 4.5:1 on the three, in place of loop's #71717b (labels, inactive tabs) and #52525c (dates, section labels), https://kantarion.bieda.it/ read 2026-10-20 from the rendered page */
-  --text-disabled: #52525c; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: disabled things */
+  --text-strong: #fbf4ea; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--strong`): names and headings */
+  --text: #e7dccd; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12: content text */
+  --text-secondary: #b8a996; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--text2`): descriptions */
+  --text-label: #a3917c; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--label`): the names of fields, dates and joining words */
+  --text-disabled: #5e5348; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--disabled`): disabled things */
+
+  /* Accent: where the player acts or the game leads the eye (D-499) */
+  --accent: #e8a838; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 13: the amber of the main button, the tab and the frame of a block over the screen */
+  --on-accent: #1a1208; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 13 (`--btn-fg`): the text on the fill of the main button */
 
   /* Signal colours */
   --positive: #00bc7d; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: „POTEM” and the vertical bar at the left edge of the rule being carried out */
@@ -39,19 +41,19 @@
 
   /* Terrain grid and focus */
   --character: #ffd230; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the outline of the character's tile */
-  --tile-hidden: #18181b; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: an unrevealed tile of the terrain grid */
-  --tile-revealed: #71717b; /* Source: Mariusz's choice from the preview of the terrain and focus, variant A, 2026-10-20 */
-  --tile-edge: #27272a; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the edge of a tile */
-  --link-highlight: #f4f4f5; /* Source: Mariusz's choice from the preview of the terrain and focus, variant A, 2026-10-20: a thin line around the tile and at the left edge of its row */
+  --tile-hidden: #1c1814; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 221 (function hexes): an unrevealed tile of the terrain grid */
+  --tile-revealed: #716255; /* Source: the threshold 3:1 of D-42 (WCAG 2.2 1.4.11) against tile-hidden, which sets this value in place of the mockup's value #4a4038 (makiety_interfejsu/przejscie.html line 221, function hexes), which misses it; Mariusz's choice, question Q6 of the task wyglad-wspolny, 2026-12-11: the same hue and saturation as the mockup's value, lighter only as far as the threshold needs */
+  --tile-edge: #30281f; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 221 (function hexes): the border between tiles */
+  --link-highlight: #fbf4ea; /* Source: Mariusz's choice, accepted with the task wyglad-wspolny (question Q1, part 3) on 2026-12-11: the value of text-strong, the role whose colour this role has today; no mockup draws it */
   --depleted: 0.35; /* Source: Mariusz's choice from the preview of the terrain and focus, variant A, 2026-10-20: a depleted icon at 35% opacity */
-  --focus: #f4f4f5; /* Source: Mariusz's choice from the preview of the terrain and focus, variant A, 2026-10-20: the focus outline */
+  --focus: #fbf4ea; /* Source: Mariusz's choice, accepted with the task wyglad-wspolny (question Q1, part 3) on 2026-12-11: the value of text-strong, the role whose colour this role has today; no mockup draws it */
 
   /* Body row of a map run: the bars, the scale of temperature and the frame of the temperature cell */
-  --satiety-fill: #ff8904; /* Source: the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26: the orange of satiety, bounded by 3:1 against its track highlight of D-42 (WCAG 2.2 1.4.11), kept at 6.26:1; orange-400 of the palette of Tailwind CSS v4, from which loop's colours come, oklch(75% 0.183 55.934) in node_modules/tailwindcss/theme.css of Tailwind CSS 4.3.3 installed in the repository loop, converted to sRGB; an orange redder than the amber of warning, which stays out of every bar */
-  --chill-zone: #00a6f4; /* Source: loop, the blue of the rule whose action is being carried out (bg-sky-500, #00a6f4), src/components/probe/RulesPanel.tsx of branch origin/test 715026e of the repository loop, the blue the source of rule-running names; the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26, bounded by 3:1 against panel of D-42 (WCAG 2.2 1.4.11) as a zone and as the bluish frame of the temperature cell, kept at 6.55:1, and by the 3:1 of scale-marker against it, kept at 7.35:1 */
-  --safe-zone: #9f9fa9; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the grey of descriptions, the value text-secondary holds; the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26: a neutral grey about as light as the blue and the red of the scale, so that the dark marker stands out alike on all three zones, bounded by 3:1 against panel of D-42 (WCAG 2.2 1.4.11), kept at 6.76:1, and by the 3:1 of scale-marker against it, kept at 7.59:1 */
-  --scale-marker: #09090b; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the background of the page, its darkest grey, the value page holds; the agent's choice, which task paski-parametrow (To do 2: a short vertical line in a dark colour) leaves to it, 2026-11-26, bounded by 3:1 against each zone of D-42 (WCAG 2.2 1.4.11), kept at 7.35:1 on chill-zone, 7.59:1 on safe-zone and 6.89:1 on danger */
-  --warming-frame: #ffd230; /* Source: loop, the amber of the bar of warmth at a fire (bg-amber-300, #ffd230), src/components/probe/RunWorld.tsx, FILL, of branch origin/test 715026e of the repository loop, the value discovery and character hold; the value task paski-parametrow (To do 3, question 10) gives the frame of the temperature cell, accepted by Mariusz with no veto, 2026-11-25; 12.24:1 against panel, over the 3:1 of D-42 */
+  --satiety-fill: #ff8904; /* Source: the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26: the orange of satiety, bounded by 3:1 against its track highlight of D-42 (WCAG 2.2 1.4.11), kept at 6.59:1; orange-400 of the palette of Tailwind CSS v4, from which loop's colours come, oklch(75% 0.183 55.934) in node_modules/tailwindcss/theme.css of Tailwind CSS 4.3.3 installed in the repository loop, converted to sRGB; an orange redder than the amber of warning, which stays out of every bar */
+  --chill-zone: #00a6f4; /* Source: loop, the blue of the rule whose action is being carried out (bg-sky-500, #00a6f4), src/components/probe/RulesPanel.tsx of branch origin/test 715026e of the repository loop; the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26, bounded by 3:1 against panel of D-42 (WCAG 2.2 1.4.11) as a zone and as the bluish frame of the temperature cell, kept at 6.52:1, and by the 3:1 of scale-marker against it, kept at 7.02:1 */
+  --safe-zone: #9f9fa9; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the grey of descriptions; the agent's choice, which task paski-parametrow (To do 3) leaves to it, 2026-11-26: a neutral grey about as light as the blue and the red of the scale, so that the dark marker stands out alike on all three zones, bounded by 3:1 against panel of D-42 (WCAG 2.2 1.4.11), kept at 6.73:1, and by the 3:1 of scale-marker against it, kept at 7.24:1 */
+  --scale-marker: #12100e; /* Source: Mariusz's choice, accepted with the task wyglad-wspolny (question Q1, part 3) on 2026-12-11: the value of page, the role whose colour this role has today; bounded by 3:1 against each zone of D-42 (WCAG 2.2 1.4.11), which the file's test checks */
+  --warming-frame: #ffd230; /* Source: loop, the amber of the bar of warmth at a fire (bg-amber-300, #ffd230), src/components/probe/RunWorld.tsx, FILL, of branch origin/test 715026e of the repository loop, the value discovery and character hold; the value task paski-parametrow (To do 3, question 10) gives the frame of the temperature cell, accepted by Mariusz with no veto, 2026-11-25; 12.19:1 against panel, over the 3:1 of D-42 */
   --alarm-pulse-dim-opacity: 0.4; /* Source: loop, the alarm's pulse, @keyframes alarm (opacity 1 at 0% and 100%, 0.4 at 50%) in src/app/globals.css of branch origin/test 715026e of the repository loop; the opacity of the dim phase of the pulse of a fill of the body row below its threshold, task paski-parametrow (To do 3, question 8), Mariusz's choice, 2026-11-25 */
 
   /* Fonts */
@@ -63,13 +65,59 @@
   --font-weight-emphasis: 500; /* Source: Mariusz's choice, 2026-10-20: the weight 500 of loop */
 
   /* Text sizes */
-  --font-size-label: 11px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: dates and labels */
-  --font-size-detail: 12px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: buttons, descriptions and the chronicle */
-  --font-size-body: 13px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the menu and content text */
-  --font-size-heading: 14px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: names and the headings of panels */
-  --font-size-map-title: 15px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the title of the map */
-  --font-size-map-card-title: 22px; /* Source: loop, https://kantarion.bieda.it/ read 2026-11-26 from the rendered page: the title of the card of a map, the element h1 „Skraj lasu” at /mapy/forestEdge, its computed font-size 22px */
-  --font-size-game-title: 16px; /* Source: loop, https://kantarion.bieda.it/ read 2026-10-20 from the rendered page: the name of the game */
+  --font-size-label: 13px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-small`): labels, dates and the small text */
+  --font-size-detail: 13px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-small`): the small button, descriptions and the chronicle */
+  --font-size-body: 15px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-body`): the content text, the buttons and the fields */
+  --font-size-heading: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-name`): names and the headings of panels */
+  --font-size-section: 18px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-section`): the headings of sections */
+  --font-size-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-title`): the titles of screens */
+  --font-size-map-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the map */
+  --font-size-map-card-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the card of a map */
+  --font-size-game-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the name of the game */
+  --font-size-button-large: 17px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
+  --font-size-pill: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104 and przejscie.html lines 130–132: the pills of the switch of the connective and of the filters of the chronicle */
+
+  /* Sizes of the controls, by the place whose mockup draws them */
+  --control-height: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 14 (`--btn-h`): the least height of a button and a field in the computer layout */
+  --control-height-small: 32px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 46 and 47: the height of the small button and the side of the square button of a sign */
+  --control-height-large: 52px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
+  --select-height-dense: 36px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 50 and przejscie.html and samouczek.html line 99: the select list of a dense place */
+  --back-link-height: 36px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 40 (`.back`): the least height of the link „← Siedziba” in the computer layout */
+  --pace-height: 36px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 62: the least height of a pace button in the computer layout */
+  --button-padding-dense: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 42, program.html line 41 and wiedza.html line 45: the side padding of a button of a dense place */
+  --button-padding-small: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 46: the side padding of the small button */
+  --pill-padding-block: 3px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104: over and under the text of a pill of the switch of the connective */
+  --pill-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104: at the sides of the text of a pill */
+  --number-padding-block: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: over and under the number of a number field */
+  --number-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 125: at the sides of the number of a number field */
+  --condition-row-padding-block: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 107: over and under the sentence of a row of a condition in the window of a rule */
+  --condition-row-padding-inline: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 107: at the sides of the sentence of a row of a condition in the window of a rule */
+  --pick-padding-block: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: over and under the content of a pick cell, where its place gives no other */
+  --pick-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 120: at the sides of the content of a pick cell, where its place gives no other */
+  --gear-pick-padding-block: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 81: over and under the content of a cell of the gear pick of the screen Postać */
+  --gear-pick-padding-inline: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 81: at the sides of the content of a cell of the gear pick of the screen Postać */
+  --switch-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 141–146: at the sides of the content of a switch of a setting */
+  --switch-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 141–146: between the track of a switch of a setting and its label */
+  --tab-height: 52px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 61, postac.html line 123 and wiedza.html line 40: the least height of a tab of the bar of tabs in the computer layout, which the login card, which no mockup draws, takes too */
+  --tab-height-dense: 46px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 122: the least height of a tab of a dense place in the computer layout */
+  --tab-fade-width: 44px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 52: the width of the fade at an edge of the bar of tabs beyond which tabs remain */
+
+  /* Radius of the controls */
+  --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
+
+  /* The cards of the sections and the belt of their headings (D-499); a place of a screen takes the
+     steps of the spacing scale where its size is one of them */
+  --radius-card: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 43 (`.card`): the corners of the card of a section */
+  --card-padding: 20px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--pad`), mapy.html and wiedza.html lines 12–13 and siedziba.html lines 22 and 24: between the frame of a card of a screen and its content in the computer layout */
+  --card-padding-phone: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--pad`), mapy.html and wiedza.html lines 12–13 and siedziba.html lines 22 and 24: the same in the phone layout */
+  --card-gap-dense-phone: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html, program.html and samouczek.html lines 14–15 (`--gap`): between the cards of a dense place in the phone layout */
+  --section-belt-width: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 46 (`.h-sec::before`): the belt of `accent` at the left of a section heading */
+
+  /* Radii of the blocks over the screen (D-40, D-499) */
+  --radius-block: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 142 (`.pop`): the frame of a hint of the tutorial and the open menu „Konto”, which the mockup draws for its hint; the menu's 8 px follows the window of details, siedziba.html line 130 */
+  --radius-end-window: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its corners */
+  --shadow-end-window: 0 12px 40px rgba(0, 0, 0, 0.6); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its shadow */
+  --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */
 
   /* Spacing scale */
   --space-2xs: 2px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
@@ -82,6 +130,7 @@
 
   /* Lines */
   --frame-width: 1px; /* Source: Mariusz's choice, 2026-10-20: frames 1 px */
+  --chevron-stroke-width: 2.2; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 104–106 and 312: the stroke of the chevron of a collapser, in the units of its box of 16, and of the chevron at an edge of the bar of tabs, which makiety_interfejsu/wiedza.html line 136 draws the same */
   --bar-width: 2px; /* Source: Mariusz's choice, 2026-10-20: bars, the vertical lines at the left edge of a row, 2 px; also the bar at the left of the sentence under a form and the bottom line of the selected tab: Mariusz's choice from the preview of the variants of the card, 2026-11-02 */
   --character-outline-width: 4px; /* Source: Mariusz's choice, 2026-10-20: the character's outline 4 px, as in the preview of the terrain and focus */
   --step-target-width: 2px; /* Source: Mariusz's choice, 2026-10-20: the step target 2 px, as in the preview of the terrain and focus */

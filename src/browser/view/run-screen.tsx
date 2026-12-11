@@ -2,11 +2,12 @@
  * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
- * layout can rearrange, in this order in the document: the world, the program, the band of a
- * discovery above the program panel, and the area under the drawing, with the tabs „Kronika” and
- * „Teren” and the chronicle or the table of revealed tiles under the tab picked (D-311, D-346). The
- * stylesheet puts the world and, under it, the area with the tabs in the left column and the
- * program in the right one, and one under the other in a narrow window. A rule panel opens in the
+ * layout can rearrange and a card of a dense place (styles.css, `.card`, `.dense-place`), in this
+ * order in the document: the world, the program, the band of a discovery above the program panel,
+ * and the area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
+ * table of revealed tiles under the tab picked (D-311, D-346). The stylesheet puts the world and,
+ * under it, the area with the tabs in the left column and the program in the right one, and one
+ * under the other in a narrow window. A rule panel opens in the
  * program panel, under its row (D-288), and changes neither the tabs nor the tab picked. The
  * question „Zapisać, odrzucić, wrócić?” of „Zakończ” is the program panel's: it stands inside the
  * panel, just above the heading of the copy, and the panel reads it from the state of the screen
@@ -258,8 +259,8 @@ function RunScreenView({
         <RunHeader state={state} controls={controls} windowOpen={covering} />
       )}
       <HintStack tracker={tracker} hints={covering ? [] : stacks.header} />
-      <div className="run-screen-areas">
-        <section className="screen-area run-world" hidden={covering}>
+      <div className="run-screen-areas card-stack dense-place">
+        <section className="screen-area card run-world" hidden={covering}>
           {state === null ? null : (
             <WorldArea
               state={state}
@@ -276,7 +277,7 @@ function RunScreenView({
             />
           )}
         </section>
-        <section className="screen-area run-program" hidden={covering}>
+        <section className="screen-area card run-program" hidden={covering}>
           {state === null ? null : (
             <DiscoveryBand
               state={state}
@@ -285,7 +286,7 @@ function RunScreenView({
           )}
           <div className="run-program-place" ref={panelPlace} />
         </section>
-        <section className="screen-area run-tabs" hidden={covering}>
+        <section className="screen-area card run-tabs" hidden={covering}>
           {state === null ? null : (
             <TabsArea
               state={state}

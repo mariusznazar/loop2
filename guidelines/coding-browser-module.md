@@ -335,14 +335,26 @@ wyłączony z tekstem, który ma. Pola formularza blokuje `disabled` pola, zdani
 odmowy albo braku połączenia pokazuje `ReactFormWarning`, a zdanie spokojne,
 które nie jest odmową, `ReactFormNote`, oba z `react-text-field.tsx`. Pole hasła
 to `ReactPasswordField`, a przycisk, który wysyła formularz, dostaje `submit`.
-Rodzaj przycisku ustawia `kind`: akcja poboczna, zakładka i główny wygląd poza
-formularzem („Wejdź” w „Kto idzie”) to rodzaje `secondary`, `tab` i `main`,
-a zwykły przycisk z tekstem w `positive` („Odbierz” w raporcie Siedziby) to
-rodzaj `positive` (D-44). Przycisk wybrany w grupie ma `selected`. Wspólne
-kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactTextField`,
-`ReactPasswordField`, `ReactFormWarning`, `ReactFormNote`, `ReactSelectList`,
-`ReactNumberField`, `ReactPickCell` i `ReactHints`. Wyłączony przycisk traci fokus, więc
-ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
+Rodzaj przycisku ustawia `kind`. Rodzaje to: `destructive` (przycisk, który
+coś kończy, kasuje albo odrzuca, z tekstem i ramką w `danger`), `secondary`
+(akcja poboczna), `tab` (zakładka w pasku zakładek), `main` (główny wygląd poza
+formularzem, jak „Wejdź” w „Kto idzie”), `action` (akcja sekcji z tekstem
+i ramką w `accent`, bez tła, D-274), `positive` (zwykły przycisk z tekstem
+w `positive`, jak „Odbierz” w raporcie Siedziby, D-44), `value-cell` (przycisk
+komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
+`dashed` (przerywany przycisk „+ postać” na Siedzibie) i `collapser` (zwijak:
+kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
+przy którym stoi, D-500). Przycisk bez `kind` jest zwykły. Przycisk wybrany
+w grupie ma `selected`. Rozmiar miejsca ustawia `variant`: `small`, `dense`,
+`pace`, `square`, `close`, `combiner-pill`, `filter-pill` albo `large`. Wspólne
+kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
+`ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
+`ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell` i
+`ReactHints`. `ReactSwitch` to przełącznik ustawienia (D-501): przycisk z
+`aria-pressed`, którego tor wypełnia się kolorem `accent`, gdy ustawienie
+jest włączone. `ReactTabBar` to pasek zakładek, który przewija się w bok, gdy
+zakładek jest więcej, niż mieści się w ramce (D-276). Wyłączony przycisk traci
+fokus, więc ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
 
 ### Gra na stronie i odpowiedzi serwera
 

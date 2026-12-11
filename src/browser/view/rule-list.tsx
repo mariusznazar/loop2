@@ -207,11 +207,11 @@ function RowText({
 }
 
 /**
- * An empty element among the buttons of a row or a header that a click asks to open, for the same
- * reason as the text (`RowText`): a gap before the arrows and between two buttons, and the spacer
- * between the arrows and the other buttons, so that in the phone layout no part of the line of the
- * buttons outside a button is bare row, which Chromium's touch adjustment passes over for a near
- * button. The stylesheet draws none of them in the computer layout.
+ * An empty element of a row or a header that a click asks to open, for the same reason as the text
+ * (`RowText`): a gap before the arrows and between two buttons, the spacer between the arrows and the
+ * other buttons, and, in a header, a cover behind its collapser, so that in the phone layout no part
+ * of a header beside the collapser's touch field is bare, which Chromium's touch adjustment passes
+ * over for a near button. The stylesheet draws none of them in the computer layout.
  */
 function Gap({
   onOpen,
@@ -448,6 +448,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
             <ReactButton
               text="↑"
               label="W górę"
+              variant="square"
               disabled={!arrows.up}
               buttonRef={track(`rule:${each.id}:up`)}
               onClick={() => edits.move(group, index, -1)}
@@ -456,6 +457,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
             <ReactButton
               text="↓"
               label="W dół"
+              variant="square"
               disabled={!arrows.down}
               buttonRef={track(`rule:${each.id}:down`)}
               onClick={() => edits.move(group, index, 1)}
@@ -465,6 +467,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
           <ReactButton
             text="Usuń"
             kind="destructive"
+            variant="small"
             buttonRef={track(`rule:${each.id}:remove`)}
             onClick={() => edits.remove(group, index)}
           />
@@ -489,8 +492,10 @@ type GroupProps = {
 };
 
 /**
- * The header of a group: its handle, name, condition and counts, the arrows that move the group one
- * place (D-288), and the buttons that fold and remove it.
+ * The header of a group: its collapser, which alone folds and unfolds the group (D-500), its handle,
+ * name, condition and counts, the arrows that move the group one place (D-288), and the button that
+ * removes it. The collapser stands first and has a touch field of its own, since the header around it
+ * folds nothing; the cover behind it opens the group as its text does (D-296).
  */
 function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const { program, counts, folded, open, signs, drag, track, onOpen, edits } =
@@ -518,6 +523,16 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         openGroup();
       }}
     >
+      <span className="rule-list-fold">
+        <Gap onOpen={openGroup} />
+        <ReactButton
+          kind="collapser"
+          label={isFolded ? "Rozwiń grupę" : "Zwiń grupę"}
+          expanded={!isFolded}
+          ownTouchField
+          onClick={() => edits.toggleFold(group.id)}
+        />
+      </span>
       <RowText onOpen={openGroup}>
         <span
           className="drag-handle"
@@ -560,6 +575,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           <ReactButton
             text="↑"
             label="Grupa w górę"
+            variant="square"
             disabled={!arrows.up}
             buttonRef={track(`group:${group.id}:up`)}
             onClick={() => edits.moveGroup(groupIndex, -1)}
@@ -568,6 +584,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
           <ReactButton
             text="↓"
             label="Grupa w dół"
+            variant="square"
             disabled={!arrows.down}
             buttonRef={track(`group:${group.id}:down`)}
             onClick={() => edits.moveGroup(groupIndex, 1)}
@@ -575,16 +592,10 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         </span>
         <Gap onOpen={openGroup} spacer />
         <ReactButton
-          text={isFolded ? "▸" : "▾"}
-          label={isFolded ? "Rozwiń grupę" : "Zwiń grupę"}
-          expanded={!isFolded}
-          onClick={() => edits.toggleFold(group.id)}
-        />
-        <Gap onOpen={openGroup} />
-        <ReactButton
           text="✕"
           label="Usuń grupę"
           kind="destructive"
+          variant="square"
           buttonRef={track(`group:${group.id}:remove`)}
           onClick={() => edits.removeWholeGroup(group)}
         />
@@ -650,6 +661,8 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
           <div className="rule-list-actions">
             <ReactButton
               text="+ reguła"
+              kind="action"
+              variant="small"
               buttonRef={track(`group:${group.id}:add`)}
               onClick={() => edits.add(group)}
             />
@@ -657,6 +670,40 @@ function GroupSection({ parts, group, groupIndex }: GroupProps) {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * The line over the groups: the heading „sprawdzane od góry” and, with more than one group, the button
+ * that folds or unfolds them all (D-298).
+ */
+function ListTop({
+  program,
+  folded,
+  onFoldedChange,
+}: {
+  program: Program;
+  folded: readonly GroupId[];
+  onFoldedChange: RuleListHandlers["onFoldedChange"];
+}) {
+  const allFolded =
+    program.groups.length > 0 &&
+    program.groups.every((group) => folded.includes(group.id));
+  return (
+    <div className="rule-list-top">
+      <h3 className="rule-list-heading">sprawdzane od góry</h3>
+      {program.groups.length > 1 ? (
+        <ReactButton
+          text={allFolded ? "rozwiń wszystkie" : "zwiń wszystkie"}
+          variant="small"
+          onClick={() =>
+            onFoldedChange(
+              allFolded ? [] : program.groups.map((group) => group.id),
+            )
+          }
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -726,10 +773,6 @@ export function RuleListView({
         : [...folded, id],
     );
   }
-
-  const allFolded =
-    program.groups.length > 0 &&
-    program.groups.every((group) => folded.includes(group.id));
 
   function move(group: RuleGroup, index: number, offset: -1 | 1): void {
     const next = moveRule(program, group.id, index, offset);
@@ -853,19 +896,11 @@ export function RuleListView({
       onDragEnd={drag.clearDrag}
       onDragOver={drag.overPanel}
     >
-      <div className="rule-list-top">
-        <h3 className="rule-list-heading">sprawdzane od góry</h3>
-        {program.groups.length > 1 ? (
-          <ReactButton
-            text={allFolded ? "rozwiń wszystkie" : "zwiń wszystkie"}
-            onClick={() =>
-              onFoldedChange(
-                allFolded ? [] : program.groups.map((group) => group.id),
-              )
-            }
-          />
-        ) : null}
-      </div>
+      <ListTop
+        program={program}
+        folded={folded}
+        onFoldedChange={onFoldedChange}
+      />
       {children}
       {groupLanding && groupLine === undefined ? (
         <div>
@@ -875,6 +910,8 @@ export function RuleListView({
       <div className="rule-list-actions">
         <ReactButton
           text="+ dodaj grupę"
+          kind="action"
+          variant="small"
           buttonRef={track("add-group")}
           onClick={addWholeGroup}
         />

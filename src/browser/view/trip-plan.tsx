@@ -1,11 +1,12 @@
 /**
  * The trip plan of a program in React (D-180, D-181): the section the program panel holds between
- * the program's name and its rules. Folded, it is one line: the words „Zabierz” and „Wynieś”, each
- * position's item icon and count, or „Plan wyprawy: pusty” when both lists are empty. Unfolded,
- * each list shows its positions, each with an item select list, a count field, „↑”, „↓” and
- * „Usuń”, and „Dodaj przedmiot” below it. Every edit hands the page a whole new program through
- * `onCommit`. The folding is the component's own state, folded at the start; a click on the line
- * opens and closes it, and so does Enter on its button, which is a click there.
+ * the program's name and its rules. Its row holds a collapser and the section's heading, „Plan
+ * wyprawy”, or „Plan wyprawy: pusty” when both lists are empty; folded, the row holds besides the
+ * words „Zabierz” and „Wynieś” with each position's item icon and count. Unfolded, each list shows
+ * its positions, each with an item select list, a count field, „↑”, „↓” and „Usuń”, and „Dodaj
+ * przedmiot” below it. Every edit hands the page a whole new program through `onCommit`. The folding
+ * is the component's own state, folded at the start; a click on the row opens and closes it, and so
+ * does Enter on its collapser, which is a click there.
  *
  * The program panel draws the section as `TripPlanView`. A program of another identity is a new
  * section: the panel makes a new one, so a count rejected in one program's field is not shown in
@@ -75,9 +76,56 @@ function withKey(
   return next;
 }
 
+/**
+ * The row of the section, which a click anywhere on it opens and closes (D-500): the collapser, where
+ * the keyboard stops, the heading and, while the section is folded, the icons of both lists.
+ */
+function TripPlanLine({
+  plan,
+  open,
+  onToggle,
+}: {
+  plan: TripPlan;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const empty = plan.take.length === 0 && plan.bring.length === 0;
+  const heading = empty ? EMPTY_LINE : "Plan wyprawy";
+  return (
+    <div className="trip-plan-line collapser-row" onClick={onToggle}>
+      <ReactButton kind="collapser" label={heading} expanded={open} />
+      <h3 className="section-heading">{heading}</h3>
+      {open || empty ? null : (
+        <span className="trip-plan-icons">
+          {LISTS.map(({ side, label }) => (
+            <span className="trip-plan-side" key={side}>
+              <span className="group-heading">{label}</span>
+              {plan[side].map((entry) => (
+                <span className="trip-plan-position" key={entry.item}>
+                  <span
+                    className="icon-mask"
+                    role="img"
+                    aria-label={ITEMS[entry.item].name}
+                    style={
+                      {
+                        "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
+                      } as CSSProperties
+                    }
+                  />
+                  {entry.count}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
 /** The trip plan section, folded or unfolded; the page gives it the program and the items found. */
 export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
-  // Folded at the start; a click on the line opens and closes the lists.
+  // Folded at the start; a click on the row opens and closes the lists.
   const [open, setOpen] = useState(false);
   // The keys of the count fields whose text is no valid count: their message stands under them.
   const [rejected, setRejected] = useState<ReadonlySet<string>>(
@@ -103,9 +151,6 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
         : controls.current.get(second);
     target?.focus();
   });
-
-  const { take, bring } = program.tripPlan;
-  const empty = take.length === 0 && bring.length === 0;
 
   /** Registers a control under `name` for the focus; a control that leaves the page is removed. */
   function register(name: string) {
@@ -190,44 +235,22 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
 
   return (
     <section className="trip-plan" aria-label="Plan wyprawy">
-      <div className="trip-plan-line" onClick={() => setOpen((on) => !on)}>
-        <ReactButton
-          text={empty ? EMPTY_LINE : "Plan wyprawy"}
-          expanded={open}
-        />
-        {empty
-          ? null
-          : LISTS.map(({ side, label }) => (
-              <span className="trip-plan-side" key={side}>
-                <span className="trip-plan-label">{label}</span>
-                {program.tripPlan[side].map((entry) => (
-                  <span className="trip-plan-position" key={entry.item}>
-                    <span
-                      className="icon-mask"
-                      role="img"
-                      aria-label={ITEMS[entry.item].name}
-                      style={
-                        {
-                          "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
-                        } as CSSProperties
-                      }
-                    />
-                    {entry.count}
-                  </span>
-                ))}
-              </span>
-            ))}
-      </div>
+      <TripPlanLine
+        plan={program.tripPlan}
+        open={open}
+        onToggle={() => setOpen((on) => !on)}
+      />
       {open
         ? LISTS.map(({ side, label }) => {
             const list = program.tripPlan[side];
             return (
               <section className="trip-plan-list" key={side}>
-                <h4 className="trip-plan-heading">{label}</h4>
+                <h4 className="trip-plan-heading group-heading">{label}</h4>
                 <ol className="trip-list">
                   {list.map((entry, index) => (
                     <li className="trip-entry" key={entry.item}>
                       <ReactSelectList
+                        dense
                         label={`${label}: przedmiot`}
                         options={tripChoices(items, list, entry.item).map(
                           (item): SelectOption => [item, ITEMS[item].name],
@@ -261,6 +284,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="↑"
                         label={`${label}: w górę`}
+                        variant="square"
                         disabled={index === 0}
                         buttonRef={register(slot(side, index, "up"))}
                         onClick={() => move(side, index, -1)}
@@ -268,6 +292,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="↓"
                         label={`${label}: w dół`}
+                        variant="square"
                         disabled={index === list.length - 1}
                         buttonRef={register(slot(side, index, "down"))}
                         onClick={() => move(side, index, 1)}
@@ -275,6 +300,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                       <ReactButton
                         text="Usuń"
                         kind="destructive"
+                        variant="small"
                         label={`${label}: usuń przedmiot`}
                         buttonRef={register(slot(side, index, "remove"))}
                         onClick={() => remove(side, index)}
@@ -284,6 +310,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                 </ol>
                 <ReactButton
                   text="Dodaj przedmiot"
+                  variant="small"
                   label={`${label}: dodaj przedmiot`}
                   disabled={tripChoices(items, list).length === 0}
                   buttonRef={register(slot(side, "add", "add"))}

@@ -4,8 +4,11 @@
 // only what jsdom shows.
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { newGame } from "../../dist/browser/sim/game.js";
 import { createProgramList } from "../../dist/browser/view/program-list.js";
+import { createFolding } from "../../dist/browser/view/program-panel.js";
+import { createProgramsEntry } from "../../dist/browser/view/programs-entry.js";
 
 // --- the page ------------------------------------------------------------------------------
 
@@ -106,7 +109,7 @@ test("only the chosen program is marked with aria-current, and none is marked wi
 });
 
 test("Usuń is inactive while the list holds one program and active beside two (D-167)", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
   await withPage(async (page) => {
     await mount(page, propsOf(ONE, 1));
@@ -312,6 +315,96 @@ test("after the wait the focus returns to the pull button", async () => {
   });
 });
 
+// --- the areas of the screen Programy ---------------------------------------------------------
+
+/**
+ * The last value the plain rules of the stylesheet in the page declare for `element` under
+ * `property`, or null where none does: jsdom drops a declaration that holds `var()` from its
+ * computed style where it stands in a shorthand. Of two rules that match, the later one wins here;
+ * blocks of `@media` are left out, as jsdom leaves them out.
+ */
+function lastDeclared(document, element, property) {
+  let last = null;
+  for (const rule of document.styleSheets[0].cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    last = rule.style.getPropertyValue(property) || last;
+  }
+  return last;
+}
+
+// Catches an area left as a plain block, an area without the spacing of a dense place, a gap between
+// the cards that stays the gap of a screen, a padding that a rule of an area takes back from the
+// card's, and a card standing inside another.
+test("the list of programs and the program panel stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const state = newGame();
+    const entry = createProgramsEntry({
+      store: { get: () => state, act: () => {}, halted: () => false },
+      acts: {},
+      folding: createFolding(),
+      client: {},
+      previousSaveAllowed: false,
+      onSignedOut: () => {},
+    });
+    let instance = null;
+    await inAct(() => {
+      instance = entry.build({
+        current: () => ({ kind: "programs" }),
+        show: () => {},
+        focusShown: () => {},
+        focusIfLost: () => {},
+      });
+      page.root.append(instance.element);
+      instance.drawResult([]);
+      instance.placed({ kind: "programs" });
+    });
+
+    const areas = [...instance.element.children];
+    assert.deepEqual(
+      areas.map((area) => [
+        area.querySelector(".program-list-items") !== null,
+        area.classList.contains("program-panel"),
+      ]),
+      [
+        [true, false],
+        [false, true],
+      ],
+      "precondition: the list, then the program panel",
+    );
+    assert.deepEqual(
+      areas.map((area) => area.classList.contains("card")),
+      [true, true],
+    );
+    assert.deepEqual(
+      areas.map((area) => area.closest(".dense-place") !== null),
+      [true, true],
+    );
+    assert.ok(
+      instance.element.classList.contains("card-stack"),
+      "a box of cards",
+    );
+    assert.match(
+      lastDeclared(page.document, instance.element, "gap"),
+      /var\(--dense-card-gap/,
+    );
+    for (const area of areas)
+      assert.match(
+        lastDeclared(page.document, area, "padding"),
+        /var\(--dense-card-padding/,
+      );
+    assert.equal(
+      [...instance.element.querySelectorAll(".card .card")].length,
+      0,
+      "no card inside another",
+    );
+    await inAct(() => instance.dispose());
+  });
+});
+
 // --- the name field ------------------------------------------------------------------------
 
 test("Zmień nazwę opens the field with the chosen program's name, and a second press closes it", async () => {
@@ -335,6 +428,26 @@ test("Zapisz hands a name the name rule takes to the page and closes the field",
     await press(buttonNamed(page.root, "Zapisz"));
     assert.deepEqual(calls, [["rename", 3, "Las zimą"]]);
     assert.equal(nameField(page.root), null);
+  });
+});
+
+// Catches the button that sends the name field drawn as a plain button: the field stands in no `form`
+// element, so „Zapisz” takes the main kind of the shared button, and it is the one main button there.
+test("Zapisz of the name field is the main button of its form", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  await withPage(async (page) => {
+    await mount(page, propsOf(TWO, 3));
+    await press(buttonNamed(page.root, "Zmień nazwę"));
+    const form = page.root.querySelector(".program-name");
+    const save = buttonNamed(form, "Zapisz");
+    assert.equal(save.className, "button main");
+    assert.equal(save.getAttribute("type"), "button");
+    assert.equal(form.querySelectorAll(".button.main").length, 1);
+    assert.equal(
+      buttonNamed(page.root, "Zmień nazwę").className,
+      "button",
+      "the action that opens the field stays plain",
+    );
   });
 });
 
@@ -464,7 +577,7 @@ test("without a reset state the list has no reset control and no confirmation (D
 // confirmation.
 test("at rest the reset is an enabled destructive button beside the pull, and a press only asks for the confirmation", async () => {
   // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing"
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   await withPage(async (page) => {
     const { calls } = await mount(page, {
       ...propsOf(TWO, 3),

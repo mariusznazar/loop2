@@ -1,12 +1,13 @@
 /**
- * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40): the trees the player
+ * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40), a card (D-499): the trees the player
  * knows that the character's archetype grows, in the order of the data, each a row in columns — the
- * fold, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning loop
- * gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and „{k}
- * pkt” where points wait. The trees stand folded at each building of the screen; a click on a tree's
- * row, or the keyboard on its fold, a shared button that says whether the tree stands open, opens it
- * to the tiles of its branches in tiers, each tier under its heading „od poziomu {n}”, each tile with
- * its words, „Kup” and „Cofnij”. Which trees stand open is this section's own state.
+ * collapser, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning
+ * loop gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and
+ * „{k} pkt” where points wait. The trees stand folded at each building of the screen; a click on a
+ * tree's row, or the keyboard on its collapser, the shared control that says whether the tree stands
+ * open (D-500), opens it to the tiles of its branches in tiers, each tier under its heading „od
+ * poziomu {n}”, each tile with its words, „Kup” and „Cofnij”. Which trees stand open is this
+ * section's own state.
  * At the character of a manual map run that waits or has ended, a sentence under the heading says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
  * not from „Restart” (D-287, D-200).
@@ -41,8 +42,9 @@ export type CharacterTreesProps = {
 /**
  * The tile of a branch (D-199): its name, the dots of its ranks, which a reader of the screen reads as
  * the count, its description, „teraz → po kupnie” at a branch with a number, its price until it is
- * fully bought, „Kup” and „Cofnij”. „Kup” stays inactive where no point, a full branch, a tier the
- * level does not reach or a manual map run going on stops it; „Cofnij” stays inactive at a branch with
+ * fully bought, „Kup”, the action of its section (D-274), and „Cofnij”, a plain button. „Kup” stays
+ * inactive where no point, a full branch, a tier the level does not reach or a manual map run going on
+ * stops it; „Cofnij” stays inactive at a branch with
  * no bought rank and where the purchases are closed (D-199, D-492). A button that held the focus and
  * disables itself by its own act hands the focus to the other button of the tile.
  */
@@ -95,6 +97,7 @@ function BranchTile({
       <div className="character-branch-acts">
         <ReactButton
           text="Kup"
+          kind="action"
           label={`Kup: ${card.name}`}
           disabled={!purchaseOpen || !card.tierReached || unaffordable}
           buttonRef={buy}
@@ -139,7 +142,9 @@ function Branches({
             tier.reached ? "character-tier" : "character-tier unreached"
           }
         >
-          <h4 className="character-tier-heading">{tier.heading}</h4>
+          <h4 className="character-tier-heading group-heading">
+            {tier.heading}
+          </h4>
           <div className="character-tier-tiles">
             {tier.tiles.map(({ id, card }) => (
               <BranchTile
@@ -174,8 +179,8 @@ export function CharacterTrees({
       now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
     );
   return (
-    <section className="screen-area character-screen-skills">
-      <h3>Umiejętności</h3>
+    <section className="screen-area card character-screen-skills">
+      <h3 className="section-heading">Umiejętności</h3>
       {run === null ? null : (
         <p className="character-screen-skills-note">
           {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
@@ -187,11 +192,14 @@ export function CharacterTrees({
           const isOpen = open.includes(id);
           return (
             <li key={id} className="character-screen-tree">
-              {/* The fold is the row's one control; a click anywhere on the row reaches the same
-                  toggle, the fold's own click included, which bubbles to it. */}
-              <div className="character-tree-row" onClick={() => toggle(id)}>
+              {/* The collapser is the row's one control; a click anywhere on the row reaches the same
+                  toggle, the collapser's own click included, which bubbles to it. */}
+              <div
+                className="character-tree-row collapser-row"
+                onClick={() => toggle(id)}
+              >
                 <ReactButton
-                  text={isOpen ? "▾" : "▸"}
+                  kind="collapser"
                   label={row.name}
                   expanded={isOpen}
                 />

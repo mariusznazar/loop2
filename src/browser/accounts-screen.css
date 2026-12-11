@@ -6,15 +6,17 @@
  */
 
 /*
- * The screen of the list of accounts, `#/konta` (styleguide rule "The list of accounts", D-411): one
- * area under the bar, at the content width of the screens, with the classes the screen draws (its
- * header comment names them). Its heading is in `text-strong` as the heading of Siedziba is, since
- * the screen is no item of the bar. The line while the list is read and the sentence of an empty list
- * are in `text-secondary`; the sentence of a failed read is the shared `form-warning`.
+ * The screen of the list of accounts, `#/konta` (styleguide rule "The list of accounts", D-411): its
+ * title over one card, which is the one area under the bar, at the content width of the screens, with the
+ * classes the screen draws (its header comment names them); the card and the gap between the title and
+ * the card are the shared ones of styles.css. The title is in `text-strong`, 24 px, with no belt, as the
+ * title of Siedziba is, since the screen is no item of the bar. The line while the list is read and the
+ * sentence of an empty list are in `text-secondary`; the sentence of a failed read is the shared
+ * `form-warning`.
  */
 .accounts-heading {
-  margin: 0 0 var(--space-s);
-  font-size: var(--font-size-heading);
+  margin: 0;
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -64,6 +66,7 @@
 }
 
 .accounts-label {
+  font-size: var(--font-size-label);
   color: var(--text-label);
 }
 

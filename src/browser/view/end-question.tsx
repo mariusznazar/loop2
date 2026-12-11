@@ -55,13 +55,22 @@ export function EndQuestion({ state, controls }: EndQuestionProps) {
     <div className="end-question">
       <div className="end-question-row">
         <p className="end-question-text">Zapisać, odrzucić, wrócić?</p>
-        <ReactButton text="Zapisz" onClick={() => controls.saveAndEnd()} />
+        <ReactButton
+          text="Zapisz"
+          variant="dense"
+          onClick={() => controls.saveAndEnd()}
+        />
         <ReactButton
           text="Odrzuć"
           kind="destructive"
+          variant="dense"
           onClick={() => controls.discardAndEnd()}
         />
-        <ReactButton text="Wróć" onClick={() => controls.back()} />
+        <ReactButton
+          text="Wróć"
+          variant="dense"
+          onClick={() => controls.back()}
+        />
       </div>
       {owner !== undefined && programHasChangesCopyLacks(state) ? (
         <p className="end-question-note">

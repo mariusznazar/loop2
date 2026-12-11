@@ -262,17 +262,13 @@ test("with no map named the catalog holds the open maps alone, the solved ones f
     );
     await inAct(() => screen.update(propsOf(teamOf("Ala"))));
     assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Las"]);
-    assert.deepEqual(texts(page.root, ".maps-catalog-fold button"), [
-      "▸ 1 rozwiązana",
-    ]);
+    assert.deepEqual(texts(page.root, ".maps-catalog-fold"), ["1 rozwiązana"]);
     await inAct(() => screen.update(propsOf(solved(teamOf("Ala")))));
     assert.deepEqual(texts(page.root, ".maps-catalog-name"), [
       "Las — głębiej",
       "Pustkowie",
     ]);
-    assert.deepEqual(texts(page.root, ".maps-catalog-fold button"), [
-      "▸ 2 rozwiązane",
-    ]);
+    assert.deepEqual(texts(page.root, ".maps-catalog-fold"), ["2 rozwiązane"]);
   });
 });
 
@@ -791,11 +787,14 @@ test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only
       choose,
       "the bar stands while the section lies out of the window",
     );
+    assert.equal(choose.className, "button", "the plain shared button");
     const bar = choose.closest(".maps-choose-bar");
     assert.equal(page.window.getComputedStyle(bar).position, "fixed");
     assert.equal(page.window.getComputedStyle(bar).bottom, "0px");
     await press(choose);
-    assert.deepEqual(scrolled, [["maps-who-heading", { block: "start" }]]);
+    assert.deepEqual(scrolled, [
+      ["maps-who-heading section-heading", { block: "start" }],
+    ]);
     assert.equal(page.document.activeElement, heading);
     await watch.tell(true);
     assert.deepEqual(
@@ -851,7 +850,8 @@ test("the bar of „Wejdź — wybierz postać” comes and goes in a place at t
     const outsideTheDock = () =>
       all(screen, "*")
         .filter((element) => element.closest(".maps-choose-dock") === null)
-        .map((element) => element.className);
+        // The attribute, since `className` of a drawing, such as the chevron of the collapser, is no text.
+        .map((element) => element.getAttribute("class"));
     const before = outsideTheDock();
     assert.equal(screen.lastElementChild.className, "maps-choose-dock");
     await watch.tell(false);
@@ -933,6 +933,82 @@ test("a step other than the usual one, a resource that does not renew and the en
       Object.assign(MAPS[id], copy);
     }
   }
+});
+
+// --- headings and cards ----------------------------------------------------------------------
+
+/**
+ * Puts the game's stylesheets in the page and gives a reader of the last value their plain rules
+ * declare for an element as the first of `properties` a rule holds, or null: jsdom drops a
+ * declaration that holds `var()` in a shorthand from its computed style. Blocks of `@media` are
+ * left out, as jsdom leaves them out.
+ */
+function styledBy({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of document.styleSheets[0].cssRules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
+
+// Catches an area of the screen that is no card, a part of the card of a map or „Kto idzie” left in the
+// grey of labels, with no belt or not in the size of a section's heading, a card inside a card, and the
+// name of the map, a title, drawn as the heading of a section.
+test("the two areas of Mapy are cards a card gap apart, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title", async () => {
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    const declared = styledBy(page);
+    await mount(page, propsOf(solved(teamOf("Ala")), "forestDeep"));
+    const screen = page.root.querySelector(".maps-screen");
+    assert.match(declared(screen, "gap"), /var\(--space-l\)/);
+    const cards = all(page.root, ".card");
+    assert.deepEqual(
+      cards.map((card) => card.className),
+      ["screen-area card maps-list-area", "screen-area card maps-card-area"],
+    );
+    for (const card of cards) {
+      assert.equal(
+        declared(card, "border"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+    }
+    const headings = all(page.root, ".maps-card-part-name, .maps-who-heading");
+    assert.deepEqual(
+      headings.map((heading) => heading.textContent),
+      ["Żąda", "Teren", "Czyha", "Leży tu", "Kto idzie"],
+    );
+    for (const heading of headings) {
+      assert.equal(heading.classList.contains("section-heading"), true);
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+      assert.equal(
+        declared(heading, "border-left", "border"),
+        "var(--section-belt-width) solid var(--accent)",
+      );
+    }
+    const name = page.root.querySelector(".maps-card-name");
+    assert.equal(
+      declared(name, "font-size"),
+      "var(--font-size-map-card-title)",
+    );
+    assert.equal(declared(name, "border-left", "border"), null, "no belt");
+  });
 });
 
 // --- „Kto idzie” -----------------------------------------------------------------------------
@@ -1264,12 +1340,13 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut",
   }
 });
 
-// D-243, D-274: „Wejdź” in the main look at each map, „Puść w pętlę” the plain button and only
+// D-243, D-274: „Wejdź” in the main look at each map, „Puść w pętlę” the action of a section and only
 // at a map the character completed; both act with the program the row shows. „Puść w pętlę” judges the program first
 // (D-243), so the page is asked to judge before it is asked to start the earning loop.
-test("„Wejdź” is the main button at each map, „Puść w pętlę” the plain one at a map the character completed alone, and both hand the page the row's program", async () => {
+test("„Wejdź” is the main button at each map, „Puść w pętlę” the action of a section at a map the character completed alone, and both hand the page the row's program", async () => {
   // decision: D-490 "„Puść w pętlę” stands in the section „Kto idzie” of the card of a map only at such a character."
-  // decision: D-274 "„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form, while „Puść w pętlę” beside it keeps the plain button"
+  // decision: D-274 "„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map."
   // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
   // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
   await withPage(async (page) => {
@@ -1292,7 +1369,7 @@ test("„Wejdź” is the main button at each map, „Puść w pętlę” the pl
     await inAct(() => screen.update(propsOf(solved(unsolved), "forest")));
     const loop = buttonLabelled(page.root, "Puść w pętlę: Ala, mapa Las");
     assert.equal(loop.textContent, "Puść w pętlę");
-    assert.equal(loop.className, "button", "the plain button");
+    assert.equal(loop.className, "button action", "the action of a section");
     await press(loop);
     await until(() => calls.length === 3);
     assert.deepEqual(calls.slice(1), [
@@ -1345,7 +1422,7 @@ test("an empty list „Wynieś” puts „Pętla nic nie zarobi do skrzynki” b
 // D-243, D-244: a character in an earning loop shows its line with „Zatrzymaj”, which acts, and
 // both sending buttons stand inactive; the line of a stopped earning loop does not stand here (D-245).
 test("a character in an earning loop shows its line and „Zatrzymaj”, its sending buttons stand inactive, and no stopped-loop line stands", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
   // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
@@ -1559,12 +1636,12 @@ function holdFrames(window) {
 }
 
 // D-329, D-439, D-325: the button of a judging stands beside „Wejdź” at each character, on a map
-// not yet solved and on a solved one, as the plain shared button.
-test("„Oceń na 12 ziarnach” stands beside „Wejdź” at each character on a map not yet solved and on a solved one, as the plain shared button", async () => {
+// not yet solved and on a solved one, as the action of a section (D-274).
+test("„Oceń na 12 ziarnach” stands beside „Wejdź” at each character on a map not yet solved and on a solved one, as the action of a section", async () => {
   // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
   // decision: D-329 "The button of a judging, „Oceń na 12 ziarnach”, judges the program of the character's list „Program:” on the map of the card (D-439)"
   // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run"
-  // decision: D-274 "„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form, while „Puść w pętlę” beside it keeps the plain button"
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map."
   await withPage(async (page) => {
     const open = teamOf("Ala", "Bob");
     const { screen } = await mount(page, propsOf(open, "forest"));
@@ -1579,7 +1656,11 @@ test("„Oceń na 12 ziarnach” stands beside „Wejdź” at each character on
       for (const member of members(page.root)) {
         const button = judgeButton(member);
         assert.equal(button.textContent, "Oceń na 12 ziarnach");
-        assert.equal(button.className, "button", "the plain shared button");
+        assert.equal(
+          button.className,
+          "button action",
+          "the action of a section",
+        );
         assert.equal(button.getAttribute("type"), "button");
         assert.equal(button.disabled, false);
         assert.equal(
@@ -2408,7 +2489,7 @@ test("a seed unsolved shows the result under the character and the sentence over
     const sentence = loopSentence(ala);
     const button = loopButton(ala);
     assert.equal(roleOf(sentence), "warning", "the sentence is in warning");
-    assert.equal(button.className, "button", "the plain shared button");
+    assert.equal(button.className, "button action", "the action of a section");
     assert.equal(button.disabled, false);
     assert.equal(
       button.getAttribute("aria-label"),
@@ -2727,8 +2808,8 @@ test("a click whose judging is not yet made when another map of the list opens a
 });
 
 // The styleguide's rule „The screen Mapy”: the sentence over „Puść mimo to” is `warning` and the button
-// the plain shared one. jsdom resolves no custom property, so the case reads the token the rule lands on.
-test("the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the plain look", async () => {
+// the action of a section (D-274). jsdom resolves no custom property, so the case reads the token the rule lands on.
+test("the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the look of the action of a section", async () => {
   // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
@@ -2744,10 +2825,11 @@ test("the sentence over „Puść mimo to” takes the role warning from the sty
     const ala = members(page.root)[0];
     const colourOf = (element) => page.window.getComputedStyle(element).color;
     assert.equal(colourOf(loopSentence(ala)), "var(--warning)");
+    assert.equal(colourOf(loopButton(ala)), "var(--accent)");
     assert.equal(
       colourOf(loopButton(ala)),
       colourOf(judgeButton(ala)),
-      "as plain as the button of a judging beside it",
+      "as the button of a judging beside it",
     );
   });
 });

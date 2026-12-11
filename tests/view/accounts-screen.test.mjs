@@ -2,7 +2,9 @@
 // tests/view/page-document.mjs (D-264): the entry of the screen with a stand-in of the account client,
 // which is outside the product (the network), so that each request the screen makes is a call with
 // the address it was made for. Real focus order and rendering are the browser check's (D-88), so a
-// focus case here holds only what jsdom shows.
+// focus case here holds only what jsdom shows. The look of the screen and of the login card in the sizes
+// of the screens — cards, titles, text sizes — is read from the game's stylesheets, as the cases of the
+// other screens read it.
 import {
   assert,
   fire,
@@ -12,7 +14,9 @@ import {
   withPage,
 } from "./page-document.mjs";
 import { test } from "node:test";
+import { createAccountCard } from "../../dist/browser/view/account-card.js";
 import { createAccountsEntry } from "../../dist/browser/view/accounts-entry.js";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 // --- the page ------------------------------------------------------------------------------
 
@@ -122,6 +126,33 @@ const buttonOf = (root, text, email) =>
 const warning = (root) => root.querySelector(".form-warning");
 const buttonTexts = (row) =>
   all(row, ".accounts-actions button").map((button) => button.textContent);
+
+/**
+ * Puts the game's stylesheets in the page and gives a reader of the last value their plain rules
+ * declare for an element as the first of `properties` a rule holds, or null: jsdom drops a
+ * declaration that holds `var()` in a shorthand from its computed style. Blocks of `@media` are
+ * left out, as jsdom leaves them out.
+ */
+function styled({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of document.styleSheets[0].cssRules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
 
 /** The screen with `list` as the server's first answer, settled. */
 async function mountList(page, list) {
@@ -703,5 +734,164 @@ test("an answer that comes after the screen is taken down changes nothing and te
     await settleAll();
     assert.equal(signedOut.length, 0);
     assert.equal(page.root.children.length, 0, "the screen left the page");
+  });
+});
+
+// --- the look in the sizes of the screens ---------------------------------------------------------
+
+// Catches the title left in the size of a panel's heading, with a belt, or inside the card; the list
+// left in a block that is no card; the labels of a row left in the size of the content.
+test("the title „Panel właściciela” stands over the one card of the screen in the size of a title with no belt, and the card holds the list, its sentences and rows with labels in the size of a label", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "In the browser view the role `accent`, amber, means that here the player acts or the game leads the player's eye, and it stands only in the uses this decision names."
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mountList(page, [account(ONE), account(BOSS, { role: "owner" })]);
+    const title = page.root.querySelector(".accounts-heading");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "color"), "var(--text-strong)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    assert.equal(
+      title.classList.contains("section-heading"),
+      false,
+      "the title is no heading of a section",
+    );
+    const cards = all(page.root, ".card");
+    assert.equal(cards.length, 1, "one section, one card");
+    const [card] = cards;
+    assert.equal(card.contains(title), false, "the title stands over the card");
+    assert.equal(
+      declared(card, "background-color", "background"),
+      "var(--panel)",
+    );
+    assert.equal(
+      declared(card, "border"),
+      "var(--frame-width) solid var(--divider)",
+    );
+    assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+    assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+    assert.ok(card.contains(page.root.querySelector(".accounts-list")));
+    for (const label of all(page.root, ".accounts-label")) {
+      assert.equal(declared(label, "font-size"), "var(--font-size-label)");
+      assert.equal(declared(label, "color"), "var(--text-label)");
+    }
+  });
+});
+
+// Catches a card that stands only once the list is read: the title and the card stand while the list is
+// read, after a failed read and with no account, the sentences of those states in the card.
+test("the card stands in every phase of the read, holding the line of the read, the sentence of a failure and the sentence of an empty list", async () => {
+  await withPage(async (page) => {
+    const stand = makeClient();
+    const answer = deferred();
+    stand.answers.listAccounts.push(answer.promise);
+    const { instance } = await mount(page, stand.client);
+    const cardHolding = (selector) =>
+      all(page.root, ".card").filter((card) => card.querySelector(selector));
+    assert.equal(cardHolding(".accounts-loading").length, 1, "reading");
+    await inAct(() => answer.resolve(ok([])));
+    await settleAll();
+    assert.equal(cardHolding(".accounts-empty").length, 1, "no account");
+    await inAct(() => instance.dispose());
+
+    const failing = makeClient();
+    failing.answers.listAccounts.push(UNREACHABLE);
+    await mount(page, failing.client);
+    await settleAll();
+    assert.equal(cardHolding(".form-warning").length, 1, "failed");
+    assert.equal(cardHolding(".accounts-retry").length, 1, "retry");
+  });
+});
+
+/** The login card in a page that has the game's stylesheets, with a stand-in client no case calls. */
+async function openLoginCard(page) {
+  const declared = styled(page);
+  let card = null;
+  await inAct(() => {
+    card = createAccountCard({
+      client: {},
+      sentence: null,
+      signedIn() {},
+      reset: null,
+      failed: false,
+      onUncaught() {},
+    });
+    page.root.append(card.element);
+  });
+  return { declared, card };
+}
+
+// Catches the login card left a block with its own padding and no corners, its sentence about the game
+// in the size of the content, or a field, a button or a tab given the size of a dense place.
+test("the login card is a card with its sentence about the game in the size of a description, its fields and buttons 40 px high with 16 px at the sides and its tabs 52 px", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    const { declared } = await openLoginCard(page);
+    const card = page.root.querySelector(".account-card");
+    assert.ok(card.classList.contains("card"), "the card of a section");
+    assert.equal(
+      declared(card, "background-color", "background"),
+      "var(--panel)",
+    );
+    assert.equal(
+      declared(card, "border"),
+      "var(--frame-width) solid var(--divider)",
+    );
+    assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+    assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+
+    const name = card.querySelector("h1");
+    assert.equal(declared(name, "font-size"), "var(--font-size-game-title)");
+    const about = card.querySelector(".account-card-about");
+    assert.equal(declared(about, "font-size"), "var(--font-size-detail)");
+    assert.equal(declared(about, "color"), "var(--text-secondary)");
+
+    for (const control of [
+      ...all(card, ".input-field input"),
+      card.querySelector("button[type=submit]"),
+    ]) {
+      assert.equal(declared(control, "min-height"), "var(--control-height)");
+      assert.equal(
+        declared(control, "padding"),
+        "var(--space-2xs) var(--space-l)",
+      );
+    }
+    for (const tab of all(card, ".tabs > .button.tab")) {
+      assert.equal(declared(tab, "min-height"), "var(--tab-height)");
+    }
+    const label = card.querySelector(".input-field-label");
+    assert.equal(declared(label, "font-size"), "var(--font-size-label)");
+  });
+});
+
+// Catches the heading of a form left in the size of a panel's heading, drawn with the belt of a section,
+// and the secondary action changed in its look or its size by the new sizes.
+test("the heading of a form of the card is a title of 24 px with no belt, and the secondary actions keep their look", async () => {
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address."
+  await withPage(async (page) => {
+    const { declared } = await openLoginCard(page);
+    const forgotten = [...page.root.querySelectorAll("button")].find(
+      (button) => button.textContent === "Nie pamiętam hasła",
+    );
+    for (const secondary of [forgotten]) {
+      assert.equal(declared(secondary, "color"), "var(--text-secondary)");
+      assert.equal(declared(secondary, "text-decoration"), "underline");
+      assert.match(declared(secondary, "border-left-width"), /^0(px)?$/);
+      assert.match(declared(secondary, "padding-left"), /^0(px)?$/);
+      assert.equal(declared(secondary, "font-size"), "var(--font-size-body)");
+    }
+    await press(forgotten);
+    const heading = page.root.querySelector(".account-form h2");
+    assert.equal(heading.textContent, "Nie pamiętam hasła");
+    assert.equal(declared(heading, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(heading, "color"), "var(--text-strong)");
+    assert.equal(declared(heading, "border-left", "border"), null, "no belt");
+    assert.equal(heading.classList.contains("section-heading"), false);
+    const back = [...page.root.querySelectorAll("button")].find(
+      (button) => button.textContent === "Wróć do logowania",
+    );
+    assert.equal(declared(back, "color"), "var(--text-secondary)");
+    assert.equal(declared(back, "text-decoration"), "underline");
+    assert.match(declared(back, "padding-left"), /^0(px)?$/);
   });
 });

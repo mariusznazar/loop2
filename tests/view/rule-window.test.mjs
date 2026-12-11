@@ -223,7 +223,7 @@ test("the window of a rule reads „Reguła {n.m} w grupie „{nazwa}””, tha
 test("the window is a dialog named by its heading, not modal, laid over the rows from directly under its row in a frame of its role and with no shadow, and the computer layout draws no bar but draws the controls of the rows of a condition", async () => {
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   // decision: D-288 "In the computer layout „↑”, „↓” and „Usuń” of a rule stand in its row and „↑” and „↓” of a rule group in its header, and the window holds none of them, while the controls of the rows of a condition stand in the window in every layout, under names other than those of the rule."
-  // decision: D-40 "`window-frame` means that this block is a window lying over the screen beneath it"
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -254,7 +254,7 @@ test("the window is a dialog named by its heading, not modal, laid over the rows
       )
       .at(-1)
       ?.style.getPropertyValue("border-color");
-    assert.equal(frame, "var(--window-frame)", "the window framed in its role");
+    assert.equal(frame, "var(--accent)", "the window framed in its role");
     assert.equal(
       view.getComputedStyle(shown).boxShadow,
       "none",
@@ -557,6 +557,74 @@ test("„Usuń z regułami” of the window of a group deletes it with its rules
       page.document.activeElement,
       buttonNamed(game.root, "+ dodaj grupę"),
     );
+  });
+});
+
+// Breaks: „✕”, „↑” or „↓” of the window drawn wider than they are high, or the deletion of its bar
+// in the full size of a button.
+test("the window draws „✕”, „↑” and „↓” as squares and „Usuń” and „Usuń z regułami” of its bar small", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    await openRow(game.root, 1);
+    assert.equal(
+      buttonNamed(windowOf(game.root), "✕").className,
+      "button square",
+    );
+    assert.equal(barButton(game.root, "↑").className, "button square");
+    assert.equal(barButton(game.root, "↓").className, "button square");
+    assert.equal(
+      barButton(game.root, "Usuń").className,
+      "button destructive small",
+    );
+    await press(headerOf(game.root, 2));
+    assert.equal(
+      barButton(game.root, "Usuń z regułami").className,
+      "button destructive small",
+    );
+  });
+});
+
+// Breaks: a value button of a field of the window, such as „Czynność: Eksploruj”, drawn in the full
+// size of a plain button, 40 px high, where the window of a rule draws it small.
+test("the value buttons of the fields of the window of a rule are the small shared button", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    await openRow(game.root, 1);
+    const valueButtons = [
+      ...windowOf(game.root).querySelectorAll(".rule-panel-value button"),
+    ].map((button) => [button.getAttribute("aria-label"), button.className]);
+    assert.deepEqual(valueButtons, [
+      ["Cel warunku: Patyk", "button small"],
+      ["Czynność: Eksploruj", "button small"],
+    ]);
+  });
+});
+
+// Breaks: the name of a section of a pick left in the role and size of a label, whether its element
+// lacks the class of a group heading or a rule of the panel's stylesheet still overrides it.
+test("the name of a section of the pick of actions is drawn as the heading of a group", async () => {
+  await withPage(async (page) => {
+    const game = await wiredPanel(page, gameWith(), "programs");
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await openRow(game.root, 1);
+    await press(buttonNamed(windowOf(game.root), "Eksploruj"));
+    const name = windowOf(game.root).querySelector(".rule-panel-section-name");
+    assert.ok(name, "precondition: a pick with named sections stands");
+    const declared = (property) =>
+      [...style.sheet.cssRules]
+        .filter(
+          (each) =>
+            each.selectorText !== undefined &&
+            name.matches(each.selectorText) &&
+            each.style.getPropertyValue(property) !== "",
+        )
+        .at(-1)
+        ?.style.getPropertyValue(property);
+    assert.equal(declared("color"), "var(--text-strong)");
+    assert.equal(declared("font-size"), "var(--font-size-body)");
+    assert.equal(declared("font-weight"), "var(--font-weight-emphasis)");
   });
 });
 

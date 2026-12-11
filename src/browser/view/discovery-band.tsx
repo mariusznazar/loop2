@@ -32,7 +32,7 @@ export function DiscoveryBand({ state, onResume }: DiscoveryBandProps) {
   return (
     <div className="discovery-band">
       <p className="discovery-band-text">{text}</p>
-      <ReactButton text="Wznów" onClick={() => onResume()} />
+      <ReactButton text="Wznów" variant="dense" onClick={() => onResume()} />
     </div>
   );
 }

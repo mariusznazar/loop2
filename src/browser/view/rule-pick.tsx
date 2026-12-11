@@ -178,7 +178,9 @@ export function PickGrid({
       {sections.map((section, at) => (
         <div className="rule-panel-section" key={section.name ?? at}>
           {section.name === null ? null : (
-            <h4 className="rule-panel-section-name">{section.name}</h4>
+            <h4 className="rule-panel-section-name group-heading">
+              {section.name}
+            </h4>
           )}
           <div
             className={

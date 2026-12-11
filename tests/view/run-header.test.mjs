@@ -201,22 +201,26 @@ test("the buttons ask for what they say: the pause, the restart and the end", as
   });
 });
 
-test("„Restart” and „Zakończ” are destructive buttons and the paces and „Pauza” are not (D-44)", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+// D-274, D-311, D-44. Catches „Pauza” or „Wznów” left plain, „Restart” left destructive or
+// „Zakończ” plain, a button of the header with the wider side padding of another screen, and a pace
+// button at the height of a plain one.
+test("„Pauza” and „Wznów” are the main button, „Zakończ” destructive and the rest plain, each of a dense place, the paces at their own size", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-311 "In the header „Pauza” or „Wznów” is the main button (D-274), „Restart” a plain and „Zakończ” a destructive one (D-44)."
   await withPage(async ({ document }) => {
-    const { container } = await draw(document, sent());
-    for (const name of ["Restart", "Zakończ"]) {
-      assert.ok(
-        buttonNamed(container, name).classList.contains("destructive"),
-        `${name} is destructive`,
-      );
-    }
-    for (const button of [
-      buttonNamed(container, "Pauza"),
-      ...paceButtons(container),
-    ]) {
-      assert.equal(button.classList.contains("destructive"), false);
-    }
+    const running = sent();
+    const { container, show } = await draw(document, running);
+    const classOf = (name) => buttonNamed(container, name).className;
+    assert.equal(classOf("Pauza"), "button main dense");
+    assert.equal(classOf("1×"), "button pace selected");
+    assert.equal(classOf("2×"), "button pace");
+    assert.equal(classOf("Restart"), "button dense");
+    assert.equal(classOf("Zakończ"), "button destructive dense");
+    await show(setPaused(running, true).state);
+    assert.equal(classOf("Wznów"), "button main dense");
+    await show(dead(running, 312, "cold"));
+    assert.equal(classOf("Koniec przejścia"), "button dense");
+    assert.equal(classOf("Restart"), "button dense");
   });
 });
 

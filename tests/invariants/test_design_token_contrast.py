@@ -1,8 +1,9 @@
 """Invariant design-token-contrast: In `src/browser/tokens.css`, each of `text-strong`, `text`,
 `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has
-a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning`,
-`rule-running` and `hint`, `control-border`, `focus` and `window-frame`, the frame of the window of a
-rule or of a rule group and of a hint of the tutorial, have at least 3:1 against each of those six,
+a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and
+`rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`,
+`on-accent` has at least 4.5:1 against `accent`, `control-border` and `focus` have at least 3:1
+against each of those five backgrounds,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
@@ -59,7 +60,9 @@ import loop2_invariant_support as support
 
 TOKEN_FILE = "src/browser/tokens.css"
 
-BACKGROUNDS = ("page", "panel", "highlight", "rule-winning", "rule-running", "hint")
+BACKGROUNDS = ("page", "panel", "highlight", "rule-winning", "rule-running")
+# The backgrounds on which `accent` stands as text (D-42).
+ACCENT_BACKGROUNDS = ("page", "panel", "highlight")
 TEXT_ROLES = (
     "text-strong",
     "text",
@@ -84,8 +87,14 @@ TEMPERATURE_ZONES = ("chill-zone", "safe-zone", "danger")
 PAIRS = tuple(
     [(role, background, TEXT_THRESHOLD) for role in TEXT_ROLES for background in BACKGROUNDS]
     + [
+        (role, background, TEXT_THRESHOLD)
+        for role in ("accent",)
+        for background in ACCENT_BACKGROUNDS
+    ]
+    + [("on-accent", "accent", TEXT_THRESHOLD)]
+    + [
         (role, background, NON_TEXT_THRESHOLD)
-        for role in ("control-border", "focus", "window-frame")
+        for role in ("control-border", "focus")
         for background in BACKGROUNDS
     ]
     + [
@@ -173,8 +182,9 @@ PASSING = {
     "highlight": "#000000",
     "rule-winning": "#000000",
     "rule-running": "#000000",
-    "hint": "#000000",
     **dict.fromkeys(TEXT_ROLES, "#808080"),
+    "accent": "#808080",
+    "on-accent": "#000000",
     # 2.817:1 on black: above the track's floor, below the thresholds of the text roles and of 3:1.
     "text-disabled": "#555555",
     "control-border": "#808080",
@@ -188,7 +198,6 @@ PASSING = {
     "warming-frame": "#808080",
     # 3.949:1 on each zone in mid grey, `danger` among them.
     "scale-marker": "#ffffff",
-    "window-frame": "#808080",
 }
 
 
@@ -206,7 +215,6 @@ WHITE_BACKGROUNDS = {
     "highlight": "#ffffff",
     "rule-winning": "#ffffff",
     "rule-running": "#ffffff",
-    "hint": "#ffffff",
     **dict.fromkeys(TEXT_ROLES, "#000000"),
     "focus": "#000000",
 }
@@ -226,25 +234,25 @@ FLAGGED = {
         changed({"rule-running": "#ffffff"}),
         "on --rule-running #ffffff",
     ),
-    "text roles at 3.949:1 on hint": (
-        changed({"hint": "#ffffff"}),
-        "on --hint #ffffff",
+    "accent at 3.949:1 on highlight": (
+        changed({"highlight": "#ffffff"}),
+        "--accent #808080 on --highlight #ffffff",
     ),
-    "a signal colour at 1:1 on hint": (
-        changed({"hint": "#808080", "warning": "#808080"}),
-        "--warning #808080 on --hint",
+    "on-accent at 1:1 on accent": (
+        changed({"accent": "#808080", "on-accent": "#808080"}),
+        "--on-accent #808080 on --accent #808080",
     ),
-    "control-border at 1:1 on hint": (
-        changed({"hint": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
-        "--control-border #808080 on --hint",
+    "control-border at 1:1 on panel": (
+        changed({"panel": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
+        "--control-border #808080 on --panel #808080",
     ),
-    "focus at 1:1 on hint": (
-        changed({"hint": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
-        "--focus #808080 on --hint",
+    "focus at 1:1 on page": (
+        changed({"page": "#808080", **dict.fromkeys(TEXT_ROLES, "#ffffff")}),
+        "--focus #808080 on --page #808080",
     ),
-    "the frame of the window at 1.846:1 on hint": (
-        changed({"window-frame": "#3a3a3a"}),
-        "--window-frame #3a3a3a on --hint",
+    "the frame of a block over the screen at 1.846:1 on panel": (
+        changed({"accent": "#3a3a3a"}),
+        "--accent #3a3a3a on --panel",
     ),
     "a signal colour at 1:1 on rule-running": (
         changed({"rule-running": "#808080", "warning": "#808080"}),
@@ -262,7 +270,7 @@ FLAGGED = {
         without("rule-winning"),
         "--rule-winning is declared 0 times",
     ),
-    "the background of a hint missing": (without("hint"), "--hint is declared 0 times"),
+    "the role accent missing": (without("accent"), "--accent is declared 0 times"),
     "a signal colour at 1:1 on panel": (
         changed({"player-change": "#000000"}),
         "--player-change #000000 on --panel",
@@ -299,14 +307,6 @@ FLAGGED = {
     "the warming frame at 1.846:1 on panel": (
         changed({"warming-frame": "#3a3a3a"}),
         "--warming-frame #3a3a3a on --panel",
-    ),
-    "the frame of the window at 1.846:1 on panel": (
-        changed({"window-frame": "#3a3a3a"}),
-        "--window-frame #3a3a3a on --panel",
-    ),
-    "the frame of the window at 1.846:1 on rule-winning": (
-        changed({"window-frame": "#3a3a3a"}),
-        "--window-frame #3a3a3a on --rule-winning",
     ),
     "the marker of the scale at 1:1 on the safe zone": (
         changed({"scale-marker": "#808080"}),

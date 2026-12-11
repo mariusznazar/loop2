@@ -14,11 +14,13 @@
 /*
  * The one rule of the game drawing keyboard focus (styles.css, D-47), repeated with the selector
  * of the page's sample of the focused state, its only other selector: whatever inside the wrapper
- * is none of the spans, the divisions and the options a control holds, and none of the frame and the
- * paragraphs round the „✕” of a hint's sample, which is the control.
+ * is none of the spans, the divisions and the options a control holds, none of the drawing of a
+ * collapser's chevron, and none of the frame and the paragraphs round the „✕” of a hint's sample,
+ * which is the control.
  */
 :focus-visible,
-.sample-focus :not(span):not(div):not(option):not(aside):not(p) {
+.sample-focus
+  :not(span):not(div):not(option):not(aside):not(p):not(svg):not(path) {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -28,6 +30,21 @@
 .sample-hover .select-list,
 .sample-hover .input-field input {
   background: var(--highlight);
+}
+
+/* The sample of the collapser under the pointer: its row takes `highlight`, as styles.css draws it. */
+.sample-hover .collapser-row {
+  background: var(--highlight);
+}
+
+/*
+ * The sample of the main button under the pointer keeps its fill and underlines its text, as
+ * styles.css draws it; the rule above would give it the background it must not have.
+ */
+.sample-hover .button[type="submit"],
+.sample-hover .button.main {
+  background: var(--accent);
+  text-decoration: underline;
 }
 
 /*
@@ -110,6 +127,11 @@
   border-left-color: var(--scale-marker);
   border-right-color: var(--scale-marker);
   background-color: var(--text-strong);
+}
+
+/* A frame the made-up tabs of the bar do not fit, so that it scrolls sideways. */
+.sample-narrow-tabs {
+  width: 240px;
 }
 
 /* A section may be narrower than its table, which then scrolls inside its panel. */
@@ -288,4 +310,33 @@
 
 .hint-sample-under {
   margin: 0;
+}
+
+/*
+ * The stack of the game takes no height, so a block that holds only it would be lower than the frames
+ * and they would reach over the caption under it. The sample lays the stack and the line of text in
+ * one grid cell, the stack taking its own height there, so the block is as high as the taller of the
+ * two, however many hints stand in the stack and however the text of each breaks, and the frames
+ * still lie over the line, as they lie over the screen.
+ */
+.hint-sample {
+  display: grid;
+}
+
+.hint-sample > .hint-place,
+.hint-sample > .hint-sample-under {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+.hint-sample > .hint-place {
+  height: auto;
+}
+
+/*
+ * The sample of the card of a section: the card itself is the shared one of styles.css, so the page
+ * draws it as the screens do; this only sets the text of the group a little under its heading.
+ */
+.card-sample p {
+  margin: var(--space-xs) 0 0;
 }

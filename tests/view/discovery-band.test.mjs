@@ -297,10 +297,10 @@ test("„Wznów” calls its callback each time it is clicked, and nothing else"
   });
 });
 
-test("„Wznów” is the shared plain button (D-44)", async () => {
+test("„Wznów” is the shared plain button (D-44) of a dense place", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, chilled());
-    assert.equal(buttonNamed(container, "Wznów").className, "button");
+    assert.equal(buttonNamed(container, "Wznów").className, "button dense");
   });
 });

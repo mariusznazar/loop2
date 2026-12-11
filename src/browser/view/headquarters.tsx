@@ -1,12 +1,12 @@
 /**
  * The screen Siedziba (D-282, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447, D-184, D-330, D-389):
- * at the top, over the screen's panel, the picture band, a picture of the campfire, the chest and the
- * characters at the camp (`camp.tsx`); in the panel, under its heading, while the report on earning
+ * at the top, over the title and the cards, the picture band, a picture of the campfire, the chest and the
+ * characters at the camp (`camp.tsx`); under it, under the title „Siedziba”, while the report on earning
  * loops holds a line, the row of its sentence that counts the earning loops, with „Zamknij”; the
- * section „Drużyna” with its heading, the team's resurrection line under it while the team holds a
+ * section „Drużyna”, a card, with its heading, the team's resurrection line under it while the team holds a
  * character, and the grid of the cards of the characters in the order of creation, each with the
  * lines of the report in it, ended by the tile „+ postać” (`team-cards.tsx`); the section
- * „Skrzynka {n}/{cap}” with the team's chest; and, last on the screen, the folded section of credits
+ * „Skrzynka {n}/{cap}”, a card, with the team's chest; and, last on the screen, the folded section of credits
  * of the game's icons „Autorzy grafiki” (D-27). The screen sends nobody and leads to no map: a
  * character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” opens (D-53,
  * D-330). It reads the manual map run, whose character is not in the camp and whose minute its card
@@ -122,8 +122,8 @@ function AwayReport({ state, onClose, sectionRef }: ReportProps) {
 }
 
 /**
- * The screen: the picture band over the panel, and in the panel the report, the team with the creation of a
- * character, the chest, and the folded section of credits last.
+ * The screen: the picture band over the rest, and under it the title, the report, the team with the
+ * creation of a character, the chest, and the folded section of credits last.
  */
 function HeadquartersView({
   controls,
@@ -150,15 +150,15 @@ function HeadquartersView({
   return (
     <>
       <Camp state={state} />
-      <div className="headquarters screen-area">
+      <div className="headquarters card-stack">
         <h2>Siedziba</h2>
         <AwayReport
           state={state}
           onClose={closeReport}
           sectionRef={reportSection}
         />
-        <section className="headquarters-section">
-          <h3 ref={teamHeading} tabIndex={-1}>
+        <section className="headquarters-section card">
+          <h3 ref={teamHeading} className="section-heading" tabIndex={-1}>
             Drużyna
           </h3>
           {characters.length === 0 ? (
@@ -193,8 +193,8 @@ function HeadquartersView({
             />
           </ul>
         </section>
-        <section className="headquarters-section">
-          <h3>{`Skrzynka ${pieceCount(chest.pieces)}/${BALANCE.chestCapacity}`}</h3>
+        <section className="headquarters-section card">
+          <h3 className="section-heading">{`Skrzynka ${pieceCount(chest.pieces)}/${BALANCE.chestCapacity}`}</h3>
           {lines.length === 0 ? (
             <p className="headquarters-empty">Skrzynka jest pusta.</p>
           ) : (

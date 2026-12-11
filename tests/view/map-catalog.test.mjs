@@ -6,6 +6,7 @@
 // expected values are written out by hand from the data of Las and its maps. Real focus and
 // rendering are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -24,7 +25,35 @@ const tab = (root, label) =>
     (button) => button.textContent === label,
   );
 const fold = (root) => root.querySelector(".maps-catalog-fold button");
+const foldRow = (root) => root.querySelector(".maps-catalog-fold");
 const field = (root) => root.querySelector(".input-field input");
+
+/**
+ * Puts the game's stylesheets in the page and gives a reader of the last value their plain rules
+ * declare for an element as the first of `properties` a rule holds, or null: jsdom drops a
+ * declaration that holds `var()` in a shorthand from its computed style. Blocks of `@media` are
+ * left out, as jsdom leaves them out.
+ */
+function styled({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of document.styleSheets[0].cssRules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
 
 /** Mounts the catalog in the page's body; `draw` draws it again with other props, `unmount` takes it down. */
 async function mount({ root }, props) {
@@ -217,21 +246,98 @@ test("the row of Zbocze stands in its own region and draws „10 × Kamień” a
 });
 
 // Catches a solved map that stands among the open ones, a fold that does not fold, and a fold that
-// does not unfold (D-325). The folded row names how many maps it holds.
-test("the solved maps of a region stand folded under one row, which unfolds them and folds them again", async () => {
+// does not unfold (D-325); a fold drawn as a plain button with a sign „▸” or „▾”, a row that is not the
+// row of its collapser, a click beside the collapser that does nothing, and a row with a second stop of
+// the keyboard (D-500). The folded row names how many maps it holds.
+test("the solved maps of a region stand folded under one row with the collapser at its start, which the whole row unfolds and folds again", async () => {
   // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data, those not yet opened included, and offers a search that finds the open maps by a fragment of the name of the map or of a resource, and three views of one list, „Dokąd”, „Co daje” and „Postęp”, in the last of which a map not yet opened stands as an empty place with no name"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
   await withPage(async (page) => {
     await mount(page, { solvedMaps: EDGE, selected: null });
     assert.deepEqual(names(page.root), ["Las"], "the open map alone");
-    assert.equal(fold(page.root).textContent, "▸ 1 rozwiązana");
+    const row = foldRow(page.root);
+    assert.equal(row.classList.contains("collapser-row"), true);
+    assert.equal(row.firstElementChild, fold(page.root), "at the start");
+    assert.equal(fold(page.root).className, "button collapser");
+    assert.ok(fold(page.root).querySelector("svg.collapser-chevron"));
+    assert.equal(row.textContent, "1 rozwiązana", "the text of the row");
+    assert.equal(fold(page.root).getAttribute("aria-label"), "1 rozwiązana");
+    const stops = all(row, "button, a, input, select, [tabindex]");
+    assert.equal(stops.length, 1);
+    assert.equal(stops[0], fold(page.root));
+    assert.doesNotMatch(page.root.textContent, /[▸▾]/);
     assert.equal(fold(page.root).getAttribute("aria-expanded"), "false");
     await press(fold(page.root));
-    assert.equal(fold(page.root).textContent, "▾ 1 rozwiązana");
     assert.equal(fold(page.root).getAttribute("aria-expanded"), "true");
     assert.deepEqual(names(page.root), ["Las", "Skraj lasu"]);
     await press(fold(page.root));
     assert.deepEqual(names(page.root), ["Las"], "folded again");
     assert.equal(fold(page.root).getAttribute("aria-expanded"), "false");
+    // A click beside the collapser, on the row's text, folds as the collapser does, once.
+    await press(foldRow(page.root).lastElementChild);
+    assert.deepEqual(names(page.root), ["Las", "Skraj lasu"]);
+    await press(foldRow(page.root));
+    assert.deepEqual(names(page.root), ["Las"]);
+  });
+});
+
+// Catches a region header left in the grey of labels, with no belt or not in the size of a section's
+// heading, in any of the three views, a count beside the heading, that of „Co daje” or that ending a
+// region header of „Dokąd” or „Postęp”, in the colour of the heading, a region drawn as a card inside the
+// block of the catalog, and the row „{n} rozwiązane” drawn as a section.
+test("each region header of every view stands as a section heading with no card of its own, the count beside it in text-secondary, and the row of the solved maps is no heading", async () => {
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mount(page, { solvedMaps: FOUR, selected: null });
+    for (const label of ["Dokąd", "Postęp", "Co daje"]) {
+      await press(tab(page.root, label));
+      const headings = all(page.root, ".maps-catalog-region-header");
+      assert.ok(headings.length > 0, label);
+      for (const heading of headings) {
+        assert.equal(
+          heading.classList.contains("section-heading"),
+          true,
+          label,
+        );
+        assert.equal(declared(heading, "color"), "var(--text-strong)");
+        assert.equal(
+          declared(heading, "font-size"),
+          "var(--font-size-section)",
+        );
+        assert.equal(
+          declared(heading, "border-left", "border"),
+          "var(--section-belt-width) solid var(--accent)",
+        );
+        assert.equal(heading.closest(".card"), null, "no card of its own");
+      }
+      const counts = all(
+        page.root,
+        ".maps-catalog-group-count, .maps-catalog-region-count",
+      );
+      assert.equal(counts.length, headings.length, label);
+      for (const count of counts) {
+        assert.equal(declared(count, "color"), "var(--text-secondary)");
+        assert.ok(
+          headings.some((heading) => heading.contains(count)),
+          label,
+        );
+      }
+      if (label !== "Co daje")
+        for (const heading of headings)
+          assert.equal(
+            heading.nextElementSibling.getAttribute("aria-label"),
+            heading.textContent,
+            "the list is named by the words of the header, as before the count had a colour of its own",
+          );
+    }
+    await press(tab(page.root, "Dokąd"));
+    const row = foldRow(page.root);
+    assert.equal(row.querySelector(".section-heading, h3, h4"), null);
+    assert.equal(row.classList.contains("section-heading"), false);
+    assert.equal(declared(row, "border-left", "border"), null, "no belt");
   });
 });
 
@@ -523,7 +629,7 @@ test("a picked solved map under a folded row stands above it, the fold row works
     const items = all(page.root, ".maps-list-items > li");
     assert.deepEqual(
       items.map((item) => item.className || "row"),
-      ["row", "row", "maps-catalog-fold"],
+      ["row", "row", "maps-catalog-fold collapser-row"],
       "the picked row stands above the fold row",
     );
     assert.deepEqual(

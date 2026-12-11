@@ -1,7 +1,8 @@
 /*
  * The game's shared stylesheet (D-421): the base rules, the one :focus-visible rule, the header with
  * the menu bar and the menu „Konto”, the rows of sentences, the place of the screens and their common
- * layout, the shared controls with the icon mask and the forms, and the rules of what the kitchen-sink
+ * layout, the card of a section and the headings of sections and groups, which the elements of several
+ * screens take, the shared controls with the icon mask and the forms, and the rules of what the kitchen-sink
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
@@ -102,14 +103,14 @@ header .failure-line {
 
 /*
  * An item of the bar is drawn as a tab (D-276, D-277) and is a link, not a button: text in
- * `text-label`, a transparent line at the bottom that keeps the line's place, the background
+ * `text-secondary`, a transparent line at the bottom that keeps the line's place, the background
  * `highlight` under the pointer with the role of the text unchanged. The item of the place the
  * player is at, which the page marks with `aria-current`, has its text in `text-strong` at the
- * emphasis weight and the line in `selected`. Focus is the one :focus-visible rule above.
+ * emphasis weight and the line in `accent`. Focus is the one :focus-visible rule above.
  */
 .menu-bar-item {
   padding: var(--space-2xs) var(--space-s);
-  color: var(--text-label);
+  color: var(--text-secondary);
   text-decoration: none;
   border-bottom: var(--bar-width) solid transparent;
 }
@@ -117,7 +118,7 @@ header .failure-line {
 .menu-bar-item[aria-current="page"] {
   color: var(--text-strong);
   font-weight: var(--font-weight-emphasis);
-  border-bottom-color: var(--selected);
+  border-bottom-color: var(--accent);
 }
 
 .menu-bar-item:hover {
@@ -131,8 +132,8 @@ header .failure-line {
 }
 
 /*
- * The open menu: a block on `panel` with text in `text` and the thin line of `divider` round it,
- * under „Konto” and level with its right edge, over the content under the bar.
+ * The open menu: a block on `panel` with text in `text` and a frame of `accent` round it, with the corners of
+ * `--radius-block` and no shadow, under „Konto” and level with its right edge, over the content under the bar.
  */
 .account-menu-block {
   position: absolute;
@@ -147,9 +148,10 @@ header .failure-line {
   width: max-content;
   max-width: calc(100vw - 2 * var(--space-l));
   padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-block);
   background: var(--panel);
   color: var(--text);
-  border: var(--frame-width) solid var(--divider);
+  border: var(--frame-width) solid var(--accent);
 }
 
 /* The address is typed by the player and the sentence names it: an address with no space breaks inside the
@@ -233,8 +235,9 @@ header .failure-line {
  * two, the list of programs and the program panel, with the list the narrower, and Mapy and Wiedza have two
  * of the same widths, the list of maps and the card of the map picked, and the Understanding and the
  * skill trees; Siedziba holds the
- * headquarters alone; the screen of a map run holds its header over a grid of three areas of its
- * own, below. The screens that do not show are hidden with `[hidden]`.
+ * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
+ * map run holds its header over a grid of three areas of its own, below. The screens that do not show
+ * are hidden with `[hidden]`.
  */
 .screen {
   display: grid;
@@ -279,8 +282,8 @@ header .failure-line {
  * map run, whose picture is 336 px wide (D-349), loses at most 32 px of it to its crop in a window with a page
  * area 360 px wide: the mage at the right edge ends on column 319 of 336 (`SCENE.rightEdgeX` in
  * src/browser/sim/data/scene.ts), so 304 px must stay. The world area then holds 360 - 2 × 8 (the page) -
- * 2 × (12 + 1) (the area and its frame) = 318 px; the place of the scene takes the area's side padding of
- * 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
+ * 2 × (12 + 1) (the area, a card of a dense place, and its frame) = 318 px; the place of the scene takes
+ * the area's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
  * its items and „Konto” onto as many lines as the width needs.
  */
 @media (width < 1280px) {
@@ -299,29 +302,110 @@ header .failure-line {
 }
 
 /*
+ * The card of a section (D-499; styleguide rule "Section headings, group headings and cards"): a block
+ * on `panel` with a thin frame in `divider` and the corners of `--radius-card`, its content apart from
+ * the frame by the card padding; a box of cards carries `card-stack`, whose gap sets them apart. The
+ * padding and the gap are 20 px and 16 px in the computer layout and 14 px and 12 px in the phone
+ * layout; a dense place, the screen of a map run and the program, carries `dense-place` on itself or on
+ * a box round its cards and takes 16 px and 16 px, and 12 px and 10 px. A card may be a `.screen-area`
+ * too, so these rules stand after those of the area. A section that lies already in a block on `panel`
+ * is no card and takes the heading alone.
+ */
+.card {
+  box-sizing: border-box;
+  background: var(--panel);
+  color: var(--text);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-card);
+  padding: var(--dense-card-padding, var(--card-padding));
+}
+
+/* The padding of a card ends its content, so its last part adds no margin under itself. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.card-stack {
+  gap: var(--dense-card-gap, var(--space-l));
+}
+
+.dense-place {
+  --dense-card-padding: var(--space-l);
+  --dense-card-gap: var(--space-l);
+}
+
+@media (width < 1280px) {
+  .card {
+    padding: var(--dense-card-padding, var(--card-padding-phone));
+  }
+
+  .card-stack {
+    gap: var(--dense-card-gap, var(--space-m));
+  }
+
+  .dense-place {
+    --dense-card-padding: var(--space-m);
+    --dense-card-gap: var(--card-gap-dense-phone);
+  }
+}
+
+/*
+ * The headings (D-499): that of a section in the size of a section's heading in `text-strong` with a
+ * belt of `accent` at its left; that of a group within a section in `text-strong` in the size of the
+ * content, with no belt and no card, its count in `text-secondary`. A screen gives the margins its
+ * layout asks beyond these.
+ */
+.section-heading {
+  margin: 0 0 var(--space-s);
+  padding-left: var(--space-s);
+  border-left: var(--section-belt-width) solid var(--accent);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.group-heading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.group-heading-count {
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
+}
+
+/*
  * The shared controls of src/browser/view/controls/ in their states (styleguide rule "States of
  * shared controls", D-44): no background of their own, text in `text`, frame in `control-border`;
  * under the pointer the background `highlight` with frame and text role unchanged; focus by the
  * one :focus-visible rule above; disabled text in `text-disabled`. Loading is the state of a
  * control that waits for a server: the button disabled under a changed text and the fields of its
- * form disabled, which the disabled rules below draw (D-44). The button has eight looks beside the
- * plain one: the destructive button, the button in `positive`, the button selected in its group,
- * the secondary action, the tab, the button of a cell of the body row, the tile of a slot of the gear
- * and the dashed button, each below, and the main look of the button that sends a form or is of the
- * kind `main`.
+ * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
+ * `--control-height` high, with a side padding of `--space-l` and the corners of
+ * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
+ * eleven looks beside the plain one: the destructive button, the button in `positive`, the button
+ * selected in its group, the action of a section, the secondary action, the tab, the button of a
+ * cell of the body row, the tile of a slot of the gear, the dashed button, the collapser and the
+ * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
+ * and the switch of a setting are controls of their own, below too.
  */
 .button,
 .select-list,
 .input-field input {
+  box-sizing: border-box;
+  min-height: var(--control-height);
   font: inherit;
   color: var(--text);
   background: transparent;
   border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-control);
 }
 
 .select-list,
 .input-field input {
-  padding: var(--space-2xs) var(--space-xs);
+  padding: var(--space-2xs) var(--space-l);
 }
 
 /*
@@ -337,20 +421,22 @@ header .failure-line {
 }
 
 .button {
-  padding: var(--space-2xs) var(--space-s);
-  font-size: var(--font-size-detail);
+  padding: var(--space-2xs) var(--space-l);
+  font-size: var(--font-size-body);
   cursor: pointer;
 }
 
 /*
- * The destructive button: „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten
- * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest, in every layout, so a player of a phone
- * sees it before a tap; under the pointer it adds only the background `highlight` from the rule
- * above, and disabled it looks as every disabled button does, which the disabled rule below draws
- * (D-39). The React button carries the class.
+ * The destructive button: „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten
+ * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest and
+ * its frame in the colour of that text (D-279), in every layout, so a player of a phone sees it
+ * before a tap; under the pointer it adds only the background `highlight` from the rule below, and
+ * disabled it looks as every disabled button does, which the disabled rules below draw (D-39). The
+ * React button carries the class.
  */
 .button.destructive {
   color: var(--danger);
+  border-color: currentColor;
 }
 
 /*
@@ -372,17 +458,50 @@ header .failure-line {
 /*
  * The main look, of the button that sends its form, recognised by its type, one on a form, and of
  * the button of the kind `main`, which sends no form (D-274, „Wejdź” at a character in the card of a
- * map): the background of the card, text in `text-strong` at the emphasis weight and a frame in the
- * colour of that text, so the frame is part of the text (D-40). Under the pointer it gets the
- * background `highlight` from the rule below, its frame and text unchanged. While it waits or is
- * disabled it looks as every disabled button does, which the rule after the disabled rule below
- * draws.
+ * map): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
+ * fill stays, since `on-accent` on `highlight` would hardly be read, and its text is underlined;
+ * pressed, it draws besides a frame inside the fill in the colour of its text (D-279), with no
+ * `outline`, which is the ring of focus alone. While it waits or is disabled it looks as every
+ * disabled button does, which the rule after the disabled rule below draws.
  */
 .button[type="submit"],
 .button.main {
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-weight: var(--font-weight-emphasis);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.button[type="submit"]:hover:not(:disabled),
+.button.main:hover:not(:disabled) {
+  background: var(--accent);
+  text-decoration: underline;
+}
+
+.button[type="submit"]:active:not(:disabled),
+.button.main:active:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--frame-width) currentColor;
+}
+
+/*
+ * The action of a section (D-274): its text in `accent` and its frame in the colour of that text,
+ * with no fill. Under the pointer it takes the background `highlight`, as the plain button does.
+ */
+.button.action {
+  color: var(--accent);
   border-color: currentColor;
+}
+
+/*
+ * A link drawn as a button, such as the larger main button that leads to the next screen: the link
+ * carries the class `button` beside the classes of its look, and its text stands in the middle of the
+ * box, not underlined at rest.
+ */
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /*
@@ -408,32 +527,119 @@ header .failure-line {
 
 /*
  * The tab, a button of a group drawn without a frame, in the size of the body text: the one
- * selected shows it by text in `text-strong` at the emphasis weight and a bottom line in `selected`
- * of the bar's width, the others by text in `text-label`; the line's place is kept in the others by
- * a transparent line. Under the pointer it gets the background `highlight`, while the form waits
- * its text is in `text-disabled` and the line of the choice stays. The class `tabs`, which a screen
- * sets on the container of its tabs, draws the thin line in `divider` under the whole group.
+ * selected shows it by text in `text-strong` at the emphasis weight and a bottom line in `accent`
+ * of the bar's width, the others by text in `text-secondary`; the line's place is kept in the others
+ * by a transparent line. Under the pointer it gets the background `highlight`, while the form waits
+ * its text is in `text-disabled` and the line of the choice stays. Under its name a tab may hold a
+ * counter in `text-label`, or in `accent` while the counter invites the player to act (D-276). The
+ * tabs stand in the bar of tabs, below.
  */
 .button.tab {
-  color: var(--text-label);
-  font-size: var(--font-size-body);
+  color: var(--text-secondary);
   border-width: 0 0 var(--bar-width);
   border-color: transparent;
+  border-radius: 0;
 }
 
 .button.tab.selected {
   color: var(--text-strong);
   font-weight: var(--font-weight-emphasis);
-  border-color: var(--selected);
+  border-color: var(--accent);
 }
 
-.tabs {
+.tab-counter {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-label);
+}
+
+.tab-counter.invites {
+  color: var(--accent);
+}
+
+.button.tab:disabled .tab-counter {
+  color: var(--text-disabled);
+}
+
+/*
+ * The bar of tabs (D-276), the React control of `react-tab-bar.tsx`: a frame that stays at the top of
+ * the window while the content under it scrolls, on the background of the surface it stands on —
+ * `page`, or `panel` where the place says so — with the thin line in `divider` under all its tabs;
+ * and in it the container of the class `tabs`, which scrolls sideways where the tabs do not fit,
+ * snapping to whole tabs, with no scrollbar. A tab keeps its name on one line, and its height is the
+ * bar's, lower in a dense place; the phone layout's block below gives every tab the touch target's.
+ *
+ * A box that scrolls cuts what leaves it, the ring of focus among that, so the container keeps room
+ * for the ring round its tabs, and hangs by the room under them below the frame, so that the bottom
+ * line of the selected tab still lies over the thin line.
+ */
+.tab-bar {
+  --tab-bar-surface: var(--page);
+  position: sticky;
+  top: 0;
+  background: var(--tab-bar-surface);
   border-bottom: var(--frame-width) solid var(--divider);
 }
 
-/* The bottom line of the selected tab lies over the thin line of the group. */
+.tab-bar.on-panel {
+  --tab-bar-surface: var(--panel);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-s);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--tab-fade-width);
+  scrollbar-width: none;
+  padding: var(--space-xs);
+  margin-bottom: calc(-1 * (var(--space-xs) + var(--frame-width)));
+}
+
 .tabs > .button.tab {
-  margin-bottom: calc(-1 * var(--frame-width));
+  flex: none;
+  min-height: var(--tab-height);
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.tab-bar.dense .button.tab {
+  min-height: var(--tab-height-dense);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabs {
+    scroll-behavior: smooth;
+  }
+}
+
+/*
+ * The fade at an edge beyond which tabs remain, with its chevron in `text-strong`: a drawing over the
+ * tabs that takes no pointer, so a click or a touch reaches the tab under it.
+ */
+.tab-bar-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--tab-fade-width);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: var(--text-strong);
+}
+
+.tab-bar-fade.left {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(90deg, var(--tab-bar-surface) 45%, transparent);
+}
+
+.tab-bar-fade.right {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(270deg, var(--tab-bar-surface) 45%, transparent);
 }
 
 .button:hover:not(:disabled),
@@ -449,10 +655,20 @@ header .failure-line {
   cursor: default;
 }
 
-/* The main button while it waits or is disabled: text in `text-disabled` at the normal weight, frame in `control-border`. */
+/*
+ * The main button, the action of a section and the destructive button while they wait or are
+ * disabled look as every disabled button does: no fill, text in `text-disabled` at the normal weight,
+ * frame in `control-border` (D-44, D-274).
+ */
 .button[type="submit"]:disabled,
 .button.main:disabled {
   font-weight: var(--font-weight-body);
+  background: transparent;
+  border-color: var(--control-border);
+}
+
+.button.action:disabled,
+.button.destructive:disabled {
   border-color: var(--control-border);
 }
 
@@ -578,6 +794,7 @@ header .failure-line {
   width: 4lh;
   aspect-ratio: 1;
   padding: var(--space-2xs);
+  font-size: var(--font-size-detail);
   color: var(--text-strong);
   text-align: center;
   overflow-wrap: anywhere;
@@ -620,7 +837,8 @@ header .failure-line {
  * has a dashed frame, its name in `text-disabled` and its reason in `text-secondary` under the name,
  * and a chosen greyed one, such as a value a rule holds outside what may be picked (D-289), keeps
  * that look with its dashed frame in `selected`. It is `aria-disabled`, not `disabled`, so the
- * keyboard still reaches it to read the reason. Focus is the one :focus-visible rule above.
+ * keyboard still reaches it to read the reason. Focus is the one :focus-visible rule above. A cell
+ * takes its height from its content and its paddings, not from the height of a button.
  */
 /*
  * A row of flex items that wraps: the icon, then the name, which takes the rest of the line, so a
@@ -640,8 +858,32 @@ header .failure-line {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-xs);
+  min-height: 0;
+  padding: var(--pick-padding-block) var(--pick-padding-inline);
   overflow-wrap: break-word;
   text-align: left;
+}
+
+/*
+ * The class of the place of the gear pick (D-461): the box round the cells of the pick of a tile of Postać,
+ * whose cells are padded wider than the pick cell's own, in both layouts. The control knows no screen
+ * (D-395), so the screen gives the class to its box.
+ */
+.gear-pick-place > .button.pick-cell {
+  padding: var(--gear-pick-padding-block) var(--gear-pick-padding-inline);
+}
+
+/*
+ * The class of the place of a row of a condition (D-288): the box that holds the button with the sentence
+ * of a condition in the field „Warunek” of the window of a rule and of a rule group, whose row is padded
+ * less than a plain button and is as high as its text and padding, not 40 px. The control knows no screen
+ * (D-395), so the screen gives the class to its box. In the phone layout the block below gives the row
+ * the touch target's height.
+ */
+.condition-row-place > .button {
+  min-height: 0;
+  padding: var(--condition-row-padding-block)
+    var(--condition-row-padding-inline);
 }
 
 .pick-cell-name {
@@ -694,6 +936,198 @@ header .failure-line {
 }
 
 /*
+ * The variants of size a place gives a button or a select list, as classes the screen asks the shared
+ * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
+ * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
+ * detail and with that padding; a button of a sign alone as a square; the „✕” of a block
+ * over the screen, with no frame and no side padding, at least as wide as high; the pills of the switch of the connective and
+ * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
+ * and the larger main button. In the phone layout the block below gives each of them the touch
+ * target's height, the larger main button keeping its own, and the pills become buttons.
+ */
+.button.small {
+  min-height: var(--control-height-small);
+  padding-left: var(--button-padding-small);
+  padding-right: var(--button-padding-small);
+  font-size: var(--font-size-detail);
+}
+
+.button.dense {
+  padding-left: var(--button-padding-dense);
+  padding-right: var(--button-padding-dense);
+}
+
+.select-list.dense {
+  min-height: var(--select-height-dense);
+}
+
+.button.pace {
+  min-height: var(--pace-height);
+  padding-left: var(--button-padding-dense);
+  padding-right: var(--button-padding-dense);
+  font-size: var(--font-size-detail);
+}
+
+.button.square {
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+/*
+ * The „✕” of a block over the screen — a hint of the tutorial, the end-of-run window and the other
+ * blocks (D-44, D-482, D-370): a sign alone with no frame and no side padding, which is at least as
+ * wide as it is high, `--control-height` in the computer layout and `--touch-target-min` in the phone
+ * layout (the block `@media (width < 1280px)` below), so a pointer meets it where the sign is drawn.
+ */
+.button.close {
+  border-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  min-width: var(--control-height);
+}
+
+.button.combiner-pill,
+.button.filter-pill {
+  min-height: 0;
+  border-radius: 1lh;
+  font-size: var(--font-size-pill);
+}
+
+.button.combiner-pill {
+  padding: var(--pill-padding-block) var(--pill-padding-inline);
+}
+
+.button.filter-pill {
+  padding: var(--space-2xs) var(--pill-padding-inline);
+}
+
+.button.large {
+  min-height: var(--control-height-large);
+  font-size: var(--font-size-button-large);
+}
+
+/*
+ * The collapser (D-500): a square button framed as the plain one, which folds and unfolds what its row
+ * names, with a chevron in place of a text, drawn in the colour of the button's text with rounded ends,
+ * pointing right while folded and turned a quarter, downwards, while `aria-expanded` says open. The
+ * turn takes 0.15 s and stands at once under the system's setting for reduced motion. The row of a
+ * collapser, of the class `collapser-row`, takes `highlight` under the pointer, as the whole row folds;
+ * a screen draws the rest of the row. In the phone layout the square is larger (the block below). Widths
+ * and heights are layout dimensions, which D-43 leaves out.
+ */
+.button.collapser {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-width: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+.collapser-chevron,
+.tab-bar-chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--chevron-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.button.collapser[aria-expanded="true"] .collapser-chevron {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collapser-chevron {
+    transition: transform 0.15s;
+  }
+}
+
+.collapser-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  cursor: pointer;
+}
+
+.collapser-row:hover {
+  background: var(--highlight);
+}
+
+/*
+ * The switch of a setting (D-501, D-40): a button with `aria-pressed`, a track with its knob before its
+ * label. While off: the frame of the plain button in `control-border`, the track in `text-disabled`,
+ * the knob and the label in `text-secondary`. While on: the frame in `selected`, the track in `accent`
+ * with the knob at its end in `on-accent`, the label in `text-strong`. Disabled: the label in
+ * `text-disabled`, the frame in `control-border`, the track and the knob as while off, with no accent,
+ * the knob still where the setting puts it. Under the pointer it takes the background `highlight` as
+ * every button, with nothing else changed. The track is round at its ends, since `1lh` is more than
+ * half its height.
+ */
+.button.setting-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--switch-gap);
+  min-height: var(--control-height-small);
+  padding-left: var(--switch-padding-inline);
+  padding-right: var(--switch-padding-inline);
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.setting-switch-track {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 26px;
+  height: 14px;
+  padding: var(--space-2xs);
+  border-radius: 1lh;
+  background: var(--text-disabled);
+}
+
+.setting-switch-knob {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.button.setting-switch[aria-pressed="true"] {
+  color: var(--text-strong);
+  border-color: var(--selected);
+}
+
+.button.setting-switch[aria-pressed="true"] .setting-switch-track {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+
+.button.setting-switch[aria-pressed="true"] .setting-switch-knob {
+  background: var(--on-accent);
+}
+
+.button.setting-switch:disabled {
+  color: var(--text-disabled);
+  border-color: var(--control-border);
+}
+
+.button.setting-switch:disabled .setting-switch-track {
+  background: var(--text-disabled);
+}
+
+.button.setting-switch:disabled .setting-switch-knob {
+  background: var(--text-secondary);
+}
+
+/*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
  * greyed cell (D-291, D-43). Where no text stands beside it — the badge over the mage's head, the
  * drawing of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
@@ -718,6 +1152,12 @@ header .failure-line {
   display: inline-flex;
   flex-direction: column;
   vertical-align: middle;
+}
+
+/* The number field takes its height from its paddings. */
+.input-field input[type="number"] {
+  min-height: 0;
+  padding: var(--number-padding-block) var(--number-padding-inline);
 }
 
 /* Empty: the hint of an empty field in `text-label`. */
@@ -764,8 +1204,61 @@ header .failure-line {
     min-height: var(--touch-target-min);
   }
 
-  /* These three are `content-box` by default, so the minimum would come on top of their padding and frame. */
-  .input-field input,
+  /* A kind or a variant whose height in the computer layout is its own holds the minimum here. */
+  .button.small,
+  .button.pace,
+  .button.square,
+  .button.combiner-pill,
+  .button.filter-pill,
+  .button.pick-cell,
+  .condition-row-place > .button,
+  .button.setting-switch,
+  .select-list.dense,
+  .input-field input[type="number"],
+  .tabs > .button.tab,
+  .tab-bar.dense .button.tab {
+    min-height: var(--touch-target-min);
+  }
+
+  /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */
+  .button.close {
+    min-width: var(--touch-target-min);
+  }
+
+  /*
+   * The collapser is drawn larger and smaller than the target: its row holds the target, or, where the
+   * row folds nothing, such as the header of a rule group, its own field of 48 px round the square, laid
+   * by the pseudo-element, with the room for it kept by the margin (D-396, D-500).
+   */
+  .button.collapser {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .collapser-row {
+    min-height: var(--touch-target-min);
+  }
+
+  .button.collapser.own-touch-field {
+    position: relative;
+    margin: var(--space-xs);
+  }
+
+  /* The inset counts from inside the frame, so the frame's width is added to the 4 px of each side. */
+  .button.collapser.own-touch-field::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * (var(--space-xs) + var(--frame-width)));
+  }
+
+  .button.combiner-pill,
+  .button.filter-pill {
+    border-radius: var(--radius-control);
+  }
+
+  /* These two are `content-box` by default, so the minimum would come on top of their padding. */
   .menu-bar-item,
   .account-menu-panel-link {
     box-sizing: border-box;
@@ -793,7 +1286,8 @@ header .failure-line {
  * one threshold between them"): a browser of touch keeps `:hover` on the element last tapped until the
  * next tap, so the background `highlight` would stay on the tapped control, a destructive button among
  * them. In the phone layout on a device whose pointer cannot hover, the controls of this file whose
- * background at rest is transparent keep it, and the button of a cell of the body row keeps its name
+ * background at rest is transparent keep it, the main button keeps its fill by its own rule above and
+ * loses the underline of the pointer, and the button of a cell of the body row keeps its name
  * in `text-label` unless its explanation stands open, so a cell closed by a tap does not look open (D-40);
  * a mouse, in a narrow window too, sees the rules above. The media feature `hover` is no threshold of
  * width and makes no layout of its own.
@@ -801,10 +1295,16 @@ header .failure-line {
 @media (width < 1280px) and (hover: none) {
   .menu-bar-item:hover,
   .account-menu-panel-link:hover,
+  .collapser-row:hover,
   .button:hover:not(:disabled),
   .select-list:hover:not(:disabled),
   .input-field input:hover:not(:disabled) {
     background: transparent;
+  }
+
+  .button[type="submit"]:hover:not(:disabled),
+  .button.main:hover:not(:disabled) {
+    text-decoration: none;
   }
 
   .button.value-cell:hover:not(:disabled):not([aria-expanded="true"])
@@ -1072,10 +1572,11 @@ header .failure-line {
 /*
  * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
  * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
- * block on `hint` laid over the screen as a layer, with its frame in `window-frame`, its text in `text`
- * and its „✕” at the right end of its first line, and no shadow; it is as wide as the area it lies in. The
- * frame stands `--space-2xs` inside the edges of the block, so `hint` lies on both its sides and it keeps its
- * contrast also where the block lies over the picture of the scene (D-42); it takes no
+ * block on `panel` laid over the screen as a layer, with its frame in `accent`, its corners of `--radius-block`,
+ * its text in `text` and its „✕” at the right end of its first line, and no shadow outside a step that dims the
+ * screen; it is as wide as the area it lies in. The frame stands `--space-2xs` inside the edges of the block, so
+ * `panel` lies on both its sides and it keeps its contrast also where the block lies over the picture of the
+ * scene (D-42); it takes no
  * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
  * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1), which
  * the window of a rule over the stack, drawn later in the same layer, covers in turn (z-index 1 of
@@ -1095,7 +1596,8 @@ header .failure-line {
   box-sizing: border-box;
   min-width: 0;
   padding: calc(var(--space-2xs) + var(--frame-width) + var(--space-m));
-  background: var(--hint);
+  border-radius: var(--radius-block);
+  background: var(--panel);
   color: var(--text);
 }
 
@@ -1103,7 +1605,8 @@ header .failure-line {
   content: "";
   position: absolute;
   inset: var(--space-2xs);
-  border: var(--frame-width) solid var(--window-frame);
+  border: var(--frame-width) solid var(--accent);
+  border-radius: calc(var(--radius-block) - var(--space-2xs));
   pointer-events: none;
 }
 

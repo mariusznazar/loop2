@@ -7,23 +7,53 @@
 import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
 
 /**
- * „destructive” — its text in `danger` at rest, in every layout, and the background `highlight` under the pointer;
+ * „destructive” — its text and its frame in `danger` at rest, in every layout, and the background `highlight` under the pointer;
  * „secondary” — the secondary action; „tab” — a button of a group drawn as a tab; „main” — the main
- * look of a button that sends no form, which stays of the type `button` (D-274); „positive” — the
+ * look of a button that sends no form, which stays of the type `button` (D-274); „action” — the action
+ * of a section, its text and its frame in `accent` with no fill (D-274); „positive” — the
  * plain button with its text in `positive`, the look of „Odbierz”; „value-cell” — the button of a
  * cell of the body row, which carries a `cell` where the others carry a `text`; „tile” — the square
  * button of a slot of the gear, which carries a `tile` where the others carry a `text` (D-44, D-461);
- * „dashed” — the dashed button with its text in the middle, the closed „+ postać” of Siedziba (D-44).
+ * „dashed” — the dashed button with its text in the middle, the closed „+ postać” of Siedziba (D-44);
+ * „collapser” — the square button that folds and unfolds what its row names, with a chevron in place
+ * of a text (D-500).
  */
 export type ReactButtonKind =
   | "destructive"
   | "secondary"
   | "tab"
   | "main"
+  | "action"
   | "positive"
   | "value-cell"
   | "tile"
-  | "dashed";
+  | "dashed"
+  | "collapser";
+
+/**
+ * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
+ * screen (D-395): „small” — the small button; „dense” — the narrower side padding of a dense place;
+ * „pace” — a pace button, lower than a plain one, with smaller text and the side padding of a dense
+ * place; „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the
+ * screen, with no frame and no side padding, at least as wide as high; „combiner-pill” and „filter-pill” — the small pills of
+ * the switch of the connective and of the filters of the chronicle; „large” — the larger main button. A link may
+ * carry the same classes beside `button`.
+ */
+export type ReactButtonVariant =
+  | "small"
+  | "dense"
+  | "pace"
+  | "square"
+  | "close"
+  | "combiner-pill"
+  | "filter-pill"
+  | "large";
+
+/**
+ * What a tab holds under its name, such as a count of what its section holds; `invites` marks one
+ * that invites the player to act (D-276).
+ */
+export type TabCounter = { text: string; invites?: boolean };
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
@@ -149,13 +179,39 @@ type ReactButtonCommon = {
  */
 export type TileFace = { icon: string; name: string } | { slotName: string };
 
-/** A button that carries a text, in any of the kinds but the cell of the body row and the tile. */
+/**
+ * The thick chevron of the shared controls, pointing right or, given `left`, left; the stylesheet
+ * draws its stroke in the colour of the text beside it, by the class the control gives it. The
+ * chevron of a collapser the stylesheet turns a quarter while the collapser says it stands open. It
+ * is no icon of `assets/icons/`, and it is hidden from a reader of the screen, which the name of the
+ * control it stands in serves.
+ */
+export function Chevron({
+  className,
+  left = false,
+}: {
+  className: string;
+  left?: boolean;
+}) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
+      <path d={left ? "M10 3.5 5.5 8 10 12.5" : "M6 3.5 10.5 8 6 12.5"} />
+    </svg>
+  );
+}
+
+/** A button that carries a text, in any of the kinds but the cell of the body row, the tile and the collapser. */
 type ReactTextButtonProps = ReactButtonCommon & {
   text: string;
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
-  kind?: Exclude<ReactButtonKind, "value-cell" | "tile">;
+  kind?: Exclude<ReactButtonKind, "value-cell" | "tile" | "collapser">;
+  /** Left out, the button has the size of the plain one. */
+  variant?: ReactButtonVariant;
+  /** The counter of a tab, under its name. */
+  counter?: TabCounter;
   cell?: undefined;
   tile?: undefined;
+  ownTouchField?: undefined;
 };
 
 /** The button of a cell of the body row, which carries the parts of the cell in place of a text. */
@@ -164,6 +220,9 @@ type ReactCellButtonProps = ReactButtonCommon & {
   cell: CellParts;
   text?: undefined;
   tile?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
 };
 
 /**
@@ -178,12 +237,56 @@ type ReactTileButtonProps = Omit<ReactButtonCommon, "label" | "waitingText"> & {
   cell?: undefined;
   label?: undefined;
   waitingText?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
+};
+
+/**
+ * The collapser, which carries a chevron in place of a text, so a screen gives its name and says
+ * whether what it folds stands open. It holds no value and waits for no server, so it takes none of
+ * the props of those states. Its row, of the class `collapser-row`, holds its touch target in the
+ * phone layout, or, where the row folds nothing, its own field, `ownTouchField` (D-500, D-396).
+ */
+type ReactCollapserButtonProps = Pick<
+  ReactButtonCommon,
+  "controls" | "onClick" | "buttonRef"
+> & {
+  kind: "collapser";
+  label: string;
+  expanded: boolean;
+  ownTouchField?: boolean;
+  text?: undefined;
+  cell?: undefined;
+  tile?: undefined;
+  submit?: undefined;
+  selected?: undefined;
+  waitingText?: undefined;
+  disabled?: undefined;
+  variant?: undefined;
+  counter?: undefined;
 };
 
 export type ReactButtonProps =
-  ReactTextButtonProps | ReactCellButtonProps | ReactTileButtonProps;
+  | ReactTextButtonProps
+  | ReactCellButtonProps
+  | ReactTileButtonProps
+  | ReactCollapserButtonProps;
 
-/** A button of the shared look: plain, secondary, main, selected in its group, a tab of it, dashed, a cell of the body row or the tile of a slot of the gear. */
+/** The text of a button and, under it, the counter of a tab, read apart from the name by a space. */
+function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
+  if (counter === undefined) return text;
+  return (
+    <>
+      {text}{" "}
+      <span className={counter.invites ? "tab-counter invites" : "tab-counter"}>
+        {counter.text}
+      </span>
+    </>
+  );
+}
+
+/** A button of the shared look: plain, secondary, main, an action of a section, selected in its group, a tab of it, dashed, a collapser, a cell of the body row or the tile of a slot of the gear. */
 export function ReactButton(props: ReactButtonProps) {
   const {
     kind,
@@ -204,7 +307,14 @@ export function ReactButton(props: ReactButtonProps) {
       {...(props.kind === "value-cell" ? props.cell.data : undefined)}
       ref={buttonRef}
       type={submit ? "submit" : "button"}
-      className={["button", kind, ...marks, selected ? "selected" : undefined]
+      className={[
+        "button",
+        kind,
+        props.variant,
+        props.ownTouchField ? "own-touch-field" : undefined,
+        ...marks,
+        selected ? "selected" : undefined,
+      ]
         .filter(Boolean)
         .join(" ")}
       aria-label={
@@ -217,14 +327,16 @@ export function ReactButton(props: ReactButtonProps) {
       disabled={waiting || disabled}
       onClick={onClick}
     >
-      {props.kind === "value-cell" ? (
+      {props.kind === "collapser" ? (
+        <Chevron className="collapser-chevron" />
+      ) : props.kind === "value-cell" ? (
         <ValueCellParts cell={props.cell} />
       ) : props.kind === "tile" ? (
         <TileFaceParts face={props.tile} />
       ) : waiting ? (
         waitingText
       ) : (
-        props.text
+        <TextParts text={props.text} counter={props.counter} />
       )}
     </button>
   );

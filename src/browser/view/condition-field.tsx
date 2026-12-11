@@ -1,7 +1,7 @@
 /**
  * The field „Warunek” of the window of a rule and of a rule group as a list (D-288, D-306): over each
- * list of two parts or more the switch „wszystkie / którykolwiek”, two halves of the shared button, the
- * chosen one selected in its group (D-44); under it the parts, each after the word of the list's
+ * list of two parts or more the switch „wszystkie / którykolwiek”, two halves of the shared button as
+ * pills, the chosen one selected in its group (D-44); under it the parts, each after the word of the list's
  * connective, „i” or „lub”, the first after none; a row is the shared button with the sentence of its
  * condition, and a bracket, a list in a list, stands as a list of its own, which the stylesheet sets in
  * with a line at its left (`program-panel.css`), up to the fourth list; a deeper list stands at the
@@ -9,8 +9,8 @@
  * bracket, „+ warunek” and „+ nawias”, at its indent. A condition of one row is a list of that row, with no
  * switch. One row stands open at a time, selected in its group, and under it stands what the window
  * gives it to unfold — its pick of a condition, its number and its target — and, at its end, the
- * controls of the row: „↑” and „↓”, which move it one place within its list, „W nawias”, which puts it
- * alone into a new bracket, and the destructive „Usuń warunek”. Under the switch of each list of two
+ * controls of the row: „↑” and „↓” as squares, which move it one place within its list, „W nawias”,
+ * which puts it alone into a new bracket, and the destructive „Usuń warunek”, the last two small. Under the switch of each list of two
  * parts or more stands its „W nawias”, which puts the list into a new list holding it alone, and at the
  * head of each bracket the destructive „Usuń nawias” (D-288, D-44). These controls stand in every
  * layout, under names other than „W górę”, „W dół” and „Usuń” of the rule; an arrow at an end of its
@@ -466,7 +466,7 @@ type ListShared = {
 };
 
 /**
- * „+ warunek” and „+ nawias” of the list at `path`, two plain shared buttons (D-44) side by side
+ * „+ warunek” and „+ nawias” of the list at `path`, two small shared buttons (D-44) side by side
  * under its parts, at its indent. Neither is ever off: an edit past the depth the check reads changes
  * nothing (D-491).
  */
@@ -479,8 +479,16 @@ function ConditionAdds({
 }) {
   return (
     <div className="condition-adds">
-      <ReactButton text="+ warunek" onClick={() => acts.add(path, false)} />
-      <ReactButton text="+ nawias" onClick={() => acts.add(path, true)} />
+      <ReactButton
+        text="+ warunek"
+        variant="small"
+        onClick={() => acts.add(path, false)}
+      />
+      <ReactButton
+        text="+ nawias"
+        variant="small"
+        onClick={() => acts.add(path, true)}
+      />
     </div>
   );
 }
@@ -508,6 +516,7 @@ function ListControls({
         <ReactButton
           text="W nawias"
           label="Lista w nawias"
+          variant="small"
           onClick={() => acts.wrap(path, false)}
         />
       )}
@@ -515,6 +524,7 @@ function ListControls({
         <ReactButton
           text="Usuń nawias"
           kind="destructive"
+          variant="small"
           disabled={!acts.removable(path, true)}
           onClick={() => acts.remove(path, true)}
         />
@@ -536,24 +546,28 @@ function RowControls({ path, acts }: { path: ConditionPath; acts: FieldActs }) {
         <ReactButton
           text="↑"
           label="Warunek w górę"
+          variant="square"
           disabled={!up}
           onClick={() => acts.move(path, -1)}
         />
         <ReactButton
           text="↓"
           label="Warunek w dół"
+          variant="square"
           disabled={!down}
           onClick={() => acts.move(path, 1)}
         />
         <ReactButton
           text="W nawias"
           label="Warunek w nawias"
+          variant="small"
           onClick={() => acts.wrap(path, true)}
         />
       </span>
       <ReactButton
         text="Usuń warunek"
         kind="destructive"
+        variant="small"
         disabled={!acts.removable(path, false)}
         onClick={() => acts.remove(path, false)}
       />
@@ -578,6 +592,7 @@ function ConnectiveSwitch({
         <ReactButton
           key={id}
           text={CONNECTIVES[id].label}
+          variant="combiner-pill"
           selected={id === connective}
           onClick={() => acts.switchList(path, id)}
         />
@@ -663,7 +678,13 @@ function ConditionList({
             <span className="condition-connective">
               {at === 0 ? "" : CONNECTIVES[connective].word}
             </span>
-            <div className="condition-body">
+            <div
+              className={
+                "parts" in part
+                  ? "condition-body"
+                  : "condition-body condition-row-place"
+              }
+            >
               {"parts" in part ? (
                 <ConditionList list={part} path={partPath} {...shared} />
               ) : (

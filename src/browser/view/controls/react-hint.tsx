@@ -378,6 +378,7 @@ export function ReactHints({
           <ReactButton
             text="✕"
             label="Zamknij podpowiedź"
+            variant="close"
             onClick={() => {
               const asides = place.current ? [...place.current.children] : [];
               const other = asides[index + 1] ?? asides[index - 1];

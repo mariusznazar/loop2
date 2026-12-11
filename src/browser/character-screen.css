@@ -1,18 +1,22 @@
 /*
- * The stylesheet of the screen Postać (D-421): its two areas, the name and the facts of a character with
- * its resurrection line, the frame of what the character does, the section „Wyposażenie” with the
- * figure and the tiles of its slots and the pick under them, and the section „Umiejętności” with its
- * rows of trees and the tiles of their branches in tiers. The page links it after styles.css, and it
- * reads each value of appearance from the design tokens of tokens.css by var(--…).
+ * The stylesheet of the screen Postać (D-421): its two areas and the column of the left one, the name
+ * and the facts of a character with its resurrection line, the frame of what the character does, the
+ * section „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the
+ * section „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The page links
+ * it after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
+ * var(--…).
  */
 
 /*
  * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245; styleguide rule "The
- * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas,
- * each a block of `.screen-area` of styles.css. The areas take the proportion of the columns of Mapy
- * and Wiedza, a quarter and three quarters, and stand one over the other in the phone layout, a window
- * under 1280 px (D-282, D-396); the rule is the screen's own, with the same column sizes and threshold as
- * the shared rule of those screens in styles.css.
+ * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas.
+ * The left one is a column of two cards, the block of the character over the card „Wyposażenie”, with no
+ * block round the two, and the right one is one card; the cards, the gap between them and their padding
+ * are the shared ones of styles.css (D-499; styleguide rule "Section headings, group headings and
+ * cards"). The areas take the proportion of the columns of Mapy and Wiedza, a quarter and three
+ * quarters, and stand one over the other in the phone layout, a window under 1280 px (D-282, D-396); the
+ * rule is the screen's own, with the same column sizes and threshold as the shared rule of those screens
+ * in styles.css.
  */
 .character-screen {
   box-sizing: border-box;
@@ -25,17 +29,26 @@
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
 }
 
+.character-left {
+  display: flex;
+  flex-direction: column;
+}
+
 /*
  * „← Siedziba” at the top of the screen, above its two areas (D-280; styleguide rule "The screen
- * Postać"): a link that stands by itself, its text in `text-label` with no underline, as an item of
- * the menu bar that does not mark the place, and under the pointer on `highlight` with the role of its
- * text kept; the focus is the one :focus-visible rule of styles.css (D-47).
+ * Postać"): a link that stands by itself, its text in `text-secondary` with no underline, as an item
+ * of the menu bar that does not mark the place, in the middle of its least height,
+ * `--back-link-height`, and under the pointer on `highlight` with the role of its text kept; the focus
+ * is the one :focus-visible rule of styles.css (D-47).
  */
 .character-screen-back {
-  display: inline-block;
-  margin-bottom: var(--space-s);
-  padding: var(--space-2xs) var(--space-xs);
-  color: var(--text-label);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--back-link-height);
+  margin: var(--space-xs) 0;
+  padding: 0 var(--space-xs);
+  color: var(--text-secondary);
   text-decoration: none;
 }
 
@@ -53,12 +66,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* „← Siedziba” and „Wybierz mapę →” stand by themselves as controls, so they hold the touch target, their text in the middle of their height. */
-  .character-screen-back,
-  .character-screen-maps-link {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
+  /* „← Siedziba” stands by itself as a control, so it holds the touch target. */
+  .character-screen-back {
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
   }
@@ -66,30 +75,25 @@
 
 /* A device that does not hover keeps no `highlight` on „← Siedziba” once it is touched (D-396). */
 @media (width < 1280px) and (hover: none) {
-  .character-screen-back:hover,
-  .character-screen-maps-link:hover {
+  .character-screen-back:hover {
     background: transparent;
   }
 }
 
 /*
- * The section „Wyposażenie” (D-461) under the frame of what the character does, in the left area, from
- * the creation of the character. Its heading is a heading of a section as „Umiejętności” has, in
- * `text-label` (D-40; rule of `.character-screen-skills h3` below). The body of the section holds the
- * figure of the character (D-445) in the middle of its width, with the tiles of the slots around it
+ * The section „Wyposażenie” (D-461) in its card under the block of the character, in the left area, from
+ * the creation of the character, with a heading of a section as „Umiejętności” has (`.section-heading`
+ * of styles.css, D-499). The body of the section holds the figure
+ * of the character (D-445) in the middle of its width, with the tiles of the slots around it
  * (D-461): the column of the head, the torso and the legs on its left, that of the two hands and „Plecy”
  * (D-456) on its right, so that three tiles stand on each side, each tile next to the figure's side, and
  * the row of the three pockets under all three, in the middle. The tiles are the shared button's own
  * (styles.css gives their look and their size); this rule
  * only gives them their places, and the columns may shrink below the tiles in them (`minmax(0, 1fr)`) so
  * that nothing in the section widens the area. The gap between the columns is the narrower step, `--space-xs`,
- * so that the two tiles, the figure and the gaps fit the left area of a window 1280 px wide, the narrowest
- * the computer layout has, where it is the narrowest.
+ * which leaves the tiles the most room in the left area of a window 1280 px wide, the narrowest the
+ * computer layout has; a tile wider than its column there reaches evenly into the padding of the card.
  */
-.character-screen-gear {
-  margin-top: var(--space-m);
-}
-
 .character-gear-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -211,12 +215,13 @@
   margin-bottom: var(--space-m);
 }
 
-/* The heading is the name of the character, typed by the player: a name with no space breaks inside the
- * screen (styleguide rule "A name typed by the player breaks in its row"). */
+/* The heading is the name of the character, the title of the screen, in the size of a title with no
+ * belt (styleguide rule "Section headings, group headings and cards"). The player types it: a name with
+ * no space breaks inside the screen (styleguide rule "A name typed by the player breaks in its row"). */
 .character-screen h2 {
   margin: 0 0 var(--space-xs);
   overflow-wrap: anywhere;
-  font-size: var(--font-size-heading);
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
@@ -289,37 +294,20 @@
 
 /*
  * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
- * stands by itself, its text in `text` with no underline, under the pointer on `highlight` with the role
- * of its text kept, as „← Siedziba” stands; it keeps to its own width in the column of the frame, its
- * text on the left edge of the lines above it, the padding of the link reaching out of the column; the
- * focus is the one :focus-visible rule of styles.css (D-47). The phone layout's touch target is in the
- * rule of „← Siedziba” above.
+ * stands by itself with the look of the larger main button (D-274), which the classes `button`, `main`
+ * and `large` of styles.css give it in both layouts, under the pointer and pressed too, with a height
+ * over the phone layout's touch target; the focus is the one :focus-visible rule of styles.css (D-47).
+ * This rule only keeps it to its own width in the column of the frame.
  */
 .character-screen-maps-link {
   align-self: flex-start;
-  margin-left: calc(var(--space-xs) * -1);
-  padding: var(--space-2xs) var(--space-xs);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.character-screen-maps-link:hover {
-  background: var(--highlight);
 }
 
 /*
- * The sections „Wyposażenie” and „Umiejętności”, their names in `text-label` (D-40); under the heading
- * the sentence of an unfinished map run in `text-secondary` (D-287), and in „Wyposażenie” also that of
- * an earning loop (D-462), in the same role, as an explanation (D-40).
+ * Under the heading of „Wyposażenie” and of „Umiejętności” the sentence of an unfinished map run in
+ * `text-secondary` (D-287), and in „Wyposażenie” also that of an earning loop (D-462), in the same
+ * role, as an explanation (D-40).
  */
-.character-screen-gear h3,
-.character-screen-skills h3 {
-  margin: 0 0 var(--space-s);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
-}
-
 .character-gear-note,
 .character-screen-skills-note {
   margin: 0 0 var(--space-s);
@@ -333,7 +321,7 @@
 }
 
 /*
- * The row of a tree (D-199, D-40) in columns: the fold, the name in `text-strong` with „+{n} pkt czeka w
+ * The row of a tree (D-199, D-40) in columns: the collapser (D-500), the name in `text-strong` with „+{n} pkt czeka w
  * pętli” right after it in `text`, „poziom {p}” in `text-secondary`, the bar of practice, „{wprawa} /
  * {próg}” or „najwyższy” in `text-secondary`, and „{k} pkt” in `text-strong`. The bar has a darker track
  * and a light fill, as the bar of an unmet requirement in the header of a map run: the track in
@@ -341,7 +329,8 @@
  * and the fill in `text` (D-40). Its thickness is `--bar-width` doubled, as the bar over the mage's head,
  * and its length a layout dimension (D-43); the fill is as long as the share TypeScript gives in
  * `--share`. Rows stand apart by a thin line in `divider`, and a click anywhere on a row opens
- * or folds its tree.
+ * or folds its tree; the row, of the class `collapser-row`, takes the pointer's cursor and
+ * `highlight` (styles.css).
  */
 .character-screen-tree {
   border-top: var(--frame-width) solid var(--divider);
@@ -353,7 +342,6 @@
   align-items: center;
   gap: var(--space-s) var(--space-m);
   padding: var(--space-xs) 0;
-  cursor: pointer;
 }
 
 .character-tree-name {
@@ -399,10 +387,10 @@
 
 /*
  * The branches of an open tree, under its row, as tiles in tiers (D-199, D-496): one tier after
- * another from the lowest, each under its heading „od poziomu {n}” in `text-label`, as the name of a
- * section (D-40), and within a tier the tiles side by side, as many as the area holds, each column as
- * wide as the others, so that the tiles of the tiers stand in the same columns. The tiles of a row are
- * equally high, their buttons at the bottom.
+ * another from the lowest, each under its heading „od poziomu {n}”, a heading of a group
+ * (`.group-heading` of styles.css, D-499), and within a tier the tiles side by side, as many as the
+ * area holds, each column as wide as the others, so that the tiles of the tiers stand in the same
+ * columns. The tiles of a row are equally high, their buttons at the bottom.
  */
 .character-branches {
   display: flex;
@@ -412,10 +400,7 @@
 }
 
 .character-tier-heading {
-  margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
+  margin-bottom: var(--space-xs);
 }
 
 .character-tier-tiles {
@@ -506,23 +491,23 @@
  * The phone layout of the row of a tree (D-396, D-199; styleguide rules "Nothing scrolls to the side in the
  * phone layout, and no text crosses its frame" and "Everything is done by touch, and every control holds the
  * touch target"): the six columns of the computer layout are wider than the area, 318 px at a page area
- * 360 px wide, so the row takes two lines. The first line holds the fold, the name with „+{n} pkt czeka w
+ * 360 px wide, so the row takes two lines. The first line holds the collapser, the name with „+{n} pkt czeka w
  * pętli” and „{k} pkt”; the second holds „poziom {p}”, the bar of practice and „{wprawa} / {próg}” under
- * the name, the bar taking what the two texts leave. The fold, a shared button, keeps its touch target at
- * the left of the two lines and each cell of the row stays what it is above: the same texts, the same
+ * the name, the bar taking what the two texts leave. The collapser stands at the left of the two lines,
+ * the row holding its touch target (the shared rule of `.collapser-row`), and each cell of the row stays what it is above: the same texts, the same
  * roles, the same bar. The area names are of this rule alone.
  */
 @media (width < 1280px) {
   .character-tree-row {
     grid-template-columns: auto auto minmax(4em, 1fr) auto;
     grid-template-areas:
-      "fold name name points"
-      "fold level bar amount";
+      "collapser name name points"
+      "collapser level bar amount";
     gap: var(--space-xs) var(--space-s);
   }
 
   .character-tree-row > .button {
-    grid-area: fold;
+    grid-area: collapser;
   }
 
   .character-tree-name {

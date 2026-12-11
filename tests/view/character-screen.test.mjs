@@ -136,14 +136,64 @@ const linesOf = (tile) =>
  * cascade and leaves a custom property unresolved, so the value is the token a rule lands on.
  */
 function computed(element, property) {
-  const { document, getComputedStyle } = element.ownerDocument.defaultView;
-  if (!document.querySelector("style[data-test-styles]")) {
-    const style = document.createElement("style");
+  const { getComputedStyle } = element.ownerDocument.defaultView;
+  styleSheetOf(element);
+  return getComputedStyle(element).getPropertyValue(property);
+}
+
+/** The game's stylesheets on the page of an element, laid there once. */
+function styleSheetOf(element) {
+  const { document } = element.ownerDocument.defaultView;
+  let style = document.querySelector("style[data-test-styles]");
+  if (style === null) {
+    style = document.createElement("style");
     style.setAttribute("data-test-styles", "");
     style.textContent = gameStylesheetText();
     document.head.append(style);
   }
-  return getComputedStyle(element).getPropertyValue(property);
+  return style.sheet;
+}
+
+/**
+ * The value the last rule outside a media query declares for an element, of the first of `properties`
+ * a rule declares, or null: jsdom does not expand a shorthand that holds var(), so a frame or a belt
+ * is read as the rules write it.
+ */
+function declared(element, ...properties) {
+  let last = null;
+  for (const rule of styleSheetOf(element).cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    const property = properties.find(
+      (each) => rule.style.getPropertyValue(each) !== "",
+    );
+    if (property !== undefined) last = rule.style.getPropertyValue(property);
+  }
+  return last;
+}
+
+/** A card of a section: on `panel`, with a thin frame in `divider`, its corners and its padding. */
+function assertCard(card) {
+  assert.equal(
+    declared(card, "background-color", "background"),
+    "var(--panel)",
+  );
+  assert.equal(
+    declared(card, "border"),
+    "var(--frame-width) solid var(--divider)",
+  );
+  assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+  assert.match(declared(card, "padding") ?? "", /var\(--card-padding\)/);
+}
+
+/** A heading of a section: in its size, in `text-strong`, with the belt of `accent` at its left. */
+function assertSectionHeading(heading) {
+  assert.equal(computed(heading, "color"), "var(--text-strong)");
+  assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+  assert.equal(
+    declared(heading, "border-left", "border"),
+    "var(--section-belt-width) solid var(--accent)",
+  );
 }
 
 // --- the screen -----------------------------------------------------------------------------
@@ -157,11 +207,17 @@ test("the screen names the character at the top of the left area, above the fram
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(stateWith()));
+    const column = page.root.querySelector(".character-left");
+    assert.deepEqual(
+      [...column.children].map((child) => child.className),
+      ["screen-area card character-identity", "card character-screen-gear"],
+      "the block of the character first, and the figure's section under it, not inside it",
+    );
     const area = page.root.querySelector(".character-identity");
     assert.deepEqual(
       [...area.children].map((child) => child.className),
-      ["character-facts", "character-screen-status", "character-screen-gear"],
-      "the facts first, above the frame of what the character does, and the figure's section after it",
+      ["character-facts", "character-screen-status"],
+      "the facts first, above the frame of what the character does",
     );
     assert.equal(
       area.querySelector(".character-facts .character-figure"),
@@ -470,11 +526,13 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
   });
 });
 
-// D-447, D-280. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of maps,
-// standing anywhere but last in the frame, and drawn in another role or under an underline.
-test("„Wybierz mapę →” is a link to the catalogue of maps, the last line of the frame of a character in the camp", async () => {
+// D-447, D-280, D-274. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of
+// maps, standing anywhere but last in the frame, and drawn as a plain link, without the fill of the main
+// button, at the size of a plain button or under an underline at rest.
+test("„Wybierz mapę →” is a link to the catalogue of maps with the look of the larger main button, the last line of the frame of a character in the camp", async () => {
   // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
   // decision: D-280 "The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     const frame = page.root.querySelector(".character-screen-status");
@@ -487,14 +545,21 @@ test("„Wybierz mapę →” is a link to the catalogue of maps, the last line 
       1,
       "no other link to the maps stands on the screen",
     );
-    // The link is read in the role `text`, the role of the first line of the frame, and stands under no underline.
-    assert.equal(computed(link, "color"), "var(--text)");
+    // The look of the main button, in the larger size, on a link that stays a link.
+    assert.equal(computed(link, "color"), "var(--on-accent)");
+    assert.equal(
+      declared(link, "background-color", "background"),
+      "var(--accent)",
+    );
+    assert.equal(declared(link, "min-height"), "var(--control-height-large)");
+    assert.equal(declared(link, "font-size"), "var(--font-size-button-large)");
     assert.equal(computed(link, "text-decoration"), "none");
   });
 });
 
 // D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
-// and leading anywhere but Siedziba.
+// leading anywhere but Siedziba, left in another role than that of an item of the menu bar that does not
+// mark the place, underlined, or without a height of its own.
 test("„← Siedziba” stands at the top of the screen, above its two areas, as a link to Siedziba", async () => {
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba"
   await withPage(async (page) => {
@@ -504,6 +569,9 @@ test("„← Siedziba” stands at the top of the screen, above its two areas, a
     assert.equal(first.localName, "a");
     assert.equal(first.textContent, "← Siedziba");
     assert.equal(first.getAttribute("href"), "#/");
+    assert.equal(computed(first, "color"), "var(--text-secondary)");
+    assert.equal(computed(first, "text-decoration"), "none");
+    assert.equal(declared(first, "min-height"), "var(--back-link-height)");
     assert.ok(
       second.classList.contains("character-areas"),
       "the two areas stand under it",
@@ -604,6 +672,40 @@ test("„Cofnij” stands beside „Kup” at every branch, inactive with no ran
       false,
       "the 3 points come back, so Zwiad is buyable again",
     );
+  });
+});
+
+// D-199, D-274. Catches „Kup” drawn as a plain button or filled as a main one, „Cofnij” accented beside
+// it, and a disabled „Kup” that keeps the accent.
+test("„Kup” of a branch is the action of its section, in accent with no fill, „Cofnij” beside it is a plain button, and a disabled „Kup” takes no accent", async () => {
+  // decision: D-199 "„Kup” is the action of its section (D-274)."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map."
+  // decision: D-274 "A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279)."
+  await withPage(async (page) => {
+    // 100 practice is level 4: Wprawny krok can be bought again and taken back, the tier of Zwiad is
+    // not reached.
+    const state = withRank(
+      withTrees(knowingExplorationAt(100), ["exploration"]),
+      "exploration",
+      "practicedStep",
+    );
+    await mount(page, propsOf(state));
+    await openTree(page.root, "Eksploracja");
+    const open = buttonLabelled(page.root, "Kup: Wprawny krok");
+    assert.equal(open.disabled, false);
+    assert.equal(computed(open, "color"), "var(--accent)");
+    assert.equal(
+      declared(open, "background-color", "background"),
+      "transparent",
+    );
+    assert.match(declared(open, "border-color") ?? "", /^currentcolor$/i);
+    const back = buttonLabelled(page.root, "Cofnij: Wprawny krok");
+    assert.equal(back.disabled, false);
+    assert.equal(computed(back, "color"), "var(--text)");
+    const closed = buttonLabelled(page.root, "Kup: Zwiad");
+    assert.equal(closed.disabled, true);
+    assert.equal(computed(closed, "color"), "var(--text-disabled)");
+    assert.equal(declared(closed, "border-color"), "var(--control-border)");
   });
 });
 
@@ -825,26 +927,48 @@ test("the figure stands in the section „Wyposażenie” under the frame of wha
   });
 });
 
-// Catches a section „Wyposażenie” that waits for something to stand — a known tree, a piece held — and a
-// heading in another role than the one of „Umiejętności”.
-test("the section „Wyposażenie” stands from the creation of the character, before any tree is known, with its heading in text-label like „Umiejętności”", async () => {
+// Catches a section „Wyposażenie” that waits for something to stand — a known tree, a piece held —, a
+// section drawn with no card or inside the block of the character, a card that lost its background,
+// frame, corners or padding, and a section heading that lost its size, its colour or its belt.
+test("the sections „Wyposażenie”, from the creation of the character, and „Umiejętności” each stand as a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   await withPage(async (page) => {
     const bare = withTrees(stateWith(), []);
     const { screen } = await mount(page, propsOf(bare));
-    const heading = () => page.root.querySelector(".character-screen-gear h3");
-    assert.equal(heading().textContent, "Wyposażenie");
-    assert.equal(page.root.querySelector(".character-screen-skills"), null);
-    assert.equal(computed(heading(), "color"), "var(--text-label)");
+    const find = (selector) => page.root.querySelector(selector);
+    assert.equal(find(".character-screen-skills"), null);
+    const check = (selector, name) => {
+      const card = find(selector);
+      assertCard(card);
+      const heading = card.firstElementChild;
+      assert.equal(heading.localName, "h3");
+      assert.equal(heading.textContent, name);
+      assertSectionHeading(heading);
+      assert.equal(card.parentElement.closest(".card"), null, "no card in one");
+    };
+    check(".character-screen-gear", "Wyposażenie");
+    assertCard(find(".character-identity"));
     await inAct(() => screen.update(propsOf(knowingTwo())));
-    const skills = page.root.querySelector(".character-screen-skills h3");
-    assert.equal(
-      computed(heading(), "color"),
-      computed(skills, "color"),
-      "the same role as the heading of „Umiejętności”",
-    );
-    assert.equal(heading().textContent, "Wyposażenie");
+    check(".character-screen-gear", "Wyposażenie");
+    check(".character-screen-skills", "Umiejętności");
   });
 });
+
+// Catches the name of the character left in the size of a panel's heading, or drawn with the belt of a
+// section's heading.
+test("the name of the character, the title of the screen, stands in the size of a title in text-strong with no belt", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith()));
+    const title = page.root.querySelector(".character-screen-name");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(computed(title, "color"), "var(--text-strong)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+  });
+});
+
+const MAPS_LINK_CLASS = "button main large character-screen-maps-link";
 
 // Catches a frame that stands only for an earning loop, as before, a character taken for the map run's
 // though another character makes it, a map run's line without its end, a minute other than the clock's
@@ -872,7 +996,7 @@ test("the frame of what the character does stands always, with no heading: in th
 
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
     assert.equal(frame().querySelector("h2, h3, h4"), null, "no heading");
     assert.deepEqual(buttons(), []);
@@ -883,7 +1007,7 @@ test("the frame of what the character does stands always, with no heading: in th
     await show(theOther);
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
 
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
@@ -938,7 +1062,7 @@ test("the frame of what the character does stands always, with no heading: in th
     assert.deepEqual(lines(), [
       ["character-screen-state", "W obozie"],
       ["character-screen-stopped", "Pętla zatrzymana · wprawa: Jedzenie +4"],
-      ["character-screen-maps-link", "Wybierz mapę →"],
+      [MAPS_LINK_CLASS, "Wybierz mapę →"],
     ]);
   });
 });
@@ -953,9 +1077,9 @@ const knowingTwo = (patch = {}) =>
   ]);
 
 // Catches trees open when the screen is built, a click on the row that opens no tree or every tree,
-// a fold that does not say whether its tree stands open, and the open trees kept by a new screen.
-test("the trees stand folded when the screen is built; a click on a tree's row opens it to its branches, a click on its fold folds it, and a new screen starts folded", async () => {
-  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded"
+// a collapser that does not say whether its tree stands open, and the open trees kept by a new screen.
+test("the trees stand folded when the screen is built; a click on a tree's row opens it to its branches, a click on its collapser folds it, and a new screen starts folded", async () => {
+  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded; the row of a tree starts with its collapser (D-500), at which the keyboard stops."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(knowingTwo()));
     const branches = () =>
@@ -965,7 +1089,6 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     const fold = (name) => buttonLabelled(page.root, name);
     assert.deepEqual(branches(), []);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "false");
-    assert.equal(fold("Eksploracja").textContent, "▸");
 
     const row = all(page.root, ".character-tree-row").find(
       (each) =>
@@ -975,7 +1098,6 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
     await press(row.querySelector(".character-tree-level"));
     assert.deepEqual(branches(), ["Wprawny", "Długi", "Zwiad", "Czujny"]);
     assert.equal(fold("Eksploracja").getAttribute("aria-expanded"), "true");
-    assert.equal(fold("Eksploracja").textContent, "▾");
     assert.equal(
       fold("Zbieranie małych przedmiotów").getAttribute("aria-expanded"),
       "false",
@@ -994,6 +1116,46 @@ test("the trees stand folded when the screen is built; a click on a tree's row o
       [],
       "a new screen starts with its trees folded",
     );
+  });
+});
+
+// Catches a tree folded by a button with a sign „▸” or „▾” in place of the collapser, a collapser that
+// does not start its row or is named by another word than the tree, a row that is not the row of its
+// collapser, so it takes no `highlight` and holds no touch target, and a row with a second stop of the
+// keyboard.
+test("the row of a tree starts with its collapser, named by the tree, the one stop of the keyboard in it, and no „▸” or „▾” stands on the screen", async () => {
+  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded; the row of a tree starts with its collapser (D-500), at which the keyboard stops."
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const rows = () => all(page.root, ".character-tree-row");
+    const shows = () => {
+      assert.equal(rows().length, 2);
+      for (const row of rows()) {
+        assert.equal(row.classList.contains("collapser-row"), true);
+        const collapser = row.firstElementChild;
+        assert.equal(collapser.className, "button collapser");
+        assert.equal(
+          collapser.getAttribute("aria-label"),
+          row.querySelector(".character-tree-name").firstChild.textContent,
+        );
+        assert.ok(collapser.querySelector("svg.collapser-chevron"), "chevron");
+        assert.equal(collapser.textContent, "");
+        const stops = all(row, "button, a, input, select, [tabindex]");
+        assert.equal(stops.length, 1);
+        assert.equal(stops[0], collapser);
+        assert.equal(row.hasAttribute("tabindex"), false);
+      }
+      assert.doesNotMatch(page.root.textContent, /[▸▾]/);
+    };
+    shows();
+    await openTree(page.root, "Eksploracja");
+    assert.equal(
+      rows()[0].firstElementChild.getAttribute("aria-expanded"),
+      "true",
+    );
+    shows();
   });
 });
 
@@ -1091,11 +1253,11 @@ test("the screen stands as two areas of their own, the character's on the left a
       [...page.root.querySelector(".screen.character-areas").children].map(
         (area) => area.className,
       );
-    assert.deepEqual(areas(), ["screen-area character-identity"]);
+    assert.deepEqual(areas(), ["character-left card-stack"]);
     await inAct(() => screen.update(propsOf(knowingTwo())));
     assert.deepEqual(areas(), [
-      "screen-area character-identity",
-      "screen-area character-screen-skills",
+      "character-left card-stack",
+      "screen-area card character-screen-skills",
     ]);
   });
 });
@@ -1134,6 +1296,26 @@ test("an open tree stands as tiles of its branches in tiers from the lowest, eac
       all(page.root, ".character-screen-branch").length,
       4,
       "no tile stands outside a tier",
+    );
+  });
+});
+
+// Catches a heading of a tier drawn as the name of a section: with a belt, in the size of a section's
+// heading, in a card of its own, or left in `text-label`.
+test("the heading „od poziomu {n}” of a tier is a heading of a group: in text-strong in the size of the content, with no belt and no card", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  await withPage(async (page) => {
+    await mount(page, propsOf(gatheringAt(160, {})));
+    await openTree(page.root, "Zbieranie małych przedmiotów");
+    const tier = page.root.querySelector(".character-tier");
+    const heading = tier.querySelector("h4");
+    assert.equal(computed(heading, "color"), "var(--text-strong)");
+    assert.equal(declared(heading, "font-size"), "var(--font-size-body)");
+    assert.equal(declared(heading, "border-left", "border"), null, "no belt");
+    assert.equal(
+      tier.closest(".card"),
+      page.root.querySelector(".character-screen-skills"),
+      "no card of its own",
     );
   });
 });
@@ -1208,7 +1390,7 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
       "var(--text-secondary)",
     ]);
     const reached = [
-      "var(--text-label)",
+      "var(--text-strong)",
       "var(--text-strong)",
       "var(--text)",
       "var(--text-secondary)",

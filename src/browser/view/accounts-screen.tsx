@@ -19,8 +19,9 @@
  *
  * Classes the style rules read (`src/browser/accounts-screen.css`), and what each holds:
  * `accounts-screen-host` the element of the screen; `accounts-screen` the screen's root, beside
- * `screen`; `accounts-area` its one area; `accounts-heading` its heading „Panel właściciela”, which
- * stands in place of an item of the bar, as the screen has none (D-281); `accounts-loading` the line
+ * `screen`, whose gap is the gap of the cards (`card-stack`); `accounts-heading` its title „Panel
+ * właściciela”, which stands over the card in place of an item of the bar, as the screen has none
+ * (D-281); `accounts-area` its one area, a card (styles.css, `.card`); `accounts-loading` the line
  * while the list is read;
  * `accounts-empty` the sentence of a list with no account; `accounts-retry` the block of „Spróbuj
  * ponownie” beside the sentence of a failed read; `accounts-list` the list; `accounts-row` one
@@ -307,9 +308,9 @@ function AccountsView({ controls, props, focusHost }: AccountsViewProps) {
   };
 
   return (
-    <div className="screen accounts-screen">
-      <section className="screen-area accounts-area">
-        <h2 className="accounts-heading">{HEADING_TEXT}</h2>
+    <div className="screen accounts-screen card-stack">
+      <h2 className="accounts-heading">{HEADING_TEXT}</h2>
+      <section className="screen-area card accounts-area">
         {sentence === null ? null : <ReactFormWarning sentence={sentence} />}
         {phase === "loading" ? (
           <p className="accounts-loading" role="status">

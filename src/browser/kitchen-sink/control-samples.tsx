@@ -15,12 +15,17 @@ import type {
   CellBar,
   CellParts,
   ReactButtonKind,
+  ReactButtonVariant,
+  TabCounter,
   TileFace,
 } from "../view/controls/react-button.js";
 import { ReactNumberField } from "../view/controls/react-number-field.js";
 import type { NumberRule } from "../view/controls/react-number-field.js";
 import { ReactPickCell } from "../view/controls/react-pick-cell.js";
 import { ReactSelectList } from "../view/controls/react-select-list.js";
+import { ReactSwitch } from "../view/controls/react-switch.js";
+import { ReactTabBar } from "../view/controls/react-tab-bar.js";
+import type { Tab } from "../view/controls/react-tab-bar.js";
 import {
   ReactPasswordField,
   ReactTextField,
@@ -56,6 +61,10 @@ const NOT_APPLYING = {
     "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; zakładka jest wtedy wyłączona, z linią wyboru (D-276).",
   mainLoading:
     "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; ten przycisk nie wysyła formularza, a wyłączony wygląda jak każdy wyłączony (D-274).",
+  linkError: "Nie dotyczy: odnośnik nie ma niepoprawnej wartości.",
+  linkEmpty: "Nie dotyczy: odnośnik nie ma pozycji ani wpisu.",
+  linkDisabled: "Nie dotyczy: odnośnika nie da się wyłączyć.",
+  linkLoading: "Nie dotyczy: odnośnik nie czeka na serwer.",
   listLoading:
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma listy wyboru (D-44).",
   pickError: "Nie dotyczy: komórka nie ma wpisu, który mógłby być błędny.",
@@ -64,6 +73,18 @@ const NOT_APPLYING = {
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma komórki wyboru (D-44).",
   numberLoading:
     "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma pola liczby (D-44).",
+  collapserDisabled: "Nie dotyczy: żaden stan gry nie wyłącza zwijaka (D-500).",
+  collapserError: "Nie dotyczy: zwijak nie ma wpisu.",
+  collapserEmpty: "Nie dotyczy: zwijak nie ma listy ani wpisu.",
+  collapserLoading: "Nie dotyczy: zwijak nie czeka na serwer.",
+  switchError: "Nie dotyczy: przełącznik nie ma wpisu.",
+  switchEmpty: "Nie dotyczy: przełącznik nie ma listy.",
+  switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
+  barOfTabs:
+    "Nie dotyczy: pod kursorem, z fokusem i wyłączone są zakładki, nie pasek (D-276).",
+  barError: "Nie dotyczy: pasek nie ma wpisu.",
+  barEmpty: "Nie dotyczy: pasek nie stoi bez zakładek.",
+  barLoading: "Nie dotyczy: pasek nie czeka na serwer.",
 };
 
 /**
@@ -73,16 +94,18 @@ const NOT_APPLYING = {
  */
 type Loading = string | readonly [string, string | null];
 
-/** The kinds and flags that make a button the kind a row of the page shows. */
+/** The kinds, variants and flags that make a button the kind a row of the page shows. */
 type ButtonLook = {
-  kind?: Exclude<ReactButtonKind, "value-cell" | "tile">;
+  kind?: Exclude<ReactButtonKind, "value-cell" | "tile" | "collapser">;
+  variant?: ReactButtonVariant;
   submit?: boolean;
   selected?: boolean;
+  counter?: TabCounter;
 };
 
 /**
- * A button of the given look in each state. A tab is shown as a group of its kind sets it, selected
- * or not, inside the container of the class `tabs`.
+ * A button of the given look in each state. A tab is shown in the bar of tabs, which alone holds
+ * tabs, chosen or not.
  */
 function buttonSample(text: string, look: ButtonLook, loading: Loading) {
   return (state: State): ReactNode => {
@@ -100,15 +123,152 @@ function buttonSample(text: string, look: ButtonLook, loading: Loading) {
         />
       );
     }
-    const button = (
-      <ReactButton text={text} {...look} disabled={state === "disabled"} />
-    );
-    // The container stands inside the wrapper, so `.tabs > .button.tab` of styles.css still holds.
     return (
       <Forced state={state}>
-        {look.kind === "tab" ? <div className="tabs">{button}</div> : button}
+        {look.kind === "tab" ? (
+          <ReactTabBar
+            onPanel
+            tabs={[{ key: "sample", text, counter: look.counter }]}
+            chosen={look.selected ? "sample" : ""}
+            disabled={state === "disabled"}
+            onPick={() => {}}
+          />
+        ) : (
+          <ReactButton text={text} {...look} disabled={state === "disabled"} />
+        )}
       </Forced>
     );
+  };
+}
+
+/** The made-up tabs of the bar that does not fit its frame. */
+const SAMPLE_TABS: readonly Tab<string>[] = [
+  { key: "maps", text: "Mapy" },
+  { key: "character", text: "Postać", counter: { text: "2", invites: true } },
+  { key: "knowledge", text: "Wiedza", counter: { text: "3" } },
+  { key: "headquarters", text: "Siedziba" },
+];
+
+/** A bar of tabs in a frame its tabs do not fit, which keeps the tab picked as a screen would. */
+function TabBarSample() {
+  const [chosen, setChosen] = useState("character");
+  return (
+    <div className="sample-narrow-tabs">
+      <ReactTabBar
+        onPanel
+        tabs={SAMPLE_TABS}
+        chosen={chosen}
+        onPick={setChosen}
+      />
+    </div>
+  );
+}
+
+/** The bar of tabs has a look of its own in the plain state alone; the rest belong to its tabs. */
+function tabBarSample(state: State): ReactNode {
+  if (state === "error") return reason(NOT_APPLYING.barError);
+  if (state === "empty") return reason(NOT_APPLYING.barEmpty);
+  if (state === "loading") return reason(NOT_APPLYING.barLoading);
+  if (state === "default") return <TabBarSample />;
+  return reason(NOT_APPLYING.barOfTabs);
+}
+
+/**
+ * A link drawn as the larger main button, such as the one that leads to the next screen, in each
+ * state: a link has no disabled state, and holds no value, an entry or a wait.
+ */
+function linkSample(state: State): ReactNode {
+  if (state === "error") return reason(NOT_APPLYING.linkError);
+  if (state === "empty") return reason(NOT_APPLYING.linkEmpty);
+  if (state === "disabled") return reason(NOT_APPLYING.linkDisabled);
+  if (state === "loading") return reason(NOT_APPLYING.linkLoading);
+  return (
+    <Forced state={state}>
+      <a className="button main large" href="#przycisk">
+        Wybierz mapę →
+      </a>
+    </Forced>
+  );
+}
+
+/**
+ * A collapser at the start of a made-up row, folded or open at the start; a click anywhere on the row,
+ * or the keyboard on the collapser, folds and unfolds it, as a screen does (D-500). In the phone layout
+ * the row holds its touch target.
+ */
+function CollapserSample({ state, open }: { state: State; open: boolean }) {
+  const [expanded, setExpanded] = useState(open);
+  return (
+    <Forced state={state}>
+      <div className="collapser-row" onClick={() => setExpanded(!expanded)}>
+        <ReactButton
+          kind="collapser"
+          label="Przykładowa sekcja"
+          expanded={expanded}
+        />
+        <span>Sekcja</span>
+      </div>
+    </Forced>
+  );
+}
+
+/** Why a state does not apply to a collapser, null where it does. */
+function collapserReason(state: State): ReactNode {
+  if (state === "disabled") return reason(NOT_APPLYING.collapserDisabled);
+  if (state === "error") return reason(NOT_APPLYING.collapserError);
+  if (state === "empty") return reason(NOT_APPLYING.collapserEmpty);
+  if (state === "loading") return reason(NOT_APPLYING.collapserLoading);
+  return null;
+}
+
+function collapserSample(open: boolean) {
+  return (state: State): ReactNode =>
+    collapserReason(state) ?? <CollapserSample state={state} open={open} />;
+}
+
+/**
+ * A collapser with its own touch field of 48 px, which a screen asks for where the row folds nothing,
+ * as the header of a rule group will: only the collapser folds (D-500).
+ */
+function OwnFieldSample({ state }: { state: State }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Forced state={state}>
+      <ReactButton
+        kind="collapser"
+        label="Przykładowa grupa"
+        expanded={expanded}
+        ownTouchField
+        onClick={() => setExpanded(!expanded)}
+      />
+    </Forced>
+  );
+}
+
+/**
+ * The switch of a setting in a state, on or off, keeping its setting in its own state as a screen
+ * would; disabled shows it unusable, with the knob where the setting puts it (D-501, D-40).
+ */
+function SwitchSample({ state, on }: { state: State; on: boolean }) {
+  const [held, setHeld] = useState(on);
+  return (
+    <Forced state={state}>
+      <ReactSwitch
+        label="Opisy"
+        on={held}
+        disabled={state === "disabled"}
+        onClick={() => setHeld(!held)}
+      />
+    </Forced>
+  );
+}
+
+function switchSample(on: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.switchError);
+    if (state === "empty") return reason(NOT_APPLYING.switchEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.switchLoading);
+    return <SwitchSample state={state} on={on} />;
   };
 }
 
@@ -233,13 +393,17 @@ const ITEM_TILE: TileFace = {
 };
 const SLOT_TILE: TileFace = { slotName: "Ręka główna" };
 
-/** The select list in a state; it keeps the position chosen in its own state, as a screen would. */
-function SelectListSample({ state }: { state: State }) {
+/**
+ * The select list in a state, of the plain size or the lower one of a dense place; it keeps the
+ * position chosen in its own state, as a screen would.
+ */
+function SelectListSample({ state, dense }: { state: State; dense: boolean }) {
   const [chosen, setChosen] = useState("first");
   return (
     <Forced state={state}>
       <ReactSelectList
         label="Lista wyboru"
+        dense={dense}
         options={
           state === "empty"
             ? []
@@ -258,10 +422,12 @@ function SelectListSample({ state }: { state: State }) {
   );
 }
 
-function selectListSample(state: State): ReactNode {
-  if (state === "error") return reason(NOT_APPLYING.listError);
-  if (state === "loading") return reason(NOT_APPLYING.listLoading);
-  return <SelectListSample state={state} />;
+function selectListSample(dense: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.listError);
+    if (state === "loading") return reason(NOT_APPLYING.listLoading);
+    return <SelectListSample state={state} dense={dense} />;
+  };
 }
 
 /**
@@ -346,9 +512,12 @@ function NumberFieldSample({ state }: { state: State }) {
 /**
  * The shared controls of D-44 and the pick cell of D-288, each with the maker of its samples, and
  * beside the button the looks other kinds of it have: the main button of D-274, the one that sends
- * a form and, as the kind `main`, the one that sends none, and the tab of D-276, which is the
- * button selected in its group drawn as a tab. The plain button of a judging, „Oceń na 12 ziarnach”
- * (D-329, D-439), has a row of its own: it waits for no server and still shows the loading state,
+ * a form and, as the kind `main`, the one that sends none, the action of a section of D-274, and the
+ * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
+ * counter, and the bar of tabs that scrolls sideways; after them the variants of size of the button and the select list, and the larger main
+ * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
+ * the switch of a setting of D-501, off and on, each disabled in its column of that state. The button of a judging, „Oceń na 12 ziarnach”
+ * (D-329, D-439), an action of a section (D-274) as on the card of a map, has a row of its own: it waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
  */
@@ -359,7 +528,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   [
     "Przycisk oceny",
-    buttonSample(JUDGE_BUTTON_TEXT, {}, [
+    buttonSample(JUDGE_BUTTON_TEXT, { kind: "action" }, [
       JUDGE_BUTTON_TEXT,
       JUDGING_WAITING_TEXT,
     ]),
@@ -374,6 +543,13 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   [
     "Przycisk główny poza formularzem",
     buttonSample("Wejdź", { kind: "main" }, NOT_APPLYING.mainLoading),
+  ],
+  [
+    "Akcja sekcji",
+    buttonSample("Kup", { kind: "action" }, [
+      JUDGE_BUTTON_TEXT,
+      JUDGING_WAITING_TEXT,
+    ]),
   ],
   [
     "Przycisk niszczący",
@@ -415,6 +591,80 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
       NOT_APPLYING.tabLoading,
     ),
   ],
+  [
+    "Zakładka z licznikiem",
+    buttonSample(
+      "Wiedza",
+      { kind: "tab", selected: false, counter: { text: "3" } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  [
+    "Zakładka z licznikiem, który zaprasza",
+    buttonSample(
+      "Postać",
+      { kind: "tab", selected: true, counter: { text: "2", invites: true } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  ["Pasek zakładek przewijany w bok", tabBarSample],
+  [
+    "Mały przycisk",
+    buttonSample("Usuń", { variant: "small" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Przycisk gęstego miejsca",
+    buttonSample("Pauza", { variant: "dense" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Przycisk tempa",
+    buttonSample(
+      "2×",
+      { variant: "pace", selected: true },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Przycisk z samym znakiem",
+    buttonSample("↑", { variant: "square" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "„✕” bloku nad ekranem",
+    buttonSample("✕", { variant: "close" }, NOT_APPLYING.buttonLoading),
+  ],
+  [
+    "Pigułka łącznika wybrana",
+    buttonSample(
+      "wszystkie",
+      { variant: "combiner-pill", selected: true },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Pigułka filtra",
+    buttonSample(
+      "Walka",
+      { variant: "filter-pill", selected: false },
+      NOT_APPLYING.buttonLoading,
+    ),
+  ],
+  [
+    "Przycisk główny większy",
+    buttonSample(
+      "Wejdź jako Ala →",
+      { kind: "main", variant: "large" },
+      NOT_APPLYING.mainLoading,
+    ),
+  ],
+  ["Odnośnik jako przycisk główny większy", linkSample],
+  ["Zwijak zwinięty", collapserSample(false)],
+  ["Zwijak otwarty", collapserSample(true)],
+  [
+    "Zwijak z własnym celem dotyku",
+    (state) => collapserReason(state) ?? <OwnFieldSample state={state} />,
+  ],
+  ["Przełącznik ustawienia wyłączony", switchSample(false)],
+  ["Przełącznik ustawienia włączony", switchSample(true)],
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
   ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],
@@ -433,7 +683,8 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     cellSample({ share: 0.7, fillRole: "satiety-fill" }),
   ],
   ["Komórka wiersza ciała ze skalą", cellSample({ scale: <SampleScale /> })],
-  ["Lista wyboru", selectListSample],
+  ["Lista wyboru", selectListSample(false)],
+  ["Lista wyboru gęstego miejsca", selectListSample(true)],
   [
     "Pole liczby",
     (state) =>

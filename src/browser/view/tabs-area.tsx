@@ -1,9 +1,9 @@
 /**
  * The area under the drawing of the screen of a map run, in React (D-311, D-338, D-343, D-344, D-346,
- * D-147, D-276, D-130, D-46, D-382, D-383): the tabs „Kronika” and „Teren” — shared buttons of the
- * kind `tab` in a container of the class `tabs` — and under the one picked either the chronicle or
- * the table of revealed tiles. The chronicle is a row of the seven filter buttons, shared buttons selected in
- * their group as the pace buttons are, and under it the list of the entries of the filter, newest
+ * D-147, D-276, D-130, D-46, D-382, D-383): the tabs „Kronika” and „Teren” — the shared bar of tabs,
+ * which stays at the top of the window — and under the one picked either the chronicle or the table
+ * of revealed tiles. The chronicle is a row of the seven filter buttons, shared buttons selected in
+ * their group as the pace buttons are, drawn as small rounded pills, and under it the list of the entries of the filter, newest
  * first, each row the game minute alone in a column and the entry's text in the role of its kind.
  * The paragraph of the last encounter stands among the entries at the place the chronicle memory
  * keeps for it, composed here from the `lastCombat` of the game state drawn, again only when that
@@ -27,12 +27,14 @@ import type {
 import type { ChronicleRole } from "./chronicle-entries.js";
 import { combatText } from "./combat-line.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactTabBar } from "./controls/react-tab-bar.js";
+import type { Tab } from "./controls/react-tab-bar.js";
 import { TileTable } from "./tile-table.js";
 
 /** The tabs in the order they stand, with their words (D-311). */
-const TABS: readonly (readonly [ChronicleTab, string])[] = [
-  ["chronicle", "Kronika"],
-  ["terrain", "Teren"],
+const TABS: readonly Tab<ChronicleTab>[] = [
+  { key: "chronicle", text: "Kronika" },
+  { key: "terrain", text: "Teren" },
 ];
 
 /** The filter buttons in the order they stand, with their words (D-343). */
@@ -166,6 +168,7 @@ const ChronicleView = memo(function ChronicleView({
           <ReactButton
             key={filter}
             text={text}
+            variant="filter-pill"
             selected={snapshot.filter === filter}
             onClick={() => chronicle.pickFilter(filter)}
           />
@@ -194,22 +197,19 @@ export function TabsArea({
   );
   return (
     <>
-      <div className="run-tabs-row tabs">
-        {TABS.map(([tab, text]) => (
-          <ReactButton
-            key={tab}
-            text={text}
-            kind="tab"
-            selected={snapshot.tab === tab}
-            onClick={() => {
-              if (tab === snapshot.tab) return;
-              // The table leaves, so the tile its row marked is no longer hovered.
-              onHover(null);
-              chronicle.pickTab(tab);
-            }}
-          />
-        ))}
-      </div>
+      <ReactTabBar
+        className="run-tabs-row"
+        dense
+        onPanel
+        tabs={TABS}
+        chosen={snapshot.tab}
+        onPick={(tab) => {
+          if (tab === snapshot.tab) return;
+          // The table leaves, so the tile its row marked is no longer hovered.
+          onHover(null);
+          chronicle.pickTab(tab);
+        }}
+      />
       {snapshot.tab === "chronicle" ? (
         <ChronicleView
           chronicle={chronicle}
@@ -217,7 +217,9 @@ export function TabsArea({
           combat={state.run?.lastCombat ?? null}
         />
       ) : (
-        <TileTable state={state} hovered={hovered} onHover={onHover} />
+        <div className="run-tabs-table">
+          <TileTable state={state} hovered={hovered} onHover={onHover} />
+        </div>
       )}
     </>
   );

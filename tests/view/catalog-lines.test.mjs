@@ -81,6 +81,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   assert.deepEqual(result.regions[1], {
     region: "Zbocze",
     header: "Zbocze · 0 z 6",
+    count: "· 0 z 6",
     rows: [
       {
         id: "slope",
@@ -148,7 +149,13 @@ test("the region's counter counts all fifteen maps of Las in the data, and only 
   assert.equal(result.view, "dokad");
   assert.equal(result.counter, "1 poznana · 0 rozwiązanych");
   assert.deepEqual(result.regions, [
-    { region: "Las", header: "Las · 0 z 15", rows: [edgeRow], solved: null },
+    {
+      region: "Las",
+      header: "Las · 0 z 15",
+      count: "· 0 z 15",
+      rows: [edgeRow],
+      solved: null,
+    },
   ]);
   assert.equal(result.none, null);
 });
@@ -170,6 +177,7 @@ test("a solved map folds under one row that counts it, the player folds and unfo
       .regions[0];
   const closed = region({});
   assert.equal(closed.header, "Las · 1 z 15");
+  assert.equal(closed.count, "· 1 z 15");
   assert.deepEqual(closed.rows, [forestRow]);
   assert.deepEqual(closed.solved, {
     text: "1 rozwiązana",
@@ -406,13 +414,25 @@ test("„Postęp” gives an empty place for each map not yet opened, and none w
   const result = catalogLines(input({ view: "postep", solvedMaps: [] }));
   assert.equal(result.counter, "0 rozwiązanych z 1 poznanej");
   assert.deepEqual(result.regions, [
-    { header: "Las · 0 z 15", rows: [edgeRow], empty: 14 },
+    {
+      region: "Las",
+      header: "Las · 0 z 15",
+      count: "· 0 z 15",
+      rows: [edgeRow],
+      empty: 14,
+    },
   ]);
   const searched = catalogLines(
     input({ view: "postep", solvedMaps: [], query: "skraj" }),
   );
   assert.deepEqual(searched.regions, [
-    { header: "Las · 0 z 15", rows: [edgeRow], empty: 0 },
+    {
+      region: "Las",
+      header: "Las · 0 z 15",
+      count: "· 0 z 15",
+      rows: [edgeRow],
+      empty: 0,
+    },
   ]);
 });
 
@@ -511,6 +531,14 @@ test("„Postęp” shows the three walls in their regions, each right after its
   assert.deepEqual(
     postep.regions.map((region) => region.header),
     ["Las · 9 z 15", "Zbocze · 1 z 6", "Pustkowie · 1 z 8"],
+  );
+  assert.deepEqual(
+    postep.regions.map((region) => [region.region, region.count]),
+    [
+      ["Las", "· 9 z 15"],
+      ["Zbocze", "· 1 z 6"],
+      ["Pustkowie", "· 1 z 8"],
+    ],
   );
   assert.deepEqual(
     postep.regions.map((region) => region.rows.map((row) => row.id)),

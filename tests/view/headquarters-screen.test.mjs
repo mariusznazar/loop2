@@ -180,38 +180,155 @@ test("the screen holds its heading Siedziba, then the sections „Drużyna” an
   });
 });
 
+// Catches the title left in the size of a panel's heading, a section drawn with no card or the cards
+// still inside one block, a card that lost its background, frame, corners or padding, and a section
+// heading that lost its size, its colour or its belt.
+test("the title Siedziba stands in the size of a title, and „Drużyna” and „Skrzynka” each in a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(1)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    const title = page.root.querySelector(".headquarters h2");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    const screenElement = page.root.querySelector(".headquarters");
+    assert.equal(
+      declared(screenElement, "background-color", "background"),
+      null,
+      "no block around the cards",
+    );
+    assert.match(declared(screenElement, "gap") ?? "", /var\(--space-l\)/);
+    const cards = all(page.root, ".card");
+    assert.deepEqual(
+      cards.map((card) => text(card, "h3")),
+      ["Drużyna", "Skrzynka 0/60"],
+    );
+    for (const card of cards) {
+      assert.equal(
+        declared(card, "background-color", "background"),
+        "var(--panel)",
+      );
+      assert.equal(
+        declared(card, "border"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+      const heading = card.firstElementChild;
+      assert.equal(heading.localName, "h3");
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+      assert.equal(
+        declared(heading, "border-left", "border"),
+        "var(--section-belt-width) solid var(--accent)",
+      );
+    }
+  });
+});
+
 // Catches the credits of the icons left off Siedziba, opened by default, standing above the last
-// part of the screen (D-27), or lost at a refresh of the game state.
-test("the folded section „Autorzy grafiki” stands last on the screen, whatever the team and the chest hold, and stays as the player left it", async () => {
+// part of the screen (D-27), a section that folds on the collapser alone, or lost at a refresh of the
+// game state.
+test("the folded section „Autorzy grafiki” stands last on the screen as the row of a collapser, whatever the team and the chest hold, folds on a click anywhere on its row, and stays as the player left it", async () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part"
+  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
   await withPage(async (page) => {
     const state = teamOf(1);
     const { screen } = await mount(page, propsOf(state));
     const screenElement = page.root.querySelector(".headquarters");
     const credits = () => screenElement.lastElementChild;
-    assert.equal(credits().localName, "details");
+    assert.ok(credits().classList.contains("credits-section"));
     assert.equal(
-      screenElement.querySelectorAll("details").length,
+      all(page.root, ".credits-section").length,
       1,
       "one section stands",
     );
-    assert.equal(text(credits(), "summary"), "Autorzy grafiki");
-    assert.equal(credits().open, false, "folded until the player opens it");
+    assert.equal(all(page.root, "details").length, 0, "no details element");
+    const row = credits().querySelector(".credits-row");
+    const collapser = row.querySelector("button.collapser");
+    const list = credits().querySelector("ul.credits");
+    assert.equal(row.textContent, "Autorzy grafiki");
+    assert.equal(collapser.getAttribute("aria-label"), "Autorzy grafiki");
+    assert.equal(collapser.getAttribute("aria-expanded"), "false", "folded");
+    assert.equal(collapser.getAttribute("aria-controls"), list.id);
+    assert.equal(list.hidden, true, "hidden until the player unfolds it");
     assert.ok(
       all(credits(), "li").length > 0,
-      "it holds the credit of each icon",
+      "it holds the credit of each icon while folded",
     );
 
+    // A click beside the collapser, on the caption, unfolds the section; the collapser's own click
+    // folds it once, bubbling to the row, which holds the one handler.
+    await press(row.querySelector(".credits-caption"));
+    assert.equal(collapser.getAttribute("aria-expanded"), "true");
+    assert.equal(list.hidden, false);
+    await press(collapser);
+    assert.equal(collapser.getAttribute("aria-expanded"), "false");
+    assert.equal(list.hidden, true);
+    await press(row);
+    assert.equal(list.hidden, false);
+
     const section = credits();
-    section.open = true;
     for (const next of [
       propsOf(withChest(createCharacter(state, "Ola").state, { stick: 1 })),
       propsOf({ ...state, awayReport: [reportLine(1, { minutes: 3 })] }),
     ]) {
       await inAct(() => screen.update(next));
       assert.equal(credits(), section, "the same section after a refresh");
-      assert.equal(section.open, true, "the player's opening is kept");
+      assert.equal(
+        collapser.getAttribute("aria-expanded"),
+        "true",
+        "the player's opening is kept",
+      );
+      assert.equal(list.hidden, false);
     }
+  });
+});
+
+// Catches the credits drawn as a card, set off by a belt or a line, in a colour or a size other than
+// the caption's of D-27, and a row that does not take `highlight` under the pointer (D-500).
+test("the row of „Autorzy grafiki” is no card and has no belt or line, its caption stands in text-secondary at the size of a detail, and the row takes highlight under the pointer", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note"
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(1)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    const section = page.root.querySelector(".credits-section");
+    const row = section.querySelector(".credits-row");
+    assert.equal(section.classList.contains("card"), false, "no card");
+    assert.equal(
+      all(section, ".section-heading").length,
+      0,
+      "no heading of a section",
+    );
+    for (const element of [section, row]) {
+      assert.equal(declared(element, "border-top", "border"), null, "no line");
+      assert.equal(declared(element, "border-left", "border"), null, "no belt");
+      assert.equal(
+        declared(element, "background-color", "background"),
+        null,
+        "no background at rest",
+      );
+    }
+    assert.equal(declared(section, "color"), "var(--text-secondary)");
+    assert.equal(declared(section, "font-size"), "var(--font-size-detail)");
+    const hovered = [...page.document.styleSheets[0].cssRules].find(
+      (rule) => rule.selectorText === ".collapser-row:hover",
+    );
+    assert.equal(
+      hovered.style.getPropertyValue("background"),
+      "var(--highlight)",
+    );
+    assert.ok(row.classList.contains("collapser-row"));
   });
 });
 
@@ -373,7 +490,7 @@ test("the resurrection line follows the clock's moment in the very same element,
 // reach the page's `stop` with the character's number, and the line of a stop missing after it (D-244,
 // D-245).
 test("a running earning loop shows its line with „Zatrzymaj”, which asks the page to stop that character; a stopped earning loop shows „W obozie” with its line under it", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
@@ -464,7 +581,7 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
 // section „Drużyna” of Siedziba").
 test("a card whose character's earning loop goes on has a frame in positive and the dot „●” beside its name; another card has its frame in control-border and no dot", async () => {
   // decision: D-39 "`positive` also stands as the frame of the card of a character on Siedziba, and as the dot „●” beside its name, while the earning loop of that character goes on; that frame is no frame at a text in the sense of D-279 and takes no colour from the text beside it."
-  // decision: D-42 "`control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches"
+  // decision: D-42 "`control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText().replaceAll(
@@ -784,7 +901,7 @@ const waiting = (practice, runPractice = {}) => ({
 // line with nothing waiting, a button that does not carry the name of its character, and one that opens
 // the screen Postać: it is a button of its own, not a link (D-280).
 test("practice waiting at an earning loop reads in its line in the card with „Odbierz” in `positive` beside it, and a line with none waiting has no button", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz”, which pays the practice waiting at an earning loop, is the plain button with its text in `positive`"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text and their frame in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz” is the plain button with its text in `positive` at rest and under the pointer (D-39)."
   // decision: D-39 "`positive` also stands as the text of the button „Odbierz”, which pays the practice waiting at an earning loop, at rest and under the pointer"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   // decision: D-246 "The practice waiting in a line is read from that character's earning loop whenever the report is drawn, so it always equals what „Odbierz” would pay at that moment, and after „Odbierz” it and the button are gone until the earning loop gathers more; the rest of the report lies in the game state, so it survives a reload, and a further return before „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning loop a death stopped opens it at any number of game minutes"
@@ -967,6 +1084,32 @@ test("„+ postać” at the end of the cards opens in its place the field of a 
   });
 });
 
+// Catches the button that sends the form of the open tile drawn as a plain button: the tile stands in
+// no `form` element, so the button takes the main kind of the shared button, while „Anuluj” beside it
+// stays the secondary action.
+test("„Załóż” of the open tile is the main button of its form, and „Anuluj” stays secondary", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  await withPage(async (page) => {
+    await mount(page, propsOf(teamOf(1)));
+    await press(addTile(page.root));
+    const open = page.root.querySelector(".team-add.open");
+    const create = buttonNamed(open, "Załóż");
+    assert.equal(create.className, "button main");
+    assert.equal(create.getAttribute("type"), "button");
+    assert.equal(
+      open.querySelectorAll(".button.main").length,
+      1,
+      "one main button to the form",
+    );
+    assert.equal(buttonNamed(open, "Anuluj").className, "button secondary");
+  });
+  await withPage(async (page) => {
+    await mount(page, propsOf(newGame()));
+    const create = buttonNamed(page.root, "Załóż");
+    assert.equal(create.className, "button main", "also in an empty team");
+  });
+});
+
 // Catches a tile that „Anuluj” or Escape leaves open, a text kept in a field opened again, a character
 // created by them, and the focus left on the page once the field is gone (styleguide, "Focus does not
 // fall to the page"): the closed „+ postać” in the field's place takes it.
@@ -1103,10 +1246,10 @@ const campMembers = (root) => all(root, ".camp .camp-member");
 const sentInto = (state, id) =>
   send(state, { mapId: "forest", characterId: id }, NOW).state;
 
-// Catches the band standing inside the screen's panel (narrower than the content, with its padding), under
+// Catches the band standing inside the box of the title and the cards, under
 // the heading „Siedziba” instead of over it (D-272), or the sections under it changed by the band: the
-// text of the screen is the text of its panel, so the band adds none.
-test("the picture band stands over the panel of the screen, the heading under it, and adds no text", async () => {
+// text of the screen is the text of that box, so the band adds none.
+test("the picture band stands over the title and the cards of the screen and adds no text", async () => {
   // decision: D-389 "The picture band at the top of Siedziba stands across the content"
   // decision: D-389 "The picture band moves as the scene does"
   // decision: D-272 "A picture of the game stands behind the login card"
@@ -1254,16 +1397,16 @@ test("nothing on the screen sends a character or leads to the screen Mapy", asyn
           (button) => button.getAttribute("aria-label") ?? button.textContent,
         )
         .sort(),
-      ["+ postać", "Zamknij", "Zatrzymaj: Ola"],
+      ["+ postać", "Autorzy grafiki", "Zamknij", "Zatrzymaj: Ola"],
     );
     // The links of the folded section of credits lead outside the game, not to a screen of the game.
     assert.deepEqual(
-      all(page.root, ".headquarters > :not(details) a").map((link) =>
+      all(page.root, ".headquarters > :not(.credits-section) a").map((link) =>
         link.getAttribute("href"),
       ),
       ["#/postac/1", "#/postac/2"],
     );
-    const words = all(page.root, ".headquarters > :not(details)")
+    const words = all(page.root, ".headquarters > :not(.credits-section)")
       .map((part) => part.textContent)
       .join(" ");
     for (const word of [

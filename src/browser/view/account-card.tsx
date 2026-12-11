@@ -1,5 +1,5 @@
 /**
- * The login card (D-96), the exemplar of a screen in React (D-36): one panel with the game's name,
+ * The login card (D-96), the exemplar of a screen in React (D-36): one card (styles.css, `.card`) with the game's name,
  * one sentence about it, the page's one sentence (D-261), the form of the state it stands in and
  * the folded credits. Its four states (D-259) are „Zaloguj się” and „Załóż konto”, between which
  * a switch moves, „Nie pamiętam hasła” and „Ustaw nowe hasło”, the form of a password-reset link
@@ -43,6 +43,8 @@ import {
   RESET_REQUESTED_SENTENCE,
 } from "./account-rules.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactTabBar } from "./controls/react-tab-bar.js";
+import type { Tab } from "./controls/react-tab-bar.js";
 import {
   FORM_WARNING,
   ReactFormNote,
@@ -108,6 +110,12 @@ export type AccountCard = {
 
 /** A state of the card with the switch, or the one it opens through „Nie pamiętam hasła”. */
 type CardState = "login" | "register" | "request";
+
+/** The two states the switch moves between, as its tabs, in the order they stand. */
+const SWITCH_TABS: readonly Tab<CardState>[] = [
+  { key: "login", text: "Zaloguj się" },
+  { key: "register", text: "Załóż konto" },
+];
 
 /** The control the player sent a form from, for focus to come back to. */
 type FormOrigin = HTMLElement | null;
@@ -616,31 +624,19 @@ function Card({
   const hasSwitch = reset === null && state !== "request";
 
   return (
-    <div className="account-card">
+    <div className="account-card card">
       <h1>{ABOUT.name}</h1>
       <p className="account-card-about">{ABOUT.sentence}</p>
       {sentence === null ? null : <PageSentence notice={sentence} />}
       {hasSwitch ? (
-        <div className="account-card-switch tabs">
-          <ReactButton
-            text="Zaloguj się"
-            kind="tab"
-            selected={state === "login"}
-            disabled={lock.locked}
-            onClick={() => {
-              open("login");
-            }}
-          />
-          <ReactButton
-            text="Załóż konto"
-            kind="tab"
-            selected={state === "register"}
-            disabled={lock.locked}
-            onClick={() => {
-              open("register");
-            }}
-          />
-        </div>
+        <ReactTabBar
+          className="account-card-switch"
+          onPanel
+          tabs={SWITCH_TABS}
+          chosen={state}
+          disabled={lock.locked}
+          onPick={open}
+        />
       ) : null}
       {reset !== null ? (
         <ResetForm {...forms} reset={reset} />
@@ -668,12 +664,12 @@ function Card({
 }
 
 /**
- * The sentence of the failure alone, in a panel of the card's width: what stands in the card's
+ * The sentence of the failure alone, in a card of the card's width: what stands in the card's
  * place when React has taken the card down (D-323, D-262).
  */
 function createFailureCard(): HTMLElement {
   const element = document.createElement("div");
-  element.className = "account-card-failure";
+  element.className = "account-card-failure card";
   const sentence = document.createElement(FORM_WARNING.tag);
   sentence.className = FORM_WARNING.className;
   sentence.setAttribute("role", FORM_WARNING.role);

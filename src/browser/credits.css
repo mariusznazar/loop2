@@ -1,68 +1,58 @@
 /*
- * The stylesheet of the folded credits (D-421), which the login card and Siedziba both show: the
- * section set off by a line, its summary and the list of the credits, with the rules that name
- * `.account-card` or `.headquarters` beside `.credits`. The page links it after styles.css, and it
- * reads each value of appearance from the design tokens of tokens.css by var(--…).
+ * The stylesheet of the folded credits (D-421), which the login card and Siedziba both show: the section
+ * of credits, the row of the shared collapser (D-500) with its caption „Autorzy grafiki”, and the list
+ * of the credits that the collapser unfolds, with the rules that name `.account-card` or `.headquarters`
+ * beside `.credits-section`. The page links it after styles.css, and it reads each value of appearance
+ * from the design tokens of tokens.css by var(--…).
  */
 
 /*
- * The folded credits, last in the card and last on Siedziba, set off by a line: an addition in
- * `text-secondary` (D-27).
+ * The section: no card, no belt, no heading of a section and no line above it, as the link at the foot of
+ * Siedziba in the mockup is. Its caption and the list are an addition in `text-secondary` in the size of
+ * a detail (D-27, D-40). It stands last in the card and last on Siedziba, and the space above it is
+ * what the mockup gives that link beside the gap of the cards.
  */
-.account-card details,
-.headquarters details {
-  margin-top: var(--space-l);
-  padding-top: var(--space-m);
-  border-top: var(--frame-width) solid var(--divider);
+.credits-section {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
 
-.account-card summary,
-.headquarters summary {
-  cursor: pointer;
+.account-card .credits-section,
+.headquarters .credits-section {
+  margin-top: var(--space-l);
 }
 
-.account-card .credits,
-.headquarters .credits {
-  margin-top: var(--space-s);
+/*
+ * The row that folds the section and unfolds it: the shared collapser at its start and the caption beside
+ * it; the row, of the class `collapser-row` (styles.css), takes `highlight` under the pointer and folds
+ * on a click anywhere on it. The row keeps 4 px of padding round the collapser, with its corners rounded
+ * as a control's, and the list stands level with the collapser, so nothing of the section reaches over
+ * the edges of the content; its touch target in the phone layout is the minimum the shared rule of
+ * `.collapser-row` gives it, counted with its paddings.
+ */
+.credits-row {
+  box-sizing: border-box;
+  padding: var(--space-xs);
+  border-radius: var(--radius-control);
 }
 
-/* A row of the credits wraps, so a gap tells one icon's row from the next. */
-.account-card .credits li + li,
-.headquarters .credits li + li {
-  margin-top: var(--space-xs);
-}
-
+/* The list of the credits, hidden while the section stands folded by its attribute `hidden`. */
 .credits {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.credits a {
-  color: inherit;
+.credits-section .credits {
+  margin-top: var(--space-s);
+  padding-inline: var(--space-xs);
 }
 
-/*
- * The phone layout (D-396, styleguide rule "Everything is done by touch, and every control holds the
- * touch target"): the summary „Autorzy grafiki” is a control of its own, the one that opens the section,
- * so it holds the minimum of the touch target, `--touch-target-min`, high and wide; the links inside the
- * rows of the credits are links inside running sentences and keep their size. The target grows by
- * padding above and below the line, which half of what the minimum leaves over the line takes each, so
- * the text stands in the middle of the target; the section's own top padding is not needed with it.
- */
-@media (width < 1280px) {
-  .account-card details,
-  .headquarters details {
-    padding-top: 0;
-  }
+/* A row of the credits wraps, so a gap tells one icon's row from the next. */
+.credits li + li {
+  margin-top: var(--space-xs);
+}
 
-  .account-card summary,
-  .headquarters summary {
-    box-sizing: border-box;
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
-    padding-block: calc((var(--touch-target-min) - 1lh) / 2);
-  }
+.credits a {
+  color: inherit;
 }

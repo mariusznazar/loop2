@@ -16,12 +16,12 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["highlight", "tło"],
   ["rule-winning", "tło"],
   ["rule-running", "tło"],
-  ["hint", "tło"],
   ["divider", "inne"],
   ["control-border", "inne"],
+  ["accent", "inne"],
+  ["on-accent", "inne"],
   ["selected", "inne"],
   ["condition-unmet", "inne"],
-  ["window-frame", "inne"],
   ["text-strong", "tekst"],
   ["text", "tekst"],
   ["text-secondary", "tekst"],
@@ -46,7 +46,7 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["warming-frame", "inne"],
 ];
 
-/** The six roles of the kind background, on which every role of the kind text stands. */
+/** The five roles of the kind background, on which every role of the kind text stands. */
 const SURFACES = ROLES.filter(([, kind]) => kind === "tło").map(
   ([name]) => name,
 );

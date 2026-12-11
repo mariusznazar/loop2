@@ -4,8 +4,9 @@
  * group, and under them the regions with their counters and the rows of the maps, drawn from the pure
  * lines of `catalog-lines.ts`. Each row is a link to `#/mapy/{map}` with the state circle at its left,
  * the name, the facts of the map and the icons of its attackers; the row of the picked map is marked
- * filled with a bar at its left. In „Dokąd” the solved maps of a region stand folded under one row that unfolds them,
- * and in „Postęp” a map not yet opened stands as an empty place with no name.
+ * filled with a bar at its left. In „Dokąd” the solved maps of a region stand folded under one row with the
+ * collapser at its start (D-500), which unfolds them, and in „Postęp” a map not yet opened stands as an empty
+ * place with no name. The header of a region is the heading of a section (D-499).
  *
  * The view, the typed text and the regions the player unfolded, and those whose matches of a search the
  * player folded, are the state of this component, so they live as long as the screen does and no
@@ -146,7 +147,11 @@ function ResourceRowItem({ row }: { row: CatalogResourceRow }) {
   );
 }
 
-/** A region of „Dokąd”: the open maps, then the solved ones folded under one row that unfolds them. */
+/**
+ * A region of „Dokąd”: the open maps, then the solved ones folded under one row that unfolds them. The whole
+ * row folds and unfolds, so the click of its collapser reaches the row, which holds the one handler; the
+ * words of the row are the collapser's name too.
+ */
 function DokadGroup({
   region,
   onToggle,
@@ -157,19 +162,26 @@ function DokadGroup({
   const { solved } = region;
   return (
     <section className="maps-catalog-region">
-      <h3 className="maps-catalog-region-header">{region.header}</h3>
+      <h3 className="maps-catalog-region-header section-heading">
+        {region.region}{" "}
+        <span className="maps-catalog-region-count">{region.count}</span>
+      </h3>
       <ul className="maps-list-items" aria-label={region.header}>
         {region.rows.map((row) => (
           <MapRowItem key={row.id} row={row} />
         ))}
         {solved === null ? null : (
           <>
-            <li className="maps-catalog-fold">
+            <li
+              className="maps-catalog-fold collapser-row"
+              onClick={() => onToggle(region.region)}
+            >
               <ReactButton
-                text={`${solved.expanded ? "▾" : "▸"} ${solved.text}`}
+                kind="collapser"
+                label={solved.text}
                 expanded={solved.expanded}
-                onClick={() => onToggle(region.region)}
               />
+              <span>{solved.text}</span>
             </li>
             {solved.expanded
               ? solved.rows.map((row) => <MapRowItem key={row.id} row={row} />)
@@ -185,7 +197,10 @@ function DokadGroup({
 function PostepGroup({ region }: { region: PostepRegion }) {
   return (
     <section className="maps-catalog-region">
-      <h3 className="maps-catalog-region-header">{region.header}</h3>
+      <h3 className="maps-catalog-region-header section-heading">
+        {region.region}{" "}
+        <span className="maps-catalog-region-count">{region.count}</span>
+      </h3>
       <ul className="maps-list-items" aria-label={region.header}>
         {region.rows.map((row) => (
           <MapRowItem key={row.id} row={row} />
@@ -208,7 +223,7 @@ function PostepGroup({ region }: { region: PostepRegion }) {
 function ResourceGroupItem({ group }: { group: ResourceGroup }) {
   return (
     <section className="maps-catalog-region">
-      <h3 className="maps-catalog-region-header">
+      <h3 className="maps-catalog-region-header section-heading">
         <IconMask name={group.icon} />
         <span className="maps-catalog-group-name">{group.name}</span>
         <span className="maps-catalog-group-count">{group.count}</span>

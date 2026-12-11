@@ -326,7 +326,7 @@ function ProgramListView({
             }
             inputRef={nameInput}
           />
-          <ReactButton text="Zapisz" onClick={save} />
+          <ReactButton text="Zapisz" kind="main" onClick={save} />
         </div>
       )}
     </div>

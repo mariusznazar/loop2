@@ -25,6 +25,9 @@ import {
 import { ReactPickCell } from "../../dist/browser/view/controls/react-pick-cell.js";
 import { ReactSelectList } from "../../dist/browser/view/controls/react-select-list.js";
 import { ReactNumberField } from "../../dist/browser/view/controls/react-number-field.js";
+import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
+import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
+import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
 import { readTripCount } from "../../dist/browser/view/trip-editor.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -146,6 +149,13 @@ const KIND_CASES = [
     kind: "dashed",
     text: "+ postać",
     expectedClass: "button dashed",
+  },
+  {
+    name: "an action of a section",
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    kind: "action",
+    text: "Kup",
+    expectedClass: "button action",
   },
 ];
 
@@ -392,6 +402,11 @@ const LOCKED_CASES = [
     name: "a main button",
     props: { text: "Wejdź", kind: "main" },
     expected: { type: "button", class: "button main" },
+  },
+  {
+    name: "an action of a section",
+    props: { text: "Kup", kind: "action" },
+    expected: { type: "button", class: "button action" },
   },
   {
     name: "a tab selected in its group",
@@ -1312,6 +1327,526 @@ test("in the phone layout a tile is at least --touch-target-min wide and high", 
       "min-width": "var(--touch-target-min)",
       "min-height": "var(--touch-target-min)",
     });
+  });
+});
+
+// --- the three levels, the tab and the variants of size ----------------------------------------
+
+/** The blocks of the phone layout (D-396). */
+const PHONE = "(width < 1280px)";
+
+/** How specific a selector is, as a number the cascade compares: ids, then classes, then elements. */
+function specificity(selector) {
+  const count = (pattern) => (selector.match(pattern) ?? []).length;
+  const ids = count(/#[\w-]+/g);
+  const classes = count(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:|not\b)[\w-]+/g);
+  const elements = count(/(^|[\s>+~(])[a-z][\w-]*/g);
+  return ids * 10000 + classes * 100 + elements;
+}
+
+/**
+ * The value the stylesheets give `element` as the first of `properties` a rule holds, by the order of
+ * the cascade and the specificity of the selectors, over the plain rules and the blocks of `medias`.
+ * The rules are read from the sheet, since jsdom applies no block of a media feature and drops a
+ * shorthand that holds `var()` from its computed style.
+ */
+function resolved(document, element, properties, medias = []) {
+  const rules = [...document.styleSheets[0].cssRules].flatMap((rule) => {
+    if (rule.media === undefined) return [rule];
+    return medias.includes(rule.media.mediaText) ? [...rule.cssRules] : [];
+  });
+  let best = null;
+  for (const rule of rules) {
+    if (rule.selectorText === undefined) continue;
+    // A list of selectors splits at the commas outside brackets, which `:not(a, b)` holds inside.
+    const matching = rule.selectorText
+      .split(/,(?![^()]*\))/)
+      .map((part) => part.trim())
+      .filter((part) => element.matches(part));
+    if (matching.length === 0) continue;
+    const weight = Math.max(...matching.map(specificity));
+    const property = properties.find(
+      (each) => rule.style.getPropertyValue(each) !== "",
+    );
+    if (property === undefined || (best !== null && weight < best.weight))
+      continue;
+    best = { weight, value: rule.style.getPropertyValue(property) };
+  }
+  return best === null ? null : best.value;
+}
+
+/** The roles and lines a level of a button or a tab shows, as the stylesheets give them. */
+function lookOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    colour: read("color"),
+    fill: read("background-color", "background"),
+    frame: read("border-color", "border"),
+    weight: read("font-weight"),
+    underline: read("text-decoration"),
+    inside: read("box-shadow"),
+  };
+}
+
+/** The frame the base rule of the shared controls gives, as its shorthand is read. */
+const BASE_FRAME = "var(--frame-width) solid var(--control-border)";
+
+/**
+ * A page with the game's stylesheets, `:hover` and `:active` written as the classes `is-hovered` and
+ * `is-pressed`, which jsdom can match, and a function that draws a button of the given props in it.
+ */
+async function withStyledPage(run) {
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = stylesheetWithPointerClass().replaceAll(
+      ":active",
+      ".is-pressed",
+    );
+    document.head.append(style);
+    const button = async (props) =>
+      drawnElement(
+        await drawn(document, createElement(ReactButton, { ...props })),
+      );
+    await run({ document, button });
+  });
+}
+
+const MAIN_BUTTONS = [
+  ["a button that sends its form", { text: "Zaloguj się", submit: true }],
+  ["a button of the kind main", { text: "Wejdź", kind: "main" }],
+];
+
+for (const [name, props] of MAIN_BUTTONS) {
+  // Breaks: a main button with no fill, its text in a role of the plain button; one whose fill is
+  // swallowed by the background `highlight` under the pointer, whose `on-accent` text then holds about
+  // 1.2:1; one that shows nothing of the pointer or of the press.
+  test(`${name} is filled with accent, underlines its text under the pointer and draws a frame inside the fill when pressed`, async () => {
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    await withStyledPage(async ({ document, button }) => {
+      const main = await button(props);
+      const atRest = {
+        colour: "var(--on-accent)",
+        fill: "var(--accent)",
+        frame: "var(--accent)",
+        weight: "var(--font-weight-emphasis)",
+        underline: null,
+        inside: null,
+      };
+      assert.deepEqual(lookOf(document, main), atRest);
+      main.classList.add("is-hovered");
+      const hovered = { ...atRest, underline: "underline" };
+      assert.deepEqual(lookOf(document, main), hovered, "under the pointer");
+      main.classList.add("is-pressed");
+      assert.deepEqual(
+        lookOf(document, main),
+        { ...hovered, inside: "inset 0 0 0 var(--frame-width) currentColor" },
+        "pressed",
+      );
+    });
+  });
+
+  // Breaks: the rule that clears the background under the pointer on a device that cannot hover
+  // reaching the fill, so the last tapped main button turns dark on dark; or the underline staying.
+  test(`on a device whose pointer cannot hover ${name} under the pointer keeps its fill and shows no underline`, async () => {
+    // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+    await withStyledPage(async ({ document, button }) => {
+      const main = await button(props);
+      main.classList.add("is-hovered");
+      const look = lookOf(document, main, [PHONE, TOUCH]);
+      assert.equal(look.fill, "var(--accent)");
+      assert.equal(look.underline, "none");
+    });
+  });
+}
+
+// Breaks: an action of a section filled like the main button, framed in the plain button's frame, or
+// with no answer to the pointer.
+test("an action of a section has its text in accent and its frame in the colour of that text, with no fill, and takes highlight under the pointer", async () => {
+  // decision: D-274 "A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it."
+  await withStyledPage(async ({ document, button }) => {
+    const action = await button({ text: "Kup", kind: "action" });
+    const atRest = {
+      colour: "var(--accent)",
+      fill: "transparent",
+      frame: "currentcolor",
+      weight: "inherit",
+      underline: null,
+      inside: null,
+    };
+    assert.deepEqual(lookOf(document, action), atRest);
+    action.classList.add("is-hovered");
+    assert.deepEqual(lookOf(document, action), {
+      ...atRest,
+      fill: "var(--highlight)",
+    });
+  });
+});
+
+// Breaks: a disabled main button that keeps its amber fill, or a disabled action that keeps its
+// accent, so what cannot be used says that here the player acts; a disabled destructive button whose
+// frame stays red or takes the grey of its text.
+const DISABLED_CASES = [
+  ["a main button that sends its form", { text: "Zaloguj się", submit: true }],
+  ["a main button of the kind main", { text: "Wejdź", kind: "main" }],
+  ["an action of a section", { text: "Kup", kind: "action" }],
+  ["a destructive button", { text: "Usuń", kind: "destructive" }],
+];
+
+for (const [name, props] of DISABLED_CASES) {
+  test(`${name} that is disabled looks as every disabled button does, under the pointer too`, async () => {
+    // decision: D-274 "A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279)."
+    await withStyledPage(async ({ document, button }) => {
+      const locked = await button({ ...props, disabled: true });
+      locked.classList.add("is-hovered", "is-pressed");
+      const look = lookOf(document, locked);
+      assert.equal(look.colour, "var(--text-disabled)");
+      assert.ok(
+        [null, "transparent"].includes(look.fill),
+        `no fill: ${look.fill}`,
+      );
+      assert.ok(
+        [BASE_FRAME, "var(--control-border)"].includes(look.frame),
+        `the frame in control-border: ${look.frame}`,
+      );
+      // „inherit” is what the shorthand `font: inherit` of the controls gives: the weight of the text.
+      assert.ok(
+        ["inherit", "var(--font-weight-body)"].includes(look.weight),
+        `the normal weight: ${look.weight}`,
+      );
+      assert.equal(look.underline, null);
+      assert.equal(look.inside, null);
+    });
+  });
+}
+
+// Breaks: a destructive button framed in `control-border`, so only its words are red.
+test("a destructive button has its frame in the colour of its text, danger, at rest and under the pointer", async () => {
+  // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-44), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
+  await withStyledPage(async ({ document, button }) => {
+    const destructive = await button({ text: "Usuń", kind: "destructive" });
+    for (const pointer of [false, true]) {
+      destructive.classList.toggle("is-hovered", pointer);
+      const look = lookOf(document, destructive);
+      assert.equal(look.colour, "var(--danger)");
+      assert.equal(look.frame, "currentcolor");
+    }
+  });
+});
+
+// Breaks: the line of the chosen tab in `selected`, which means a value chosen in a setting; an
+// unchosen tab in the grey of labels; a value chosen in a setting moved to the accent with the tab.
+test("the chosen tab has its text in text-strong and its line in accent, an unchosen one its text in text-secondary, and a button selected in its group keeps its frame in selected", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom"
+  await withStyledPage(async ({ document, button }) => {
+    const chosen = lookOf(
+      document,
+      await button({ text: "Kronika", kind: "tab", selected: true }),
+    );
+    assert.equal(chosen.colour, "var(--text-strong)");
+    assert.equal(chosen.frame, "var(--accent)");
+    const other = lookOf(
+      document,
+      await button({ text: "Teren", kind: "tab", selected: false }),
+    );
+    assert.equal(other.colour, "var(--text-secondary)");
+    assert.equal(other.frame, "transparent");
+    const value = lookOf(
+      document,
+      await button({ text: "1×", selected: true }),
+    );
+    assert.equal(value.colour, "var(--text-strong)");
+    assert.equal(value.frame, "var(--selected)");
+  });
+});
+
+// Breaks: a counter run into the name of its tab, one that stays grey while it invites, or one that
+// keeps its colour on a tab that waits.
+test("a tab holds its counter under its name, in text-label, in accent while it invites and in text-disabled while the tab is locked", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act"
+  await withStyledPage(async ({ document, button }) => {
+    const tab = (extra) =>
+      button({ text: "Wiedza", kind: "tab", selected: false, ...extra });
+    const counted = await tab({ counter: { text: "3" } });
+    assert.equal(counted.textContent, "Wiedza 3", "the counter reads apart");
+    const colour = (element) =>
+      resolved(document, element.querySelector(".tab-counter"), ["color"]);
+    assert.equal(colour(counted), "var(--text-label)");
+    assert.equal(
+      resolved(document, counted.querySelector(".tab-counter"), ["display"]),
+      "block",
+    );
+    assert.equal(
+      colour(await tab({ counter: { text: "3", invites: true } })),
+      "var(--accent)",
+    );
+    assert.equal(
+      colour(
+        await tab({ counter: { text: "3", invites: true }, disabled: true }),
+      ),
+      "var(--text-disabled)",
+    );
+    assert.equal((await tab({})).querySelector(".tab-counter"), null);
+  });
+});
+
+/** The sizes the stylesheets give `element`, in the computer layout or, given its blocks, the phone's. */
+function sizeOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    height: read("min-height"),
+    width: read("min-width", "width"),
+    block: read("padding-top", "padding-block", "padding"),
+    side: read("padding-left", "padding-inline", "padding"),
+    font: read("font-size"),
+    radius: read("border-radius"),
+  };
+}
+
+/** The sizes of the plain button in the computer layout. */
+const BUTTON_SIZE = {
+  height: "var(--control-height)",
+  width: null,
+  block: "var(--space-2xs) var(--space-l)",
+  side: "var(--space-2xs) var(--space-l)",
+  font: "var(--font-size-body)",
+  radius: "var(--radius-control)",
+};
+
+// Each variant of size, with what it changes of the plain button in the computer layout, and with
+// what holds of its height in the phone layout. Breaks: a variant whose class the button does not
+// draw or no rule reads, so the place that takes it stays at 40 px; one whose rule overrides the
+// touch target of the phone layout (D-396).
+const VARIANT_CASES = [
+  {
+    variant: "small",
+    computer: {
+      height: "var(--control-height-small)",
+      side: "var(--button-padding-small)",
+      font: "var(--font-size-detail)",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "dense",
+    computer: { side: "var(--button-padding-dense)" },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "square",
+    computer: {
+      height: "var(--control-height-small)",
+      width: "var(--control-height-small)",
+      block: "0px",
+      side: "0px",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "close",
+    computer: { side: "0px", width: "var(--control-height)" },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "combiner-pill",
+    computer: {
+      height: "0px",
+      block: "var(--pill-padding-block) var(--pill-padding-inline)",
+      side: "var(--pill-padding-block) var(--pill-padding-inline)",
+      font: "var(--font-size-pill)",
+      radius: "1lh",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "filter-pill",
+    computer: {
+      height: "0px",
+      block: "var(--space-2xs) var(--pill-padding-inline)",
+      side: "var(--space-2xs) var(--pill-padding-inline)",
+      font: "var(--font-size-pill)",
+      radius: "1lh",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "pace",
+    computer: {
+      height: "var(--pace-height)",
+      side: "var(--button-padding-dense)",
+      font: "var(--font-size-detail)",
+    },
+    phone: "var(--touch-target-min)",
+  },
+  {
+    variant: "large",
+    computer: {
+      height: "var(--control-height-large)",
+      font: "var(--font-size-button-large)",
+    },
+    phone: "var(--control-height-large)",
+  },
+];
+
+for (const { variant, computer, phone } of VARIANT_CASES) {
+  test(`a button of the variant ${variant} carries its class and takes its sizes, and holds its height in the phone layout`, async () => {
+    // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+    await withStyledPage(async ({ document, button }) => {
+      const sized = await button({ text: "✕", variant });
+      assert.deepEqual(attributesOf(sized), {
+        type: "button",
+        class: `button ${variant}`,
+      });
+      assert.deepEqual(sizeOf(document, sized), {
+        ...BUTTON_SIZE,
+        ...computer,
+      });
+      const touched = sizeOf(document, sized, [PHONE]);
+      assert.equal(touched.height, phone);
+    });
+  });
+}
+
+test("the plain button is 40 px high by its token in the computer layout and holds the touch target in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document, button }) => {
+    const plain = await button({ text: "Anuluj" });
+    assert.deepEqual(sizeOf(document, plain), BUTTON_SIZE);
+    const touched = sizeOf(document, plain, [PHONE]);
+    assert.equal(touched.height, "var(--touch-target-min)");
+    assert.equal(touched.width, "var(--touch-target-min)");
+  });
+});
+
+// Breaks: the „✕” of a block over the screen drawn in a frame, or the pill kept small on a phone with
+// its round shape instead of becoming a button.
+test("the close variant has no frame, and a pill takes the corners of a button in the phone layout", async () => {
+  await withStyledPage(async ({ document, button }) => {
+    const close = await button({ text: "✕", variant: "close" });
+    assert.equal(resolved(document, close, ["border-width"]), "0px");
+    for (const variant of ["combiner-pill", "filter-pill"]) {
+      const pill = await button({ text: "wszystkie", variant });
+      assert.equal(
+        sizeOf(document, pill, [PHONE]).radius,
+        "var(--radius-control)",
+        variant,
+      );
+    }
+  });
+});
+
+// Breaks: the „✕” of a block over the screen left as wide as its sign, about 12 px, so that a pointer
+// misses it, or given the width of the computer layout in the phone layout, under the touch target.
+test("the close variant is at least as wide as it is high: 40 px in the computer layout, 48 px in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document, button }) => {
+    const close = await button({ text: "✕", variant: "close" });
+    const computer = sizeOf(document, close);
+    assert.equal(computer.height, "var(--control-height)");
+    assert.equal(computer.width, "var(--control-height)");
+    const phone = sizeOf(document, close, [PHONE]);
+    assert.equal(phone.height, "var(--touch-target-min)");
+    assert.equal(phone.width, "var(--touch-target-min)");
+  });
+});
+
+// Breaks: a link that carries the classes of the larger main button and draws as an underlined
+// inline link, its text at the top of the box.
+test("a link with the classes of the larger main button is drawn as that button, its text in the middle and not underlined at rest", async () => {
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447)"
+  await withStyledPage(async ({ document }) => {
+    const link = document.createElement("a");
+    link.href = "#/mapy";
+    link.className = "button main large";
+    document.body.append(link);
+    assert.deepEqual(lookOf(document, link), {
+      colour: "var(--on-accent)",
+      fill: "var(--accent)",
+      frame: "var(--accent)",
+      weight: "var(--font-weight-emphasis)",
+      underline: "none",
+      inside: null,
+    });
+    assert.equal(sizeOf(document, link).height, "var(--control-height-large)");
+    for (const [property, expected] of [
+      ["display", "inline-flex"],
+      ["align-items", "center"],
+      ["justify-content", "center"],
+    ]) {
+      assert.equal(resolved(document, link, [property]), expected, property);
+    }
+    link.classList.add("is-hovered");
+    assert.equal(lookOf(document, link).underline, "underline");
+  });
+});
+
+// Breaks: fields lower than the buttons beside them, a dense list that stays at 40 px or drops under
+// the touch target, and a number field or a pick cell given the height of a button in place of its
+// own paddings.
+test("the fields take the sizes of a button, a dense list is lower, and a number field and a pick cell take their own paddings", async () => {
+  await withStyledPage(async ({ document }) => {
+    const first = async (element, selector) =>
+      (await drawn(document, element)).container.querySelector(selector);
+    const field = await first(
+      createElement(ReactTextField, { label: "Adres e-mail" }),
+      "input",
+    );
+    const list = await first(
+      createElement(ReactSelectList, { label: "Program:" }),
+      "select",
+    );
+    const dense = await first(
+      createElement(ReactSelectList, { label: "Program:", dense: true }),
+      "select",
+    );
+    const number = await first(rangeField(1, []), "input");
+    const cell = await first(
+      createElement(ReactPickCell, { text: PICK_TEXT }),
+      "button",
+    );
+    assert.equal(dense.getAttribute("class"), "select-list dense");
+    const sizes = (element, medias) => {
+      const { height, side, radius } = sizeOf(document, element, medias);
+      return { height, side, radius };
+    };
+    const base = {
+      height: "var(--control-height)",
+      side: "var(--space-2xs) var(--space-l)",
+      radius: "var(--radius-control)",
+    };
+    assert.deepEqual(sizes(field), base, "text field");
+    assert.deepEqual(sizes(list), base, "select list");
+    assert.deepEqual(
+      sizes(dense),
+      { ...base, height: "var(--select-height-dense)" },
+      "dense list",
+    );
+    assert.deepEqual(
+      sizes(number),
+      {
+        ...base,
+        height: "0px",
+        side: "var(--number-padding-block) var(--number-padding-inline)",
+      },
+      "number field",
+    );
+    assert.deepEqual(
+      sizes(cell),
+      {
+        ...base,
+        height: "0px",
+        side: "var(--pick-padding-block) var(--pick-padding-inline)",
+      },
+      "pick cell",
+    );
+    for (const element of [field, list, dense, number, cell]) {
+      assert.equal(
+        sizes(element, [PHONE]).height,
+        "var(--touch-target-min)",
+        element.className,
+      );
+    }
   });
 });
 
@@ -2358,7 +2893,7 @@ test("the hints stand as one stack in one place, each an aside holding its text 
       const close = aside.querySelector("button");
       assert.deepEqual(attributesOf(close), {
         type: "button",
-        class: "button",
+        class: "button close",
         "aria-label": "Zamknij podpowiedź",
       });
       assert.equal(close.textContent, "✕");
@@ -2385,11 +2920,10 @@ test("the place of the stack takes no height in the stylesheets, so the stack mo
   });
 });
 
-// Breaks: a hint on the grey of `panel`, which blends with the game under it, or its text left in
-// `text-secondary`, as the grey the hint stood in before, or its frame in a role other than `window-frame`.
-test("a hint is drawn on the background hint with its text in text and its frame in window-frame", async () => {
-  // decision: D-40 "A hint of the tutorial (D-482) lies on the background `hint`, a hue that no other background and no signal colour has, with its text in `text`."
-  // decision: D-40 "`window-frame` means that this block is a window lying over the screen beneath it, the frame of a hint (D-482) or a rule's or rule group's window (D-288), at a contrast ratio of at least 3:1 against the colours it touches (D-42)."
+// Breaks: a hint on a background of a hue of its own, or its text left in `text-secondary`, or its frame
+// in a role other than `accent`, which is what leads the eye to a block that lies over the screen.
+test("a hint is drawn on the background panel with its text in text and its frame in accent", async () => {
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   const ReactHints = await hintFrame();
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
@@ -2401,17 +2935,14 @@ test("a hint is drawn on the background hint with its text in text and its frame
     const aside = place.children[0];
     assert.equal(
       lastDeclared(document, aside, "background-color", "background"),
-      "var(--hint)",
+      "var(--panel)",
     );
     assert.equal(lastDeclared(document, aside, "color"), "var(--text)");
     const frame = [...document.styleSheets[0].cssRules].find(
       (rule) => rule.selectorText === ".hint::before",
     );
     assert.ok(frame, "the frame is the pseudo-element of the block");
-    assert.match(
-      frame.style.getPropertyValue("border"),
-      /var\(--window-frame\)/,
-    );
+    assert.match(frame.style.getPropertyValue("border"), /var\(--accent\)/);
   });
 });
 
@@ -2444,5 +2975,680 @@ test("a stack of no hints draws nothing", async () => {
       root.render(createElement(ReactHints, stack({ hints: [] }))),
     );
     assert.equal(container.children.length, 0, "no place is drawn");
+  });
+});
+
+// --- the collapser (D-500) ---------------------------------------------------------------------
+
+/** The blocks that hold only where the system does not ask for less motion. */
+const MOTION = "(prefers-reduced-motion: no-preference)";
+
+const COLLAPSER_NAME = "Eksploracja";
+
+/** A collapser, folded unless `extra` says otherwise. */
+const collapser = (extra = {}) =>
+  createElement(ReactButton, {
+    kind: "collapser",
+    label: COLLAPSER_NAME,
+    expanded: false,
+    ...extra,
+  });
+
+// Breaks: a collapser with no name for a reader of the screen, one that says nothing of what stands
+// open, or one that shows a sign „▸” in place of a chevron of its own.
+test("a collapser is a button of the type button with the class collapser, named, saying by aria-expanded whether it stands open, with a chevron alone", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
+  await withPage(async ({ document }) => {
+    for (const expanded of [false, true]) {
+      const button = drawnElement(
+        await drawn(document, collapser({ expanded })),
+      );
+      assert.equal(button.nodeName, "BUTTON");
+      assert.deepEqual(attributesOf(button), {
+        type: "button",
+        class: "button collapser",
+        "aria-label": COLLAPSER_NAME,
+        "aria-expanded": String(expanded),
+      });
+      assert.equal(button.textContent, "");
+      assert.equal(button.children.length, 1);
+      const chevron = button.firstElementChild;
+      assert.equal(chevron.nodeName.toLowerCase(), "svg");
+      assert.equal(chevron.getAttribute("class"), "collapser-chevron");
+      assert.equal(chevron.getAttribute("aria-hidden"), "true");
+    }
+  });
+});
+
+test("a click on a collapser reaches the screen's handler and the row it stands in", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch"
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    const drawing = await drawn(
+      document,
+      createElement(
+        "div",
+        { className: "collapser-row", onClick: () => clicks.push("row") },
+        collapser({ onClick: () => clicks.push("collapser") }),
+      ),
+    );
+    await press(drawing.container.querySelector("button"));
+    assert.deepEqual(clicks, ["collapser", "row"]);
+  });
+});
+
+test("a collapser a screen gives its own touch field carries the class own-touch-field", async () => {
+  // decision: D-500 "In the phone layout the collapser is larger than in the computer layout, and its touch target, the row it stands in included, keeps the size D-396 gives every control."
+  await withPage(async ({ document }) => {
+    const button = drawnElement(
+      await drawn(document, collapser({ ownTouchField: true })),
+    );
+    assert.equal(
+      button.getAttribute("class"),
+      "button collapser own-touch-field",
+    );
+  });
+});
+
+/** The box the stylesheets give `element`. */
+function boxOf(document, element, medias) {
+  const read = (...properties) =>
+    resolved(document, element, properties, medias);
+  return {
+    width: read("width"),
+    height: read("height"),
+    minWidth: read("min-width"),
+    minHeight: read("min-height"),
+  };
+}
+
+const square = (side) => ({
+  width: side,
+  height: side,
+  minWidth: side,
+  minHeight: side,
+});
+
+// Breaks: a collapser as wide as its text, one that keeps the height of a plain button, and one the
+// phone layout stretches to the touch target in place of drawing it larger.
+test("a collapser is a square of 32 px framed in control-border in the computer layout and of 40 px in the phone layout", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser: a square button framed in `control-border`, at the start of the row it folds, with a thick chevron that points to the right while what it folds is folded and turns a quarter, downwards, while it stands open."
+  await withStyledPage(async ({ document, button }) => {
+    const folded = await button({
+      kind: "collapser",
+      label: COLLAPSER_NAME,
+      expanded: false,
+    });
+    assert.deepEqual(
+      boxOf(document, folded),
+      square("var(--control-height-small)"),
+    );
+    assert.equal(resolved(document, folded, ["padding"]), "0px");
+    assert.equal(
+      resolved(document, folded, ["border-color", "border"]),
+      BASE_FRAME,
+    );
+    assert.deepEqual(boxOf(document, folded, [PHONE]), square("40px"));
+  });
+});
+
+// Breaks: a chevron filled or drawn in a colour of its own, one that does not turn, turns while
+// folded, or turns with a motion the system asked to leave out.
+test("the chevron of a collapser is a stroke of 16 px in the colour of its text, turned a quarter while open, in 0.15 s unless less motion is asked for", async () => {
+  // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser: a square button framed in `control-border`, at the start of the row it folds, with a thick chevron that points to the right while what it folds is folded and turns a quarter, downwards, while it stands open."
+  await withStyledPage(async ({ document, button }) => {
+    const props = { kind: "collapser", label: COLLAPSER_NAME };
+    const folded = await button({ ...props, expanded: false });
+    const open = await button({ ...props, expanded: true });
+    const chevron = folded.querySelector("svg");
+    const read = (property, element, medias) =>
+      resolved(document, element, [property], medias);
+    for (const [property, expected] of [
+      ["width", "16px"],
+      ["height", "16px"],
+      ["fill", "none"],
+      ["stroke", "currentcolor"],
+      ["stroke-width", "var(--chevron-stroke-width)"],
+      ["stroke-linecap", "round"],
+      ["stroke-linejoin", "round"],
+    ]) {
+      assert.equal(
+        String(read(property, chevron)).toLowerCase(),
+        expected,
+        `the ${property} of the chevron`,
+      );
+    }
+    assert.equal(read("transform", chevron), null);
+    assert.equal(read("transform", open.querySelector("svg")), "rotate(90deg)");
+    assert.equal(read("transition", chevron), null);
+    assert.equal(read("transition", chevron, [MOTION]), "transform 0.15s");
+  });
+});
+
+// Breaks: a row that gives no answer to the pointer, one that keeps it after a tap, and one too low
+// for the finger in the phone layout.
+test("the row of a collapser takes highlight under the pointer, not on a device that cannot hover, and holds the touch target in the phone layout", async () => {
+  // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer"
+  await withStyledPage(async ({ document }) => {
+    const row = document.createElement("div");
+    row.className = "collapser-row";
+    document.body.append(row);
+    const fill = (medias) =>
+      resolved(document, row, ["background-color", "background"], medias);
+    assert.equal(fill(), null);
+    assert.equal(resolved(document, row, ["min-height"]), null);
+    assert.equal(
+      resolved(document, row, ["min-height"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+    row.classList.add("is-hovered");
+    assert.equal(fill(), "var(--highlight)");
+    assert.equal(fill([PHONE, TOUCH]), "transparent");
+  });
+});
+
+// Breaks: the own field of a collapser left out, so a header of a rule group offers the finger a
+// square of 40 px, or a field that lies over the controls beside it.
+test("in the phone layout a collapser with its own touch field takes touches over 48 px and keeps that room in its place", async () => {
+  // decision: D-500 "In the phone layout the collapser is larger than in the computer layout, and its touch target, the row it stands in included, keeps the size D-396 gives every control."
+  await withStyledPage(async ({ document, button }) => {
+    const props = {
+      kind: "collapser",
+      label: COLLAPSER_NAME,
+      expanded: false,
+    };
+    const own = await button({ ...props, ownTouchField: true });
+    const held = await button(props);
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    assert.equal(read(own, "position", [PHONE]), "relative");
+    // 40 px of the square and 4 px (`--space-xs`) at each side make 48 px of layout and of touch.
+    assert.equal(read(own, "margin", [PHONE]), "var(--space-xs)");
+    assert.equal(read(held, "margin", [PHONE]), null);
+    assert.equal(read(own, "margin"), null);
+    const field = [...document.styleSheets[0].cssRules]
+      .filter((rule) => rule.media?.mediaText === PHONE)
+      .flatMap((rule) => [...rule.cssRules])
+      .find(
+        (rule) =>
+          rule.selectorText === ".button.collapser.own-touch-field::after",
+      );
+    assert.ok(field, "the field is the pseudo-element of the collapser");
+    // The inset counts from inside the frame of 1 px, so the frame's width is added.
+    assert.equal(
+      field.style.getPropertyValue("inset"),
+      "calc(-1 * (var(--space-xs) + var(--frame-width)))",
+    );
+    assert.equal(field.style.getPropertyValue("position"), "absolute");
+  });
+});
+
+// --- the switch of a setting (D-501) -----------------------------------------------------------
+
+const SWITCH_LABEL = "Opisy";
+
+const settingSwitch = (props = {}) =>
+  createElement(ReactSwitch, { label: SWITCH_LABEL, on: false, ...props });
+
+// Breaks: a switch drawn as a button selected in its group, one that says nothing of its state, one
+// whose text holds more than its label, or a track a reader of the screen hears.
+test("a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)."
+  await withPage(async ({ document }) => {
+    for (const on of [false, true]) {
+      const button = drawnElement(await drawn(document, settingSwitch({ on })));
+      assert.equal(button.nodeName, "BUTTON");
+      assert.deepEqual(attributesOf(button), {
+        type: "button",
+        class: "button setting-switch",
+        "aria-pressed": String(on),
+      });
+      assert.equal(button.textContent, SWITCH_LABEL);
+      const track = button.firstElementChild;
+      assert.equal(track.getAttribute("class"), "setting-switch-track");
+      assert.equal(track.getAttribute("aria-hidden"), "true");
+      assert.equal(
+        track.firstElementChild.getAttribute("class"),
+        "setting-switch-knob",
+      );
+    }
+  });
+});
+
+test("a click on a switch of a setting reaches the screen's handler, and a disabled one takes no click", async () => {
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    const onClick = () => clicks.push("click");
+    await press(
+      drawnElement(await drawn(document, settingSwitch({ onClick }))),
+    );
+    assert.deepEqual(clicks, ["click"]);
+    const locked = drawnElement(
+      await drawn(document, settingSwitch({ onClick, disabled: true })),
+    );
+    assert.equal(locked.getAttribute("disabled"), "");
+    await press(locked);
+    assert.deepEqual(clicks, ["click"], "a disabled switch is not clicked");
+  });
+});
+
+// Breaks: a switch of the window of a rule that is still the button selected in its group, or one
+// that does not turn the setting.
+for (const described of [true, false]) {
+  test(`the window of a rule holds „Opisy” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
+    // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+    await withPage(async ({ document }) => {
+      const set = [];
+      const drawing = await drawn(
+        document,
+        createElement(RuleWindowTop, {
+          headingId: "heading",
+          heading: "Reguła 1.1",
+          descriptions: {
+            on: () => described,
+            set: (value) => set.push(value),
+            subscribe: () => () => {},
+          },
+          described,
+          onClose: () => {},
+        }),
+      );
+      const button = drawing.container.querySelector(".setting-switch");
+      assert.ok(button, "the window holds the switch of a setting");
+      assert.equal(button.textContent, "Opisy");
+      assert.equal(button.getAttribute("aria-pressed"), String(described));
+      await press(button);
+      assert.deepEqual(set, [!described]);
+    });
+  });
+}
+
+/** The roles the stylesheets give a switch, its track and its knob. */
+function switchLook(document, button) {
+  const read = (element, ...properties) =>
+    resolved(document, element, properties);
+  const track = button.querySelector(".setting-switch-track");
+  const knob = button.querySelector(".setting-switch-knob");
+  return {
+    frame: read(button, "border-color", "border"),
+    label: read(button, "color"),
+    track: read(track, "background-color", "background"),
+    knob: read(knob, "background-color", "background"),
+    knobAt: read(track, "justify-content"),
+  };
+}
+
+const OFF_LOOK = {
+  frame: BASE_FRAME,
+  label: "var(--text-secondary)",
+  track: "var(--text-disabled)",
+  knob: "var(--text-secondary)",
+  knobAt: null,
+};
+
+const ON_LOOK = {
+  frame: "var(--selected)",
+  label: "var(--text-strong)",
+  track: "var(--accent)",
+  knob: "var(--on-accent)",
+  knobAt: "flex-end",
+};
+
+// A disabled switch takes the roles of one that is off, whatever its setting; its knob still stands
+// by the setting.
+const LOCKED_LOOK = {
+  frame: "var(--control-border)",
+  label: "var(--text-disabled)",
+  track: "var(--text-disabled)",
+  knob: "var(--text-secondary)",
+};
+
+// Breaks: a state drawn in other roles, a disabled switch that keeps the accent, or the pointer
+// changing more than the background.
+test("a switch of a setting takes the roles of D-40 off, on and disabled, and under the pointer changes its background alone", async () => {
+  // decision: D-40 "While off: frame `control-border`, track `text-disabled`, knob and label `text-secondary`; while on: frame `selected`, track `accent`, knob `on-accent`, label `text-strong`. While unusable, its label is `text-disabled` and its track and knob as while off."
+  await withStyledPage(async ({ document }) => {
+    const drawnSwitch = async (props) =>
+      drawnElement(await drawn(document, settingSwitch(props)));
+    for (const [on, look] of [
+      [false, OFF_LOOK],
+      [true, ON_LOOK],
+    ]) {
+      const button = await drawnSwitch({ on });
+      assert.deepEqual(switchLook(document, button), look);
+      button.classList.add("is-hovered");
+      assert.deepEqual(switchLook(document, button), look);
+      assert.equal(
+        resolved(document, button, ["background-color", "background"]),
+        "var(--highlight)",
+      );
+      const locked = await drawnSwitch({ on, disabled: true });
+      locked.classList.add("is-hovered");
+      assert.deepEqual(switchLook(document, locked), {
+        ...LOCKED_LOOK,
+        knobAt: look.knobAt,
+      });
+    }
+  });
+});
+
+// Breaks: a switch as high as a plain button, one under the touch target on a phone, a text of the
+// size of the body, or a track and knob of other sizes.
+test("a switch of a setting is 32 px high with text of the detail size in the computer layout and holds the touch target in the phone layout, with a track of 26 by 14 px and a knob of 10 px", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withStyledPage(async ({ document }) => {
+    const button = drawnElement(await drawn(document, settingSwitch()));
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    assert.equal(read(button, "min-height"), "var(--control-height-small)");
+    assert.equal(read(button, "font-size"), "var(--font-size-detail)");
+    assert.equal(read(button, "padding-left"), "var(--switch-padding-inline)");
+    assert.equal(read(button, "gap"), "var(--switch-gap)");
+    assert.equal(
+      read(button, "min-height", [PHONE]),
+      "var(--touch-target-min)",
+    );
+    assert.equal(read(button, "min-width", [PHONE]), "var(--touch-target-min)");
+    const track = button.querySelector(".setting-switch-track");
+    const knob = button.querySelector(".setting-switch-knob");
+    assert.deepEqual(
+      [read(track, "width"), read(track, "height")],
+      ["26px", "14px"],
+    );
+    assert.deepEqual(
+      [read(knob, "width"), read(knob, "height")],
+      ["10px", "10px"],
+    );
+  });
+});
+
+// --- the bar of tabs (D-276) -------------------------------------------------------------------
+
+// Made-up tabs, as a screen gives them; the bar knows no screen (D-395).
+const BAR_TABS = [
+  { key: "a", text: "Mapy" },
+  { key: "b", text: "Postać", counter: { text: "2", invites: true } },
+  { key: "c", text: "Wiedza" },
+  { key: "d", text: "Siedziba" },
+];
+
+const tabBar = (props = {}) =>
+  createElement(ReactTabBar, {
+    tabs: BAR_TABS,
+    chosen: "a",
+    onPick() {},
+    ...props,
+  });
+
+/** The container of the tabs of a drawn bar, which scrolls when they do not fit. */
+const scrollerOf = (frame) => frame.querySelector(".tabs");
+
+/** The edges of a drawn bar that show their fade, left first. */
+const fadesOf = (frame) =>
+  [...frame.querySelectorAll(".tab-bar-fade")].map((fade) =>
+    fade.getAttribute("class").replace("tab-bar-fade ", ""),
+  );
+
+/**
+ * The geometry a browser would give the bar, since jsdom lays nothing out: a view `view` wide over
+ * the four tabs, each 100 wide side by side, scrolled by `scrolled`.
+ */
+function layOut(scroller, { view, scrolled }) {
+  const give = (element, property, value) =>
+    Object.defineProperty(element, property, {
+      value,
+      writable: true,
+      configurable: true,
+    });
+  give(scroller, "clientWidth", view);
+  give(scroller, "scrollWidth", 400);
+  give(scroller, "scrollLeft", scrolled);
+  [...scroller.children].forEach((tab, index) => {
+    give(tab, "offsetLeft", index * 100);
+    give(tab, "offsetWidth", 100);
+  });
+}
+
+const scrolled = (scroller) => inAct(() => fire(scroller, "scroll"));
+
+// Breaks: a tab wrapped in an element of its own, which the rules of the tabs and the screens that
+// read the container's buttons miss; a chosen tab not pressed; a counter left out of its tab.
+test("the bar of tabs holds its tabs as the direct children of a container of the class tabs, the chosen one pressed and a counter under the name of one", async () => {
+  // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
+  await withPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar({ chosen: "c" })));
+    assert.equal(frame.getAttribute("class"), "tab-bar");
+    assert.deepEqual(childClasses(frame), ["tabs"], "no fade of nothing");
+    assert.deepEqual(
+      [...scrollerOf(frame).children].map((tab) => [
+        tab.nodeName,
+        tab.getAttribute("class"),
+        tab.getAttribute("aria-pressed"),
+        tab.textContent,
+      ]),
+      [
+        ["BUTTON", "button tab", "false", "Mapy"],
+        ["BUTTON", "button tab", "false", "Postać 2"],
+        ["BUTTON", "button tab selected", "true", "Wiedza"],
+        ["BUTTON", "button tab", "false", "Siedziba"],
+      ],
+    );
+    assert.equal(
+      scrollerOf(frame).children[1].lastElementChild.getAttribute("class"),
+      "tab-counter invites",
+    );
+  });
+});
+
+test("a click on a tab of the bar picks its key, and a disabled bar disables each tab", async () => {
+  // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const drawing = await drawn(
+      document,
+      tabBar({ onPick: (key) => picks.push(key) }),
+    );
+    const tabs = scrollerOf(drawnElement(drawing)).children;
+    await press(tabs[3]);
+    await press(tabs[1]);
+    assert.deepEqual(picks, ["d", "b"]);
+    await inAct(() =>
+      drawing.root.render(
+        tabBar({ onPick: (key) => picks.push(key), disabled: true }),
+      ),
+    );
+    assert.deepEqual(
+      [...tabs].map((tab) => tab.getAttribute("disabled")),
+      ["", "", "", ""],
+    );
+    await press(tabs[2]);
+    assert.deepEqual(picks, ["d", "b"], "a disabled tab is not clicked");
+  });
+});
+
+// Breaks: a fade left at an edge with nothing beyond it, none where tabs remain, and a fade that a
+// reader of the screen or the keyboard reaches.
+test("the bar shows a fade with a chevron at each edge beyond which tabs remain, hidden from the reader and holding no control", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar()));
+    const scroller = scrollerOf(frame);
+    for (const [view, left, edges] of [
+      [200, 0, ["right"]],
+      [200, 100, ["left", "right"]],
+      [200, 200, ["left"]],
+      [400, 0, []],
+    ]) {
+      layOut(scroller, { view, scrolled: left });
+      await scrolled(scroller);
+      assert.deepEqual(fadesOf(frame), edges, `${view} wide, scrolled ${left}`);
+    }
+    layOut(scroller, { view: 200, scrolled: 100 });
+    await scrolled(scroller);
+    for (const fade of frame.querySelectorAll(".tab-bar-fade")) {
+      assert.equal(fade.getAttribute("aria-hidden"), "true");
+      assert.equal(fade.querySelector("button, a, [tabindex]"), null);
+      assert.equal(
+        fade.firstElementChild.getAttribute("class"),
+        "tab-bar-chevron",
+      );
+    }
+  });
+});
+
+// Breaks: a chosen tab left out of view; a bar that moves though the chosen tab is in view; a bar
+// pulled back to the chosen tab by each new drawing of a screen that redraws five times a second.
+test("a newly chosen tab out of view scrolls into view, and a drawing with the same choice leaves the bar where the player put it", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const drawing = await drawn(document, tabBar());
+    const scroller = scrollerOf(drawnElement(drawing));
+    layOut(scroller, { view: 250, scrolled: 0 });
+    const choose = (chosen) =>
+      inAct(() => drawing.root.render(tabBar({ chosen })));
+
+    await choose("b");
+    assert.equal(scroller.scrollLeft, 0, "a tab in view moves nothing");
+    await choose("d");
+    assert.equal(scroller.scrollLeft, 300, "a tab beyond the right edge");
+    scroller.scrollLeft = 150;
+    await choose("d");
+    assert.equal(scroller.scrollLeft, 150, "the same choice drawn again");
+    await choose("a");
+    assert.equal(scroller.scrollLeft, 0, "a tab beyond the left edge");
+  });
+});
+
+// Breaks: a chosen tab scrolled to the very edge, where the fade lies over it. The padding is the one
+// the browser would compute from the scroll padding of the stylesheets.
+test("a chosen tab scrolls into view clear of the fade, by the scroll padding of the bar", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = ".tabs { scroll-padding-left: 44px; }";
+    document.head.append(style);
+    const drawing = await drawn(document, tabBar());
+    const scroller = scrollerOf(drawnElement(drawing));
+    layOut(scroller, { view: 250, scrolled: 0 });
+    const choose = (chosen) =>
+      inAct(() => drawing.root.render(tabBar({ chosen })));
+
+    // „c” stands from 200 to 300: in view, but under the fade at the right edge, from 206 to 250.
+    await choose("c");
+    assert.equal(scroller.scrollLeft, 156);
+    // „b” stands from 100 to 200, now under the fade at the left edge, from 156 to 200.
+    await choose("b");
+    assert.equal(scroller.scrollLeft, 56);
+    // The first tab has no room for a fade before it.
+    await choose("a");
+    assert.equal(scroller.scrollLeft, 0);
+  });
+});
+
+// Breaks: a bar built out of the page, as the login card is, or hidden, as the area under the world
+// can be, that never scrolls to its chosen tab nor shows its fades once it has a width; and a bar
+// that jumps back to the chosen tab when only a tab changes its size.
+test("a bar that gets its width after it was drawn scrolls to its chosen tab and shows its fades, and keeps its place while its width stays", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withPage(async ({ document, window }) => {
+    const resized = [];
+    window.ResizeObserver = class {
+      constructor(callback) {
+        resized.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const frame = drawnElement(await drawn(document, tabBar({ chosen: "d" })));
+    const scroller = scrollerOf(frame);
+    layOut(scroller, { view: 250, scrolled: 0 });
+    await inAct(() => resized.at(-1)([]));
+    assert.equal(scroller.scrollLeft, 300);
+    assert.deepEqual(fadesOf(frame), ["left"]);
+
+    scroller.scrollLeft = 0;
+    await inAct(() => resized.at(-1)([]));
+    assert.equal(scroller.scrollLeft, 0, "the width stayed");
+    assert.deepEqual(fadesOf(frame), ["right"]);
+  });
+});
+
+/** A page with the game's stylesheets and a bar of the given props drawn in it, the fades shown. */
+async function withStyledBar(props, run) {
+  await withStyledPage(async ({ document }) => {
+    const frame = drawnElement(await drawn(document, tabBar(props)));
+    const scroller = scrollerOf(frame);
+    layOut(scroller, { view: 200, scrolled: 100 });
+    await scrolled(scroller);
+    const read = (element, property, medias) =>
+      resolved(document, element, [property], medias);
+    await run({ frame, scroller, tab: scroller.firstElementChild, read });
+  });
+}
+
+// Breaks: a bar that scrolls away with the page, one see-through or on the background of another
+// surface, one that scrolls the page or wraps its tabs to a second line, one with a scrollbar or one
+// that stops half a tab in.
+test("the stylesheets keep the bar at the top of the window on the surface it stands on, and scroll its tabs sideways, whole, with no scrollbar", async () => {
+  // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
+  for (const [props, surface] of [
+    [{}, "var(--page)"],
+    [{ onPanel: true }, "var(--panel)"],
+  ]) {
+    await withStyledBar(props, ({ frame, scroller, tab, read }) => {
+      assert.equal(read(frame, "position"), "sticky");
+      assert.ok(["0", "0px"].includes(read(frame, "top")), "at the top");
+      assert.equal(read(frame, "background"), "var(--tab-bar-surface)");
+      assert.equal(read(frame, "--tab-bar-surface"), surface);
+      assert.equal(
+        read(frame, "border-bottom"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      for (const [property, expected] of [
+        ["display", "flex"],
+        ["overflow-x", "auto"],
+        ["scroll-snap-type", "x mandatory"],
+        ["scroll-padding-inline", "var(--tab-fade-width)"],
+        ["scrollbar-width", "none"],
+      ]) {
+        assert.equal(read(scroller, property), expected, property);
+      }
+      assert.equal(read(tab, "flex"), "0 0 auto", "no tab shrinks to fit");
+      assert.equal(read(tab, "white-space"), "nowrap");
+      assert.equal(read(tab, "scroll-snap-align"), "start");
+    });
+  }
+});
+
+// Breaks: tabs at the height of a plain button, the dense height lost to the base one, or a tab of
+// the phone layout under the touch target.
+test("a tab of the bar is higher than a button, lower in a dense place, and holds the touch target in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  for (const [props, height] of [
+    [{}, "var(--tab-height)"],
+    [{ dense: true }, "var(--tab-height-dense)"],
+  ]) {
+    await withStyledBar(props, ({ tab, read }) => {
+      assert.equal(read(tab, "min-height"), height);
+      assert.equal(read(tab, "min-height", [PHONE]), "var(--touch-target-min)");
+    });
+  }
+});
+
+// Breaks: a fade that takes the click or the touch meant for the tab under it, one of another width,
+// and a scroll that glides though the system asks for less motion.
+test("a fade of the bar is --tab-fade-width wide at its edge and takes no pointer, and the bar glides only where no less motion is asked for", async () => {
+  // decision: D-276 "A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself."
+  await withStyledBar({}, ({ frame, scroller, read }) => {
+    const [left, right] = frame.querySelectorAll(".tab-bar-fade");
+    for (const fade of [left, right]) {
+      assert.equal(read(fade, "position"), "absolute");
+      assert.equal(read(fade, "width"), "var(--tab-fade-width)");
+      assert.equal(read(fade, "pointer-events"), "none");
+    }
+    assert.ok(["0", "0px"].includes(read(left, "left")), "at the left edge");
+    assert.ok(["0", "0px"].includes(read(right, "right")), "at the right edge");
+    assert.equal(read(scroller, "scroll-behavior"), null);
+    assert.equal(read(scroller, "scroll-behavior", [MOTION]), "smooth");
   });
 });

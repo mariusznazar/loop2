@@ -441,7 +441,12 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
     );
     assert.deepEqual(
       [...section.children].map((child) => child.className.split(" ")[0]),
-      ["", "character-gear-body", "character-gear-wear", "character-gear-pick"],
+      [
+        "section-heading",
+        "character-gear-body",
+        "character-gear-wear",
+        "character-gear-pick",
+      ],
       "the pick stands under the line",
     );
   });

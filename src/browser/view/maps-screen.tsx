@@ -1,6 +1,6 @@
 /**
- * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): two areas of their own, on the
- * left the catalog of the maps (`map-catalog.tsx`) and on the right the card of the map the address
+ * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): two areas of their own, each a card
+ * (D-499), on the left the catalog of the maps (`map-catalog.tsx`) and on the right the card of the map the address
  * names with, under it, the section „Kto idzie”. Before a map is named the right area says to pick
  * one. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz postać”, which stands
  * while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
@@ -355,6 +355,7 @@ function CharacterRow({
         </div>
         <div className="maps-who-judge">
           <ReactButton
+            kind="action"
             text={JUDGE_BUTTON_TEXT}
             waitingText={waiting ? JUDGING_WAITING_TEXT : null}
             label={`${judgeText}: ${character.name}, mapa ${map.name}`}
@@ -380,6 +381,7 @@ function CharacterRow({
             ) : null}
             <div className="maps-who-loop-row">
               <ReactButton
+                kind="action"
                 text={loopText}
                 label={`${loopText}: ${character.name}, mapa ${map.name}`}
                 disabled={run?.character.id === id || inLoop || loopWaiting}
@@ -618,15 +620,15 @@ function MapsView({
     places: ["whoGoesProgram"],
   });
   return (
-    <div className="screen maps-screen">
-      <section className="screen-area maps-list-area">
+    <div className="screen maps-screen card-stack">
+      <section className="screen-area card maps-list-area">
         <MapCatalog
           solvedMaps={state.solvedMaps}
           selected={open}
           recordOf={(forMap) => props.readMapRecord(forMap)}
         />
       </section>
-      <section className="screen-area maps-card-area">
+      <section className="screen-area card maps-card-area">
         {open === null ? (
           <p className="maps-card-empty">Wybierz mapę z listy.</p>
         ) : (
@@ -639,7 +641,11 @@ function MapsView({
             <section className="maps-who" ref={whoSection}>
               {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
                   view, and stands outside the keyboard's order otherwise. */}
-              <h3 className="maps-who-heading" tabIndex={-1} ref={whoHeading}>
+              <h3
+                className="maps-who-heading section-heading"
+                tabIndex={-1}
+                ref={whoHeading}
+              >
                 Kto idzie
               </h3>
               {state.team.characters.length === 0 ? (
