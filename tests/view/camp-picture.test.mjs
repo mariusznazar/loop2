@@ -89,7 +89,7 @@ test("the picture band draws as many characters as the widest band holds, the fi
 });
 
 // Catches a chest drawn in another picture, or another frame, when it holds more (D-271, D-184): how much it
-// holds is told by the section „Skrzynka {n}/{cap}”, not by the picture band.
+// holds is told by the counter under the name of the tab „Skrzynka”, not by the picture band.
 test("the chest is one still picture, the same empty and full", () => {
   // decision: D-271 "The pictures in the picture band at the top of Siedziba"
   const state = teamOf(1);
