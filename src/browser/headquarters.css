@@ -9,7 +9,7 @@
  */
 
 /*
- * The picture band at the top of Siedziba (D-272, D-349): it lies over the screen's panel, the width of the content
+ * The picture band at the top of Siedziba (D-272, D-349): it lies over the title and the cards, the width of the content
  * with the height of its picture at twice its pixels, which TypeScript gives. The clearing is as wide as
  * the widest content and lies centred behind the rest, so a narrower band crops it at the sides with the
  * campfire in the middle and never scales it down. Under the clearing in the middle stands the fire, to
@@ -83,23 +83,21 @@
   position: absolute;
 }
 
+/*
+ * The screen under the picture band: its title, the report on earning loops and the cards „Drużyna”
+ * and „Skrzynka” one under the other, apart by the gap of the cards, with no block round them; the card
+ * and the headings of the sections stand in styles.css.
+ */
+.headquarters {
+  display: flex;
+  flex-direction: column;
+}
+
 .headquarters h2 {
-  margin: 0 0 var(--space-s);
-  font-size: var(--font-size-heading);
+  margin: 0;
+  font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
-}
-
-/* The sections „Drużyna” and „Skrzynka”: their names in `text-label` (D-40). */
-.headquarters-section {
-  margin-bottom: var(--space-m);
-}
-
-.headquarters-section h3 {
-  margin: 0 0 var(--space-xs);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-label);
 }
 
 /*
@@ -170,10 +168,10 @@
 
 /*
  * The card of a character: a thin frame in `control-border`, since the card can be clicked, with no
- * background of its own, so the `panel` of the block shows (D-40); while its earning loop goes on, the
- * frame in `positive` (D-39). The card is the box of its link: the name's area is stretched over the
- * card, so a touch anywhere on it follows the link, and under the pointer over that area the card takes
- * the background `highlight` (D-280, D-40); its buttons stand above that area.
+ * background of its own, so the `panel` of its section's card shows (D-40); while its earning loop goes
+ * on, the frame in `positive` (D-39). The card is the box of its link: the name's area is stretched over
+ * the card, so a touch anywhere on it follows the link, and under the pointer over that area the card
+ * takes the background `highlight` (D-280, D-40); its buttons stand above that area.
  */
 .team-member {
   position: relative;
@@ -361,7 +359,7 @@
  * The background under the pointer where nothing hovers (D-40; styleguide rule "Two layouts and one
  * threshold between them"): a browser of touch keeps `:hover` on the element last tapped, so the card
  * would stay on `highlight` after a tap; on a device whose pointer cannot hover the card keeps the
- * `panel` of the block.
+ * `panel` of its section's card.
  */
 @media (width < 1280px) and (hover: none) {
   .team-member:has(.team-member-name:hover) {

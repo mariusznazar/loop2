@@ -99,6 +99,14 @@
   /* Radius of the controls */
   --radius-control: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 50 (`.btn`) and program.html lines 50, 120 and 125: the corners of a button, a field and a pick cell */
 
+  /* The cards of the sections and the belt of their headings (D-499); a place of a screen takes the
+     steps of the spacing scale where its size is one of them */
+  --radius-card: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 43 (`.card`): the corners of the card of a section */
+  --card-padding: 20px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--pad`), mapy.html and wiedza.html lines 12–13 and siedziba.html lines 22 and 24: between the frame of a card of a screen and its content in the computer layout */
+  --card-padding-phone: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--pad`), mapy.html and wiedza.html lines 12–13 and siedziba.html lines 22 and 24: the same in the phone layout */
+  --card-gap-dense-phone: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html, program.html and samouczek.html lines 14–15 (`--gap`): between the cards of a dense place in the phone layout */
+  --section-belt-width: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 46 (`.h-sec::before`): the belt of `accent` at the left of a section heading */
+
   /* Radii of the blocks over the screen (D-40, D-499) */
   --radius-block: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 142 (`.pop`): the frame of a hint of the tutorial and the open menu „Konto”, which the mockup draws for its hint; the menu's 8 px follows the window of details, siedziba.html line 130 */
   --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */

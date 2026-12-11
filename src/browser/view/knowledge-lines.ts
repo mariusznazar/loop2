@@ -41,8 +41,8 @@ export type KnownThing = {
   values: string | null;
 };
 
-/** A group of the left area: its heading with the number of its things, and the things. */
-export type KnownGroup = { heading: string; things: KnownThing[] };
+/** A group of the left area: its name, which the screen heads with the number of its things, and the things. */
+export type KnownGroup = { name: string; things: KnownThing[] };
 
 /** One step of a branch in its line of steps: „I”, „75 %”, „1 pkt”. */
 export type KnownStep = { numeral: string; value: string; price: string };
@@ -153,15 +153,10 @@ export function knownGroups(understanding: Understanding): KnownGroup[] {
     values: null,
   }));
   return [
-    { heading: "Czynności", things: actions },
-    { heading: "Przedmioty", things: items },
-    { heading: "Stworzenia", things: creatures },
-  ]
-    .filter((group) => group.things.length > 0)
-    .map((group) => ({
-      heading: `${group.heading} · ${group.things.length}`,
-      things: group.things,
-    }));
+    { name: "Czynności", things: actions },
+    { name: "Przedmioty", things: items },
+    { name: "Stworzenia", things: creatures },
+  ].filter((group) => group.things.length > 0);
 }
 
 /** The number of things the left area holds: actions, items and creatures together, no condition and no tree. Pure. */

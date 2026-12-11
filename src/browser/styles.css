@@ -1,7 +1,8 @@
 /*
  * The game's shared stylesheet (D-421): the base rules, the one :focus-visible rule, the header with
  * the menu bar and the menu „Konto”, the rows of sentences, the place of the screens and their common
- * layout, the shared controls with the icon mask and the forms, and the rules of what the kitchen-sink
+ * layout, the card of a section and the headings of sections and groups, which the elements of several
+ * screens take, the shared controls with the icon mask and the forms, and the rules of what the kitchen-sink
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
@@ -234,8 +235,9 @@ header .failure-line {
  * two, the list of programs and the program panel, with the list the narrower, and Mapy and Wiedza have two
  * of the same widths, the list of maps and the card of the map picked, and the Understanding and the
  * skill trees; Siedziba holds the
- * headquarters alone; the screen of a map run holds its header over a grid of three areas of its
- * own, below. The screens that do not show are hidden with `[hidden]`.
+ * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
+ * map run holds its header over a grid of three areas of its own, below. The screens that do not show
+ * are hidden with `[hidden]`.
  */
 .screen {
   display: grid;
@@ -297,6 +299,81 @@ header .failure-line {
     flex-wrap: wrap;
     gap: var(--space-xs) var(--space-l);
   }
+}
+
+/*
+ * The card of a section (D-499; styleguide rule "Section headings, group headings and cards"): a block
+ * on `panel` with a thin frame in `divider` and the corners of `--radius-card`, its content apart from
+ * the frame by the card padding; a box of cards carries `card-stack`, whose gap sets them apart. The
+ * padding and the gap are 20 px and 16 px in the computer layout and 14 px and 12 px in the phone
+ * layout; a dense place, the screen of a map run and the program, carries `dense-place` on itself or on
+ * a box round its cards and takes 16 px and 16 px, and 12 px and 10 px. A card may be a `.screen-area`
+ * too, so these rules stand after those of the area. A section that lies already in a block on `panel`
+ * is no card and takes the heading alone.
+ */
+.card {
+  box-sizing: border-box;
+  background: var(--panel);
+  color: var(--text);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-card);
+  padding: var(--dense-card-padding, var(--card-padding));
+}
+
+/* The padding of a card ends its content, so its last part adds no margin under itself. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.card-stack {
+  gap: var(--dense-card-gap, var(--space-l));
+}
+
+.dense-place {
+  --dense-card-padding: var(--space-l);
+  --dense-card-gap: var(--space-l);
+}
+
+@media (width < 1280px) {
+  .card {
+    padding: var(--dense-card-padding, var(--card-padding-phone));
+  }
+
+  .card-stack {
+    gap: var(--dense-card-gap, var(--space-m));
+  }
+
+  .dense-place {
+    --dense-card-padding: var(--space-m);
+    --dense-card-gap: var(--card-gap-dense-phone);
+  }
+}
+
+/*
+ * The headings (D-499): that of a section in the size of a section's heading in `text-strong` with a
+ * belt of `accent` at its left; that of a group within a section in `text-strong` in the size of the
+ * content, with no belt and no card, its count in `text-secondary`. A screen gives the margins its
+ * layout asks beyond these.
+ */
+.section-heading {
+  margin: 0 0 var(--space-s);
+  padding-left: var(--space-s);
+  border-left: var(--section-belt-width) solid var(--accent);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.group-heading {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.group-heading-count {
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
 }
 
 /*

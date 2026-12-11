@@ -12,6 +12,7 @@ import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 /** The new game's state with the Understanding the case gives, every list empty but the ones named. */
 function stateKnowing(lists = {}) {
@@ -38,6 +39,33 @@ async function mount({ root }, state) {
   return screen;
 }
 
+/**
+ * Puts the game's stylesheets in the page and gives a reader of the last value their plain rules
+ * declare for an element as the first of `properties` a rule holds, or null: jsdom drops a
+ * declaration that holds `var()` in a shorthand from its computed style. Blocks of `@media` are
+ * left out, as jsdom leaves them out.
+ */
+function styled({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of document.styleSheets[0].cssRules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
+
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 const texts = (root, selector) =>
   all(root, selector).map((node) => node.textContent);
@@ -59,6 +87,78 @@ const branchesOf = (root) =>
       .textContent,
     steps: texts(branch, ".knowledge-step"),
   }));
+
+// Catches the title left in the size of a panel's heading, an area that is no card, and an area's
+// heading that lost its size, its colour or its belt, or a counter in the colour of the heading.
+test("the heading Wiedza stands in the size of a title, and each area is a card whose heading stands in text-strong with a belt of accent at its left, its counter in text-secondary", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mount(page, stateKnowing({ trees: ["exploration"] }));
+    const title = page.root.querySelector(".knowledge-heading");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    const columns = page.root.querySelector(".knowledge-areas");
+    assert.match(declared(columns, "gap"), /var\(--space-l\)/);
+    const cards = all(page.root, ".card");
+    assert.deepEqual(
+      cards.map((card) => texts(card, "h3")),
+      [["Zrozumienie"], ["Umiejętności"]],
+    );
+    for (const card of cards) {
+      assert.equal(
+        declared(card, "border"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+      const heading = card.querySelector("h3");
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+      assert.equal(
+        declared(heading, "border-left", "border"),
+        "var(--section-belt-width) solid var(--accent)",
+      );
+      assert.equal(
+        declared(card.querySelector(".knowledge-area-count"), "color"),
+        "var(--text-secondary)",
+      );
+    }
+  });
+});
+
+// Catches a group heading, or „od poziomu {n}” of a branch, left in the grey of labels or in their
+// size, drawn with the belt or the card of a section, a count in the colour of its name, and a level
+// of a tier whose number may break off from its words on a narrow screen.
+test("each group heading of the left area, and „od poziomu {n}” of a branch, stands in text-strong at the size of the content with no belt and no card, a group's count in text-secondary", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
+  await withPage(async (page) => {
+    const declared = styled(page);
+    await mount(
+      page,
+      stateKnowing({ actions: ["wander"], trees: ["exploration"] }),
+    );
+    await press(rowsOf(page.root)[0]);
+    const headings = [
+      page.root.querySelector(".knowledge-group-name"),
+      page.root.querySelector(".knowledge-branch-tier"),
+    ];
+    for (const heading of headings) {
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-body)");
+      assert.equal(declared(heading, "border-left", "border"), null);
+    }
+    const [name, tier] = headings;
+    assert.equal(declared(tier, "white-space"), "nowrap", "one piece");
+    assert.equal(name.closest(".knowledge-group").matches(".card"), false);
+    assert.equal(name.textContent, "Czynności · 1");
+    const count = name.querySelector(".group-heading-count");
+    assert.equal(count?.textContent, " · 1");
+    assert.equal(declared(count, "color"), "var(--text-secondary)");
+  });
+});
 
 // Catches an area that says something of nothing known, a right area standing before a tree is known,
 // and a screen without its heading.

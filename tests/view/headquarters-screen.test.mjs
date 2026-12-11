@@ -180,6 +180,57 @@ test("the screen holds its heading Siedziba, then the sections „Drużyna” an
   });
 });
 
+// Catches the title left in the size of a panel's heading, a section drawn with no card or the cards
+// still inside one block, a card that lost its background, frame, corners or padding, and a section
+// heading that lost its size, its colour or its belt.
+test("the title Siedziba stands in the size of a title, and „Drużyna” and „Skrzynka” each in a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(1)));
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    const title = page.root.querySelector(".headquarters h2");
+    assert.equal(declared(title, "font-size"), "var(--font-size-title)");
+    assert.equal(declared(title, "border-left", "border"), null, "no belt");
+    const screenElement = page.root.querySelector(".headquarters");
+    assert.equal(
+      declared(screenElement, "background-color", "background"),
+      null,
+      "no block around the cards",
+    );
+    assert.match(declared(screenElement, "gap") ?? "", /var\(--space-l\)/);
+    const cards = all(page.root, ".card");
+    assert.deepEqual(
+      cards.map((card) => text(card, "h3")),
+      ["Drużyna", "Skrzynka 0/60"],
+    );
+    for (const card of cards) {
+      assert.equal(
+        declared(card, "background-color", "background"),
+        "var(--panel)",
+      );
+      assert.equal(
+        declared(card, "border"),
+        "var(--frame-width) solid var(--divider)",
+      );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+      assert.match(declared(card, "padding"), /var\(--card-padding\)/);
+      const heading = card.firstElementChild;
+      assert.equal(heading.localName, "h3");
+      assert.equal(declared(heading, "color"), "var(--text-strong)");
+      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
+      assert.equal(
+        declared(heading, "border-left", "border"),
+        "var(--section-belt-width) solid var(--accent)",
+      );
+    }
+  });
+});
+
 // Catches the credits of the icons left off Siedziba, opened by default, standing above the last
 // part of the screen (D-27), or lost at a refresh of the game state.
 test("the folded section „Autorzy grafiki” stands last on the screen, whatever the team and the chest hold, and stays as the player left it", async () => {
@@ -373,7 +424,7 @@ test("the resurrection line follows the clock's moment in the very same element,
 // reach the page's `stop` with the character's number, and the line of a stop missing after it (D-244,
 // D-245).
 test("a running earning loop shows its line with „Zatrzymaj”, which asks the page to stop that character; a stopped earning loop shows „W obozie” with its line under it", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
@@ -464,7 +515,7 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
 // section „Drużyna” of Siedziba").
 test("a card whose character's earning loop goes on has a frame in positive and the dot „●” beside its name; another card has its frame in control-border and no dot", async () => {
   // decision: D-39 "`positive` also stands as the frame of the card of a character on Siedziba, and as the dot „●” beside its name, while the earning loop of that character goes on; that frame is no frame at a text in the sense of D-279 and takes no colour from the text beside it."
-  // decision: D-42 "`control-border`, `focus`, `character` and `window-frame`, the frame of the window of a rule or of a rule group, have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches"
+  // decision: D-42 "`control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character in an earning loop on Siedziba, in `positive`, against `panel` and `highlight`, the colours it touches"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText().replaceAll(
@@ -784,7 +835,7 @@ const waiting = (practice, runPractice = {}) => ({
 // line with nothing waiting, a button that does not carry the name of its character, and one that opens
 // the screen Postać: it is a button of its own, not a link (D-280).
 test("practice waiting at an earning loop reads in its line in the card with „Odbierz” in `positive` beside it, and a line with none waiting has no button", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main look outside a form (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Restart”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz”, which pays the practice waiting at an earning loop, is the plain button with its text in `positive`"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons, with their text and their frame in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and „Odbierz” is the plain button with its text in `positive` at rest and under the pointer (D-39)."
   // decision: D-39 "`positive` also stands as the text of the button „Odbierz”, which pays the practice waiting at an earning loop, at rest and under the pointer"
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
   // decision: D-246 "The practice waiting in a line is read from that character's earning loop whenever the report is drawn, so it always equals what „Odbierz” would pay at that moment, and after „Odbierz” it and the button are gone until the earning loop gathers more; the rest of the report lies in the game state, so it survives a reload, and a further return before „Zamknij” adds to it; the report shows from one whole game minute of the catch-up, and an earning loop a death stopped opens it at any number of game minutes"
@@ -1103,10 +1154,10 @@ const campMembers = (root) => all(root, ".camp .camp-member");
 const sentInto = (state, id) =>
   send(state, { mapId: "forest", characterId: id }, NOW).state;
 
-// Catches the band standing inside the screen's panel (narrower than the content, with its padding), under
+// Catches the band standing inside the box of the title and the cards, under
 // the heading „Siedziba” instead of over it (D-272), or the sections under it changed by the band: the
-// text of the screen is the text of its panel, so the band adds none.
-test("the picture band stands over the panel of the screen, the heading under it, and adds no text", async () => {
+// text of the screen is the text of that box, so the band adds none.
+test("the picture band stands over the title and the cards of the screen and adds no text", async () => {
   // decision: D-389 "The picture band at the top of Siedziba stands across the content"
   // decision: D-389 "The picture band moves as the scene does"
   // decision: D-272 "A picture of the game stands behind the login card"

@@ -18,16 +18,18 @@
  *
  * Classes the style rules read (`src/browser/knowledge-screen.css`): `knowledge-screen-host` the element of the
  * screen; `knowledge-screen` its root, over `knowledge-heading` and `knowledge-areas` (beside
- * `screen`); `knowledge-understanding` and `knowledge-skills` the two areas, each with a
- * `knowledge-area-head` holding `knowledge-area-name` and `knowledge-area-count`; `knowledge-group`
- * a group, with `knowledge-group-name` and `knowledge-things`, whose `knowledge-thing` holds an
+ * `screen`); `knowledge-understanding` and `knowledge-skills` the two areas, each a `card` with a
+ * `knowledge-area-head` holding `knowledge-area-name`, a `section-heading`, and
+ * `knowledge-area-count`; `knowledge-group` a group, with `knowledge-group-name`, a `group-heading`
+ * whose count is its `group-heading-count`, and `knowledge-things`, whose `knowledge-thing` holds an
  * `icon-mask` and `knowledge-thing-words` — `knowledge-thing-name`, `knowledge-thing-description` and,
  * for an item and the campfire, a `knowledge-thing-fact` for each line of where it comes from and one
  * for its base values; `knowledge-trees` the list of trees, each
  * `knowledge-tree` holding its `knowledge-tree-row` — the fold, `knowledge-tree-name` and
  * `knowledge-tree-branches` — with `knowledge-branches` after it where it stands open, each branch a
  * `knowledge-branch` with `knowledge-branch-head` over `knowledge-branch-name` and
- * `knowledge-branch-steps`, `knowledge-branch-tier` (a branch of a tier above the first),
+ * `knowledge-branch-steps`, `knowledge-branch-tier` (a branch of a tier above the first, a
+ * `group-heading`),
  * `knowledge-branch-costs`, `knowledge-branch-description` and, where its
  * data give a number, `knowledge-steps`, each `knowledge-step` with `knowledge-step-name`,
  * `knowledge-step-value` and, but for the one with no step bought, `knowledge-step-price`.
@@ -86,17 +88,20 @@ function KnowledgeView({ props }: { props: KnowledgeScreenProps }) {
   return (
     <div className="knowledge-screen">
       <h2 className="knowledge-heading">Wiedza</h2>
-      <div className="screen knowledge-areas">
-        <section className="screen-area knowledge-understanding">
+      <div className="screen knowledge-areas card-stack">
+        <section className="screen-area card knowledge-understanding">
           <div className="knowledge-area-head">
-            <h3 className="knowledge-area-name">Zrozumienie</h3>
+            <h3 className="knowledge-area-name section-heading">Zrozumienie</h3>
             <span className="knowledge-area-count">
               {thingsCounter(knownThingCount(understanding))}
             </span>
           </div>
           {groups.map((group) => (
-            <section key={group.heading} className="knowledge-group">
-              <h4 className="knowledge-group-name">{group.heading}</h4>
+            <section key={group.name} className="knowledge-group">
+              <h4 className="knowledge-group-name group-heading">
+                {group.name}
+                <span className="group-heading-count">{` · ${group.things.length}`}</span>
+              </h4>
               <ul className="knowledge-things">
                 {group.things.map((thing) => (
                   <li key={thing.key} className="knowledge-thing">
@@ -117,9 +122,11 @@ function KnowledgeView({ props }: { props: KnowledgeScreenProps }) {
           ))}
         </section>
         {trees.length === 0 ? null : (
-          <section className="screen-area knowledge-skills">
+          <section className="screen-area card knowledge-skills">
             <div className="knowledge-area-head">
-              <h3 className="knowledge-area-name">Umiejętności</h3>
+              <h3 className="knowledge-area-name section-heading">
+                Umiejętności
+              </h3>
               <span className="knowledge-area-count">
                 {treesCounter(trees.length)}
               </span>
@@ -181,6 +188,7 @@ function Tree({
           row reaches the same toggle, the fold's own click included, which bubbles to it. */}
       <div className="knowledge-tree-row" onClick={onToggle}>
         <ReactButton
+          variant="dense"
           text={isOpen ? "▾" : "▸"}
           label={tree.name}
           expanded={isOpen}
@@ -214,7 +222,9 @@ function Branch({ branch }: { branch: KnownBranch }) {
         {branch.tier === null ? null : (
           <>
             {" · "}
-            <span className="knowledge-branch-tier">{branch.tier}</span>
+            <span className="knowledge-branch-tier group-heading">
+              {branch.tier}
+            </span>
           </>
         )}
       </div>
