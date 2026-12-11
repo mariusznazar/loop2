@@ -4540,7 +4540,7 @@ bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar 
 the screen of a map run the menu bar marks no item; „Zatrzymaj” and „Odbierz” on that card are buttons of their own and open no screen. A player reaches a first map run from Siedziba in
 at most three clicks: the item „Mapy” of the menu bar, the map's row and „Wejdź”.
 
-The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396. The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too.
+The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396. „Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character. „Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run, and it and „Wybierz mapę →” on that card are controls of their own beside the link of the card, as „Zatrzymaj” and „Odbierz” are.
 
 An account with the owner role (D-410) has one more screen, the list of accounts (D-411), of the same content width, which is no item of the bar: the menu „Konto” of such an account holds, after the address and before its buttons, the link „Panel właściciela” to `#/konta` (D-281). The items of the bar and the bar itself are the same for a player and for an account with the owner role, and the menu „Konto” of a player holds no such link.
 
@@ -4559,8 +4559,7 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   character's name, and „Zatrzymaj” and „Odbierz” on it opening no screen; the header of a map run
   beginning, whether the map run goes on, waits or has ended, with the link „← {imię postaci}” to
   the screen Postać of its character, which opens it with the map run paused, and „← Siedziba” at the
-  top of the screen Postać, above its areas, a link to Siedziba, and „Wybierz mapę →” in the frame of
-  a character in the camp a link from Postać to `#/mapy`; the menu bar marking
+  top of the screen Postać, above its header card, a link to Siedziba; the menu bar marking
   Siedziba on Postać, Mapy on `#/mapy` and on `#/mapy/{map}`, and no item on the screen of a map run;
   a player with one character reaching the first map run from Siedziba by „Mapy”, the row of a map
   and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
@@ -4569,14 +4568,18 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   following the link to the screen of the list of accounts; the menu „Konto” of every account
   holding „Pokaż podpowiedzi od nowa”, drawn as „Wyloguj” is, after „Wyślij ponownie” where
   that stands and right above „Wyloguj”, and a click on it in the page bringing back the hints
-  counted as shown. For the width of the content, an agent compares a change with the part no test
-  holds:
+  counted as shown. For the width of the content and for „Wybierz mapę →” and „Podejrzyj wyprawę”,
+  an agent compares a change with the part no test holds:
   - complies: the content of Siedziba and of Programy 1344 px wide in a window 1920 px wide, 1248 px
     wide in a window 1280 px wide, where the page's padding is 16 px at each side in the computer
     layout, and 344 px wide in a window 360 px wide, where it is 8 px at each side in the phone
-    layout, the window's width less that padding in any window between
+    layout, the window's width less that padding in any window between; „Wybierz mapę →” on the card
+    of a character at the camp on Siedziba and in the header card of its screen Postać opening
+    `#/mapy` with no map picked; „Podejrzyj wyprawę” on the card of the character of a manual map
+    run opening the screen of that map run; a click on either opening no screen Postać
   - violates: content wider on Programy than on Siedziba; the content of Postać narrower than the
-    window's width less the page's padding in the phone layout
+    window's width less the page's padding in the phone layout; „Wybierz mapę →” opening the page of
+    a map; „Wybierz mapę →” on the card of a character in a manual map run or in an earning loop
 - **Origin:** none
 
 *Rationale:* the player reads the game by where things stand: one page holding the program, the
@@ -4585,10 +4588,8 @@ the predecessor game, loop, which the player already finds readable, and improve
 weak. The card of a character leads to the screen Postać as a whole, as loop's tile of a character
 does, on which the menu bar marks Siedziba, as in loop; the character's name names the link for a
 reader of the screen, and the buttons on the card stay buttons of their own. Accepted with it: a tap
-that misses „Zatrzymaj” by a few pixels opens the screen Postać, from which the player comes back.
-The first of the three clicks to a first map run is the item Mapy of the menu
-bar, so no button leading to the maps stands at a character on Siedziba, whose card is a link to the screen Postać, and the link „Wybierz mapę →” of the frame there leads to the catalogue and picks no map; the cost accepted is that a player on
-Siedziba goes from a character to the maps through the menu. On the screen of a map run no item of
+that misses „Zatrzymaj”, „Wybierz mapę →” or „Podejrzyj wyprawę” by a few pixels opens the screen Postać, from which the player comes back.
+A character at the camp holds the main button „Wybierz mapę →” on its card on Siedziba and on its screen Postać, since a new player did not find the way in the game and a link to the maps on the screen Postać merged with everything around it, so the next step stands at the character the player looks at; it leads to the catalogue of maps and picks no map and no character, so the player chooses the map where its demands and terrain stand, and the item Mapy of the menu bar stays a second way there. The card of the character of a manual map run leads back to that map run with „Podejrzyj wyprawę”, as each card on Siedziba holds the action of its state; the cost accepted is a second way back beside „Wróć do przejścia” of the menu bar. On the screen of a map run no item of
 the menu bar names the place the player is at, and D-277 has the bar mark that place, so it marks no
 item there. A player who leaves a map run keeps one way back to it, and a map run that has ended
 stays until „Restart” or „Zakończ”, so the way back stays after its end too. The minute beside „Wróć
@@ -4608,11 +4609,9 @@ Wiedza with their level, practice, points and buying, which is what this rejects
 the row of a tree that the two screens share (D-416); two buttons „Wejdź” on the way to
 a first map run, as in loop, the first opening a window to choose the character and the second
 standing in that window; a bar that sets whose eyes the screens look through, as in loop — the
-player has to discover it before entering a map; a second way to the maps, a button „Wybierz mapę”
-at each character on Siedziba leading to the screen Mapy — a new button at each character, and it
-stays open whether the section „Kto idzie” would then show that character alone, a state of the
-screen that no address carries and in which the section stops listing the characters of the team;
-the gain was a straight way from the character; Mapy and Wiedza standing on the menu bar at once, inactive — two
+player has to discover it before entering a map; no button to the maps at a character on Siedziba,
+the item Mapy of the menu bar being the one way from Siedziba to the maps — a new player found no
+next step on Siedziba; Mapy and Wiedza standing on the menu bar at once, inactive — two
 items with no content; „Wróć do przejścia” on the screen of a map run too — a link to the place the
 player already stands in; a menu that stops working after the end of a map run — a new state of the
 bar, while the copy can be fixed on the screen after the end anyway; „Wróć do przejścia” only while
@@ -5502,7 +5501,7 @@ new files ending it, and a change of the build not.
 
 A button of the browser view takes one of three levels: the main button, filled with `accent` with its text in `on-accent`; the action of a section, its text and its frame in `accent` with no fill; and, for every other action, the plain button or the other kind D-44 gives it. The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form. The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map.
 
-„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form.
+„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form. „Wybierz mapę →” stands as that main button both in the header card of the screen Postać and on the card of each character at the camp on Siedziba (D-447), so Siedziba holds one at each such card.
 
 A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279).
 
@@ -5520,11 +5519,11 @@ A disabled main button or action of a section takes no `accent` and looks as eve
   and „Anuluj” secondary; „Kup”, „+ reguła”, „+ dodaj grupę”, „Oceń na 12 ziarnach” and „Puść w
   pętlę” actions of a section, and „Cofnij” a plain button. For which button takes which where no
   test holds it, an agent compares a change with the part no test holds:
-  - complies: „Zaloguj się” under the login form filled with `accent`, its text in `on-accent`; „Restart” in the header of a map run a plain button
-  - violates: two main buttons in the header of one screen; „Restart” framed in `accent`; a role of colour for the main button besides `accent` and `on-accent`
+  - complies: „Zaloguj się” under the login form filled with `accent`, its text in `on-accent`; „Restart” in the header of a map run a plain button; „Wybierz mapę →” in the header card of the screen Postać and at the foot of the card of each character at the camp on Siedziba filled with `accent`, its text in `on-accent`, and „Podejrzyj wyprawę” on the card of the character of a manual map run a plain button
+  - violates: two main buttons in the header of one screen; „Restart” framed in `accent`; a role of colour for the main button besides `accent` and `on-accent`; „Wybierz mapę →” on a card on Siedziba drawn as a plain button or as an action of a section
 - **Origin:** none
 
-*Rationale:* The game was grey to a new player, and its main actions merged with everything around them — „Wybierz mapę” on the screen Postać could not be seen, and „Wejdź” on the card of a map was a small button at the bottom —, so the action that takes the player on from a screen fills with the accent and is the first thing the eye finds there, its text in the dark `on-accent`, which stays legible on the amber (D-42). An action that works within one section takes the accent's text and frame with no fill, so that it reads as an action without competing with the main one, and every other button stays plain, so that the two accented levels stay few enough to lead the eye. The button that sends a form is the main action of its form, so the login card and every other form take the same main button as the screens, and the game has one main look. A part with a task of its own, such as the unsaved changes of a copy, has a main action the player looks for there, so it takes the main button while the screen around it keeps its own. A disabled button takes no accent, since the amber says that here the player acts. Accepted with it: several main buttons stand on a screen at once, as „Wejdź” at each character of the card of a map and „Pauza” beside „Zapisz w programie” on the screen of a map run; the frame of a block over the screen and the main button share the amber, told apart by the fill (D-40); a screen with no action that takes the player on, such as Wiedza, has no main button.
+*Rationale:* The game was grey to a new player, and its main actions merged with everything around them — „Wybierz mapę” on the screen Postać could not be seen, and „Wejdź” on the card of a map was a small button at the bottom —, so the action that takes the player on from a screen fills with the accent and is the first thing the eye finds there, its text in the dark `on-accent`, which stays legible on the amber (D-42). An action that works within one section takes the accent's text and frame with no fill, so that it reads as an action without competing with the main one, and every other button stays plain, so that the two accented levels stay few enough to lead the eye. The button that sends a form is the main action of its form, so the login card and every other form take the same main button as the screens, and the game has one main look. A part with a task of its own, such as the unsaved changes of a copy, has a main action the player looks for there, so it takes the main button while the screen around it keeps its own. A disabled button takes no accent, since the amber says that here the player acts. Accepted with it: several main buttons stand on a screen at once, as „Wejdź” at each character of the card of a map, „Wybierz mapę →” on the card of each character at the camp on Siedziba and „Pauza” beside „Zapisz w programie” on the screen of a map run; the frame of a block over the screen and the main button share the amber, told apart by the fill (D-40); a screen with no action that takes the player on, such as Wiedza, has no main button.
 *Rejected:* the main button as strong text in a frame of its colour with no fill, the main look of loop — the main actions merged with everything around them: „Wybierz mapę” could not be seen and „Wejdź” was a small button at the bottom; two levels, the main button filled and every other button plain — an action within a section, such as „Kup”, would look like every other button; leaving every button as it is — four alike buttons, and the next screens repeat the layout; the main button unchanged and only the secondary actions as text — the form „Załóż konto” holds no secondary action, so nothing would change there; a light fill with dark text, with GOV.UK as a model — a fill in a colour that says nothing of an action, beside the accent that says it; a green fill with dark text — green, which says that something works, would come to mean two things; the main button framed in `selected` — `selected` means a value chosen in a setting (D-40).
 
 ### D-275 — Which actions of the browser view stand as text rather than as buttons?
@@ -5560,9 +5559,11 @@ layout; the secondary actions left as plain buttons — no new look, but the hie
 main button alone; text wherever an action is secondary — each agent judges what is secondary, so
 the screens drift apart, and „Usuń” or „Zakończ” could look like a harmless link.
 
-### D-276 — What is a tab of the browser view?
+### D-276 — What is a tab of the browser view, and which sections stand in tabs?
 
 A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act. A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs. The switch of the login card stands as tabs, and the pace buttons of D-130 keep the look of the button selected in its group.
+
+On Siedziba and on the screen Postać the sections the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike: Drużyna and Skrzynka of Siedziba, and Wyposażenie and Umiejętności of Postać.
 
 The bar of tabs stays at the top of the window while the content under it scrolls. A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself.
 
@@ -5577,14 +5578,15 @@ The bar of tabs stays at the top of the window while the content under it scroll
   is locked; the bar of tabs staying at the top of the window on the surface it stands on and
   scrolling its tabs sideways, whole, with no scrollbar, with a fade and a chevron at each edge
   beyond which tabs remain and with the chosen tab scrolled into view. For the absence of arrow keys
-  and of the roles of tabs, the switch of the login card drawn as tabs and the look of the pace
-  buttons, an agent compares a change with the part no test holds:
-  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field
-  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; a pace button drawn as a tab
+  and of the roles of tabs, the switch of the login card drawn as tabs, the look of the pace
+  buttons and the sections of Siedziba and of Postać that stand in tabs, an agent compares a change
+  with the part no test holds:
+  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; Drużyna and Skrzynka of Siedziba as two tabs in the computer layout too, one of them shown at once; Wyposażenie and Umiejętności of Postać as two tabs
+  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; a pace button drawn as a tab; the chest standing under the team on Siedziba; a new section of Siedziba standing under its tabs rather than as a tab; the gear and the skills of Postać side by side in the computer layout
 - **Origin:** none
 
-*Rationale:* the switch and the button that sends the form both read „Zaloguj się”, so the switch takes a look that says it chooses rather than sends. The line takes `accent`, which leads the eye to where the player is, rather than `selected`, which means a value chosen in a setting (D-40), or green, which means that something works or is active now. The tabs stand without frames: the chosen one in `text-strong` over a thick line in `accent`, the others in `text-secondary`, under the pointer on `highlight`, in `text-disabled` while the form waits for the server, with the line of the choice staying, and a thin line in `divider` runs under all of them. The counter tells what a section holds before the player opens it, and takes `accent` while it invites the player to act. The bar stays at the top while a long section scrolls, so the player changes section without scrolling back. A bar that does not fit the width of a phone scrolls sideways inside its frame while the page keeps the width of the window, and the fade and the chevron say that more tabs lie beyond the edge. A tab here names a look, not the tabs of WAI-ARIA: the requirements of accessibility the browser view keeps ask for no arrow keys, and a screen that needs them adds them. Accepted with it: a reader who knows the tabs of WAI-ARIA finds pressed buttons under that name.
-*Rejected:* the line in `selected` — `selected` means a value chosen in a setting (D-40), while the tab the player is on leads the eye as the accent does; a green underline, as the current place of loop's menu has — green is a colour of text that means that something works or is active, not that it is chosen; the tabs as a segment with the chosen one framed in `accent`, or as the pictures of the camp over their names — no cost to the product known; a tab grown into the form — a frame inside a card that is a frame already, less room for the fields and another background for the tab not chosen; no tabs, with „Załóż konto” as text under the form — changes of D-96 and D-259, a heading and a way back for the state „Załóż konto”, no tabs in the styleguide, and the visitor no longer sees the two ways side by side at once; leaving it — two „Zaloguj się” one above the other in one look; real tabs with arrow keys and activation by Enter — keyboard handling written by hand in the control's React component and its tests, which D-42 does not ask for, while W3C and Carbon advise switching at once on an arrow for a quick panel, which here would empty what was typed; the nouns „Logowanie” and „Nowe konto” as the tabs' labels — changes of D-96 and D-259, and „Logowanie” collides with the waiting text „Logowanie…”.
+*Rationale:* the switch and the button that sends the form both read „Zaloguj się”, so the switch takes a look that says it chooses rather than sends. Sections one under another left a screen with no order a new player could read — on Siedziba the team, the resurrections, the chest and the credits stood one below the other —, so the sections a player uses one at a time stand in tabs, a new section of a screen becomes one more tab rather than one more block lower down, and one bar in both layouts is learnt once. The line takes `accent`, which leads the eye to where the player is, rather than `selected`, which means a value chosen in a setting (D-40), or green, which means that something works or is active now. The tabs stand without frames: the chosen one in `text-strong` over a thick line in `accent`, the others in `text-secondary`, under the pointer on `highlight`, in `text-disabled` while the form waits for the server, with the line of the choice staying, and a thin line in `divider` runs under all of them. The counter tells what a section holds before the player opens it, and takes `accent` while it invites the player to act. The bar stays at the top while a long section scrolls, so the player changes section without scrolling back. A bar that does not fit the width of a phone scrolls sideways inside its frame while the page keeps the width of the window, and the fade and the chevron say that more tabs lie beyond the edge. A tab here names a look, not the tabs of WAI-ARIA: the requirements of accessibility the browser view keeps ask for no arrow keys, and a screen that needs them adds them. Accepted with it: a reader who knows the tabs of WAI-ARIA finds pressed buttons under that name; what a section in a tab holds shows only in its counter until the player opens it, also on a wide screen with room for every section at once.
+*Rejected:* the line in `selected` — `selected` means a value chosen in a setting (D-40), while the tab the player is on leads the eye as the accent does; a green underline, as the current place of loop's menu has — green is a colour of text that means that something works or is active, not that it is chosen; the sections of a screen one under another, as the team, the resurrections, the chest and the credits stood on Siedziba — a screen with no order a new player can read; Drużyna and Skrzynka of Siedziba as two cards side by side in the computer layout, with tabs in the phone layout alone — two orders of one screen, one for each layout; the tabs as a segment with the chosen one framed in `accent`, or as the pictures of the camp over their names — no cost to the product known; a tab grown into the form — a frame inside a card that is a frame already, less room for the fields and another background for the tab not chosen; no tabs, with „Załóż konto” as text under the form — changes of D-96 and D-259, a heading and a way back for the state „Załóż konto”, no tabs in the styleguide, and the visitor no longer sees the two ways side by side at once; leaving it — two „Zaloguj się” one above the other in one look; real tabs with arrow keys and activation by Enter — keyboard handling written by hand in the control's React component and its tests, which D-42 does not ask for, while W3C and Carbon advise switching at once on an arrow for a quick panel, which here would empty what was typed; the nouns „Logowanie” and „Nowe konto” as the tabs' labels — changes of D-96 and D-259, and „Logowanie” collides with the waiting text „Logowanie…”.
 
 ### D-277 — How does the menu bar show where the player is?
 
@@ -11627,18 +11629,23 @@ The button of a judging, „Oceń na 12 ziarnach”, judges the program of the c
 
 ### D-330 — What is the first of the three clicks from Siedziba to the first map run?
 
-The first of the three clicks from Siedziba to a first map run (D-280) is the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it; no button at a character in Siedziba leads to the screen Mapy.
+The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it. „Wybierz mapę →” picks no map and no character.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-280 · derives from D-325
+- **Relations:** derives from D-280 · derives from D-325 · derives from D-447
 - **Verification:** tests: a player with one character reaching the first map run from Siedziba by
-  the item „Mapy” of the menu bar, the row of Skraj lasu and „Wejdź”, and no button at a character
-  in Siedziba leading to the screen Mapy or sending it.
+  the item „Mapy” of the menu bar, the row of Skraj lasu and „Wejdź”. For the first click by
+  „Wybierz mapę →”, an agent compares a change with the part no test holds:
+  - complies: a player with one character at the camp reaching the first map run by „Wybierz mapę →”
+    on its card, the row of Skraj lasu and „Wejdź”; „Wybierz mapę →” opening `#/mapy` with no map
+    picked, also when the player came from the card of another character
+  - violates: „Wybierz mapę →” opening the page of a map, or the screen Mapy with only that
+    character in „Kto idzie”
 - **Origin:** none
 
-*Rationale:* the way to the maps is one item of the menu bar, with no new button. In the predecessor game the way to a first map run had two „Wejdź” with a window for picking the character between them, which a review of its layout counted among its weaknesses not to copy. Accepted with it: from a character in Siedziba the player goes to the maps through the menu bar.
-*Rejected:* „Wybierz mapę” as well at each character in Siedziba, leading to the screen Mapy, as in a sketch of the screen — a new button at each character, and it is open whether the screen Mapy would then show only that character in „Kto idzie”, a state of the screen that no address carries and that would make the words „a section „Kto idzie” with the characters” of D-325 untrue; the gain is a way straight from the character, with that character already picked at the map.
+*Rationale:* the way to the maps starts at the character the player looks at, with a button on its card on Siedziba, since a new player did not find the way in the game; the item Mapy of the menu bar stays the way from any screen. The button leads to the catalogue and picks no map and no character, so the player chooses the map on its page, where its demands and terrain stand, and the screen Mapy needs no state carried from another screen, which no address carries. In the predecessor game the way to a first map run had two „Wejdź” with a window for picking the character between them, which a review of its layout counted among its weaknesses not to copy. Accepted with it: a button at each character at the camp, so Siedziba holds several main buttons while several characters are at the camp; a player who comes from the card of a character picks the character again on the screen Mapy.
+*Rejected:* the item „Mapy” of the menu bar as the one first click, with no button at a character on Siedziba — a new player found no next step on Siedziba; two „Wejdź” on the way with a window for picking the character between them, as in the predecessor game — counted among its weaknesses not to copy; one bar at the top of Siedziba that says the next step with one button „Wybierz mapę dla {imię} →” — no cost to the product known.
 
 ### D-331 — What does the screen Mapy show before a map is picked, and how does a row of the list look?
 
