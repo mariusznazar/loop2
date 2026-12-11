@@ -947,6 +947,59 @@ test("a row that names no rule is no control: the keyboard does not reach it and
   });
 });
 
+/** The values the blocks of the phone layout declare for `property` on rules whose selector matches `element`. */
+function phoneDeclared(document, element, property) {
+  return [...document.styleSheets[0].cssRules]
+    .filter((rule) => rule.media?.mediaText === "(width < 1280px)")
+    .flatMap((block) => [...block.cssRules])
+    .filter(
+      (rule) =>
+        rule.selectorText !== undefined &&
+        rule.style.getPropertyValue(property) !== "" &&
+        rule.selectorText
+          .split(",")
+          .some((part) => element.matches(part.trim())),
+    )
+    .map((rule) => rule.style.getPropertyValue(property));
+}
+
+// D-396, D-336. Catches the sentence of „Potem” cut with an ellipsis in the phone layout, where the
+// larger text no longer fits one line: the text of „Potem” wraps there as that of „Teraz” does.
+test("in the phone layout the sentence of Potem with no winning rule wraps, as that of Teraz does", async () => {
+  // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const waiting = setProgram(
+      underway(),
+      programOf({ id: 1, rules: [{ ...EXPLORE, condition: NEVER }] }),
+    ).state;
+    const { screen } = await wiredScreen(page, {
+      ...waiting,
+      run: { ...waiting.run, current: null },
+    });
+    const { now, next } = rowsOf(screen);
+    const sentence = next.querySelector(".now-text");
+    assert.ok(
+      sentence.classList.contains("warning"),
+      "precondition: Potem holds the warning sentence of no winning rule",
+    );
+    assert.deepEqual(phoneDeclared(page.document, sentence, "white-space"), [
+      "normal",
+    ]);
+    assert.deepEqual(
+      phoneDeclared(
+        page.document,
+        now.querySelector(".now-text"),
+        "white-space",
+      ),
+      ["normal"],
+      "precondition: the text of Teraz wraps in the phone layout",
+    );
+  });
+});
+
 // D-336, D-166. Catches a scroll in the program panel while it shows a saved program, whose rows
 // carry the same numbers as the copy's.
 test("while the program panel shows a saved program a click on Teraz scrolls nothing", async () => {
