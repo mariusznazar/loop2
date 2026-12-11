@@ -906,9 +906,9 @@ async function mountProgramPanel({ root }, state, mode) {
   return panel;
 }
 
-// Breaks: „Zapisz w programie” left plain, a button of the head of the panel in the full size, the
+// Breaks: „Zapisz w programie” or the „Zapisz” of the name field left plain, a button of the head of the panel in the full size, the
 // list „Program:” as high as a plain field, or an editor whose cards take the padding of a screen.
-test("the panel of a map run draws „Zapisz w programie” as the main button, the buttons of its head small and the list „Program:” lower, as a dense place", async () => {
+test("the panel of a map run draws „Zapisz w programie” and the „Zapisz” of the name field as small main buttons, the other buttons of its head small and the list „Program:” lower, as a dense place", async () => {
   // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy"
   await withPage(async (page) => {
     const state = createProgram(runningGame()).state;
@@ -945,7 +945,7 @@ test("the panel of a map run draws „Zapisz w programie” as the main button, 
         "button destructive small",
         "button small",
         "button destructive small",
-        "button small",
+        "button main small",
       ],
     );
     await inAct(() => panel.dispose());
