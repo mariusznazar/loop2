@@ -86,8 +86,8 @@
  * The words of a thing beside its icon (D-416, D-487; styleguide rule "The screen Wiedza"): the name in
  * `text`, under it always its description in `text-secondary`, as the description of a branch on the
  * right, and under the description of an item and of the campfire the lines of where it comes from and
- * of its base values in `text-secondary` in the size of a detail, as the details of a row of „Leży tu”
- * on the card of a map. Every line breaks between its words in the column of its thing, and a word
+ * of its base values in `text-secondary` in the size of a detail, as the details of a row of „Co tu
+ * jest” on the page of a map. Every line breaks between its words in the column of its thing, and a word
  * longer than the column breaks inside it, so no text crosses the column.
  */
 .knowledge-thing-words {

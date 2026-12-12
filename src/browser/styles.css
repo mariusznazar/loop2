@@ -456,8 +456,8 @@ header .failure-line {
 
 /*
  * The main look, of the button that sends its form, recognised by its type, one on a form, and of
- * the button of the kind `main`, which sends no form (D-274, „Wejdź” at a character in the card of a
- * map): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
+ * the button of the kind `main`, which sends no form (D-274, „Wejdź jako {imię} →” of the card „Wyślij
+ * na wyprawę”): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
  * fill stays, since `on-accent` on `highlight` would hardly be read, and its text is underlined;
  * pressed, it draws besides a frame inside the fill in the colour of its text (D-279), with no
  * `outline`, which is the ring of focus alone. While it waits or is disabled it looks as every

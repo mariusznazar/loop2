@@ -1,6 +1,6 @@
 /**
- * What the screen Mapy draws of the judging of a program at a character in „Kto idzie” (D-329, D-440):
- * the result that unfolds under the character and the mark beside the list „Program:”. Both read their
+ * What the screen Mapy draws of the judging of a program in the card „Wyślij na wyprawę” (D-329, D-440):
+ * the result that unfolds under the buttons of the card and the mark beside the list „Program”. Both read their
  * words from `judging-lines.ts`; the screen keeps what stands and for how long. Nothing here runs when
  * the module is imported.
  */

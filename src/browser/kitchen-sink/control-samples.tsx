@@ -619,7 +619,8 @@ function NumberFieldSample({ state }: { state: State }) {
  * counter, and the bar of tabs that scrolls sideways; after them the variants of size of the button and the select list, and the larger main
  * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
  * the switch of a setting of D-501, off and on, each disabled in its column of that state. The button of a judging, „Oceń na 12 ziarnach”
- * (D-329, D-439), an action of a section (D-274) as on the card of a map, has a row of its own: it waits for no server and still shows the loading state,
+ * (D-329, D-439), an action of a section (D-274) as in the card „Wyślij na wyprawę”, has a row of its own: it
+ * waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
  */

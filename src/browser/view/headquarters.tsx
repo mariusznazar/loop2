@@ -13,7 +13,7 @@
  * the team's chest is and the grid of its item tiles with their details (`chest-grid.tsx`). Both tabs stay
  * in the page and the one not chosen is hidden, so what stands open in a tab, the tile with its typed name
  * among it, stays through a change of tab. The screen
- * sends nobody: a character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” and
+ * sends nobody: a character is sent from the page of a map on the screen Mapy, which the bar's „Mapy” and
  * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
  * run, whose character is not in the camp and whose minute its card shows.
  *

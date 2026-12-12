@@ -514,11 +514,11 @@
  * The card „Wyślij na wyprawę” in the right column of the page (D-329, D-499), a card of its own (styles.css,
  * `.card`) framed in `accent` in place of `divider`: the heading of a section, a column of tiles, the list
  * „Program” of the character picked and the lines under it, the main button across the card, the sentences
- * under it, the row of the practice and the judging and its result. The tile is the shared pick cell in the look of a tile (styles.css, `.pick-tile`); the
- * line under its name is `text-secondary`, `danger` for a resurrection at zero uses (D-217), and a tile that
- * takes no pick is dimmed there by its roles (D-505). „Wejdzie: …”, the line of the practice and the
- * sentence of a waiting map run are `text-secondary` (D-329, D-287); the clipped-plan line is the `warning`
- * line `trip-warning` draws (D-188).
+ * under it, the row of the practice and the judging and its result. The tile is the shared pick cell in the
+ * look of a tile (styles.css, `.pick-tile`); the line under its name is `text-secondary`, `danger` for a
+ * resurrection at zero uses (D-217), and a tile that takes no pick is dimmed there by its roles (D-505).
+ * „Wejdzie: …”, the line of the practice and the sentence of a waiting map run are `text-secondary` (D-329,
+ * D-287); the clipped-plan line is the `warning` line `trip-warning` draws (D-188).
  */
 .card.send-card {
   display: flex;

@@ -282,7 +282,7 @@ export function createHintTracker(
     },
     runStopped() {
       for (const id of IDS) {
-        // The card of a map and a window of a program rule are no part of a map run.
+        // The page of a map and a window of a program rule are no part of a map run.
         const inItsWindow = inWindow.get(id)?.stands === true;
         if (hintOf(id).moment.kind === "mapCard" || inItsWindow) continue;
         begun.delete(id);
