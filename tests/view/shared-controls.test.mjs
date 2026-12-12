@@ -131,9 +131,9 @@ const KIND_CASES = [
   },
   {
     name: "a main button outside a form",
-    // decision: D-274 "„Wejdź” at each character in the section „Kto idzie” of the card of a map has the same main look though it sends no form"
+    // decision: D-274 "On the page of a map the main button stands at „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and, in the phone layout, at „Wejdź →” in the bar pinned to the bottom of the screen, which does what that button does (D-329), though neither sends a form."
     kind: "main",
-    text: "Wejdź",
+    text: "Wejdź jako Ala →",
     expectedClass: "button main",
   },
   {
@@ -2495,6 +2495,349 @@ test("a greyed pick cell gives no pick, an available one gives one", async () =>
     );
     await press(available);
     assert.deepEqual(picks, ["pick"], "an available cell gives a pick");
+  });
+});
+
+// --- the pick cell in the look of a tile -------------------------------------------------------
+
+const TILE_NAME = "Ala";
+const TILE_LINE_TEXT = "W obozie · wskrzeszenia 0 z 3";
+
+/**
+ * The parts a screen gives the tile, each with a class of its own that the control knows nothing of
+ * (D-395): a picture, and a line with a span that the screen colours, as it does „wskrzeszenia 0 z 3”.
+ */
+function tileParts() {
+  return {
+    picture: createElement("span", { className: "sample-picture" }),
+    line: createElement(
+      "span",
+      { className: "sample-line" },
+      "W obozie · ",
+      createElement("span", { className: "sample-zero" }, "wskrzeszenia 0 z 3"),
+    ),
+  };
+}
+
+/** The part of `cell` that `selector` names; a tile without it fails here, on a message that names it. */
+function partOf(cell, selector) {
+  const found = cell.querySelector(selector);
+  assert.notEqual(found, null, `${selector} stands in the cell`);
+  return found;
+}
+
+/**
+ * A page with the game's stylesheets, `:hover` written as the class `is-hovered`, and a function that
+ * draws a pick cell in the look of a tile with the given props over the parts of `tileParts`.
+ */
+async function withTilePage(run) {
+  await withPage(async ({ document, window }) => {
+    const style = document.createElement("style");
+    style.textContent = stylesheetWithPointerClass();
+    document.head.append(style);
+    const tile = async (props = {}) =>
+      drawnElement(
+        await drawn(
+          document,
+          createElement(ReactPickCell, {
+            text: TILE_NAME,
+            tile: tileParts(),
+            ...props,
+          }),
+        ),
+      );
+    await run({ document, window, tile });
+  });
+}
+
+// Breaks: a tile that leaves the picture, the name, the line or the round mark out, or draws them in
+// another order, or whose parts the control builds itself in place of the screen's.
+test("a pick cell given a tile look draws the picture the screen gives, then the name over the line it gives, then the round mark, in one button of its group", async () => {
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick"
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactPickCell, { text: TILE_NAME, tile: tileParts() }),
+      ),
+    );
+    assert.deepEqual(attributesOf(cell), {
+      type: "button",
+      class: "button pick-cell pick-tile",
+      "aria-pressed": "false",
+    });
+    assert.deepEqual(childClasses(cell), [
+      "pick-cell-picture",
+      "pick-cell-tile-text",
+      "pick-cell-mark",
+    ]);
+    assert.deepEqual(childClasses(cell.children[0]), ["sample-picture"]);
+    const text = cell.children[1];
+    assert.deepEqual(childClasses(text), ["pick-cell-name", "pick-cell-line"]);
+    assert.equal(text.children[0].textContent, TILE_NAME);
+    assert.equal(text.children[1].textContent, TILE_LINE_TEXT);
+    assert.deepEqual(childClasses(text.children[1]), ["sample-line"]);
+    const mark = cell.children[2];
+    assert.equal(mark.getAttribute("aria-hidden"), "true");
+    assert.equal(mark.children.length, 0, "no dot while it is not chosen");
+  });
+});
+
+// Breaks: a chosen tile that carries no class of the chosen cell, no `aria-pressed`, or no dot in its
+// round mark, or a dot drawn in the mark of a tile that is not chosen.
+test("a pick cell in the look of a tile that is chosen carries the class selected, aria-pressed true and the dot in its round mark", async () => {
+  // decision: D-499 "On the screen Mapy it also stands around the circle of a map that waits to be solved and as its icon or „●”, around the card „Wyślij na wyprawę” of the page of a map, as the dot of the option chosen in the round mark of the pick on the tile of the picked character in that card"
+  await withTilePage(async ({ tile }) => {
+    const cell = await tile({ chosen: true });
+    assert.deepEqual(attributesOf(cell), {
+      type: "button",
+      class: "button pick-cell pick-tile selected",
+      "aria-pressed": "true",
+    });
+    assert.deepEqual(childClasses(partOf(cell, ".pick-cell-mark")), [
+      "pick-cell-mark-dot",
+    ]);
+    const other = await tile({ chosen: false });
+    assert.equal(other.querySelector(".pick-cell-mark-dot"), null);
+  });
+});
+
+// Breaks: a tile with no background of its own, so it shows the card's, or one taking `highlight` only
+// under the pointer; a frame that is not `control-border` at rest or that changes under the pointer; the
+// pointer's rule of the touch layout clearing the standing background of the tile last tapped.
+test("a pick cell in the look of a tile stands on highlight framed in control-border, and keeps both under the pointer and on a device that cannot hover", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  await withTilePage(async ({ document, tile }) => {
+    const cell = await tile();
+    assert.equal(
+      resolved(document, cell, ["background"]),
+      "var(--pick-cell-fill, transparent)",
+    );
+    assert.equal(
+      resolved(document, cell, ["--pick-cell-fill"]),
+      "var(--highlight)",
+      "the standing background",
+    );
+    assert.equal(lookOf(document, cell).frame, BASE_FRAME);
+    assert.equal(lookOf(document, cell).colour, "var(--text-strong)");
+    cell.classList.add("is-hovered");
+    assert.equal(
+      resolved(document, cell, ["background"]),
+      "var(--highlight)",
+      "under the pointer the same background",
+    );
+    assert.equal(
+      lookOf(document, cell).frame,
+      BASE_FRAME,
+      "the frame stays under the pointer",
+    );
+    assert.equal(
+      resolved(document, cell, ["background"], [PHONE, TOUCH]),
+      "var(--highlight)",
+      "a tap leaves the background",
+    );
+  });
+});
+
+// Breaks: a chosen tile whose frame is not `selected`, or a tile that is not chosen taking it.
+test("a pick cell in the look of a tile that is chosen is framed in selected, and its dot is in accent", async () => {
+  // decision: D-329 "The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick"
+  await withTilePage(async ({ document, tile }) => {
+    const chosen = await tile({ chosen: true });
+    assert.equal(
+      resolved(document, chosen, ["border-color"]),
+      "var(--selected)",
+    );
+    assert.equal(
+      resolved(document, partOf(chosen, ".pick-cell-mark-dot"), ["background"]),
+      "var(--accent)",
+    );
+    const other = await tile({ chosen: false });
+    assert.equal(lookOf(document, other).frame, BASE_FRAME);
+  });
+});
+
+// Breaks: a round mark that is not the size the mockup draws or is not a ring in `control-border`.
+test("the round mark of a tile is a ring of the size and the frame of the character mark tokens in control-border, and its dot fills a part of it", async () => {
+  await withTilePage(async ({ document, tile }) => {
+    const cell = await tile({ chosen: true });
+    const mark = partOf(cell, ".pick-cell-mark");
+    const read = (element, ...properties) =>
+      resolved(document, element, properties);
+    assert.equal(read(mark, "width"), "var(--character-mark-size)");
+    assert.equal(read(mark, "height"), "var(--character-mark-size)");
+    assert.equal(
+      read(mark, "border-width"),
+      "var(--character-mark-frame-width)",
+    );
+    assert.equal(read(mark, "border-style"), "solid");
+    assert.equal(read(mark, "border-color"), "var(--control-border)");
+    assert.equal(read(mark, "border-radius"), "50%");
+    const dot = partOf(cell, ".pick-cell-mark-dot");
+    assert.equal(read(dot, "border-radius"), "50%");
+  });
+});
+
+// Breaks: a tile that takes no pick standing in the roles of one that takes it, or dimmed by an opacity
+// of the whole tile, which takes its line in `text-secondary` below 4.5:1; a line whose span the screen
+// colours (`danger` at zero) keeping its colour; a picture that is not darkened by the token.
+test("a pick cell in the look of a tile that takes no pick has its texts and its frame in text-disabled and its picture darkened, and no part of it takes an opacity", async () => {
+  // decision: D-505 "The tile of a character that takes no pick in the card „Wyślij na wyprawę” of the page of a map (D-329) stands dimmed by its roles, with no opacity: its texts and its frame stand in `text-disabled` and the picture of its character darkened."
+  await withTilePage(async ({ document, tile }) => {
+    const live = await tile();
+    assert.equal(
+      resolved(document, partOf(live, ".pick-cell-line"), ["color"]),
+      "var(--text-secondary)",
+      "a tile that takes a pick",
+    );
+    assert.equal(
+      resolved(document, partOf(live, ".pick-cell-picture"), ["filter"]),
+      null,
+      "its picture is not darkened",
+    );
+    const cell = await tile({ greyed: true });
+    assert.deepEqual(attributesOf(cell), {
+      type: "button",
+      class: "button pick-cell pick-tile greyed",
+      "aria-pressed": "false",
+      "aria-disabled": "true",
+    });
+    assert.equal(resolved(document, cell, ["color"]), "var(--text-disabled)");
+    assert.equal(
+      resolved(document, cell, ["border-color"]),
+      "var(--text-disabled)",
+    );
+    assert.equal(resolved(document, cell, ["border-style"]), "solid");
+    for (const selector of [".pick-cell-line", ".sample-line", ".sample-zero"])
+      assert.equal(
+        resolved(document, partOf(cell, selector), ["color"]),
+        "var(--text-disabled)",
+        `the text ${selector}`,
+      );
+    assert.equal(
+      resolved(document, partOf(cell, ".pick-cell-picture"), ["filter"]),
+      "brightness(var(--character-tile-picture-dim))",
+    );
+    assert.equal(
+      resolved(document, partOf(cell, ".pick-cell-mark"), ["border-color"]),
+      "var(--text-disabled)",
+    );
+    for (const element of [cell, ...cell.querySelectorAll("*")])
+      assert.equal(
+        resolved(document, element, ["opacity"]),
+        null,
+        `no opacity on ${element.getAttribute("class")}`,
+      );
+    cell.classList.add("is-hovered");
+    assert.equal(
+      resolved(document, cell, ["background"]),
+      "var(--pick-cell-fill, transparent)",
+      "under the pointer a tile that takes no pick keeps its background",
+    );
+    assert.equal(
+      resolved(document, cell, ["--pick-cell-fill"]),
+      "var(--highlight)",
+    );
+  });
+});
+
+// Breaks: a tile that takes no pick and is chosen at the same time showing the frame in `selected`,
+// as a greyed cell of the rule panel does, so the dimmed tile reads as the one picked.
+test("a pick cell in the look of a tile that takes no pick keeps the frame in text-disabled though it is chosen", async () => {
+  await withTilePage(async ({ document, tile }) => {
+    const cell = await tile({ greyed: true, chosen: true });
+    assert.equal(
+      resolved(document, cell, ["border-color"]),
+      "var(--text-disabled)",
+    );
+    assert.equal(resolved(document, cell, ["border-style"]), "solid");
+  });
+});
+
+// Breaks: a tile whose click does nothing, or one that calls the pick though it takes none.
+test("a pick cell in the look of a tile gives a pick on a click, and one that takes no pick never gives it", async () => {
+  // decision: D-329 "The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick"
+  await withTilePage(async ({ tile }) => {
+    const picks = [];
+    const onPick = () => picks.push("pick");
+    const dimmed = await tile({ greyed: true, onPick });
+    await press(dimmed);
+    assert.equal(dimmed.hasAttribute("disabled"), false);
+    assert.deepEqual(picks, [], "a tile that takes no pick gives no pick");
+    const live = await tile({ onPick });
+    await press(live);
+    assert.deepEqual(picks, ["pick"], "a tile that takes a pick gives one");
+  });
+});
+
+// Breaks: the rules that let a long name of a character break in its row, deleted or overridden, so
+// the name is cut, left to run over the frame or pushes the mark out; a name held in a column that
+// takes its width from its longest word. jsdom resolves the cascade, not the layout, so the case reads
+// which declarations the real stylesheets give.
+test("the stylesheets let the name and the line of a tile break in their row, never cutting them, and let the column shrink below its longest word", async () => {
+  // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame"
+  await withTilePage(async ({ document, window, tile }) => {
+    const longName = "Ąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąąą";
+    const cell = await tile({ text: longName });
+    assert.equal(
+      partOf(cell, ".pick-cell-name").textContent,
+      longName,
+      "the whole name is drawn",
+    );
+    assert.equal(window.getComputedStyle(cell).overflowWrap, "break-word");
+    const text = partOf(cell, ".pick-cell-tile-text");
+    assert.equal(resolved(document, text, ["min-width"]), "0");
+    for (const element of [
+      cell,
+      text,
+      partOf(cell, ".pick-cell-name"),
+      partOf(cell, ".pick-cell-line"),
+    ])
+      for (const property of ["text-overflow", "white-space", "overflow"])
+        assert.equal(
+          resolved(document, element, [property]),
+          null,
+          `${property} of ${element.getAttribute("class")}`,
+        );
+    assert.equal(resolved(document, cell, ["flex-wrap"]), "nowrap");
+  });
+});
+
+// Breaks: a tile lower or narrower than the touch target in the phone layout.
+test("a pick cell in the look of a tile holds the touch target of the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
+  await withTilePage(async ({ document, tile }) => {
+    const cell = await tile();
+    assert.equal(
+      resolved(document, cell, ["min-height"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+    assert.equal(
+      resolved(document, cell, ["min-width"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+  });
+});
+
+// Breaks: a rule of the tile look reaching a pick cell that does not ask for it, so the rule panel and
+// the gear pick change their layout, their padding or their fill.
+test("a pick cell with no tile look keeps its own layout, padding and fill", async () => {
+  await withTilePage(async ({ document, tile }) => {
+    const cell = await tile({ tile: undefined, text: PICK_TEXT });
+    assert.equal(cell.getAttribute("class"), "button pick-cell");
+    for (const [property, expected] of [
+      ["display", "inline-flex"],
+      ["flex-wrap", "wrap"],
+      ["align-items", "flex-start"],
+      ["width", null],
+      ["--pick-cell-fill", null],
+      ["border-radius", "var(--radius-control)"],
+    ])
+      assert.equal(resolved(document, cell, [property]), expected, property);
+    assert.equal(
+      resolved(document, cell, ["padding"]),
+      "var(--pick-padding-block) var(--pick-padding-inline)",
+    );
   });
 });
 
