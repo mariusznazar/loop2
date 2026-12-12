@@ -204,6 +204,11 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/magnifying-glass.html",
     changes: CHANGES,
   },
+  padlock: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/padlock.html",
+    changes: CHANGES,
+  },
   gloves: {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/gloves.html",
@@ -384,5 +389,15 @@ export const SEARCH_ICON: InterfaceIcon = {
   iconTitle: "Magnifying glass icon",
 };
 
+/** The padlock on a map not open yet, on the strip of its region (D-149). */
+export const PADLOCK_ICON: InterfaceIcon = {
+  name: "kłódka mapy",
+  icon: "padlock",
+  iconTitle: "Padlock icon",
+};
+
 /** The icons of the interface, credited after the icons of the game's data, in this order. */
-export const INTERFACE_ICONS: readonly InterfaceIcon[] = [SEARCH_ICON];
+export const INTERFACE_ICONS: readonly InterfaceIcon[] = [
+  SEARCH_ICON,
+  PADLOCK_ICON,
+];

@@ -11,6 +11,16 @@ export const REGIONS = ["Las", "Zbocze", "Pustkowie"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
+/**
+ * The picture of each region, a file of `assets/sprites/` (D-271): it stands on the strip of the region
+ * and at the top of the page of each of its maps, and the view reads it from here.
+ */
+export const REGION_PICTURES = {
+  Las: "region-las.png",
+  Zbocze: "region-zbocze.png",
+  Pustkowie: "region-pustkowie.png",
+} as const satisfies Record<RegionName, string>;
+
 export type MapResourceDef = {
   id: ResourceId;
   /** Chance that a tile holds the resource. */

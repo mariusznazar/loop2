@@ -520,8 +520,8 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
 });
 
 test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the packs", () => {
-  // decision: D-27 "it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  // decision: D-149 "with a padlock in `text-label` and no name"
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
   const items = itemsOf(sectionMarkup());
   const at =
     ACTIONS_AT +
@@ -541,7 +541,7 @@ test("the section credits the padlock of a map not open yet, by Lorc, right afte
 
 test("the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  // decision: D-149 "with a padlock in `text-label` and no name"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
   assert.equal(ICON_CREDITS.padlock?.author, "Lorc");
   assert.equal(TITLES.padlock, "Padlock icon");
   assert.ok(INTERFACE_ICONS.some((named) => named.icon === "padlock"));
@@ -801,7 +801,10 @@ test("each region of the data has its picture file in assets/sprites, Las, Zbocz
   });
   for (const region of maps.REGIONS) {
     const file = maps.REGION_PICTURES[region];
-    assert.ok(existsSync(`${SPRITES}${file}`), `${region}: ${file} in assets/sprites`);
+    assert.ok(
+      existsSync(`${SPRITES}${file}`),
+      `${region}: ${file} in assets/sprites`,
+    );
     assert.equal(PACK_OF_SPRITE[file], "Pixel Crawler", file);
   }
 });
