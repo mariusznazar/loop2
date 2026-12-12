@@ -177,7 +177,7 @@ test("a value written by hand in the stored form is read, and the edges of the n
 });
 
 test("nothing is read where no judging offered a number, as on another device, and a first judging that took nothing makes the record 0", () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   const storage = mapStorage();
   const cache = open(storage);
   assert.equal(cache.readRecord(MAP, BEAR), null);
@@ -189,7 +189,7 @@ test("nothing is read where no judging offered a number, as on another device, a
 });
 
 test("a number offered below or at the record leaves it and writes nothing, and one above raises it", () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   const storage = mapStorage();
   const cache = open(storage);
   cache.offerRecord(MAP, BEAR, 24);
@@ -206,7 +206,7 @@ test("a number offered below or at the record leaves it and writes nothing, and 
 });
 
 test("a record made at other numbers of the creature shows nothing, and the next offer replaces it, though lower", () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   const storage = mapStorage({
     [KEY]: stored(90, 150, 20),
   });
@@ -233,7 +233,7 @@ test("a record made at other numbers of the creature shows nothing, and the next
 });
 
 test("the record stays where the judgings of its map go: a judging remembered above the loaded game is removed at the opening, the record is not, and nothing a judging does touches it", () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   const storage = mapStorage({
     [KEY]: stored(24),
     // A judging of a character at generation 2 and a program at revision 3, above the loaded game's 1 and 0.
@@ -298,7 +298,7 @@ test("the judgings and the record share a storage and read nothing of each other
 });
 
 test("two caches on one storage, as two tabs of one game, see each other's record, and the lower offer of a tab never lowers it", () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   const storage = mapStorage();
   const first = open(storage);
   const second = open(storage);

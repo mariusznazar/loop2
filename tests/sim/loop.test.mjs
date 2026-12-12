@@ -242,7 +242,7 @@ const ala = (state) => state.team.characters[0];
 test("the first map run of an earning loop goes on the program of its row, from the seed a send takes, and the earning loop holds the content of the program and nothing of its copy", () => {
   // decision: D-22 "The first map run of an earning loop, with none before it, takes a new seed, as a send of a character does"
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
   const state = game(withTrip(EMPTY, [], []));
   const result = startLoop(state, FOREST, T0);
   const loop = result.state.loops[1];
@@ -313,7 +313,7 @@ test("an earning loop starts beside a manual map run of another character, which
 
 test("without a program number an earning loop takes the program of the character's row: the pick, else the one used last", () => {
   // decision: D-164 "Programs belong to the player, as one list shared by all characters; a character picks a program when it enters a map — by default the one it used last — and a manual map run or an earning loop carries out a copy taken at its start"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
   let state = game();
   state = editProgram(
     state,
@@ -351,7 +351,7 @@ test("a start the map, the character or the program does not allow returns the v
   // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
   // decision: D-239 "The completion that lets a character run an earning loop on a map (D-490) does not certify that the chosen program survives every seed."
   // decision: D-241 "The game state holds its earning loops beside the one manual map run, by character number, so a character has at most one, each with the content of the program taken at its start, its map run going on, the number of that map run, the count of its completions and the practice gathered from those completions since the player last took the practice waiting with „Odbierz”"
-  // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
   const state = game();
   const refused = [
     ["a map the data lacks", state, { ...FOREST, mapId: "nowhere" }],
@@ -1194,7 +1194,7 @@ test("an earning loop of a character other than the first that stops in passing 
 });
 
 test("a send throws for a character in an earning loop, and clears the stopped line of the character it sends and no other", () => {
-  // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
   const state = looping();
   assert.throws(() => send(state, FOREST, T0));
