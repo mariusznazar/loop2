@@ -1061,7 +1061,7 @@ które rysuje makieta miejsca, w którym stoi:
   programu ekranu przejścia, w edytorze programu na ekranie Programy i w oknie
   reguły i oknie grupy, także jako przycisk główny i akcja sekcji tam;
 - przycisk z samym znakiem to kwadrat 32 × 32 px;
-- zakładki mają 52 px na ekranach Mapy, Postać i Wiedza i 46 px na ekranie
+- zakładki mają 52 px na ekranach Siedziba, Mapy, Postać i Wiedza i 46 px na ekranie
   przejścia, przyciski tempa 36 px z tekstem 13 px, przełącznik ustawienia 32 px,
   a odnośnik „← Siedziba” 36 px;
 - zakładka ma szerokość swojej nazwy i boczny odstęp, który rysuje makieta jej
@@ -2746,8 +2746,9 @@ siatka mają swój wygląd w `src/browser/headquarters.css`.
   `control-border`, a pod kursorem tła i ramki nie zmienia (D-40); tekst jest w `danger` przy zerze użyć, a w
   `text` poza tym (D-217). Po tekście stoi znak „ⓘ”, który mówi, że plakietkę da się kliknąć, i który
   czytnik ekranu pomija: dopisek obok tekstu plakietki, nie jego część. Dopóki stoi jej objaśnienie, plakietka
-  wygląda tak samo, a czytnikowi ekranu mówi o otwartym objaśnieniu `aria-expanded`; ramkę w `accent` wokół
-  tego, czego szczegóły stoją otwarte, D-499 daje tylko kaflowi Wiedzy albo skrzynki i wierszowi listy.
+  wygląda tak samo, a czytnikowi ekranu mówi o otwartym objaśnieniu `aria-expanded`; ramkę w `accent` D-499
+  daje temu, czego szczegóły stoją otwarte obok jego listy albo nad nią, jak kaflowi skrzynki albo wierszowi listy, a
+  plakietka nie stoi w liście.
   Plakietka jest wspólną częścią: stoi też w karcie nagłówka ekranu Postać (reguła The screen Postać), a jej
   kod to `src/browser/view/resurrection-plaque.tsx`.
 - Kliknięcie albo dotknięcie plakietki otwiera obok niej, nad ekranem, objaśnienie z D-217, na `panel` w
