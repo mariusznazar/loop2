@@ -7,8 +7,8 @@
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
  * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card stand the bar of tabs
  * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
- * counter (D-446, D-199, D-276), and under the bar the content of the tab chosen, in a card of its own, with no
- * heading of a section in it, since the name of the tab is that heading (D-287): the figure of the character
+ * counter (D-446, D-199, D-276), and under the bar the content of the tab chosen, directly, with no card and no
+ * heading of a section round or in it, since the name of the tab is that heading (D-287): the figure of the character
  * and the tiles of its gear (`character-gear.tsx`) or the rows of its trees (`character-trees.tsx`, D-499).
  * Both contents stay in the page and the one not chosen is hidden, so an open pick of a tile and the open
  * trees stay through a change of tab; the screen is built anew at each entering of it, also from one
@@ -262,7 +262,7 @@ function CharacterView({
       />
       <div className="character-tabs card-stack">
         <ReactTabBar tabs={tabs} chosen={shown} onPick={setChosen} />
-        <section className="card character-tab" hidden={shown !== "gear"}>
+        <section className="character-tab" hidden={shown !== "gear"}>
           <CharacterGear
             character={character}
             state={state}
@@ -272,7 +272,7 @@ function CharacterView({
           />
         </section>
         {trees.length === 0 ? null : (
-          <section className="card character-tab" hidden={shown !== "skills"}>
+          <section className="character-tab" hidden={shown !== "skills"}>
             <CharacterTrees
               character={character}
               trees={trees}

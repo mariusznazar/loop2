@@ -4,7 +4,7 @@
  * collapser, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning
  * loop gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and
  * „{k} pkt” where points wait. The tab's name is the heading of the section, so no heading of a section
- * stands here and no card: the screen gives the content its card with the other tab's (D-287, D-276). The
+ * stands here and no card: the screen stands the content directly under the bar of tabs (D-287, D-276). The
  * trees stand folded at each building of the screen; a click on a
  * tree's row, or the keyboard on its collapser, the shared control that says whether the tree stands
  * open (D-500), opens it to the tiles of its branches in tiers, each tier under its heading „od

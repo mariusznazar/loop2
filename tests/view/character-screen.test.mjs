@@ -226,11 +226,11 @@ const counterElement = (root, name) => {
   assert.ok(button, `the tab ${name} stands`);
   return button.querySelector(".tab-counter");
 };
-/** The card of a tab, which holds its content: the gear's or the skills'. */
+/** The box of a tab, which holds its content: the gear's or the skills'. */
 const gearPanel = (root) =>
-  root.querySelector(".character-screen-gear")?.closest(".card");
+  root.querySelector(".character-screen-gear")?.closest(".character-tab");
 const skillsPanel = (root) =>
-  root.querySelector(".character-screen-skills")?.closest(".card");
+  root.querySelector(".character-screen-skills")?.closest(".character-tab");
 /** Whether `second` follows `first` in the document. */
 const inOrder = (first, second) =>
   (first.compareDocumentPosition(second) & 4) !== 0;
@@ -1170,25 +1170,34 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
 });
 
 // Changed with D-287, whose wording says that the name of a tab is the heading of the section in it and no
-// section heading stands inside the tab: the case held a card of its own with a heading of a section for
-// „Wyposażenie” and for „Umiejętności”, and now holds the one card of each tab with none. Catches a tab
+// section heading stands inside the tab, and with the mockup of Postać, which draws the content of a tab
+// directly under the bar of tabs with no card: the case held a card of its own with a heading of a section for
+// „Wyposażenie” and for „Umiejętności”, and now holds the content of each tab with neither. Catches a tab
 // „Wyposażenie” that waits for something to stand — a known tree, a piece held —, a heading of a section or a
-// card of a section inside a tab, the content of a tab with no card, a card that lost its background,
-// frame, corners or padding, and a bar of tabs inside the card it stays over.
-test("the tabs „Wyposażenie”, from the creation of the character, and „Umiejętności” each hold their content in one card with no heading of a section and no card of a section in it", async () => {
+// card of a section inside a tab, a card round the content of a tab, and a bar of tabs inside a card.
+test("the tabs „Wyposażenie”, from the creation of the character, and „Umiejętności” each hold their content directly under the bar of tabs, with no heading of a section and no card", async () => {
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab, so the sentence that stands under the heading „Wyposażenie” stands at the top of the tab „Wyposażenie”, right under its name, and that of „Umiejętności” at the top of the tab „Umiejętności”."
   await withPage(async (page) => {
     const bare = withTrees(stateWith(), []);
     const { screen } = await mount(page, propsOf(bare));
     assert.equal(page.root.querySelector(".character-screen-skills"), null);
     const check = (panel, content) => {
-      assert.ok(panel, "the card of the tab stands");
-      assertCard(panel);
+      assert.ok(panel, "the box of the tab stands");
       assert.ok(panel.contains(content));
+      assert.equal(panel.parentElement.className, "character-tabs card-stack");
+      assert.ok(
+        inOrder(page.root.querySelector(".tab-bar"), panel),
+        "directly under the bar of tabs",
+      );
       assert.equal(panel.querySelector("h3"), null, "no heading of a section");
       assert.equal(panel.querySelector(".section-heading"), null);
       assert.equal(panel.querySelector(".card"), null, "no card in it");
-      assert.equal(panel.closest(".card"), panel, "and none round it");
+      assert.equal(panel.closest(".card"), null, "and none round it");
+      assert.equal(
+        declared(panel, "border"),
+        null,
+        "no frame of a card of its own",
+      );
     };
     check(
       gearPanel(page.root),
@@ -1593,7 +1602,7 @@ test("the gear and the skills stand as two tabs, one content shown at once, the 
     assert.ok(tabs, "the tabs stand");
     assert.deepEqual(
       [...tabs.children].map((child) => child.className),
-      ["tab-bar", "card character-tab"],
+      ["tab-bar", "character-tab"],
       "the bar and the one content",
     );
     assert.equal(page.root.querySelector(".character-areas"), null);
@@ -1601,7 +1610,7 @@ test("the gear and the skills stand as two tabs, one content shown at once, the 
     await inAct(() => screen.update(propsOf(knowingTwo())));
     assert.deepEqual(
       [...tabs.children].map((child) => child.className),
-      ["tab-bar", "card character-tab", "card character-tab"],
+      ["tab-bar", "character-tab", "character-tab"],
     );
     assert.deepEqual(tabNames(page.root), ["Wyposażenie", "Umiejętności"]);
     const shown = () =>
@@ -1960,8 +1969,8 @@ test("the heading „od poziomu {n}” of a tier is a heading of a group: in tex
     assert.equal(declared(heading, "border-left", "border"), null, "no belt");
     assert.equal(
       tier.closest(".card"),
-      skillsPanel(page.root),
-      "no card of its own: the card of its tab",
+      null,
+      "no card of its own, and the tab holds none",
     );
   });
 });

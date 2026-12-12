@@ -1,21 +1,20 @@
 /*
  * The stylesheet of the screen Postać (D-421): the header card of the character with its picture, name,
- * line of facts, plaque and button, the bar of tabs under it with the card of the tab chosen, the content
- * of the tab „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the
- * content of the tab „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The
- * page links it after styles.css, and it reads each value of appearance from the design tokens of
+ * line of facts, plaque and button, the bar of tabs under it with the content of the tab chosen, the
+ * content of the tab „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and
+ * the content of the tab „Umiejętności” with its rows of trees and the tiles of their branches in tiers.
+ * The page links it after styles.css, and it reads each value of appearance from the design tokens of
  * tokens.css by var(--…).
  */
 
 /*
  * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245, D-276; styleguide rule "The
  * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), the header card
- * across it and under the card the bar of tabs and the card of the tab chosen. The bar stays at the top of
- * the window while the card scrolls (styles.css), so it stands in a box of its own that holds the card, the
- * gap of the cards apart from it, as on Siedziba; the cards, the gap between them and their padding are the
- * shared ones of styles.css (D-499; styleguide rule "Section headings, group headings and cards"). The card
- * of a tab holds its content whole, with no heading of a section, since the name of the tab is that
- * heading (D-287); the card that is not chosen is hidden.
+ * across it and under the card the bar of tabs and the content of the tab chosen. The bar stays at the top
+ * of the window while the content scrolls (styles.css), so it stands in a box of its own that holds the
+ * content, the gap of the cards apart from it (`card-stack` of styles.css; `postac.html` line 129, the pane
+ * under the tabs). The content of a tab stands directly on the page, in no card and with no heading of a
+ * section, since the name of the tab is that heading (D-287); the tab that is not chosen is hidden.
  */
 .character-screen {
   box-sizing: border-box;
@@ -89,8 +88,8 @@
 }
 
 /*
- * The content of the tab „Wyposażenie” (D-461) in the card of its tab, under the bar of tabs, from the
- * creation of the character, with no heading of a section (D-287). The body of the tab holds the figure
+ * The content of the tab „Wyposażenie” (D-461) directly under the bar of tabs, from the creation of the
+ * character, with no card and no heading of a section (D-287). The body of the tab holds the figure
  * of the character (D-445) in the middle of its width, with the tiles of the slots around it
  * (D-461): the column of the head, the torso and the legs on its left, that of the two hands and „Plecy”
  * (D-456) on its right, so that three tiles stand on each side, each tile next to the figure's side, and
@@ -98,10 +97,9 @@
  * (styles.css gives their look and their size); this rule
  * only gives them their places, and the columns may shrink below the tiles in them (`minmax(0, 1fr)`) so
  * that nothing in the tab widens the screen. The gap between the columns is the narrower step, `--space-xs`,
- * which leaves the tiles the most room in a window 360 px wide; a tile wider than its column there reaches
- * evenly into the padding of the card. The layout of the content, the figure and the tiles with the wear
- * lines and the pick under them, stands as it stood in the card of the section; the two columns of the tab
- * in the computer layout are the work of a later change.
+ * which leaves the tiles the most room in a window 360 px wide. The layout of the content, the figure and
+ * the tiles with the wear lines and the pick under them, stands as it stood in the card of the section; the
+ * two columns of the tab in the computer layout are the work of a later change.
  */
 .character-gear-body {
   display: grid;

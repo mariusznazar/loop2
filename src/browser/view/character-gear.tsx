@@ -4,7 +4,7 @@
  * character with the tiles of the nine slots of its gear around it — on its left „Głowa”, „Tułów” and
  * „Nogi”, on its right „Ręka główna”, „Druga ręka” and, under „Druga ręka”, „Plecy” (D-456), under the figure a
  * row of the three pockets. The tab's name is the heading of the section, so no heading of a section stands
- * here and no card: the screen gives the content its card with the other tab's (D-287, D-276). Each tile is a tile of
+ * here and no card: the screen stands the content directly under the bar of tabs (D-287, D-276). Each tile is a tile of
  * the shared button (D-44): the icon of the piece its slot holds, or the pale name of its place where
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
  * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
