@@ -1053,7 +1053,7 @@
  * token: a filter on the picture alone, so that nothing over it is darkened (D-272, D-389). A pixel
  * picture is drawn with sharp pixels. The strip of a region whose every map is a padlock lies under the
  * darker layer; its padlocks and their conditions keep their full colours and the strip takes no
- * opacity, which would take them below the thresholds of D-42 (D-149).
+ * opacity, which would take the padlocks below the threshold of D-42 on their circles (D-149).
  */
 .region-picture {
   position: absolute;

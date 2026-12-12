@@ -274,7 +274,7 @@ test("the first map run of an earning loop goes on the program of its row, from 
   assert.deepEqual(result.events, []);
 });
 
-test("starting an earning loop makes its program the one used last and last entered, clears the pick, drops the stopped line and leaves the counts, the manual map run and other characters as they were", () => {
+test("starting an earning loop makes its program the one used last and last entered, clears the character's pick of a program, drops the stopped line and leaves the counts, the manual map run and other characters as they were", () => {
   // decision: D-243 "For that list the start counts as a send: the program becomes the one the character used last and the one with which a character last entered a map, and the pick of the program for that character clears"
   // decision: D-244 "The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were"
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
