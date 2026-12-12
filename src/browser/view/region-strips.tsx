@@ -8,18 +8,31 @@
  * under it; a padlock, a map not opened yet, is no link and has no name, only its condition. The
  * circle of an open map the search does not find stands dimmed by its colours mixed with `panel`,
  * never by opacity, and still opens its map. A strip whose every map is a padlock lies under a darker
- * layer on its picture alone. The part holds no state: the screen gives it the solved maps, the layout
- * and the text of the search. The part names no map, region, resource or creature: every name comes
- * from the data. Nothing here runs when the module is imported.
+ * layer on its picture alone. A strip longer than its area scrolls sideways in its own frame (D-331,
+ * D-396): in the computer layout by the two arrows at the heading of its region, in the phone layout by
+ * a drag, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the
+ * circles whose centre stands beyond the right edge. A strip opens at the map the lines name, and,
+ * while the screen stands, stays where the player left it in the places the screen gives it through
+ * `StripPlacesContext`. The solved maps, the layout and the text of the search come from the screen;
+ * the part holds only what a browser says of each scroll box. The part names no map, region, resource
+ * or creature: every name comes from the data. Nothing here runs when the module is imported.
  */
-import type { CSSProperties } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { CSSProperties, RefObject } from "react";
 import { MAPS, REGION_PICTURES } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
 import type { MapId } from "../sim/types.js";
+import { ReactButton } from "./controls/react-button.js";
 import { PADLOCK_ICON } from "./credits.js";
 import { screenAddress } from "./screen-address.js";
-import { stripLines } from "./strip-lines.js";
+import { countBeyondRightEdge, stripLines } from "./strip-lines.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
 
 export type RegionStripsProps = {
@@ -36,6 +49,140 @@ export type RegionStripsProps = {
  * each, 1344 × 200 px, never at a fractional scale (D-389, D-272). The stylesheet holds no length of it.
  */
 const REGION_PICTURE = { width: 672, height: 100 } as const;
+
+/**
+ * Where the player left the strip of each region while the screen stands, by the key of the region and
+ * the layout (D-331). The screen gives the strips one store through `StripPlacesContext`, so it ends
+ * with the screen and a strip drawn anew, after „← Mapy” or another tab, stands where it was left.
+ */
+export type StripPlaces = {
+  read(key: string): number | undefined;
+  write(key: string, left: number): void;
+};
+
+/** A store of the places of strips that lives as long as the component that holds it. */
+export function useStripPlaces(): StripPlaces {
+  const [places] = useState<StripPlaces>(() => {
+    const held = new Map<string, number>();
+    return {
+      read: (key) => held.get(key),
+      write: (key, left) => void held.set(key, left),
+    };
+  });
+  return places;
+}
+
+/** The places the screen gives its strips; strips given none keep their places for as long as they are drawn. */
+export const StripPlacesContext = createContext<StripPlaces | null>(null);
+
+/** What a browser says of a scroll box: how far it is scrolled, how wide it is and how wide its content is. */
+type Reading = { left: number; width: number; content: number };
+
+/** A box that has no width yet, drawn out of the page: nothing is beyond its edges. */
+const UNLAID: Reading = { left: 0, width: 0, content: 0 };
+
+/** A few px of play at an end of a strip, since a browser gives a scroll in fractions of a pixel (the mockup's 4, `mapy.html` lines 290-291). */
+const EDGE_PLAY = 4;
+
+/** An arrow moves a strip by this share of its width: most of it, so that circles stay in sight to go by (mockup, line 296). */
+const ARROW_SHARE = 0.7;
+
+/** The circle a strip opens at stands this many steps from its left edge, so that the circle before it stands in sight (mockup, line 298). */
+const OPENING_STEPS = 1.5;
+
+const readingOf = (box: HTMLElement): Reading => ({
+  left: box.scrollLeft,
+  width: box.clientWidth,
+  content: box.scrollWidth,
+});
+
+/** Puts a scroll box at `left` at once, though the stylesheet scrolls it smoothly: the strip is placed, not scrolled. */
+function jump(box: HTMLElement, left: number): void {
+  box.style.scrollBehavior = "auto";
+  box.scrollLeft = left;
+  box.style.scrollBehavior = "";
+}
+
+/** The scroll at which a strip opens at its map: that circle one and a half steps from the left edge, at most as far as the start. */
+function openingScroll(strip: RegionStrip): number {
+  const at = strip.circles.findIndex((circle) => circle.id === strip.openAt);
+  const circle = strip.circles[at];
+  const first = strip.circles[0];
+  const second = strip.circles[1];
+  if (
+    at <= 0 ||
+    circle === undefined ||
+    first === undefined ||
+    second === undefined
+  )
+    return 0;
+  return Math.max(0, circle.x - OPENING_STEPS * (second.x - first.x));
+}
+
+/** What the heading and the frame of a region read and call to scroll its strip. */
+type StripScroll = {
+  boxRef: RefObject<HTMLDivElement | null>;
+  reading: Reading;
+  /** Called with the scroll box at each scroll the browser reports. */
+  scrolled(box: HTMLElement): void;
+  /** Moves the strip by most of its width, to the right (1) or to the left (-1). */
+  move(direction: 1 | -1): void;
+};
+
+/**
+ * The scroll of the strip of one region. The box is laid out by the browser, outside React, so it is
+ * read after the commit and again when it changes its width, and a strip drawn out of the page, as the
+ * screen is, is placed when its width first comes. It is placed once: at the place the player left it,
+ * or, where none was left, at the map it opens at, and after that only the player moves it (D-331).
+ */
+function useStripScroll(
+  strip: RegionStrip,
+  key: string,
+  places: StripPlaces,
+): StripScroll {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [reading, setReading] = useState<Reading>(UNLAID);
+  const [opening] = useState(() => openingScroll(strip));
+  const placed = useRef(false);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (box === null) return;
+    const measure = () => {
+      if (!placed.current && box.clientWidth > 0) {
+        placed.current = true;
+        jump(box, places.read(key) ?? opening);
+        places.write(key, box.scrollLeft);
+      }
+      setReading(readingOf(box));
+    };
+    measure();
+    const Observer = box.ownerDocument.defaultView?.ResizeObserver;
+    if (Observer === undefined) return;
+    const observer = new Observer(measure);
+    observer.observe(box);
+    return () => {
+      observer.disconnect();
+    };
+  }, [key, opening, places]);
+
+  return {
+    boxRef,
+    reading,
+    scrolled(box) {
+      if (placed.current) places.write(key, box.scrollLeft);
+      setReading(readingOf(box));
+    },
+    move(direction) {
+      const box = boxRef.current;
+      if (box !== null)
+        box.scrollLeft += direction * ARROW_SHARE * box.clientWidth;
+    },
+  };
+}
+
+/** How far the strip can be scrolled, from its start to its end. */
+const reachOf = ({ width, content }: Reading) => Math.max(0, content - width);
 
 /** An icon of the icon directory drawn as a mask in the colour of the element that holds it (D-43). */
 function IconMask({ name }: { name: string }) {
@@ -110,7 +257,15 @@ function Circle({ circle, query }: { circle: StripCircle; query: string }) {
 }
 
 /** The strip: the picture at twice its pixels repeated sideways, the dashed path and the circles. */
-function Strip({ strip, query }: { strip: RegionStrip; query: string }) {
+function Strip({
+  strip,
+  query,
+  scroll,
+}: {
+  strip: RegionStrip;
+  query: string;
+  scroll: StripScroll;
+}) {
   const picture: CSSProperties = {
     backgroundImage: `url("/sprites/${REGION_PICTURES[strip.region]}")`,
     backgroundSize: `${REGION_PICTURE.width * PICTURE_PIXEL}px ${REGION_PICTURE.height * PICTURE_PIXEL}px`,
@@ -118,9 +273,19 @@ function Strip({ strip, query }: { strip: RegionStrip; query: string }) {
   const points = strip.circles
     .map((circle) => `${circle.x},${circle.y}`)
     .join(" ");
+  const { reading } = scroll;
+  const reach = reachOf(reading);
+  const beyond =
+    reading.width > 0
+      ? countBeyondRightEdge(strip.circles, reading.left, reading.width)
+      : 0;
   return (
     <div className="region-frame">
-      <div className="region-scroll">
+      <div
+        className="region-scroll"
+        ref={scroll.boxRef}
+        onScroll={(event) => scroll.scrolled(event.currentTarget)}
+      >
         <div className="region-track" style={{ minWidth: strip.width }}>
           <div className="region-picture" style={picture} />
           <svg
@@ -136,21 +301,72 @@ function Strip({ strip, query }: { strip: RegionStrip; query: string }) {
           ))}
         </div>
       </div>
+      {reading.left > EDGE_PLAY ? (
+        <span className="region-fade left" aria-hidden="true" />
+      ) : null}
+      {reading.left < reach - EDGE_PLAY ? (
+        <span className="region-fade right" aria-hidden="true" />
+      ) : null}
+      {beyond > 0 ? (
+        <span className="region-more">{`jeszcze ${beyond} →`}</span>
+      ) : null}
     </div>
   );
 }
 
-/** One region: its heading with the counter and the bar, and under them its strip (D-325). */
+/**
+ * The two arrows at the heading of a region in the computer layout, inactive at the end the strip stands
+ * at (D-331). An arrow that goes inactive under the player's focus, because the step it made reached
+ * that end, hands the focus to the other arrow, which stands nearest, and never to the page, whose
+ * focus would send a player of the keyboard back to the top of the screen.
+ */
+function Arrows({ scroll }: { scroll: StripScroll }) {
+  const { reading } = scroll;
+  const atStart = reading.left <= EDGE_PLAY;
+  const atEnd = reading.left >= reachOf(reading) - EDGE_PLAY;
+  const left = useRef<HTMLButtonElement>(null);
+  const right = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const held = left.current?.ownerDocument.activeElement;
+    if (atEnd && held === right.current) left.current?.focus();
+    else if (atStart && held === left.current) right.current?.focus();
+  });
+  return (
+    <span className="region-arrows">
+      <ReactButton
+        text="‹"
+        variant="square"
+        label="W lewo"
+        disabled={atStart}
+        buttonRef={left}
+        onClick={() => scroll.move(-1)}
+      />
+      <ReactButton
+        text="›"
+        variant="square"
+        label="W prawo"
+        disabled={atEnd}
+        buttonRef={right}
+        onClick={() => scroll.move(1)}
+      />
+    </span>
+  );
+}
+
+/** One region: its heading with the counter, the bar and, in the computer layout, the arrows, and under them its strip (D-325). */
 function Region({
   strip,
   layout,
   query,
+  places,
 }: {
   strip: RegionStrip;
   layout: StripLayout;
   query: string;
+  places: StripPlaces;
 }) {
   const counter = `${strip.solved} z ${strip.total}`;
+  const scroll = useStripScroll(strip, `${layout}:${strip.region}`, places);
   return (
     <section className={strip.dimmed ? "region locked-all" : "region"}>
       <div className="region-head">
@@ -164,8 +380,9 @@ function Region({
             style={{ width: `${strip.share}%` }}
           />
         </span>
+        {layout === "computer" ? <Arrows scroll={scroll} /> : null}
       </div>
-      <Strip strip={strip} query={query} />
+      <Strip strip={strip} query={query} scroll={scroll} />
     </section>
   );
 }
@@ -173,16 +390,19 @@ function Region({
 /** The strips of every region of the data, in the order of the data, for the solved maps and the layout. */
 export function RegionStrips({ solvedMaps, layout, query }: RegionStripsProps) {
   const { regions } = stripLines(solvedMaps, layout);
+  const own = useStripPlaces();
+  const places = useContext(StripPlacesContext) ?? own;
   return (
     <div
       className={layout === "phone" ? "region-strips phone" : "region-strips"}
     >
       {regions.map((strip) => (
         <Region
-          key={strip.region}
+          key={`${layout}:${strip.region}`}
           strip={strip}
           layout={layout}
           query={query}
+          places={places}
         />
       ))}
     </div>

@@ -61,6 +61,7 @@ import { MapCard } from "./map-card.js";
 import { ChooseBar } from "./maps-choose-bar.js";
 import { sendMaps } from "./map-lines.js";
 import { MapCatalog, type CatalogTab } from "./map-catalog.js";
+import { StripPlacesContext, useStripPlaces } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
 import {
   loopLine,
@@ -477,6 +478,33 @@ function resultKept(
   return without(now, characterId);
 }
 
+/**
+ * The vertical place of the page while the screen stands (D-325): the page of a map opens at the top of the
+ * window, the catalog keeps one place whatever tab stands and gets it back at „← Mapy”, and the screen
+ * entered from another screen opens at the top, since it begins with no place kept. The place is the
+ * page's own, `scrollTop` of the document element, and the catalog keeps it by the page's scroll events
+ * while it stands: the page of a map is shorter, and the browser moves the place when it stands in
+ * its place, so the place is read before.
+ */
+function useVerticalPlace(page: MapId | null): void {
+  const kept = useRef(0);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (page !== null) {
+      root.scrollTop = 0;
+      return;
+    }
+    root.scrollTop = kept.current;
+    const keep = () => {
+      kept.current = root.scrollTop;
+    };
+    window.addEventListener("scroll", keep);
+    return () => {
+      window.removeEventListener("scroll", keep);
+    };
+  }, [page]);
+}
+
 /** The screen: the catalog of maps, or, where the address names an open map, its card with „Kto idzie” under „← Mapy”. */
 function MapsView({
   controls,
@@ -498,6 +526,9 @@ function MapsView({
   // The tab picked and the text typed live while the screen stands, under both addresses (D-325).
   const [tab, setTab] = useState<CatalogTab>("krainy");
   const [query, setQuery] = useState("");
+  // The place of the strip of each region lives here too, so the catalog under both addresses, and
+  // each tab, finds the strips where the player left them (D-331).
+  const stripPlaces = useStripPlaces();
 
   // Another map of the list is leaving the card: no result of a judging stands past it (D-329).
   if (shownOn !== mapId) {
@@ -619,6 +650,7 @@ function MapsView({
   // A map the list does not hold draws no card: sending to it is refused (D-149).
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
+  useVerticalPlace(open);
   // The card of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
   // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
   const whoHints = useStandingHints(controls.hints, {
@@ -628,14 +660,16 @@ function MapsView({
   if (open === null)
     return (
       <div className="screen maps-screen card-stack">
-        <MapCatalog
-          solvedMaps={state.solvedMaps}
-          tab={tab}
-          query={query}
-          onTab={setTab}
-          onQuery={setQuery}
-          recordOf={(forMap) => props.readMapRecord(forMap)}
-        />
+        <StripPlacesContext value={stripPlaces}>
+          <MapCatalog
+            solvedMaps={state.solvedMaps}
+            tab={tab}
+            query={query}
+            onTab={setTab}
+            onQuery={setQuery}
+            recordOf={(forMap) => props.readMapRecord(forMap)}
+          />
+        </StripPlacesContext>
       </div>
     );
   return (

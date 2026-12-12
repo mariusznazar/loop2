@@ -1,7 +1,9 @@
 // The strips of the regions in the tab „Krainy” of the screen Mapy (D-325, D-331, D-149, D-134, D-272)
 // on jsdom through tests/view/page-document.mjs (D-264): each region with its heading, counter and
 // bar, its strip with the picture, the dashed path and the circles of its maps, the padlock with its
-// condition, the link of a circle, the strip of padlocks and the circle the search does not find. The
+// condition, the link of a circle, the strip of padlocks and the circle the search does not find, and the
+// scrolling of a strip (D-331, D-396): where it opens, the arrows, the fades and the counter beyond the right
+// edge, which jsdom lays out by tests/view/strip-layout.mjs. The places the screen keeps are in maps-scroll.test.mjs. The
 // lines the strips draw are tested apart in strip-lines.test.mjs; this file holds what the component
 // adds. The expected values are written out by hand from the data of Las, Zbocze and Pustkowie and
 // from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
@@ -1340,7 +1342,7 @@ test("an arrow that turns inactive while it holds the focus gives the focus to t
       "W prawo",
       "the left arrow stands inactive at the start, and the focus goes to the right one",
     );
-    page.document.body.focus();
+    page.document.activeElement.blur();
     await scrolledTo(las, 5000);
     assert.equal(
       page.document.activeElement,

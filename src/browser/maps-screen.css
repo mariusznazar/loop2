@@ -746,6 +746,16 @@
   margin: 0;
 }
 
+/*
+ * The two arrows at the right end of the heading in the computer layout (D-331), the shared button of
+ * the variant `square` (styles.css) twice with a gap between them; the part draws none in the phone layout.
+ */
+.region-arrows {
+  display: flex;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
 .region-count {
   font-size: var(--font-size-label);
   color: var(--text-secondary);
@@ -771,11 +781,13 @@
  * The strip lies in its own thin frame in `divider` and, longer than its area, scrolls inside it, so
  * the page keeps the width of the window (D-396). The frame takes no width from its content
  * (`contain: inline-size`), so a strip of 2000 px does not widen the area it stands in, which a grid
- * column would otherwise grow to. The scrolling by arrows and by a drag, the fades and the counter
- * beyond the right edge are drawn over this frame by the part that moves the strip.
+ * column would otherwise grow to. The fades and the counter beyond the right edge lie over this frame
+ * and not in the content, so they stay at its edges while the strip scrolls; the frame is a stack of
+ * its own, so that their layers stay under the bar of tabs, which lies over the page's content.
  */
 .region-frame {
   position: relative;
+  isolation: isolate;
   contain: inline-size;
   border-width: var(--frame-width);
   border-style: solid;
@@ -784,11 +796,61 @@
   overflow: hidden;
 }
 
+/*
+ * The strip scrolls sideways in its own frame, by a drag on touch and by the arrows with a smooth
+ * motion, which the part skips where it places a strip (it sets the scroll at once); a player who asks
+ * for less motion gets none (D-331, D-396).
+ */
 .region-scroll {
   overflow-x: auto;
   overflow-y: hidden;
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--control-border) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .region-scroll {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+ * The fade at an edge of the strip beyond which circles stand, as wide as the token says, from the
+ * colour of the page to nothing; it takes no click, so the circle under it still opens its map. The
+ * counter „jeszcze {n} →” stands at the right edge on its dark pill, at the bottom of the strip, and
+ * takes no click either (the mockup, `mapy.html` lines 199-202).
+ */
+.region-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: var(--realm-fade-width);
+  pointer-events: none;
+}
+
+.region-fade.left {
+  left: 0;
+  background-image: linear-gradient(90deg, var(--page), transparent);
+}
+
+.region-fade.right {
+  right: 0;
+  background-image: linear-gradient(270deg, var(--page), transparent);
+}
+
+.region-more {
+  position: absolute;
+  right: var(--realm-count-padding-inline);
+  bottom: var(--space-s);
+  z-index: 3;
+  padding: var(--realm-count-padding-block) var(--realm-count-padding-inline);
+  border-radius: var(--radius-pill);
+  background-color: var(--realm-count-background);
+  color: var(--realm-count-text);
+  font-size: var(--font-size-label);
+  pointer-events: none;
 }
 
 .region-track {
