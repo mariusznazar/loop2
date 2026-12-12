@@ -1590,6 +1590,85 @@ test("the bar of a tree has its track in text-disabled and its fill in text, its
   });
 });
 
+/**
+ * The value the phone layout's rules (`@media (width < 1280px)`) declare for an element, of the first of
+ * `properties` a rule declares, or null: the last such rule wins, as the cascade gives it.
+ */
+function inPhone(element, ...properties) {
+  let last = null;
+  for (const rule of styleSheetOf(element).cssRules) {
+    if (rule.cssRules === undefined || !/1280px/.test(String(rule.media)))
+      continue;
+    for (const inner of rule.cssRules) {
+      if (
+        inner.selectorText === undefined ||
+        !element.matches(inner.selectorText)
+      )
+        continue;
+      const property = properties.find(
+        (each) => inner.style.getPropertyValue(each) !== "",
+      );
+      if (property !== undefined) last = inner.style.getPropertyValue(property);
+    }
+  }
+  return last;
+}
+
+// Catches a row whose columns, gaps, padding or line under it are not the task's, a branch indented
+// otherwise than 38 px, a row that keeps the line of the tree above it, and the phone layout that
+// shows the level, the numbers or the points of a row, or sets the bar beside the name instead of under it.
+test("the row of a tree has the columns, the gaps, the padding and the line under it that the task gives, and the phone layout keeps the bar under the name", async () => {
+  // decision: D-199 "In the phone layout the row of a tree leaves out the level, the numbers of the practice and the points, and sets the bar under the name."
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const row = page.root.querySelector(".character-tree-row");
+    const tree = page.root.querySelector(".character-screen-tree");
+    assert.equal(
+      (declared(row, "grid-template-columns") ?? "").replace(/\s+/g, " "),
+      "36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto",
+    );
+    assert.equal(declared(row, "gap"), "var(--tree-gap)");
+    assert.equal(declared(row, "padding"), "var(--space-m) 0");
+    assert.equal(
+      declared(row, "border-bottom"),
+      "var(--frame-width) solid var(--divider)",
+    );
+    assert.equal(declared(tree, "border-top"), null, "no line above a row");
+    await openTree(page.root, "Eksploracja");
+    const branches = page.root.querySelector(".character-branches");
+    assert.ok(branches, "the branches of the open tree stand");
+    assert.equal(
+      declared(branches, "padding"),
+      "var(--space-xs) 0 var(--space-m) var(--tree-indent)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-bar"), "height"),
+      "calc(var(--bar-width) * 3)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-bar"), "border-radius"),
+      "var(--radius-tree-bar)",
+    );
+    assert.equal(inPhone(row, "grid-template-columns"), "36px 1fr auto");
+    assert.match(
+      inPhone(row, "grid-template-areas") ?? "",
+      /collapser bar bar/,
+    );
+    assert.equal(
+      inPhone(row.querySelector(".character-tree-bar"), "grid-area"),
+      "bar",
+    );
+    for (const cell of [
+      ".character-tree-level",
+      ".character-tree-amount",
+      ".character-tree-points",
+    ]) {
+      assert.equal(inPhone(row.querySelector(cell), "display"), "none", cell);
+    }
+    assert.match(inPhone(branches, "padding-left") ?? "", /^0(px)?$/);
+  });
+});
+
 // Changed with D-276, whose wording stands „Wyposażenie” and „Umiejętności” of Postać as two tabs and calls
 // the two sections side by side in the computer layout a violation: the case held two areas side by side.
 // Catches the screen drawn with the gear and the skills in two areas side by side, both contents shown at
