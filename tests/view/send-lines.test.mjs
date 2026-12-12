@@ -117,13 +117,10 @@ test("the line of a character that takes a pick says it is in the camp, its resu
     { text: "W obozie · ", role: "text-secondary" },
     { text: "wskrzeszenia 1 z 3", role: "text-secondary" },
   ]);
-  assert.deepEqual(
-    tileLine(withUses(state, 3, NOW + 40 * MINUTE), ala, NOW),
-    [
-      { text: "W obozie · ", role: "text-secondary" },
-      { text: "wskrzeszenia 0 z 3", role: "danger" },
-    ],
-  );
+  assert.deepEqual(tileLine(withUses(state, 3, NOW + 40 * MINUTE), ala, NOW), [
+    { text: "W obozie · ", role: "text-secondary" },
+    { text: "wskrzeszenia 0 z 3", role: "danger" },
+  ]);
 });
 
 test("the line of a character that takes no pick names its state cut down to the map and its resurrection, all in text-disabled, at zero uses too", () => {
