@@ -347,41 +347,55 @@ test("a tab picked shows its own content alone, the strips in „Krainy” and a
   });
 });
 
-// Catches the empty places that carry a name, that are not counted, or that stay while a text is typed.
-test("in „Postęp” each map not yet opened is an empty place with no name, and a typed text takes them away", async () => {
+// Catches the empty places that carry a name, that are not counted, that stay while a text is typed, and a
+// region with no open map that has no heading or none of its empty places, which stands from the start
+// (D-325, D-149).
+test("in „Postęp” each map not yet opened is an empty place with no name, a region with no open map stands with its heading and its places alone, and a typed text takes the places away", async () => {
   // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   await withPage(async (page) => {
     await mount(page, { solvedMaps: EDGE });
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
-    // Las holds fifteen maps in the data (maps.ts and the rungs of Las, D-466).
+    // Las holds fifteen maps in the data (maps.ts and the rungs of Las, D-466), Zbocze six and Pustkowie
+    // eight; no map of the last two is open before Las — głębiej is solved.
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 15"],
-      "the counter counts the maps not yet opened too",
+      ["Las · 1 z 15", "Zbocze · 0 z 6", "Pustkowie · 0 z 8"],
+      "the counter counts the maps not yet opened too, and a region with no open map stands",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
-    const places = all(page.root, ".maps-catalog-empty-place");
-    // Las holds fifteen maps in the data (seven maps and the eight rungs of Las, D-466), two of them known.
-    assert.equal(
-      places.length,
-      13,
-      "thirteen maps of the region are not opened",
+    const regions = all(page.root, ".maps-catalog-region");
+    assert.deepEqual(
+      regions.map((region) => all(region, ".maps-list-item").length),
+      [2, 0, 0],
+      "Zbocze and Pustkowie hold no row",
     );
     assert.deepEqual(
+      regions.map((region) => all(region, ".maps-catalog-empty-place").length),
+      [13, 6, 8],
+      "an empty place for each map of the region not yet opened, Las two of its fifteen known",
+    );
+    const places = all(page.root, ".maps-catalog-empty-place");
+    assert.deepEqual(
       places.map((place) => place.textContent),
-      Array(13).fill(""),
+      Array(27).fill(""),
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      Array(13).fill("true"),
+      Array(27).fill("true"),
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
     assert.equal(all(page.root, ".maps-catalog-empty-place").length, 0);
+    assert.deepEqual(
+      texts(page.root, ".maps-catalog-region-header"),
+      ["Las · 1 z 15"],
+      "a region the text finds no map in does not stand",
+    );
   });
 });
 
@@ -425,9 +439,12 @@ test("„Co daje” groups the open maps by resource, the rarest first, with the
       "only the filled circle is marked solved",
     );
     assert.deepEqual(
-      texts(all(stick, ".maps-list-item")[0], ".maps-catalog-fact"),
+      texts(
+        all(stick, ".maps-list-item")[0],
+        ".maps-catalog-numbers .maps-catalog-fact",
+      ),
       ["≈ 16 z 16 · po 12", "+1 co 30 min"],
-      "the stock of the resource at the map and its renewal are two facts of the row",
+      "the stock of the resource at the map and its renewal are two facts of the line of numbers of the row",
     );
     await typeInto(field(page.root), "mech");
     assert.deepEqual(
@@ -436,6 +453,85 @@ test("„Co daje” groups the open maps by resource, the rarest first, with the
       "a text naming a resource keeps its group alone",
     );
     assert.deepEqual(names(page.root), ["Las"]);
+  });
+});
+
+// Catches a row of „Co daje” that holds the numbers of its resource and no facts of its map, one whose lines
+// stand in the other order, a facts line that differs from the one of the row of that map in „Postęp”, the
+// record of the lair or the icons of the attackers left out, and the numbers line drawn in „Postęp”
+// (D-325, row 17 of the settlements of the task).
+test("a row of „Co daje” holds under the name the line of the facts of its map, the same as in „Postęp”, and under it the line of the numbers of its resource; „Postęp” holds the facts line alone", async () => {
+  // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
+  // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
+  await withPage(async (page) => {
+    await mount(page, { solvedMaps: FOUR, recordOf: () => 24 });
+    const linkOf = (root, mapId) =>
+      all(root, ".maps-list-item").filter(
+        (row) => row.getAttribute("href") === `#/mapy/${mapId}`,
+      );
+    await press(tab(page.root, "Postęp"));
+    const [edgeInPostep] = linkOf(page.root, "forestEdge");
+    const [lairInPostep] = linkOf(page.root, "forestLair");
+    assert.equal(
+      edgeInPostep.querySelector(".maps-catalog-numbers"),
+      null,
+      "„Postęp” has no line of numbers",
+    );
+    const factsInPostep = (row) =>
+      row.querySelector(".maps-catalog-facts").textContent;
+    assert.equal(factsInPostep(edgeInPostep), "8 h · bez ognia 83 min");
+    await press(tab(page.root, "Co daje"));
+    const edgeRows = linkOf(page.root, "forestEdge");
+    assert.ok(edgeRows.length > 1, "Skraj lasu stands in each group it holds");
+    for (const row of edgeRows) {
+      const main = row.querySelector(".maps-catalog-main");
+      assert.deepEqual(
+        [...main.children].map((child) => child.className.split(" ")[0]),
+        ["maps-catalog-name", "maps-catalog-facts", "maps-catalog-facts"],
+        "the name, then the line of facts, then the line of numbers",
+      );
+      assert.equal(
+        main.children[1].textContent,
+        factsInPostep(edgeInPostep),
+        "the line of facts is the one of „Postęp”",
+      );
+      assert.ok(
+        main.children[2].classList.contains("maps-catalog-numbers"),
+        "the third line is the numbers",
+      );
+      assert.match(
+        main.children[2].textContent,
+        /^≈ \d+ z \d+ · po \d+ · (\+1 co \d+ min|nie wraca)$/,
+      );
+    }
+    const lairRows = linkOf(page.root, "forestLair");
+    assert.ok(lairRows.length > 0, "the lair holds a resource");
+    for (const row of lairRows) {
+      const facts = row.querySelector(".maps-catalog-facts");
+      assert.equal(facts.textContent, factsInPostep(lairInPostep));
+      assert.deepEqual(
+        texts(facts, ".maps-catalog-record"),
+        ["niedźwiedź: 24 z 70"],
+        "the record is the last fact of the facts line",
+      );
+      assert.deepEqual(
+        texts(facts, ".maps-card-warning"),
+        ["⊘ wnosisz 0"],
+        "a fact that is a warning keeps its role in „Co daje”",
+      );
+      assert.equal(
+        row.querySelector(".maps-catalog-numbers .maps-catalog-record"),
+        null,
+        "and the record stands in no line of numbers",
+      );
+      assert.deepEqual(
+        all(row, ".maps-catalog-icons .icon-mask").map((icon) =>
+          icon.style.getPropertyValue("--icon"),
+        ),
+        ['url("/icons/bear-head.svg")'],
+        "the icon of the creature that attacks on the map stands at the end of the first line",
+      );
+    }
   });
 });
 
@@ -627,7 +723,7 @@ test("every row of the lists and every circle of an open map is a link to the ad
 // a new record shows at the next draw. Catches a record drawn outside the facts' element, or in no element
 // of its own, or one that does not follow the record. The bear's health is 70 in creatures.ts
 // (CREATURES.bear), so the record reads „z 70”: the bear's data, not the old game's 120 (D-438). The
-// record in the rows of „Co daje” is the row of that list's own look (the list is not yet in it).
+// record in the rows of „Co daje” is the case above.
 test("the record is drawn among the facts of the lair's row in „Postęp”, in an element of its own; a new number shows at the next draw, and none draws nothing", async () => {
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
   await withPage(async (page) => {
