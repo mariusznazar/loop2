@@ -102,7 +102,7 @@ export type OverScreenProps = {
   /**
    * The control that opened the block: the window stands beside it, and the focus goes back to it after
    * the block closes by „✕”, by Escape or by a touch on the layer, and after a click outside that lands
-   * where nothing takes the focus. A click on it is no click outside the block.
+   * where nothing takes the focus or on the host of a screen. A click on it is no click outside the block.
    */
   opener: RefObject<HTMLElement | null>;
   /** The name of the dialog for a reader of the screen. */
@@ -121,6 +121,17 @@ export type OverScreenProps = {
   className?: string;
   children?: ReactNode;
 };
+
+/**
+ * The container of a screen that takes the focus with `tabindex="-1"` and is no control: a click on plain
+ * text of the screen puts the focus on it, which is no choice of the player.
+ */
+function isScreenHost(element: Element): boolean {
+  return (
+    element.getAttribute("tabindex") === "-1" &&
+    !element.matches("button, a[href], input, select, textarea, summary")
+  );
+}
 
 /** The block over the screen, in the form its props and the layout at its opening give it. */
 export function OverScreen({
@@ -176,13 +187,15 @@ export function OverScreen({
       latestClose.current();
     }
     // A close that was not the player's own act on the block: the focus is left where it is, unless it
-    // is on the block, which goes, or on nothing.
+    // is on the block, which goes, on nothing, or on the host of a screen, which a click on plain text
+    // of the screen gives it to.
     function closeKeepingFocus(): void {
       const focused = document.activeElement;
       const here = block.current;
       if (
         focused === null ||
         focused === document.body ||
+        isScreenHost(focused) ||
         (here !== null && here.contains(focused))
       ) {
         opener.current?.focus();

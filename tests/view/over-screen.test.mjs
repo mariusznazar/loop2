@@ -271,6 +271,29 @@ test("a click outside on a place that takes no focus gives the focus to the open
   });
 });
 
+// Catches a click outside on plain text of a screen that leaves the focus on the host of the screen, a
+// container that takes the focus with tabindex -1 and is no control, where the player goes on from the top
+// of the screen: the browser puts the focus on the host, and the block, which has gone, must give it to the opener.
+test("a click outside on plain text, where the focus lands on the host of a screen, gives the focus to the opener", async () => {
+  await withPage(async ({ window, document }) => {
+    setPageArea(window, {});
+    const log = [];
+    await draw(document, createElement(Screen, { log }));
+    const host = document.createElement("div");
+    host.setAttribute("tabindex", "-1");
+    const text = document.createElement("h1");
+    text.textContent = "Siedziba";
+    host.append(text);
+    document.body.append(host);
+    host.focus();
+    assert.equal(active(), host, "the browser puts the focus on the host");
+    await press(text);
+    assert.equal(blockOf(document), null);
+    assert.equal(closes(log), 1);
+    assert.equal(active(), document.getElementById("tile"));
+  });
+});
+
 // Catches a click inside the block that closes it, and an opening click that closes the block it
 // opens at once, or a click on the opener that the part takes for one outside and so closes the block
 // before the opener closes it, which reopens it.
