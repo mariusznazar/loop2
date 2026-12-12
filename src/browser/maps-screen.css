@@ -46,16 +46,15 @@
 }
 
 /*
- * The search field takes the width the row leaves it, at least 260 px, and at most 360 px; the shared field is as
- * wide as its text otherwise. The magnifying glass (D-27) stands inside the frame of the field at its left, in
+ * The search field is 260 px wide, as the mockup draws it (`mapy.html` line 224, `min-width:260px`), and stands at
+ * the right of the row; the shared field is as wide as its text otherwise. The magnifying glass (D-27) stands inside the frame of the field at its left, in
  * `text-label`, the role of the hint beside it, and lets a click through to the field; the text of the field
  * begins after it.
  */
 .maps-catalog-search {
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 260px;
-  max-width: 360px;
   margin-left: auto;
 }
 
