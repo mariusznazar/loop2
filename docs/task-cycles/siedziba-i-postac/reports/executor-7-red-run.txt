@@ -1,0 +1,341 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/over-screen.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ Escape closes the block once and gives the focus to the control that opened it (161.6733ms)
+✖ another key leaves the block open (26.1066ms)
+✖ the block has a „✕” only where asked, outside its scrolling part, and it closes the block and gives the focus to the opener (19.7633ms)
+✖ a click outside closes the block and acts where it landed; the focus stays where the click put it (21.906ms)
+✖ a click outside on a place that takes no focus gives the focus to the opener (27.7823ms)
+✖ a click inside the block, and a click on its opener, leave the closing to the block and to the opener (22.6956ms)
+✖ a click on another opener shows its block at once, and a second click on the open one leaves its block open (12.8392ms)
+✖ after the block is gone, Escape and a click outside ask nothing of it (19.0761ms)
+✖ in the phone layout a block that asks for a sheet is a sheet over a layer, and no other block has a layer (32.2385ms)
+✖ a touch on the layer only closes the sheet, and the focus goes to the opener (21.3205ms)
+✖ a touch on the sheet itself leaves it open (15.6003ms)
+✖ the page scrolling closes the sheet, its own content scrolling does not, and no window closes at a scroll (14.5342ms)
+✖ a change of layout at 1280 px closes the block of any form, and a resize within one layout leaves it (16.0009ms)
+✖ the layout is read from the page area: 1279 px is the phone layout and 1280 px the computer layout (6.7432ms)
+✖ the block takes the focus when it opens only where asked, a sheet too, and otherwise the focus stays on the opener (30.6741ms)
+✖ the block is a dialog named by the label it is given (14.0544ms)
+✖ the window opens 8 px under its anchor, and 8 px above it where the room below does not hold it and the room above does (1.2951ms)
+✖ the window stands at the left edge of its anchor and no further right than the area allows (0.4112ms)
+✖ the window is placed in the coordinates of the page, so that it moves with its anchor (0.2355ms)
+✖ the part places its window from the rectangle of the anchor and from the page, and again after a resize (16.1824ms)
+✖ every block over the screen stands on panel, framed in accent, and none of its rules casts a shadow (140.7361ms)
+✖ the window is 300 px wide with the radius of a block over the screen and its padding, and stands in the page (59.835ms)
+✖ the sheet lies across the window at its lower edge with its frame at the top alone, its radius, its padding and its handle, and the layer under it has no look (60.5456ms)
+✖ the window in the middle of the screen stands in the middle of the window and no higher than 80 % of it (52.3615ms)
+✖ the sheet slides in only where the system asks for no less motion, with its time in the rule (54.4857ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 0
+ℹ fail 25
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2353.7363
+
+✖ failing tests:
+
+test at tests\view\over-screen.test.mjs:150:1
+✖ Escape closes the block once and gives the focus to the control that opened it (161.6733ms)
+  Error: the block took the focus: expected null, got <button>
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:159:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:152:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\over-screen.test.mjs:168:1
+✖ another key leaves the block open (26.1066ms)
+  Error: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/over-screen.test.mjs:175:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:169:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:182:1
+✖ the block has a „✕” only where asked, outside its scrolling part, and it closes the block and gives the focus to the opener (19.7633ms)
+  TypeError: Cannot read properties of null (reading 'querySelectorAll')
+      at file:///tests/view/over-screen.test.mjs:187:35
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:184:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:215:1
+✖ a click outside closes the block and acts where it landed; the focus stays where the click put it (21.906ms)
+  Error: expected 1, got 0
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:229:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:217:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:252:1
+✖ a click outside on a place that takes no focus gives the focus to the opener (27.7823ms)
+  Error: expected 1, got 0
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:265:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:253:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:273:1
+✖ a click inside the block, and a click on its opener, leave the closing to the block and to the opener (22.6956ms)
+  Error: the click that opens the block leaves it open: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/over-screen.test.mjs:280:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:274:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:337:1
+✖ a click on another opener shows its block at once, and a second click on the open one leaves its block open (12.8392ms)
+  Error: expected "a", got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:344:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:338:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:355:1
+✖ after the block is gone, Escape and a click outside ask nothing of it (19.0761ms)
+  Error: expected 1, got 0
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:363:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:356:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:371:1
+✖ in the phone layout a block that asks for a sheet is a sheet over a layer, and no other block has a layer (32.2385ms)
+  Error: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/over-screen.test.mjs:378:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:373:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:416:1
+✖ a touch on the layer only closes the sheet, and the focus goes to the opener (21.3205ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at press (file:///tests/view/page-document.mjs:135:10)
+      at file:///tests/view/over-screen.test.mjs:426:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:417:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:441:1
+✖ a touch on the sheet itself leaves it open (15.6003ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at press (file:///tests/view/page-document.mjs:135:10)
+      at file:///tests/view/over-screen.test.mjs:446:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:442:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:458:1
+✖ the page scrolling closes the sheet, its own content scrolling does not, and no window closes at a scroll (14.5342ms)
+  TypeError: Cannot read properties of null (reading 'dispatchEvent')
+      at file:///tests/view/over-screen.test.mjs:466:9
+      at file:///tests/view/page-document.mjs:115:20
+      at process.env.NODE_ENV.exports.act (node_modules\react\cjs\react.development.js:890:22)
+      at inAct (file:///tests/view/page-document.mjs:114:9)
+      at file:///tests/view/over-screen.test.mjs:463:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:459:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:500:1
+✖ a change of layout at 1280 px closes the block of any form, and a resize within one layout leaves it (16.0009ms)
+  Error: a window beside its anchor stays at a resize within its layout: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/over-screen.test.mjs:518:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:513:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:534:1
+✖ the layout is read from the page area: 1279 px is the phone layout and 1280 px the computer layout (6.7432ms)
+  Error: expected true, got false
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:538:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:536:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\over-screen.test.mjs:550:1
+✖ the block takes the focus when it opens only where asked, a sheet too, and otherwise the focus stays on the opener (30.6741ms)
+  Error: 1400 px: expected null, got <button>
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:563:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:557:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:569:1
+✖ the block is a dialog named by the label it is given (14.0544ms)
+  TypeError: Cannot read properties of null (reading 'getAttribute')
+      at file:///tests/view/over-screen.test.mjs:573:35
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:570:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:594:1
+✖ the window opens 8 px under its anchor, and 8 px above it where the room below does not hold it and the room above does (1.2951ms)
+  Error: expected {"left":100,"top":364}, got {"left":0,"top":0}
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:596:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:640:1
+✖ the window stands at the left edge of its anchor and no further right than the area allows (0.4112ms)
+  Error: expected 100, got 0
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:642:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:655:1
+✖ the window is placed in the coordinates of the page, so that it moves with its anchor (0.2355ms)
+  Error: expected {"left":140,"top":664}, got {"left":40,"top":300}
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:656:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:669:1
+✖ the part places its window from the rectangle of the anchor and from the page, and again after a resize (16.1824ms)
+  TypeError: Cannot read properties of null (reading 'style')
+      at file:///tests/view/over-screen.test.mjs:684:13
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:670:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\over-screen.test.mjs:733:1
+✖ every block over the screen stands on panel, framed in accent, and none of its rules casts a shadow (140.7361ms)
+  Error: expected "var(--panel)", got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:737:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:735:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\over-screen.test.mjs:766:1
+✖ the window is 300 px wide with the radius of a block over the screen and its padding, and stands in the page (59.835ms)
+  Error: expected "absolute", got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:770:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:767:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\over-screen.test.mjs:788:1
+✖ the sheet lies across the window at its lower edge with its frame at the top alone, its radius, its padding and its handle, and the layer under it has no look (60.5456ms)
+  Error: expected "fixed", got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:792:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:789:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\over-screen.test.mjs:843:1
+✖ the window in the middle of the screen stands in the middle of the window and no higher than 80 % of it (52.3615ms)
+  Error: expected "fixed", got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/over-screen.test.mjs:847:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:844:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+
+test at tests\view\over-screen.test.mjs:857:1
+✖ the sheet slides in only where the system asks for no less motion, with its time in the rule (54.4857ms)
+  Error: expected a match of /^over-screen-sheet-in \d+ms /, got ""
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.match (file:///tests/view/page-document.mjs:253:5)
+      at file:///tests/view/over-screen.test.mjs:878:12
+      at withPage (file:///tests/view/page-document.mjs:100:11)
+      at TestContext.<anonymous> (file:///tests/view/over-screen.test.mjs:858:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+exit 1
