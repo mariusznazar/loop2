@@ -19,7 +19,7 @@ export type JudgingIds = {
 };
 
 /**
- * What the game shows of a remembered judging beside the list „Program:” (D-440): the seeds solved of
+ * What the game shows of a remembered judging beside the list „Program” (D-440): the seeds solved of
  * the twelve, whether it is all twelve, whether the chest holds less of an item than the judging took
  * (the note on the stock stands) and whether the badge stands, which it does for all twelve alone and
  * only while no item is short.
@@ -141,7 +141,7 @@ function markOfHeld(
 }
 
 /**
- * The mark beside the list „Program:” of the triple `ids` from `record`, read against the game state at
+ * The mark beside the list „Program” of the triple `ids` from `record`, read against the game state at
  * hand (D-441, D-440), or null where no record is given or the record does not stand: it stands only
  * while the character of the triple is on the team at the generation number the record holds, the
  * program of the triple is on the list at the content revision the record holds with a content of the

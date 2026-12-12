@@ -22,7 +22,7 @@ export type MapsEntryOptions = {
   >;
   /**
    * The cache of the judgings the browser remembers (D-441): the entry reads the mark beside the list
-   * „Program:” and the record of a map's creature from it and gives it each judging. A page whose storage is refused gives it a cache that
+   * „Program” and the record of a map's creature from it and gives it each judging. A page whose storage is refused gives it a cache that
    * keeps the judgings for the open page alone.
    */
   readonly judgingCache: JudgingCache;

@@ -149,7 +149,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
           askToEnd(null);
         },
         // „Otwarte: {mapa} →” of the window ends the map run as „Zakończ” does and leads to the
-        // screen Mapy at the card of the map it opened (D-53, D-173).
+        // screen Mapy at the page of the map it opened (D-53, D-173).
         openMap(mapId) {
           askToEnd(mapId);
         },

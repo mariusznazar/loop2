@@ -27,15 +27,15 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
   };
 }
 
-/** One row's „Program:” list (D-170): the positions and the value shown. */
+/** The list „Program” of the card „Wyślij na wyprawę” (D-170): the positions and the value shown. */
 export type ProgramPositions = {
   options: (readonly [value: string, text: string])[];
   value: string;
 };
 
 /**
- * The positions of a row's program list, the names of `programs` in list order with the program's
- * number as the value, and the value of the program the row shows. Pure.
+ * The positions of the card's list „Program”, the names of `programs` in list order with the program's
+ * number as the value, and the value of the program the list shows. Pure.
  */
 export function programPositions(
   programs: readonly SavedProgram[],

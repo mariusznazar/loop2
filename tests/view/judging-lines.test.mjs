@@ -1,5 +1,5 @@
 // The texts of the judging of a program in the card „Wyślij na wyprawę” (D-329, D-439, D-440), tested without a
-// browser: the heading of a result, the row of each seed, the mark beside the list „Program:”, and what
+// browser: the heading of a result, the row of each seed, the mark beside the list „Program”, and what
 // „Puść w pętlę” reads of a judging (D-243): the seeds solved, the sentence over the second click and
 // the comparison of two results.
 // Importing the module must not touch the DOM.

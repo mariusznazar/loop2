@@ -1,4 +1,4 @@
-// What the browser remembers of a judging of a program, and what stands of it beside the list „Program:”
+// What the browser remembers of a judging of a program, and what stands of it beside the list „Program”
 // (D-441, D-440, D-442): the record of a judging, the mark read from a record against the game state at hand,
 // and when a record stands no more. The expectations come from D-441 (what a record holds and where it
 // stands), D-440 (the mark and the note on the stock), D-442 (the content revision), D-190 (which deaths

@@ -77,7 +77,7 @@ export type MapDef = {
   attackers?: MapAttackerDef[];
   /** The solving condition of the map. */
   solving: SolvingDef;
-  /** The condition as a sentence without the map's name; the card of the map shows it in its part „Żąda” (D-133). */
+  /** The condition as a sentence without the map's name; the page of the map shows it in „Cel” (D-133). */
   solvingText: string;
   /**
    * The one short sentence of what the map demands, written by hand as the predecessor game writes it, with

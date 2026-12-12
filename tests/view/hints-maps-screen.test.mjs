@@ -152,7 +152,7 @@ test("on the page of an open map with a character, hint 1 stands at the list Pro
     assert.equal(
       root.querySelector(".send-card .send-card-heading")?.textContent,
       "Wyślij na wyprawę",
-      "precondition: the card of the open map stands",
+      "precondition: the card „Wyślij na wyprawę” of the open map stands",
     );
     assert.deepEqual(
       [...root.querySelectorAll(".send-card .pick-cell-name")].map(

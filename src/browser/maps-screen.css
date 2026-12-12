@@ -299,9 +299,10 @@
 
 /*
  * The column of the card is as tall as its row, not as tall as the card, so the card held in the window
- * (below) has the whole row to be held in: a row higher than the window gives it room to move down with the
- * page, and a row as high as the card, where the left column is lower, leaves nothing to move in, which
- * is where the card, never taller than the window, stands whole in it already (D-504).
+ * (below) has the whole row to be held in: a row higher than the window gives it room to be held from the
+ * moment the page has scrolled it to the top of the window, and a row as high as the card, where the left
+ * column is lower, leaves nothing to be held in, so the card moves with the page and stands whole in the
+ * window, never taller than it, at the end of the scroll (D-504).
  */
 .map-page-side {
   align-self: stretch;
@@ -528,9 +529,11 @@
 }
 
 /*
- * The computer layout holds the card in the window while the page scrolls (D-504): it sticks a step of space
- * under the top edge of the window and is never taller than the window less that step at its top and at its
- * bottom, whatever the height of the left column (the column of the card is as tall as its row, above). The
+ * The computer layout holds the card in the window from the moment the page has scrolled it to the top of
+ * the window (D-504): it sticks then a step of space under the top edge of the window and is never taller
+ * than the window less that step at its top and at its bottom, whatever the height of the left column (the
+ * column of the card is as tall as its row, above); at the opening of the page it stands in the flow under
+ * the picture of the region, its foot below the window where it is taller than the room left there. The
  * result of a judging stands in an area of its own, the card's last, which takes the rest of that height and
  * scrolls in itself where it is longer (`send-card-result`, below); where the upper part of the card alone
  * does not fit, the area gives way down to its floor and the whole card scrolls in itself. The phone layout

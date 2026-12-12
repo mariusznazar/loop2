@@ -935,8 +935,8 @@ test("the question asked by „Zakończ” of the window leads to Postać after 
 const MAP_ADDRESS = "#/mapy/forestDeep";
 
 // D-53, D-173. Catches an „Otwarte” that leads to Postać, one that leaves the map run
-// standing, and one that opens the screen Mapy without the card of the map it opened.
-test("„Otwarte: Las — głębiej →” with no unsaved changes ends the map run and opens the screen Mapy at the card of the opened map in place of Postać", async () => {
+// standing, and one that opens the screen Mapy without the page of the map it opened.
+test("„Otwarte: Las — głębiej →” with no unsaved changes ends the map run and opens the screen Mapy at the page of the opened map in place of Postać", async () => {
   // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-173 "„Zakończ” and „Otwarte: {mapa} →”, a button of the end-of-run window (D-368), with no unsaved changes of the copy end the map run at once, and with unsaved changes — „Zakończ” at any moment of a map run — they ask „Zapisać, odrzucić, wrócić?” in a band of the program panel just above the heading of the copy"
   // decision: D-173 "„Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and leaves the map run as it was"

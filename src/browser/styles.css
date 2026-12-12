@@ -1125,6 +1125,14 @@ a.button {
 }
 
 /*
+ * The picked tile (D-329): its frame in `selected` drawn twice as wide by a second line inside it, as the
+ * mockup of the screen Mapy draws the picked tile (`.whoc.sel`), so the content of the tile does not move.
+ */
+.button.pick-cell.pick-tile.selected:not(.greyed) {
+  box-shadow: inset 0 0 0 var(--frame-width) var(--selected);
+}
+
+/*
  * A tile that takes no pick (D-505) is dimmed by its roles, with no opacity, which would take its line
  * in `text-secondary` below 4.5:1 (D-42): its name, its line — every part of the line the screen
  * colours too, `danger` at no resurrection among them — and its frame, the ring of its mark with it, in
@@ -1133,14 +1141,6 @@ a.button {
  * greyed cell of the rule panel, in `text-disabled` also where it is chosen, so that it never reads as
  * the one picked.
  */
-/*
- * The picked tile (D-329): its frame in `selected` drawn twice as wide by a second line inside it, as the
- * mockup of the screen Mapy draws the picked tile (`.whoc.sel`), so the content of the tile does not move.
- */
-.button.pick-cell.pick-tile.selected:not(.greyed) {
-  box-shadow: inset 0 0 0 var(--frame-width) var(--selected);
-}
-
 .button.pick-cell.pick-tile.greyed,
 .button.pick-cell.pick-tile.greyed.selected {
   color: var(--text-disabled);

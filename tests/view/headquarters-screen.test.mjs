@@ -2696,7 +2696,7 @@ test("the picture band follows the manual map run and the earning loops, and „
 
 // --- what the screen does not do -------------------------------------------------------------
 
-// Catches a control of sending left on Siedziba (D-330): the list „Program:”, „Wejdź”, „Puść w pętlę”,
+// Catches a control of sending left on Siedziba (D-330): the list „Program”, „Wejdź”, „Puść w pętlę”,
 // a way to the maps that is not the main link „Wybierz mapę →” of the card of a character in the camp
 // (which opens the screen Mapy with no map and no character picked), and a link other than the names of
 // the cards and the foot of the cards of the characters in the camp.
