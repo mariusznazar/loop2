@@ -1,12 +1,13 @@
 // The card „Wyślij na wyprawę” of the page of a map (D-329, D-505, D-217, D-287, D-170, D-180, D-188, D-440,
-// D-441, D-439, D-489, D-274, D-499) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
+// D-441, D-439, D-489, D-274, D-499, D-243, D-490, D-326) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
 // screen Mapy under `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and
 // its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan
-// line, the main button, the line of the practice with „Oceń na 12 ziarnach” beside it and its result under
-// the buttons, the sentence of a manual map run that waits, and the card with no pick. The words of the tiles
-// and the pick are the pure functions of send-lines.test.mjs and those of the judging of
-// judging-lines.test.mjs; here stand what the card draws of them, in which roles and with what an act hands
-// the page. Where the card lies in a real window, at the two sizes, is the browser check's (D-88): jsdom
+// line, the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
+// the result under the buttons, the earning loop at once or at the second click, „Puść mimo to”, the pick that
+// passes on and the focus after the loop, the sentence of a manual map run that waits, and the card with no
+// pick. The words of the tiles and the pick are the pure functions of send-lines.test.mjs and those of the
+// judging of judging-lines.test.mjs; here stand what the card draws of them, in which roles and with what an
+// act hands the page. Where the card lies in a real window, at the two sizes, is the browser check's (D-88): jsdom
 // lays nothing out and leaves the blocks of `@media` out.
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -1264,6 +1265,11 @@ test("a click draws the button disabled as „Oceniam…” before the page judg
     assert.equal(waiting.textContent, "Oceniam…");
     assert.equal(waiting.disabled, true);
     assert.equal(waiting.getAttribute("aria-busy"), "true");
+    assert.equal(
+      loopButton(page.root).disabled,
+      true,
+      "„Puść w pętlę” takes no click while the page counts, so two judgings are never asked for at once",
+    );
     assert.deepEqual(calls, [], "the screen is drawn before the page is asked");
     assert.equal(resultOf(page.root), null);
 
@@ -2026,6 +2032,11 @@ test("„Puść w pętlę” judges the program the list shows on the map of the
       judgeButton(page.root).textContent,
       "Oceń na 12 ziarnach",
       "the button of a judging waits for nothing: the click is not its own",
+    );
+    assert.equal(
+      judgeButton(page.root).disabled,
+      true,
+      "and takes no click while the page counts, so two judgings are never asked for at once",
     );
     assert.deepEqual(calls, [], "the screen is drawn before the page is asked");
 
