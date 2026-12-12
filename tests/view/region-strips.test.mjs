@@ -952,8 +952,8 @@ const inSight = (left, x) => left <= x && x <= left + VIEW;
 // a map waits (or at the first where none is solved), one that puts the circle it opens at at the very
 // edge with nothing before it in sight, and a strip of padlocks that opens somewhere but its start.
 test("a strip opens at the first map of its region that waits, else at its last solved map, else at its start, with the circle before it in sight", async () => {
-  // decision: D-331 "it opens scrolled to the first map of the region that waits"
-  // decision: D-331 "the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
+  // decision: D-331 "It opens so when the player enters the screen Mapy from another screen, and while the screen Mapy stands it stays where the player left it, a return by „← Mapy” included; the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
   await withPage(async (page) => {
     layOutStrips(page.window, VIEW);
     // Skraj lasu, Las and Las — głębiej solved: in Las the first map that waits is Las — wataha, the
@@ -1017,7 +1017,7 @@ test("a strip opens at the first map of its region that waits, else at its last 
 // Breaks: a strip drawn anew, as the screen draws it when the clock reads, that jumps back to the map
 // it opens at, which takes the strip out of the player's hands while the screen stands.
 test("a strip stays where the player left it when it is drawn again", async () => {
-  // decision: D-331 "while the screen Mapy stands it stays where the player left it"
+  // decision: D-331 "It opens so when the player enters the screen Mapy from another screen, and while the screen Mapy stands it stays where the player left it, a return by „← Mapy” included; the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
   await withPage(async (page) => {
     layOutStrips(page.window, VIEW);
     const { host, draw } = await mount(page, {
@@ -1044,7 +1044,7 @@ test("a strip stays where the player left it when it is drawn again", async () =
 // button of the square variant or carry no name; an arrow that stays active at its end; a step that is
 // no more than half the strip, or the whole of it, which leaves no circle in sight to go by.
 test("the computer layout holds the arrows „W lewo” and „W prawo” at the heading, inactive at the end their strip stands at, each moving it by most of its width, and the phone layout holds none", async () => {
-  // decision: D-331 "by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
   await withPage(async (page) => {
     layOutStrips(page.window, VIEW);
     const computer = await mount(page, {
@@ -1144,7 +1144,7 @@ test("a strip that fits its area has both arrows inactive, no fade and no counte
 // click of the circle under it, and one that scrolls away with the content instead of staying at the
 // edge of the strip.
 test("a strip shows a fade at each edge beyond which circles stand, over the strip's own frame, taking no click", async () => {
-  // decision: D-331 "with a fade at each edge beyond which circles stand"
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
   await withPage(async (page) => {
     withStylesheets(page);
     layOutStrips(page.window, VIEW);
@@ -1161,8 +1161,6 @@ test("a strip shows a fade at each edge beyond which circles stand, over the str
     );
     await scrolledTo(las, 600);
     assert.deepEqual(fadesOf(las), ["left", "right"], "between its ends both");
-    await scrolledTo(las, 5000);
-    assert.deepEqual(fadesOf(las), ["left"], "at the end only the left edge");
     for (const fade of all(las, ".region-fade")) {
       assert.equal(fade.getAttribute("aria-hidden"), "true");
       assert.equal(
@@ -1196,6 +1194,8 @@ test("a strip shows a fade at each edge beyond which circles stand, over the str
       ),
       /^linear-gradient\(270deg, var\(--page\), transparent\)$/,
     );
+    await scrolledTo(las, 5000);
+    assert.deepEqual(fadesOf(las), ["left"], "at the end only the left edge");
   });
 });
 
@@ -1203,7 +1203,7 @@ test("a strip shows a fade at each edge beyond which circles stand, over the str
 // edge, one that stays at none, one that does not follow the scroll, one that scrolls away with the
 // content, and the colours of its pill.
 test("the counter „jeszcze {n} →” counts every circle whose centre stands beyond the right edge, padlocks included, follows the scroll and is gone at none", async () => {
-  // decision: D-331 "the counter „jeszcze {n} →” of the circles beyond its right edge"
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
   await withPage(async (page) => {
     withStylesheets(page);
     layOutStrips(page.window, VIEW);
@@ -1272,7 +1272,7 @@ test("the counter „jeszcze {n} →” counts every circle whose centre stands 
 // should once it has one, that shows its counter at a width of nothing, or that goes back to its
 // opening place at each change of width.
 test("a strip drawn before it has a width opens at its map when the width comes, and keeps the player's place after", async () => {
-  // decision: D-331 "it opens scrolled to the first map of the region that waits"
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
   await withPage(async (page) => {
     const resized = [];
     page.window.ResizeObserver = class {
@@ -1309,6 +1309,43 @@ test("a strip drawn before it has a width opens at its map when the width comes,
       scrollOf(las).scrollLeft,
       1100,
       "a new reading of the width moves nothing",
+    );
+  });
+});
+
+// Breaks: an arrow that goes inactive under the player's focus at the end of its strip, which hands the
+// focus to the page, so that a player of the keyboard starts the screen again from the top.
+test("an arrow that turns inactive while it holds the focus gives the focus to the other arrow", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    const active = () => page.document.activeElement.getAttribute("aria-label");
+    arrowNamed(las, "W prawo").focus();
+    assert.equal(active(), "W prawo");
+    await scrolledTo(las, 5000);
+    assert.equal(
+      active(),
+      "W lewo",
+      "the right arrow stands inactive at the end, and the focus goes to the left one",
+    );
+    await scrolledTo(las, 0);
+    assert.equal(
+      active(),
+      "W prawo",
+      "the left arrow stands inactive at the start, and the focus goes to the right one",
+    );
+    page.document.body.focus();
+    await scrolledTo(las, 5000);
+    assert.equal(
+      page.document.activeElement,
+      page.document.body,
+      "a focus that stood elsewhere is not taken",
     );
   });
 });
