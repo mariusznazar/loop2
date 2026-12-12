@@ -12,12 +12,12 @@
   gap: var(--space-m);
 }
 
-/* The square of the icon: the icon of 40 px inside a frame and a padding of its own, the box counted outside the size. */
+/* The square of the icon, 40 px in all: the frame and the padding of its own are counted inside the size, so the icon in it is 28 px. */
 .item-details-icon {
-  box-sizing: content-box;
+  box-sizing: border-box;
   flex: none;
-  width: var(--item-details-icon-size);
-  height: var(--item-details-icon-size);
+  width: var(--item-details-icon-square);
+  height: var(--item-details-icon-square);
   padding: var(--item-details-icon-padding);
   border: var(--frame-width) solid var(--divider);
   border-radius: var(--radius-item-details-icon);

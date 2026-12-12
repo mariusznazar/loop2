@@ -3769,6 +3769,16 @@ test("the stylesheets draw an item tile 56 px square on highlight with its frame
     );
     assert.equal(resolved(document, count, ["color"]), "var(--text-strong)");
     assert.equal(
+      resolved(document, count, ["right"]),
+      "var(--space-xs)",
+      "4 px from the right edge, as the mockup draws it (siedziba.html line 120)",
+    );
+    assert.equal(
+      resolved(document, count, ["bottom"]),
+      "var(--space-2xs)",
+      "2 px from the bottom, as the mockup draws it (siedziba.html line 120)",
+    );
+    assert.equal(
       resolved(document, tile, ["width"], [PHONE]),
       "100%",
       "the width of its column in the phone layout",

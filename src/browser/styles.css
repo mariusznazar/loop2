@@ -864,7 +864,7 @@ a.button {
 
 .button.item-tile .item-count {
   position: absolute;
-  right: var(--space-2xs);
+  right: var(--space-xs);
   bottom: var(--space-2xs);
   font-size: var(--font-size-count);
   line-height: 1;

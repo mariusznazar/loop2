@@ -49,17 +49,18 @@ function texts(host, selector) {
 
 // --- the look -------------------------------------------------------------------------------
 
-// Catches the icon drawn at its box with the frame and the padding counted inside it, which would make the
-// square 40 px instead of an icon of 40 px in a square, and an icon missing its square on highlight.
-test("the icon is 40 by 40 px in a square on highlight framed in divider, with radius 6 px and padding 5 px", () => {
-  // The values are the mockup's (siedziba.html, line 134, `.itempop .hd img`), each with its source in tokens.css.
-  assert.equal(tokenValue("item-details-icon-size"), "40px");
+// Catches the square of the icon counted with the frame and the padding outside its size, which would make
+// the square 52 px instead of 40 px with an icon of 28 px in it, and an icon missing its square on highlight.
+test("the icon square is 40 by 40 px in all on highlight framed in divider, with radius 6 px and padding 5 px, its icon 28 px", () => {
+  // The values are the mockup's (siedziba.html, line 134, `.itempop .hd img` under `#app * { box-sizing:border-box }`, line 42), each with its source in tokens.css.
+  assert.equal(tokenValue("item-details-icon-square"), "40px");
   assert.equal(tokenValue("item-details-icon-padding"), "5px");
+  assert.equal(tokenValue("frame-width"), "1px");
   assert.equal(tokenValue("radius-item-details-icon"), "6px");
-  assert.match(ruleOf(".item-details-icon"), /box-sizing: content-box/);
+  assert.match(ruleOf(".item-details-icon"), /box-sizing: border-box/);
   assert.match(
     ruleOf(".item-details-icon"),
-    /width: var\(--item-details-icon-size\); height: var\(--item-details-icon-size\)/,
+    /width: var\(--item-details-icon-square\); height: var\(--item-details-icon-square\)/,
   );
   assert.match(
     ruleOf(".item-details-icon"),

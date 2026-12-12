@@ -31,8 +31,8 @@
 /* The „✕” in the upper right corner, beside the content and not in it, so that it stays when the content scrolls. */
 .over-screen-close {
   position: absolute;
-  top: var(--space-xs);
-  right: var(--space-xs);
+  top: var(--over-screen-close-offset);
+  right: var(--over-screen-close-offset);
 }
 
 /*

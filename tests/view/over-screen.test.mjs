@@ -9,6 +9,7 @@
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { createElement, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -838,6 +839,32 @@ test("the sheet lies across the window at its lower edge with its frame at the t
     assert.ok(
       background === null || background === "transparent",
       "no background but none",
+    );
+  });
+});
+
+// Catches a „✕” that stands at the scale's 4 px from the corner and not at the mockup's 10 px, or that
+// stands in another corner.
+test("the „✕” stands 10 px from the upper right corner of the block, as the mockup draws it", async () => {
+  // The value is the mockup's (siedziba.html line 140, `.itempop .x { right:10px; top:10px }`), a token with its source.
+  await withPage(async ({ document }) => {
+    const sheet = gameSheet(document);
+    const close = ".over-screen-close";
+    assert.equal(declared(sheet, close, "position"), "absolute");
+    assert.equal(
+      declared(sheet, close, "top"),
+      "var(--over-screen-close-offset)",
+    );
+    assert.equal(
+      declared(sheet, close, "right"),
+      "var(--over-screen-close-offset)",
+    );
+    assert.equal(
+      readFileSync(
+        new URL("../../src/browser/tokens.css", import.meta.url),
+        "utf8",
+      ).match(/--over-screen-close-offset:\s*([^;]+);/)?.[1],
+      "10px",
     );
   });
 });
