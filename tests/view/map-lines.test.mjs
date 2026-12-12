@@ -503,7 +503,7 @@ test("each resource gives its icon, name, the tiles that hold it, its stock and 
   ]);
   assert.deepEqual(resourceLines(forestDeep)[0], {
     id: "stick",
-      icon: "wood-stick",
+    icon: "wood-stick",
     name: "patyk",
     spread: "≈ 18 z 25 kafelków · po 12",
     renewal: renews(30),
