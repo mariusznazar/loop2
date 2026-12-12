@@ -375,10 +375,7 @@
 
 .map-page-bars {
   display: grid;
-  grid-template-columns: minmax(var(--requirement-label-width), 50%) minmax(
-      0,
-      1fr
-    );
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
   gap: var(--space-s) var(--space-m);
   align-items: center;
   list-style: none;
@@ -394,6 +391,7 @@
 }
 
 .map-page-bar-words {
+  min-width: var(--requirement-label-width);
   color: var(--text);
 }
 
