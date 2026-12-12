@@ -7,8 +7,9 @@
  */
 
 /*
- * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): one column, which the shared
- * rule of the screens (styles.css, `.screen`) gives two for the screens that stand in two areas. Under `#/mapy`
+ * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): one column, in every layout
+ * and window; the shared rule of the screens (styles.css, `.screen`) gives one column too, and the two columns of
+ * the screens that stand in two areas are those screens' own. Under `#/mapy`
  * the catalog stands on the page with no card round it (a region has its heading and its strip in a thin frame
  * of its own, and the lists have their headings, D-499); under `#/mapy/{map}` the link „← Mapy” stands over
  * the page of the map, whose parts are cards of the stack (styles.css, `.card-stack`). The headings of the
@@ -292,6 +293,16 @@
   min-width: 0;
 }
 
+/*
+ * The column of the card is as tall as its row, not as tall as the card, so the card held in the window
+ * (below) has the whole row to be held in: a row higher than the window gives it room to move down with the
+ * page, and a row as high as the card, where the left column is lower, leaves nothing to move in, which
+ * is where the card, never taller than the window, stands whole in it already (D-504).
+ */
+.map-page-side {
+  align-self: stretch;
+}
+
 .map-page-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -508,9 +519,36 @@
 }
 
 /*
- * The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into view, and stands
- * outside the keyboard's order otherwise. The bar brings it to the top of the window with a step of space
- * above it, so the focus outline drawn round it stays in the window.
+ * The computer layout holds the card in the window while the page scrolls (D-504): it sticks a step of space
+ * under the top edge of the window and is never taller than the window less that step at its top and at its
+ * bottom, whatever the height of the left column (the column of the card is as tall as its row, above). The
+ * result of a judging stands in an area of its own, the card's last, which takes the rest of that height and
+ * scrolls in itself where it is longer (`send-card-result`, below); where the upper part of the card alone
+ * does not fit, the area gives way down to its floor and the whole card scrolls in itself. The phone layout
+ * draws the card in its flow (the block of `@media` below).
+ */
+.card.send-card {
+  position: sticky;
+  top: var(--space-m);
+  max-height: calc(100vh - 2 * var(--space-m));
+  overflow-y: auto;
+}
+
+/*
+ * The area of the result of a judging: the rest of the card's height, no less than its floor — a layout
+ * dimension, which D-43 leaves out — so that a card whose upper part fills the window still shows the head of
+ * its result at the end of its own scroll; its heading, rows and sentence scroll in it.
+ */
+.send-card-result {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+}
+
+/*
+ * The heading takes the focus once an earning loop starts where no character takes a pick (D-243), and stands
+ * outside the keyboard's order otherwise. The step of space above it keeps the focus outline drawn round it
+ * inside the card held in the window.
  */
 .send-card-heading {
   margin: 0;
@@ -712,39 +750,39 @@
 }
 
 /*
- * „Wejdź — wybierz postać”: a bar pinned at the bottom of the window, standing only while no part
- * of the card „Wyślij na wyprawę” lies in the window, with the plain shared button at its right. The bar is a block on `panel` with its text in `text` and a thin `divider` line
- * over it, where the screen it lies over ends for the eye (D-40), and it lies over the layers of the screen,
- * the frames of hints among them. Its place, the dock, stands at the end of the screen across its columns
- * whether the bar stands or not, as tall as the bar at its tallest — the touch target of its button in the
- * phone layout, its padding and its line — so the bar's coming and going moves nothing of the screen, and
- * the end of the screen scrolls out from under it. The width of its row is the width of the content under
- * the menu bar, a layout dimension (D-280, D-43).
+ * The bar of the phone (D-329, D-499; styleguide rule "The screen Mapy", paragraph "Pasek telefonu"): a block on
+ * `panel` with its text in `text` and a thin line in `accent` over it, which is the line of a block over the
+ * screen, no line at a text (D-499). The computer layout draws no bar: the block of `@media` below shows it.
+ * The name of the picked character stands in `text-strong` over the name of its program in `text-secondary`
+ * at the size of a detail, each breaking in its row, with no cutting, so a long name wraps and the bar grows;
+ * „Wejdź →” of the main look stands at the right at the height of a plain button.
  */
-.maps-choose-dock {
-  grid-column: 1 / -1;
-  min-height: calc(
-    var(--touch-target-min) + 2 * var(--space-s) + var(--frame-width)
-  );
-}
-
-.maps-choose-bar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  padding: var(--space-s) var(--space-l);
+.maps-phone-bar {
+  display: none;
   background: var(--panel);
   color: var(--text);
-  border-top: var(--frame-width) solid var(--divider);
+  border-top: var(--frame-width) solid var(--accent);
 }
 
-.maps-choose-bar-row {
+.maps-phone-bar-info {
   display: flex;
-  justify-content: flex-end;
-  max-width: 1344px;
-  margin: 0 auto;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.maps-phone-bar-name {
+  color: var(--text-strong);
+}
+
+.maps-phone-bar-program {
+  color: var(--text-secondary);
+  font-size: var(--font-size-detail);
+}
+
+.maps-phone-bar > .button {
+  flex: none;
 }
 
 /*
@@ -786,9 +824,37 @@
     padding-inline: var(--card-padding-phone);
   }
 
-  /* The bar keeps the side space of the page of the phone layout (styles.css). */
-  .maps-choose-bar {
-    padding-inline: var(--space-s);
+  /* The card stands in the flow of the page, last on it, as tall as its content, its result unfolded whole. */
+  .card.send-card {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .send-card-result {
+    flex: none;
+    min-height: 0;
+    overflow-y: visible;
+  }
+
+  /*
+   * The bar of the phone stands after the screen in the element that holds it, so it sticks to the bottom of
+   * the window while the page runs on above it and rests at the end of the page, where the end of the page
+   * scrolls out from under it whatever its height, a long name wrapping included. It reaches the edges of the
+   * window over the side space of the page (styles.css, `body`), lies over the screen and its layers, the
+   * frames of hints among them (styles.css, `.screen`, `isolation`), and holds the paddings of the mockup
+   * (`mapy.html` line 128).
+   */
+  .maps-phone-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-inline: calc(-1 * var(--space-s));
+    padding: var(--map-phonebar-padding-top) var(--map-phonebar-padding-inline)
+      var(--map-phonebar-padding-bottom);
   }
 }
 

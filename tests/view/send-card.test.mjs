@@ -832,7 +832,8 @@ test("„Wejdź jako {imię} →” is the large main button, and its click hand
 });
 
 // D-499: the card stands framed in accent, a card of the screen's stack with the heading of a section, and the
-// heading takes the focus from the bar of „Wejdź — wybierz postać” though it stands in no order of the keyboard.
+// heading takes the focus once an earning loop starts where no character takes a pick, though it stands in no
+// order of the keyboard.
 // Catches a card framed in divider and a heading in the keyboard's order.
 test("the card is framed in accent and its heading is a section heading that stands outside the order of the keyboard", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`"
@@ -2751,9 +2752,8 @@ test("the click on „Wejdź →” of the bar hands the page the picked charact
 // program. Catches a bar that goes with the pick, one that names a character that is not picked, and one that
 // stays active where the card's button is inactive.
 test("with no character picked the bar stands with „Wejdź →” inactive and no name and no program, and while a manual map run waits or has ended it stands inactive with the character picked", async () => {
-  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character"
-  // decision: D-329 "its main button, as „Wejdź →” of the bar of the phone, stands in its place inactive as „Wejdź →”, with no name and no program."
-  // decision: D-287 "„Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand"
+  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character — „Wejdzie: …”, the line of the practice, „Oceń na 12 ziarnach”, „Puść w pętlę” — and its main button, as „Wejdź →” of the bar of the phone, stands in its place inactive as „Wejdź →”, with no name and no program."
+  // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive"
   await withPage(async (page) => {
     const empty = await mount(
       page,
@@ -2823,7 +2823,7 @@ test("the bar of the phone stands on panel with a line in accent at its top, its
 // stands there is none. Catches a result drawn straight into the card, which the card cannot give the rest of
 // its height, an area that outlives its result, and an area drawn before the buttons.
 test("the result of a judging stands in an area of the card that is its last and holds the result alone, and with no result there is no area", async () => {
-  // decision: D-504 "the result of a judging under the buttons takes the rest of the window's height and scrolls in its own area where it is longer"
+  // decision: D-504 "Its upper part — the tiles, the list „Program”, „Wejdzie: …”, „Wejdź jako {imię} →”, the line of the practice, „Oceń na 12 ziarnach” and „Puść w pętlę” — stands whole in the window, and the result of a judging under the buttons takes the rest of the window's height and scrolls in its own area where it is longer"
   await withPage(async (page) => {
     const state = solved(teamOf("Ala", "Bob"));
     const { screen } = await mount(page, propsOf(state, "forest"), {
@@ -2851,7 +2851,7 @@ test("the result of a judging stands in an area of the card that is its last and
 // and a column of the card shorter than the row, which ends the hold at the end of the left column.
 test("the stylesheet holds the card in the window, bounds it by the window's height and gives the result an area that takes the rest and scrolls", async () => {
   // decision: D-504 "In the computer layout the card „Wyślij na wyprawę” of the page of a map (D-329) stays held in the window while the page scrolls, whatever the height of the left column of the page, and is never taller than the window."
-  // decision: D-504 "where the upper part alone does not fit the window, the whole card scrolls in itself."
+  // decision: D-504 "Its upper part — the tiles, the list „Program”, „Wejdzie: …”, „Wejdź jako {imię} →”, the line of the practice, „Oceń na 12 ziarnach” and „Puść w pętlę” — stands whole in the window, and the result of a judging under the buttons takes the rest of the window's height and scrolls in its own area where it is longer; where the upper part alone does not fit the window, the whole card scrolls in itself."
   await withPage(async (page) => {
     const declared = styledBy(page);
     const state = solved(teamOf("Ala"));

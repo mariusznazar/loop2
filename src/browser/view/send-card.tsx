@@ -6,9 +6,11 @@
  * (D-188), the main button „Wejdź jako {imię} →” (D-274) with the sentence of a manual map run that waits
  * under it (D-287), and under them, in one row, the line of the practice of the map (D-489), „Oceń na 12
  * ziarnach” (D-274, D-439) and, at a character that completed the map itself, „Puść w pętlę” (D-490, D-243),
- * whose result unfolds under the row (D-329). Where no character takes a pick the card holds no list and no
- * line of a character, and the main button stands inactive as „Wejdź →”; a team with no character has the
- * sentence of D-329 in place of the tiles.
+ * whose result unfolds under the row (D-329), in an area of its own that is the card's last (D-504). Where no
+ * character takes a pick the card holds no list and no line of a character, and the main button stands
+ * inactive as „Wejdź →”; a team with no character has the sentence of D-329 in place of the tiles. In the
+ * computer layout the stylesheet holds the card in the window and bounds it by the window's height, its
+ * result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s.
  *
  * The card knows nothing of what the pick is made of, nor of what the judging has made: the screen keeps
  * them and passes them in, with the words and the roles that `send-lines.ts` and `judging-lines.ts` give
@@ -74,9 +76,7 @@ export type SendCardProps = {
   readRecord: (ids: JudgingIds) => JudgingRecord | null;
   /** The hint of the tutorial that lies over the list „Program”, built by the screen (D-482); null with none. */
   hint: ReactNode;
-  /** The card's element, which the bar „Wejdź — wybierz postać” watches for leaving the window. */
-  sectionRef: RefObject<HTMLElement | null>;
-  /** The heading, which the bar brings to the top of the window and gives the focus. */
+  /** The heading, which takes the focus once an earning loop starts where no character takes a pick (D-243). */
   headingRef: RefObject<HTMLHeadingElement | null>;
   /** The player picks the character of a tile that takes a pick. */
   onPickCharacter: (characterId: CharacterId) => void;
@@ -348,7 +348,7 @@ export function SendCard(props: SendCardProps) {
       : characters.find((listed) => listed.id === picked);
   const empty = emptyTeamSentence(state);
   return (
-    <section className="card send-card" ref={props.sectionRef}>
+    <section className="card send-card">
       <h3
         className="send-card-heading section-heading"
         tabIndex={-1}
@@ -397,7 +397,9 @@ export function SendCard(props: SendCardProps) {
         <FootRow props={props} character={character} />
       )}
       {character === undefined || props.judging === null ? null : (
-        <JudgingResult judging={props.judging} />
+        <div className="send-card-result">
+          <JudgingResult judging={props.judging} />
+        </div>
       )}
     </section>
   );

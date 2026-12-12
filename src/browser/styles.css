@@ -232,9 +232,9 @@ header .failure-line {
 /*
  * A screen of the game (D-280, D-282): a grid whose columns are areas of their own, each a block on
  * `panel` with text in `text`, so a narrower layout places them one under the other. Programy has
- * two, the list of programs and the program panel, with the list the narrower, and Mapy and Wiedza have two
- * of the same widths, the list of maps and the card of the map picked, and the Understanding and the
- * skill trees; Siedziba holds the
+ * two, the list of programs and the program panel, with the list the narrower, and Wiedza has two of the
+ * same widths, the Understanding and the skill trees; Mapy stands in one column of its own
+ * (maps-screen.css); Siedziba holds the
  * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
  * map run holds its header over a grid of three areas of its own, below. The screens that do not show
  * are hidden with `[hidden]`.
@@ -248,21 +248,19 @@ header .failure-line {
   isolation: isolate;
 }
 
-/* The columns of Programy, Mapy and Wiedza, one selector list of three screens, stand here by the exception of D-421. */
+/* The columns of Programy and Wiedza, one selector list of two screens, stand here by the exception of D-421. */
 .screen.programs-screen,
-.screen.maps-screen,
 .screen.knowledge-areas {
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
 }
 
 /*
- * The phone layout of Programy, Mapy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
- * areas of the three screens stand in one column, one under the other in the order of the document, the
+ * The phone layout of Programy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
+ * areas of the two screens stand in one column, one under the other in the order of the document, the
  * order of the computer layout from the left to the right.
  */
 @media (width < 1280px) {
   .screen.programs-screen,
-  .screen.maps-screen,
   .screen.knowledge-areas {
     grid-template-columns: 1fr;
   }

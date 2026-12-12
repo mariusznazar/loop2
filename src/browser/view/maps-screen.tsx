@@ -7,8 +7,8 @@
  * of the strip of each region, which the screen gives the strips (`region-strips.tsx`), and the vertical place
  * of the catalog, which „← Mapy” brings back while the page of a map opens at the top of the window (D-325,
  * D-331). A map the list does not hold draws no page, and the catalog stands in its place. With a page, the
- * end of the screen holds the place of the bar „Wejdź — wybierz postać”, which stands while the card „Wyślij
- * na wyprawę” lies out of the window (`maps-choose-bar.tsx`, D-327). The page is drawn from the map's data by
+ * bar of the phone (`maps-phone-bar.tsx`, D-329) stands after the screen, in the element that holds it, so the
+ * stylesheet can pin it to the bottom of the window in the phone layout. The page is drawn from the map's data by
  * `map-page.tsx` (D-327, D-328) and holds in its right column the card „Wyślij na wyprawę” (`send-card.tsx`,
  * D-329): a tile for each character of the team, the pick, the program and what enters for the character
  * picked, the main button that sends it, the button of a judging of its program and „Puść w pętlę”. The pick
@@ -45,7 +45,7 @@ import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
-import { ChooseBar } from "./maps-choose-bar.js";
+import { MapsPhoneBar } from "./maps-phone-bar.js";
 import { sendMaps } from "./map-lines.js";
 import { MapCatalog, type CatalogTab } from "./map-catalog.js";
 import { StripPlacesContext, useStripPlaces } from "./region-strips.js";
@@ -355,7 +355,6 @@ function MapsView({
   props: MapsScreenProps;
 }) {
   const { state, mapId } = props;
-  const cardSection = useRef<HTMLElement>(null);
   const cardHeading = useRef<HTMLHeadingElement>(null);
   // The item of each tile of the card, for the focus the earning loop owes the tile the pick passed to.
   const tiles = useRef(new Map<CharacterId, HTMLLIElement>());
@@ -425,52 +424,63 @@ function MapsView({
       </div>
     );
   return (
-    <div className="screen maps-screen card-stack">
-      <a className="maps-back" href={screenAddress({ kind: "maps" })}>
-        ← Mapy
-      </a>
-      <MapPage
+    <>
+      <div className="screen maps-screen card-stack">
+        <a className="maps-back" href={screenAddress({ kind: "maps" })}>
+          ← Mapy
+        </a>
+        <MapPage
+          mapId={open}
+          solved={state.solvedMaps.includes(open)}
+          record={props.readMapRecord(open)}
+          side={
+            <SendCard
+              state={state}
+              nowMs={props.nowMs}
+              mapId={open}
+              picked={picked}
+              readRecord={(ids) => props.readRecord(ids)}
+              hint={<WhoHint tracker={controls.hints} hints={whoHints} />}
+              headingRef={cardHeading}
+              onPickCharacter={setPick}
+              onPickProgram={(characterId, programId) =>
+                controls.pick(characterId, programId)
+              }
+              onEnter={(characterId, entered, programId) =>
+                controls.enter(characterId, entered, programId)
+              }
+              judging={judging.shown}
+              judgeWaiting={judging.judgeWaiting}
+              judgeRef={judging.judgeButton}
+              onJudge={(characterId, judged, programId, hadFocus) =>
+                judging.judge(
+                  { characterId, mapId: judged, programId },
+                  hadFocus,
+                )
+              }
+              loopWaiting={judging.loopWaiting}
+              loopAsking={judging.asking}
+              loopRef={judging.loopButton}
+              onLoop={(characterId, looped, programId, hadFocus) =>
+                judging.pressLoop(
+                  { characterId, mapId: looped, programId },
+                  hadFocus,
+                )
+              }
+              tileRef={tileRef}
+            />
+          }
+        />
+      </div>
+      <MapsPhoneBar
+        state={state}
         mapId={open}
-        solved={state.solvedMaps.includes(open)}
-        record={props.readMapRecord(open)}
-        side={
-          <SendCard
-            state={state}
-            nowMs={props.nowMs}
-            mapId={open}
-            picked={picked}
-            readRecord={(ids) => props.readRecord(ids)}
-            hint={<WhoHint tracker={controls.hints} hints={whoHints} />}
-            sectionRef={cardSection}
-            headingRef={cardHeading}
-            onPickCharacter={setPick}
-            onPickProgram={(characterId, programId) =>
-              controls.pick(characterId, programId)
-            }
-            onEnter={(characterId, entered, programId) =>
-              controls.enter(characterId, entered, programId)
-            }
-            judging={judging.shown}
-            judgeWaiting={judging.judgeWaiting}
-            judgeRef={judging.judgeButton}
-            onJudge={(characterId, judged, programId, hadFocus) =>
-              judging.judge({ characterId, mapId: judged, programId }, hadFocus)
-            }
-            loopWaiting={judging.loopWaiting}
-            loopAsking={judging.asking}
-            loopRef={judging.loopButton}
-            onLoop={(characterId, looped, programId, hadFocus) =>
-              judging.pressLoop(
-                { characterId, mapId: looped, programId },
-                hadFocus,
-              )
-            }
-            tileRef={tileRef}
-          />
+        picked={picked}
+        onEnter={(characterId, entered, programId) =>
+          controls.enter(characterId, entered, programId)
         }
       />
-      <ChooseBar section={cardSection} heading={cardHeading} />
-    </div>
+    </>
   );
 }
 
