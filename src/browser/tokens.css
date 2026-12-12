@@ -76,7 +76,7 @@
   --font-size-game-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the name of the game */
   --font-size-button-large: 17px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
   --font-size-pill: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104 and przejscie.html lines 130–132: the pills of the switch of the connective and of the filters of the chronicle */
-  --font-size-count: 11px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 120 (`.cnt`): the number of pieces in the lower right corner of an item tile of the chest */
+  --font-size-count: 11px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 120 (`.slot .n`): the number of pieces in the lower right corner of an item tile of the chest */
   --font-size-tile-name: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the pale name of an empty slot of the gear in its tile */
 
   /* Sizes of the controls, by the place whose mockup draws them */
@@ -151,7 +151,7 @@
   --radius-chest-bar: 3px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 122 (`.cap`, `border-radius:3px`): the corners of the bar of how full the chest is */
   --radius-picture: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the corners of the picture in the header card of the screen Postać */
   --radius-character-card: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 97 (`.s-wiekszy .char`, `border-radius:8px`): the corners of the card of a character on Siedziba */
-  --radius-pill: 999px; /* Source:Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
+  --radius-pill: 999px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 85–86 (`.chip`, `border-radius:999px`): the fully rounded ends of an explanation button */
 
   /* The window beside its anchor and the sheet of the block over the screen (D-40, D-499, D-503) */
   --over-window-width: 300px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 130 (`.itempop`, `width:300px`): the width of the window of the details of an item beside its tile */
