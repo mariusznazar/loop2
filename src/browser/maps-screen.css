@@ -1158,9 +1158,9 @@
 }
 
 /*
- * The name under a circle and the condition under a padlock: short labels on the picture, in light text
- * with the dark shadow the mockup draws under them, which the eye judges on the darkened picture (D-272,
- * D-42). The condition stands in `text-label` (D-149).
+ * The name under a circle and the condition under a padlock: short labels on the picture, with the dark
+ * shadow the mockup draws under them, which the eye judges on the darkened picture (D-272, D-42). The name
+ * stands in light text and the condition in `text-label` (D-272, D-149).
  */
 .region-label,
 .region-condition {

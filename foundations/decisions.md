@@ -4928,7 +4928,7 @@ The line of steps of „Szybki posiłek” writes „do ” before each value ab
 
 `src/browser/styles.css` stays the shared stylesheet of the game, the game's stylesheet of D-47 and D-265 that keeps the one `:focus-visible` rule: it holds the base rules, that rule, the menu bar, the rows of sentences, the card of a section (`.card`, `.card-stack`, `.dense-place`) and the headings of sections and groups (`.section-heading`, `.group-heading`, `.group-heading-count`), which the elements of several screens take, the shared controls — the button with its kinds and variants of size, the collapser, the switch of a setting and the bar of tabs — and the rules of what the kitchen-sink page draws besides the controls — the drawing of the map (`terrain-drawing`), the table of tiles (`tile-list`), the form (`form`) and the block of the account menu (`account-menu-block`).
 
-It holds also the common layout of the screens — the place of the screens (`.app-main`, `.screen`, `.screen-area`) and the columns of Programy, Mapy and Wiedza with their `@media` — and each rule that the elements of several screens need, that cannot be divided without changing its text and that belongs to no part with a stylesheet of its own, as the rules of the credits that name the login card and Siedziba belong to `credits.css`: a rule whose selector list names classes of more than one screen, or the rule of a sentence that several screens draw, which today are, besides those columns, the sentence `trip-warning` and the animation of the frames of the sprites of the scene and of the picture band. Each screen and every other part that several screens use has a stylesheet of its own, a `.css` file directly in `src/browser/`, which a `<link>` of its own in `src/browser/index.html` gives to the player and which the build copies as it copies the other files of that kind, with no change of the build; the kitchen-sink page links the file of design tokens, `src/browser/styles.css` and its own stylesheet alone.
+It holds also the common layout of the screens — the place of the screens (`.app-main`, `.screen`, `.screen-area`) and the columns of Programy and Wiedza with their `@media` — and each rule that the elements of several screens need, that cannot be divided without changing its text and that belongs to no part with a stylesheet of its own, as the rules of the credits that name the login card and Siedziba belong to `credits.css`: a rule whose selector list names classes of more than one screen, or the rule of a sentence that several screens draw, which today are, besides those columns, the sentence `trip-warning` and the animation of the frames of the sprites of the scene and of the picture band. Each screen and every other part that several screens use has a stylesheet of its own, a `.css` file directly in `src/browser/`, which a `<link>` of its own in `src/browser/index.html` gives to the player and which the build copies as it copies the other files of that kind, with no change of the build; the kitchen-sink page links the file of design tokens, `src/browser/styles.css` and its own stylesheet alone.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -5055,8 +5055,9 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
 - **Verification:** invariants: icon-file-content · icon-credits · loop2-container-icons. tests:
   every icon the game's data names, the actions' and the campfires' included, standing as an SVG
   file in `assets/icons/` with a credit whose page is on game-icons.net; the magnifying glass of
-  the search of the catalog of maps, which no thing of the data names, standing as an SVG file in
-  `assets/icons/` with its credit in the same section, after the credits of the data's icons; the section of credits
+  the search of the catalog of maps and the padlock of a map not yet opened, which no thing of the
+  data names, each standing as an SVG file in `assets/icons/` with its credit in the same section,
+  after the credits of the data's icons, the padlock's right after the magnifying glass's; the section of credits
   folded under the row of its collapser, „Autorzy grafiki”, standing as the last part of the login
   card in each of its states, the game holding that one section; the link „Autorzy grafiki” as the
   last control of Siedziba, outside the cards of its tabs, opening the window of the credits with
@@ -5369,8 +5370,11 @@ frost by at least 3:1 against the snow it lies on.
     frame built by CSS of squares of one pixel of the scene on its grid in colours the pictures of the
     pack's trees hold; the specks of light after a completion in colours read from pixels of the
     pack's bonfire, standing out from the open snow they rise over; the tint layer and the cold layer
-    in colours the human chose
-  - violates: a sprite file no test reads carrying text or metadata chunks; a picture drawn from a
+    in colours the human chose; the picture of each region composed of sprites of Pixel Crawler, every
+    pixel of them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
+  - violates: a picture of a region made from the forest of the scene recoloured by a filter of the
+    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
+    test reads carrying text or metadata chunks; a picture drawn from a
     pack other than the four named; the cloud of dust in a colour that does not stand out from the
     ground it stands on; the hooded figure of loop as the character of the scene; a mage, a creature
     or a prop drawn by CSS as a shape; a frost or a speck in a colour no picture of a pack holds; a
@@ -5458,16 +5462,20 @@ clearing under it, on the flat background of its area.
 Text stands on a solid background, never on a picture, save short labels: the label under the
 circle of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the
 lower edge of the picture at the top of the page of a map, the map's name, its state tag in
-`positive` or `accent` (D-327) and the name of its region. Each of them stands with a dark shadow on
-a part of the picture that a dark layer darkens, the state tag in its own colour and every other
-label in light text.
+`positive` or `accent` (D-327) and the name of its region. The counter stands in light text on a
+dark pill of its own. Each of the others stands with a dark shadow on a part of the picture that a
+dark layer darkens, the state tag in its own colour, the opening condition under a padlock in
+`text-label` (D-149) and every other label in light text.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-96
 - **Verification:** invariants: loop2-container-sprites. tests: the scene of a map run and the picture
   band at the top of Siedziba, the band over the heading of Siedziba, and the figure of a character
-  on the screen Postać, each a picture with no text in it. For the login card, text
+  on the screen Postać, each a picture with no text in it; the labels on the pictures of Mapy, the
+  name under a circle and the name of a map and of its region in light text, the state tag in its own
+  colour and the condition under a padlock in `text-label`, each with a dark shadow, and the counter
+  „jeszcze {n} →” on its pill. For the login card, text
   laid over a picture from outside it, the pictures of a character in the header card of Postać, on
   its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, the pictures of Mapy with
   the labels on them and the screens with no picture, an agent compares a change
@@ -5476,8 +5484,8 @@ label in light text.
     of the page inside the card, on its solid `panel`; „Teraz” and „Potem” on the solid background
     under the scene; the waiting screens with no picture; the picture of a character in the header
     card of Postać and on its card on Siedziba, with no clearing under it and no text on it, its
-    name beside it; the label „? · po: Las — głębiej” under the padlock of a closed map in light
-    text with a dark shadow, on the darkened strip of its region; the name of a map, „● czeka” in
+    name beside it; the label „? · po: Las — głębiej” under the padlock of a closed map in
+    `text-label` with a dark shadow, on the darkened strip of its region; the name of a map, „● czeka” in
     `accent` and the name of its region at the lower edge of the darkened picture at the top of its
     page
   - violates: a sentence of the page standing on the picture outside the card; the card's background
@@ -6224,7 +6232,7 @@ Such a strip is dimmed by a darker layer on the picture of its region alone: the
 - **Verification:** tests: a map whose opener is unsolved standing on its strip as a padlock with no name, with „? · po: {mapa}” where its opener is open and „?” alone where it is not, opening no page on a click and drawing none where its address names it, a region with no open map showing its strip dimmed by a darker layer on its picture alone, its padlocks and conditions in full colour and no opacity, and the map standing with its circle and its page once its opener is solved; in „Postęp” an empty place with no name for each map not yet opened and the counter of its region counting every map of the region in the data; the availability of the simulation read from the game's solved maps alone, refusing a send to a map whose opener is unsolved and reaching it once that map is solved.
 - **Origin:** none
 
-*Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. A padlock on the strip shows from the start how much of a region lies ahead and which map opens the next one, so the way through the game reads as a goal longer than the current map, while the name of a map stays hidden until it opens, so that no map is announced before the player can go there; the condition names its opening map only once that map is open, so the name of a map not yet opened stands nowhere, padlocks included. The counter of a region counts all its maps in the data for the same reason. A strip of padlocks is dimmed on its picture alone, so that the padlocks and their conditions keep the thresholds of D-42, which an opacity of the whole strip would take below them. Accepted with it: the names of the regions not yet reached stand from the start; a padlock whose opening map is not opened either says only that something lies ahead; the maps one map opens stand one after another on the strip (D-331), so a padlock may name a map several circles back or in another region; the strip of padlocks looks less dimmed than the mockup of the screen draws it, its padlocks standing bright on a darker picture.
+*Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. A padlock on the strip shows from the start how much of a region lies ahead and which map opens the next one, so the way through the game reads as a goal longer than the current map, while the name of a map stays hidden until it opens, so that no map is announced before the player can go there; the condition names its opening map only once that map is open, so the name of a map not yet opened stands nowhere, padlocks included. The counter of a region counts all its maps in the data for the same reason. A strip of padlocks is dimmed on its picture alone, so that the padlocks keep on their circles the threshold of D-42, which an opacity of the whole strip would take them below, and their conditions keep their full colour. Accepted with it: the names of the regions not yet reached stand from the start; a padlock whose opening map is not opened either says only that something lies ahead; the maps one map opens stand one after another on the strip (D-331), so a padlock may name a map several circles back or in another region; the strip of padlocks looks less dimmed than the mockup of the screen draws it, its padlocks standing bright on a darker picture.
 *Rejected:* a map not yet opened absent from the strip, an empty place in „Postęp” standing for it alone — the way through a region would end at its last open map, and how much of it lies ahead would stand in its counter alone; the padlock with the name of its map — it reveals the map before it opens; a page of a map not yet opened with an inactive send — it reveals the map before it opens; filtering in the view alone — allows sending to an unavailable map through the simulation; Las — matecznik standing in the catalog from the start of the game, with its name and number, with no „Wejdź” and a note that the wolf pack reveals it — its text is announced before the player has met it, and before the wolf pack is solved the number has nothing to be made of, since a judging works only on maps that are open (D-439); the strip of padlocks dimmed by an opacity of the whole strip, as the mockup of the screen draws it — the padlock in `text-label` falls below the 4.5:1 of D-42 on its circle.
 
 ### D-214 — By which moment's state is a manual map run judged for what it pays and returns?
@@ -10086,7 +10094,7 @@ The player starts an earning loop with „Puść w pętlę”, which stands in t
 the character picked there may run one (D-490), and takes the program of that
 character's list „Program”, which its click first judges anew (D-439). For that list the start counts as a send:
 the program becomes the one the character used last and the one with which a character last entered
-a map, and the pick clears. A character in an earning loop takes no pick in that card (D-329),
+a map, and the pick of the program for that character clears. A character in an earning loop takes no pick in that card (D-329),
 and the player stops the earning loop first.
 
 The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment,
@@ -10109,7 +10117,7 @@ and a second click starts the earning loop.
   click gone where another program is picked, a new judging is made or the player leaves the page,
   and kept where the chest or the time changes alone; the start making that program the one the
   character used last and the one with which a character last entered a map, and clearing the
-  pick; a character in an earning loop taking no pick in the card and a send and a
+  pick of the program for that character; a character in an earning loop taking no pick in the card and a send and a
   start refused for it, while another character stays pickable with its buttons active.
 - **Origin:** none
 
@@ -11578,7 +11586,7 @@ The page of a map shows all that the map's data holds, whatever the player has d
 
 ### D-329 — What does the card „Wyślij na wyprawę” of the page of a map hold, and in what order?
 
-The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach” and, at a character that has completed the map, „Puść w pętlę” (D-490), with the warning of an empty list „Wynieś” (D-326) and the warning of seeds left unsolved (D-243) beside it. The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick; the card opens with the first character of D-54 that takes a pick, and the pick lives while the screen Mapy stands. „Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page, and a team with no character has in the card the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”
+The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach” and, at a character that has completed the map, „Puść w pętlę” (D-490), with the warning of an empty list „Wynieś” (D-326) beside it and the warning of seeds left unsolved (D-243) above it. The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick; the card opens with the first character of D-54 that takes a pick, and the pick lives while the screen Mapy stands. „Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page, and a team with no character has in the card the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”
 
 The line of the practice of the map reads „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” at a character that has not completed the map and „Tę mapę już rozwiązała: przejście nie da jej wprawy.” at one that has (D-489).
 

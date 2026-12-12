@@ -203,7 +203,7 @@ test("the tag beside the name reads „● czeka” in accent on a map not yet s
 // its own colour and the name and the region in light text. Catches a label without the shadow, a layer
 // that does not lie under the labels, and a name in the colour of a role of the page instead of light text.
 test("the name, the tag and the region stand with a dark shadow on the dark layer at the lower edge of the picture, the tag in its own colour and the others in light text", async () => {
-  // decision: D-272 "Each of them stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour and every other label in light text."
+  // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149) and every other label in light text."
   await withPage(async (page) => {
     await mountPage(page, propsOf("forestDeep"));
     const declared = declaredBy(page);

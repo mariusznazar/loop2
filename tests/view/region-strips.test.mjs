@@ -462,7 +462,7 @@ test("a waiting circle is a link on panel with its frame and the icon of its att
 // Breaks: a name under the circle in another role than light text, with no shadow, or standing on no
 // layer a circle lies over; the label of a circle outside the circle's own link.
 test("the name under a circle is light text with a dark shadow, inside the link of the circle", async () => {
-  // decision: D-272 "Each of them stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour and every other label in light text."
+  // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149) and every other label in light text."
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -539,6 +539,7 @@ test("each circle casts the drop shadow of its token, a waiting circle adds the 
 // Breaks: a padlock that is a link or a button, takes a place in the keyboard's order, shows the name
 // of its map, or whose condition is not under it in text-label; a padlock that opens a page.
 test("a padlock is a circle on panel framed in divider with the padlock icon in text-label and its condition under it, with no name and no link", async () => {
+  // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149)"
   // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none, and a region whose every map stands so shows its strip dimmed"
   await withPage(async (page) => {
     withStylesheets(page);
@@ -1205,6 +1206,7 @@ test("a strip shows a fade at each edge beyond which circles stand, over the str
 // edge, one that stays at none, one that does not follow the scroll, one that scrolls away with the
 // content, and the colours of its pill.
 test("the counter „jeszcze {n} →” counts every circle whose centre stands beyond the right edge, padlocks included, follows the scroll and is gone at none", async () => {
+  // decision: D-272 "The counter stands in light text on a dark pill of its own."
   // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
   await withPage(async (page) => {
     withStylesheets(page);
