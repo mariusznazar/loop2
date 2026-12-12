@@ -111,7 +111,8 @@ test("the field of the picture holds its frame inside its size", () => {
 });
 
 test("the picture is drawn from the idle sheet of the archetype, and it is hidden from a reader of the screen with no control", async () => {
-  // decision: D-280 "the picture hidden from readers of the screen, no control" (the card is named by the character's name)
+  // The card is named by the character's name, so the picture is hidden from its readers (D-445).
+  // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
@@ -140,7 +141,8 @@ const teamWith = (spent, nextMs) => ({
 });
 
 test("the plaque is a button of the explanation kind with its text, closed, and the sign ⓘ is not part of its name", async () => {
-  // decision: D-217 "the plaque „♥ Wskrzeszenia 3 z 3 ⓘ”"; row 10 of the task: the sign is an addition beside the text, which a reader of the screen skips
+  // The sign beside the text is an addition, which a reader of the screen skips (task row 10).
+  // decision: D-217 "After the text of the plaque stands the sign „ⓘ”, which says that the plaque can be clicked and which a reader of the screen skips, beside that text and no part of it."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
@@ -166,7 +168,8 @@ test("the plaque is a button of the explanation kind with its text, closed, and 
 });
 
 test("a click on the plaque opens its explanation beside it, with no close mark, and a second click closes it", async () => {
-  // decision: D-217 "a click or a touch on the plaque opens beside it, over the screen, its explanation ... with no „✕”"; row 4 of the task: a second click closes it
+  // The second click closes the explanation (task row 4).
+  // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
@@ -203,7 +206,8 @@ test("a click on the plaque opens its explanation beside it, with no close mark,
 });
 
 test("Escape closes the explanation and gives the focus to the plaque", async () => {
-  // decision: row 4 of the task; the explanation closed by Escape gives the focus to the plaque
+  // Row 4 of the task: the explanation closed by Escape gives the focus to the plaque.
+  // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
   await withPage(async ({ window, document }) => {
     const { host, root } = await draw(
       document,
@@ -227,7 +231,7 @@ test("Escape closes the explanation and gives the focus to the plaque", async ()
 });
 
 test("at zero uses the plaque stands in danger and its explanation ends with the sentence of what a death takes", async () => {
-  // decision: D-217 "its text in `danger` at zero uses" and "„Śmierć zabierze wprawę i wykupione stopnie.” in `danger` at zero uses alone"
+  // Rewritten at each reading of the clock: D-217 Verification, not one of its binding sentences.
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
@@ -253,7 +257,7 @@ test("at zero uses the plaque stands in danger and its explanation ends with the
 });
 
 test("the time to the next return is rewritten at each reading of the clock while the explanation stands open", async () => {
-  // decision: D-217 "the time to the next return rewritten at each reading of the clock while it stands open"
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,
