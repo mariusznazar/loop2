@@ -71,15 +71,14 @@ test("a chest holding nothing gives no tile, and an item counted at zero gives n
   assert.deepEqual(chestTiles({ pieces: { stick: 0 } }, []), []);
 });
 
-// Catches a share that counts only the counted items, or counts the pieces of one kind against a cap of
-// its own instead of the chest's cap of 60 pieces together.
-test("the share of the chest is the pieces of all items together over its cap of 60", () => {
+// Catches a share that counts the pieces of the kinds kept piece by piece twice: the counts of the chest
+// already hold one for each piece of such a kind (two clubs make `club: 2`), so a chest of 4 sticks and two
+// clubs holds 6 pieces of its cap of 60, the number the counter under the name of the tab reads, and not 8.
+test("the share of the chest is the pieces of all items together over its cap of 60, the pieces of the kinds kept piece by piece counted once", () => {
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”"
-  assert.equal(
-    chestShare({ pieces: { stick: 4 } }, [club(6), club(2)]),
-    6 / 60,
-  );
-  assert.equal(chestShare({ pieces: {} }, []), 0);
+  assert.equal(chestShare({ pieces: { stick: 4, club: 2 } }), 6 / 60);
+  assert.equal(chestShare({ pieces: { stick: 12 } }), 12 / 60);
+  assert.equal(chestShare({ pieces: {} }), 0);
 });
 
 // Catches the facts cut at the wrong colon, a name joined back with a different separator, and a word of
