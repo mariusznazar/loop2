@@ -5,8 +5,10 @@
  * holds. „Krainy” holds the strips of the regions (`region-strips.tsx`), in which the search dims the
  * circle of each open map it does not find; „Co daje” and „Postęp” are the lists of the pure lines of
  * `catalog-lines.ts`, which keep only the rows the search finds. A row is a link to `#/mapy/{map}` with
- * the state circle at its left, the name, the facts of the map and the icons of its attackers, and in
- * „Postęp” a map not yet opened stands as an empty place with no name.
+ * the state circle at its left, the name, under it the facts of the map and in „Co daje” under them the
+ * numbers of the resource of its group, and the icons of its attackers; in „Postęp” each region of the data
+ * stands, a region with no open map with its empty places alone, and a map not yet opened stands as an
+ * empty place with no name.
  *
  * The tab and the typed text are the screen's, not this component's: they live while the screen Mapy
  * stands, under both of its addresses (D-325), so the screen holds them and gives them with the two
@@ -15,7 +17,7 @@
  * lines. Nothing here runs when the module is imported.
  */
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { MapId } from "../sim/types.js";
 import { catalogLines } from "./catalog-lines.js";
 import type {
@@ -110,8 +112,18 @@ function Facts({ facts }: { facts: readonly CatalogFact[] }) {
   );
 }
 
-/** A row of a map: its state, its name and facts, and the icons of its attackers; a link to its page. */
-function MapRowItem({ row }: { row: CatalogMapRow }) {
+/**
+ * A row of a map: its state, its name, under the name the line of its facts and, where the row is one of
+ * „Co daje”, under that the line of the numbers of the resource of its group, and at the end of the first
+ * line the icons of its attackers; a link to its page (D-325).
+ */
+function MapRowItem({
+  row,
+  numbers,
+}: {
+  row: CatalogMapRow;
+  numbers?: ReactNode;
+}) {
   return (
     <li>
       <a
@@ -122,6 +134,7 @@ function MapRowItem({ row }: { row: CatalogMapRow }) {
         <span className="maps-catalog-main">
           <span className="maps-catalog-name">{row.name}</span>{" "}
           <Facts facts={row.facts} />
+          {numbers}
         </span>
         <span className="maps-catalog-icons">
           {row.icons.map((icon, index) => (
@@ -133,25 +146,14 @@ function MapRowItem({ row }: { row: CatalogMapRow }) {
   );
 }
 
-/** A row of „Co daje”: the state and name of a map, what it holds of the resource, and its renewal. */
-function ResourceRowItem({ row }: { row: CatalogResourceRow }) {
+/** The line of the numbers of the resource of a row of „Co daje”: what the map holds of it, and how fast it comes back. */
+function ResourceNumbers({ row }: { row: CatalogResourceRow }) {
   return (
-    <li>
-      <a
-        className="maps-list-item maps-catalog-row"
-        href={screenAddress({ kind: "map", mapId: row.id })}
-      >
-        <StateCircle solved={row.solved} />
-        <span className="maps-catalog-main">
-          <span className="maps-catalog-name">{row.name}</span>{" "}
-          <span className="maps-catalog-facts">
-            <Fact fact={{ text: row.spread, warning: false }} />
-            {" · "}
-            <Fact fact={row.renewal} />
-          </span>
-        </span>
-      </a>
-    </li>
+    <span className="maps-catalog-facts maps-catalog-numbers">
+      <Fact fact={{ text: row.spread, warning: false }} />
+      {" · "}
+      <Fact fact={row.renewal} />
+    </span>
   );
 }
 
@@ -192,7 +194,11 @@ function ResourceGroupItem({ group }: { group: ResourceGroup }) {
       </h3>
       <ul className="maps-list-items" aria-label={group.name}>
         {group.rows.map((row) => (
-          <ResourceRowItem key={row.id} row={row} />
+          <MapRowItem
+            key={row.id}
+            row={row}
+            numbers={<ResourceNumbers row={row} />}
+          />
         ))}
       </ul>
     </section>
@@ -244,9 +250,6 @@ function ListTab({
     solvedMaps,
     query,
     view: tab,
-    unfolded: [],
-    foldedInSearch: [],
-    selected: null,
     recordOf,
   });
   return (
