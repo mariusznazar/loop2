@@ -1,0 +1,67 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/send-card.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a team with no character reads the sentence of D-329 under the heading and the main button stands inactive as „Wejdź →”, with no list and no lines of a character (75.0829ms)
+✔ where no character takes a pick the card holds no list and no lines, the tiles stand dimmed and the main button stands inactive as „Wejdź →” (29.235ms)
+✔ the card holds a tile for each character in the order of creation: its picture, its name, its line of where it is and its resurrection with no dot, and the round mark of the pick (28.082ms)
+✔ the line of a tile that takes a pick stands in text-secondary and in danger at zero uses, and the whole line of a tile that takes none in text-disabled, at zero uses too (270.07ms)
+✔ a tile that takes no pick stands dimmed by its roles with its picture darkened, on the background every tile has, and no rule gives it an opacity (212.5869ms)
+✔ a tile that takes no pick says where its character is: „Pętla: Las”, „Przejście: Las” and „Przejście: Las · postać zginęła”, then „ · wskrzeszenia 3 z 3” (60.6309ms)
+✔ the card opens with the first character that takes a pick and a click on a tile that takes one picks it, the picked tile in the frame selected with the dot in its mark (79.6826ms)
+✔ the pick lives while the screen stands, under both addresses, and a screen built anew picks the first character again (76.3386ms)
+✔ where the picked character stops taking a pick the pick passes to the first character that takes one, with its program and its lines, and it does not go back (44.9024ms)
+✔ while a manual map run waits or has ended „Wejdź jako {imię} →” stands inactive for the character picked and the sentence under it links to the screen of that map run (111.5879ms)
+✔ where the character of a waiting map run is the one that would be picked the card holds no pick and the sentence and its link stand under the inactive „Wejdź →” (42.9344ms)
+✔ the list „Program” is the picked character's, shows its program in the order of the player's list and a change hands the page the pick (43.6192ms)
+✔ „Wejdzie: …” is what a send takes from the chest for the picked character, at an unsolved map and at a solved one alike, and „nic” where it takes none (86.2974ms)
+✔ the height of the backpack, raised by the item worn on „Plecy”, is what „Wejdzie: …” and the clipped-plan warning read (23.1002ms)
+✔ a map that cuts the plan shows the clipped-plan line and what enters cut, in the order of the card (20.9973ms)
+✔ „Wejdź jako {imię} →” is the large main button, and its click hands the page the picked character, the map and the program its list shows (23.4662ms)
+✔ the card is framed in accent and its heading is a section heading that stands outside the order of the keyboard (60.9531ms)
+✔ the line of the practice reads the picked character's own completion of the map, in text-secondary (71.8461ms)
+✔ beside the list „Program” stands the badge for twelve of twelve and „{n} z 12” for less, for the picked character, the program the list shows and the map of the page (61.0765ms)
+✔ where the chest holds less than the judging took the mark keeps its count with the note and loses its badge, and with more it stands as it was (98.9514ms)
+✔ „Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section (41.3736ms)
+✖ the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it (76.5529ms)
+✔ the button of a judging stays active at the picked character while another character is in an earning loop or in a manual map run that goes on, waits or has ended (61.0871ms)
+✔ a click draws the button disabled as „Oceniam…” before the page judges, and the result then stands under the buttons of the card (61.3967ms)
+✔ a result stands through draws and goes where another program or another character is picked, is replaced by a new judging and goes where the player leaves the page (277.0318ms)
+✔ a result stands only while the list shows the program it was judged for and the character is picked, whoever changed what the list shows or who is picked (113.3426ms)
+✔ the parts of the result take the role of the styleguide from the stylesheet: heading text-strong, rows positive, danger and warning, sentence text-secondary (162.462ms)
+✔ the focus stays on the button of a judging through its waiting, and a focus that stood elsewhere at the click is not taken (90.5005ms)
+✔ a screen taken down while its button waits never asks the page to judge (110.8399ms)
+✔ a click whose judging is not yet made when another map opens or another character is picked asks the page to judge nothing (251.3934ms)
+✔ the entry judges through the store's act, gives the record of the judging for the character, program and map to the cache, and takes no result into the store (81.9629ms)
+✔ a judging remembered is shown again by a screen built anew on the same storage, and an empty storage shows no mark until a judging (77.6349ms)
+✔ the same triple judged under another account or in another game made at another moment shows no mark (30.0728ms)
+✔ no mark stands after an edit of the program that changes its content, also after the content is changed back, nor after the character's generation number grows (33.1936ms)
+✔ a judging another tab wrote to the storage shows at the screen's next draw (30.3286ms)
+✔ a judging made after the store has halted is shown under the buttons and remembered nowhere (65.1214ms)
+✔ an entry given a cache with no storage shows the result and the mark of a judging for the open page, and a screen built anew shows none (76.2489ms)
+✔ update draws the card anew and keeps its controls, and dispose takes the card out of the page (24.7201ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 37
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4350.8048
+
+✖ failing tests:
+
+test at tests\view\send-card.test.mjs:1175:1
+✖ the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it (76.5529ms)
+  Error: the line takes what is left, not the width of its text: expected "0px", got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/send-card.test.mjs:1191:14
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1177:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

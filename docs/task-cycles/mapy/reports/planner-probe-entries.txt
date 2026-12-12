@@ -1,0 +1,199 @@
+## D-325 — What does the screen Mapy show?
+ sentences 6, missing 6
+  - Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D
+  - The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included, a bar of that share, its fill in `positive` on a track in `highlight`, and under them 
+  - „Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the 
+  - The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed.
+  - A map whose data name a creature for the record shows the number of D-440 in its row of the lists and on its page.
+  - The tab picked and the text typed live while the screen Mapy stands, under either of its addresses, and the screen opens on „Krainy” with no text typed.
+## D-327 — What does the page of a map hold?
+ sentences 7, missing 7
+  - The page of a map opens with the picture of the map's region (D-272), on which stand the name of the map at the size of the title of a screen, beside it the tag of its state, „✓ rozwiązana” in `positive` once solved and „● czeka” in `accent` before, and under it the name of the region.
+  - Under the picture the computer layout holds the section „Cel” in a left column with „Teren” and „Co tu jest” side by side under it, and the card „Wyślij na wyprawę” in a right column (D-329), and the phone layout holds them one under the other in that order (D-396).
+  - Each number of the page comes from the map's data through the functions of D-333, and a part the map lacks stands nowhere.
+  - „Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak i
+  - „Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333).
+  - „Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the qui
+  - On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`, and „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data.
+## D-329 — What does the card „Wyślij na wyprawę
+ sentences 8, missing 7
+  - The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its r
+  - The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick; the card opens with the first character of D-54 that takes a pick, and the pick live
+  - „Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page, and a team with no character has in the card the sentence „Drużyna nie ma jeszcze postaci.
+  - The line of the practice of the map reads „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” at a character that has not completed the map and „Tę mapę już rozwiązała: przejście nie da jej wprawy.” at one that has (D-489).
+  - „Oceń na 12 ziarnach” judges the program of the list on the map of the page for the picked character (D-439) and reads „Oceniam…” while the judging counts.
+  - Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program
+  - In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does.
+## D-331 — How do the strip of a region and the circles of its maps look on the screen Mapy?
+ sentences 4, missing 4
+  - On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272), in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch, so that the 
+  - Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the pictu
+  - A map not yet opened stands on the strip as a padlock (D-149).
+  - A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the f
+## D-149 — When does the game offer a map opened by another map, and what does the screen Mapy show of it before?
+ sentences 3, missing 3
+  - A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is 
+  - In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325); from the opening map's first completion it stands with its circle and its page for every character.
+  - The same availability determined from the game's solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send.
+## D-133 — Where does the player see a map run's streak and a map's solving condition?
+ sentences 3, missing 1
+  - The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”, under the bars of its requirements (D-327), as „480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu”.
+## D-134 — Where does the player see that a map is solved?
+ sentences 1, missing 1
+  - From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331), its page by the tag „✓ rozwiązana” in `positive` (D-327), and its row in the lists of the tabs „Co daje” a
+## D-53 — Where does the player send a character from, and where do the buttons that end a map run lead?
+ sentences 2, missing 2
+  - The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character.
+  - „Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the page of the map it opened on the screen Mapy.
+## D-330 — What is the first of the three clicks from Siedziba to the first map run?
+ sentences 2, missing 2
+  - The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the circle of the map on the screen Mapy and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of
+  - „Wybierz mapę →” picks no map and no character, and the page of the map picks the first character that can be picked (D-329).
+## D-280 — Which screens does the game have, and how does the player move between them?
+ sentences 10, missing 4
+  - The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item; „Wybier
+  - A player reaches a first map run from Siedziba in at most three clicks: „Wybierz mapę →” on the card of a character at the camp or the item „Mapy” of the menu bar, the circle of the map on the screen Mapy, and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map.
+  - „Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character: the page of the map the player opens picks the first character that can be picked (D-329), which
+  - „Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run.
+## D-217 — What does the game show of a character's resurrection?
+ sentences 5, missing 1
+  - The tile of a character in the card „Wyślij na wyprawę” of the page of a map (D-329) shows, from the character's creation, „wskrzeszenia {u} z {c}” after its state, as „W obozie · wskrzeszenia 3 z 3”, in `text-secondary` while a use is left and in `danger` at zero uses.
+## D-39 — What do the signal colours of the browser view mean?
+ sentences 12, missing 3
+  - `positive` also stands as the fill of the bar of a met requirement of the solving condition in the header, on a track in `highlight`, with the same ratio.
+  - `positive` also stands as the frame of the circle of a solved map on the strip of a land (D-331) and as the fill of the bar of the solved maps of a land, on a track in `highlight`, with a contrast ratio of at least 3:1 against what it stands on.
+  - `positive` also stands as the frame of the card of a character on Siedziba, and as the dot „●” before the line of what it does, while that character is on a map run, in an earning loop or a manual map run, the dot standing in `text-secondary` at the camp; that frame is no frame at a text in the sens
+## D-279 — What colour does a frame or a bar that sets a text apart take?
+ sentences 2, missing 1
+  - A line or a frame that marks the one chosen is no frame at a text: it stands in `selected` at a value chosen in a setting and in `accent` at the place the player is at and at what stands open (D-40).
+## D-170 — Where does the player pick the program a character enters a map with, and which one stands there first?
+ sentences 2, missing 1
+  - The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329).
+## D-179 — How do items go into a map run and out of it?
+ sentences 4, missing 0
+
+## D-180 — Where does the player arrange the trip plan?
+ sentences 3, missing 2
+  - The screen Programy shows a section „Plan wyprawy” between the program's name and its rules, which its collapser folds to a line of icons and unfolds to the lists „Zabierz” and „Wynieś”.
+  - The page of a map shows what of the plan enters (D-329).
+## D-188 — Where does the player learn that a map cuts the trip plan?
+ sentences 2, missing 1
+  - On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height
+## D-243 — How does the player start an earning loop?
+ sentences 5, missing 4
+  - The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D
+  - A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first.
+  - The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card.
+  - Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop.
+## D-244 — What does the player see of an earning loop?
+ sentences 2, missing 1
+  - A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”, while the tile of that character in the card „Wyślij na wyprawę” of the page of a map stands dimmed, tak
+## D-245 — What does „Zatrzymaj
+ sentences 2, missing 0
+
+## D-287 — What do Siedziba, the screen Postać and the screen Mapy allow, and say, while a manual map run waits or has ended?
+ sentences 7, missing 4
+  - While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive and that
+  - Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone.
+  - Wróć do niego i je zakończ, żeby wysłać postać.”, and in the tab „Umiejętności” of the screen Postać of that map run's character alone „Przejście na mapie {mapa} jest niezakończone.
+  - Wherever the sentence under „Wejdź jako {imię} →” stands, „Wróć do niego i je zakończ, żeby wysłać postać.” in it is a link to the screen of that manual map run, `#/postac/{n}/przejscie` with {n} the number of the map run's character (D-281).
+## D-328 — Does the page of a map show what the player has not discovered?
+ sentences 1, missing 1
+  - The page of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it: the program editor still offers no action or condition that the player has not discovered.
+## D-333 — How are the numbers of the page of a map counted, and where?
+ sentences 3, missing 1
+  - The numbers of the page of a map that follow a rule of the game are computed by functions of the simulation, from the map's data and beside the rules they follow, and the view only writes them out.
+## D-464 — How does a rung stand in the game's data?
+ sentences 4, missing 1
+  - The page of a map and the tab „Co daje” of the catalog of the screen Mapy show every resource of the map's data, and the search of the catalog finds the map by each of them, a resource of density 0 included, which the page gives as „≈ 0 z {kafelki} kafelków” (D-327, D-325), so the change that brings
+## D-466 — Where does a new map stand in the order of the game maps' data?
+ sentences 3, missing 0
+
+## D-487 — What does the description of a thing say, and from what does the game tell where an item comes from?
+ sentences 3, missing 1
+  - The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328).
+## D-489 — Whose first completion of a map pays practice?
+ sentences 3, missing 1
+  - The page of a map shows, for the character picked in its card „Wyślij na wyprawę” (D-329), whether its completion would still pay practice.
+## D-490 — On which maps may a character run an earning loop?
+ sentences 2, missing 1
+  - „Puść w pętlę” stands in the card „Wyślij na wyprawę” of the page of a map only while such a character is picked there.
+## D-51 — What team does a new game start with?
+ sentences 1, missing 0
+
+## D-54 — In what order do the characters of the team stand?
+ sentences 1, missing 0
+
+## D-55 — How many manual map runs go on at a time?
+ sentences 1, missing 0
+
+## D-04 — What is the game built with?
+ sentences 6, missing 1
+  - The browser view draws the game only from the game state, the game's content data, the moment of the browser's clock, which it reads and passes to the simulation, the address of the page for the screen it shows (D-281), the system's setting for reduced motion for the scene (D-317), the saver's sente
+## D-169 — How is a program named?
+ sentences 4, missing 0
+
+## D-173 — What can the player do with the copy after a map run ends?
+ sentences 3, missing 1
+  - „Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and lea
+## D-215 — Where does the player read that a manual run of a map its character completed pays no practice?
+ sentences 1, missing 0
+
+## D-384 — Which program does the program panel show when the one it showed is gone?
+ sentences 2, missing 0
+
+## D-441 — Where does the game keep the last judging of each character, program and map?
+ sentences 13, missing 1
+  - A remembered judging stands beside the list „Program” only while its character is on the team at its generation number and its program is on the player's list at its content revision.
+## page of a map
+ sentences 1, missing 1
+  - The page of a map is the screen Mapy under the address of one map, standing in place of the catalog of maps, with the picture of the map's region, its name and state, the sections „Cel”, „Teren” and „Co tu jest”, and the card „Wyślij na wyprawę” (D-325, D-327, D-329).
+## (new) — What does the accent of the browser view mean?
+ sentences 5, missing 3
+  - As text it stands on `page`, `panel` and `highlight`, and on a picture where D-272 lets text lie, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”, as the tag „●
+  - As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around the thing whose details stand open beside its list or over it — a tile of Wiedza or of the chest, a row of a list —, as the dot of the optio
+  - `accent` stands in no entry of the chronicle and in no plaque „nowe”, inside the editing of a rule the open condition, its choice and the chosen cell take `selected` (D-40), and `discovery` and `character` stand on no button and no frame of a block over the screen, and on a tab only as the dot besid
+## D-40 — What do the neutral roles of the browser view mean?
+ sentences 11, missing 7
+  - The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked or this control under the pointer, `rule-winning` that this program rule wins now, and `rule-running` that this rule's action runs now; `divider` means that one section ends and
+  - Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and `text-disabled` th
+  - The badge over the mage's head stands on `panel` and the track of its progress bar in `highlight`, and the icon and the text of the action in the badge stand in `text-strong`; so does the icon flying to the mage, on its plaque in `panel`, and so do the icons of the drawing of the map, on `tile-revea
+  - The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at a contrast ratio of at least 2:1 against `panel` (D-42), and its fill in `text`, though neither is text, and the
+  - On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale
+  - A block that lies over the screen beneath it, a step or window of the tutorial (D-482) included, and the editing of a rule or a rule group (D-288) stand on `panel` with their frame in `accent`, at a contrast ratio of at least 3:1 against what they touch (D-42).
+  - Such a block may cast a shadow.
+## D-42 — Which accessibility requirements does the browser view keep?
+ sentences 7, missing 4
+  - Every role of the kind text but `text-disabled`, the signal colours included, has a contrast ratio of at least 4.5:1 on `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, `accent` has at least 4.5:1 on `page`, `panel` and `highlight`, which holds it there as text, line, frame and fill 
+  - `control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card of a character on a map r
+  - What lies dimmed under a step or a window of the tutorial (D-482) keeps no threshold of this decision while the step or the window stands; the step, the window and the element a step lights up keep them.
+  - The short labels laid on a darkened picture (D-272) are judged by eye in the game, since no check measures the picture under them.
+## D-274 — What do the three levels of a button look like, and which button takes which?
+ sentences 4, missing 2
+  - The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” in the header card of Postać and on the card of each character at the camp on Siedziba, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” on the page of a map and „Wejdź →
+  - The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę” of the card „Wyślij na wyprawę”.
+## D-276 — What is a tab of the browser view, and which sections stand in tabs?
+ sentences 6, missing 3
+  - A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”.
+  - The switch of the login card stands as tabs, and the switch of the pace (D-130) keeps the look of joined buttons, the one in force selected in its group.
+  - The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia
+## D-272 — Where may a picture of the game stand?
+ sentences 4, missing 3
+  - A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, on the strip of each region of 
+  - Text stands on a solid background, never on a picture, save short labels: the label under the circle of a map on the strip of its region, the counter „jeszcze {n} →” of that strip, and, at the lower edge of the picture at the top of the page of a map, the map's name, its state tag in `positive` or `
+  - Each of them stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour and every other label in light text.
+## D-396 — In which browsers and from which window size does the game have to work?
+ sentences 7, missing 1
+  - Nothing in the phone layout scrolls to the side, in a frame either, save a bar of tabs wider than its frame (D-276) and the strip of a region on Mapy (D-331), each scrolling inside its own frame while the page keeps the width of the window.
+## D-132 — What does the screen show, and what can the player do, after a completion?
+ sentences 2, missing 1
+  - „Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173).
+## D-64 — What does the backpack's cap count, and what sets its height?
+ sentences 2, missing 0
+
+## D-440 — What does the game remember of a judging, and what stands beside the list „Program
+ sentences 10, missing 2
+  - Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise.
+  - The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature th
+## loop2-container-sprites
+ sentences 1, missing 0

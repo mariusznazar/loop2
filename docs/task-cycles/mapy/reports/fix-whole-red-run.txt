@@ -1,0 +1,3 @@
+✖ the page judges no program for a character in an earning loop or in the manual map run, while another character is picked and while none is (38.796ms)
+✖ the page judges no program for a character in an earning loop or in the manual map run, while another character is picked and while none is (38.796ms)
+  Error: one button, Bob's, after a click on Ala's tile: expected ["Oceń na 12 ziarnach: Bob, mapa Las"], got ["Oceń na 12 ziarnach: Ala, mapa Las"]

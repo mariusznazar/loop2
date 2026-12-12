@@ -1,0 +1,25 @@
+﻿
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/strip-lines.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the regions stand in the order of the game's regions, each with its maps in the data's order (2.6541ms)
+✔ each circle is solved, waiting or a padlock, with the name, the icon, the condition and the centre the data and the layout give (0.2596ms)
+✔ a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand (0.1408ms)
+✔ a strip opens at its first waiting map, and a strip where none waits at its last solved map (0.9582ms)
+✔ a region's circles of a solved opening map wait, and those after an unsolved one stand as padlocks with the condition that names it (0.159ms)
+✔ a strip of padlocks alone is dimmed, and the circles of Pustkowie in the phone layout stand 96 px apart from 56 px (0.1868ms)
+✔ the solved circles of Pustkowie in the phone layout share its counter and its share (0.1299ms)
+✔ the circles whose centre stands beyond the right edge of a scrolled strip are counted, padlocks included (0.1194ms)
+✔ the tabs' counters read the waiting maps and the solved maps of all the data (0.2234ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.2557

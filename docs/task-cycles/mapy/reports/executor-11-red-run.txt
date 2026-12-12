@@ -1,0 +1,210 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/region-strips.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ each region of the data stands in the order of the data with its name as the heading of a section (130.2437ms)
+✖ the counter of a region is its solved maps over all its maps of the data, with „rozwiązanych” in the computer layout alone (34.9984ms)
+✖ the bar of a region is the solved share in positive on a track in highlight, in both layouts (33.0325ms)
+✖ the picture of a strip is the file the data names at twice its pixels, 1344 by 200, repeated sideways and centred in height, in both layouts (40.2091ms)
+✔ each picture of a region is 672 by 100 pixels, which twice is the 1344 by 200 of the strip (0.9084ms)
+✖ the picture lies under the dark layer of its token and the path is dashed in the colour and width of its tokens (38.6314ms)
+✖ the circles stand in the order of the data on a path through their centres, one higher and the next lower, at the positions of the layout (37.8404ms)
+✖ a solved circle is a link to its map on panel with „✓” and its frame in positive and the name of the map under it (31.546ms)
+✖ a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks (34.6621ms)
+✖ the name under a circle is light text with a dark shadow, inside the link of the circle (34.5676ms)
+✖ a padlock is a circle on panel framed in divider with the padlock icon in text-label and its condition under it, with no name and no link (28.9563ms)
+✖ a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing (30.2237ms)
+✖ the strip of a region whose every map is a padlock stands under a darker layer on its picture, its padlocks and conditions in full colour, and takes no opacity (26.4759ms)
+✖ a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map (24.2483ms)
+✖ the search finds an open map by a fragment of its name or of the name of a resource, whatever the case, and folds no Polish letter (28.4711ms)
+✖ the phone layout takes the circle and the label of its tokens and keeps the touch target (30.2316ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 1
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1364.5181
+
+✖ failing tests:
+
+test at tests\view\region-strips.test.mjs:109:1
+✖ each region of the data stands in the order of the data with its name as the heading of a section (130.2437ms)
+  Error: expected ["Las","Zbocze","Pustkowie"], got []
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/region-strips.test.mjs:114:12
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:111:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\region-strips.test.mjs:137:1
+✖ the counter of a region is its solved maps over all its maps of the data, with „rozwiązanych” in the computer layout alone (34.9984ms)
+  Error: Las holds twelve maps the player has not opened, and they count: expected ["3 z 15 rozwiązanych","0 z 6 rozwiązanych","0 z 8 rozwiązanych"], got []
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/region-strips.test.mjs:146:12
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:139:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:170:1
+✖ the bar of a region is the solved share in positive on a track in highlight, in both layouts (33.0325ms)
+  Error: a bar in each region, computer: expected 3, got 0
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/region-strips.test.mjs:181:14
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:172:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:212:1
+✖ the picture of a strip is the file the data names at twice its pixels, 1344 by 200, repeated sideways and centred in height, in both layouts (40.2091ms)
+  Error: the file the data names for each region, computer: expected ["/sprites/region-las.png","/sprites/region-zbocze.png","/sprites/region-pustkowie.png"], got []
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/region-strips.test.mjs:223:14
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:214:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:270:1
+✖ the picture lies under the dark layer of its token and the path is dashed in the colour and width of its tokens (38.6314ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:279:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:272:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:304:1
+✖ the circles stand in the order of the data on a path through their centres, one higher and the next lower, at the positions of the layout (37.8404ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:313:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:306:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:370:1
+✖ a solved circle is a link to its map on panel with „✓” and its frame in positive and the name of the map under it (31.546ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:380:38
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:373:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:405:1
+✖ a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks (34.6621ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:414:28
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:407:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:458:1
+✖ the name under a circle is light text with a dark shadow, inside the link of the circle (34.5676ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:467:29
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:460:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:485:1
+✖ a padlock is a circle on panel framed in divider with the padlock icon in text-label and its condition under it, with no name and no link (28.9563ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:494:31
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:487:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:546:1
+✖ a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing (30.2237ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:555:31
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:548:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:580:1
+✖ the strip of a region whose every map is a padlock stands under a darker layer on its picture, its padlocks and conditions in full colour, and takes no opacity (26.4759ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:589:17
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:582:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:640:1
+✖ a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map (24.2483ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at tests/view/region-strips.test.mjs:649:31
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:642:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:718:1
+✖ the search finds an open map by a fragment of its name or of the name of a resource, whatever the case, and folds no Polish letter (28.4711ms)
+  Error: no region Las: expected a true value, got undefined
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at regionOf (tests/view/region-strips.test.mjs:53:10)
+      at states (tests/view/region-strips.test.mjs:728:24)
+      at async tests/view/region-strips.test.mjs:733:18
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:720:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\region-strips.test.mjs:762:1
+✖ the phone layout takes the circle and the label of its tokens and keeps the touch target (30.2316ms)
+  Error: expected a true value, got false
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at tests/view/region-strips.test.mjs:780:12
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/region-strips.test.mjs:764:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

@@ -1,0 +1,66 @@
+== npm test -- tests/view/map-catalog.test.mjs (exit 1)
+✖ the catalog opens on „Krainy” with the title „Mapy”, the search with its magnifying glass beside it and the bar of the three tabs under them (46.0172ms)
+✖ under the tabs stand „{n} czeka” in accent while a map waits and nothing at none, „lista po zasobach” and „{m} z {n}” over all the maps of the data (131.5061ms)
+✖ „Krainy” holds the strips of every region in the order of the data, in the layout the page area gives and the one a resize brings (30.231ms)
+✖ a typed text dims in „Krainy” each circle of an open map it does not find, with no sentence, and clearing it brings the circles back (24.9538ms)
+✖ a tab picked shows its own content alone, the strips in „Krainy” and a list in each of the others, and the text typed stays across them (13.8619ms)
+✖ in „Postęp” each map not yet opened is an empty place with no name, and a typed text takes them away (10.1374ms)
+✖ „Co daje” groups the open maps by resource, the rarest first, with the icon, the name and the count of each (11.0255ms)
+✖ in the lists a typed text keeps the rows of the open maps it finds by the name of the map or of a resource, ignoring case and the spaces around it (16.5882ms)
+✖ a text that finds nothing gives the sentence naming it in each list, and clearing it brings the list back (12.6226ms)
+✖ each region header of both lists stands as a section heading with no card of its own, the count beside it in text-secondary (43.6582ms)
+✖ every row of the lists and every circle of an open map is a link to the address of its map (18.0358ms)
+✖ the record is drawn among the facts of the lair's row in „Postęp”, in an element of its own; a new number shows at the next draw, and none draws nothing (15.1497ms)
+✖ the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie (24.8954ms)
+✖ the catalog opens on „Krainy” with the title „Mapy”, the search with its magnifying glass beside it and the bar of the three tabs under them (46.0172ms)
+  Error: the title and the search, the bar of tabs, then what the tab holds: expected ["maps-catalog-top","tab-bar","maps-catalog-body"], got ["maps-catalog-search","maps-catalog-views","maps-catalog-counter","maps-catalog-region","maps-catalog-region","maps-cat
+✖ under the tabs stand „{n} czeka” in accent while a map waits and nothing at none, „lista po zasobach” and „{m} z {n}” over all the maps of the data (131.5061ms)
+  Error: six open maps wait, and the four solved of the twenty-nine of the data: expected ["Krainy 6 czeka","Co daje lista po zasobach","Postęp 4 z 29"], got []
+✖ „Krainy” holds the strips of every region in the order of the data, in the layout the page area gives and the one a resize brings (30.231ms)
+  Error: expected ["Las","Zbocze","Pustkowie"], got []
+✖ a typed text dims in „Krainy” each circle of an open map it does not find, with no sentence, and clearing it brings the circles back (24.9538ms)
+  Error: the ten circles of open maps, the solved ones and the ones that wait, but the two of „wataha” and „wataha II”: expected 8, got 0
+✖ a tab picked shows its own content alone, the strips in „Krainy” and a list in each of the others, and the text typed stays across them (13.8619ms)
+  Error: expected a true value, got null
+✖ in „Postęp” each map not yet opened is an empty place with no name, and a typed text takes them away (10.1374ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+✖ „Co daje” groups the open maps by resource, the rarest first, with the icon, the name and the count of each (11.0255ms)
+  Error: the bar of tabs holds no tab „Co daje”: expected a true value, got undefined
+✖ in the lists a typed text keeps the rows of the open maps it finds by the name of the map or of a resource, ignoring case and the spaces around it (16.5882ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+✖ a text that finds nothing gives the sentence naming it in each list, and clearing it brings the list back (12.6226ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+✖ each region header of both lists stands as a section heading with no card of its own, the count beside it in text-secondary (43.6582ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+✖ every row of the lists and every circle of an open map is a link to the address of its map (18.0358ms)
+  Error: the circles of the open maps, in the data's order, by region: expected ["#/mapy/forestEdge","#/mapy/forest","#/mapy/forestDeep","#/mapy/forestPack","#/mapy/forestDeep2","#/mapy/forestLair","#, got []
+✖ the record is drawn among the facts of the lair's row in „Postęp”, in an element of its own; a new number shows at the next draw, and none draws nothing (15.1497ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+✖ the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie (24.8954ms)
+  Error: the bar of tabs holds no tab „Postęp”: expected a true value, got undefined
+== npm test -- tests/view/maps-screen.test.mjs (exit 1)
+✖ with no map named the screen holds the catalog alone: its title, its tabs and the circles of the open maps on the strips, and no card (42.102ms)
+✖ a circle is a link to the map's address and says whether its map is solved, and under that address the page stands in place of the catalog with „← Mapy” above it (16.8103ms)
+✖ the tab picked and the text typed live while the screen stands, under both addresses, and a screen built anew opens on „Krainy” with no text (20.4808ms)
+✖ the catalog is no card and stands in one column, the page of a map is one card in the screen's stack of cards, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title (32.9107ms)
+✖ with no map named the screen holds the catalog alone: its title, its tabs and the circles of the open maps on the strips, and no card (42.102ms)
+  Error: expected "Mapy", got undefined
+✖ a circle is a link to the map's address and says whether its map is solved, and under that address the page stands in place of the catalog with „← Mapy” above it (16.8103ms)
+  Error: expected ["#/mapy/forestEdge","#/mapy/forest","#/mapy/forestDeep","#/mapy/wasteland"], got []
+✖ the tab picked and the text typed live while the screen stands, under both addresses, and a screen built anew opens on „Krainy” with no text (20.4808ms)
+  Error: it opens on „Krainy”: expected ["true","false","false"], got []
+✖ the catalog is no card and stands in one column, the page of a map is one card in the screen's stack of cards, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title (32.9107ms)
+  Error: the catalog stands on the page, in no card: expected [], got ["screen-area card maps-list-area","screen-area card maps-card-area"]
+== npm test -- tests/view/region-strips.test.mjs (exit 1)
+✖ the name under a circle is light text with a dark shadow, inside the link of the circle (49.787ms)
+✖ each circle casts the drop shadow of its token, a waiting circle adds the glow ring of its token round it, and the tokens the circles read stand in the token file (50.365ms)
+✖ a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map (111.1261ms)
+✖ the phone layout takes the circle and the label of its tokens and keeps the touch target (72.6087ms)
+✖ the name under a circle is light text with a dark shadow, inside the link of the circle (49.787ms)
+  Error: the light colour the mockup draws the name in: expected "var(--map-node-label-colour)", got "var(--text-strong)"
+✖ each circle casts the drop shadow of its token, a waiting circle adds the glow ring of its token round it, and the tokens the circles read stand in the token file (50.365ms)
+  Error: expected "var(--map-node-shadow)", got null
+✖ a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map (111.1261ms)
+  Error: its label at the same share: expected "color-mix(in srgb, var(--map-node-label-colour) calc(var(--dimmed-circle-share) * 100%), var(--panel))", got "color-mix(in srgb, var(--text-strong) calc(var(--dimmed-circle-share) * 100%), var(--panel))"
+✖ the phone layout takes the circle and the label of its tokens and keeps the touch target (72.6087ms)
+  Error: the glyph in the circle of the phone layout: expected "var(--map-node-glyph-size-phone)", got "var(--font-size-body)"

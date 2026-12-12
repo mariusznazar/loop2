@@ -1,0 +1,36 @@
+tests/view/maps-screen.test.mjs 94: 234 D-325 whole; 235 D-331 whole; 238 D-149 whole; 239 D-134 whole; 279 D-331 whole; 281 D-134 whole; 333 D-149 whole; 369 D-325 whole; 370 D-327 whole; 371 D-327 whole; 372 D-327 whole; 373 D-328 whole; 374 D-133 whole; 417 D-325 whole; 418 D-327 whole; 419 D-327 whole; 420 D-328 whole; 421 D-133 whole; 473 D-325 whole; 474 D-327 whole; 475 D-327 whole; 476 D-328 whole; 477 D-134 whole; 478 D-149 whole; 582 D-327 whole; 645 D-327 whole; 646 D-327 whole; 759 D-327 whole; 812 D-327 whole; 845 D-327 whole; 873 D-325 whole; 874 D-327 whole; 875 D-328 whole; 1018 D-329 whole; 1034 D-489 whole; 1035 D-490 whole; 1036 D-329 whole; 1082 D-325 whole; 1083 D-329 whole; 1084 D-170 whole; 1085 D-180 whole; 1087 D-217 whole; 1088 D-243 whole; 1140 D-329 whole; 1141 D-217 whole; 1169 D-329 whole; 1170 D-170 whole; 1200 D-329 whole; 1201 D-180 whole; 1244 D-188 whole; 1292 D-329 whole; 1294 D-180 whole; 1295 D-188 whole; 1347 D-490 whole; 1348 D-274 part; 1349 D-274 part; 1350 D-53 whole; 1351 D-243 whole; 1385 D-329 whole; 1426 D-329 whole; 1427 D-243 whole; 1428 D-244 whole; 1475 D-287 whole; 1476 D-287 whole; 1523 D-287 whole; 1641 D-325 whole; 1642 D-329 whole; 1644 D-274 part; 1684 D-287 whole; 1708 D-329 whole; 1709 D-329 whole; 1776 D-329 whole; 1847 D-329 whole; 1869 D-440 part; 1970 D-329 whole; 1971 D-440 part; 2143 D-170 whole; 2210 D-440 part; 2237 D-440 part; 2273 D-441 whole; 2325 D-440 part; 2419 D-243 whole; 2420 D-243 whole; 2465 D-243 whole; 2535 D-243 whole; 2536 D-243 whole; 2577 D-243 whole; 2657 D-243 whole; 2658 D-243 whole; 2741 D-243 whole; 2770 D-243 whole; 2789 D-243 whole; 2813 D-243 whole; 2957 D-243 whole
+tests/view/account-screen.test.mjs 29: 2763 D-243 whole; 2764 D-243 whole; 2904 D-329 whole; 2905 D-330 whole; 2907 D-243 whole; 2908 D-243 whole; 2909 D-244 whole; 3003 D-287 whole; 3004 D-287 whole; 3076 D-329 whole; 3077 D-243 whole; 3078 D-243 whole; 3079 D-243 whole; 3080 D-244 whole; 3377 D-217 whole; 4105 D-53 whole; 4350 D-325 whole; 4351 D-329 whole; 4352 D-331 whole; 4353 D-331 whole; 4546 D-329 whole; 4548 D-53 whole; 4615 D-280 whole; 4616 D-325 whole; 4617 D-329 whole; 4618 D-330 whole; 4619 D-331 whole; 4621 D-53 whole; 5386 D-217 whole
+tests/view/map-lines.test.mjs 18: 50 D-327 whole; 74 D-133 whole; 84 D-149 whole; 231 D-327 whole; 264 D-327 whole; 276 D-327 whole; 290 D-327 whole; 314 D-327 whole; 339 D-327 whole; 347 D-327 whole; 369 D-327 whole; 393 D-327 whole; 453 D-327 whole; 472 D-327 whole; 473 D-327 whole; 511 D-327 whole; 512 D-327 whole; 528 D-327 whole
+tests/view/catalog-lines.test.mjs 16: 72 D-325 whole; 147 D-325 whole; 170 D-325 whole; 171 D-331 whole; 246 D-325 whole; 247 D-327 whole; 301 D-325 whole; 335 D-325 whole; 373 D-325 whole; 395 D-325 whole; 412 D-325 whole; 413 D-149 whole; 573 D-325 whole; 594 D-325 whole; 633 D-325 whole; 671 D-149 whole
+tests/view/headquarters-screen.test.mjs 16: 240 D-287 whole; 370 D-276 part; 725 D-287 whole; 836 D-287 whole; 1468 D-287 whole; 1549 D-217 whole; 1585 D-244 whole; 1671 D-274 part; 1672 D-280 whole; 1747 D-39 whole; 1748 D-42 part; 1832 D-280 whole; 2152 D-287 whole; 2405 D-274 part; 2704 D-330 whole; 2705 D-53 whole
+tests/view/map-catalog.test.mjs 16: 81 D-325 whole; 159 D-331 whole; 160 D-325 whole; 207 D-325 whole; 253 D-325 whole; 346 D-325 whole; 360 D-325 whole; 361 D-325 whole; 387 D-149 whole; 428 D-325 whole; 482 D-325 whole; 562 D-325 whole; 584 D-331 whole; 618 D-331 whole; 674 D-331 whole; 741 D-325 whole
+tests/view/character-screen.test.mjs 14: 373 D-217 whole; 433 D-217 whole; 500 D-217 whole; 511 D-244 whole; 720 D-287 whole; 768 D-280 whole; 769 D-274 part; 924 D-274 part; 1112 D-272 part; 1180 D-287 whole; 1362 D-39 whole; 1564 D-40 part; 1756 D-276 part; 2014 D-287 whole
+tests/view/maps-record.test.mjs 11: 151 D-325 whole; 152 D-440 part; 204 D-440 part; 233 D-440 part; 234 D-327 whole; 259 D-440 part; 260 D-325 whole; 284 D-440 part; 309 D-440 part; 380 D-440 part; 467 D-327 whole
+tests/view/team-lines.test.mjs 10: 73 D-217 whole; 81 D-217 whole; 89 D-217 whole; 97 D-217 whole; 107 D-217 whole; 141 D-217 whole; 193 D-244 whole; 231 D-287 whole; 249 D-287 whole; 288 D-217 whole
+tests/view/shared-controls.test.mjs 9: 134 D-274 part; 1566 D-276 part; 1757 D-274 part; 2941 D-40 part; 3324 D-40 part; 3762 D-40 part; 3908 D-40 part; 4010 D-40 part; 4064 D-40 part
+tests/view/end-window-game.test.mjs 7: 452 D-132 part; 850 D-53 whole; 910 D-53 whole; 940 D-132 part; 943 D-53 whole; 965 D-53 whole; 1007 D-53 whole
+tests/view/judging-lines.test.mjs 7: 39 D-329 whole; 49 D-329 whole; 117 D-440 part; 125 D-440 part; 163 D-243 whole; 183 D-243 whole; 213 D-243 whole
+tests/view/judging-cache-record.test.mjs 5: 180 D-440 part; 192 D-440 part; 209 D-440 part; 236 D-440 part; 301 D-440 part
+tests/view/trip-plan.test.mjs 5: 73 D-180 whole; 93 D-180 whole; 141 D-180 whole; 170 D-180 whole; 202 D-180 whole
+tests/sim/completion.test.mjs 4: 208 D-134 whole; 250 D-132 part; 427 D-149 whole; 451 D-149 whole
+tests/sim/judging-record.test.mjs 4: 281 D-441 whole; 293 D-440 part; 314 D-441 whole; 836 D-441 whole
+tests/sim/loop.test.mjs 4: 245 D-243 whole; 316 D-243 whole; 354 D-243 whole; 1197 D-243 whole
+tests/view/character-parts.test.mjs 4: 74 D-40 part; 146 D-217 whole; 173 D-217 whole; 211 D-217 whole
+tests/view/end-question.test.mjs 4: 407 D-53 whole; 437 D-53 whole; 481 D-53 whole; 548 D-53 whole
+tests/sim/data.test.mjs 3: 57 D-133 whole; 85 D-133 whole; 557 D-133 whole
+tests/view/end-window.test.mjs 3: 185 D-40 part; 612 D-132 part; 746 D-132 part
+tests/view/program-panel.test.mjs 3: 229 D-180 whole; 278 D-180 whole; 1346 D-274 part
+tests/view/run-header.test.mjs 3: 298 D-132 part; 627 D-39 whole; 679 D-39 whole
+tests/view/trip.test.mjs 3: 160 D-188 whole; 176 D-329 whole; 177 D-180 whole
+tests/view/end-window-lines.test.mjs 2: 414 D-132 part; 415 D-53 whole
+tests/view/item-details.test.mjs 2: 55 D-40 part; 102 D-40 part
+tests/view/rule-editor.test.mjs 2: 837 D-274 part; 912 D-274 part
+tests/sim/trip.test.mjs 1: 288 D-188 whole
+tests/view/character-gear.test.mjs 1: 948 D-40 part
+tests/view/knowledge-facts.test.mjs 1: 103 D-487 whole
+tests/view/program-list.test.mjs 1: 437 D-274 part
+tests/view/resurrection-plaque.test.mjs 1: 27 D-40 part
+tests/view/rule-window.test.mjs 1: 226 D-40 part
+tests/view/scene.test.mjs 1: 987 D-40 part
+tests/view/status-row.test.mjs 1: 298 D-132 part
+tests/view/world-area.test.mjs 1: 750 D-40 part

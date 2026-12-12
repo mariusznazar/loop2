@@ -1,0 +1,338 @@
+=== npm test -- tests/view/send-card.test.mjs
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/send-card.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a team with no character reads the sentence of D-329 under the heading and the main button stands inactive as „Wejdź →”, with no list and no lines of a character (63.429ms)
+✔ where no character takes a pick the card holds no list and no lines, the tiles stand dimmed and the main button stands inactive as „Wejdź →” (25.3193ms)
+✔ the card holds a tile for each character in the order of creation: its picture, its name, its line of where it is and its resurrection with no dot, and the round mark of the pick (24.9302ms)
+✔ the line of a tile that takes a pick stands in text-secondary and in danger at zero uses, and the whole line of a tile that takes none in text-disabled, at zero uses too (276.0113ms)
+✔ a tile that takes no pick stands dimmed by its roles with its picture darkened, on the background every tile has, and no rule gives it an opacity (268.8898ms)
+✔ a tile that takes no pick says where its character is: „Pętla: Las”, „Przejście: Las” and „Przejście: Las · postać zginęła”, then „ · wskrzeszenia 3 z 3” (61.7008ms)
+✔ the card opens with the first character that takes a pick and a click on a tile that takes one picks it, the picked tile in the frame selected with the dot in its mark (83.9916ms)
+✔ the pick lives while the screen stands, under both addresses, and a screen built anew picks the first character again (79.3561ms)
+✔ where the picked character stops taking a pick the pick passes to the first character that takes one, with its program and its lines, and it does not go back (45.1776ms)
+✔ while a manual map run waits or has ended „Wejdź jako {imię} →” stands inactive for the character picked and the sentence under it links to the screen of that map run (112.1101ms)
+✔ where the character of a waiting map run is the one that would be picked the card holds no pick and the sentence and its link stand under the inactive „Wejdź →” (40.0306ms)
+✔ the list „Program” is the picked character's, shows its program in the order of the player's list and a change hands the page the pick (24.5099ms)
+✔ „Wejdzie: …” is what a send takes from the chest for the picked character, at an unsolved map and at a solved one alike, and „nic” where it takes none (66.8527ms)
+✔ the height of the backpack, raised by the item worn on „Plecy”, is what „Wejdzie: …” and the clipped-plan warning read (20.4011ms)
+✖ a map that cuts the plan shows the clipped-plan line and what enters cut, in the order of the card (16.3264ms)
+✔ „Wejdź jako {imię} →” is the large main button, and its click hands the page the picked character, the map and the program its list shows (22.7508ms)
+✔ the card is framed in accent and its heading is a section heading that stands outside the order of the keyboard (56.4311ms)
+✔ the line of the practice reads the picked character's own completion of the map, in text-secondary (82.1418ms)
+✔ beside the list „Program” stands the badge for twelve of twelve and „{n} z 12” for less, for the picked character, the program the list shows and the map of the page (44.4172ms)
+✔ where the chest holds less than the judging took the mark keeps its count with the note and loses its badge, and with more it stands as it was (77.8008ms)
+✖ „Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section (18.4475ms)
+✖ the button of a judging stays active at the picked character while another character is in an earning loop or in a manual map run that goes on, waits or has ended (26.0937ms)
+✖ a click draws the button disabled as „Oceniam…” before the page judges, and the result then stands under the buttons of the card (16.6221ms)
+✖ a result stands through draws and goes where another program or another character is picked, is replaced by a new judging and goes where the player leaves the page (19.0583ms)
+✖ a result stands only while the list shows the program it was judged for and the character is picked, whoever changed what the list shows or who is picked (14.9486ms)
+✖ the parts of the result take the role of the styleguide from the stylesheet: heading text-strong, rows positive, danger and warning, sentence text-secondary (41.4472ms)
+✖ the focus stays on the button of a judging through its waiting, and a focus that stood elsewhere at the click is not taken (15.8297ms)
+✖ a screen taken down while its button waits never asks the page to judge (16.0723ms)
+✖ a click whose judging is not yet made when another map opens or another character is picked asks the page to judge nothing (15.0295ms)
+✖ the entry judges through the store's act, gives the record of the judging for the character, program and map to the cache, and takes no result into the store (14.2732ms)
+✖ a judging remembered is shown again by a screen built anew on the same storage, and an empty storage shows no mark until a judging (13.909ms)
+✔ the same triple judged under another account or in another game made at another moment shows no mark (31.6636ms)
+✔ no mark stands after an edit of the program that changes its content, also after the content is changed back, nor after the character's generation number grows (27.003ms)
+✔ a judging another tab wrote to the storage shows at the screen's next draw (19.5043ms)
+✖ a judging made after the store has halted is shown under the buttons and remembered nowhere (13.9994ms)
+✖ an entry given a cache with no storage shows the result and the mark of a judging for the open page, and a screen built anew shows none (13.8783ms)
+✔ update draws the card anew and keeps its controls, and dispose takes the card out of the page (18.1238ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 23
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2837.8131
+
+✖ failing tests:
+
+test at tests\view\send-card.test.mjs:753:1
+✖ a map that cuts the plan shows the clipped-plan line and what enters cut, in the order of the card (16.3264ms)
+  Error: expected ["send-card-heading","send-card-tiles","send-card-program","send-card-enters","trip-warning","send-card-enter","send-car, got ["send-card-heading","send-card-tiles","send-card-program","send-card-enters","trip-warning","send-card-enter","send-car
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/send-card.test.mjs:777:14
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:759:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1128:1
+✖ „Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section (18.4475ms)
+  Error: one button, the picked character's: expected 1, got 0
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/send-card.test.mjs:1138:14
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1132:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1173:1
+✖ the button of a judging stays active at the picked character while another character is in an earning loop or in a manual map run that goes on, waits or has ended (26.0937ms)
+  TypeError: Cannot read properties of null (reading 'disabled')
+      at tests/view/send-card.test.mjs:1188:42
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1176:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1201:1
+✖ a click draws the button disabled as „Oceniam…” before the page judges, and the result then stands under the buttons of the card (16.6221ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at tests/view/send-card.test.mjs:1209:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1204:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1269:1
+✖ a result stands through draws and goes where another program or another character is picked, is replaced by a new judging and goes where the player leaves the page (19.0583ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judgeAt (tests/view/send-card.test.mjs:1287:13)
+      at tests/view/send-card.test.mjs:1290:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1271:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1368:1
+✖ a result stands only while the list shows the program it was judged for and the character is picked, whoever changed what the list shows or who is picked (14.9486ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at tests/view/send-card.test.mjs:1377:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1371:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1401:1
+✖ the parts of the result take the role of the styleguide from the stylesheet: heading text-strong, rows positive, danger and warning, sentence text-secondary (41.4472ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at tests/view/send-card.test.mjs:1412:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1403:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1435:1
+✖ the focus stays on the button of a judging through its waiting, and a focus that stood elsewhere at the click is not taken (15.8297ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+      at tests/view/send-card.test.mjs:1442:27
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1436:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1466:1
+✖ a screen taken down while its button waits never asks the page to judge (16.0723ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at tests/view/send-card.test.mjs:1475:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1468:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1485:1
+✖ a click whose judging is not yet made when another map opens or another character is picked asks the page to judge nothing (15.0295ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at tests/view/send-card.test.mjs:1497:13
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1487:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1569:1
+✖ the entry judges through the store's act, gives the record of the judging for the character, program and map to the cache, and takes no result into the store (14.2732ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judgeFirst (tests/view/send-card.test.mjs:1561:9)
+      at tests/view/send-card.test.mjs:1581:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1573:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1638:1
+✖ a judging remembered is shown again by a screen built anew on the same storage, and an empty storage shows no mark until a judging (13.909ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judgeFirst (tests/view/send-card.test.mjs:1561:9)
+      at tests/view/send-card.test.mjs:1646:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1640:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1774:1
+✖ a judging made after the store has halted is shown under the buttons and remembered nowhere (13.9994ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judgeFirst (tests/view/send-card.test.mjs:1561:9)
+      at tests/view/send-card.test.mjs:1781:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1776:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\send-card.test.mjs:1795:1
+✖ an entry given a cache with no storage shows the result and the mark of a judging for the open page, and a screen built anew shows none (13.8783ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judgeFirst (tests/view/send-card.test.mjs:1561:9)
+      at tests/view/send-card.test.mjs:1803:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/send-card.test.mjs:1797:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+exit 1
+
+=== npm test -- tests/view/judging-cache-gear.test.mjs
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/judging-cache-gear.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a judging is stored with the count of its character in the game state it read, and with 0 for a character that state lacks (2.3696ms)
+✔ a judging stands only while the character's count in the state at hand equals the stored one, and the value stays in the storage (2.0751ms)
+✔ a change of the gear of a character takes its judgings on every map and no other character's (0.6886ms)
+✔ a cache opened anew on the same storage reads a judging at the same count, and none at another (0.7257ms)
+✔ a judging of a character the state at hand does not hold reads as none (0.2503ms)
+✔ a judging kept for the open page after a refused write is read against the count too (0.5232ms)
+✔ a value under a key of version 2 is neither read, written nor removed, at an opening of any kind (0.4754ms)
+✔ the opening removes the values of this game whose count stands above that of their character in the loaded game, and keeps one equal or below (0.3871ms)
+✔ the opening removes a value above the count of its character where the game no longer holds its program, and another account's value above it stays (0.2698ms)
+✔ the opening throws nothing where a value above the count cannot be removed (0.2922ms)
+✖ the entry stores a judging with the count of the state it read, and the mark of it goes out with a change of the gear the player makes and stands again at the next judging (83.7303ms)
+✔ a take-back of a rank erases the judging remembered for its character on every map, and buying the rank again brings none back (1.4999ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1220.3924
+
+✖ failing tests:
+
+test at tests\view\judging-cache-gear.test.mjs:359:1
+✖ the entry stores a judging with the count of the state it read, and the mark of it goes out with a change of the gear the player makes and stands again at the next judging (83.7303ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judge (tests/view/judging-cache-gear.test.mjs:386:13)
+      at tests/view/judging-cache-gear.test.mjs:393:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/judging-cache-gear.test.mjs:362:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+exit 1
+
+=== npm test -- tests/view/maps-record.test.mjs
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/maps-record.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a record of 24 of the bear's 70 stands in the rows of Las — matecznik among their facts in „Co daje” and „Postęp”, and on its page in „Co tu jest”, in the role text (457.5332ms)
+✔ a record offered lower leaves the number, one offered higher raises it, in the rows and on the page alike (233.6592ms)
+✔ nothing stands in the rows or on the page before the first judging on the map, and a first judging that took nothing stands as 0 (163.9949ms)
+✔ a record stands only at the map whose data name a creature for it: the other maps' rows and pages show none, whatever the cache holds (67.5444ms)
+✔ a record made at other numbers of the bear shows nothing in the rows or on the page (57.4996ms)
+✖ a judging on the page offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it (142.1214ms)
+✖ a change of the program and the loss of the character leave the number as it was (16.8152ms)
+✖ a judging after the store has halted leaves no record (16.1521ms)
+✔ a screen built anew on the same storage shows the record again, and a storage of another game shows none (157.6167ms)
+✔ the line of the record takes the creature's name and health from the data, and stands at the named attacker alone (0.5409ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2416.63
+
+✖ failing tests:
+
+test at tests\view\maps-record.test.mjs:369:1
+✖ a judging on the page offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it (142.1214ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judge (tests/view/maps-record.test.mjs:160:9)
+      at tests/view/maps-record.test.mjs:402:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:372:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:442:1
+✖ a change of the program and the loss of the character leave the number as it was (16.8152ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judge (tests/view/maps-record.test.mjs:160:9)
+      at tests/view/maps-record.test.mjs:449:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:444:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:492:1
+✖ a judging after the store has halted leaves no record (16.1521ms)
+  Error: what the case presses stands: expected a true value, got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.ok (tests/view/page-document.mjs:249:5)
+      at press (tests/view/page-document.mjs:135:10)
+      at judge (tests/view/maps-record.test.mjs:160:9)
+      at tests/view/maps-record.test.mjs:499:11
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:493:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+exit 1
