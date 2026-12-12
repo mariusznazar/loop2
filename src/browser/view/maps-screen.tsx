@@ -3,7 +3,9 @@
  * (`map-catalog.tsx`), the title, the search and the tabs „Krainy”, „Co daje” and „Postęp”, one area with no
  * card; under `#/mapy/{map}` the link „← Mapy” and, under it, the card of the map the address names with the
  * section „Kto idzie”, in place of the catalog. The tab picked and the text typed live here, in the screen, so
- * they stand under both addresses and end with the screen. A map the list does not hold draws no card, and the
+ * they stand under both addresses and end with the screen; so do the place of the strip of each region, which
+ * the screen gives the strips (`region-strips.tsx`), and the vertical place of the catalog, which „← Mapy”
+ * brings back while the page of a map opens at the top of the window (D-325, D-331). A map the list does not hold draws no card, and the
  * catalog stands in its place. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz
  * postać”, which stands while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is
  * drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
