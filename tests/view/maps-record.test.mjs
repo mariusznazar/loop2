@@ -121,11 +121,11 @@ const rowOf = (root, name) =>
 const lairRow = (root) => rowOf(root, MAPS[LAIR].name);
 const factsOf = (row) => text(row, ".maps-catalog-facts");
 const part = (root, name) =>
-  all(root, ".maps-card-part").find(
-    (candidate) => text(candidate, ".maps-card-part-name") === name,
+  all(root, ".map-page-part").find(
+    (candidate) => text(candidate, ".map-page-part-name") === name,
   );
 const cardRecord = (root) =>
-  all(part(root, "Czyha"), ".maps-card-attacker-record").map(
+  all(part(root, "Co tu jest"), ".map-page-record").map(
     (line) => line.textContent,
   );
 const judgeButton = (root) => root.querySelector(".maps-who-judge button");

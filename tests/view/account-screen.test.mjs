@@ -4423,7 +4423,7 @@ test("the items of the bar lead to their screens, and back and forward walk the 
     await follow(address, "#/mapy/forest");
     assert.equal(shownScreen(root), "maps");
     assert.deepEqual(marked(), ["Mapy"]);
-    assert.equal(byClass(root, "maps-card-name")[0].textContent, "Las");
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Las");
     await goBack(address);
     await goBack(address);
     assert.equal(shownScreen(root), "headquarters");

@@ -15,11 +15,11 @@ import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 
 const NOW = 1_800_000_000_000;
 
-/** The maps solved so far, each of which opens the next one named here (D-149). */
+/** The maps solved that open the map named, the map itself not among them (D-149). */
 const OPEN = {
-  forestEdge: ["forestEdge"],
-  forest: ["forestEdge", "forest"],
-  forestDeep: ["forestEdge", "forest", "forestDeep"],
+  forestEdge: [],
+  forest: ["forestEdge"],
+  forestDeep: ["forestEdge", "forest"],
   slope: ["forestEdge", "forest", "forestDeep"],
   wasteland: ["forestEdge", "forest"],
   forestLair: ["forestEdge", "forest", "forestDeep", "forestPack"],
@@ -194,10 +194,6 @@ test("the tag beside the name reads „● czeka” in accent on a map not yet s
     await inAct(() =>
       screen.update(propsOf("forest", ["forestEdge", "forest"])),
     );
-    assert.equal(text(page.root, ".map-page-tag"), "● czeka");
-    await inAct(() =>
-      screen.update(propsOf("forest", ["forestEdge", "forest", "forestDeep"])),
-    );
     assert.equal(text(page.root, ".map-page-tag"), "✓ rozwiązana");
     assert.equal(colour(), "var(--positive)");
   });
@@ -313,7 +309,7 @@ test("„Cel” of Zbocze holds the bar of the stones and the row „10 × kamie
       "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
       "the sentence stands under the words of the row",
     );
-    assert.deepEqual(maskIcons(hold), ['url("/icons/stone.svg")']);
+    assert.deepEqual(maskIcons(hold), ['url("/icons/rock.svg")']);
     assert.equal(hold.querySelector("img"), null, "the icon is no picture");
     assert.deepEqual(
       [...goal.children].map((child) => child.className.split(" ")[0]),

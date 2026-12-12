@@ -26,6 +26,7 @@ import {
 } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { MAPS, REGION_PICTURES } from "../sim/data/maps.js";
+import type { RegionName } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
 import type { MapId } from "../sim/types.js";
@@ -49,6 +50,18 @@ export type RegionStripsProps = {
  * each, 1344 × 200 px, never at a fractional scale (D-389, D-272). The stylesheet holds no length of it.
  */
 const REGION_PICTURE = { width: 672, height: 100 } as const;
+
+/**
+ * The style that lays the picture of a region at twice its pixels: its file from the data of the regions
+ * and its size, never a fractional scale, which the strip of the region and the top of the page of a map
+ * both draw (D-272, D-389). The sheet gives the repeat sideways and the place of the picture.
+ */
+export function regionPictureStyle(region: RegionName): CSSProperties {
+  return {
+    backgroundImage: `url("/sprites/${REGION_PICTURES[region]}")`,
+    backgroundSize: `${REGION_PICTURE.width * PICTURE_PIXEL}px ${REGION_PICTURE.height * PICTURE_PIXEL}px`,
+  };
+}
 
 /**
  * Where the player left the strip of each region while the screen stands, by the key of the region and
@@ -266,10 +279,7 @@ function Strip({
   query: string;
   scroll: StripScroll;
 }) {
-  const picture: CSSProperties = {
-    backgroundImage: `url("/sprites/${REGION_PICTURES[strip.region]}")`,
-    backgroundSize: `${REGION_PICTURE.width * PICTURE_PIXEL}px ${REGION_PICTURE.height * PICTURE_PIXEL}px`,
-  };
+  const picture = regionPictureStyle(strip.region);
   const points = strip.circles
     .map((circle) => `${circle.x},${circle.y}`)
     .join(" ");

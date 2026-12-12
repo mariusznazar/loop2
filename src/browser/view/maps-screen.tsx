@@ -1,14 +1,15 @@
 /**
  * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of the maps
  * (`map-catalog.tsx`), the title, the search and the tabs „Krainy”, „Co daje” and „Postęp”, one area with no
- * card; under `#/mapy/{map}` the link „← Mapy” and, under it, the card of the map the address names with the
- * section „Kto idzie”, in place of the catalog. The tab picked and the text typed live here, in the screen, so
+ * card; under `#/mapy/{map}` the link „← Mapy” and, under it, the page of the map the address names
+ * (`map-page.tsx`), in place of the catalog. The tab picked and the text typed live here, in the screen, so
  * they stand under both addresses and end with the screen; so do the place of the strip of each region, which
  * the screen gives the strips (`region-strips.tsx`), and the vertical place of the catalog, which „← Mapy”
- * brings back while the page of a map opens at the top of the window (D-325, D-331). A map the list does not hold draws no card, and the
- * catalog stands in its place. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz
- * postać”, which stands while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is
- * drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
+ * brings back while the page of a map opens at the top of the window (D-325, D-331). A map the list does not
+ * hold draws no page, and the catalog stands in its place. With a page, the end of the screen holds the place
+ * of the bar „Wejdź — wybierz postać”, which stands while „Kto idzie” lies out of the window
+ * (`maps-choose-bar.tsx`, D-327). The page is drawn from the map's data by `map-page.tsx` (D-327, D-328) and
+ * holds in its right column the section „Kto idzie” this screen gives it: each character of the team
  * stands with its lines, the two buttons that send it and the button of a judging of its program, whose
  * result unfolds under it (D-329, D-243, D-244, D-287, D-326, D-439, D-440). „Puść w pętlę” judges the
  * program anew first, starts the earning loop at once where all twelve seeds are solved, and otherwise
@@ -59,7 +60,7 @@ import {
   solvedSeeds,
   unsolvedSentence,
 } from "./judging-lines.js";
-import { MapCard } from "./map-card.js";
+import { MapPage } from "./map-page.js";
 import { ChooseBar } from "./maps-choose-bar.js";
 import { sendMaps } from "./map-lines.js";
 import { MapCatalog, type CatalogTab } from "./map-catalog.js";
@@ -94,7 +95,7 @@ export type MapsScreenProps = {
   /**
    * The record of the most health the creature of a map lost in one fight of any judging, or null where the
    * map's data name no creature for it or none stands (D-440, D-441). The screen reads it at each draw, for
-   * the row of the map in the catalog and for its card, as it reads the record of a judging.
+   * the row of the map in the catalog and for its page, as it reads the record of a judging.
    */
   readMapRecord(mapId: MapId): number | null;
 };
@@ -113,7 +114,7 @@ export type MapsScreenControls = {
   /** Stops a character's earning loop at once. */
   stop(characterId: CharacterId): void;
   /**
-   * Judges the program of a character's list „Program:” on the map of the card and gives the judging
+   * Judges the program of a character's list „Program:” on the map of the page and gives the judging
    * back (D-439); the page counts the time first and remembers the judging's record (D-409, D-440, D-441).
    */
   judge(characterId: CharacterId, mapId: MapId, programId: ProgramId): Judging;
@@ -507,7 +508,7 @@ function useVerticalPlace(page: MapId | null): void {
   }, [page]);
 }
 
-/** The screen: the catalog of maps, or, where the address names an open map, its card with „Kto idzie” under „← Mapy”. */
+/** The screen: the catalog of maps, or, where the address names an open map, its page with „Kto idzie” under „← Mapy”. */
 function MapsView({
   controls,
   props,
@@ -522,7 +523,7 @@ function MapsView({
   const [shown, setShown] = useState<JudgingPlumbing["shown"]>({});
   const [shownOn, setShownOn] = useState(mapId);
   const alive = useRef(false);
-  const cardMap = useRef(mapId);
+  const pageMap = useRef(mapId);
   const whoHeading = useRef<HTMLHeadingElement>(null);
   const whoSection = useRef<HTMLElement>(null);
   // The tab picked and the text typed live while the screen stands, under both addresses (D-325).
@@ -532,15 +533,15 @@ function MapsView({
   // each tab, finds the strips where the player left them (D-331).
   const stripPlaces = useStripPlaces();
 
-  // Another map of the list is leaving the card: no result of a judging stands past it (D-329).
+  // Another map of the list is leaving the page: no result of a judging stands past it (D-329).
   if (shownOn !== mapId) {
     setShownOn(mapId);
     setShown({});
   }
 
-  // The map of the card drawn last, which a judging asked for but not yet made checks its own map against.
+  // The map of the page drawn last, which a judging asked for but not yet made checks its own map against.
   useLayoutEffect(() => {
-    cardMap.current = mapId;
+    pageMap.current = mapId;
   }, [mapId]);
 
   // A judging asked for but not yet made is dropped with the screen.
@@ -594,9 +595,9 @@ function MapsView({
         );
       const judge = () => {
         if (!alive.current) return;
-        // The click acted on the map of its card: one the player has left for another map asks for
+        // The click acted on the map of its page: one the player has left for another map asks for
         // nothing, as one of a screen taken down (D-243, D-329).
-        if (cardMap.current !== judgedMap) {
+        if (pageMap.current !== judgedMap) {
           unwait();
           return;
         }
@@ -649,11 +650,11 @@ function MapsView({
     clear: (characterId) => setShown((now) => without(now, characterId)),
   };
 
-  // A map the list does not hold draws no card: sending to it is refused (D-149).
+  // A map the list does not hold draws no page: sending to it is refused (D-149).
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
   useVerticalPlace(open);
-  // The card of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
+  // The page of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
   // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
   const whoHints = useStandingHints(controls.hints, {
     mapCard: open !== null,
@@ -679,48 +680,48 @@ function MapsView({
       <a className="maps-back" href={screenAddress({ kind: "maps" })}>
         ← Mapy
       </a>
-      <section className="screen-area card maps-card-area">
-        <MapCard
-          mapId={open}
-          solved={state.solvedMaps.includes(open)}
-          record={props.readMapRecord(open)}
-        />
-        <section className="maps-who" ref={whoSection}>
-          {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
+      <MapPage
+        mapId={open}
+        solved={state.solvedMaps.includes(open)}
+        record={props.readMapRecord(open)}
+        side={
+          <section className="card maps-who" ref={whoSection}>
+            {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
               view, and stands outside the keyboard's order otherwise. */}
-          <h3
-            className="maps-who-heading section-heading"
-            tabIndex={-1}
-            ref={whoHeading}
-          >
-            Kto idzie
-          </h3>
-          {state.team.characters.length === 0 ? (
-            <p className="maps-who-empty">
-              Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.
-            </p>
-          ) : (
-            <ul className="maps-who-list">
-              {state.team.characters.map((character, index) => (
-                <CharacterRow
-                  key={character.id}
-                  character={character}
-                  mapId={open}
-                  props={props}
-                  controls={controls}
-                  focus={focus}
-                  judging={judging}
-                  hint={
-                    index === 0 ? (
-                      <WhoHint tracker={controls.hints} hints={whoHints} />
-                    ) : null
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </section>
-      </section>
+            <h3
+              className="maps-who-heading section-heading"
+              tabIndex={-1}
+              ref={whoHeading}
+            >
+              Kto idzie
+            </h3>
+            {state.team.characters.length === 0 ? (
+              <p className="maps-who-empty">
+                Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.
+              </p>
+            ) : (
+              <ul className="maps-who-list">
+                {state.team.characters.map((character, index) => (
+                  <CharacterRow
+                    key={character.id}
+                    character={character}
+                    mapId={open}
+                    props={props}
+                    controls={controls}
+                    focus={focus}
+                    judging={judging}
+                    hint={
+                      index === 0 ? (
+                        <WhoHint tracker={controls.hints} hints={whoHints} />
+                      ) : null
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        }
+      />
       <ChooseBar section={whoSection} heading={whoHeading} />
     </div>
   );

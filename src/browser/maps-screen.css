@@ -1,6 +1,6 @@
 /*
  * The stylesheet of the screen Mapy (D-421): the catalog with its title, search and tabs, the strips of the
- * regions, the lists of „Co daje” and „Postęp”, the card of a map and the section „Kto idzie” with its
+ * regions, the lists of „Co daje” and „Postęp”, the page of a map and the section „Kto idzie” with its
  * characters. The screen has no columns of its own in styles.css: it stands in one column here. The page
  * links this sheet after styles.css, and it reads each value of appearance from the design tokens of
  * tokens.css by var(--…).
@@ -11,10 +11,11 @@
  * rule of the screens (styles.css, `.screen`) gives two for the screens that stand in two areas. Under `#/mapy`
  * the catalog stands on the page with no card round it (a region has its heading and its strip in a thin frame
  * of its own, and the lists have their headings, D-499); under `#/mapy/{map}` the link „← Mapy” stands over
- * the card of the map, a card of the stack (styles.css, `.card-stack`). The headings of the regions and of the
- * parts of a card of a map and of „Kto idzie” are headings of a section (styles.css, `.section-heading`), which
- * lie in a card already or on the page and take no card of their own (D-499). The catalog is a column that
- * leaves no room to the side: every item of it shrinks to the width of the area and breaks its text there.
+ * the page of the map, whose parts are cards of the stack (styles.css, `.card-stack`). The headings of the
+ * regions and of the parts of the page of a map and of „Kto idzie” are headings of a section (styles.css,
+ * `.section-heading`), which lie in a card already or on the page and take no card of their own (D-499). The
+ * catalog is a column that leaves no room to the side: every item of it shrinks to the width of the area and
+ * breaks its text there.
  */
 .screen.maps-screen {
   grid-template-columns: minmax(0, 1fr);
@@ -109,7 +110,7 @@
 }
 
 /*
- * „← Mapy” at the top of the page of a map, above its card (D-325): a link that stands by itself, its text in
+ * „← Mapy” at the top of the page of a map, above its page (D-325): a link that stands by itself, its text in
  * `text-secondary` with no underline, in the middle of its least height, `--back-link-height`, as „← Siedziba”
  * stands on the screen Postać, and under the pointer on `highlight` with the role of its text kept; the focus is
  * the one :focus-visible rule of styles.css.
@@ -168,7 +169,7 @@
 }
 
 /*
- * A row of a map, in „Postęp” and in „Co daje”, a link to its card, in two lines: on the first the state
+ * A row of a map, in „Postęp” and in „Co daje”, a link to its page, in two lines: on the first the state
  * circle, the name and, at the right, the icons of the creatures that attack on the map; on the second,
  * under the name, the facts of the map in `text-secondary`, which wrap where the area is narrow. A row of
  * „Co daje” holds under the facts a third line, the numbers of the resource of its group, in the same
@@ -263,173 +264,242 @@
 }
 
 /*
- * The card of a map (D-327). At the top the heading — the name in `text-strong`, at the size of the title
- * of the predecessor's card of a map and at the body weight, as that title is, the icon of each creature that attacks on the map and the tag of its state beside it, „rozwiązana” in `positive` (D-134) or „otwarta” in
- * `text-secondary`, and „odsłania ją {mapa}” in `text-secondary` after a „ · ” — with no button: „Wejdź —
- * wybierz postać” stands in the bar at the bottom of the screen, below. Under it the one short sentence of what the
- * map demands, written by hand in its data, in `text`; the whole sentence of the solving condition closes
- * „Żąda”, under its table, in `text-secondary` at the size of a detail. Then two columns, „Żąda” and „Teren” on the left and „Czyha”, „Leży tu” and
- * „Odbiera” on the right, each part with its name, the heading of a section, under a thin `divider` line.
- * „Żąda” and „Teren” are tables: the labels in `text-secondary` in one column, the values in `text` in
- * the next, a note after a value in `text-secondary`. A row of „Leży tu” and „Czyha” has its icon in a
- * column of its own and its head in `text` over its detail in `text-secondary`; „nie odnawia się” and
- * the caps are what the player must not miss, so `warning` (D-39).
+ * The page of a map (D-327, D-328; styleguide rule "The screen Mapy"). At its top the picture of the region,
+ * its size written into its style at twice its pixels (D-272, D-389), repeated sideways, centred in height and
+ * cut off by the area, with the labels on its lower edge: the name of the map at the size of the title of a
+ * screen, 24 px in both layouts, the tag of its state in its own colour beside it and the name of the region
+ * under them, each with the dark shadow of the labels of a strip, on the gradient to dark that darkens that
+ * edge of the picture alone (D-272). Under it two columns, the left holding „Cel”, the pair „Teren” and
+ * „Co tu jest” and „Odbiera” under the pair, the right one 380 px wide holding the section that sends a
+ * character; the phone layout (below) stands them one under the other in the order of the document. The
+ * page, its columns and the pair are boxes of the stack of cards (styles.css, `.card-stack`), which sets
+ * the gap between cards.
  */
-.maps-card-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-xs) var(--space-s);
+.map-page,
+.map-page-columns,
+.map-page-main,
+.map-page-pair {
+  display: grid;
+}
+
+.map-page-columns {
+  grid-template-columns: minmax(0, 1fr) var(--map-side-column-width);
+  align-items: start;
+}
+
+.map-page-main,
+.map-page-side {
   min-width: 0;
 }
 
-.maps-card-name {
+.map-page-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.map-page-hero {
+  position: relative;
+  overflow: hidden;
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-block);
+}
+
+.map-page-picture {
+  height: var(--map-hero-height);
+  background-repeat: repeat-x;
+  background-position: left center;
+  image-rendering: pixelated;
+}
+
+.map-page-labels {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--space-l) var(--card-padding);
+  background-image: linear-gradient(
+    transparent,
+    var(--map-hero-shade) var(--map-hero-shade-stop)
+  );
+}
+
+.map-page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-m);
+}
+
+.map-page-name {
   margin: 0;
-  font-size: var(--font-size-map-card-title);
-  font-weight: var(--font-weight-body);
-  color: var(--text-strong);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--map-hero-name-colour);
+  text-shadow: var(--map-node-label-shadow);
 }
 
-/*
- * The icon of each creature that attacks on the map, between the name and the tag of its state (D-327):
- * the mask of `.icon-mask` in the colour of the name beside it, `text-strong` (D-43), as tall as a line
- * of the name's size, so `1lh` of the title's token, and centred on the heading's line.
- */
-.maps-card-heading-icon {
-  align-self: center;
-  font-size: var(--font-size-map-card-title);
-  color: var(--text-strong);
+.map-page-tag {
+  color: var(--text);
+  text-shadow: var(--map-node-label-shadow);
 }
 
-/*
- * The tag of the state, the separator and the opener are one item of the heading, so that where the
- * name and the icons leave no room for them in a narrow heading they pass to the next line together
- * and no separator stands at the end of a line.
- */
-.maps-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-xs) var(--space-s);
-  min-width: 0;
-}
-
-.maps-card-state,
-.maps-card-sep,
-.maps-card-opened-by {
-  font-size: var(--font-size-label);
-  color: var(--text-secondary);
-}
-
-.maps-card-state.solved {
+.map-page-tag.positive {
   color: var(--positive);
 }
 
-.maps-card-goal {
-  margin: var(--space-s) 0 var(--space-m);
-  color: var(--text);
+.map-page-tag.accent {
+  color: var(--accent);
 }
 
-.maps-card-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-xl);
+.map-page-region {
+  margin: var(--space-xs) 0 0;
+  color: var(--map-hero-region-colour);
+  text-shadow: var(--map-node-label-shadow);
 }
 
-.maps-card-part {
-  border-top: var(--frame-width) solid var(--divider);
-  padding: var(--space-s) 0 var(--space-m);
-}
-
-.maps-card-part p {
+/*
+ * A part of the page is a card (styles.css, `.card`) whose heading is the heading of a section. „Cel” holds
+ * the short sentence of the map's data in `text`, a bar for each requirement — its name and „0 / {required}”
+ * in `text` beside a track in `highlight`, which stands empty since the page knows no map run — the row of
+ * the pieces to hold, with the item's icon in the colour of its words and the sentence of the same minute in
+ * `text-secondary` under it, and the sentence of the solving condition in `text-secondary` at the size of a
+ * detail. The bars share the column of their words, so the tracks begin on one line.
+ */
+.map-page-part p {
   margin: 0;
 }
 
-.maps-card-part .maps-card-condition {
-  margin-top: var(--space-s);
+.map-page-goal {
+  margin-bottom: var(--space-m);
+  color: var(--text);
 }
 
-.maps-card-table {
+.map-page-bars {
+  display: grid;
+  grid-template-columns: minmax(var(--requirement-label-width), 50%) minmax(
+      0,
+      1fr
+    );
+  gap: var(--space-s) var(--space-m);
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.map-page-bar {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.map-page-bar-words {
+  color: var(--text);
+}
+
+.map-page-bar-numbers {
+  font-variant-numeric: tabular-nums;
+}
+
+.map-page-bar-track {
+  display: block;
+  height: var(--requirement-bar-height);
+  background-color: var(--highlight);
+}
+
+.map-page-hold,
+.map-page-entry {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-s);
+}
+
+.map-page-hold {
+  margin-top: var(--space-m);
+}
+
+.map-page-hold-text,
+.map-page-entry-name {
+  color: var(--text);
+}
+
+.map-page-hold-sentence,
+.map-page-detail,
+.map-page-condition {
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.map-page-part .map-page-condition {
+  margin-top: var(--space-m);
+}
+
+/*
+ * „Teren” is a table, the labels in `text-secondary` in one column and the values in `text` in the next, a
+ * note after a value in `text-secondary`. A row of „Co tu jest” has its icon in a column of its own, its name
+ * in `text` over its details in `text-secondary`; the name of a creature is `danger`, since it may cost the
+ * character, and „nie odnawia się” is `warning`, what the player must not miss (D-39); the record of D-440
+ * under a creature is `text`.
+ */
+.map-page-table {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-xs) var(--space-l);
   margin: 0;
 }
 
-.maps-card-row {
+.map-page-row {
   display: contents;
 }
 
-.maps-card-label {
+.map-page-label,
+.map-page-note {
   color: var(--text-secondary);
 }
 
-.maps-card-value {
+.map-page-value {
   margin: 0;
   color: var(--text);
 }
 
-.maps-card-lines {
+.map-page-entries,
+.map-page-lines {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.maps-card-entry {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: var(--space-s);
+.map-page-entry {
   padding-bottom: var(--space-xs);
 }
 
-.maps-card-entry-head {
+.map-page-attacker .map-page-entry-name {
+  color: var(--danger);
+}
+
+.map-page-record {
   color: var(--text);
 }
 
-.maps-card-detail,
-.maps-card-condition,
-.maps-card-attacker-odds {
-  font-size: var(--font-size-detail);
-  color: var(--text-secondary);
-}
-
-/* The record of D-440 under the creature's lines, in the role `text`, as the content of the part. */
-.maps-card-attacker-record {
-  color: var(--text);
-}
-
-.maps-card-note {
-  color: var(--text-secondary);
-}
-
-.maps-card-warning {
+/* The warnings of the page and of the facts of the catalog's rows: the role `warning`. */
+.maps-card-warning,
+.map-page-warning {
   color: var(--warning);
 }
 
-/* An icon of the card, in the colour of the text it stands beside and as tall as its line. */
-.maps-card-icon {
+/* An icon of the page, in the colour of the text it stands beside and as tall as its line. */
+.map-page-icon {
   display: inline-block;
-  vertical-align: bottom;
-  margin-right: var(--space-xs);
-}
-
-.maps-card-entry > .maps-card-icon {
-  margin-right: 0;
 }
 
 /*
- * The section „Kto idzie” under the card (D-329): the heading of a section and, at each character,
- * the lines from the top. A divider tells one character from the next and the section from the card
- * (D-40). The name is a name, so `text-strong`; the resurrection line is `text-secondary`, in
+ * The section „Kto idzie” in the right column of the page (D-329), a card of its own (styles.css, `.card`):
+ * the heading of a section and, at each character, the lines from the top. A divider tells one character
+ * from the next (D-40). The name is a name, so `text-strong`; the resurrection line is `text-secondary`, in
  * `danger` at zero uses (D-217); the earning loop's line is `text` (D-244); „Wejdzie: …” and the
  * line of the practice of the map (D-329) are `text-secondary`; the sentence of a waiting map run is `text-secondary` as in Siedziba (D-287);
  * the clipped-plan line is the `warning` line `trip-warning` draws (D-188).
  */
-.maps-who {
-  border-top: var(--frame-width) solid var(--divider);
-  margin-top: var(--space-m);
-  padding-top: var(--space-m);
-}
 
 /*
  * The space under the heading keeps the frame of hint 1, which grows upward from the list „Program:” of
@@ -512,7 +582,7 @@
 
 /*
  * „Puść w pętlę” with what stands over it: after its judging found a seed unsolved, the sentence about the
- * seeds in `warning`, as the other warnings of the card are (D-243, D-39), stands over the row of the
+ * seeds in `warning`, as the other warnings of the page are (D-243, D-39), stands over the row of the
  * button, which then reads „Puść mimo to” and stays the action of a section (D-274).
  */
 .maps-who-loop-start {
@@ -577,7 +647,7 @@
 /*
  * The judging of a program at a character (D-329, D-440; styleguide rule "The screen Mapy"). The mark
  * beside the list „Program:” is the count in `text` and the badge „szczelny: 12 z 12” in `positive`; the
- * note that the chest holds less than the judging took is `warning`, as the other warnings of the card
+ * note that the chest holds less than the judging took is `warning`, as the other warnings of the page
  * are. The result under the character has its heading in `text-strong`, each row in the role of its
  * result — solved `positive`, a death `danger`, a seed left undecided `warning` — and the sentence that
  * the judging costs nothing in `text-secondary`. The button is the action of a section (D-274) and takes
@@ -631,9 +701,8 @@
 }
 
 /*
- * „Wejdź — wybierz postać” (D-327): a bar pinned at the bottom of the window, standing only while no part
- * of „Kto idzie” lies in the window, with the plain shared button at its right, as it stood at the right
- * of the card's heading. The bar is a block on `panel` with its text in `text` and a thin `divider` line
+ * „Wejdź — wybierz postać”: a bar pinned at the bottom of the window, standing only while no part
+ * of „Kto idzie” lies in the window, with the plain shared button at its right. The bar is a block on `panel` with its text in `text` and a thin `divider` line
  * over it, where the screen it lies over ends for the eye (D-40), and it lies over the layers of the screen,
  * the frames of hints among them. Its place, the dock, stands at the end of the screen across its columns
  * whether the bar stands or not, as tall as the bar at its tallest — the touch target of its button in the
@@ -669,7 +738,7 @@
 
 /*
  * The phone layout of Mapy (D-396; styleguide rule "Everything is done by touch, and every control holds
- * the touch target"). The card stands in one column. Three links of this screen are controls by themselves and hold the minimum of the touch
+ * the touch target"). The page stands in one column. Three links of this screen are controls by themselves and hold the minimum of the touch
  * target, `--touch-target-min`, high and wide: a row of a list, a whole-row link to the page of a map, „← Mapy”
  * over that page, and the name of a character in „Kto idzie”, which stands alone at the head of its lines as the
  * way to the screen Postać (D-329). The two lines of a row stand at the middle of its target; a long name
@@ -692,9 +761,18 @@
     min-height: var(--touch-target-min);
   }
 
-  /* The two columns of the card stand one under the other, the tables first, as on the left. */
-  .maps-card-columns {
+  /* The columns of the page stand one under the other, the left one first, and the pair of „Teren” and „Co tu jest” too. */
+  .map-page-columns,
+  .map-page-pair {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-page-picture {
+    height: var(--map-hero-height-phone);
+  }
+
+  .map-page-labels {
+    padding-inline: var(--card-padding-phone);
   }
 
   .maps-who-name {

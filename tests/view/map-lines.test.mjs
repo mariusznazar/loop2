@@ -5,9 +5,7 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   attackerLines,
-  cardHeading,
   capLines,
-  demandRows,
   goalBars,
   goalSentence,
   holdRow,
@@ -29,13 +27,8 @@ const {
   slope,
 } = MAPS;
 
-/** A row of a table of the card, with no note and no icon unless given. */
-const row = (label, value, note = null, icons = []) => ({
-  label,
-  value,
-  note,
-  icons,
-});
+/** A row of the table „Teren”, with no note unless given. */
+const row = (label, value, note = null) => ({ label, value, note });
 
 test("importing the map lines touches no DOM: Node has no document and the import succeeded", () => {
   assert.equal(typeof globalThis.document, "undefined");
@@ -234,51 +227,6 @@ test("the tag of the page is „✓ rozwiązana” in positive once the map is s
   assert.deepEqual(stateTag(false), { text: "● czeka", role: "accent" });
 });
 
-// The old card's heading, which `map-card.tsx` draws until the page of a map replaces it: the name, the
-// tag „rozwiązana” or „otwarta” and „odsłania ją” with the opener's name. The page writes none of these
-// words (D-327), and no sentence of the foundation holds them any more, so these cases carry no line
-// `decision:`. Catches a heading that drops the tag or the opener, a tag the wrong way round, or the
-// opener's name taken from the wrong map.
-test("the heading of the old card names the map, with the tag of its state and the opener's name from the data", () => {
-  const open = { text: "otwarta", solved: false };
-  const done = { text: "rozwiązana", solved: true };
-  assert.deepEqual(cardHeading(forestEdge, false), {
-    name: "Skraj lasu",
-    state: open,
-    openedBy: null,
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forest, false), {
-    name: "Las",
-    state: open,
-    openedBy: "odsłania ją Skraj lasu",
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forest, true), {
-    name: "Las",
-    state: done,
-    openedBy: "odsłania ją Skraj lasu",
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forestDeep, true), {
-    name: "Las — głębiej",
-    state: done,
-    openedBy: "odsłania ją Las",
-    icons: ["wolf-head"],
-  });
-});
-
-// The old card's heading holds the small icon of each creature that attacks on the map, and a map without
-// an attacker has none there; the page's top holds no such icon, so no sentence of the foundation holds
-// this case. Catches an icon left out of the heading, the icon of the wrong creature, and an icon given
-// to a map without an attacker.
-test("the heading of the old card gives the icon of each creature that attacks on the map, and none on a map without an attacker", () => {
-  assert.deepEqual(cardHeading(forestDeep, false).icons, ["wolf-head"]);
-  assert.deepEqual(cardHeading(forestLair, true).icons, ["bear-head"]);
-  assert.deepEqual(cardHeading(forest, false).icons, []);
-  assert.deepEqual(cardHeading(forestEdge, false).icons, []);
-});
-
 // The bars of „Cel” (D-327, D-133): one for each requirement of the solving condition, in the order and with
 // the names of the bar in the header of a map run — „Passa”, „Pokonane napaści” and „{Przedmiot} w
 // plecaku” — with „0 / {required}”, the streak in hours, or in minutes where it is not a whole number of
@@ -361,41 +309,6 @@ test("the row of the pieces in the backpack follows the item and the count of th
   );
   for (const map of [forestEdge, forest, forestDeep, forestRavine, forestLair])
     assert.equal(holdRow(map), null, map.name);
-});
-
-// The old card's table „Żąda” of what the solving condition asks, which `map-card.tsx` draws until the page
-// replaces it: the streak in hours, or in minutes where it is not a whole number of hours (480 minutes are
-// 8 h, 540 are 9 h, and 90 stay 90 min), and the attacks to beat with the icon of the creature that
-// attacks. The page writes the same requirements in the bars of „Cel”, held above; its labels „passa” and
-// „do pokonania” stand in no sentence of the foundation, so these cases carry no line `decision:`. Catches a
-// streak in the wrong unit, a row for a requirement the condition lacks, and the attacks without the
-// creature's icon.
-test("the old table „Żąda” gives the streak in hours, or in minutes where it is no whole hour, and the attacks to beat with the creature's icon", () => {
-  assert.deepEqual(demandRows(forest), [row("passa", "8 h")]);
-  assert.deepEqual(demandRows(forestDeep), [
-    row("passa", "9 h"),
-    row("do pokonania", "2", null, ["wolf-head"]),
-  ]);
-  assert.deepEqual(demandRows(forestLair), [
-    row("passa", "10 h"),
-    row("do pokonania", "1", null, ["bear-head"]),
-  ]);
-  assert.deepEqual(demandRows({ ...forest, solving: { streak: 90 } }), [
-    row("passa", "90 min"),
-  ]);
-  assert.deepEqual(demandRows(forestRavine), [
-    row("passa", "9 h"),
-    row("do pokonania", String(forestRavine.solving.defeatedAttacks), null, [
-      "fox-head",
-    ]),
-  ]);
-});
-
-// The pieces of an item in the backpack are no row of the old table: Zbocze asks no attack to beat, so its
-// table holds the streak alone, and the stones stand in the row under the table. Catches the pieces
-// given a row of the table too, and an attacks row for a map that asks no beaten attack.
-test("the old table „Żąda” of Zbocze holds the streak alone, the stones standing in the row under it", () => {
-  assert.deepEqual(demandRows(slope), [row("passa", "8 h")]);
 });
 
 // D-327: the grid, the entrance, the step and the minutes without fire with the temperature as their
@@ -533,8 +446,7 @@ test("a resource that does not renew says so apart, in warning, in place of its 
 });
 
 // D-327, D-142: the wolf's name, which the page draws in `danger` apart from the rest, its health and blow;
-// its chance per minute, its cooldown and its mean gap: 180 + 1 / 0.01 = 280 minutes. The line `head`
-// stays for the card until the page replaces it. Catches a wrong creature field, a name left in the line of
+// its chance per minute, its cooldown and its mean gap: 180 + 1 / 0.01 = 280 minutes. Catches a wrong creature field, a name left in the line of
 // health and blow, a cooldown or gap left out, and a mean gap that counts the chance alone.
 test("an attacker gives its icon, name, health and blow, and its chance, quiet time and mean gap", () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
@@ -544,7 +456,6 @@ test("an attacker gives its icon, name, health and blow, and its chance, quiet t
       icon: "wolf-head",
       name: "wilk",
       strength: "24 zdrowia · cios 7",
-      head: "wilk · 24 zdrowia · cios 7",
       odds: "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
     },
   ]);

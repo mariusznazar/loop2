@@ -72,7 +72,6 @@
   --font-size-section: 18px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-section`): the headings of sections */
   --font-size-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15 (`--fs-title`): the titles of screens */
   --font-size-map-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the map */
-  --font-size-map-card-title: 24px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the title of the card of a map */
   --font-size-game-title: 17px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 14–15: the name of the game */
   --font-size-button-large: 17px; /* Source: Mariusz's choice, question Q4 of the task wyglad-wspolny, 2026-12-11, one size for the main button that stands alone in a card that sends the player on: makiety_interfejsu/mapy.html line 49 */
   --font-size-pill: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html lines 103–104 and przejscie.html lines 130–132: the pills of the switch of the connective and of the filters of the chronicle */
@@ -246,6 +245,9 @@
     0,
     0.85
   ); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 99 (`.mhero .ov`, its gradient to `rgba(0,0,0,.85)` at half): the dark gradient under the labels at the top of the page of a map */
+  --map-hero-name-colour: #ffffff; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 99 (`.mhero .ov`, `color:#fff`): the colour of the name of the map on the picture at the top of its page, the light text D-272 asks for */
+  --map-hero-region-colour: #e9e1d6; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 101 (`.mhero .ov .g`, `color:#e9e1d6`): the colour of the name of the region under the name of the map on the picture at the top of its page */
+  --map-hero-shade-stop: 50%; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 99 (`.mhero .ov`, the stop `50%` of its gradient): where the gradient under the labels at the top of the page of a map reaches its darkest */
   --map-side-column-width: 380px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 102 (`.mgrid`, `grid-template-columns:1fr 380px`): the width of the right column of the page of a map on the computer layout */
   --map-node-size: 48px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 159 (`.node .c`, `width:48px;height:48px`): the side of the circle of a map on the computer layout */
   --map-node-size-phone: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 169 (`.phone .node .c`, `width:40px;height:40px`): the side of the circle of a map on the phone layout */
