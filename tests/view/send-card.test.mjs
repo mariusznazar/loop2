@@ -1,12 +1,13 @@
 // The card „Wyślij na wyprawę” of the page of a map (D-329, D-505, D-217, D-287, D-170, D-180, D-188, D-440,
-// D-489, D-274, D-499) on jsdom through tests/view/page-document.mjs (D-264), drawn by the screen Mapy under
-// `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and its passing on, the
-// list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan line, the main button
-// and the line of the practice, the sentence of a manual map run that waits, and the card with no pick. The
-// words of the tiles and the pick are the pure functions of send-lines.test.mjs; here stand what the card
-// draws of them, in which roles and with what an act hands the page. Where the card lies in a real window,
-// at the two sizes, is the browser check's (D-88): jsdom lays nothing out and leaves the blocks of `@media`
-// out.
+// D-441, D-439, D-489, D-274, D-499) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
+// screen Mapy under `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and
+// its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan
+// line, the main button, the line of the practice with „Oceń na 12 ziarnach” beside it and its result under
+// the buttons, the sentence of a manual map run that waits, and the card with no pick. The words of the tiles
+// and the pick are the pure functions of send-lines.test.mjs and those of the judging of
+// judging-lines.test.mjs; here stand what the card draws of them, in which roles and with what an act hands
+// the page. Where the card lies in a real window, at the two sizes, is the browser check's (D-88): jsdom
+// lays nothing out and leaves the blocks of `@media` out.
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
@@ -19,8 +20,9 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import { contentFingerprint } from "../../dist/browser/sim/judging-record.js";
-import { createProgram } from "../../dist/browser/sim/programs.js";
+import { createProgram, editProgram } from "../../dist/browser/sim/programs.js";
 import { openJudgingCache } from "../../dist/browser/view/judging-cache.js";
+import { createMapsEntry } from "../../dist/browser/view/maps-entry.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 import {
   completedByAll,
@@ -120,8 +122,11 @@ function endedRun(state) {
   return ended;
 }
 
-/** Builds the screen in the page's body; `calls` lists what the screen handed the page. */
-async function mount({ root }, props) {
+/**
+ * Builds the screen in the page's body; `calls` lists what the screen handed the page, and `reaction` names a
+ * function per control that runs after the call is recorded and gives the control's answer, as the page does.
+ */
+async function mount({ root }, props, reaction = {}) {
   const calls = [];
   let screen = null;
   const controls = Object.fromEntries(
@@ -129,6 +134,7 @@ async function mount({ root }, props) {
       name,
       (...values) => {
         calls.push([name, ...values]);
+        return reaction[name]?.(screen, ...values);
       },
     ]),
   );
@@ -201,6 +207,7 @@ test("a team with no character reads the sentence of D-329 under the heading and
       "select",
       ".send-card-enters",
       ".send-card-practice",
+      ".send-card-judge",
       ".send-card-run-note",
     ])
       assert.equal(page.root.querySelector(gone), null, `no ${gone}`);
@@ -233,6 +240,7 @@ test("where no character takes a pick the card holds no list and no lines, the t
       "select",
       ".send-card-enters",
       ".send-card-practice",
+      ".send-card-judge",
       ".send-card-run-note",
       ".pick-cell-mark-dot",
     ])
@@ -580,7 +588,12 @@ test("where the character of a waiting map run is the one that would be picked t
         page.root.querySelector(".send-card-run-note a").getAttribute("href"),
         "#/postac/1/przejscie",
       );
-      for (const gone of ["select", ".send-card-enters", ".send-card-practice"])
+      for (const gone of [
+        "select",
+        ".send-card-enters",
+        ".send-card-practice",
+        ".send-card-judge",
+      ])
         assert.equal(page.root.querySelector(gone), null, `no ${gone}`);
     }
   });
@@ -768,7 +781,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut, 
         "send-card-enters",
         "trip-warning",
         "send-card-enter",
-        "send-card-practice",
+        "send-card-foot",
       ]);
       await inAct(() =>
         screen.update(
@@ -897,11 +910,18 @@ function mapStorage() {
   };
 }
 
-/** The judging cache of the account's game made at `MADE`, opened on `storage` with `state` as the loaded game. */
-function cacheOn(storage, state) {
-  const opened = { ...state, madeAtMs: MADE };
+/**
+ * The judging cache of the account's game made at `MADE`, opened on `storage` with `state` as the loaded game; the
+ * account and the moment the game was made may be given another, as another account or another game has them.
+ */
+function cacheOn(
+  storage,
+  state,
+  { accountId = ACCOUNT, madeAtMs = MADE } = {},
+) {
+  const opened = { ...state, madeAtMs };
   const cache = openJudgingCache({
-    accountId: ACCOUNT,
+    accountId,
     state: opened,
     afterRefusedSave: false,
     storage,
@@ -1041,6 +1061,757 @@ test("where the chest holds less than the judging took the mark keeps its count 
     await inAct(() => screen.update(on(withChest(base, { berry: 9 }))));
     assert.deepEqual(markOf(page.root), ["szczelny: 12 z 12", "positive"]);
     assert.equal(note(), null);
+  });
+});
+
+// --- the judging of the program the list shows -----------------------------------------------------
+
+const SOLVED = { kind: "solved" };
+const UNDECIDED = { kind: "undecided" };
+const death = (cause, minute) => ({ kind: "death", cause, minute });
+
+/** A judging whose first results are `results`, the rest of the twelve solved. */
+function judgedOf(...results) {
+  return {
+    results: [...results, ...Array(12 - results.length).fill(SOLVED)],
+    equipment: [],
+  };
+}
+
+/** The judging of three kinds: a death by cold, one by hunger, one by combat, an undecided seed and eight solved. */
+const MIXED = judgedOf(
+  death("cold", 37),
+  death("hunger", 412),
+  death("combat", 5),
+  UNDECIDED,
+);
+
+const judgeButton = (root) => root.querySelector(".send-card-judge button");
+const resultOf = (root) => root.querySelector(".judging-result");
+const headingOf = (root) => text(root, ".judging-heading");
+
+/**
+ * Lets the page's timers run, inside one act, until `done()` holds: the screen draws the waiting button and
+ * gives the browser a frame to paint it before it judges, so the judging comes later.
+ */
+async function until(done) {
+  await inAct(async () => {
+    for (let round = 0; round < 400 && !done(); round += 1)
+      await new Promise((resolve) => setTimeout(resolve, 5));
+  });
+  assert.ok(done(), "the awaited moment came");
+}
+
+/**
+ * Holds the animation frames of the page's window until the returned `release` runs them and lets the page's
+ * timers run for 80 ms, inside one act. The screen asks the page to judge only after the browser has painted
+ * the waiting button, a frame and then a task, and the frames come from the browser's clock, not the game's:
+ * holding them makes a judging not yet made a state the case sets, which a slow run cannot pass before the
+ * case acts (a frame of jsdom comes every 16 ms of real time).
+ */
+function holdFrames(window) {
+  const held = [];
+  const own = window.requestAnimationFrame;
+  window.requestAnimationFrame = (callback) => held.push(callback);
+  return () =>
+    inAct(async () => {
+      window.requestAnimationFrame = own;
+      for (const callback of held.splice(0)) callback(window.performance.now());
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    });
+}
+
+// D-329, D-439, D-274: under the main button, in one row with the line of the practice, stands the button of a
+// judging of the picked character, on a map not yet solved and on a solved one, as the action of a section.
+// Catches a button at each character, one that stands only at a solved map, one that is no action of a
+// section, one at the wrong place of the card, and one that names another character than the picked.
+test("„Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section", async () => {
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
+  // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
+  await withPage(async (page) => {
+    const open = teamOf("Ala", "Bob");
+    const { screen } = await mount(page, propsOf(open, "forest"));
+    for (const state of [open, solved(open)]) {
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      const buttons = all(page.root, ".send-card-judge button");
+      assert.equal(buttons.length, 1, "one button, the picked character's");
+      const [button] = buttons;
+      assert.equal(button.textContent, "Oceń na 12 ziarnach");
+      assert.equal(button.className, "button action", "an action of a section");
+      assert.equal(button.getAttribute("type"), "button");
+      assert.equal(button.disabled, false);
+      assert.equal(
+        button.getAttribute("aria-label"),
+        "Oceń na 12 ziarnach: Ala, mapa Las",
+      );
+      const foot = page.root.querySelector(".send-card-foot");
+      assert.deepEqual(
+        kinds(foot),
+        ["send-card-practice", "send-card-judge"],
+        "the line of the practice and the button, in one row",
+      );
+      assert.equal(
+        foot.previousElementSibling.classList.contains("send-card-enter"),
+        true,
+        "under the main button",
+      );
+      assert.equal(resultOf(page.root), null, "no result before a judging");
+    }
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(
+      judgeButton(page.root).getAttribute("aria-label"),
+      "Oceń na 12 ziarnach: Bob, mapa Las",
+      "the button is the picked character's",
+    );
+  });
+});
+
+// D-439, D-287: a judging changes nothing in an earning loop or a manual map run, so the button of the picked
+// character stays active while another character is in either, in every state of the map run. Catches a button
+// that follows „Wejdź jako {imię} →” into its inactive states.
+test("the button of a judging stays active at the picked character while another character is in an earning loop or in a manual map run that goes on, waits or has ended", async () => {
+  // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either."
+  // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows"
+  await withPage(async (page) => {
+    const base = solved(teamOf("Ala", "Bob"));
+    const running = send(base, { mapId: "forest", characterId: 1 }, 1).state;
+    const { screen } = await mount(page, propsOf(looping(base, 1), "forest"));
+    for (const state of [
+      looping(base, 1),
+      running,
+      waitingRun(base),
+      endedRun(base),
+    ]) {
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      assert.deepEqual(pickedNames(page.root), ["Bob"]);
+      assert.equal(judgeButton(page.root).disabled, false);
+    }
+    assert.equal(
+      mainButton(page.root).disabled,
+      true,
+      "precondition: the map run still keeps „Wejdź jako {imię} →” inactive",
+    );
+  });
+});
+
+// D-329: the click draws the button disabled as „Oceniam…” first, and only then the page's call runs; the
+// result then stands under the buttons of the card. Catches a button that waits for nothing, a page asked
+// before the screen is drawn, a result of other words, and a result above the buttons.
+test("a click draws the button disabled as „Oceniam…” before the page judges, and the result then stands under the buttons of the card", async () => {
+  // decision: D-329 "„Oceń na 12 ziarnach” judges the program of the list on the map of the page for the picked character (D-439) and reads „Oceniam…” while the judging counts."
+  // decision: D-329 "Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program or another character, judges again or leaves the page."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    await press(judgeButton(page.root));
+    const waiting = judgeButton(page.root);
+    assert.equal(waiting.textContent, "Oceniam…");
+    assert.equal(waiting.disabled, true);
+    assert.equal(waiting.getAttribute("aria-busy"), "true");
+    assert.deepEqual(calls, [], "the screen is drawn before the page is asked");
+    assert.equal(resultOf(page.root), null);
+
+    await until(() => calls.length > 0);
+    assert.deepEqual(calls, [["judge", 1, "forest", state.programs[0].id]]);
+    assert.equal(judgeButton(page.root).textContent, "Oceń na 12 ziarnach");
+    assert.equal(judgeButton(page.root).disabled, false);
+    const result = resultOf(page.root);
+    const card = page.root.querySelector(".send-card");
+    assert.equal(
+      kinds(card).at(-1),
+      "judging-result",
+      "the result stands under the buttons",
+    );
+    assert.equal(
+      kinds(card).at(-2),
+      "send-card-foot",
+      "directly under the row of the buttons",
+    );
+    assert.equal(
+      headingOf(result),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+    );
+    const rows = all(result, ".judging-row");
+    assert.deepEqual(
+      rows.map((row) => row.textContent),
+      [
+        "Ziarno 1: mag zamarzł w 37. minucie",
+        "Ziarno 2: mag umarł z głodu w 412. minucie",
+        "Ziarno 3: mag zginął w walce w 5. minucie",
+        "Ziarno 4: bez rozstrzygnięcia po 4000 minutach",
+        ...[5, 6, 7, 8, 9, 10, 11, 12].map((i) => `Ziarno ${i}: rozwiązane`),
+      ],
+    );
+    assert.deepEqual(
+      rows.map(roleOf),
+      ["danger", "danger", "danger", "warning", ...Array(8).fill("positive")],
+      "a death in danger, an undecided seed in warning, a solved one in positive",
+    );
+    assert.equal(
+      text(result, ".judging-note"),
+      "Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.",
+    );
+    assert.deepEqual(kinds(result), [
+      "judging-heading",
+      "judging-rows",
+      "judging-note",
+    ]);
+  });
+});
+
+// D-329: the result stands through the draws of the screen, and goes at a pick of another program, at a pick
+// of another character, at a new judging replacing it and where the player leaves the page. Catches a result
+// that goes with a draw, one that stays for a program or a character it does not speak of, one that comes
+// back with the program or the character, two results at once and one that outlives the page.
+test("a result stands through draws and goes where another program or another character is picked, is replaced by a new judging and goes where the player leaves the page", async () => {
+  // decision: D-329 "Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program or another character, judges again or leaves the page."
+  await withPage(async (page) => {
+    const state = solved(createProgram(teamOf("Ala", "Bob")).state);
+    const [first, second] = state.programs;
+    const answers = [MIXED, judgedOf(), MIXED];
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => answers.shift(),
+      pick: (shown, characterId, programId) =>
+        shown.update(
+          propsOf(
+            { ...state, pickedPrograms: { [characterId]: programId } },
+            "forest",
+          ),
+        ),
+    });
+    const judged = () => calls.filter(([name]) => name === "judge").length;
+    const judgeAt = async (count) => {
+      await press(judgeButton(page.root));
+      await until(() => judged() === count);
+    };
+    await judgeAt(1);
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+    );
+
+    await inAct(() => screen.update(propsOf(state, "forest", NOW + HOUR)));
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+      "a draw of the screen leaves the result",
+    );
+
+    // The list shows another program: the result goes, and does not come back with the program.
+    const list = () => page.root.querySelector("select");
+    await inAct(() => {
+      list().value = String(second.id);
+      fire(list(), "change");
+    });
+    assert.equal(resultOf(page.root), null);
+    await inAct(() => {
+      list().value = String(first.id);
+      fire(list(), "change");
+    });
+    assert.equal(
+      resultOf(page.root),
+      null,
+      "judged for a program the list left",
+    );
+
+    // A new judging replaces the result that stands.
+    await judgeAt(2);
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 12 z 12 rozwiązanych",
+    );
+    await judgeAt(3);
+    assert.equal(all(page.root, ".judging-result").length, 1, "one result");
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+    );
+
+    // Another character is picked: the result goes, and does not come back with the character.
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(resultOf(page.root), null);
+    await press(tileOf(page.root, "Ala"));
+    assert.equal(
+      resultOf(page.root),
+      null,
+      "judged for a character that was left",
+    );
+  });
+  await withPage(async (page) => {
+    // Another map of the list is leaving the page, and so is the catalog: coming back finds no result.
+    const state = solved(teamOf("Ala"));
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 1);
+    assert.ok(resultOf(page.root), "precondition: the result stands");
+    await inAct(() => screen.update(propsOf(state, "forestDeep")));
+    assert.equal(resultOf(page.root), null);
+    await inAct(() => screen.update(propsOf(state, "forest")));
+    assert.equal(resultOf(page.root), null);
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 2);
+    assert.ok(resultOf(page.root), "precondition: a new judging stands");
+    await inAct(() => screen.update(propsOf(state)));
+    await inAct(() => screen.update(propsOf(state, "forest")));
+    assert.equal(resultOf(page.root), null, "no result outlives the page");
+  });
+});
+
+// D-329: a result speaks of the program the list showed and of the character picked when it was judged;
+// where the list shows another program, or the pick passes to another character, whatever the reason, the
+// result does not stand. Catches a result left beside a program or a character it does not speak of.
+test("a result stands only while the list shows the program it was judged for and the character is picked, whoever changed what the list shows or who is picked", async () => {
+  // decision: D-329 "Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program or another character, judges again or leaves the page."
+  // decision: D-329 "Where the picked character stops taking a pick, as after „Puść w pętlę”, the pick passes to the first character of D-54 that takes one, with its program and lines."
+  await withPage(async (page) => {
+    const state = solved(createProgram(teamOf("Ala", "Bob")).state);
+    const [, second] = state.programs;
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 1);
+    assert.ok(resultOf(page.root), "precondition: the result stands");
+    await inAct(() =>
+      screen.update(
+        propsOf({ ...state, pickedPrograms: { 1: second.id } }, "forest"),
+      ),
+    );
+    assert.equal(resultOf(page.root), null, "the list shows another program");
+    await inAct(() => screen.update(propsOf(state, "forest")));
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 2);
+    assert.ok(resultOf(page.root), "precondition: a new judging stands");
+    await inAct(() => screen.update(propsOf(looping(state, 1), "forest")));
+    assert.deepEqual(pickedNames(page.root), ["Bob"], "the pick passed on");
+    assert.equal(resultOf(page.root), null, "the result was Ala's");
+    await inAct(() => screen.update(propsOf(state, "forest")));
+    assert.equal(resultOf(page.root), null, "it does not come back");
+  });
+});
+
+// D-329: each part of the result stands in the role the styleguide gives it, read from the real stylesheet:
+// the heading text-strong, a solved row positive, a death danger, an undecided seed warning, the sentence
+// text-secondary. Catches a role of another part and a part with no role of its own.
+test("the parts of the result take the role of the styleguide from the stylesheet: heading text-strong, rows positive, danger and warning, sentence text-secondary", async () => {
+  // decision: D-329 "Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program or another character, judges again or leaves the page."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const { calls } = await mount(
+      page,
+      propsOf(solved(teamOf("Ala")), "forest"),
+      { judge: () => MIXED },
+    );
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 1);
+    const colour = (element) => page.window.getComputedStyle(element).color;
+    const rows = all(page.root, ".judging-row");
+    assert.equal(
+      colour(page.root.querySelector(".judging-heading")),
+      "var(--text-strong)",
+    );
+    assert.deepEqual(
+      [rows[0], rows[3], rows[4]].map(colour),
+      ["var(--danger)", "var(--warning)", "var(--positive)"],
+      "a death, an undecided seed, a solved seed",
+    );
+    assert.equal(
+      colour(page.root.querySelector(".judging-note")),
+      "var(--text-secondary)",
+    );
+  });
+});
+
+// The styleguide's rule "Focus does not fall to the page": the button that turns disabled at the click gets
+// the focus back with the result, and a focus the player moved meanwhile stays. Catches a focus left on the
+// page after the button waited, and a focus taken from the list the player moved to.
+test("the focus stays on the button of a judging through its waiting, and a focus that stood elsewhere at the click is not taken", async () => {
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const { document } = page;
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    judgeButton(page.root).focus();
+    assert.equal(document.activeElement, judgeButton(page.root));
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 1);
+    assert.equal(
+      document.activeElement,
+      judgeButton(page.root),
+      "the focus is on the button again, not on the page",
+    );
+
+    const list = page.root.querySelector("select");
+    list.focus();
+    await press(judgeButton(page.root));
+    await until(() => calls.length === 2);
+    assert.equal(
+      document.activeElement,
+      list,
+      "a focus the click did not leave on the button stays where it was",
+    );
+  });
+});
+
+// D-407: the result lives in the screen: a screen taken down while the judging waits asks the page for
+// nothing, and fails nothing.
+test("a screen taken down while its button waits never asks the page to judge", async () => {
+  // decision: D-329 "„Oceń na 12 ziarnach” judges the program of the list on the map of the page for the picked character (D-439) and reads „Oceniam…” while the judging counts."
+  await withPage(async (page) => {
+    const { screen, calls } = await mount(
+      page,
+      propsOf(solved(teamOf("Ala")), "forest"),
+      { judge: () => MIXED },
+    );
+    const release = holdFrames(page.window);
+    await press(judgeButton(page.root));
+    await inAct(() => screen.dispose());
+    await release();
+    assert.deepEqual(calls, []);
+  });
+});
+
+// D-329: the judging is of the program, the character and the map of the card at the click; where the player
+// has picked another character or opened another map before the page judges, the page is asked nothing, and
+// the button of the card that stands then waits for nothing. Catches a judging of a map the player left.
+test("a click whose judging is not yet made when another map opens or another character is picked asks the page to judge nothing", async () => {
+  // decision: D-329 "„Oceń na 12 ziarnach” judges the program of the list on the map of the page for the picked character (D-439) and reads „Oceniam…” while the judging counts."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    for (const leave of [
+      () => inAct(() => screen.update(propsOf(state, "forestDeep"))),
+      () => press(tileOf(page.root, "Bob")),
+    ]) {
+      const release = holdFrames(page.window);
+      await press(judgeButton(page.root));
+      await leave();
+      await release();
+      assert.deepEqual(calls, []);
+      assert.equal(resultOf(page.root), null);
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      await press(tileOf(page.root, "Ala"));
+      assert.equal(judgeButton(page.root).disabled, false, "waits for nothing");
+    }
+  });
+});
+
+// --- the judging remembered, through the entry ------------------------------------------------
+
+/**
+ * A stand-in of the state store: `act` runs its body with a `take` that records what is taken, and `halted`
+ * answers as the store does after `halt()` (D-323). `log` lists the calls the entry made.
+ */
+function standInStore(initial, { halted = false } = {}) {
+  const log = [];
+  const taken = [];
+  let state = initial;
+  return {
+    log,
+    taken,
+    get: () => state,
+    moment: () => NOW,
+    halted: () => halted,
+    act(body) {
+      log.push("act");
+      body((result) => {
+        taken.push(result);
+        state = result.state;
+      });
+    },
+    send: () => log.push("send"),
+    startLoop: (ids) => log.push(["startLoop", ids]),
+  };
+}
+
+/** Builds the entry of Mapy on Las in the page, with the judging cache `cache`. */
+async function enterMaps(page, store, cache) {
+  let instance = null;
+  await inAct(() => {
+    instance = createMapsEntry({ store, judgingCache: cache }).build(
+      {
+        current: () => ({ kind: "map", mapId: "forest" }),
+        show() {},
+        focusShown() {},
+        focusIfLost() {},
+      },
+      { kind: "map", mapId: "forest" },
+    );
+    page.root.append(instance.element);
+  });
+  return instance;
+}
+
+const markText = (root) =>
+  text(root, ".send-card-program .maps-who-mark") ?? null;
+
+/** Presses the judge button of the picked character and waits until the store has been asked to act. */
+async function judgeFirst(page, store) {
+  const before = store.log.length;
+  await press(judgeButton(page.root));
+  await until(() => store.log.length > before);
+}
+
+// D-409, D-170, D-439: the entry makes the judging an act of the store, which counts the time first; the act
+// gives the record of the judging to the cache and takes no result into the store. Catches a judging that
+// reads the clock itself, one that takes a result into the store and so saves it, a record that holds the
+// wrong revision or generation, and a mark that stands only at the next draw.
+test("the entry judges through the store's act, gives the record of the judging for the character, program and map to the cache, and takes no result into the store", async () => {
+  // decision: D-409 "An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock and passes the time elapsed to the simulation before the act runs, so no act reads the clock itself before it calls the simulation."
+  // decision: D-440 "A judging, the one „Puść w pętlę” runs included (D-243), replaces the judging remembered for its character, program and map."
+  // decision: D-170 "The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329)."
+  await withPage(async (page) => {
+    const before = createProgram(teamOf("Ala")).state;
+    const state = { ...before, pickedPrograms: { 1: before.programs[1].id } };
+    const store = standInStore(state);
+    const storage = mapStorage();
+    const cache = cacheOn(storage, state);
+    const instance = await enterMaps(page, store, cache);
+    assert.equal(markText(page.root), null, "no judging yet");
+    await judgeFirst(page, store);
+
+    assert.deepEqual(
+      store.log,
+      ["act"],
+      "one act of the store, no send, no loop",
+    );
+    assert.equal(
+      store.taken.length,
+      0,
+      "no result is taken, so nothing is saved",
+    );
+    assert.ok(store.get() === state, "the game state is the very state it was");
+    const remembered = cache.read({
+      characterId: 1,
+      programId: before.programs[1].id,
+      mapId: "forest",
+    });
+    assert.equal(remembered.results.length, 12);
+    assert.equal(
+      remembered.contentRevision,
+      before.programs[1].contentRevision,
+      "the record holds the content revision of the program judged",
+    );
+    assert.equal(
+      remembered.generation,
+      state.team.characters[0].generation,
+      "the record holds the generation number of the character judged",
+    );
+    assert.equal(storage.held.size, 1, "one stored value for the triple");
+    const shown = all(resultOf(page.root), ".judging-row").map(
+      (row) =>
+        ({ positive: "solved", danger: "death", warning: "undecided" })[
+          roleOf(row)
+        ],
+    );
+    assert.deepEqual(
+      shown,
+      remembered.results,
+      "the result under the buttons is the judging the cache holds",
+    );
+    const solvedCount = shown.filter((kind) => kind === "solved").length;
+    assert.equal(
+      headingOf(page.root),
+      `Ocena na 12 ziarnach: ${solvedCount} z 12 rozwiązanych`,
+    );
+    assert.equal(
+      markText(page.root),
+      solvedCount === 12 ? "szczelny: 12 z 12" : `${solvedCount} z 12`,
+      "the act gave the record to the cache before the screen's draw, so the mark stands beside the list",
+    );
+    await inAct(() => instance.dispose());
+  });
+});
+
+// D-441: the stored judging is read again by a screen built anew on the same storage, and an empty storage
+// shows no mark until a judging is made. Catches a mark that does not outlive a reload.
+test("a judging remembered is shown again by a screen built anew on the same storage, and an empty storage shows no mark until a judging", async () => {
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const storage = mapStorage();
+    const firstStore = standInStore(state);
+    const judged = await enterMaps(page, firstStore, cacheOn(storage, state));
+    assert.equal(markText(page.root), null, "an empty storage");
+    await judgeFirst(page, firstStore);
+    const mark = markText(page.root);
+    assert.ok(mark !== null, "precondition: the judging gives a mark");
+    await inAct(() => judged.dispose());
+
+    // A reload: a new cache is opened on the same storage, a new store and a new screen are built.
+    const reloadedStore = standInStore(state);
+    const reloaded = await enterMaps(
+      page,
+      reloadedStore,
+      cacheOn(storage, state),
+    );
+    assert.equal(markText(page.root), mark);
+    assert.deepEqual(reloadedStore.log, [], "no judging was made again");
+    assert.equal(
+      resultOf(page.root),
+      null,
+      "the result does not outlive the page",
+    );
+    await inAct(() => reloaded.dispose());
+  });
+});
+
+// D-441: a judging of another account, or of another game of the account, stands beside no list. Catches a
+// key that does not name the account or the game, at the screen that reads it.
+test("the same triple judged under another account or in another game made at another moment shows no mark", async () => {
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const storage = mapStorage();
+    const ids = {
+      characterId: 1,
+      programId: state.programs[0].id,
+      mapId: "forest",
+    };
+    cacheOn(storage, state).remember(
+      ids,
+      recordIn(state, [1, state.programs[0].id], kindsOf(12)),
+    );
+    const { screen } = await mount(
+      page,
+      propsOf(state, "forest", NOW, cacheOn(storage, state)),
+    );
+    assert.equal(
+      markText(page.root),
+      "szczelny: 12 z 12",
+      "precondition: the same account and game see the judging",
+    );
+    for (const other of [{ accountId: "acct-2" }, { madeAtMs: MADE + 1 }]) {
+      await inAct(() =>
+        screen.update(
+          propsOf(state, "forest", NOW, cacheOn(storage, state, other)),
+        ),
+      );
+      assert.equal(markText(page.root), null, JSON.stringify(other));
+    }
+  });
+});
+
+// D-441, D-442: an edit of the program that changes its content raises its content revision, and the judging
+// made for the earlier revision stands no more, also where the content is changed back; nor does it after the
+// character's generation number grows. Catches a mark that survives an edit, a change back or a death.
+test("no mark stands after an edit of the program that changes its content, also after the content is changed back, nor after the character's generation number grows", async () => {
+  // decision: D-441 "A remembered judging stands beside the list „Program” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
+  await withPage(async (page) => {
+    const base = solved(teamOf("Ala"));
+    const saved = base.programs[0];
+    const cache = cacheOn(mapStorage(), base);
+    cache.remember(
+      { characterId: 1, programId: saved.id, mapId: "forest" },
+      recordIn(base, [1, saved.id], kindsOf(12)),
+    );
+    const on = (state) => propsOf(state, "forest", NOW, cache);
+    const { screen } = await mount(page, on(base));
+    assert.equal(
+      markText(page.root),
+      "szczelny: 12 z 12",
+      "precondition: the judging stands for the revision it was made at",
+    );
+    const changed = editProgram(base, saved.id, {
+      ...saved.program,
+      tripPlan: { take: [{ item: "stick", count: 1 }], bring: [] },
+    }).state;
+    await inAct(() => screen.update(on(changed)));
+    assert.equal(markText(page.root), null, "the content changed");
+    const back = editProgram(changed, saved.id, saved.program).state;
+    assert.deepEqual(back.programs[0].program, saved.program);
+    await inAct(() => screen.update(on(back)));
+    assert.equal(markText(page.root), null, "the content changed back");
+
+    const died = {
+      ...base,
+      team: {
+        ...base.team,
+        characters: base.team.characters.map((character) => ({
+          ...character,
+          generation: character.generation + 1,
+        })),
+      },
+    };
+    await inAct(() => screen.update(on(died)));
+    assert.equal(markText(page.root), null, "the character's generation grew");
+  });
+});
+
+// D-441: the screen reads the cache at each draw, so a judging another tab wrote shows at the next draw.
+test("a judging another tab wrote to the storage shows at the screen's next draw", async () => {
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const storage = mapStorage();
+    const instance = await enterMaps(
+      page,
+      standInStore(state),
+      cacheOn(storage, state),
+    );
+    assert.equal(markText(page.root), null);
+    cacheOn(storage, state).remember(
+      { characterId: 1, programId: state.programs[0].id, mapId: "forest" },
+      recordIn(state, [1, state.programs[0].id], kindsOf(12)),
+    );
+    await inAct(() => instance.drawReading());
+    assert.equal(markText(page.root), "szczelny: 12 z 12");
+    await inAct(() => instance.dispose());
+  });
+});
+
+// D-323: after the store has halted nothing is remembered; the result still shows under the buttons.
+test("a judging made after the store has halted is shown under the buttons and remembered nowhere", async () => {
+  // decision: D-323 "After an error that no code of the game handled, an exception or a rejected promise, the game state held in the page changes no more until the page is reloaded"
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const storage = mapStorage();
+    const store = standInStore(state, { halted: true });
+    const instance = await enterMaps(page, store, cacheOn(storage, state));
+    await judgeFirst(page, store);
+    assert.equal(storage.held.size, 0, "nothing stored");
+    assert.equal(markText(page.root), null, "no mark beside the list");
+    assert.equal(
+      all(resultOf(page.root), ".judging-row").length,
+      12,
+      "the result of the judging still stands under the buttons",
+    );
+    await inAct(() => instance.dispose());
+  });
+});
+
+// A browser that refuses its lasting storage gives the entry a cache with no storage (D-441): the judging
+// stands for the open page, and a screen built anew, as after a reload, shows none.
+test("an entry given a cache with no storage shows the result and the mark of a judging for the open page, and a screen built anew shows none", async () => {
+  // decision: D-441 "Where the browser refuses its lasting storage, or refuses to write a value, the judging stands for the open page alone, the stored value of its triple being removed where the browser allows it, and no exception of the storage reaches the screen or the handling of an error no code of the game handled (D-323)."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const store = standInStore(state);
+    const cache = cacheOn(null, state);
+    const instance = await enterMaps(page, store, cache);
+    assert.equal(markText(page.root), null, "no judging yet");
+    await judgeFirst(page, store);
+    assert.ok(markText(page.root) !== null, "the mark stands");
+    assert.equal(all(resultOf(page.root), ".judging-row").length, 12);
+    await inAct(() => instance.dispose());
+
+    const reloaded = await enterMaps(
+      page,
+      standInStore(state),
+      cacheOn(null, state),
+    );
+    assert.equal(markText(page.root), null);
+    await inAct(() => reloaded.dispose());
   });
 });
 

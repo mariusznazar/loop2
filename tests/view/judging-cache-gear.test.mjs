@@ -352,7 +352,7 @@ function gameOfEntry() {
 }
 
 const markOfWho = (root) =>
-  root.querySelector(".maps-who-program .maps-who-mark")?.textContent ?? null;
+  root.querySelector(".send-card-program .maps-who-mark")?.textContent ?? null;
 
 // Catches an entry that stores the judging with the count of the state the cache was opened with, one that
 // reads the mark against that state, and one whose mark stands after the player took the stick off.
@@ -383,7 +383,7 @@ test("the entry stores a judging with the count of the state it read, and the ma
     assert.equal(markOfWho(page.root), null, "no judging yet");
     const judge = async () => {
       const before = store.acts.length;
-      await press(page.root.querySelector(".maps-who-judge button"));
+      await press(page.root.querySelector(".send-card-judge button"));
       await inAct(async () => {
         for (let r = 0; r < 800 && store.acts.length === before; r += 1)
           await new Promise((resolve) => setTimeout(resolve, 5));

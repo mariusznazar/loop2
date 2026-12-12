@@ -152,7 +152,7 @@ const bearItem = (instance) =>
     (item) => text(item, ".map-page-entry-name") === "niedźwiedź",
   );
 const judgeButton = (instance) =>
-  instance.element.querySelector(".maps-who-judge button");
+  instance.element.querySelector(".send-card-judge button");
 
 /** Presses the judge button and waits until the store has been asked to act and the screen has drawn. */
 async function judge(instance, store) {
@@ -454,7 +454,8 @@ test("a change of the program and the loss of the character leave the number as 
     );
     const line = `niedźwiedź: ${damage} z 70`;
     assert.ok(
-      instance.element.querySelector(".maps-who-mark") !== null,
+      instance.element.querySelector(".send-card-program .maps-who-mark") !==
+        null,
       "precondition: the judging's mark stands beside the list",
     );
 
@@ -467,7 +468,7 @@ test("a change of the program and the loss of the character leave the number as 
     store.set(edited);
     await inAct(() => instance.drawResult());
     assert.equal(
-      instance.element.querySelector(".maps-who-mark"),
+      instance.element.querySelector(".send-card-program .maps-who-mark"),
       null,
       "the mark of the old program is gone",
     );
