@@ -11832,6 +11832,19 @@ The tile of a character that takes no pick in the card „Wyślij na wyprawę”
 *Rationale:* the tile keeps the thresholds of D-42 with no exception: `text-disabled` has none as text and a picture none, while an opacity of the whole tile would take its line in `text-secondary` below 4.5:1. One state of a character bears one name in the whole game, „Przejście: …” or „Pętla: …”, as on Siedziba and on the screen Postać (D-447), cut down to the map, since the minute and the numbers of an earning loop stand on the card and the screen of the character (D-244); and the ending of a manual map run says on the tile why the character does not go. Accepted with it: the tile differs from the mockup of the screen, its texts grey in place of a whole faded tile and the words of the game in place of the mockup's „Na wyprawie: {mapa}”; the line is longer and may break in the phone layout.
 *Rejected:* the tile dimmed by an opacity of the whole tile, as the mockup of the screen draws it — its line in `text-secondary` falls below the 4.5:1 of D-42; the mockup's words, „Na wyprawie: {mapa}” in a manual map run and „W pętli: {mapa}” in an earning loop — one state of a character bears two names, one on Siedziba and another on the tile alone; „Na wyprawie: {mapa}” in a manual map run and „Pętla: {mapa}” in an earning loop — two dimmed tiles side by side speak in two patterns; the whole lines of D-447 and D-244, with the minute and the numbers of the earning loop — in the column of the card the line of an earning loop breaks over two or three lines and changes with each game minute, and D-244 keeps the line of the tile apart from the line of the card of the character, which shows those numbers already; the line of a manual map run that has ended the same as while it goes on — the tile does not say why the character does not go, though it died or the map is solved; the line of a tile that takes no pick with no „wskrzeszenia {u} z {c}”, as the mockup of the screen draws it — no cost to the product known.
 
+### D-506 — Does the page of a map judge a program for a character in an earning loop or in the manual map run?
+
+The page of a map judges a program for the character picked in the card „Wyślij na wyprawę” (D-329) alone, so for no character in an earning loop or in the manual map run, which takes no pick; here this decision prevails over D-439, which lets a program be judged for such a character, and over D-287, which keeps active on the screen Mapy what the simulation allows.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-329 · narrows D-439 · narrows D-287
+- **Verification:** tests: while a character is in an earning loop, or is the character of a manual map run that goes on, waits or has ended, the one button of a judging standing for the character picked and none for it, a click on its tile handing the button to no one, each judging the page asks for being the picked character's, and no button of a judging where no character takes a pick.
+- **Origin:** none
+
+*Rationale:* the card holds the program and the lines of one character, the one picked, and a character in an earning loop or in the manual map run takes no pick, its tile saying where it is (D-329), so the button of a judging, one of those lines, stands for no such character. Accepted with it: the simulation judges a program for such a character, and the browser view offers no place to do it; a player who wants to judge a new program for a character in an earning loop stops the loop first, on Siedziba or on the screen Postać, which loses the items the map run going on carries (D-245), and a player whose manual map run waits or has ended ends it first.
+*Rejected:* unknown
+
 ## Screen of a map run and the end-of-run window
 
 The layout of the screen of a map run, its rows and tabs, what pausing and leaving it do, and the end-of-run window.
@@ -14010,7 +14023,7 @@ Each of the twelve runs starts too with the gear the character has at the time o
   run and an earning loop — and a program the character cannot carry out yet judged as the program
   it can; a program judged on a map not yet solved, and for a character in an earning loop or a
   manual map run as for one outside both, the button „Oceń na 12 ziarnach” standing and active
-  there; a map, a character or a program the game lacks, and a map not open, refused; a judging
+  on a map not yet solved; a map, a character or a program the game lacks, and a map not open, refused; a judging
   taking nothing of the gear or the chest of a character at the camp, in an earning loop and beside
   a manual map run; each of the twelve runs starting from the counts of blows of the character and from the club piece of its
   gear with the wear it holds, a club piece one blow from its own blows breaking at its first strike, and the

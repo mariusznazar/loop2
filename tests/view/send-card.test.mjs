@@ -1,5 +1,5 @@
 // The card „Wyślij na wyprawę” of the page of a map (D-329, D-505, D-217, D-287, D-170, D-180, D-188, D-440,
-// D-441, D-439, D-489, D-274, D-499, D-243, D-490, D-326) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
+// D-441, D-439, D-506, D-489, D-274, D-499, D-243, D-490, D-326) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
 // screen Mapy under `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and
 // its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan
 // line, the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
@@ -1134,7 +1134,7 @@ function holdFrames(window) {
 // section, one at the wrong place of the card, and one that names another character than the picked.
 test("„Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
-  // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either."
+  // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included"
   // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   await withPage(async (page) => {
     const open = teamOf("Ala", "Bob");
@@ -1224,11 +1224,11 @@ test("the line of the practice takes the room left of the button of a judging an
   });
 });
 
-// D-439, D-287: a judging changes nothing in an earning loop or a manual map run, so the button of the picked
-// character stays active while another character is in either, in every state of the map run. Catches a button
-// that follows „Wejdź jako {imię} →” into its inactive states.
+// D-287: the screen Mapy keeps active what the simulation allows, and a judging is allowed while a manual map
+// run waits or has ended, so the button of the picked character stays active while another character is in an
+// earning loop or a manual map run, in every state of the map run. Catches a button that follows „Wejdź jako
+// {imię} →” into its inactive states.
 test("the button of a judging stays active at the picked character while another character is in an earning loop or in a manual map run that goes on, waits or has ended", async () => {
-  // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run, and the judging changes nothing of either."
   // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows"
   await withPage(async (page) => {
     const base = solved(teamOf("Ala", "Bob"));
@@ -1249,6 +1249,59 @@ test("the button of a judging stays active at the picked character while another
       true,
       "precondition: the map run still keeps „Wejdź jako {imię} →” inactive",
     );
+  });
+});
+
+// D-506, D-329: the card judges for the picked character alone, and a character in an earning loop or in the
+// manual map run takes no pick, so the page judges no program for it, though the simulation would (D-439). Catches a
+// button of a judging at a dimmed tile, a click on such a tile that hands the button to its character, and a
+// judging the page asks for that character.
+test("the page judges no program for a character in an earning loop or in the manual map run, while another character is picked and while none is", async () => {
+  // decision: D-506 "The page of a map judges a program for the character picked in the card „Wyślij na wyprawę” (D-329) alone, so for no character in an earning loop or in the manual map run, which takes no pick; here this decision prevails over D-439, which lets a program be judged for such a character, and over D-287, which keeps active on the screen Mapy what the simulation allows."
+  await withPage(async (page) => {
+    const base = solved(teamOf("Ala", "Bob"));
+    const { screen, calls } = await mount(page, propsOf(base, "forest"), {
+      judge: () => MIXED,
+    });
+    /** The characters of the judgings the page was asked for, in order. */
+    const judged = () =>
+      calls
+        .filter(([name]) => name === "judge")
+        .map(([, characterId]) => characterId);
+    for (const state of [
+      looping(base, 1),
+      send(base, { mapId: "forest", characterId: 1 }, 1).state,
+      waitingRun(base),
+      endedRun(base),
+    ]) {
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      await press(tileOf(page.root, "Ala"));
+      assert.deepEqual(
+        all(page.root, ".send-card-judge button").map((button) =>
+          button.getAttribute("aria-label"),
+        ),
+        ["Oceń na 12 ziarnach: Bob, mapa Las"],
+        "one button, Bob's, after a click on Ala's tile",
+      );
+      const asked = judged().length;
+      await press(judgeButton(page.root));
+      await until(() => judged().length > asked);
+    }
+    assert.deepEqual(
+      judged(),
+      [2, 2, 2, 2],
+      "each judging the page asks for is Bob's",
+    );
+    for (const state of [looping(base, 1, 2), looping(waitingRun(base), 2)]) {
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      await press(tileOf(page.root, "Ala"));
+      await press(tileOf(page.root, "Bob"));
+      assert.equal(
+        page.root.querySelector(".send-card-judge"),
+        null,
+        "no button of a judging where no character takes a pick",
+      );
+    }
   });
 });
 
