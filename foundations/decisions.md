@@ -4538,9 +4538,11 @@ that map run, its minute being the map run's game minute as the clock in the hea
 writes it. The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu
 bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on
 the screen of a map run the menu bar marks no item; „Zatrzymaj” and „Odbierz” on that card are buttons of their own and open no screen. A player reaches a first map run from Siedziba in
-at most three clicks: the item „Mapy” of the menu bar, the map's row and „Wejdź”.
+at most three clicks: „Wybierz mapę →” on the card of a character at the camp or the item „Mapy” of the menu bar, the circle of the map on the screen Mapy, and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map.
 
-The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396. „Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character. „Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run, and it and „Wybierz mapę →” on that card are controls of their own beside the link of the card, as „Zatrzymaj” and „Odbierz” are.
+The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba, both in the computer layout and in the phone layout, where each, a link that stands by itself as a control, holds the touch target of D-396.
+
+„Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character. The page of the map the player opens picks the first character that can be picked (D-329), whichever card the player came from. „Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run, and it and „Wybierz mapę →” on that card are controls of their own beside the link of the card, as „Zatrzymaj” and „Odbierz” are.
 
 An account with the owner role (D-410) has one more screen, the list of accounts (D-411), of the same content width, which is no item of the bar: the menu „Konto” of such an account holds, after the address and before its buttons, the link „Panel właściciela” to `#/konta` (D-281). The items of the bar and the bar itself are the same for a player and for an account with the owner role, and the menu „Konto” of a player holds no such link.
 
@@ -4561,8 +4563,10 @@ The menu „Konto” of every account holds the button „Pokaż podpowiedzi od 
   the screen Postać of its character, which opens it with the map run paused, and „← Siedziba” at the
   top of the screen Postać, above its header card, a link to Siedziba; the menu bar marking
   Siedziba on Postać, Mapy on `#/mapy` and on `#/mapy/{map}`, and no item on the screen of a map run;
-  a player with one character reaching the first map run from Siedziba by „Mapy”, the row of a map
-  and „Wejdź”; the menu „Konto” of an account with the owner role holding the link „Panel właściciela”
+  a player with one character reaching the first map run from Siedziba by „Wybierz mapę →” or by
+  „Mapy”, then the circle of a map and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę”, the
+  page of a map opened after „Wybierz mapę →” picking the first character that can be picked; the
+  menu „Konto” of an account with the owner role holding the link „Panel właściciela”
   to `#/konta` after the address and before its buttons and closing when it is followed, that of a
   player holding no link, the items of the bar equal for both, and an account with the owner role
   following the link to the screen of the list of accounts; the menu „Konto” of every account
@@ -4589,7 +4593,7 @@ weak. The card of a character leads to the screen Postać as a whole, as loop's 
 does, on which the menu bar marks Siedziba, as in loop; the character's name names the link for a
 reader of the screen, and the buttons on the card stay buttons of their own. Accepted with it: a tap
 that misses „Zatrzymaj”, „Wybierz mapę →” or „Podejrzyj wyprawę” by a few pixels opens the screen Postać, from which the player comes back.
-A character at the camp holds the main button „Wybierz mapę →” on its card on Siedziba and on its screen Postać, since a new player did not find the way in the game and a link to the maps on the screen Postać merged with everything around it, so the next step stands at the character the player looks at; it leads to the catalogue of maps and picks no map and no character, so the player chooses the map where its demands and terrain stand, and the item Mapy of the menu bar stays a second way there. The card of the character of a manual map run leads back to that map run with „Podejrzyj wyprawę”, as each card on Siedziba holds the action of its state; the cost accepted is a second way back beside „Wróć do przejścia” of the menu bar. On the screen of a map run no item of
+A character at the camp holds the main button „Wybierz mapę →” on its card on Siedziba and on its screen Postać, since a new player did not find the way in the game and a link to the maps on the screen Postać merged with everything around it, so the next step stands at the character the player looks at; it leads to the catalogue of maps and picks no map and no character, so the player chooses the map where its demands and terrain stand, the page of the map shows the characters as it does for any way in, with no state carried from another screen, and the item Mapy of the menu bar stays a second way there. Accepted with it: the page of the map picks the first character that can be picked, which is not always the one whose card the player came from, and the button „Wejdź jako {imię} →” names the character it sends. The card of the character of a manual map run leads back to that map run with „Podejrzyj wyprawę”, as each card on Siedziba holds the action of its state; the cost accepted is a second way back beside „Wróć do przejścia” of the menu bar. On the screen of a map run no item of
 the menu bar names the place the player is at, and D-277 has the bar mark that place, so it marks no
 item there. A player who leaves a map run keeps one way back to it, and a map run that has ended
 stays until „Restart” or „Zakończ”, so the way back stays after its end too. The minute beside „Wróć
@@ -11430,30 +11434,29 @@ What the screen Mapy shows of maps and characters, and what Siedziba shows and i
 
 ### D-53 — Where does the player send a character from, and where do the buttons that end a map run lead?
 
-The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the
-screen Postać of that character. „Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the screen Mapy with the card of the map it opened.
+The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the
+screen Postać of that character. „Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the page of the map it opened on the screen Mapy.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: „Wejdź” at each character in „Kto idzie” of the card of a map on the
-  screen Mapy sending that character, and no control of sending on Siedziba; „Zakończ” of the
+- **Verification:** tests: „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” on the page of a
+  map sending the character picked there; no control of sending on Siedziba; „Zakończ” of the
   header and of the end-of-run window, with and without the question about unsaved changes,
   opening the screen Postać of the character of the map run; „Otwarte: {mapa} →” standing only
-  after a completion of a map that opens another and opening the screen Mapy with the card of that
-  map.
+  after a completion of a map that opens another and opening the page of that map.
 - **Origin:** none
 
-*Rationale:* a character goes out from the card that says what the map asks, on a screen where the
-player sees the map and who goes. Coming back to the character leads on to what the map run gave it
-and to the next choice. A completion that opens a map leads on to that map's card, where the player
+*Rationale:* a character goes out from the page that says what the map asks, where the
+player sees the map and picks who goes. Coming back to the character leads on to what the map run gave it
+and to the next choice. A completion that opens a map leads on to that map's page, where the player
 sends a character, so the way to what it opened is one click from the end. Accepted with it: at a
 repeated completion the button says „Otwarte”, though the map was open before.
 *Rejected:* sending from the headquarters beside each character — it needs a long row for each
-character and the map's demands stand nowhere; two buttons „Wejdź”, as in loop; the way to the card
+character and the map's demands stand nowhere; two buttons „Wejdź”, as in loop; the way to the page
 of the opened map only at the first completion that really opens it — at later completions the
-player goes through „Zakończ”, Postać and Mapy; a link to the card of the opened map that ends no
-map run — the map run stands and waits for „Restart” or „Zakończ”, so „Wejdź” on the card of the new
+player goes through „Zakończ”, Postać and Mapy; a link to the page of the opened map that ends no
+map run — the map run stands and waits for „Restart” or „Zakończ”, so „Wejdź jako {imię} →” on the page of the new
 map is inactive (D-55) and the player has to go back and end the map run; no button, the sentence
 „Otwarto: Las — głębiej” alone — the way to the new map is „Zakończ” and then Mapy.
 
@@ -11562,22 +11565,21 @@ The line of a tile, with the words of D-447 a tile that takes no pick shows (D-5
 
 ### D-330 — What is the first of the three clicks from Siedziba to the first map run?
 
-The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it. „Wybierz mapę →” picks no map and no character.
+The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the circle of the map on the screen Mapy and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map follow it. „Wybierz mapę →” picks no map and no character. The page of the map picks the first character that can be picked (D-329).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-280 · derives from D-325 · derives from D-447
+- **Relations:** derives from D-280 · derives from D-325 · derives from D-329 · derives from D-447
 - **Verification:** tests: a player with one character reaching the first map run from Siedziba by
-  the item „Mapy” of the menu bar, the row of Skraj lasu and „Wejdź”; on Siedziba „Wybierz mapę →”
-  on the card of a character at the camp the one way to the maps, a link to `#/mapy`, and nothing
-  that sends a character. For the walk from „Wybierz mapę →” to a first map run, an agent compares a
-  change with the part no test holds:
-  - complies: a player with one character at the camp reaching the first map run by „Wybierz mapę →”
-    on its card, the row of Skraj lasu and „Wejdź”
-  - violates: „Wybierz mapę →” opening the screen Mapy with only that character in „Kto idzie”
+  „Wybierz mapę →” on its card, the circle of Skraj lasu and „Wejdź jako {imię} →”, and by the item
+  „Mapy” of the menu bar in place of the first click; on Siedziba „Wybierz mapę →” on the card of a
+  character at the camp the one way to the maps, a link to `#/mapy`, and nothing that sends a
+  character; „Wybierz mapę →”
+  opening `#/mapy` with no map picked and the page of a map then picking the first character that
+  can be picked, also when the player came from the card of another character.
 - **Origin:** none
 
-*Rationale:* the way to the maps starts at the character the player looks at, with a button on its card on Siedziba, since a new player did not find the way in the game; the item Mapy of the menu bar stays the way from any screen. The button leads to the catalogue and picks no map and no character, so the player chooses the map on its page, where its demands and terrain stand, and the screen Mapy needs no state carried from another screen, which no address carries. In the predecessor game the way to a first map run had two „Wejdź” with a window for picking the character between them, which a review of its layout counted among its weaknesses not to copy. Accepted with it: a button at each character at the camp, so Siedziba holds several main buttons while several characters are at the camp; a player who comes from the card of a character picks the character again on the screen Mapy.
+*Rationale:* the way to the maps starts at the character the player looks at, with a button on its card on Siedziba, since a new player did not find the way in the game, and the tutorial leads from the team to that button; the item Mapy of the menu bar stays the way from any screen. The button leads to the catalogue and picks no map and no character, so the player chooses the map on its page, where its demands and terrain stand, and the screen Mapy needs no state carried from another screen; the page picks the first character that can be picked, as for any way in, and „Wejdź jako {imię} →” names the character it sends. In the predecessor game the way to a first map run had two „Wejdź” with a window for picking the character between them, which a review of its layout counted among its weaknesses not to copy. Accepted with it: a button at each character at the camp, so Siedziba holds several main buttons while several characters are at the camp; a player who comes from the card of a character that is not the first that can be picked picks it again on the page of the map.
 *Rejected:* the item „Mapy” of the menu bar as the one first click, with no button at a character on Siedziba — a new player found no next step on Siedziba; two „Wejdź” on the way with a window for picking the character between them, as in the predecessor game — counted among its weaknesses not to copy; one bar at the top of Siedziba that says the next step with one button „Wybierz mapę dla {imię} →” — no cost to the product known.
 
 ### D-331 — How do the strip of a region and the circles of its maps look on the screen Mapy?
