@@ -535,13 +535,14 @@
 }
 
 /*
- * The area of the result of a judging: the rest of the card's height, no less than its floor — a layout
- * dimension, which D-43 leaves out — so that a card whose upper part fills the window still shows the head of
- * its result at the end of its own scroll; its heading, rows and sentence scroll in it.
+ * The area of the result of a judging: the rest of the card's height, its heading, rows and sentence scrolling
+ * in it. Its floor, the height of the heading and two rows and a layout dimension, which D-43 leaves out, keeps
+ * the head of the result in reach at the end of the card's own scroll where the upper part alone fills the
+ * window, and is low enough that the rest beside an upper part that fits is used first.
  */
 .send-card-result {
   flex: 1 1 auto;
-  min-height: 120px;
+  min-height: 64px;
   overflow-y: auto;
 }
 
@@ -620,9 +621,14 @@
   height: auto;
 }
 
-/* The main button takes the width of the card, as the mockup draws it (`mapy.html` line 124). */
+/*
+ * The main button takes the width of the card, as the mockup draws it (`mapy.html` line 124), and a name of
+ * the character with no space breaks inside it, so the card never grows wider than its column (styleguide
+ * rule "A name typed by the player breaks in its row").
+ */
 .send-card-enter > .button {
   width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -773,6 +779,7 @@
 }
 
 .maps-phone-bar-name {
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
 
@@ -840,8 +847,10 @@
   /*
    * The bar of the phone stands after the screen in the element that holds it, so it sticks to the bottom of
    * the window while the page runs on above it and rests at the end of the page, where the end of the page
-   * scrolls out from under it whatever its height, a long name wrapping included. It reaches the edges of the
-   * window over the side space of the page (styles.css, `body`), lies over the screen and its layers, the
+   * scrolls out from under it whatever its height, a long name wrapping included. It stands a step under the
+   * card and reaches the edges of the window over the side space of the page (styles.css, `body`), as the mockup
+   * draws it (`mapy.html` line 128), so the boxes above it report content a side space wider than
+   * themselves. It lies over the screen and its layers, the
    * frames of hints among them (styles.css, `.screen`, `isolation`), and holds the paddings of the mockup
    * (`mapy.html` line 128).
    */
@@ -852,7 +861,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-m);
-    margin-inline: calc(-1 * var(--space-s));
+    margin: var(--space-l) calc(-1 * var(--space-s)) 0;
     padding: var(--map-phonebar-padding-top) var(--map-phonebar-padding-inline)
       var(--map-phonebar-padding-bottom);
   }
