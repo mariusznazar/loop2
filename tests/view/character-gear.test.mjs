@@ -1,7 +1,7 @@
 // The tiles of the nine slots of the gear in the tab „Wyposażenie” of the screen Postać (D-454,
 // D-456, D-461, D-462, D-287) on jsdom through tests/view/page-document.mjs (D-264): which tiles the screen
 // builds and where, what each shows of the gear the game keeps at the character in the camp, in an
-// earning loop and beside a manual map run, which sentence stands under the heading, which tile is
+// earning loop and beside a manual map run, which sentence stands at the top of the tab, which tile is
 // chosen, and what the pick of the tile „Plecy” offers. Where a tile stands on the page and how it
 // looks is the browser check's (D-88): the order of the tiles in the document is what the cases read,
 // and a colour case reads which token a rule of the real stylesheet lands on.
@@ -277,7 +277,7 @@ test("a counted item on „Plecy” gives no line of wear beside the tiles, and 
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
       ["DIV", "DIV"],
-      "no line under the tiles, the heading and the tiles only",
+      "no line of the sentence at the top: the figure with the tiles and the second column only",
     );
 
     const both = stateWith({
@@ -600,9 +600,9 @@ test("at a character in an earning loop the blows left are those of the gear set
 });
 
 // Catches the sentence of the earning loop on a character that is in none, the sentence standing
-// elsewhere than between the heading and the tiles, and, the break of D-462, tiles that show the gear of
-// the map run going on instead of the gear set for the next one.
-test("a character in an earning loop has the tiles of the gear set for its next map run, under the heading with its sentence above them, while the map run going on holds other gear", async () => {
+// elsewhere than at the top of the tab, and, the break of D-462, tiles that show the gear of the map run going on
+// instead of the gear set for the next one.
+test("a character in an earning loop has the tiles of the gear set for its next map run, with its sentence at the top of the tab above them, while the map run going on holds other gear", async () => {
   // decision: D-462 "At a character in an earning loop the tiles of the gear show the gear set for its next map run, with the sentence „Postać jest w pętli. Zmiana działa od następnego przejścia.” standing above them."
   await withPage(async (page) => {
     const camp = stateWith({ gear: STICK_AT_HAND });
@@ -634,7 +634,7 @@ test("a character in an earning loop has the tiles of the gear set for its next 
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
       ["P", "DIV", "DIV"],
-      "the heading, the sentence, and then the tiles with the figure",
+      "the sentence at the top of the tab, then the figure with the tiles, then the second column",
     );
     assert.equal(
       shown(page.root)[3],
@@ -662,7 +662,7 @@ test("a character in an earning loop has the tiles of the gear set for its next 
 // any of the three states of the map run, a map named from anywhere but the data, tiles that show the
 // gear of the map run instead of the gear the character entered with, and a lock that falls on another
 // character as well.
-test("the tiles of the character of a manual map run, going, paused or ended, cannot be chosen and show the gear it entered with, with the sentence naming the map under the heading", async () => {
+test("the tiles of the character of a manual map run, going, paused or ended, cannot be chosen and show the gear it entered with, with the sentence naming the map at the top of the tab", async () => {
   // decision: D-287 "At the character of that map run the tiles of its gear cannot be selected, and under the heading „Wyposażenie” stands „Przejście na mapie {mapa} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.”, while the tiles of the gear of every other character stay selectable."
   await withPage(async (page) => {
     const camp = stateWith({ gear: STICK_AT_HAND });

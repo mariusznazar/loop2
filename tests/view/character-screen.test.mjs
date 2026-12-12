@@ -327,7 +327,7 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
 // Catches a card of the header that lost the background, frame, corners or padding of a card of a section, and
 // a heading of a section standing in it.
 test("the header card stands as a card of a section, on panel with its frame in divider, and holds no heading of a section", async () => {
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  // decision: D-446 "At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     assertCard(headerOf(page.root));
