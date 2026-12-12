@@ -824,6 +824,8 @@ test("a purchase leaves focus on its button, which stays buyable after it", asyn
   await withPage(async (page) => {
     let state = withTrees(knowingExploration(), ["exploration"]);
     const { screen, calls } = await mount(page, propsOf(state));
+    // The tab that holds the trees shows, as a hidden tab takes no focus.
+    await press(tabNamed(page.root, "Umiejętności"));
     await openTree(page.root, "Eksploracja");
     const step = buttonLabelled(page.root, "Kup: Wprawny krok");
     step.focus();
@@ -969,6 +971,8 @@ test("„Kup” or „Cofnij” that disables itself hands the focus to the othe
       });
       page.root.append(screen.element);
     });
+    // The tab that holds the trees shows, as a hidden tab takes no focus.
+    await press(tabNamed(page.root, "Umiejętności"));
     await openTree(page.root, "Eksploracja");
     const focused = () => globalThis.document.activeElement;
     const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`);
@@ -1797,7 +1801,7 @@ async function onRegistry(page, state, body) {
   });
   await inAct(() => registry.start());
   await body(registry, element);
-  registry.dispose();
+  await inAct(() => registry.dispose());
 }
 
 // Catches a screen that is kept for the next character where the address changes from `#/postac/1` to

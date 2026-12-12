@@ -1,16 +1,20 @@
 /**
- * The screen Postać (D-445, D-446, D-447, D-199, D-200, D-217, D-218, D-244, D-245, D-280, D-287): at its
+ * The screen Postać (D-445, D-446, D-447, D-199, D-200, D-217, D-218, D-244, D-245, D-276, D-280, D-287): at its
  * top the link „← Siedziba” to Siedziba, and under it across the content the header card of the character
  * (D-446): its picture (`character-portrait.tsx`), the name as the title of the screen, one line with the
  * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
  * (D-447, D-39), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
- * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card two areas side by side, as the
- * columns of Mapy and Wiedza: on the left the card of the section „Wyposażenie”, from the creation of the
- * character, with the figure of the character and the tiles of its gear in it (`character-gear.tsx`), and on
- * the right the card of the section „Umiejętności” once a tree is known (D-499). The explanation of the
- * plaque lies over the screen and goes with the screen, which the page takes down at a leaving, so the plaque
- * keeps whether it stands open to itself. The page holds the screen behind one
+ * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card stand the bar of tabs
+ * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
+ * counter (D-446, D-199, D-276), and under the bar the content of the tab chosen, in a card of its own, with no
+ * heading of a section in it, since the name of the tab is that heading (D-287): the figure of the character
+ * and the tiles of its gear (`character-gear.tsx`) or the rows of its trees (`character-trees.tsx`, D-499).
+ * Both contents stay in the page and the one not chosen is hidden, so an open pick of a tile and the open
+ * trees stay through a change of tab; the screen is built anew at each entering of it, also from one
+ * character to another (`character-entry.ts`), and so opens „Wyposażenie” with no tile chosen and the trees
+ * folded. The explanation of the plaque lies over the screen and goes with the screen, which the page takes
+ * down at a leaving, so the plaque keeps whether it stands open to itself. The page holds the screen behind one
  * boundary, `createCharacterScreen` (D-36): an element of its own for the page to place, a first render
  * that is synchronous, `update(props)` and `dispose()`. The page calls them from an event handler or the
  * continuation of an answer, never from render or an effect. Its acts go to the page through `onBuy` for a
@@ -18,7 +22,7 @@
  * putting a piece of the chest on a slot and taking the piece of a slot off (D-461). Nothing runs when the
  * module is imported.
  */
-import { useRef, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -29,14 +33,15 @@ import { waitingPractice } from "../sim/loop.js";
 import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
-import { CharacterGear } from "./character-gear.js";
+import { CharacterGear, gearCounter } from "./character-gear.js";
 import { CharacterPortrait } from "./character-portrait.js";
 import { inCamp, statusLine } from "./character-status.js";
-import { CharacterTrees } from "./character-trees.js";
+import { CharacterTrees, skillsCounter } from "./character-trees.js";
 import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { screenAddress } from "./screen-address.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type CharacterScreenProps = {
@@ -190,7 +195,13 @@ function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
   );
 }
 
-/** The screen: the header card of the character over its gear on the left and its skills on the right. */
+/** The tabs of the screen; one is chosen at a time. */
+type TabKey = "gear" | "skills";
+
+/**
+ * The screen: the header card of the character, and under it the bar of tabs with the content of each, one
+ * of them shown. The chosen tab is the screen's own state, which a new build of the screen starts at the gear.
+ */
 function CharacterView({
   onBuy,
   onTakeBack,
@@ -199,6 +210,7 @@ function CharacterView({
   onTakeOff,
   props,
 }: CharacterViewProps) {
+  const [chosen, setChosen] = useState<TabKey>("gear");
   const { state, nowMs, characterId } = props;
   const character = state.team.characters.find(
     (entry) => entry.id === characterId,
@@ -215,6 +227,25 @@ function CharacterView({
       state.understanding.trees.includes(id) && predispositions.includes(id),
   );
 
+  // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
+  const tabs: Tab<TabKey>[] = [
+    {
+      key: "gear",
+      text: "Wyposażenie",
+      counter: { text: gearCounter(character) },
+    },
+    ...(trees.length === 0
+      ? []
+      : [
+          {
+            key: "skills" as const,
+            text: "Umiejętności",
+            counter: skillsCounter(character, trees),
+          },
+        ]),
+  ];
+  const shown: TabKey = trees.length === 0 ? "gear" : chosen;
+
   return (
     <div className="character-screen">
       <a
@@ -229,8 +260,9 @@ function CharacterView({
         nowMs={nowMs}
         onStop={onStop}
       />
-      <div className="screen character-areas card-stack">
-        <div className="character-left card-stack">
+      <div className="character-tabs card-stack">
+        <ReactTabBar tabs={tabs} chosen={shown} onPick={setChosen} />
+        <section className="card character-tab" hidden={shown !== "gear"}>
           <CharacterGear
             character={character}
             state={state}
@@ -238,17 +270,19 @@ function CharacterView({
             onPutOn={onPutOn}
             onTakeOff={onTakeOff}
           />
-        </div>
+        </section>
         {trees.length === 0 ? null : (
-          <CharacterTrees
-            character={character}
-            trees={trees}
-            waiting={loop === undefined ? {} : waitingPractice(loop)}
-            run={state.run?.character.id === characterId ? state.run : null}
-            purchaseOpen={purchaseOpen(state)}
-            onBuy={onBuy}
-            onTakeBack={onTakeBack}
-          />
+          <section className="card character-tab" hidden={shown !== "skills"}>
+            <CharacterTrees
+              character={character}
+              trees={trees}
+              waiting={loop === undefined ? {} : waitingPractice(loop)}
+              run={state.run?.character.id === characterId ? state.run : null}
+              purchaseOpen={purchaseOpen(state)}
+              onBuy={onBuy}
+              onTakeBack={onTakeBack}
+            />
+          </section>
         )}
       </div>
     </div>

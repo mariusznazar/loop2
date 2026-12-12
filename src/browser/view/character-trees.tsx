@@ -1,16 +1,19 @@
 /**
- * The section „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40), a card (D-499): the trees the player
- * knows that the character's archetype grows, in the order of the data, each a row in columns — the
+ * The content of the tab „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40): the trees the
+ * player knows that the character's archetype grows, in the order of the data, each a row in columns — the
  * collapser, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning
  * loop gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and
- * „{k} pkt” where points wait. The trees stand folded at each building of the screen; a click on a
+ * „{k} pkt” where points wait. The tab's name is the heading of the section, so no heading of a section
+ * stands here and no card: the screen gives the content its card with the other tab's (D-287, D-276). The
+ * trees stand folded at each building of the screen; a click on a
  * tree's row, or the keyboard on its collapser, the shared control that says whether the tree stands
  * open (D-500), opens it to the tiles of its branches in tiers, each tier under its heading „od
  * poziomu {n}”, each tile with its words, „Kup” and „Cofnij”. Which trees stand open is this
- * section's own state.
- * At the character of a manual map run that waits or has ended, a sentence under the heading says
+ * section's own state, and it stays through a change of tab, where the screen keeps this content in the
+ * page.
+ * At the character of a manual map run that waits or has ended, a sentence at the top of the tab says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
- * not from „Restart” (D-287, D-200).
+ * not from „Restart” (D-287, D-200). The counter under the name of the tab is `skillsCounter` (D-199).
  * Nothing runs when the module is imported.
  */
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -19,7 +22,8 @@ import type { BranchId, SkillId } from "../sim/data/skills.js";
 import { skillProgress } from "../sim/skills.js";
 import type { Character, MapRun, Practice } from "../sim/types.js";
 import { branchTiers, treeRow, type BranchCard } from "./character-skills.js";
-import { ReactButton } from "./controls/react-button.js";
+import { countedName } from "./counted-name.js";
+import { ReactButton, type TabCounter } from "./controls/react-button.js";
 
 export type CharacterTreesProps = {
   character: Character;
@@ -163,7 +167,29 @@ function Branches({
   );
 }
 
-/** The section „Umiejętności”, its trees folded until the player opens them. */
+/**
+ * The counter under the name of the tab „Umiejętności” (D-199): „{k} pkt do wydania”, which invites the
+ * player to act, while the known trees hold {k} points to spend, and otherwise the number of the known
+ * trees in the form the number takes, „1 drzewo”, „4 drzewa”, „5 drzew”. Pure.
+ */
+export function skillsCounter(
+  character: Character,
+  trees: readonly SkillId[],
+): TabCounter {
+  const points = trees.reduce(
+    (sum, id) => sum + skillProgress(character.skills, id).points,
+    0,
+  );
+  if (points > 0) return { text: `${points} pkt do wydania`, invites: true };
+  const noun = countedName(trees.length, {
+    one: "drzewo",
+    few: "drzewa",
+    many: "drzew",
+  });
+  return { text: `${trees.length} ${noun}` };
+}
+
+/** The content of the tab „Umiejętności”, its trees folded until the player opens them. */
 export function CharacterTrees({
   character,
   trees,
@@ -179,8 +205,7 @@ export function CharacterTrees({
       now.includes(id) ? now.filter((each) => each !== id) : [...now, id],
     );
   return (
-    <section className="screen-area card character-screen-skills">
-      <h3 className="section-heading">Umiejętności</h3>
+    <div className="character-screen-skills">
       {run === null ? null : (
         <p className="character-screen-skills-note">
           {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
@@ -236,6 +261,6 @@ export function CharacterTrees({
           );
         })}
       </ul>
-    </section>
+    </div>
   );
 }

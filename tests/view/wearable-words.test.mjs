@@ -160,6 +160,8 @@ test("the noun of the damage a shield takes off is declined by its number", () =
   assert.equal(taking(22), words("zdejmuje 22 obrażenia"));
 });
 
+// Changed with D-287, whose wording says that no section heading stands inside the tab „Wyposażenie”: the
+// content of the tab no longer opens with the heading of the section.
 // Catches a screen that keeps the line of the main hand alone, lines in the order of the tiles on the
 // page (the head first) or of the pieces, and a line placed below the pick.
 test("under the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
@@ -178,7 +180,6 @@ test("under the tiles stands a line for each held piece, the main hand first, th
     assert.deepEqual(
       [...section.children].map((child) => child.className.split(" ")[0]),
       [
-        "section-heading",
         "character-gear-body",
         ...expected.map(() => "character-gear-wear"),
         "character-gear-pick",
