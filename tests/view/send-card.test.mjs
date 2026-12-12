@@ -1496,6 +1496,12 @@ test("a click whose judging is not yet made when another map opens or another ch
       const release = holdFrames(page.window);
       await press(judgeButton(page.root));
       await leave();
+      assert.equal(
+        judgeButton(page.root).textContent,
+        "Oceń na 12 ziarnach",
+        "the button of the card now standing does not wait for the click it did not get",
+      );
+      assert.equal(judgeButton(page.root).disabled, false);
       await release();
       assert.deepEqual(calls, []);
       assert.equal(resultOf(page.root), null);
