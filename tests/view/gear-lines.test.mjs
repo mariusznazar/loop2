@@ -10,6 +10,7 @@ import { test } from "node:test";
 import {
   gearLine,
   mainHandWords,
+  pieceNumbers,
   pieceWords,
   wearWords,
 } from "../../dist/browser/view/gear-lines.js";
@@ -197,7 +198,7 @@ const toporekPiece = (worn, uses = 30) => ({
 // Catches the words of a tool built as those of a weapon, with damage it has none of, and a count that
 // is not its uses less its wear.
 test("the words of a toporek give the uses it has left out of its own and the minutes by which it shortens", () => {
-  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line beside the tiles of the gear in the computer layout and under them in the phone layout for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the name and the details of its tile in the chest of Siedziba (D-475)."
   assert.equal(
     pieceWords(toporekPiece(6)),
     "Toporek — 24/30 użyć, 4 min szybciej",
@@ -280,4 +281,19 @@ test("the words of the wear of a weapon counted in pieces are „{Przedmiot} —
   );
   assert.equal(mainHandWords("bandage", null, { stick: 7 }), null);
   assert.equal(mainHandWords("rope", null, { stick: 7 }), null);
+});
+
+// Catches the numbers of a piece written with its name in front where the details need them alone, and a
+// name missing from the words the line of the gear and the tiles of the chest share.
+test("the numbers of a club read apart from its name, and its words are the name, a dash and those numbers", () => {
+  // decision: D-467 "Where the weapon is kept piece by piece, the blows left and the limit read are those of the piece in the main hand, its own wear and its own limit (D-471), and the words of that piece give its damage beside its wear, as one number, „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, such as „Tłuk — 16/22 ciosów, 14 obrażeń”, wherever they stand"
+  const club = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 6 };
+  assert.equal(pieceNumbers(club), "16/22 ciosów, 14 obrażeń");
+  assert.equal(pieceWords(club), "Tłuk — 16/22 ciosów, 14 obrażeń");
+});
+
+// Catches the minutes of a tool dropped from its numbers, and a uses count that is not its own uses less wear.
+test("the numbers of a toporek are its uses left and the minutes it shortens by, with no name", () => {
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”"
+  assert.equal(pieceNumbers(toporekPiece(6)), "24/30 użyć, 4 min szybciej");
 });

@@ -1,24 +1,21 @@
 /*
- * The stylesheet of the folded credits (D-421), which the login card and Siedziba both show: the section
- * of credits, the row of the shared collapser (D-500) with its caption „Autorzy grafiki”, and the list
- * of the credits that the collapser unfolds, with the rules that name `.account-card` or `.headquarters`
- * beside `.credits-section`. The page links it after styles.css, and it reads each value of appearance
- * from the design tokens of tokens.css by var(--…).
+ * The stylesheet of the credits (D-421), which the login card and Siedziba both show: the folded section of
+ * credits of the login card, the row of the shared collapser (D-500) with its caption „Autorzy grafiki”, and
+ * the list of the credits that the collapser unfolds, and the window „Autorzy grafiki” over Siedziba, in
+ * which the same list stands unfolded (D-27). The page links it after styles.css, and it reads each value
+ * of appearance from the design tokens of tokens.css by var(--…).
  */
 
 /*
- * The section: no card, no belt, no heading of a section and no line above it, as the link at the foot of
- * Siedziba in the mockup is. Its caption and the list are an addition in `text-secondary` in the size of
- * a detail (D-27, D-40). It stands last in the card and last on Siedziba, and the space above it is
- * what the mockup gives that link beside the gap of the cards.
+ * The section: no card, no belt, no heading of a section and no line above it. Its caption and the list
+ * are in `text-secondary` in the size of a detail (D-27, D-40). It stands last in the card.
  */
 .credits-section {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
 
-.account-card .credits-section,
-.headquarters .credits-section {
+.account-card .credits-section {
   margin-top: var(--space-l);
 }
 
@@ -55,4 +52,41 @@
 
 .credits a {
   color: inherit;
+}
+
+/*
+ * The window „Autorzy grafiki” over Siedziba (D-27; styleguide rule "The section „Skrzynka” of Siedziba"),
+ * the block over the screen of `over-screen.css`, whose look it leaves as it is. In the computer layout, in
+ * the middle of the screen, it is as wide as the login card, 400 px (`.account-card`; D-96), since it holds
+ * the same section of credits, with the radius of the end-of-run window, which also stands in the middle
+ * over the screen, and the padding of the window of the details of an item, the one block over the screen
+ * the mockup of Siedziba draws; the part gives it its height, at most 80 % of the window's. Its sheet in the
+ * phone layout takes none of these: the sheet's own rules give it the whole width, its radii and its padding.
+ * Task siedziba-i-postac, To do 6: the mockup draws no window of the credits, so these are the values that
+ * task takes, with the width a layout dimension, which D-43 leaves out.
+ */
+.over-screen-middle.credits-window {
+  width: 400px;
+  border-radius: var(--radius-end-window);
+  padding: var(--over-window-padding-block) var(--over-window-padding-inline);
+}
+
+/*
+ * The heading of the window: the name of the block, in `text-strong` in the size of the heading of a section
+ * with its weight, with no belt, which the heading of a section has but this one does not (styleguide rule
+ * "Section headings, group headings and cards"); the right side leaves the room of „✕”, which lies in the
+ * upper right corner of the block, `--touch-target-min` wide.
+ */
+.credits-window-heading {
+  margin: 0 0 var(--space-s);
+  padding-right: var(--touch-target-min);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+/* The list in the window, in `text-secondary` in the size of a detail as the section of the login card has it. */
+.credits-window .credits {
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
 }

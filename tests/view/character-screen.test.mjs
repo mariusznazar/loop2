@@ -5,6 +5,7 @@
 // only what jsdom shows, and a colour case reads which token a rule of the real stylesheet lands on.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declarationsOf } from "./rule-reading.mjs";
 import { test } from "node:test";
 import {
   ARCHETYPES,
@@ -18,10 +19,15 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import { buyBranch, takeBackBranch } from "../../dist/browser/sim/skills.js";
-import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
+import {
+  CHARACTER_FIGURE,
+  SCENE_MAGES,
+} from "../../dist/browser/sim/data/scene.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
+import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
+import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 // --- the page ------------------------------------------------------------------------------
@@ -29,7 +35,6 @@ import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const WARNING = " — śmierć zabierze wprawę i wykupione stopnie";
 const ID = 1;
 
 /** The new game's state with its one character, the character's fields given over it. */
@@ -186,45 +191,102 @@ function assertCard(card) {
   assert.match(declared(card, "padding") ?? "", /var\(--card-padding\)/);
 }
 
-/** A heading of a section: in its size, in `text-strong`, with the belt of `accent` at its left. */
-function assertSectionHeading(heading) {
-  assert.equal(computed(heading, "color"), "var(--text-strong)");
-  assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
-  assert.equal(
-    declared(heading, "border-left", "border"),
-    "var(--section-belt-width) solid var(--accent)",
-  );
-}
-
 // --- the screen -----------------------------------------------------------------------------
 
-// Catches a line of facts without the archetype's icon, an icon not taken from the archetype's data,
-// facts out of the order the decision gives, a generation shown at 1, and the facts standing beside
-// the figure or under the frame of what the character does instead of above it.
-test("the screen names the character at the top of the left area, above the frame of what the character does, gives the generation from 2 up only, the archetype's icon from its data and the archetype's name, and the resurrection line under them", async () => {
-  // decision: D-446 "At the top of the left area of the screen Postać, above the frame of what the character does (D-447), stand the character's name as the heading of the screen, under it one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype and the archetype's name, and under that line the line of the resurrection (D-217)"
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
-  // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
+/** The header card of the screen: the card across the content under „← Siedziba”. */
+const headerOf = (root) => {
+  const header = root.querySelector(".character-header");
+  assert.ok(header, "the header card stands");
+  return header;
+};
+/** The plaque of the resurrection: the button of the explanation kind. */
+const plaqueOf = (root) => root.querySelector("button.explain");
+/** The explanation of the plaque, which lies over the screen in the body of the page. */
+const explanationOf = (document) =>
+  document.querySelector('[role="dialog"] .resurrection-explanation');
+/** The tab buttons under the header card, in the order they stand. */
+const tabButtons = (root) => all(root, ".character-tabs .tab-bar .tabs button");
+/** The facts of a tab button: its name, the counter under it, whether the counter invites and whether it is chosen. */
+function tabFacts(button) {
+  assert.ok(button, "the tab stands");
+  const counter = button.querySelector(".tab-counter");
+  return {
+    name: button.textContent.replace(counter?.textContent ?? "", "").trim(),
+    counter: counter?.textContent ?? null,
+    invites: counter?.classList.contains("invites") ?? false,
+    chosen: button.getAttribute("aria-pressed") === "true",
+  };
+}
+const tabNames = (root) => tabButtons(root).map((b) => tabFacts(b).name);
+/** The tab button named `name`, or undefined. */
+const tabNamed = (root, name) =>
+  tabButtons(root).find((button) => tabFacts(button).name === name);
+/** The counter under the name of the tab `name`: its element, which says its words and its colour. */
+const counterElement = (root, name) => {
+  const button = tabNamed(root, name);
+  assert.ok(button, `the tab ${name} stands`);
+  return button.querySelector(".tab-counter");
+};
+/** The box of a tab, which holds its content: the gear's or the skills'. */
+const gearPanel = (root) =>
+  root.querySelector(".character-screen-gear")?.closest(".character-tab");
+const skillsPanel = (root) =>
+  root.querySelector(".character-screen-skills")?.closest(".character-tab");
+/** Whether `second` follows `first` in the document. */
+const inOrder = (first, second) =>
+  (first.compareDocumentPosition(second) & 4) !== 0;
+
+// Catches the header card missing or drawn as the two cards of today, the picture, the name, the line of facts, the
+// plaque and the button standing in another order or another place than the decision gives, a line of facts
+// without the archetype's icon, an icon not taken from the archetype's data, a generation shown at 1, and the
+// frame of the character's state standing on.
+test("under „← Siedziba” stands the header card: the picture, the name as the title of the screen, the line of the generation from 2 up, the archetype's icon from its data, the archetype's name and what the character does, and the plaque under it", async () => {
+  // decision: D-446 "At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character: the character's picture, cut from the frames of its figure (D-445), beside it the character's name as the heading of the screen, under the name one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype, the archetype's name and what the character does (D-447), under that line the plaque of the resurrection (D-217), and at the right of the card, under the facts in the phone layout, the button of D-447."
+  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name."
+  // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(stateWith()));
-    const column = page.root.querySelector(".character-left");
+    const content = page.root.querySelector(".character-screen");
     assert.deepEqual(
-      [...column.children].map((child) => child.className),
-      ["screen-area card character-identity", "card character-screen-gear"],
-      "the block of the character first, and the figure's section under it, not inside it",
-    );
-    const area = page.root.querySelector(".character-identity");
-    assert.deepEqual(
-      [...area.children].map((child) => child.className),
-      ["character-facts", "character-screen-status"],
-      "the facts first, above the frame of what the character does",
+      [...content.children].map((child) => child.className),
+      [
+        "character-screen-back",
+        "card character-header",
+        "character-tabs card-stack",
+      ],
+      "„← Siedziba”, then the card across the content, then the tabs with their content",
     );
     assert.equal(
-      area.querySelector(".character-facts .character-figure"),
+      page.root.querySelector(".character-identity"),
       null,
-      "the figure does not stand beside the name",
+      "no card of the character's state apart from the header card",
+    );
+    assert.equal(page.root.querySelector(".character-screen-status"), null);
+    const header = headerOf(page.root);
+    assert.deepEqual(
+      [...header.children].map((child) => child.className),
+      [
+        "character-portrait character-portrait-head",
+        "character-header-who",
+        "character-header-act",
+      ],
+      "the picture at the left, the facts beside it and the button at the right",
+    );
+    const who = header.querySelector(".character-header-who");
+    assert.deepEqual(
+      [...who.children].map((child) => child.className),
+      [
+        "character-screen-name",
+        "character-screen-facts",
+        "character-header-plaque",
+      ],
     );
     assert.equal(text(page.root, ".character-screen-name"), "Ala");
+    assert.equal(
+      who.querySelector(".character-screen-name").localName,
+      "h2",
+      "the name is the heading of the screen",
+    );
     const archetype = page.root.querySelector(".character-screen-archetype");
     assert.equal(archetype.textContent, ARCHETYPES[CREATED_ARCHETYPE].name);
     const icon = archetype.firstElementChild;
@@ -234,14 +296,9 @@ test("the screen names the character at the top of the left area, above the fram
       icon.style.getPropertyValue("--icon"),
       `url("/icons/${ARCHETYPES[CREATED_ARCHETYPE].icon}.svg")`,
     );
-    const facts = page.root.querySelector(".character-facts");
-    assert.deepEqual(
-      [...facts.children].map((child) => child.className),
-      [
-        "character-screen-name",
-        "character-screen-facts",
-        "character-screen-resurrection",
-      ],
+    assert.equal(
+      text(page.root, ".character-screen-facts"),
+      "Mag żywiołów · ● W obozie",
     );
     assert.equal(page.root.querySelector(".character-screen-generation"), null);
     await inAct(() => screen.update(propsOf(stateWith({ generation: 2 }))));
@@ -249,36 +306,204 @@ test("the screen names the character at the top of the left area, above the fram
       text(page.root, ".character-screen-generation"),
       "pokolenie 2",
     );
+    assert.equal(
+      text(page.root, ".character-screen-facts"),
+      "pokolenie 2 · Mag żywiołów · ● W obozie",
+    );
+    assert.equal(
+      computed(
+        page.root.querySelector(".character-screen-generation"),
+        "color",
+      ),
+      "var(--text-secondary)",
+    );
+    assert.equal(
+      computed(page.root.querySelector(".character-screen-archetype"), "color"),
+      "var(--text-secondary)",
+    );
   });
 });
 
-// The readiness boundary is the simulation's; the wording is D-217.
-// invariant: resurrection-renewal
-test("the resurrection line reads the uses and the time to the next return, in danger at zero uses, and moves with each reading of the clock", async () => {
-  // decision: D-217 "The screen of a character, and that character in the section „Kto idzie” of the card of a map, show, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses"
+// Catches a card of the header that lost the background, frame, corners or padding of a card of a section, and
+// a heading of a section standing in it.
+test("the header card stands as a card of a section, on panel with its frame in divider, and holds no heading of a section", async () => {
+  // decision: D-446 "At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character"
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith()));
+    assertCard(headerOf(page.root));
+    assert.equal(headerOf(page.root).querySelector("h3"), null);
+  });
+});
+
+// Catches the picture drawn at the size of the card on Siedziba, in the sheet of another archetype, moving,
+// read aloud, or taking a click or a key.
+test("the picture in the header card is the one of the shared part at its larger size, drawn from the archetype's idle sheet, hidden from a reader of the screen with no control", async () => {
+  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  await withPage(async (page) => {
+    const camp = stateWith();
+    await mount(page, propsOf(camp));
+    const picture = headerOf(page.root).firstElementChild;
+    assert.ok(picture.classList.contains("character-portrait-head"));
+    assert.equal(picture.getAttribute("aria-hidden"), "true");
+    assert.equal(picture.textContent, "");
+    assert.equal(picture.querySelector("button, a, input, [tabindex]"), null);
+    assert.equal(
+      picture.style.backgroundImage,
+      `url("/sprites/${SCENE_MAGES[CREATED_ARCHETYPE].idle.file}")`,
+    );
+    assert.equal(
+      declared(picture, "width"),
+      "var(--portrait-head-size)",
+      "the field of 96 px",
+    );
+    assert.equal(
+      declared(picture, "background-size")?.replace(/\s+/g, " "),
+      "var(--portrait-head-sheet-width) var(--portrait-head-sheet-height)",
+      "the sheet at the scale 2.25",
+    );
+    assert.equal(declared(picture, "animation-name"), null, "it stands still");
+  });
+});
+
+// Catches the plaque missing from the header card, drawn as the line of text it replaces, in `positive` or in `danger`
+// while a use is left, with the sign „ⓘ” read as part of its name, a team's line standing beside it, and the plaque
+// standing anywhere but under the line of what the character does (and under the line of a stop where one stands).
+test("the plaque of the resurrection stands in the header card under the line of what the character does, and the line of the team's resurrection stands nowhere on the screen", async () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "After the text of the plaque stands the sign „ⓘ”, which says that the plaque can be clicked and which a reader of the screen skips, beside that text and no part of it."
+  await withPage(async (page) => {
+    const full = stateWith();
+    const { screen } = await mount(page, propsOf(full));
+    const plaques = all(page.root, "button.explain");
+    assert.equal(plaques.length, 1, "one plaque, for the whole team");
+    const [plaque] = plaques;
+    assert.equal(plaque.textContent, "♥ Wskrzeszenia 3 z 3 ⓘ");
+    assert.equal(plaque.getAttribute("aria-expanded"), "false");
+    assert.equal(
+      plaque.querySelector('[aria-hidden="true"]').textContent.trim(),
+      "ⓘ",
+      "the sign is no part of the name",
+    );
+    assert.ok(
+      headerOf(page.root)
+        .querySelector(".character-header-who")
+        .lastElementChild.contains(plaque),
+      "the plaque ends the facts",
+    );
+    assert.equal(computed(plaque, "color"), "var(--text)");
+    assert.equal(page.root.textContent.includes("Wskrzeszenie drużyny"), false);
+    assert.equal(
+      page.root.querySelector(".character-screen-resurrection"),
+      null,
+    );
+
+    // The plaque stands under the line of a stop where one stands.
+    await inAct(() =>
+      screen.update(
+        propsOf(stateWith({}, { stoppedLoops: { [ID]: { eating: 4 } } })),
+      ),
+    );
+    const who = headerOf(page.root).querySelector(".character-header-who");
+    assert.deepEqual(
+      [...who.children].map((child) => child.className),
+      [
+        "character-screen-name",
+        "character-screen-facts",
+        "character-screen-stopped",
+        "character-header-plaque",
+      ],
+    );
+
+    // At zero uses its text is in `danger`.
+    await inAct(() =>
+      screen.update(
+        propsOf(stateWith({}, { team: teamWithUses(3, NOW + HOUR) })),
+      ),
+    );
+    assert.equal(plaqueOf(page.root).textContent, "♥ Wskrzeszenia 0 z 3 ⓘ");
+    assert.ok(plaqueOf(page.root).classList.contains("danger"));
+  });
+});
+
+// Catches a plaque that opens nothing, an explanation that stays after a second click on the plaque, after a click
+// outside it or after Escape, an explanation with a „✕”, one that is not rewritten at the reading of the clock while it
+// stands open, and a plaque built anew at each reading, which would drop it.
+test("a click on the plaque opens its explanation over the screen, a second click on it, a click outside it and Escape close it, and its time is rewritten at each reading of the clock while it stands open", async () => {
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
+  // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
   await withPage(async (page) => {
     const nextAt = NOW + 8 * HOUR;
     const state = stateWith({}, { team: teamWithUses(3, nextAt) });
     const { screen } = await mount(page, propsOf(state));
-    const line = () =>
-      page.root.querySelector(".character-screen-resurrection");
-    assert.equal(
-      line().textContent,
-      `Wskrzeszenie drużyny: użycia 0 z 3, następne za 8 godz. 0 min czasu realnego${WARNING}`,
+    const plaque = plaqueOf(page.root);
+    assert.equal(explanationOf(page.document), null, "closed at the start");
+
+    await press(plaque);
+    assert.equal(plaque.getAttribute("aria-expanded"), "true");
+    const open = explanationOf(page.document);
+    assert.ok(
+      open.textContent.startsWith(
+        "Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem. Następne za 8 godz. 0 min czasu realnego. Śmierć zabierze wprawę i wykupione stopnie.",
+      ),
     );
-    assert.ok(line().classList.contains("danger"), "zero uses reads in danger");
+    assert.equal(
+      all(page.document, '[role="dialog"] button').length,
+      0,
+      "no „✕” in it",
+    );
+
     await inAct(() => screen.update(propsOf(state, nextAt - 30 * MINUTE)));
-    assert.equal(
-      line().textContent,
-      `Wskrzeszenie drużyny: użycia 0 z 3, następne za 30 min czasu realnego${WARNING}`,
+    assert.ok(
+      explanationOf(page.document).textContent.includes(
+        "Następne za 30 min czasu realnego.",
+      ),
+      "rewritten at the reading while it stands open",
     );
-    assert.ok(line().classList.contains("danger"));
     await inAct(() => screen.update(propsOf(state, nextAt)));
-    assert.equal(
-      line().textContent,
-      "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
+    assert.equal(plaqueOf(page.root), plaque, "the very same element");
+    assert.equal(plaque.getAttribute("aria-expanded"), "true");
+    assert.ok(
+      explanationOf(page.document).textContent.includes(
+        "Następne za 4 godz. 0 min czasu realnego.",
+      ),
     );
-    assert.equal(line().classList.contains("danger"), false);
+    assert.equal(
+      explanationOf(page.document).textContent.includes("Śmierć zabierze"),
+      false,
+      "the sentence of a death only at zero uses",
+    );
+
+    await press(plaque);
+    assert.equal(explanationOf(page.document), null, "a second click closes");
+    assert.equal(plaque.getAttribute("aria-expanded"), "false");
+
+    await press(plaque);
+    await press(page.root.querySelector(".character-screen-name"));
+    assert.equal(explanationOf(page.document), null, "a click outside closes");
+
+    await press(plaque);
+    await inAct(() =>
+      page.document.dispatchEvent(
+        new page.window.KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+        }),
+      ),
+    );
+    assert.equal(explanationOf(page.document), null, "Escape closes");
+  });
+});
+
+// Catches an explanation that stays over the screen after the player leaves it, where nothing under it would close
+// it: the screen is taken down at a leaving, and with it the plaque and what it opened.
+test("the explanation of the plaque goes with the screen when the screen is taken down", async () => {
+  // decision: D-217 "The explanation closes with a second click or touch on the plaque, with a click or a touch outside it and with Escape, and has no „✕”."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(stateWith()));
+    await press(plaqueOf(page.root));
+    assert.ok(explanationOf(page.document), "it stands open");
+    await inAct(() => screen.dispose());
+    assert.equal(explanationOf(page.document), null);
   });
 });
 
@@ -298,7 +523,7 @@ test("a running earning loop shows its line with „Zatrzymaj”, which acts thr
       propsOf(stateWith({}, { loops: { [ID]: loop } })),
     );
     assert.equal(
-      text(page.root, ".character-screen-loop-line"),
+      text(page.root, ".character-screen-state"),
       "Pętla: Las · przejście 3 · minuta 212 · domknięte 2",
     );
     const stop = buttonLabelled(page.root, "Zatrzymaj: Ala");
@@ -310,7 +535,6 @@ test("a running earning loop shows its line with „Zatrzymaj”, which acts thr
         propsOf(stateWith({}, { stoppedLoops: { [ID]: { eating: 4 } } })),
       ),
     );
-    assert.equal(page.root.querySelector(".character-screen-loop"), null);
     assert.equal(buttonLabelled(page.root, "Zatrzymaj: Ala"), undefined);
     assert.equal(
       text(page.root, ".character-screen-stopped"),
@@ -320,8 +544,9 @@ test("a running earning loop shows its line with „Zatrzymaj”, which acts thr
 });
 
 // Catches the focus left on the page once „Zatrzymaj” takes its button away: the keyboard would then
-// start the screen again from its top (styleguide, "Focus does not fall to the page").
-test("after „Zatrzymaj” the focus stands on the character's name once its earning loop has stopped", async () => {
+// start the screen again from its top (styleguide, "Focus does not fall to the page"), and a focus moved to the
+// name of the character, which no control stands at, in place of the button that takes the place of „Zatrzymaj”.
+test("after „Zatrzymaj” in the header card the focus stands on „Wybierz mapę →”, which takes its place", async () => {
   await withPage(async (page) => {
     const loop = {
       runNumber: 3,
@@ -342,12 +567,17 @@ test("after „Zatrzymaj” the focus stands on the character's name once its ea
       page.root.append(screen.element);
     });
     const stop = buttonLabelled(page.root, "Zatrzymaj: Ala");
+    const place = stop.parentElement;
     stop.focus();
     await press(stop);
+    const next = page.root.querySelector('a[href="#/mapy"]');
+    assert.equal(next.textContent, "Wybierz mapę →");
     assert.equal(
-      globalThis.document.activeElement,
-      page.root.querySelector(".character-screen-name"),
+      next.parentElement,
+      place,
+      "it stands where „Zatrzymaj” stood",
     );
+    assert.equal(globalThis.document.activeElement, next);
   });
 });
 
@@ -367,18 +597,22 @@ test("a stop the page refuses leaves the focus on „Zatrzymaj”", async () => 
   });
 });
 
-test("the section „Umiejętności” is absent before a tree is known, then shows the known tree's row alone", async () => {
-  // decision: D-199 "The screen Postać shows the section „Umiejętności” after a tree is known, and before the first known tree the section is absent"
+// Changed with D-199, whose wording now names a tab, no longer a section: the tab „Umiejętności”, with its
+// content, is absent before the first known tree, not only the section.
+test("the tab „Umiejętności” is absent before a tree is known, then stands with the known tree's row alone", async () => {
+  // decision: D-199 "The screen Postać shows the tab „Umiejętności” after a tree is known, with „{k} pkt do wydania” under its name in `accent` while the character has points to spend and the number of its known trees otherwise, as „4 drzewa”, and before the first known tree the tab is absent."
   await withPage(async (page) => {
     const state = knowingExploration();
     const { screen } = await mount(page, propsOf(withTrees(state, [])));
+    assert.deepEqual(tabNames(page.root), ["Wyposażenie"]);
     assert.equal(page.root.querySelector(".character-screen-skills"), null);
     await inAct(() =>
       screen.update(propsOf(withTrees(state, ["exploration"]))),
     );
+    assert.deepEqual(tabNames(page.root), ["Wyposażenie", "Umiejętności"]);
     assert.ok(
       page.root.querySelector(".character-screen-skills"),
-      "the section stands",
+      "its content stands",
     );
     assert.equal(all(page.root, ".character-screen-tree").length, 1);
   });
@@ -527,16 +761,18 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
 });
 
 // D-447, D-280, D-274. Catches „Wybierz mapę →” missing in the camp, leading anywhere but the catalogue of
-// maps, standing anywhere but last in the frame, and drawn as a plain link, without the fill of the main
-// button, at the size of a plain button or under an underline at rest.
-test("„Wybierz mapę →” is a link to the catalogue of maps with the look of the larger main button, the last line of the frame of a character in the camp", async () => {
-  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
-  // decision: D-280 "The link „Wybierz mapę →” in the frame of a character in the camp (D-447) leads from the screen Postać to `#/mapy`, and, standing by itself as a control, holds the touch target of D-396 in the phone layout too."
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+// maps, standing anywhere but at the right of the header card, and drawn as a plain link, without the fill of
+// the main button, at the size of a plain button or under an underline at rest.
+test("„Wybierz mapę →” is a link to the catalogue of maps with the look of the larger main button, at the right of the header card of a character in the camp", async () => {
+  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba; each leads to `#/mapy` (D-280)."
+  // decision: D-280 "„Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character."
+  // decision: D-274 "„Wybierz mapę →” stands as that main button both in the header card of the screen Postać and on the card of each character at the camp on Siedziba (D-447), so Siedziba holds one at each such card."
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
-    const frame = page.root.querySelector(".character-screen-status");
-    const link = frame.lastElementChild;
+    const place = headerOf(page.root).lastElementChild;
+    assert.equal(place.className, "character-header-act");
+    const link = place.firstElementChild;
+    assert.equal(place.children.length, 1);
     assert.equal(link.localName, "a");
     assert.equal(link.textContent, "Wybierz mapę →");
     assert.equal(link.getAttribute("href"), "#/mapy");
@@ -560,12 +796,12 @@ test("„Wybierz mapę →” is a link to the catalogue of maps with the look o
 // D-280. Catches „← Siedziba” missing, standing inside an area rather than at the top of the screen,
 // leading anywhere but Siedziba, left in another role than that of an item of the menu bar that does not
 // mark the place, underlined, or without a height of its own.
-test("„← Siedziba” stands at the top of the screen, above its two areas, as a link to Siedziba", async () => {
+test("„← Siedziba” stands at the top of the screen, above the header card, as a link to Siedziba", async () => {
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character, and the link „← Siedziba” at the top of the screen Postać leads to Siedziba"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     const screen = page.root.querySelector(".character-screen");
-    const [first, second] = [...screen.children];
+    const [first, second, third] = [...screen.children];
     assert.equal(first.localName, "a");
     assert.equal(first.textContent, "← Siedziba");
     assert.equal(first.getAttribute("href"), "#/");
@@ -573,8 +809,12 @@ test("„← Siedziba” stands at the top of the screen, above its two areas, a
     assert.equal(computed(first, "text-decoration"), "none");
     assert.equal(declared(first, "min-height"), "var(--back-link-height)");
     assert.ok(
-      second.classList.contains("character-areas"),
-      "the two areas stand under it",
+      second.classList.contains("character-header"),
+      "the header card stands under it",
+    );
+    assert.ok(
+      third.classList.contains("character-tabs"),
+      "the tabs stand under the card",
     );
   });
 });
@@ -585,6 +825,8 @@ test("a purchase leaves focus on its button, which stays buyable after it", asyn
   await withPage(async (page) => {
     let state = withTrees(knowingExploration(), ["exploration"]);
     const { screen, calls } = await mount(page, propsOf(state));
+    // The tab that holds the trees shows, as a hidden tab takes no focus.
+    await press(tabNamed(page.root, "Umiejętności"));
     await openTree(page.root, "Eksploracja");
     const step = buttonLabelled(page.root, "Kup: Wprawny krok");
     step.focus();
@@ -730,6 +972,8 @@ test("„Kup” or „Cofnij” that disables itself hands the focus to the othe
       });
       page.root.append(screen.element);
     });
+    // The tab that holds the trees shows, as a hidden tab takes no focus.
+    await press(tabNamed(page.root, "Umiejętności"));
     await openTree(page.root, "Eksploracja");
     const focused = () => globalThis.document.activeElement;
     const buy = (name) => buttonLabelled(page.root, `Kup: ${name}`);
@@ -855,17 +1099,17 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
   });
 });
 
-// --- the left area: the figure and the frame of what the character does ----------------------
+// --- the tab „Wyposażenie”: the figure --------------------------------------------------------
 
 // Catches a figure drawn from another sheet or at another scale than twice the character's in the
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
-// figure still at the top of the area beside the name, a figure gone while the character is away from
+// figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the section „Wyposażenie” under the frame of what the character does, drawn from the character's sheet in the picture band at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
-  // decision: D-445 "In the section „Wyposażenie” of the left area of the screen Postać, in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
+test("the figure stands in the tab „Wyposażenie”, drawn from the character's sheet in the picture band at twice its size, in the camp, in a map run and in an earning loop, a picture with no control and no text", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
-  // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene and as the figure of a character at the top of the screen Postać, which stands with no clearing under it, on the flat background of its area, and text stands on a solid background, never on a picture"
+  // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, and as the figure of a character in the header card of Postać, among the tiles of its gear (D-445) and on its card on Siedziba (D-446), and text stands on a solid background, never on a picture."
   // decision: D-271 "The pictures in the picture band at the top of Siedziba, its clearing, fire, chest and characters, and the figure of a character on the screen Postać, are sprites of the pack Pixel Crawler kept there in the same way, the figure being the mage in the frames of its idle sheet, the picture a character of the band stands in, and the chest is one still picture whatever it holds"
   await withPage(async (page) => {
     const camp = stateWith();
@@ -875,11 +1119,10 @@ test("the figure stands in the section „Wyposażenie” under the frame of wha
     const figure = () => page.root.querySelector(".character-figure");
     const check = () => {
       const gear = page.root.querySelector(".character-screen-gear");
-      assert.equal(gear.tagName, "SECTION");
-      assert.equal(gear.querySelector("h3").textContent, "Wyposażenie");
+      assert.equal(gear.querySelector("h3"), null, "no heading in the tab");
       assert.ok(
         gear.contains(figure()),
-        "the figure stands in the section „Wyposażenie”",
+        "the figure stands in the tab „Wyposażenie”",
       );
       assert.equal(
         page.root.querySelectorAll(".character-figure").length,
@@ -927,31 +1170,54 @@ test("the figure stands in the section „Wyposażenie” under the frame of wha
   });
 });
 
-// Catches a section „Wyposażenie” that waits for something to stand — a known tree, a piece held —, a
-// section drawn with no card or inside the block of the character, a card that lost its background,
-// frame, corners or padding, and a section heading that lost its size, its colour or its belt.
-test("the sections „Wyposażenie”, from the creation of the character, and „Umiejętności” each stand as a card of its own whose heading stands in text-strong with a belt of accent at its left", async () => {
-  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+// Changed with D-287, whose wording says that the name of a tab is the heading of the section in it and no
+// section heading stands inside the tab, and with the mockup of Postać, which draws the content of a tab
+// directly under the bar of tabs with no card: the case held a card of its own with a heading of a section for
+// „Wyposażenie” and for „Umiejętności”, and now holds the content of each tab with neither. Catches a tab
+// „Wyposażenie” that waits for something to stand — a known tree, a piece held —, a heading of a section or a
+// card of a section inside a tab, a card round the content of a tab, and a bar of tabs inside a card.
+test("the tabs „Wyposażenie”, from the creation of the character, and „Umiejętności” each hold their content directly under the bar of tabs, with no heading of a section and no card", async () => {
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab, so the sentence that stands under the heading „Wyposażenie” stands at the top of the tab „Wyposażenie”, right under its name, and that of „Umiejętności” at the top of the tab „Umiejętności”."
   await withPage(async (page) => {
     const bare = withTrees(stateWith(), []);
     const { screen } = await mount(page, propsOf(bare));
-    const find = (selector) => page.root.querySelector(selector);
-    assert.equal(find(".character-screen-skills"), null);
-    const check = (selector, name) => {
-      const card = find(selector);
-      assertCard(card);
-      const heading = card.firstElementChild;
-      assert.equal(heading.localName, "h3");
-      assert.equal(heading.textContent, name);
-      assertSectionHeading(heading);
-      assert.equal(card.parentElement.closest(".card"), null, "no card in one");
+    assert.equal(page.root.querySelector(".character-screen-skills"), null);
+    const check = (panel, content) => {
+      assert.ok(panel, "the box of the tab stands");
+      assert.ok(panel.contains(content));
+      assert.equal(panel.parentElement.className, "character-tabs card-stack");
+      assert.ok(
+        inOrder(page.root.querySelector(".tab-bar"), panel),
+        "directly under the bar of tabs",
+      );
+      assert.equal(panel.querySelector("h3"), null, "no heading of a section");
+      assert.equal(panel.querySelector(".section-heading"), null);
+      assert.equal(panel.querySelector(".card"), null, "no card in it");
+      assert.equal(panel.closest(".card"), null, "and none round it");
+      assert.equal(
+        declared(panel, "border"),
+        null,
+        "no frame of a card of its own",
+      );
     };
-    check(".character-screen-gear", "Wyposażenie");
-    assertCard(find(".character-identity"));
+    check(
+      gearPanel(page.root),
+      page.root.querySelector(".character-screen-gear"),
+    );
     await inAct(() => screen.update(propsOf(knowingTwo())));
-    check(".character-screen-gear", "Wyposażenie");
-    check(".character-screen-skills", "Umiejętności");
+    check(
+      gearPanel(page.root),
+      page.root.querySelector(".character-screen-gear"),
+    );
+    check(
+      skillsPanel(page.root),
+      page.root.querySelector(".character-screen-skills"),
+    );
+    assert.equal(
+      page.root.querySelector(".tab-bar").closest(".card"),
+      null,
+      "the bar of tabs stands outside the cards",
+    );
   });
 });
 
@@ -968,102 +1234,184 @@ test("the name of the character, the title of the screen, stands in the size of 
   });
 });
 
-const MAPS_LINK_CLASS = "button main large character-screen-maps-link";
+/** What the header card holds besides the picture: the line of what the character does, and its button. */
+function doingOf(root) {
+  const header = headerOf(root);
+  const stateElement = header.querySelector(".character-screen-state");
+  const dot = header.querySelector(".character-screen-dot");
+  return {
+    line: stateElement?.textContent ?? null,
+    dot: dot === null ? null : dot.textContent,
+    stop: header.querySelector(".character-screen-stopped")?.textContent,
+    buttons: [...header.querySelectorAll(".character-header-act > *")].map(
+      (button) => `${button.localName}: ${button.textContent}`,
+    ),
+    others: [...header.querySelectorAll("button, a")]
+      .filter((element) => !element.closest(".character-header-act"))
+      .map((element) => element.textContent),
+  };
+}
 
-// Catches a frame that stands only for an earning loop, as before, a character taken for the map run's
-// though another character makes it, a map run's line without its end, a minute other than the clock's
-// of its end, a frame that offers buttons beside „Zatrzymaj”, and the link „Wybierz mapę →” missing in
-// the camp, standing anywhere but last, or standing in a map run or an earning loop.
-test("the frame of what the character does stands always, with no heading: in the camp, in a map run going, paused or ended, in an earning loop and after its stop", async () => {
-  // decision: D-447 "Under the facts of a character (D-446) stands, always and with no heading, a frame whose first line says in the role `text` what the character does: „W obozie” where the character is neither the character of a manual map run nor in an earning loop; „Przejście: {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, that line followed by „ · postać zginęła” or „ · mapa rozwiązana” once the map run has ended and waits for „Restart” or „Zakończ”, {m} being the minute the clock in the header of that map run writes; and the line of its earning loop with „Zatrzymaj” (D-244) while it is in one"
-  // decision: D-447 "After a stop of its earning loop the frame reads „W obozie” with the line of the stop under it (D-245)"
-  // decision: D-447 "The frame shows no current action of the character and holds no button but „Zatrzymaj”"
-  // decision: D-447 "Where the frame reads „W obozie”, its last line is the link „Wybierz mapę →” to `#/mapy`, under the line of a stop where one stands, and the card of a character on Siedziba shows no such link."
+// Catches a card that stands only for an earning loop, as before, a character taken for the map run's though
+// another character makes it, a map run's line without its end, a minute other than the clock's of its end, a card
+// that offers buttons beside „Zatrzymaj” and „Wybierz mapę →”, the main button missing in the camp, standing in a
+// map run or an earning loop, or standing under the line of a stop instead of „W obozie”.
+test("the header card says always what the character does, with the dot before the line: in the camp, in a map run going, paused or ended, in an earning loop and after its stop, and holds the button of that state alone", async () => {
+  // decision: D-447 "In the header card of the screen Postać (D-446), after the archetype's name, stands always one line in the role `text` that says what the character does: „W obozie” where the character is neither the character of a manual map run nor in an earning loop; „Przejście: {mapa} · minuta {m}” while its manual map run goes on or waits in a pause, that line followed by „ · postać zginęła” or „ · mapa rozwiązana” once the map run has ended and waits for „Restart” or „Zakończ”, {m} being the minute the clock in the header of that map run writes; and the line of its earning loop (D-244) while it is in one, with „Zatrzymaj” at the right of the card."
+  // decision: D-447 "After a stop of its earning loop the line reads „W obozie” with the line of the stop under it (D-245)."
+  // decision: D-447 "The card shows no current action of the character and holds no button but „Zatrzymaj”, „Wybierz mapę →” and the plaque of the resurrection (D-217)."
+  // decision: D-447 "In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280)."
   await withPage(async (page) => {
     const camp = stateWith();
     const { screen } = await mount(page, propsOf(camp));
-    const frame = () => page.root.querySelector(".character-screen-status");
-    const lines = () =>
-      [...frame().children].map((child) => [
-        child.className,
-        child.textContent,
-      ]);
-    const buttons = () =>
-      [...frame().querySelectorAll("button")].map(
-        (button) => button.textContent,
-      );
     const show = (state) => inAct(() => screen.update(propsOf(state)));
+    const maps = "a: Wybierz mapę →";
 
-    assert.deepEqual(lines(), [
-      ["character-screen-state", "W obozie"],
-      [MAPS_LINK_CLASS, "Wybierz mapę →"],
-    ]);
-    assert.equal(frame().querySelector("h2, h3, h4"), null, "no heading");
-    assert.deepEqual(buttons(), []);
+    assert.deepEqual(doingOf(page.root), {
+      line: "W obozie",
+      dot: "●",
+      stop: undefined,
+      buttons: [maps],
+      others: ["♥ Wskrzeszenia 3 z 3 ⓘ"],
+    });
+    const line = headerOf(page.root).querySelector(".character-screen-state");
+    assert.equal(computed(line, "color"), "var(--text)");
+    assert.equal(
+      headerOf(page.root)
+        .querySelector(".character-screen-dot")
+        .getAttribute("aria-hidden"),
+      "true",
+      "the dot is skipped by a reader of the screen: the line names the state",
+    );
 
     // Another character's map run leaves this one in the camp.
     const two = createCharacter(camp, "Ola").state;
     const theOther = send(two, { mapId: "forest", characterId: 2 }, 1).state;
     await show(theOther);
-    assert.deepEqual(lines(), [
-      ["character-screen-state", "W obozie"],
-      [MAPS_LINK_CLASS, "Wybierz mapę →"],
-    ]);
+    assert.deepEqual(
+      [doingOf(page.root).line, doingOf(page.root).buttons],
+      ["W obozie", [maps]],
+    );
 
+    // The manual map run of this character: the line with its end, and no button.
     const started = send(camp, { mapId: "forest", characterId: ID }, 1).state;
-    await show(started);
-    assert.deepEqual(lines(), [
-      ["character-screen-state", "Przejście: Las · minuta 0"],
-    ]);
-    await show({
-      ...started,
-      paused: true,
-      run: { ...started.run, minute: 37 },
-    });
-    assert.deepEqual(lines(), [
-      ["character-screen-state", "Przejście: Las · minuta 37"],
-    ]);
-    await show({
-      ...started,
-      run: {
-        ...started.run,
-        minute: 244,
-        death: { minute: 243, cause: "cold" },
+    const inRun = async (state, line) => {
+      await show(state);
+      const doing = doingOf(page.root);
+      assert.equal(doing.line, line);
+      assert.equal(doing.dot, "●");
+      assert.deepEqual(doing.buttons, [], "no button of the state");
+      assert.deepEqual(doing.others, ["♥ Wskrzeszenia 3 z 3 ⓘ"]);
+    };
+    await inRun(started, "Przejście: Las · minuta 0");
+    await inRun(
+      { ...started, paused: true, run: { ...started.run, minute: 37 } },
+      "Przejście: Las · minuta 37",
+    );
+    await inRun(
+      {
+        ...started,
+        run: {
+          ...started.run,
+          minute: 244,
+          death: { minute: 243, cause: "cold" },
+        },
       },
-    });
-    assert.deepEqual(lines(), [
-      [
-        "character-screen-state",
-        "Przejście: Las · minuta 243 · postać zginęła",
-      ],
-    ]);
-    await show({
-      ...started,
-      run: { ...started.run, minute: 480, completion: { minute: 480 } },
-    });
-    assert.deepEqual(lines(), [
-      [
-        "character-screen-state",
-        "Przejście: Las · minuta 480 · mapa rozwiązana",
-      ],
-    ]);
-    assert.deepEqual(buttons(), []);
+      "Przejście: Las · minuta 243 · postać zginęła",
+    );
+    await inRun(
+      {
+        ...started,
+        run: { ...started.run, minute: 480, completion: { minute: 480 } },
+      },
+      "Przejście: Las · minuta 480 · mapa rozwiązana",
+    );
 
+    // An earning loop: its line, and „Zatrzymaj” where the main button stood.
     await show(stateWith({}, { loops: { [ID]: LOOP } }));
-    assert.deepEqual(lines(), [
-      [
-        "character-screen-loop",
-        "Pętla: Las · przejście 3 · minuta 212 · domknięte 2Zatrzymaj",
-      ],
-    ]);
-    assert.deepEqual(buttons(), ["Zatrzymaj"]);
+    assert.deepEqual(doingOf(page.root), {
+      line: "Pętla: Las · przejście 3 · minuta 212 · domknięte 2",
+      dot: "●",
+      stop: undefined,
+      buttons: ["button: Zatrzymaj"],
+      others: ["♥ Wskrzeszenia 3 z 3 ⓘ"],
+    });
 
+    // After its stop: „W obozie” with the line of the stop right under it, and the main button again.
     await show(stateWith({}, { stoppedLoops: { [ID]: { eating: 4 } } }));
-    assert.deepEqual(lines(), [
-      ["character-screen-state", "W obozie"],
-      ["character-screen-stopped", "Pętla zatrzymana · wprawa: Jedzenie +4"],
-      [MAPS_LINK_CLASS, "Wybierz mapę →"],
-    ]);
+    assert.deepEqual(doingOf(page.root), {
+      line: "W obozie",
+      dot: "●",
+      stop: "Pętla zatrzymana · wprawa: Jedzenie +4",
+      buttons: [maps],
+      others: ["♥ Wskrzeszenia 3 z 3 ⓘ"],
+    });
+    const facts = headerOf(page.root).querySelector(".character-screen-facts");
+    assert.equal(
+      facts.nextElementSibling.className,
+      "character-screen-stopped",
+      "the line of the stop stands right under the line of what the character does",
+    );
+  });
+});
+
+// Catches a dot in `positive` at the camp, a dot that stays grey while the character is on a map, the dot standing
+// beside the name instead of before the line of what the character does, and a header card framed as the card on
+// Siedziba of a character not at the camp is.
+test("the dot before the line stands in positive while the character is in a map run or an earning loop and in text-secondary at the camp, and the card stays framed in divider", async () => {
+  // decision: D-39 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
+  await withPage(async (page) => {
+    const camp = stateWith();
+    const { screen } = await mount(page, propsOf(camp));
+    const dot = () =>
+      headerOf(page.root).querySelector(".character-screen-dot");
+    const colourAt = async (state) => {
+      await inAct(() => screen.update(propsOf(state)));
+      return computed(dot(), "color");
+    };
+    assert.equal(await colourAt(camp), "var(--text-secondary)");
+    assert.equal(
+      await colourAt(send(camp, { mapId: "forest", characterId: ID }, 1).state),
+      "var(--positive)",
+      "a manual map run",
+    );
+    assert.equal(
+      await colourAt(stateWith({}, { loops: { [ID]: LOOP } })),
+      "var(--positive)",
+      "an earning loop",
+    );
+    assert.equal(
+      await colourAt(stateWith({}, { stoppedLoops: { [ID]: { eating: 4 } } })),
+      "var(--text-secondary)",
+      "after a stop the character is at the camp",
+    );
+    assert.equal(
+      dot().nextElementSibling.className,
+      "character-screen-state",
+      "the line follows the dot",
+    );
+    assert.ok(
+      headerOf(page.root)
+        .querySelector(".character-screen-facts")
+        .contains(dot()),
+      "the dot stands in the line, not beside the name",
+    );
+    assert.equal(
+      declared(headerOf(page.root), "border"),
+      "var(--frame-width) solid var(--divider)",
+    );
+  });
+});
+
+// Catches „Zatrzymaj” drawn in a size or kind of its own in the header card.
+test("„Zatrzymaj” in the header card is the destructive button of the shared controls at its ordinary size", async () => {
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith({}, { loops: { [ID]: LOOP } })));
+    const stop = buttonLabelled(page.root, "Zatrzymaj: Ala");
+    assert.ok(stop.classList.contains("destructive"));
+    assert.equal(stop.classList.contains("large"), false);
+    assert.equal(stop.parentElement.className, "character-header-act");
   });
 });
 
@@ -1213,7 +1561,7 @@ test("a tree's row stands in its columns, with „+{n} pkt czeka w pętli” aft
 // Catches a bar in green, a track in `highlight`, which can hardly be seen on the panel of the area,
 // points that are not the light text of names, and a mark of the waiting practice in green.
 test("the bar of a tree has its track in text-disabled and its fill in text, its points stand in text-strong and the mark of the waiting practice in text", async () => {
-  // decision: D-40 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at a contrast ratio of at least 2:1 against `panel` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
+  // decision: D-40 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at 2:1 or more against `page`, `panel` and `highlight` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli”"
   await withPage(async (page) => {
     const loop = {
@@ -1243,22 +1591,488 @@ test("the bar of a tree has its track in text-disabled and its fill in text, its
   });
 });
 
-// Catches the screen drawn as one column again, and the right area standing before a tree is known.
-test("the screen stands as two areas of their own, the character's on the left and „Umiejętności” on the right, the right one absent before a tree is known", async () => {
-  // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange"
-  // decision: D-199 "The screen Postać shows the section „Umiejętności” after a tree is known, and before the first known tree the section is absent"
+/**
+ * The value the phone layout's rules (`@media (width < 1280px)`) declare for an element, of the first of
+ * `properties` a rule declares, or null: the last such rule wins, as the cascade gives it.
+ */
+function inPhone(element, ...properties) {
+  let last = null;
+  for (const rule of styleSheetOf(element).cssRules) {
+    if (rule.cssRules === undefined || !/1280px/.test(String(rule.media)))
+      continue;
+    for (const inner of rule.cssRules) {
+      if (
+        inner.selectorText === undefined ||
+        !element.matches(inner.selectorText)
+      )
+        continue;
+      const property = properties.find(
+        (each) => inner.style.getPropertyValue(each) !== "",
+      );
+      if (property !== undefined) last = inner.style.getPropertyValue(property);
+    }
+  }
+  return last;
+}
+
+// Catches a row whose columns, gaps, padding or line under it are not the task's, a branch indented
+// otherwise than 38 px, a row that keeps the line of the tree above it, and the phone layout that
+// shows the level, the numbers or the points of a row, or sets the bar beside the name instead of under it.
+test("the row of a tree has the columns, the gaps, the padding and the line under it that the task gives, and the phone layout keeps the bar under the name", async () => {
+  // decision: D-199 "In the phone layout the row of a tree leaves out the level, the numbers of the practice and the points, and sets the bar under the name."
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const row = page.root.querySelector(".character-tree-row");
+    const tree = page.root.querySelector(".character-screen-tree");
+    assert.equal(
+      (declared(row, "grid-template-columns") ?? "").replace(/\s+/g, " "),
+      "36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto",
+    );
+    assert.equal(declared(row, "gap"), "var(--tree-gap)");
+    assert.equal(declared(row, "padding"), "var(--space-m) 0");
+    assert.equal(
+      declared(row, "border-bottom"),
+      "var(--frame-width) solid var(--divider)",
+    );
+    assert.equal(declared(tree, "border-top"), null, "no line above a row");
+    await openTree(page.root, "Eksploracja");
+    const branches = page.root.querySelector(".character-branches");
+    assert.ok(branches, "the branches of the open tree stand");
+    assert.equal(
+      declared(branches, "padding"),
+      "var(--space-xs) 0 var(--space-m) var(--tree-indent)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-bar"), "height"),
+      "calc(var(--bar-width) * 3)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-bar"), "border-radius"),
+      "var(--radius-tree-bar)",
+    );
+    assert.equal(inPhone(row, "grid-template-columns"), "36px 1fr auto");
+    assert.equal(inPhone(row, "gap"), "var(--tree-row-gap) var(--tree-gap)");
+    assert.match(
+      inPhone(row, "grid-template-areas") ?? "",
+      /collapser bar bar/,
+    );
+    assert.equal(
+      inPhone(row.querySelector(".character-tree-bar"), "grid-area"),
+      "bar",
+    );
+    for (const cell of [
+      ".character-tree-level",
+      ".character-tree-amount",
+      ".character-tree-points",
+    ]) {
+      assert.equal(inPhone(row.querySelector(cell), "display"), "none", cell);
+    }
+    assert.match(inPhone(branches, "padding-left") ?? "", /^0(px)?$/);
+  });
+});
+
+// Catches a tree named at the weight of the body where the mockup names it in emphasis, a level drawn at the
+// size of a detail where the mockup draws it at the size of the body, and points to spend drawn at the size and
+// weight of the body where the mockup draws them as a detail in emphasis (`postac.html` lines 87–88 and 91).
+test("the row of a tree names the tree in the weight of emphasis, says its level at the size of the body and its points at the size of a detail in the weight of emphasis", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const row = page.root.querySelector(".character-tree-row");
+    assert.equal(
+      declared(row.querySelector(".character-tree-name"), "font-weight"),
+      "var(--font-weight-emphasis)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-level"), "font-size"),
+      null,
+      "the level keeps the size of the body",
+    );
+    const points = row.querySelector(".character-tree-points");
+    assert.equal(declared(points, "font-size"), "var(--font-size-detail)");
+    assert.equal(
+      declared(points, "font-weight"),
+      "var(--font-weight-emphasis)",
+    );
+  });
+});
+
+// Catches the name of the character held 4 px off the line of facts under it, where the mockup sets the
+// line right under the name, the phone layout keeping the 16 px of the computer layout between the picture,
+// the facts and the button where the mockup takes 12 px, and a bar of tabs with no layer above the content
+// that scrolls under it (`postac.html` lines 113 and 15).
+test("the name stands flush over the line of facts, the header card has 12 px between its parts in the phone layout, and the bar of tabs lies over the content", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const header = headerOf(page.root);
+    assert.equal(declared(header.querySelector("h2"), "margin"), "0px");
+    assert.equal(declared(header, "gap"), "var(--space-l)");
+    assert.equal(inPhone(header, "gap"), "var(--space-m)");
+    // A block of the phone layout that stands before the rule it changes loses to it.
+    const rules = [...styleSheetOf(header).cssRules];
+    const base = rules.findIndex(
+      (rule) => rule.selectorText === ".character-header",
+    );
+    const phone = rules.findIndex(
+      (rule) =>
+        rule.cssRules !== undefined &&
+        /1280px/.test(String(rule.media)) &&
+        [...rule.cssRules].some(
+          (inner) => inner.selectorText === ".character-header",
+        ),
+    );
+    assert.ok(phone > base, "the phone block comes after the rule it changes");
+    const bar = page.root.querySelector(".character-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.equal(declared(bar, "z-index"), "1");
+  });
+});
+
+// Catches the tabs of Postać standing with the bar's default side padding in either layout, instead of
+// the 20 px of the mockup in the computer layout and the 4 px of the tabs that share the bar in the phone
+// layout, and a phone block that comes before the rule it changes.
+test("the bar of tabs gives its tabs the side padding of the Postać mockup in each layout, the phone block after the computer rule", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const bar = page.root.querySelector(".character-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.deepEqual(
+      declarationsOf(styleSheetOf(bar), bar, "--tab-padding-inline"),
+      [
+        { media: null, value: "var(--tab-padding-inline-character)" },
+        {
+          media: "(width < 1280px)",
+          value: "var(--tab-padding-inline-character-phone)",
+        },
+      ],
+    );
+  });
+});
+
+// Changed with D-276, whose wording stands „Wyposażenie” and „Umiejętności” of Postać as two tabs and calls
+// the two sections side by side in the computer layout a violation: the case held two areas side by side.
+// Catches the screen drawn with the gear and the skills in two areas side by side, both contents shown at
+// once, the tab „Umiejętności” standing before a tree is known, and a tab that does not switch the content.
+test("the gear and the skills stand as two tabs, one content shown at once, the tab „Umiejętności” absent before a tree is known", async () => {
+  // decision: D-276 "On Siedziba and on the screen Postać the sections the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike: Drużyna and Skrzynka of Siedziba, and Wyposażenie and Umiejętności of Postać."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(withTrees(stateWith(), [])));
-    const areas = () =>
-      [...page.root.querySelector(".screen.character-areas").children].map(
-        (area) => area.className,
-      );
-    assert.deepEqual(areas(), ["character-left card-stack"]);
+    const tabs = page.root.querySelector(".character-tabs");
+    assert.ok(tabs, "the tabs stand");
+    assert.deepEqual(
+      [...tabs.children].map((child) => child.className),
+      ["tab-bar", "character-tab"],
+      "the bar and the one content",
+    );
+    assert.equal(page.root.querySelector(".character-areas"), null);
+    assert.deepEqual(tabNames(page.root), ["Wyposażenie"]);
     await inAct(() => screen.update(propsOf(knowingTwo())));
-    assert.deepEqual(areas(), [
-      "character-left card-stack",
-      "screen-area card character-screen-skills",
-    ]);
+    assert.deepEqual(
+      [...tabs.children].map((child) => child.className),
+      ["tab-bar", "character-tab", "character-tab"],
+    );
+    assert.deepEqual(tabNames(page.root), ["Wyposażenie", "Umiejętności"]);
+    const shown = () =>
+      [gearPanel(page.root), skillsPanel(page.root)].map(
+        (panel) => !panel.hidden,
+      );
+    assert.deepEqual(shown(), [true, false], "„Wyposażenie” shows first");
+    await press(tabNamed(page.root, "Umiejętności"));
+    assert.deepEqual(shown(), [false, true]);
+    assert.deepEqual(
+      tabButtons(page.root).map((button) => tabFacts(button).chosen),
+      [false, true],
+    );
+    await press(tabNamed(page.root, "Wyposażenie"));
+    assert.deepEqual(shown(), [true, false]);
+  });
+});
+
+// Catches a counter of „Wyposażenie” that counts the pieces and not the slots, one that counts all nine slots
+// as held or none, and one that does not follow the gear after a change.
+test("the tab „Wyposażenie” carries „{n} z {m} miejsc” under its name, {n} the slots of the gear that hold something and {m} all nine", async () => {
+  // decision: D-446 "Under the header card stand the tabs „Wyposażenie”, with „{n} z {m} miejsc” under its name, {n} being the slots of the gear that hold something and {m} all its slots (D-461), and, from the first known tree, „Umiejętności” (D-199); each entering of the screen opens the tab „Wyposażenie”."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(stateWith()));
+    const gear = () => tabFacts(tabNamed(page.root, "Wyposażenie"));
+    assert.equal(gear().counter, "0 z 9 miejsc", "nothing held");
+    // A stick in the main hand and a bandage in each of two pockets: three slots hold something.
+    const held = stateWith({
+      gear: {
+        ...stateWith().team.characters[0].gear,
+        mainHand: "stick",
+        pocket1: "bandage",
+        pocket2: "bandage",
+      },
+    });
+    await inAct(() => screen.update(propsOf(held)));
+    assert.equal(gear().counter, "3 z 9 miejsc");
+    assert.equal(gear().invites, false, "no invitation to act in it");
+    assert.equal(
+      computed(counterElement(page.root, "Wyposażenie"), "color"),
+      "var(--text-label)",
+    );
+  });
+});
+
+// Catches a counter of „Umiejętności” that stays the number of trees while points wait, one in `text-label`
+// while it invites the player to act, one that counts the points of trees the player does not know, a number of
+// trees in one form for every count, and a counter that does not follow the points after a purchase.
+test("the tab „Umiejętności” carries „{k} pkt do wydania” in accent while the character has points to spend, and otherwise the number of its known trees declined, in text-label", async () => {
+  // decision: D-199 "The screen Postać shows the tab „Umiejętności” after a tree is known, with „{k} pkt do wydania” under its name in `accent` while the character has points to spend and the number of its known trees otherwise, as „4 drzewa”, and before the first known tree the tab is absent."
+  // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs."
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section and as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”"
+  await withPage(async (page) => {
+    const skills = () => tabFacts(tabNamed(page.root, "Umiejętności"));
+    const colour = () =>
+      computed(counterElement(page.root, "Umiejętności"), "color");
+    // 100 practice of exploration is three points; gathering holds 160 practice, three points more.
+    const state = knowingExploration();
+    const { screen } = await mount(
+      page,
+      propsOf(withTrees(state, ["exploration"])),
+    );
+    assert.equal(
+      skills().counter,
+      "3 pkt do wydania",
+      "the known tree's points alone",
+    );
+    assert.equal(skills().invites, true);
+    assert.equal(colour(), "var(--accent)");
+    await inAct(() =>
+      screen.update(
+        propsOf(withTrees(state, ["exploration", "smallItemGathering"])),
+      ),
+    );
+    assert.equal(
+      skills().counter,
+      "6 pkt do wydania",
+      "the points of the known trees together",
+    );
+    const bought = buyBranch(
+      withTrees(state, ["exploration"]),
+      ID,
+      "practicedStep",
+    ).state;
+    await inAct(() => screen.update(propsOf(bought)));
+    assert.equal(
+      skills().counter,
+      "2 pkt do wydania",
+      "a rank bought takes its point",
+    );
+
+    // With no point to spend the counter is the number of known trees, in the form the number takes.
+    const FIVE = [
+      "exploration",
+      "smallItemGathering",
+      "campfireCrafting",
+      "eating",
+      "flameSpell",
+    ];
+    for (const [count, words] of [
+      [1, "1 drzewo"],
+      [4, "4 drzewa"],
+      [5, "5 drzew"],
+    ]) {
+      await inAct(() =>
+        screen.update(propsOf(withTrees(stateWith(), FIVE.slice(0, count)))),
+      );
+      assert.equal(skills().counter, words);
+      assert.equal(skills().invites, false);
+      assert.equal(colour(), "var(--text-label)");
+    }
+
+    // The last point spent turns the counter from the points to the tree: 15 practice is one point, and
+    // „Wprawny krok” costs one.
+    const one = withTrees(knowingExplorationAt(15), ["exploration"]);
+    await inAct(() => screen.update(propsOf(one)));
+    assert.equal(skills().counter, "1 pkt do wydania");
+    await inAct(() =>
+      screen.update(propsOf(buyBranch(one, ID, "practicedStep").state)),
+    );
+    assert.equal(skills().counter, "1 drzewo");
+  });
+});
+
+// Catches a pick that closes, or trees that fold, at a change of tab and back, a new screen that opens on
+// „Umiejętności” or keeps a tile chosen or a tree open, and tabs that do not say which one is chosen.
+test("a change of tab keeps an open pick and the open trees, and a new screen opens „Wyposażenie” with no tile chosen and the trees folded", async () => {
+  // decision: D-446 "Under the header card stand the tabs „Wyposażenie”, with „{n} z {m} miejsc” under its name, {n} being the slots of the gear that hold something and {m} all its slots (D-461), and, from the first known tree, „Umiejętności” (D-199); each entering of the screen opens the tab „Wyposażenie”."
+  // decision: D-199 "The trees stand folded, a click on the row of a tree or the keyboard opens it, and each entering of the screen starts with the trees folded; the row of a tree starts with its collapser (D-500), at which the keyboard stops."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(knowingTwo()));
+    const chosen = () =>
+      tabButtons(page.root)
+        .filter((button) => tabFacts(button).chosen)
+        .map((button) => tabFacts(button).name);
+    const mainHand = () =>
+      page.root.querySelector(".character-gear-right .button.tile");
+    const branches = () => all(page.root, ".character-branch-name").length;
+    assert.deepEqual(chosen(), ["Wyposażenie"], "it opens on the gear");
+    assert.equal(page.root.querySelector(".character-gear-pick"), null);
+    assert.equal(branches(), 0, "the trees stand folded");
+
+    await press(mainHand());
+    assert.ok(page.root.querySelector(".character-gear-pick"), "a pick opens");
+    await press(tabNamed(page.root, "Umiejętności"));
+    assert.deepEqual(chosen(), ["Umiejętności"]);
+    await openTree(page.root, "Eksploracja");
+    assert.equal(branches(), 4);
+
+    await press(tabNamed(page.root, "Wyposażenie"));
+    assert.deepEqual(chosen(), ["Wyposażenie"]);
+    assert.ok(
+      page.root.querySelector(".character-gear-pick"),
+      "the pick stays through a change of tab",
+    );
+    assert.equal(mainHand().getAttribute("aria-pressed"), "true");
+    assert.equal(branches(), 4, "the open tree stays through a change of tab");
+    await press(tabNamed(page.root, "Umiejętności"));
+    assert.equal(
+      buttonLabelled(page.root, "Eksploracja").getAttribute("aria-expanded"),
+      "true",
+    );
+
+    // A screen built anew, as each entering builds it, starts again: on the gear, nothing chosen, trees folded.
+    await inAct(() => screen.dispose());
+    await mount(page, propsOf(knowingTwo()));
+    assert.deepEqual(chosen(), ["Wyposażenie"]);
+    assert.equal(page.root.querySelector(".character-gear-pick"), null);
+    assert.equal(mainHand().getAttribute("aria-pressed"), "false");
+    assert.equal(branches(), 0);
+  });
+});
+
+/**
+ * The game's registry of screens with the real entry of Postać and one stand-in for every other screen,
+ * on the page of the case; gives `body` the registry, the element it builds in and the page's root.
+ */
+async function onRegistry(page, state, body) {
+  const element = page.document.createElement("div");
+  page.root.append(element);
+  const standIn = {
+    kinds: SCREEN_KINDS.filter((kind) => kind !== "character"),
+    lives: "always",
+    build: () => ({
+      element: page.document.createElement("div"),
+      drawResult() {},
+      drawReading() {},
+      dispose() {},
+    }),
+  };
+  const registry = createScreenRegistry({
+    element,
+    entries: [standIn, createCharacterEntry({ store: recordingStore(state) })],
+    first: { kind: "headquarters" },
+    address: { go() {}, replace() {} },
+    state: () => state,
+    onPlace() {},
+  });
+  await inAct(() => registry.start());
+  await body(registry, element);
+  await inAct(() => registry.dispose());
+}
+
+// Catches a screen that is kept for the next character where the address changes from `#/postac/1` to
+// `#/postac/2`, so that it stays on „Umiejętności” with the trees open, and one that is kept over a leaving.
+test("each entering of the screen opens „Wyposażenie” with the trees folded: a change of the address to it, also from one character to another, and a return from another screen", async () => {
+  // decision: D-446 "Under the header card stand the tabs „Wyposażenie”, with „{n} z {m} miejsc” under its name, {n} being the slots of the gear that hold something and {m} all its slots (D-461), and, from the first known tree, „Umiejętności” (D-199); each entering of the screen opens the tab „Wyposażenie”."
+  await withPage(async (page) => {
+    const state = createCharacter(knowingTwo(), "Ola").state;
+    await onRegistry(page, state, async (registry, element) => {
+      const chosen = () =>
+        tabButtons(element)
+          .filter((button) => tabFacts(button).chosen)
+          .map((button) => tabFacts(button).name);
+      const branches = () => all(element, ".character-branch-name").length;
+      const name = () => text(element, ".character-screen-name");
+      const go = (screen) => inAct(() => registry.show(screen, "none"));
+
+      await go({ kind: "character", characterId: 1 });
+      assert.equal(name(), "Ala");
+      assert.deepEqual(chosen(), ["Wyposażenie"]);
+      await press(tabNamed(element, "Umiejętności"));
+      await openTree(element, "Eksploracja");
+      assert.equal(branches(), 4);
+
+      await go({ kind: "character", characterId: 2 });
+      assert.equal(name(), "Ola", "the screen of the other character");
+      assert.deepEqual(chosen(), ["Wyposażenie"], "from 1 to 2 opens the gear");
+      assert.equal(branches(), 0, "with the trees folded");
+
+      await press(tabNamed(element, "Umiejętności"));
+      await go({ kind: "headquarters" });
+      await go({ kind: "character", characterId: 2 });
+      assert.deepEqual(chosen(), ["Wyposażenie"], "a return opens the gear");
+    });
+  });
+});
+
+// Catches the sentence of an earning loop or of an unfinished manual map run left under a heading of the
+// section, in the tab below another part, in another role than `text-secondary`, standing at a character
+// the map run is not of, or missing from the top of „Umiejętności”.
+test("at the top of the tab „Wyposażenie” stands, right under its name and over all of its content, the sentence of an unfinished manual map run or of an earning loop, and at the top of „Umiejętności” that of the map run alone", async () => {
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab, so the sentence that stands under the heading „Wyposażenie” stands at the top of the tab „Wyposażenie”, right under its name, and that of „Umiejętności” at the top of the tab „Umiejętności”."
+  // decision: D-462 "At a character in an earning loop the tiles of the gear show the gear set for its next map run, with the sentence „Postać jest w pętli. Zmiana działa od następnego przejścia.” standing above them."
+  await withPage(async (page) => {
+    const { screen } = await mount(page, propsOf(knowingTwo()));
+    const gearNote = () => page.root.querySelector(".character-gear-note");
+    const skillsNote = () =>
+      page.root.querySelector(".character-screen-skills-note");
+    assert.equal(gearNote(), null, "no sentence at a character in the camp");
+    assert.equal(skillsNote(), null);
+
+    const atTop = (note, content, body) => {
+      assert.equal(
+        content.firstElementChild,
+        note,
+        "the first thing of the tab",
+      );
+      assert.ok(
+        inOrder(page.root.querySelector(".tab-bar"), note),
+        "under the bar of tabs",
+      );
+      assert.ok(inOrder(note, body), "over its content");
+      assert.equal(computed(note, "color"), "var(--text-secondary)");
+    };
+
+    // An earning loop: the sentence of D-462 over the tiles; the map run's sentence of „Umiejętności” is not its.
+    await inAct(() =>
+      screen.update(propsOf(knowingTwo({ loops: { [ID]: LOOP } }))),
+    );
+    assert.equal(
+      gearNote().textContent,
+      "Postać jest w pętli. Zmiana działa od następnego przejścia.",
+    );
+    atTop(
+      gearNote(),
+      page.root.querySelector(".character-screen-gear"),
+      page.root.querySelector(".character-gear-body"),
+    );
+    assert.equal(skillsNote(), null);
+
+    // An unfinished manual map run of this character: its sentence in both tabs.
+    const running = withTrees(alaRunningBesideOla(), ["exploration"]);
+    await inAct(() => screen.update(propsOf(running)));
+    assert.equal(
+      gearNote().textContent,
+      "Przejście na mapie Las jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.",
+    );
+    atTop(
+      gearNote(),
+      page.root.querySelector(".character-screen-gear"),
+      page.root.querySelector(".character-gear-body"),
+    );
+    assert.equal(skillsNote().textContent, RANK_NOTE);
+    atTop(
+      skillsNote(),
+      page.root.querySelector(".character-screen-skills"),
+      page.root.querySelector(".character-trees"),
+    );
+
+    // Another character beside the map run has neither sentence.
+    await inAct(() => screen.update({ ...propsOf(running), characterId: 2 }));
+    assert.equal(gearNote(), null);
+    assert.equal(skillsNote(), null);
   });
 });
 
@@ -1314,8 +2128,8 @@ test("the heading „od poziomu {n}” of a tier is a heading of a group: in tex
     assert.equal(declared(heading, "border-left", "border"), null, "no belt");
     assert.equal(
       tier.closest(".card"),
-      page.root.querySelector(".character-screen-skills"),
-      "no card of its own",
+      null,
+      "no card of its own, and the tab holds none",
     );
   });
 });

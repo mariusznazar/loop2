@@ -411,7 +411,7 @@ def credit_html(
 class IconCredits(unittest.TestCase):
     def test_credits_section_credits_each_icon_file(self):
         # invariant: icon-credits
-        # decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
+        # decision: D-27 "On the login card the section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
         files = icon_files()
         self.assertTrue(files, f"the working tree holds no SVG file in {ICON_DIRECTORY}")
         copy = support.built_copy()

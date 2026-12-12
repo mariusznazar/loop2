@@ -264,14 +264,16 @@ nie Efekt.
 ### Ekran w Reactcie: Postać
 
 `src/browser/view/character-screen.tsx` jest ekranem w Reactcie, który rysuje z bieżącego
-stanu gry i z adresu. Numer postaci bierze z adresu `#/postac/{n}`: `readScreenAddress`
+stanu gry i z adresu. Pod kartą nagłówka stoi pasek zakładek `ReactTabBar` z zakładkami
+„Wyposażenie” i „Umiejętności”; zakładka „Umiejętności” stoi od pierwszego znanego drzewa,
+a jej treść to zwykła sekcja bez własnego nagłówka, bo nazwa zakładki nim jest. Numer postaci bierze z adresu `#/postac/{n}`: `readScreenAddress`
 z `screen-address.ts` czyta adres, rejestr ekranów (`screen-registry.ts`) podaje ekran
 z adresu wpisowi Postaci, a wpis sam numeru nie wybiera. Ekran żyje tylko wtedy, gdy gracz
 jest na nim: wpis Postaci w `character-entry.ts` ma życie `while-shown` i klucz równy numerowi
 postaci, więc rejestr buduje ekran przy wejściu, buduje go od nowa, gdy adres wskazuje inną
 postać, i zdejmuje przy wyjściu. Ekran nie istnieje, gdy gracz jest na innym ekranie.
 
-Granicą jest `createCharacterScreen({ onBuy, onTakeBack, onStop, props })`. Zwraca `element` do
+Granicą jest `createCharacterScreen({ onBuy, onTakeBack, onStop, onPutOn, onTakeOff, props })`. Zwraca `element` do
 umieszczenia na stronie, `update(props)`, `focus()` i `dispose()`; pierwsze rysowanie jest
 synchroniczne, więc ekran stoi w elemencie, zanim granica zwróci wynik. Rejestr woła
 `update` przez wpis, z nowym stanem gry, gdy stan się zmienił (`drawResult` wpisu), oraz przy
@@ -279,7 +281,8 @@ każdym odczycie zegara (`drawReading` wpisu, wołane przez magazyn stanu po odc
 odczytu w `nowMs`. Nigdy nie woła go z rysowania ani z Efektu.
 
 Ekran nie wykonuje działań sam: kupno gałęzi, cofnięcie jej stopnia i zatrzymanie pętli
-wychodzą przez `onBuy`, `onTakeBack` i `onStop`, a wpis zamienia je na działania magazynu
+wychodzą przez `onBuy`, `onTakeBack` i `onStop`, założenie przedmiotu na miejsce i zdjęcie go
+przez `onPutOn` i `onTakeOff` (D-461), a wpis zamienia je na działania magazynu
 stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
 czasu, zatrzymanie przez `act`, który przed działaniem
 czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
@@ -289,7 +292,7 @@ stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wył�
 gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez
 kupionego stopnia. Funkcje układające tekst, `loopLine` z `team-lines.ts`
 i `branchTiers` z `character-skills.ts` (rzędy gałęzi drzewa ze słowami ich kafelków,
-które importuje sekcja „Umiejętności” z `character-trees.tsx`), są czystymi funkcjami; nic
+które importuje `character-trees.tsx` dla zakładki „Umiejętności”), są czystymi funkcjami; nic
 nie rysują, więc ekran może je importować; import czystych funkcji dopuszcza D-265
 niezależnie od statusu pliku.
 Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-view.ts`.
@@ -298,9 +301,9 @@ Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-vi
 
 `src/browser/view/menu-bar.tsx` jest paskiem menu w Reactcie, który stoi w nagłówku strony.
 `createPagePlaces` z `page-places.ts`, wołana z `startApp` w `app.ts`, tworzy go
-i wkłada jego element (`bar.element`) do nagłówka jako pierwszy; linia zapisu (`saveLine`) stoi w nagłówku pod nim. Granica ma ten sam kształt co
-przy ekranie Postać: `createMenuBar({ client, onLogout, onRestoreHints, props })` zwraca `element`,
-`update(props)` i `dispose()`. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
+i wkłada jego element (`bar.element`) do nagłówka jako pierwszy; linia zapisu (`saveLine`) stoi w nagłówku pod nim. Granicą jest
+`createMenuBar({ client, onLogout, onRestoreHints, props })`, która zwraca `element`,
+`update(props)` i `dispose()`; pasek nie ma `focus()`, bo strona nie otwiera go jak ekranu. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
 gry), ekran, na którym jest gracz, pozycję „Wróć do przejścia” i stan wylogowania. Pozycję
 „Pokaż podpowiedzi od nowa” pasek rysuje sam i po kliknięciu wywołuje `onRestoreHints`, a strona
 przywraca podpowiedzi w grze przez `restoreHints` z `game-view.ts`.
@@ -338,15 +341,18 @@ to `ReactPasswordField`, a przycisk, który wysyła formularz, dostaje `submit`.
 Rodzaj przycisku ustawia `kind`. Rodzaje to: `destructive` (przycisk, który
 coś kończy, kasuje albo odrzuca, z tekstem i ramką w `danger`), `secondary`
 (akcja poboczna), `tab` (zakładka w pasku zakładek), `main` (główny wygląd poza
-formularzem, jak „Wejdź” w „Kto idzie”), `action` (akcja sekcji z tekstem
+formularzem, jak „Wejdź” w „Kto idzie” i „Wybierz mapę →” na Postaci), `action` (akcja sekcji z tekstem
 i ramką w `accent`, bez tła, D-274), `positive` (zwykły przycisk z tekstem
 w `positive`, jak „Odbierz” w raporcie Siedziby, D-44), `value-cell` (przycisk
 komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
-`dashed` (przerywany przycisk „+ postać” na Siedzibie) i `collapser` (zwijak:
+`dashed` (przerywany przycisk „+ nowa postać” na Siedzibie, D-44), `collapser` (zwijak:
 kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
-przy którym stoi, D-500). Przycisk bez `kind` jest zwykły. Przycisk wybrany
-w grupie ma `selected`. Rozmiar miejsca ustawia `variant`: `small`, `dense`,
-`pace`, `square`, `close`, `combiner-pill`, `filter-pill` albo `large`. Wspólne
+przy którym stoi, D-500), `item-tile` (kafel przedmiotu: kwadrat z ikoną przedmiotu
+i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka tekstu, która
+otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
+Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
+miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
+`combiner-pill`, `filter-pill`, `large`, `slot` albo `tall`. Wspólne
 kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
 `ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell` i

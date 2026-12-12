@@ -14,9 +14,11 @@ import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
  * plain button with its text in `positive`, the look of „Odbierz”; „value-cell” — the button of a
  * cell of the body row, which carries a `cell` where the others carry a `text`; „tile” — the square
  * button of a slot of the gear, which carries a `tile` where the others carry a `text` (D-44, D-461);
- * „dashed” — the dashed button with its text in the middle, the closed „+ postać” of Siedziba (D-44);
+ * „dashed” — the dashed button with its text in the middle, the closed „+ nowa postać” of Siedziba (D-44);
  * „collapser” — the square button that folds and unfolds what its row names, with a chevron in place
- * of a text (D-500).
+ * of a text (D-500); „item-tile” — the square button of an item of the chest, with its icon and its
+ * count in a corner (D-44, D-503); „explain” — the pill of text that opens an explanation, such as the
+ * plaque of the resurrection (D-44, D-217).
  */
 export type ReactButtonKind =
   | "destructive"
@@ -28,7 +30,9 @@ export type ReactButtonKind =
   | "value-cell"
   | "tile"
   | "dashed"
-  | "collapser";
+  | "collapser"
+  | "item-tile"
+  | "explain";
 
 /**
  * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
@@ -36,8 +40,9 @@ export type ReactButtonKind =
  * „pace” — a pace button, lower than a plain one, with smaller text and the side padding of a dense
  * place; „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the
  * screen, with no frame and no side padding, at least as wide as high; „combiner-pill” and „filter-pill” — the small pills of
- * the switch of the connective and of the filters of the chronicle; „large” — the larger main button. A link may
- * carry the same classes beside `button`.
+ * the switch of the connective and of the filters of the chronicle; „large” — the larger main button;
+ * „slot” — the tile of a slot of the gear at its size of 64 px (D-461); „tall” — the dashed button at
+ * least 150 px high. A link may carry the same classes beside `button`.
  */
 export type ReactButtonVariant =
   | "small"
@@ -47,7 +52,9 @@ export type ReactButtonVariant =
   | "close"
   | "combiner-pill"
   | "filter-pill"
-  | "large";
+  | "large"
+  | "slot"
+  | "tall";
 
 /**
  * What a tab holds under its name, such as a count of what its section holds; `invites` marks one
@@ -132,13 +139,52 @@ function ValueCellParts({ cell }: { cell: CellParts }) {
  */
 function TileFaceParts({ face }: { face: TileFace }) {
   return "icon" in face ? (
+    <IconMask icon={face.icon} />
+  ) : (
+    <span className="tile-slot-name">{face.slotName}</span>
+  );
+}
+
+/**
+ * The icon of a piece or an item, drawn as a mask of its file in the colour of the text beside it, or
+ * `text-strong` where none stands (D-43); hidden from a reader of the screen, which the button's name
+ * serves.
+ */
+function IconMask({ icon }: { icon: string }) {
+  return (
     <span
       className="icon-mask"
       aria-hidden="true"
-      style={{ "--icon": `url("/icons/${face.icon}.svg")` } as CSSProperties}
+      style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
     />
-  ) : (
-    <span className="tile-slot-name">{face.slotName}</span>
+  );
+}
+
+/**
+ * The face of the item tile: the icon of the item, and, for an item counted in pieces, its count, which
+ * the stylesheet sets in the lower right corner; the count is left out for an item that is one piece.
+ */
+function ItemTileParts({ icon, count }: { icon: string; count?: string }) {
+  return (
+    <>
+      <IconMask icon={icon} />
+      {count === undefined ? null : <span className="item-count">{count}</span>}
+    </>
+  );
+}
+
+/**
+ * The text of the explanation button and the sign after it, which says that the button can be clicked
+ * and which a reader of the screen skips: beside the text, no part of it.
+ */
+function ExplainParts({ text }: { text: string }) {
+  return (
+    <>
+      {text}
+      <span className="explain-sign" aria-hidden="true">
+        {" ⓘ"}
+      </span>
+    </>
   );
 }
 
@@ -204,7 +250,10 @@ export function Chevron({
 type ReactTextButtonProps = ReactButtonCommon & {
   text: string;
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
-  kind?: Exclude<ReactButtonKind, "value-cell" | "tile" | "collapser">;
+  kind?: Exclude<
+    ReactButtonKind,
+    "value-cell" | "tile" | "collapser" | "item-tile" | "explain"
+  >;
   /** Left out, the button has the size of the plain one. */
   variant?: ReactButtonVariant;
   /** The counter of a tab, under its name. */
@@ -237,7 +286,8 @@ type ReactTileButtonProps = Omit<ReactButtonCommon, "label" | "waitingText"> & {
   cell?: undefined;
   label?: undefined;
   waitingText?: undefined;
-  variant?: undefined;
+  /** Left out, the tile is the one of the gear at its size of the stylesheet; `slot` gives it 64 px (D-461). */
+  variant?: "slot";
   counter?: undefined;
   ownTouchField?: undefined;
 };
@@ -267,11 +317,62 @@ type ReactCollapserButtonProps = Pick<
   counter?: undefined;
 };
 
+/**
+ * The item tile of the chest of Siedziba (D-503): a square with the icon of the item, its count in a
+ * corner when the item is counted in pieces, the name the screen gives it for a reader of the screen
+ * (`label`), and the item's name in the browser's own hint (`title`). It says whether its details stand
+ * open by `expanded`.
+ */
+type ReactItemTileButtonProps = Pick<
+  ReactButtonCommon,
+  "expanded" | "controls" | "onClick" | "buttonRef" | "disabled"
+> & {
+  kind: "item-tile";
+  icon: string;
+  title: string;
+  label: string;
+  count?: string;
+  text?: undefined;
+  cell?: undefined;
+  tile?: undefined;
+  submit?: undefined;
+  selected?: undefined;
+  waitingText?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
+};
+
+/**
+ * The explanation button (D-217): a pill of `text` that opens an explanation, with the sign after the
+ * text; `danger` gives the text the colour of danger, as the screen marks it, such as the plaque of the
+ * resurrection at zero uses. It names itself by its text, so it takes no `label`.
+ */
+type ReactExplainButtonProps = Pick<
+  ReactButtonCommon,
+  "expanded" | "controls" | "onClick" | "buttonRef" | "disabled"
+> & {
+  kind: "explain";
+  text: string;
+  danger?: boolean;
+  label?: undefined;
+  submit?: undefined;
+  selected?: undefined;
+  waitingText?: undefined;
+  cell?: undefined;
+  tile?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
+};
+
 export type ReactButtonProps =
   | ReactTextButtonProps
   | ReactCellButtonProps
   | ReactTileButtonProps
-  | ReactCollapserButtonProps;
+  | ReactCollapserButtonProps
+  | ReactItemTileButtonProps
+  | ReactExplainButtonProps;
 
 /** The text of a button and, under it, the counter of a tab, read apart from the name by a space. */
 function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
@@ -314,9 +415,11 @@ export function ReactButton(props: ReactButtonProps) {
         props.ownTouchField ? "own-touch-field" : undefined,
         ...marks,
         selected ? "selected" : undefined,
+        props.kind === "explain" && props.danger ? "danger" : undefined,
       ]
         .filter(Boolean)
         .join(" ")}
+      title={props.kind === "item-tile" ? props.title : undefined}
       aria-label={
         props.kind === "tile" && "icon" in props.tile ? props.tile.name : label
       }
@@ -333,6 +436,10 @@ export function ReactButton(props: ReactButtonProps) {
         <ValueCellParts cell={props.cell} />
       ) : props.kind === "tile" ? (
         <TileFaceParts face={props.tile} />
+      ) : props.kind === "item-tile" ? (
+        <ItemTileParts icon={props.icon} count={props.count} />
+      ) : props.kind === "explain" ? (
+        <ExplainParts text={props.text} />
       ) : waiting ? (
         waitingText
       ) : (

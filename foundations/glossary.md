@@ -259,7 +259,8 @@ A reading is one pass of the browser view in which it reads the browser's clock,
 ## secondary action
 
 A secondary action is an action of the browser view that opens or leaves a state of a form and
-stands under that form, a button drawn as underlined text without a frame.
+stands under that form, or the link „Autorzy grafiki” at the foot of Siedziba (D-275), a button
+drawn as underlined text without a frame.
 
 - **Not:** none
 

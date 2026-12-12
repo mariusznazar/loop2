@@ -1,14 +1,14 @@
 """Invariant loop2-container-sprites: The loop2 container built from the repository serves, at the
 path `/sprites/<file name>` and with the same bytes as that file in `assets/sprites/`, every file
-the scene's drawing, the picture band's drawing or the picture behind the login card asks
-for.
+the scene's drawing, the picture band's drawing, the picture behind the login card or another
+picture of the game D-272 places asks for.
 
 Reading of the sentence:
 - the loop2 container built from the repository: the image `docker build` builds from the working
   tree's `Dockerfile`, with the working tree as the build context and only read, run as a
   container with `docker run`;
-- every file the scene's drawing, the picture band's drawing or the picture behind the login card
-  asks for: here, the set this check reads is every file standing directly in `assets/sprites/` of
+- every file the scene's drawing, the picture band's drawing, the picture behind the login card or
+  another picture of the game D-272 places asks for: here, the set this check reads is every file standing directly in `assets/sprites/` of
   the working tree whose name ends in `.png`; subdirectories and their files are not counted. The set
   must not be empty: an empty directory fails the check instead of passing it vacuously. That the
   drawings ask for exactly these files is not checked here; the case "every file the scene's and
@@ -35,8 +35,9 @@ stays unchecked, never passed.
 
 Does NOT cover: the container on the server; requests other than GET; headers of the answer
 (media type, caching); paths under `/sprites/` that name no file of `assets/sprites/`; files of
-`assets/sprites/` that are not PNG; that the scene's drawing, the picture band's drawing or the
-picture behind the login card asks for each file of the set.
+`assets/sprites/` that are not PNG; that the scene's drawing, the picture band's drawing, the
+picture behind the login card or another picture of the game D-272 places asks for each file of
+the set.
 """
 
 import base64

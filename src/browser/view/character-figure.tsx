@@ -1,5 +1,5 @@
 /**
- * The figure of a character in the section „Wyposażenie” of the screen Postać (D-445, D-272, D-271, D-43):
+ * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445, D-272, D-271, D-43):
  * the picture a character of the picture band of Siedziba stands in, the idle sheet of its archetype from
  * `SCENE_MAGES`, drawn at `CHARACTER_FIGURE_SCALE` times the size the band draws it, in the box
  * `CHARACTER_FIGURE` gives, with no clearing under it. Its file, size, box and factor come from the game's

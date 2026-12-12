@@ -61,7 +61,7 @@ export type Take = (result: GameResult, copyAct?: CopyAct) => void;
 export type StateStore = {
   /** The one current game state. */
   get(): GameState;
-  /** The real moment of the clock's latest reading, which the resurrection lines are drawn at. */
+  /** The real moment of the clock's latest reading, which the resurrection's plaques and lines are drawn at. */
   moment(): number;
   /** Whether `halt()` was called: the store takes no result any more (D-323). */
   halted(): boolean;

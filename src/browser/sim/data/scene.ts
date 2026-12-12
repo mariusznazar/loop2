@@ -364,7 +364,7 @@ export const CAMP = {
 };
 
 /**
- * The figure of a character in the section „Wyposażenie” of the screen Postać (D-445), in the pixels of
+ * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of
  * its picture: the character's idle sheet of `SCENE_MAGES`, the picture a character of the picture band
  * stands in, in a box that shows the figure and none of the frame's empty rows. The mage's figure takes
  * columns 20 to 44 and rows 32 to 63 of its frame of 64 × 64 in every frame of the sheet, so a box of

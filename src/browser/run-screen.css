@@ -125,10 +125,18 @@
 /*
  * The area under the drawing (D-311, D-346): the tabs „Kronika” and „Teren” over the chronicle or
  * the table of revealed tiles. The tabs stand in the shared bar of tabs (styles.css); the space under
- * it separates the tabs from their content.
+ * it separates the tabs from their content. The side padding of the tabs is the bar's default, 16 px, as
+ * the mockup draws it in the computer layout (`przejscie.html` line 122); in the phone layout the tabs
+ * share the bar in equal parts with the 2 px of line 123.
  */
 .run-tabs-row {
   margin-bottom: var(--space-s);
+}
+
+@media (width < 1280px) {
+  .run-tabs-row {
+    --tab-padding-inline: var(--tab-padding-inline-run-phone);
+  }
 }
 
 /*

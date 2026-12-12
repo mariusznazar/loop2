@@ -7,7 +7,7 @@ against each of those five backgrounds,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
-against `panel`, the background of the area it stands in, `positive`, `satiety-fill` and
+against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `positive`, `satiety-fill` and
 `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their
 track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and
 `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each
@@ -23,8 +23,8 @@ Reading of the sentence:
   six-digit hexadecimal colour `#rrggbb` — a role missing, declared twice or holding anything
   else cannot be shown to keep its pairs, and is flagged;
 - the pairs and thresholds are written out below as the sentence lists them; `text-disabled` is
-  in one of them alone, against `panel` at 2:1, a pair of its own: no threshold of the text roles
-  and no 3:1 holds it, and it is held against no other background;
+  in three of them alone, against `page`, `panel` and `highlight` at 2:1, pairs of its own: no
+  threshold of the text roles and no 3:1 holds it, and it is held against no other background;
 - the pairs of the body row are held at full opacity, the values as the file holds them: the dim
   phase of the alarm's pulse, which D-42 exempts, is no pair, and two zones of the scale are no
   pair either, since a gap in `panel` stands between them (D-42); `positive`, `text-strong` and
@@ -40,7 +40,7 @@ colour pairs (black on white 21, mid grey #808080 on white 3.949 and on black 5.
 white 2.615, a dark grey on black through the linear branch 1.061), made-up token text whose pairs
 all pass, with `text-disabled` at 2.817:1 on every background, above its floor and below 3:1, and
 the marker of the scale in white at 3.949:1 on each zone in mid grey, and made-up token text failing
-each kind of pair, the track's at 1.846:1 on `panel`, a fill of the body row at 1.846:1 on its
+each kind of pair, the track's at 1.846:1 on `panel` and at 1.925:1 on `page` and on `highlight`, a fill of the body row at 1.846:1 on its
 track, a zone and the warming frame at 1.846:1 on `panel`, the marker at 1:1 on a zone and the frame
 of the window at 1.846:1 on `panel` and on `rule-winning` among them, missing a role, a role of the
 body row among them, declaring one only inside a comment, declaring one twice and giving one a value
@@ -77,6 +77,9 @@ TEXT_ROLES = (
 TEXT_THRESHOLD = 4.5
 NON_TEXT_THRESHOLD = 3.0
 TRACK_THRESHOLD = 2.0
+# The backgrounds the track of the bar of practice of a tree stands on: `page` in the content of a
+# tab of Postać, which has no card, `panel`, and `highlight` while the pointer is over its row.
+TRACK_BACKGROUNDS = ("page", "panel", "highlight")
 
 # The body row: the fills of its bars on their track, and the zones of its scale of temperature.
 BODY_ROW_FILLS = ("positive", "satiety-fill", "text-strong")
@@ -101,8 +104,8 @@ PAIRS = tuple(
         ("character", "tile-revealed", NON_TEXT_THRESHOLD),
         ("character", "tile-hidden", NON_TEXT_THRESHOLD),
         ("tile-revealed", "tile-hidden", NON_TEXT_THRESHOLD),
-        ("text-disabled", "panel", TRACK_THRESHOLD),
     ]
+    + [("text-disabled", background, TRACK_THRESHOLD) for background in TRACK_BACKGROUNDS]
     + [(fill, BODY_ROW_TRACK, NON_TEXT_THRESHOLD) for fill in BODY_ROW_FILLS]
     + [(role, "panel", NON_TEXT_THRESHOLD) for role in (*TEMPERATURE_ZONES, "warming-frame")]
     + [("scale-marker", zone, NON_TEXT_THRESHOLD) for zone in TEMPERATURE_ZONES]
@@ -295,6 +298,16 @@ FLAGGED = {
     "the track of the practice bar at 1.846:1 on panel": (
         changed({"text-disabled": "#3a3a3a"}),
         "--text-disabled #3a3a3a on --panel",
+    ),
+    # The content of a tab of Postać stands on no card, so the track touches `page` there.
+    "the track of the practice bar at 1.925:1 on page": (
+        changed({"page": "#2a2a2a"}),
+        "--text-disabled #555555 on --page",
+    ),
+    # The row of a tree takes `highlight` under the pointer, so the track touches it there.
+    "the track of the practice bar at 1.925:1 on highlight": (
+        changed({"highlight": "#2a2a2a"}),
+        "--text-disabled #555555 on --highlight",
     ),
     "a fill of the body row at 1.846:1 on its track": (
         changed({"satiety-fill": "#3a3a3a"}),

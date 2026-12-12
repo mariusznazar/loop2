@@ -1,27 +1,38 @@
 /**
- * The screen Siedziba (D-282, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447, D-184, D-330, D-389):
- * at the top, over the title and the cards, the picture band, a picture of the campfire, the chest and the
- * characters at the camp (`camp.tsx`); under it, under the title „Siedziba”, while the report on earning
- * loops holds a line, the row of its sentence that counts the earning loops, with „Zamknij”; the
- * section „Drużyna”, a card, with its heading, the team's resurrection line under it while the team holds a
- * character, and the grid of the cards of the characters in the order of creation, each with the
- * lines of the report in it, ended by the tile „+ postać” (`team-cards.tsx`); the section
- * „Skrzynka {n}/{cap}”, a card, with the team's chest; and, last on the screen, the folded section of credits
- * of the game's icons „Autorzy grafiki” (D-27). The screen sends nobody and leads to no map: a
- * character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” opens (D-53,
- * D-330). It reads the manual map run, whose character is not in the camp and whose minute its card
- * shows.
+ * The screen Siedziba (D-502, D-282, D-276, D-287, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447,
+ * D-184, D-330, D-389, D-27): at the top, over the title and the tabs, the picture band, a picture of the
+ * campfire, the chest and the characters at the camp (`camp.tsx`); under it the title „Siedziba” with one
+ * sentence under it that says what the place is; while the report on earning loops holds a line, the row
+ * of its sentence that counts the earning loops, with „Zamknij”; the bar of the tabs „Drużyna” and
+ * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
+ * a section in it; and, last on the screen, the link „Autorzy grafiki”, which opens the credits of the
+ * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
+ * resurrection at the right, while the team holds a character, and the grid of the cards of the characters
+ * in the order of creation, each with the lines of the report in it and the button of its state at its
+ * foot, ended by the tile „+ nowa postać” (`team-cards.tsx`); the tab „Skrzynka” holds the bar of how full
+ * the team's chest is and the grid of its item tiles with their details (`chest-grid.tsx`). Both tabs stay
+ * in the page and the one not chosen is hidden, so what stands open in a tab, the tile with its typed name
+ * among it, stays through a change of tab. The screen
+ * sends nobody: a character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” and
+ * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
+ * run, whose character is not in the camp and whose minute its card shows.
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the
  * screen Postać: an element of its own for the page to place, a first render that is synchronous,
- * `update(props)`, `focus()` and `dispose()`. The page calls them from an event handler or the
- * continuation of an answer, never from render or an effect. The screen performs nothing itself:
- * its acts go to the page through `controls`, which turns them into the simulation's calls.
+ * `update(props)`, `focus()`, `enter()`, `leave()` and `dispose()`. The page calls them from an event
+ * handler or the continuation of an answer, never from render or an effect. The screen performs nothing
+ * itself: its acts go to the page through `controls`, which turns them into the simulation's calls.
  * The texts come from the pure functions of `team-lines.ts`, `character-status.ts` and
  * `away-report.ts`, and every name of the game's content from the data. Nothing runs when the module
  * is imported.
+ *
+ * Each entering of Siedziba opens „Drużyna”: the entry tells the screen of an entering with `enter()`,
+ * which the registry's hook `placed` gives it, and of a leaving with `leave()`. A drawing again and the
+ * item „Siedziba” of the bar on Siedziba, which changes no address, are no entering. What stands open in
+ * the content of a tab, over the screen or in it, closes at a change of tab and at a leaving: a content
+ * hands the boundary its way to close with `useClosesWithTab` (`tab-closers.ts`).
  */
-import { useRef } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -36,15 +47,29 @@ import {
 import { statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { Camp } from "./camp.js";
-import { CreditsSection } from "./credits-section.js";
+import { ChestGrid } from "./chest-grid.js";
+import { countedName } from "./counted-name.js";
+import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
+import { CreditsWindow } from "./credits-section.js";
+import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { CharacterCreation, TeamCard } from "./team-cards.js";
-import { chestLines, resurrectionLine } from "./team-lines.js";
+import {
+  createTabClosers,
+  TabClosersContext,
+  useClosesWithTab,
+  type TabClosers,
+} from "./tab-closers.js";
+import { resurrectionPlaque } from "./team-lines.js";
+
+// The closers of the boundary stand in `tab-closers.ts`, so that the contents of the tabs take them from
+// there; the screen gives them on, as it always has, to those that import them from it.
+export { createTabClosers, useClosesWithTab, type TabClosers };
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type HeadquartersProps = {
   /** The game state the screen draws. */
   state: GameState;
-  /** The real moment of the clock's last reading, at which the resurrection lines are drawn. */
+  /** The real moment of the clock's last reading, at which the plaque of the resurrection is drawn. */
   nowMs: number;
 };
 
@@ -75,9 +100,95 @@ export type Headquarters = {
   update(props: HeadquartersProps): void;
   /** Moves keyboard focus to the screen's element. */
   focus(): void;
+  /**
+   * The player enters Siedziba, from another screen by a change of address: the tab „Drużyna” opens. A
+   * drawing again and the item „Siedziba” of the bar on Siedziba are no entering.
+   */
+  enter(): void;
+  /** The player leaves Siedziba: what stands open in the tabs, and the window „Autorzy grafiki”, close. */
+  leave(): void;
   /** Unmounts the screen and takes it out of the page. */
   dispose(): void;
 };
+
+/** The tabs of the screen; one is chosen at a time. */
+type TabKey = "team" | "chest";
+
+/** What the screen holds outside React: the chosen tab, and the closers of what stands open in the tabs. */
+export type Session = {
+  closers: TabClosers;
+  tab: () => TabKey;
+  subscribe: (listener: () => void) => () => void;
+  /** The player picks a tab: a pick of another tab closes what stands open. */
+  pick: (next: TabKey) => void;
+  enter: () => void;
+  leave: () => void;
+};
+
+export function createSession(): Session {
+  const closers = createTabClosers();
+  const listeners = new Set<() => void>();
+  let tab: TabKey = "team";
+  function show(next: TabKey): void {
+    if (next === tab) return;
+    tab = next;
+    for (const listener of [...listeners]) listener();
+  }
+  return {
+    closers,
+    tab: () => tab,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    pick(next) {
+      if (next === tab) return;
+      closers.closeAll();
+      show(next);
+    },
+    enter() {
+      closers.closeAll();
+      show("team");
+    },
+    leave() {
+      closers.closeAll();
+    },
+  };
+}
+
+/**
+ * The plaque of the team's resurrection, at the right at the top of the tab „Drużyna” (D-217). Its
+ * explanation lies over the screen, so it closes with the tab and at a leaving (D-502): the closer draws
+ * the plaque anew under a new key, which takes its explanation down, since the plaque keeps whether it
+ * stands open to itself.
+ */
+function TeamPlaque({ team, nowMs }: { team: Team; nowMs: number }) {
+  const [round, setRound] = useState(0);
+  useClosesWithTab(() => {
+    setRound((now) => now + 1);
+  });
+  return (
+    <div className="team-plaque">
+      <ResurrectionPlaque key={round} team={team} nowMs={nowMs} />
+    </div>
+  );
+}
+
+/** The one sentence under the title that says what the place is (D-502). */
+const TITLE_SENTENCE =
+  "Tu wraca drużyna: postacie wyruszają stąd na wyprawy, a to, co przyniosą, trafia do skrzynki.";
+
+/** The count under the name of the tab „Drużyna”: „1 postać”, „2 postacie”, „5 postaci”, „0 postaci” (D-502). */
+function teamCounter(count: number): string {
+  const noun = countedName(count, {
+    one: "postać",
+    few: "postacie",
+    many: "postaci",
+  });
+  return `${count} ${noun}`;
+}
 
 type ReportProps = {
   state: Pick<GameState, "awayReport" | "team">;
@@ -86,7 +197,7 @@ type ReportProps = {
 };
 
 /**
- * The row of the report on earning loops above „Drużyna” (D-246): the sentence that counts the earning
+ * The row of the report on earning loops above the tabs (D-246): the sentence that counts the earning
  * loops, in `danger` where one stopped and in `positive` otherwise, „Skrzynka jest pełna.” in `warning`
  * where the chest is full, and one button „Zamknij” that closes the whole report; the lines of the
  * report stand in the cards of their characters. The row stays in the page, hidden and empty, while
@@ -122,93 +233,151 @@ function AwayReport({ state, onClose, sectionRef }: ReportProps) {
 }
 
 /**
- * The screen: the picture band over the rest, and under it the title, the report, the team with the
- * creation of a character, the chest, and the folded section of credits last.
+ * The link „Autorzy grafiki”, the last thing of the screen: a secondary action, a button that has no address,
+ * which opens the credits in a window over the screen and toggles it. The window closes with the tab and at
+ * a leaving as the content of a tab does.
+ */
+function CreditsLink() {
+  const link = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  useClosesWithTab(() => {
+    setOpen(false);
+  });
+  return (
+    <div className="headquarters-credits">
+      <ReactButton
+        kind="secondary"
+        text="Autorzy grafiki"
+        expanded={open}
+        buttonRef={link}
+        onClick={() => {
+          // The window had the focus, which goes with it; a browser that gives a clicked button no focus
+          // would leave it on the page.
+          if (open) link.current?.focus();
+          setOpen(!open);
+        }}
+      />
+      {open ? (
+        <CreditsWindow
+          opener={link}
+          onClose={() => {
+            setOpen(false);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The screen: the picture band over the rest, and under it the title with its sentence, the report, the
+ * bar of tabs with the cards of the team and of the chest, one of them shown, and the link of the credits
+ * last.
  */
 function HeadquartersView({
   controls,
   props,
+  session,
 }: {
   controls: HeadquartersControls;
   props: HeadquartersProps;
+  session: Session;
 }) {
   const { state, nowMs } = props;
   const reportSection = useRef<HTMLElement>(null);
-  const teamHeading = useRef<HTMLHeadingElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const tab = useSyncExternalStore(session.subscribe, session.tab);
 
-  // „Zamknij” leaves the page with the report, and the focus goes to the heading of the section that
-  // takes its place, so the next key press reaches the team's first control, not the page's body.
+  // The focus goes to the chosen tab where what held it is gone, so the next key press reaches the tabs,
+  // not the page's body.
+  function focusChosenTab(): void {
+    body.current
+      ?.querySelector<HTMLElement>('.tabs [aria-pressed="true"]')
+      ?.focus();
+  }
+
+  // „Zamknij” leaves the page with the report, and the focus goes to the chosen tab, since the heading of a
+  // section that took it is no longer in the tab.
   function closeReport(): void {
     controls.closeReport();
-    if (reportSection.current?.hidden === true) teamHeading.current?.focus();
+    if (reportSection.current?.hidden === true) focusChosenTab();
   }
 
   const chest = state.team.chest;
-  const lines = chestLines(chest, state.team.chestPieces);
   const characters = state.team.characters;
-  const resurrection = resurrectionLine(state.team, nowMs);
+  const tabs: Tab<TabKey>[] = [
+    {
+      key: "team",
+      text: "Drużyna",
+      counter: { text: teamCounter(characters.length) },
+    },
+    {
+      key: "chest",
+      text: "Skrzynka",
+      counter: {
+        text: `${pieceCount(chest.pieces)} / ${BALANCE.chestCapacity}`,
+      },
+    },
+  ];
   return (
-    <>
+    <TabClosersContext.Provider value={session.closers}>
       <Camp state={state} />
       <div className="headquarters card-stack">
-        <h2>Siedziba</h2>
+        <div className="headquarters-title">
+          <h2>Siedziba</h2>
+          <p className="headquarters-lead">{TITLE_SENTENCE}</p>
+        </div>
         <AwayReport
           state={state}
           onClose={closeReport}
           sectionRef={reportSection}
         />
-        <section className="headquarters-section card">
-          <h3 ref={teamHeading} className="section-heading" tabIndex={-1}>
-            Drużyna
-          </h3>
-          {characters.length === 0 ? (
-            <p className="headquarters-empty">
-              Drużyna nie ma jeszcze postaci.
-            </p>
-          ) : (
-            <p
-              className={
-                resurrection.danger
-                  ? "team-resurrection danger"
-                  : "team-resurrection"
-              }
+        <div className="headquarters-body" ref={body}>
+          <div className="headquarters-tabs card-stack">
+            <ReactTabBar tabs={tabs} chosen={tab} onPick={session.pick} />
+            <section
+              className="headquarters-section headquarters-team card card-stack"
+              hidden={tab !== "team"}
             >
-              {resurrection.text}
-            </p>
-          )}
-          <ul className="team-list">
-            {characters.map((character) => (
-              <TeamCard
-                key={character.id}
-                character={character}
-                state={state}
-                onStop={controls.stop}
-                onTake={controls.takePractice}
+              {characters.length === 0 ? (
+                <p className="headquarters-empty">
+                  Drużyna nie ma jeszcze postaci.
+                </p>
+              ) : (
+                <TeamPlaque team={state.team} nowMs={nowMs} />
+              )}
+              <ul className="team-list card-stack">
+                {characters.map((character) => (
+                  <TeamCard
+                    key={character.id}
+                    character={character}
+                    state={state}
+                    onStop={controls.stop}
+                    onTake={controls.takePractice}
+                  />
+                ))}
+                <CharacterCreation
+                  key="creation"
+                  emptyTeam={characters.length === 0}
+                  onCreate={controls.create}
+                />
+              </ul>
+            </section>
+            <section
+              className="headquarters-section headquarters-chest card"
+              hidden={tab !== "chest"}
+            >
+              <ChestGrid
+                chest={chest}
+                pieces={state.team.chestPieces}
+                focusTab={focusChosenTab}
               />
-            ))}
-            <CharacterCreation
-              key="creation"
-              emptyTeam={characters.length === 0}
-              onCreate={controls.create}
-            />
-          </ul>
-        </section>
-        <section className="headquarters-section card">
-          <h3 className="section-heading">{`Skrzynka ${pieceCount(chest.pieces)}/${BALANCE.chestCapacity}`}</h3>
-          {lines.length === 0 ? (
-            <p className="headquarters-empty">Skrzynka jest pusta.</p>
-          ) : (
-            <ul className="chest-list">
-              {lines.map((line, index) => (
-                // Two pieces of one kind with the same numbers give the same line, so the place keys it.
-                <li key={index}>{line}</li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <CreditsSection />
+            </section>
+          </div>
+          <CreditsLink />
+        </div>
       </div>
-    </>
+    </TabClosersContext.Provider>
   );
 }
 
@@ -222,7 +391,8 @@ type Drawn = {
   loops: GameState["loops"];
   stoppedLoops: GameState["stoppedLoops"];
   awayReport: GameState["awayReport"];
-  resurrection: string;
+  /** The plaque of the resurrection with its explanation, as the moment gives it. */
+  plaque: string;
 };
 
 function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
@@ -234,7 +404,7 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     loops: state.loops,
     stoppedLoops: state.stoppedLoops,
     awayReport: state.awayReport,
-    resurrection: JSON.stringify(resurrectionLine(state.team, nowMs)),
+    plaque: JSON.stringify(resurrectionPlaque(state.team, nowMs)),
   };
 }
 
@@ -246,7 +416,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
     one.awayReport === other.awayReport &&
-    one.resurrection === other.resurrection
+    one.plaque === other.plaque
   );
 }
 
@@ -256,7 +426,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the line of the resurrection, nor the line of the manual map run its card shows, draws
+ * nor the plaque of the resurrection, nor the line of the manual map run its card shows, draws
  * nothing, so a reading of the clock within a game minute costs the screen nothing. The element takes focus when the page gives it, and stands outside the keyboard's
  * order otherwise.
  */
@@ -265,6 +435,7 @@ export function createHeadquarters(options: HeadquartersOptions): Headquarters {
   element.className = "headquarters-host";
   element.tabIndex = -1;
   const root = createRoot(element);
+  const session = createSession();
   let disposed = false;
   let drawn: Drawn | null = null;
   function draw(props: HeadquartersProps): void {
@@ -273,7 +444,11 @@ export function createHeadquarters(options: HeadquartersOptions): Headquarters {
     drawn = next;
     flushSync(() => {
       root.render(
-        <HeadquartersView controls={options.controls} props={props} />,
+        <HeadquartersView
+          controls={options.controls}
+          props={props}
+          session={session}
+        />,
       );
     });
   }
@@ -285,6 +460,12 @@ export function createHeadquarters(options: HeadquartersOptions): Headquarters {
     },
     focus(): void {
       element.focus();
+    },
+    enter(): void {
+      if (!disposed) flushSync(() => session.enter());
+    },
+    leave(): void {
+      if (!disposed) flushSync(() => session.leave());
     },
     dispose(): void {
       disposed = true;

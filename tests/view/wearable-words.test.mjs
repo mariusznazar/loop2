@@ -1,5 +1,5 @@
 // The words of the pieces a character wears (D-461, D-475, D-471): clothing and the shield read by their
-// own numbers and wear on the screen Postać and in the chest list of Siedziba, on jsdom through
+// own numbers and wear on the screen Postać and in the tiles of the chest of Siedziba, on jsdom through
 // tests/view/page-document.mjs (D-264). A weapon's words are the ones gear-lines.test.mjs and
 // character-gear.test.mjs hold. Where the lines and cells stand on the page, how they wrap and how they
 // look is the browser check's (D-88).
@@ -123,7 +123,9 @@ const TILE_AT = {
 };
 const tile = (root, slot) => everyTile(root)[TILE_AT[slot]];
 const wearLines = (root) =>
-  all(root, ".character-gear-wear").map((line) => line.textContent);
+  all(root, ".character-gear-wear").map(
+    (line) => line.querySelector(".character-gear-wear-words").textContent,
+  );
 const headingOf = (root) =>
   root.querySelector(".character-gear-pick-heading")?.textContent;
 const cellNames = (root) =>
@@ -160,9 +162,11 @@ test("the noun of the damage a shield takes off is declined by its number", () =
   assert.equal(taking(22), words("zdejmuje 22 obrażenia"));
 });
 
+// Changed with D-287, whose wording says that no section heading stands inside the tab „Wyposażenie”: the
+// content of the tab no longer opens with the heading of the section.
 // Catches a screen that keeps the line of the main hand alone, lines in the order of the tiles on the
 // page (the head first) or of the pieces, and a line placed below the pick.
-test("under the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
+test("beside the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(DRESSED));
     const expected = [
@@ -174,15 +178,17 @@ test("under the tiles stands a line for each held piece, the main hand first, th
     ];
     assert.deepEqual(wearLines(page.root), expected);
     await press(tile(page.root, "head"));
-    const section = page.root.querySelector(".character-screen-gear");
+    const side = page.root.querySelector(
+      ".character-screen-gear .character-gear-side",
+    );
     assert.deepEqual(
-      [...section.children].map((child) => child.className.split(" ")[0]),
+      [...side.children].map((child) => child.className.split(" ")[0]),
       [
-        "section-heading",
-        "character-gear-body",
+        "character-gear-explain",
         ...expected.map(() => "character-gear-wear"),
         "character-gear-pick",
       ],
+      "the second column holds the sentence, the lines and the pick, in this order (To do 10)",
     );
   });
 });
@@ -206,7 +212,7 @@ test("a stick in the hand keeps its line before the cap's, and a slot with nothi
 
 // Catches the lines tied to the weapon in the main hand, so that a character whose hand is empty reads
 // nothing of what it wears.
-test("a character with an empty main hand and a shield in the second hand reads the shield's line under the tiles", async () => {
+test("a character with an empty main hand and a shield in the second hand reads the shield's line beside the tiles", async () => {
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(wearing({ secondHand: SHIELD })));
     assert.deepEqual(wearLines(page.root), [SHIELD_WORDS]);
@@ -286,10 +292,10 @@ test("the header of the pick of a held slot reads „{miejsce}: {words}”, and 
   });
 });
 
-// Catches a chest list that words a cap, a tunic or a shield as a weapon, that orders the kinds by the
-// order the pieces came, or that orders the two tunics against it.
-test("the chest list of Siedziba names a cap, two tunics and a shield with their words, the kinds in the order of the data and the tunics in the order they came", async () => {
-  // decision: D-475 "The chest list of Siedziba under the heading of D-184 names each piece of a kind kept piece by piece on a line of its own, with its numbers, in the order the pieces came into the chest, and a counted item as one kind with its count."
+// Catches a tile of the chest that words a cap, a tunic or a shield as a weapon, that orders the kinds by
+// the order the pieces came, or that orders the two tunics against it.
+test("the tiles of the chest of Siedziba name a cap, two tunics and a shield with their words, the kinds in the order of the data and the tunics in the order they came", async () => {
+  // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   await withPage(async (page) => {
     const state = stateWith(
       {},
@@ -311,7 +317,9 @@ test("the chest list of Siedziba names a cap, two tunics and a shield with their
       page.root.append(screen.element);
     });
     assert.deepEqual(
-      all(page.root, ".chest-list li").map((item) => item.textContent),
+      all(page.root, ".chest-grid > li > button").map((tile) =>
+        tile.getAttribute("aria-label"),
+      ),
       ["patyk: 3", CAP_WORDS, SECOND_TUNIC_WORDS, TUNIC_WORDS, SHIELD_WORDS],
     );
   });

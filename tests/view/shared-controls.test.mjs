@@ -145,9 +145,9 @@ const KIND_CASES = [
   },
   {
     name: "a dashed button",
-    // decision: D-44 "The screens build the closed „+ postać” at the end of the cards of the team on Siedziba from the shared controls as well: a button of a kind of its own, the dashed button"
+    // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
     kind: "dashed",
-    text: "+ postać",
+    text: "+ nowa postać",
     expectedClass: "button dashed",
   },
   {
@@ -1033,7 +1033,7 @@ const TILE_EMPTY = { slotName: "Ręka główna" };
 // piece's name, or that shows the piece's name as text beside its icon, which the tile leaves to the
 // reader of the screen.
 test("a tile with an item's icon draws the icon as a mask of its file, hidden from a reader of the screen, and names the button by the item's name", async () => {
-  // decision: D-44 "The screens build the tile of a slot of the gear (D-461) from the shared controls as well: a square button that carries the icon of the piece its slot holds, or the pale name of the slot where it holds none, and that is selected in its group while the pick of the slot stands open under it."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document }) => {
     const tile = drawnElement(
       await drawn(
@@ -1062,7 +1062,7 @@ test("a tile with an item's icon draws the icon as a mask of its file, hidden fr
 // Breaks: a tile of an empty slot that shows an icon, or whose name stays out of its text, which is
 // then no name for a reader of the screen; one that sets an aria-label of its own over the text.
 test("a tile of an empty slot shows the slot's name as its text, with no icon and no label of its own", async () => {
-  // decision: D-44 "The screens build the tile of a slot of the gear (D-461) from the shared controls as well: a square button that carries the icon of the piece its slot holds, or the pale name of the slot where it holds none, and that is selected in its group while the pick of the slot stands open under it."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document }) => {
     const tile = drawnElement(
       await drawn(
@@ -1085,7 +1085,7 @@ test("a tile of an empty slot shows the slot's name as its text, with no icon an
 // Breaks: a tile that says nothing of selection, one that marks the chosen tile by the class alone
 // with no aria-pressed, or one that marks its neighbour too.
 test("a tile chosen in its group carries the class selected and aria-pressed true, one not chosen aria-pressed false, and one of no group none", async () => {
-  // decision: D-44 "The screens build the tile of a slot of the gear (D-461) from the shared controls as well: a square button that carries the icon of the piece its slot holds, or the pale name of the slot where it holds none, and that is selected in its group while the pick of the slot stands open under it."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document }) => {
     const chosen = drawnElement(
       await drawn(
@@ -1164,7 +1164,7 @@ test("a click on a tile reaches the screen's handler, and a disabled tile gives 
 // `highlight` under the pointer; a tile without a frame in `control-border` at rest; one that is
 // not square.
 test("the stylesheets draw a tile square with its icon in text-strong and its pale name in text-label, a chosen one with the frame in selected, a disabled one in text-disabled", async () => {
-  // decision: D-44 "The screens build the tile of a slot of the gear (D-461) from the shared controls as well: a square button that carries the icon of the piece its slot holds, or the pale name of the slot where it holds none, and that is selected in its group while the pick of the slot stands open under it."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
@@ -1251,7 +1251,7 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
 // text not in the middle or in another role than `text`, or one that takes no `highlight` under the
 // pointer, or takes a lighter frame or text there as loop's tile does (D-44).
 test("the stylesheets draw a dashed button with a dashed frame in control-border, its text in text in the middle, and the background highlight under the pointer with frame and text unchanged", async () => {
-  // decision: D-44 "The screens build the closed „+ postać” at the end of the cards of the team on Siedziba from the shared controls as well: a button of a kind of its own, the dashed button, with a dashed frame in `control-border` and its text in the middle, which takes the background `highlight` under the pointer with its frame and the role of its text unchanged."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
@@ -1261,7 +1261,7 @@ test("the stylesheets draw a dashed button with a dashed frame in control-border
     const dashed = drawnElement(
       await drawn(
         document,
-        createElement(ReactButton, { text: "+ postać", kind: "dashed" }),
+        createElement(ReactButton, { text: "+ nowa postać", kind: "dashed" }),
       ),
     );
     const look = () => ({
@@ -2124,6 +2124,21 @@ test("a pick cell chosen carries the class selected and aria-pressed true", asyn
   });
 });
 
+// Breaks: a pick cell that takes a fill of its own wherever it stands, which a place cannot take back, or
+// one that ignores the fill its place gives (`--pick-cell-fill`, the gear pick of Postać gives `panel`).
+test("a pick cell reads the fill its place gives and is see-through where the place gives none", async () => {
+  await withStyledPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(document, createElement(ReactPickCell, { text: PICK_TEXT })),
+    );
+    assert.equal(
+      resolved(document, cell, ["background"]),
+      "var(--pick-cell-fill, transparent)",
+    );
+    assert.equal(resolved(document, cell, ["--pick-cell-fill"]), null);
+  });
+});
+
 test("a greyed pick cell is aria-disabled, not disabled, and shows its reason inside it", async () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   await withPage(async ({ document }) => {
@@ -2404,7 +2419,7 @@ test("the stylesheets draw a chosen greyed pick cell with its dashed frame in se
       frame: "var(--selected)",
       line: "dashed",
       name: "var(--text-disabled)",
-      background: "transparent",
+      background: "var(--pick-cell-fill, transparent)",
     };
     assert.deepEqual(look(chosen), expected, "chosen and greyed");
     assert.deepEqual(
@@ -3635,6 +3650,36 @@ test("a tab of the bar is higher than a button, lower in a dense place, and hold
   }
 });
 
+// Breaks: a tab whose side padding is the plain button's and not the place's (`--tab-padding-inline`
+// of the bar, which a screen sets from its mockup), a bar whose tabs keep their natural width in the
+// phone layout instead of sharing the bar in equal parts, and a tab in the phone layout that may shrink
+// below its own text, so that a bar whose tabs do not fit cuts a name instead of scrolling.
+test("a tab takes the side padding its place gives the bar, 16 px where it gives none, and in the phone layout the tabs share the bar in equal parts that never shrink below a tab's own text", async () => {
+  await withStyledBar({}, ({ tab, read }) => {
+    assert.equal(
+      read(tab, "padding-inline"),
+      "var(--tab-padding-inline, var(--space-l))",
+    );
+    assert.equal(read(tab, "flex"), "0 0 auto", "the natural width");
+    assert.equal(read(tab, "flex", [PHONE]), "1 0 0%", "an equal part");
+    assert.equal(
+      read(tab, "min-width", [PHONE]),
+      "max-content",
+      "never below its own text",
+    );
+  });
+  // The parts are parts of the bar: no gap between them, and the room kept for the ring of focus
+  // reaches out of the bar, so the tabs of the container fill the bar's width.
+  await withStyledBar({}, ({ scroller, read }) => {
+    assert.equal(read(scroller, "gap"), "var(--space-s)");
+    assert.ok(["0", "0px"].includes(read(scroller, "gap", [PHONE])), "no gap");
+    assert.equal(
+      read(scroller, "margin-inline", [PHONE]),
+      "calc(-1 * var(--space-xs))",
+    );
+  });
+});
+
 // Breaks: a fade that takes the click or the touch meant for the tab under it, one of another width,
 // and a scroll that glides though the system asks for less motion.
 test("a fade of the bar is --tab-fade-width wide at its edge and takes no pointer, and the bar glides only where no less motion is asked for", async () => {
@@ -3652,3 +3697,378 @@ test("a fade of the bar is --tab-fade-width wide at its edge and takes no pointe
     assert.equal(read(scroller, "scroll-behavior", [MOTION]), "smooth");
   });
 });
+
+// --- the item tile, the explanation button and the variants of this slice (D-44, D-217, D-503) ---
+
+const ITEM_TILE_PROPS = { icon: "stick", title: "Patyk", label: "Patyk: 3" };
+
+// Breaks: an item tile whose icon is not a mask of its file, whose count is not in an element of its
+// own, whose title or accessible name is not the screen's, or that says nothing of its open details.
+test("an item tile draws its icon as a mask of its file, its count in an element of its own, its title and its name, and says whether its details stand open", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  await withPage(async ({ document }) => {
+    const tile = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "item-tile",
+          ...ITEM_TILE_PROPS,
+          count: "3",
+          expanded: true,
+        }),
+      ),
+    );
+    assert.equal(tile.nodeName, "BUTTON");
+    assert.deepEqual(attributesOf(tile), {
+      type: "button",
+      class: "button item-tile",
+      title: "Patyk",
+      "aria-label": "Patyk: 3",
+      "aria-expanded": "true",
+    });
+    assert.equal(tile.children.length, 2, "the icon and the count");
+    const icon = tile.children[0];
+    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("aria-hidden"), "true");
+    assert.equal(
+      icon.style.getPropertyValue("--icon"),
+      'url("/icons/stick.svg")',
+    );
+    const count = tile.children[1];
+    assert.equal(count.getAttribute("class"), "item-count");
+    assert.equal(count.textContent, "3");
+
+    const piece = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, { kind: "item-tile", ...ITEM_TILE_PROPS }),
+      ),
+    );
+    assert.deepEqual(attributesOf(piece), {
+      type: "button",
+      class: "button item-tile",
+      title: "Patyk",
+      "aria-label": "Patyk: 3",
+    });
+    assert.equal(piece.children.length, 1, "a piece carries no count");
+  });
+});
+
+// Breaks: an item tile not 56 px square in the computer layout, one not on the standing `highlight`,
+// one whose frame changes under the pointer, one framed in another colour or width while its details
+// stand open, a count in another role or size, or one that in the phone layout is not the width of its
+// column.
+test("the stylesheets draw an item tile 56 px square on highlight with its frame in control-border, unchanged under the pointer, framed 2 px in accent while its details stand open, its count in text-strong at 11 px", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list"
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  await withStyledPage(async ({ document, button }) => {
+    const tile = await button({
+      kind: "item-tile",
+      ...ITEM_TILE_PROPS,
+      count: "3",
+    });
+    const icon = tile.querySelector(".icon-mask");
+    const count = tile.querySelector(".item-count");
+    assert.equal(resolved(document, tile, ["width"]), "var(--item-tile-size)");
+    assert.equal(
+      resolved(document, tile, ["border-radius"]),
+      "var(--radius-item-tile)",
+    );
+    assert.equal(
+      lastDeclared(document, tile, "background-color", "background"),
+      "var(--highlight)",
+      "the standing background",
+    );
+    assert.equal(
+      lastDeclared(document, tile, "border-color", "border"),
+      BASE_FRAME,
+    );
+    tile.classList.add("is-hovered");
+    assert.equal(
+      lastDeclared(document, tile, "background-color", "background"),
+      "var(--highlight)",
+      "no change of background under the pointer",
+    );
+    assert.equal(
+      lastDeclared(document, tile, "border-color", "border"),
+      BASE_FRAME,
+      "no change of frame under the pointer",
+    );
+    tile.classList.remove("is-hovered");
+    tile.setAttribute("aria-expanded", "true");
+    assert.equal(
+      lastDeclared(document, tile, "border-color"),
+      "var(--accent)",
+      "the frame while the details stand open",
+    );
+    assert.equal(
+      resolved(document, tile, ["border-width"]),
+      "var(--bar-width)",
+    );
+    assert.equal(
+      resolved(document, icon, ["width"]),
+      "var(--item-tile-icon-size)",
+    );
+    assert.equal(
+      resolved(document, count, ["font-size"]),
+      "var(--font-size-count)",
+    );
+    assert.equal(resolved(document, count, ["color"]), "var(--text-strong)");
+    assert.equal(
+      resolved(document, count, ["right"]),
+      "var(--space-xs)",
+      "4 px from the right edge, as the mockup draws it (siedziba.html line 120)",
+    );
+    assert.equal(
+      resolved(document, count, ["bottom"]),
+      "var(--space-2xs)",
+      "2 px from the bottom, as the mockup draws it (siedziba.html line 120)",
+    );
+    assert.equal(
+      resolved(document, tile, ["width"], [PHONE]),
+      "100%",
+      "the width of its column in the phone layout",
+    );
+    assert.equal(
+      resolved(document, tile, ["min-height"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+    const locked = await button({
+      kind: "item-tile",
+      ...ITEM_TILE_PROPS,
+      count: "3",
+      disabled: true,
+    });
+    assert.equal(
+      resolved(document, locked, ["color"]),
+      "var(--text-disabled)",
+      "a disabled item tile",
+    );
+    assert.equal(
+      resolved(document, locked.querySelector(".item-count"), ["color"]),
+      "var(--text-disabled)",
+      "a disabled count",
+    );
+  });
+});
+
+// Breaks: a sign the reader of the screen hears, or the sign part of the name of the button; a pill with
+// square ends; a text not at the small size; a background or frame that changes under the pointer or
+// while the explanation stands open; a danger text in another colour, or a plain text in danger.
+test("an explanation button is a pill of text with its sign after the text hidden from the reader, named by its text alone, with the frame of a plain button, and says whether its explanation stands open", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  await withPage(async ({ document }) => {
+    const plaque = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "explain",
+          text: "♥ Wskrzeszenia 3 z 3",
+          expanded: true,
+        }),
+      ),
+    );
+    assert.equal(plaque.nodeName, "BUTTON");
+    assert.deepEqual(attributesOf(plaque), {
+      type: "button",
+      class: "button explain",
+      "aria-expanded": "true",
+    });
+    assert.equal(
+      plaque.textContent,
+      "♥ Wskrzeszenia 3 z 3 ⓘ",
+      "the sign after the text",
+    );
+    const sign = plaque.querySelector(".explain-sign");
+    assert.equal(sign.getAttribute("aria-hidden"), "true");
+    assert.equal(sign.textContent, " ⓘ");
+
+    const danger = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "explain",
+          text: "♥ Wskrzeszenia 0 z 3",
+          danger: true,
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(danger), {
+      type: "button",
+      class: "button explain danger",
+    });
+  });
+});
+
+// Breaks: a pill with square ends or other padding; a text not at the small size; a background or frame
+// that changes under the pointer or while the explanation stands open; the sign's text in another
+// colour; a danger text not in `danger`; a height in the phone layout under 48 px.
+test("the stylesheets draw the explanation button as a pill of padding 2 px and 10 px, at the small size, on highlight, unchanged under the pointer and while open, with its text in text or danger, 48 px high in the phone layout", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  await withStyledPage(async ({ document, button }) => {
+    const plaque = await button({
+      kind: "explain",
+      text: "♥ Wskrzeszenia 3 z 3",
+    });
+    assert.equal(
+      resolved(document, plaque, ["border-radius"]),
+      "var(--radius-pill)",
+    );
+    assert.equal(
+      resolved(document, plaque, ["padding"]),
+      "var(--explain-padding-block) var(--explain-padding-inline)",
+    );
+    assert.equal(
+      resolved(document, plaque, ["font-size"]),
+      "var(--font-size-detail)",
+    );
+    assert.equal(resolved(document, plaque, ["color"]), "var(--text)");
+    assert.equal(
+      resolved(document, plaque, ["min-height"]),
+      "0px",
+      "no least height in the computer layout: the mockup's 32 px stands in the phone layout only",
+    );
+    assert.equal(
+      resolved(document, plaque, ["min-height"], [PHONE]),
+      "var(--touch-target-min)",
+    );
+    assert.equal(
+      lastDeclared(document, plaque, "background-color", "background"),
+      "var(--highlight)",
+    );
+    plaque.classList.add("is-hovered");
+    assert.equal(
+      lastDeclared(document, plaque, "background-color", "background"),
+      "var(--highlight)",
+      "no change of background under the pointer",
+    );
+    assert.equal(
+      lastDeclared(document, plaque, "border-color", "border"),
+      BASE_FRAME,
+    );
+    plaque.classList.remove("is-hovered");
+    plaque.setAttribute("aria-expanded", "true");
+    assert.equal(
+      lastDeclared(document, plaque, "border-color", "border"),
+      BASE_FRAME,
+      "no accent while open",
+    );
+    assert.equal(
+      lastDeclared(document, plaque, "background-color", "background"),
+      "var(--highlight)",
+      "no change of background while open",
+    );
+    const danger = await button({
+      kind: "explain",
+      text: "♥ Wskrzeszenia 0 z 3",
+      danger: true,
+    });
+    assert.equal(resolved(document, danger, ["color"]), "var(--danger)");
+    const locked = await button({
+      kind: "explain",
+      text: "♥ Wskrzeszenia 3 z 3",
+      disabled: true,
+    });
+    assert.equal(
+      resolved(document, locked, ["color"]),
+      "var(--text-disabled)",
+      "a disabled explanation button",
+    );
+  });
+});
+
+// Breaks: a dashed button of the variant tall that is shorter than 150 px in the computer layout or than
+// 56 px in the phone layout, or a variant that the rule does not draw for the dashed button.
+test("a dashed button of the variant tall is at least 150 px high, and 56 px high in the phone layout", async () => {
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  await withStyledPage(async ({ document, button }) => {
+    const tall = await button({
+      text: "+ nowa postać",
+      kind: "dashed",
+      variant: "tall",
+    });
+    assert.deepEqual(attributesOf(tall), {
+      type: "button",
+      class: "button dashed tall",
+    });
+    assert.equal(
+      resolved(document, tall, ["min-height"]),
+      "var(--dashed-tall-height)",
+    );
+    assert.equal(
+      resolved(document, tall, ["min-height"], [PHONE]),
+      "var(--dashed-tall-height-phone)",
+    );
+  });
+});
+
+// Breaks: a tile of a slot not 64 px square with its icon 34 px and its pale name 12 px, or one whose
+// background or frame changes under the pointer, which the tile keeps on `highlight` at rest.
+test("a tile of a slot of the variant slot is 64 px square with its icon 34 px and its pale name at 12 px, on highlight, unchanged under the pointer", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
+  await withStyledPage(async ({ document, button }) => {
+    const slot = await button({
+      kind: "tile",
+      tile: TILE_WITH_ICON,
+      variant: "slot",
+    });
+    assert.deepEqual(attributesOf(slot), {
+      type: "button",
+      class: "button tile slot",
+      "aria-label": "Patyk",
+    });
+    assert.equal(resolved(document, slot, ["width"]), "var(--slot-tile-size)");
+    assert.equal(
+      resolved(document, slot.querySelector(".icon-mask"), ["width"]),
+      "var(--slot-tile-icon-size)",
+    );
+    const empty = await button({
+      kind: "tile",
+      tile: TILE_EMPTY,
+      variant: "slot",
+    });
+    assert.equal(
+      resolved(document, empty.querySelector(".tile-slot-name"), ["font-size"]),
+      "var(--font-size-tile-name)",
+    );
+    assert.equal(
+      lastDeclared(document, slot, "background-color", "background"),
+      "var(--highlight)",
+      "the standing background",
+    );
+    slot.classList.add("is-hovered");
+    assert.equal(
+      lastDeclared(document, slot, "background-color", "background"),
+      "var(--highlight)",
+      "no change of background under the pointer",
+    );
+    assert.equal(
+      lastDeclared(document, slot, "border-color", "border"),
+      BASE_FRAME,
+    );
+  });
+});
+
+// Breaks: the rule that clears the background under the pointer on a device that cannot hover reaching
+// a control that stands on `highlight` at rest, so the last tapped tile, item tile or explanation button
+// turns transparent, which the styleguide does not allow (a thing set apart keeps its background).
+for (const [name, props] of [
+  ["a tile of a slot", { kind: "tile", tile: TILE_EMPTY }],
+  ["an item tile", { kind: "item-tile", ...ITEM_TILE_PROPS, count: "3" }],
+  ["an explanation button", { kind: "explain", text: "♥ Wskrzeszenia 3 z 3" }],
+]) {
+  test(`on a device whose pointer cannot hover ${name} keeps its standing highlight under the pointer`, async () => {
+    // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card"
+    await withStyledPage(async ({ document, button }) => {
+      const control = await button(props);
+      control.classList.add("is-hovered");
+      assert.equal(
+        lookOf(document, control, [PHONE, TOUCH]).fill,
+        "var(--highlight)",
+      );
+    });
+  });
+}

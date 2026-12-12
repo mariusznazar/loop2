@@ -372,7 +372,7 @@ test("the section credits the extinguished campfire's icon, by Delapouite, right
 });
 
 test("the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const bandageAt = ITEM_ICONS.findIndex(
     (item) => item.icon === "first-aid-kit",
@@ -389,7 +389,7 @@ test("the section credits the bandage's icon, the first aid kit by Delapouite, a
 });
 
 test("the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz”", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
     ACTIONS_AT + ACTION_ICONS.findIndex((a) => a.name === "Opatrz, Ucisk");
@@ -426,7 +426,7 @@ test("the section credits the actions' icons after the two campfires', one line 
 });
 
 test("the section credits the wolf's icon, by Lorc, after the actions' icons and before the bear's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length;
   assert.equal(
@@ -441,7 +441,7 @@ test("the section credits the wolf's icon, by Lorc, after the actions' icons and
 });
 
 test("the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 1;
   assert.equal(
@@ -456,7 +456,7 @@ test("the section credits the bear's icon, by Delapouite, after the wolf's and b
 });
 
 test("the section credits the fox's icon, by Lorc, after the bear's and before the archetype's", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 2;
@@ -480,7 +480,7 @@ test("the fox's data names the icon file fox-head.svg and its title on game-icon
 });
 
 test("the section credits the elemental mage's icon, the cultist by Lorc, after the creatures' and before the icons of the interface", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + CREATURE_ICONS.length;
@@ -496,7 +496,7 @@ test("the section credits the elemental mage's icon, the cultist by Lorc, after 
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the packs", () => {
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card and at the bottom of Siedziba, as its last part, and credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
+  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   const items = itemsOf(sectionMarkup());
   const at =
     ACTIONS_AT +
@@ -589,7 +589,7 @@ test("each icon file has a credit with an author and the source commit", () => {
 });
 
 test("the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names", () => {
-  // decision: D-27 "Each section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
+  // decision: D-27 "On the login card the section of credits stands folded under the row of its collapser (D-500), whose caption reads „Autorzy grafiki”."
   assert.equal(globalThis.document, undefined);
   const markup = sectionMarkup();
   const listId = /aria-controls="([^"]+)"/.exec(markup)?.[1];

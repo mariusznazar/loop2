@@ -1,32 +1,39 @@
 /**
- * The section „Wyposażenie” of the screen Postać (D-461, D-454, D-462, D-287, D-445), a card of its own
- * (D-499): the heading, the sentence of the character's situation, where one stands, and under it the figure of the character
- * with the tiles of the nine slots of its gear around it — on its left „Głowa”, „Tułów” and „Nogi”, on
- * its right „Ręka główna”, „Druga ręka” and, under „Druga ręka”, „Plecy” (D-456), under the figure a row
- * of the three pockets. Each tile is a tile of
+ * The content of the tab „Wyposażenie” of the screen Postać (D-461, D-454, D-462, D-287, D-445, D-446): the
+ * sentence of the character's situation, where one stands, at its top, and under it the figure of the
+ * character with the tiles of the nine slots of its gear around it — on its left „Głowa”, „Tułów” and
+ * „Nogi”, on its right „Ręka główna”, „Druga ręka” and, under „Druga ręka”, „Plecy” (D-456), under the figure a
+ * row of the three pockets. The tab's name is the heading of the section, so no heading of a section stands
+ * here and no card: the screen stands the content directly under the bar of tabs (D-287, D-276). Each tile is a tile of
  * the shared button (D-44): the icon of the piece its slot holds, or the pale name of its place where
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
  * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
  * Where the main hand holds a weapon, or another slot a piece kept piece by piece, the words of its wear
- * stand in a line right under the tiles, one line for each such slot — „Ręka główna”, „Druga ręka”,
- * „Głowa”, „Tułów”, „Nogi”, then the pockets in their order —, in the heading of the pick of the slot and
- * in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
+ * stand in a line beside the tiles in the computer layout and under them in the phone layout, one line for
+ * each such slot — „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, then the pockets in their order —
+ * with the item's icon, the slot's name and the item's words; they stand also in the heading of the pick of
+ * the slot and in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
  *
  * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
  * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
- * następnego przejścia.” above the tiles (D-462); for the character of the manual map run the game state
- * holds, going, paused or ended until „Restart” or „Zakończ”, it is the gear the character entered with,
- * its tiles cannot be chosen, and „Przejście na mapie {mapa} jest niezakończone. Wyposażenie zmienisz po
- * jego zakończeniu.” stands under the heading (D-287). The tiles of another character stay open.
+ * następnego przejścia.” at the top of the tab, over the tiles (D-462); for the character of the manual map
+ * run the game state holds, going, paused or ended until „Restart” or „Zakończ”, it is the gear the
+ * character entered with, its tiles cannot be chosen, and „Przejście na mapie {mapa} jest niezakończone.
+ * Wyposażenie zmienisz po jego zakończeniu.” stands at the top of the tab, right under its name (D-287). The
+ * tiles of another character stay open. The counter under the name of the tab, „{n} z {m} miejsc”, is
+ * `gearCounter` (D-446).
  *
  * At most one tile is chosen, by a touch; a touch of another tile moves the choice and a second touch of
- * the chosen one takes it away. Which tile is chosen is this section's own state, so each entering of
- * the screen, which builds it anew, starts with none chosen, as the trees of „Umiejętności” start folded.
- * Under the tiles stands the pick of the chosen tile (D-461), in the pick cells of the rule panel: what
+ * the chosen one takes it away. Which tile is chosen is this section's own state, and it stays through a
+ * change of tab, where the screen keeps this content in the page; each entering of the screen, which builds
+ * it anew, starts with none chosen, as the trees of „Umiejętności” start folded.
+ * Beside the tiles, under them in the phone layout, stands the pick of the chosen tile (D-461), in the
+ * pick cells of the rule panel: what
  * it offers is `gearPick` of the simulation, and a cell sends its act out of the section and closes the
  * pick. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   GEAR_PLACES,
   GEAR_SLOTS,
@@ -75,7 +82,7 @@ const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand", "back"];
 /** The place whose tiles stand in a row under the figure. */
 const POCKETS_PLACE: GearPlace = "pocket";
 /**
- * The places that can give a line of wear under the tiles, in the order of the lines: the hands first, the
+ * The places that can give a line of wear beside the tiles, in the order of the lines: the hands first, the
  * pockets last. The back is left out: what stands on it is counted in pieces and does not wear (D-456, D-461).
  */
 const WEAR_LINE_PLACES: readonly GearPlace[] = [
@@ -148,6 +155,16 @@ function faceOf(character: Character, slot: GearSlot): TileFace {
     : { icon: ITEMS[piece].icon, name: slotLine(character, slot) };
 }
 
+/**
+ * The counter under the name of the tab „Wyposażenie” (D-446): „{n} z {m} miejsc”, {n} the slots of the
+ * gear of the character that hold something and {m} all its slots, as the data of the gear list them.
+ */
+export function gearCounter(character: Character): string {
+  const slots = Object.keys(GEAR_SLOTS) as GearSlot[];
+  const held = slots.filter((slot) => character.gear[slot] !== null).length;
+  return `${held} z ${slots.length} miejsc`;
+}
+
 /** The two acts of the section, which the screen sends out as it sends its others (D-461). */
 type GearActs = {
   onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
@@ -155,7 +172,7 @@ type GearActs = {
 };
 
 /**
- * The pick under the chosen tile (D-461): the heading with the slot's place and its piece, and under it the
+ * The pick of the chosen tile (D-461): the heading with the slot's place and its piece, and under it the
  * cells of the pick — one for each item of the chest that fits the slot, with its icon and its name and
  * pieces, then „Zdejmij” with no icon where the slot holds a piece — or, where the chest holds nothing
  * that fits, the one sentence of it. What the pick holds is `gearPick` of the simulation: which items fit
@@ -220,7 +237,7 @@ function GearPickCells({
 }
 
 /**
- * The body of the section: the figure with the tiles around it, which tile is chosen, under the tiles the
+ * The body of the section: the figure with the tiles around it, which tile is chosen, beside the tiles the
  * lines of the wear of what the character holds (`wearOf`), and under them the pick of the chosen tile. A
  * pick or „Zdejmij” sends its act and closes the pick, and the focus goes to the tile of the slot, since
  * the cell that held it has left the screen with the pick.
@@ -255,6 +272,7 @@ function GearBody({
     <ReactButton
       key={slot}
       kind="tile"
+      variant="slot"
       tile={faceOf(character, slot)}
       selected={chosen === slot}
       disabled={locked}
@@ -267,12 +285,23 @@ function GearBody({
   const pick = chosen === null ? null : gearPick(state, character.id, chosen);
   const wearLines = slotsOf(WEAR_LINE_PLACES).flatMap((slot) => {
     const words = wearOf(character, slot);
-    return words === null
+    const item = character.gear[slot];
+    return words === null || item === null
       ? []
       : [
-          <p key={slot} className="character-gear-wear">
-            {words}
-          </p>,
+          <div key={slot} className="character-gear-wear">
+            <span
+              className="icon-mask"
+              aria-hidden="true"
+              style={
+                {
+                  "--icon": `url("/icons/${ITEMS[item].icon}.svg")`,
+                } as CSSProperties
+              }
+            />
+            <span className="character-gear-wear-slot">{slotName(slot)}</span>
+            <span className="character-gear-wear-words">{words}</span>
+          </div>,
         ];
   });
   return (
@@ -289,30 +318,37 @@ function GearBody({
           {slotsOf([POCKETS_PLACE]).map(tile)}
         </div>
       </div>
-      {wearLines}
-      {chosen === null || pick === null ? null : (
-        <GearPickCells
-          character={character}
-          slot={chosen}
-          pick={pick}
-          onPick={(option) =>
-            act(chosen, () =>
-              "piece" in option
-                ? onPutOn(chosen, option.item, {
-                    piece: option.piece,
-                    place: option.place,
-                  })
-                : onPutOn(chosen, option.item),
-            )
-          }
-          onTake={() => act(chosen, () => onTakeOff(chosen))}
-        />
-      )}
+      <div className="character-gear-side">
+        {locked ? null : (
+          <p className="character-gear-explain">
+            Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.
+          </p>
+        )}
+        {wearLines}
+        {chosen === null || pick === null ? null : (
+          <GearPickCells
+            character={character}
+            slot={chosen}
+            pick={pick}
+            onPick={(option) =>
+              act(chosen, () =>
+                "piece" in option
+                  ? onPutOn(chosen, option.item, {
+                      piece: option.piece,
+                      place: option.place,
+                    })
+                  : onPutOn(chosen, option.item),
+              )
+            }
+            onTake={() => act(chosen, () => onTakeOff(chosen))}
+          />
+        )}
+      </div>
     </>
   );
 }
 
-/** The section: heading, sentence, and the body with the tiles around the figure and the pick of the chosen one. */
+/** The content of the tab: the sentence, and the body with the tiles around the figure and the pick of the chosen one. */
 export function CharacterGear({
   character,
   state,
@@ -328,8 +364,7 @@ export function CharacterGear({
       ? "Postać jest w pętli. Zmiana działa od następnego przejścia."
       : null;
   return (
-    <section className="card character-screen-gear">
-      <h3 className="section-heading">Wyposażenie</h3>
+    <div className="character-screen-gear">
       {sentence === null ? null : (
         <p className="character-gear-note">{sentence}</p>
       )}
@@ -343,6 +378,6 @@ export function CharacterGear({
         onPutOn={onPutOn}
         onTakeOff={onTakeOff}
       />
-    </section>
+    </div>
   );
 }

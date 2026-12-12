@@ -2,7 +2,7 @@
 // hand first, with the blows its weapon has left (D-467), then the pockets, each named with the words
 // of its place and of its item, and a tool of a pocket with the uses it has left (D-467). The same
 // words of the wear of the weapon serve the screen Postać (D-467), and the words of a piece, which
-// follow its kind, serve its other slots and the chest list of Siedziba (D-461, D-475).
+// follow its kind, serve its other slots and the tiles of the chest of Siedziba (D-461, D-475).
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
@@ -49,24 +49,32 @@ function usesWords(piece: Piece): string {
 }
 
 /**
- * The words of a piece kept piece by piece, which follow its kind (D-467, D-471): of a weapon „{Przedmiot}
- * — {n}/{limit} ciosów, {d} obrażeń”, as in „Tłuk — 16/22 ciosów, 14 obrażeń”, {d} its damage; of a
- * piece of clothing „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, {p} its insulation; of a shield
- * „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a blow; of a tool
- * „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”, as in „Toporek — 24/30 użyć, 4 min szybciej”, {m}
- * the minutes by which it shortens. {limit} is the piece's own blows, minutes or uses (`wearLimit`) and
- * {n} that limit less its wear. Pure.
+ * The numbers of a piece kept piece by piece in the words of its kind, without its name (D-467, D-471): of a
+ * weapon „16/22 ciosów, 14 obrażeń”, {d} its damage; of a piece of clothing „{n}/{limit} min, −{p} % chłodu”,
+ * {p} its insulation; of a shield „{n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a
+ * blow; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens. {limit} is the piece's
+ * own blows, minutes or uses (`wearLimit`) and {n} that limit less its wear. The details of an item write
+ * these alone, under its name. Pure.
+ */
+export function pieceNumbers(piece: Piece): string {
+  const row = ITEMS[piece.kind];
+  const left = `${wearLimit(piece) - piece.wear}/${wearLimit(piece)}`;
+  if (row.tool !== undefined)
+    return `${left} użyć, ${piece.numbers.shortening!} min szybciej`;
+  if (row.clothing !== undefined)
+    return `${left} min, −${piece.numbers.insulation!} % chłodu`;
+  if (row.shield !== undefined)
+    return `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
+  return `${left} ciosów, ${damageCount(piece.numbers.damage!)}`;
+}
+
+/**
+ * The words of a piece kept piece by piece, which follow its kind (D-467, D-471): its name capitalised, a
+ * dash and its `pieceNumbers`, as in „Tłuk — 16/22 ciosów, 14 obrażeń” or „Toporek — 24/30 użyć, 4 min
+ * szybciej”. Every place that writes a piece's words takes them from here. Pure.
  */
 export function pieceWords(piece: Piece): string {
-  const row = ITEMS[piece.kind];
-  if (row.tool !== undefined)
-    return `${usesWords(piece)}, ${piece.numbers.shortening!} min szybciej`;
-  const start = nameAndLeft(piece);
-  if (row.clothing !== undefined)
-    return `${start} min, −${piece.numbers.insulation!} % chłodu`;
-  if (row.shield !== undefined)
-    return `${start} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
-  return `${start} ciosów, ${damageCount(piece.numbers.damage!)}`;
+  return `${capitalized(ITEMS[piece.kind].name)} — ${pieceNumbers(piece)}`;
 }
 
 /**

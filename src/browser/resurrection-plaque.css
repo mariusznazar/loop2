@@ -1,0 +1,20 @@
+/*
+ * The explanation of the plaque of the resurrection, a shared part both screens place
+ * (`src/browser/view/resurrection-plaque.tsx`). The block over the screen around it stands in
+ * `over-screen.css`; this sheet draws the content only. Every value of appearance is read from tokens.css
+ * by var(--…) (D-43).
+ */
+
+/*
+ * The explanation of the plaque of the resurrection (D-217), its one paragraph: the lead and the time to the
+ * next return in `text-secondary` at the size of a detail, the sentence of what a death takes in `danger`.
+ */
+.resurrection-explanation {
+  margin: 0;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.resurrection-explanation-danger {
+  color: var(--danger);
+}

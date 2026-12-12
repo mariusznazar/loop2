@@ -497,7 +497,7 @@ In the stylesheets of the part browser-view, `outline` and the `outline-*` prope
 
 ## design-token-contrast
 
-In `src/browser/tokens.css`, each of `text-strong`, `text`, `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`, `on-accent` has at least 4.5:1 against `accent`, `control-border` and `focus` have at least 3:1 against each of those five backgrounds, `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed` has at least 3:1 against `tile-hidden`, `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1 against `panel`, the background of the area it stands in, `text-secondary`, the knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each of `chill-zone`, `safe-zone` and `danger`, each ratio computed from the values of those roles as WCAG 2.2 defines the contrast ratio.
+In `src/browser/tokens.css`, each of `text-strong`, `text`, `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and `rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`, `on-accent` has at least 4.5:1 against `accent`, `control-border` and `focus` have at least 3:1 against each of those five backgrounds, `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed` has at least 3:1 against `tile-hidden`, `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1 against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `text-secondary`, the knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and `text-strong`, the fills of the bars of the body row, have at least 3:1 against `highlight`, their track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of temperature, and `warming-frame` has at least 3:1 against `panel`, and `scale-marker` has at least 3:1 against each of `chill-zone`, `safe-zone` and `danger`, each ratio computed from the values of those roles as WCAG 2.2 defines the contrast ratio.
 
 - **Method:** test
 - **Rests on:** wcag-text-contrast · wcag-non-text-contrast · wcag-contrast-ratio
@@ -1217,11 +1217,11 @@ Every file the build copies from `assets/sprites/` is a PNG image.
 
 ## loop2-container-sprites
 
-The loop2 container built from the repository serves, at the path `/sprites/<file name>` and with the same bytes as that file in `assets/sprites/`, every file the scene's drawing, the picture band's drawing or the picture behind the login card asks for.
+The loop2 container built from the repository serves, at the path `/sprites/<file name>` and with the same bytes as that file in `assets/sprites/`, every file the scene's drawing, the picture band's drawing, the picture behind the login card or another picture of the game D-272 places asks for.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-271 · D-316 · D-389
+- **Derives from:** D-271 · D-272 · D-316 · D-389
 - **Part:** browser-view · simulation · build-tools · account-server · deployment
 - **Violated:** no
 

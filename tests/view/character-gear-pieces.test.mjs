@@ -1,4 +1,4 @@
-// The pieces of a kind kept piece by piece in the pick and in the header of the section „Wyposażenie” of
+// The pieces of a kind kept piece by piece in the pick and in the header of the tab „Wyposażenie” of
 // the screen Postać (D-461, D-474, D-467, D-471): the pick holds a cell for each piece of the chest that
 // fits the slot, in the order the pieces came to the chest, each with its icon and the numbers of its own
 // piece; a touch on a cell sends the act with that piece and its place; the numbers of the piece a slot
@@ -234,7 +234,7 @@ test("the numbers of the club the hand holds stand over its pick, with the club'
 // Catches a stick offered as one cell per piece, which would be a cell for each of its two, or a stick
 // that loses its one cell with its count, or whose touch sends a place the count does not need.
 test("a stick of the chest keeps one cell with its count, and a touch on it sends the act without a place", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     const { sent } = await mount(
       page,
@@ -269,14 +269,16 @@ const withToporeks = () =>
     },
   });
 
-// Catches the line of a toporek missing under the tiles, one standing before that of „Nogi” or out of the
+// Catches the line of a toporek missing beside the tiles, one standing before that of „Nogi” or out of the
 // order of the pockets, and a line of a pocket whose item is counted.
-test("each pocket that holds a toporek gives a line under the tiles after that of „Nogi”, in the order of the pockets, and a pocket with a bandage none", async () => {
-  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+test("each pocket that holds a toporek gives a line beside the tiles after that of „Nogi”, in the order of the pockets, and a pocket with a bandage none", async () => {
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line beside the tiles of the gear in the computer layout and under them in the phone layout for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the name and the details of its tile in the chest of Siedziba (D-475)."
   await withPage(async (page) => {
     await mount(page, propsOf(withToporeks()));
     assert.deepEqual(
-      all(page.root, ".character-gear-wear").map((line) => line.textContent),
+      all(page.root, ".character-gear-wear").map(
+        (line) => line.querySelector(".character-gear-wear-words").textContent,
+      ),
       [
         "Tłuk — 14/20 ciosów, 12 obrażeń",
         "Nogawice z włókna — 500/600 min, −12 % chłodu",
@@ -290,7 +292,7 @@ test("each pocket that holds a toporek gives a line under the tiles after that o
 // Catches a tile of a pocket that shows the words beside the icon, one whose name for a reader of the
 // screen has no numbers, and a header of the pick or a cell of the chest without them.
 test("the tile of a pocket with a toporek keeps its icon alone and names the toporek by its words, as the header of its pick and a cell of the chest do", async () => {
-  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line under the tiles of the gear for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the chest list of Siedziba (D-475)."
+  // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line beside the tiles of the gear in the computer layout and under them in the phone layout for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the name and the details of its tile in the chest of Siedziba (D-475)."
   await withPage(async (page) => {
     const state = withToporeks();
     await mount(page, {

@@ -1,4 +1,4 @@
-// The pick under a chosen tile of the section „Wyposażenie” of the screen Postać (D-461, D-453, D-409):
+// The pick of a chosen tile of the tab „Wyposażenie” of the screen Postać (D-461, D-453, D-409):
 // what the pick shows for a slot — the items of the chest that fit it with their icons, names and pieces,
 // „Zdejmij” without an icon, the heading „{miejsce}: {rzecz}” or „{miejsce}: nic”, the sentence of a chest
 // with nothing that fits, a cell greyed with its reason — what a cell does and how the pick closes, where
@@ -116,7 +116,7 @@ function computed(element, property) {
 // count or no icon, a „Zdejmij” with an icon or one at an empty slot, and a heading that is not the place
 // and the piece.
 test("a touch of the tile of a held slot opens the pick of the chest's items that fit it, each with its icon, name and pieces, and „Zdejmij” without an icon, under the heading of the place and its piece", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     const state = stateWith({
       gear: { ...NOTHING, mainHand: "stick" },
@@ -182,7 +182,7 @@ test("the heading of a pick says „{miejsce}: {rzecz}” for a held slot and �
 // Catches a pick that shows nothing where the chest holds nothing that fits, one that drops „Zdejmij” with
 // the sentence, and one that shows „Zdejmij” at a slot that holds nothing.
 test("where the chest holds nothing that fits the slot the pick says so in one sentence, beside „Zdejmij” at a held slot and alone at an empty one", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     // The chest holds only items that fit no slot of the places shown here: a bandage fits the pockets alone.
     const state = stateWith({
@@ -206,7 +206,7 @@ test("where the chest holds nothing that fits the slot the pick says so in one s
 // Catches a „Zdejmij” that can act on a full chest, a greyed cell with no reason or with a reason of the
 // screen's own words, and a greyed cell that sends the act all the same.
 test("a „Zdejmij” that the chest cannot take is greyed with the simulation's reason „skrzynka pełna” and sends no act", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     // The chest is full at sixty pieces (the balance's chest capacity), so the stick has no room to go to.
     const state = stateWith({
@@ -265,7 +265,7 @@ test("a cell of an item sends the act of putting it on that slot and a „Zdejmi
 // Catches a second touch that leaves the pick open, a touch of another tile that opens a second pick or
 // leaves the first, and a pick that takes the chosen tile's place in a state of its own.
 test("a second touch of the chosen tile closes the pick and a touch of another tile moves it there", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     const state = stateWith({
       gear: { ...NOTHING, mainHand: "stick" },
@@ -398,6 +398,30 @@ function declared(element, property) {
     ?.style.getPropertyValue(property);
 }
 
+// Catches the cells of the gear pick standing with no fill of their own on the block of the pick, which is
+// `highlight`, where the mockup draws them on `panel` (`postac.html` line 81): the fill of the place
+// left off the box of the cells, or the cell reading it no more.
+test("the cells of the gear pick stand on panel in the block of the pick on highlight", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({
+      gear: { ...NOTHING, mainHand: "stick" },
+      pieces: { stick: 1 },
+    });
+    await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    const block = pickOf(page.root);
+    assert.equal(declared(block, "background-color"), "var(--highlight)");
+    const box = block.querySelector(".character-gear-pick-cells");
+    assert.equal(declared(box, "--pick-cell-fill"), "var(--panel)");
+    for (const cell of cellsOf(page.root)) {
+      assert.equal(
+        declared(cell, "background"),
+        "var(--pick-cell-fill, transparent)",
+      );
+    }
+  });
+});
+
 // Catches the cells of the gear pick falling back to the narrower padding of the pick cell of the rule
 // window: the class of the place left off the box of the cells, or its rule gone from the shared stylesheet.
 test("the cells of the gear pick take the wider padding of that place, with the corners of a control", async () => {
@@ -418,6 +442,30 @@ test("the cells of the gear pick take the wider padding of that place, with the 
         "var(--radius-control)",
       ]),
       "the cell of the item and „Zdejmij”",
+    );
+  });
+});
+
+// Catches the cells of the pick standing in a grid of equal columns, which stretches a short cell to half the
+// width of the block, instead of in a row that wraps with each cell at the width of its words and 8 px
+// between them, and the block set 8 px under the lines of wear where the mockup sets 12 px
+// (`postac.html` lines 78 and 80).
+test("the cells of the gear pick stand in a row that wraps, 8 px apart, in a block 12 px under the lines of wear", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({
+      gear: { ...NOTHING, mainHand: "stick" },
+      pieces: { stick: 1 },
+    });
+    await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    const cells = pickOf(page.root).querySelector(".character-gear-pick-cells");
+    assert.equal(declared(cells, "display"), "flex");
+    assert.equal(declared(cells, "flex-wrap"), "wrap");
+    assert.equal(declared(cells, "gap"), "var(--space-s)");
+    assert.equal(declared(pickOf(page.root), "margin-top"), "var(--space-m)");
+    assert.equal(
+      declared(pickOf(page.root).querySelector("h4"), "margin"),
+      "0 0 var(--space-s)",
     );
   });
 });

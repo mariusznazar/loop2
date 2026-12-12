@@ -1,22 +1,21 @@
 /*
- * The stylesheet of the screen Postać (D-421): its two areas and the column of the left one, the name
- * and the facts of a character with its resurrection line, the frame of what the character does, the
- * section „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the
- * section „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The page links
- * it after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
- * var(--…).
+ * The stylesheet of the screen Postać (D-421): the header card of the character with its picture, name,
+ * line of facts, plaque and button, the bar of tabs under it with the content of the tab chosen, the
+ * content of the tab „Wyposażenie” with the figure and the tiles of its slots and beside them the lines of
+ * wear and the pick, and
+ * the content of the tab „Umiejętności” with its rows of trees and the tiles of their branches in tiers.
+ * The page links it after styles.css, and it reads each value of appearance from the design tokens of
+ * tokens.css by var(--…).
  */
 
 /*
- * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245; styleguide rule "The
- * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas.
- * The left one is a column of two cards, the block of the character over the card „Wyposażenie”, with no
- * block round the two, and the right one is one card; the cards, the gap between them and their padding
- * are the shared ones of styles.css (D-499; styleguide rule "Section headings, group headings and
- * cards"). The areas take the proportion of the columns of Mapy and Wiedza, a quarter and three
- * quarters, and stand one over the other in the phone layout, a window under 1280 px (D-282, D-396); the
- * rule is the screen's own, with the same column sizes and threshold as the shared rule of those screens
- * in styles.css.
+ * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245, D-276; styleguide rule "The
+ * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), the header card
+ * across it and under the card the bar of tabs and the content of the tab chosen. The bar stays at the top
+ * of the window while the content scrolls (styles.css), so it stands in a box of its own that holds the
+ * content, the gap of the cards apart from it (`card-stack` of styles.css; `postac.html` line 129, the pane
+ * under the tabs). The content of a tab stands directly on the page, in no card and with no heading of a
+ * section, since the name of the tab is that heading (D-287); the tab that is not chosen is hidden.
  */
 .character-screen {
   box-sizing: border-box;
@@ -25,17 +24,27 @@
   color: var(--text);
 }
 
-.screen.character-areas {
-  grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
-}
-
-.character-left {
+.character-tabs {
   display: flex;
   flex-direction: column;
 }
 
 /*
- * „← Siedziba” at the top of the screen, above its two areas (D-280; styleguide rule "The screen
+ * The bar of tabs stays at the top of the window while the content scrolls, so it lies over what the content
+ * draws under it: a positioned part of the content stands later in the page and would be drawn over a bar
+ * with no layer of its own, so the bar takes the first layer above the unlayered content.
+ *
+ * Its tabs have the side padding the mockup draws, 20 px in the computer layout (`postac.html` line 123);
+ * the phone layout's block below gives the 4 px of line 125, since the tabs share the bar there in equal
+ * parts (styles.css, the bar of tabs).
+ */
+.character-tabs .tab-bar {
+  --tab-padding-inline: var(--tab-padding-inline-character);
+  z-index: 1;
+}
+
+/*
+ * „← Siedziba” at the top of the screen, above the header card (D-280; styleguide rule "The screen
  * Postać"): a link that stands by itself, its text in `text-secondary` with no underline, as an item
  * of the menu bar that does not mark the place, in the middle of its least height,
  * `--back-link-height`, and under the pointer on `highlight` with the role of its text kept; the focus
@@ -57,13 +66,12 @@
 }
 
 /*
- * The phone layout (D-396, D-282): in a window narrower than 1280 px the left area stands over the right
- * one. The one column may shrink below the least width of what stands in it (`minmax(0, 1fr)`), so
- * nothing in an area widens the screen past the window.
+ * The phone layout (D-396, D-282): the screen stands in one column in both layouts, so the content of the
+ * tabs changes nothing here; the tabs themselves take the narrow side padding of the mockup.
  */
 @media (width < 1280px) {
-  .screen.character-areas {
-    grid-template-columns: minmax(0, 1fr);
+  .character-tabs .tab-bar {
+    --tab-padding-inline: var(--tab-padding-inline-character-phone);
   }
 
   /* „← Siedziba” stands by itself as a control, so it holds the touch target. */
@@ -81,31 +89,80 @@
 }
 
 /*
- * The section „Wyposażenie” (D-461) in its card under the block of the character, in the left area, from
- * the creation of the character, with a heading of a section as „Umiejętności” has (`.section-heading`
- * of styles.css, D-499). The body of the section holds the figure
+ * The content of the tab „Wyposażenie” (D-461) directly under the bar of tabs, from the creation of the
+ * character, with no card and no heading of a section (D-287). The body of the tab holds the figure
  * of the character (D-445) in the middle of its width, with the tiles of the slots around it
  * (D-461): the column of the head, the torso and the legs on its left, that of the two hands and „Plecy”
  * (D-456) on its right, so that three tiles stand on each side, each tile next to the figure's side, and
  * the row of the three pockets under all three, in the middle. The tiles are the shared button's own
  * (styles.css gives their look and their size); this rule
  * only gives them their places, and the columns may shrink below the tiles in them (`minmax(0, 1fr)`) so
- * that nothing in the section widens the area. The gap between the columns is the narrower step, `--space-xs`,
- * which leaves the tiles the most room in the left area of a window 1280 px wide, the narrowest the
- * computer layout has; a tile wider than its column there reaches evenly into the padding of the card.
+ * that nothing in the tab widens the screen. The figure with its tiles stands in a column 360 px wide in the
+ * computer layout, beside the second column (`.character-gear-side`), 32 px apart; the grid of the figure is
+ * 64 px, the rest, 64 px, four rows of 64 px with 8 px between them, at most 340 px wide and centred
+ * (`postac.html` lines 67–70), the figure over the three rows of the middle and the pockets in the fourth.
  */
-.character-gear-body {
+.character-screen-gear {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 360px minmax(0, 1fr);
+  row-gap: var(--space-s);
+  column-gap: var(--space-2xl);
+  align-items: start;
+}
+
+.character-screen-gear > .character-gear-note {
+  grid-column: 1 / -1;
+}
+
+/*
+ * The tab „Wyposażenie” in one column with 8 px between its parts, the figure with the tiles first, then the
+ * second column's lines of wear and the pick under them (To do 10 of the task). It comes after the rule of
+ * the computer layout, which it overrides.
+ */
+@media (width < 1280px) {
+  .character-screen-gear {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.character-gear-body {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--slot-tile-size) minmax(0, 1fr) var(
+      --slot-tile-size
+    );
+  grid-template-rows: repeat(3, var(--slot-tile-size)) var(--slot-tile-size);
   grid-template-areas:
+    "left figure right"
+    "left figure right"
     "left figure right"
     "pockets pockets pockets";
   align-items: center;
-  gap: var(--space-s) var(--space-xs);
+  gap: var(--space-s);
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
 }
 
 .character-gear-body > .character-figure {
   grid-area: figure;
+  justify-self: center;
+}
+
+/*
+ * The second column of the tab (D-461, D-467; To do 10 of the task): from the top the sentence how to choose
+ * a tile, the lines of wear and the pick of the chosen tile, beside the figure with its tiles in the computer
+ * layout and under them in the phone layout.
+ */
+.character-gear-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.character-gear-explain {
+  margin: 0 0 var(--gear-wear-list-offset);
+  color: var(--text-secondary);
 }
 
 .character-gear-left,
@@ -133,33 +190,62 @@
 }
 
 /*
- * A line of wear under the tiles (D-467, D-471): one for the weapon in the main hand and one for each other
- * slot that holds a piece, with the words of its kind, as „Tłuk — 14/20 ciosów, 12 obrażeń” or „Czapka z
- * włókna — 480/500 min, −9 % chłodu”. The lines stand right under the tiles, a step apart, in `text` as
- * the line of what the character does is (values to read, D-40); the pick under them stands a step lower.
- * Their words wrap between words where the left area is narrow.
+ * A line of wear in the second column (D-467, D-471): one for the weapon in the main hand and one for each
+ * other slot that holds a piece, with the icon of its item, the slot's name and the words of the item, as
+ * „Ręka główna” and „Tłuk — 14/20 ciosów, 12 obrażeń” or „Głowa” and „Czapka z włókna — 480/500 min, −9 %
+ * chłodu”. Each line is divided from the next by a line in `divider` with its padding above and below
+ * (`postac.html` lines 75–77); the icon is 18 px and takes the colour of the words, the slot's name stands in
+ * `text-secondary` at the small size in a column 88 px wide, and the words in `text` (values to read, D-40).
+ * The lines stand beside the tiles in the computer layout and under them in the phone layout (D-467).
  */
 .character-gear-wear {
-  margin: var(--space-s) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--gear-wear-gap);
+  padding-top: var(--gear-wear-padding-block);
+  padding-bottom: var(--gear-wear-padding-block);
+  border-bottom-width: var(--frame-width);
+  border-bottom-style: solid;
+  border-bottom-color: var(--divider);
   color: var(--text);
 }
 
+.character-gear-wear > .icon-mask {
+  flex: none;
+  width: var(--gear-wear-icon-size);
+  height: var(--gear-wear-icon-size);
+}
+
+.character-gear-wear-slot {
+  flex: none;
+  min-width: 88px;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.character-gear-wear-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /*
- * The pick under the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
+ * The pick of the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
  * `text-strong`, the name to look at first (D-40), and under it the cells of the pick, the shared pick
- * cells of the rule panel, two to a line in both layouts as the rule panel's pick stands in the phone
- * layout (program-panel.css): the left area is a quarter of the width in the computer layout and the
- * page's width in the phone layout, and two cells fit it either way where the word of a cell's reason
- * does not fit a third column. A sentence of a chest with nothing that fits stands in `text-secondary`,
- * as the sentences of the section do (D-40). The columns may shrink below their cells (`minmax(0, 1fr)`),
- * so nothing in the pick widens the area.
+ * cells of the rule panel, in a row that wraps with each cell at the width of its own words and 8 px
+ * between the cells (`postac.html` lines 80–81), the block standing 12 px under the lines of wear (line 78).
+ * A cell wider than the block takes the width of the block (`max-width: 100%`) and breaks its words inside,
+ * so nothing in the pick widens the screen. A sentence of a chest with nothing that fits stands in
+ * `text-secondary`, as the sentences of the tab do (D-40).
  */
 .character-gear-pick {
-  margin-top: var(--space-s);
+  margin-top: var(--space-m);
+  padding: var(--space-m);
+  border-radius: var(--radius-control);
+  background-color: var(--highlight);
 }
 
 .character-gear-pick-heading {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--space-s);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
@@ -167,24 +253,24 @@
 }
 
 .character-gear-pick-empty {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--space-s);
   color: var(--text-secondary);
 }
 
 .character-gear-pick-cells {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
 }
 
 .character-gear-pick-cells > .pick-cell {
-  width: 100%;
+  max-width: 100%;
 }
 
 /*
- * The figure of the character (D-445) in the section „Wyposażenie”: a box whose size TypeScript gives
+ * The figure of the character (D-445) in the tab „Wyposażenie”: a box whose size TypeScript gives
  * from the data, at twice the size of the picture band, with the idle sheet inside it at its place, on the
- * flat background of the area. The sheet's frames are those of `.scene-sheet` of run-screen.css, which
+ * flat background of its card. The sheet's frames are those of `.scene-sheet` of run-screen.css, which
  * the picture band of Siedziba draws its characters with too. They change at the beat of the frames of
  * the scene and of the picture band, 160 ms (D-319, D-389), by the keyframes `scene-frames` of
  * styles.css, and only where the system's setting asks for no less motion; under that setting the figure
@@ -209,30 +295,76 @@
   }
 }
 
-/* The name and the facts stand at the top of the left area, above the frame of what the character does (D-446). */
-.character-facts {
+/*
+ * The header card (D-446; styleguide rule "The screen Postać"): a card of a section across the content, with
+ * no heading, holding the picture, the facts and the button of the character's state in a row, 16 px apart
+ * (`postac.html` lines 113–114), the picture and the button each at its own size and
+ * the facts taking the rest of the row, which they may shrink below the longest word of a name
+ * (`min-width: 0`). It stands apart from the tabs under it by the gap of the cards, 16 px in the computer
+ * layout and 12 px in the phone layout (styles.css).
+ */
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  margin-bottom: var(--space-l);
+}
+
+.character-header-who {
+  flex: 1;
   min-width: 0;
-  margin-bottom: var(--space-m);
+}
+
+/* The button at the right of the card, at its own size (D-447). */
+.character-header-act {
+  flex: none;
+}
+
+/*
+ * The phone layout of the header card (D-396; `postac.html` lines 15 and 118–119): the row wraps, so the
+ * button, 100% wide, stands under the picture and the facts across the card, with the gap of the cards of
+ * the phone layout, 12 px, between the parts and under the card, and a button across the card holds its
+ * height, the main button 52 px and „Zatrzymaj” the touch target. It comes after the rules of the computer
+ * layout that it changes.
+ */
+@media (width < 1280px) {
+  .character-header {
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    margin-bottom: var(--space-m);
+  }
+
+  .character-header-act {
+    width: 100%;
+  }
+
+  .character-header-act > .button {
+    width: 100%;
+  }
 }
 
 /* The heading is the name of the character, the title of the screen, in the size of a title with no
  * belt (styleguide rule "Section headings, group headings and cards"). The player types it: a name with
  * no space breaks inside the screen (styleguide rule "A name typed by the player breaks in its row"). */
 .character-screen h2 {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
   overflow-wrap: anywhere;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
 
-/* The generation and the archetype in `text-secondary` (D-218, D-40), the archetype's icon a mask in the colour of its name (D-43). */
+/*
+ * The line of facts, in flowing text so that its joining „ · ” stands between the parts and the line
+ * breaks between words where the card is narrow: the generation and the archetype in `text-secondary`
+ * (D-218, D-40), the archetype's icon a mask in the colour of its name (D-43), and what the character does
+ * in `text` with the dot „●” before it (D-447). The line holds the name of a map and the numbers of an
+ * earning loop, so it breaks inside a word that does not fit, as a name typed by the player does.
+ */
 .character-screen-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-s);
   margin: 0 0 var(--space-xs);
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
 }
 
 .character-screen-generation,
@@ -244,69 +376,52 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-}
-
-/* The resurrection line in `text-secondary`, at zero uses in `danger` (D-217). */
-.character-screen-resurrection {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.character-screen-resurrection.danger {
-  color: var(--danger);
+  vertical-align: bottom;
 }
 
 /*
- * The frame of what the character does (D-447): always there, with no heading, a rectangle outlined by
- * a thin line in `divider` inside the left area. Its first line, the state, in `text`; the earning loop's
- * line in `text` with „Zatrzymaj” (D-244); the stopped line in `text-secondary` (D-245); and, for a
- * character in the camp, the link „Wybierz mapę →” last (D-447, D-280).
+ * What the character does stands as one box in the line of facts, so that where the line breaks it goes
+ * whole to the next line, with its dot, and a line longer than the card, that of an earning loop, breaks
+ * in the box between its words and inside a word that does not fit.
  */
-.character-screen-status {
-  display: flex;
-  flex-direction: column;
+.character-screen-doing {
+  display: inline-flex;
+  align-items: baseline;
   gap: var(--space-xs);
-  padding: var(--space-s) var(--space-m);
-  border: var(--frame-width) solid var(--divider);
+  max-width: 100%;
+  vertical-align: top;
 }
 
 .character-screen-state {
-  margin: 0;
+  min-width: 0;
   color: var(--text);
 }
 
-.character-screen-loop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-s);
-}
-
-.character-screen-loop-line {
-  margin: 0;
-  color: var(--text);
-}
-
-.character-screen-stopped {
-  margin: 0;
+/* The dot in `text-secondary` at the camp, in `positive` while the character is not in it (D-39), at the small size of the dot on the card on Siedziba. */
+.character-screen-dot {
+  font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
-/*
- * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
- * stands by itself with the look of the larger main button (D-274), which the classes `button`, `main`
- * and `large` of styles.css give it in both layouts, under the pointer and pressed too, with a height
- * over the phone layout's touch target; the focus is the one :focus-visible rule of styles.css (D-47).
- * This rule only keeps it to its own width in the column of the frame.
- */
-.character-screen-maps-link {
-  align-self: flex-start;
+.character-screen-doing.active .character-screen-dot {
+  color: var(--positive);
+}
+
+/* The line of a stopped earning loop, right under the line of what the character does, in `text-secondary` (D-245). */
+.character-screen-stopped {
+  margin: 0 0 var(--space-xs);
+  color: var(--text-secondary);
+}
+
+/* The plaque of the resurrection under the facts, 8 px under them, at the left (`postac.html` line 237). */
+.character-header-plaque {
+  margin-top: var(--space-s);
 }
 
 /*
- * Under the heading of „Wyposażenie” and of „Umiejętności” the sentence of an unfinished map run in
- * `text-secondary` (D-287), and in „Wyposażenie” also that of an earning loop (D-462), in the same
- * role, as an explanation (D-40).
+ * At the top of the tab „Wyposażenie” and of the tab „Umiejętności”, right under the name of the tab, the
+ * sentence of an unfinished map run in `text-secondary` (D-287), and in „Wyposażenie” also that of an
+ * earning loop (D-462), in the same role, as an explanation (D-40).
  */
 .character-gear-note,
 .character-screen-skills-note {
@@ -321,31 +436,34 @@
 }
 
 /*
- * The row of a tree (D-199, D-40) in columns: the collapser (D-500), the name in `text-strong` with „+{n} pkt czeka w
- * pętli” right after it in `text`, „poziom {p}” in `text-secondary`, the bar of practice, „{wprawa} /
- * {próg}” or „najwyższy” in `text-secondary`, and „{k} pkt” in `text-strong`. The bar has a darker track
+ * The row of a tree (D-199, D-40) in columns: the collapser (D-500), the name in `text-strong` at the emphasis weight
+ * with „+{n} pkt czeka w pętli” right after it in `text`, „poziom {p}” in `text-secondary` at the size of the
+ * body, the bar of practice, „{wprawa} / {próg}” or „najwyższy” in `text-secondary` at the size of a detail, and
+ * „{k} pkt” in `text-strong` at the size of a detail and the emphasis weight (`postac.html` lines 87–88 and
+ * 91, 313). The bar has a darker track
  * and a light fill, as the bar of an unmet requirement in the header of a map run: the track in
  * `text-disabled`, which stands out from the `panel` of the area where `highlight` can hardly be seen,
- * and the fill in `text` (D-40). Its thickness is `--bar-width` doubled, as the bar over the mage's head,
- * and its length a layout dimension (D-43); the fill is as long as the share TypeScript gives in
- * `--share`. Rows stand apart by a thin line in `divider`, and a click anywhere on a row opens
- * or folds its tree; the row, of the class `collapser-row`, takes the pointer's cursor and
- * `highlight` (styles.css).
+ * and the fill in `text` (D-40). Its thickness is `--bar-width` tripled, 6 px, as the bar of the mockup
+ * and twice the bar of the header of a map run (D-40), with the corners of `--radius-tree-bar`, and its
+ * length a layout dimension (D-43); the fill is as long as the share TypeScript gives in `--share`.
+ * Each row stands with 12 px above and below its content and a thin line in `divider` under it, and a
+ * click anywhere on a row opens or folds its tree; the row, of the class `collapser-row`, takes the
+ * pointer's cursor and `highlight` (styles.css).
  */
-.character-screen-tree {
-  border-top: var(--frame-width) solid var(--divider);
-}
-
 .character-tree-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 6em minmax(4em, 10em) 6em 4em;
+  grid-template-columns:
+    36px minmax(160px, 1.4fr) auto minmax(120px, 1fr)
+    auto auto;
   align-items: center;
-  gap: var(--space-s) var(--space-m);
-  padding: var(--space-xs) 0;
+  gap: var(--tree-gap);
+  padding: var(--space-m) 0;
+  border-bottom: var(--frame-width) solid var(--divider);
 }
 
 .character-tree-name {
   min-width: 0;
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
 
@@ -355,7 +473,10 @@
   color: var(--text);
 }
 
-.character-tree-level,
+.character-tree-level {
+  color: var(--text-secondary);
+}
+
 .character-tree-amount {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
@@ -368,7 +489,9 @@
 
 .character-tree-bar {
   display: block;
-  height: calc(var(--bar-width) * 2);
+  height: calc(var(--bar-width) * 3);
+  border-radius: var(--radius-tree-bar);
+  overflow: hidden;
   background-color: var(--text-disabled);
 }
 
@@ -381,6 +504,8 @@
 
 .character-tree-points {
   text-align: right;
+  font-size: var(--font-size-detail);
+  font-weight: var(--font-weight-emphasis);
   font-variant-numeric: tabular-nums;
   color: var(--text-strong);
 }
@@ -396,7 +521,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
-  padding: var(--space-xs) 0 var(--space-m) var(--space-xl);
+  padding: var(--space-xs) 0 var(--space-m) var(--tree-indent);
 }
 
 .character-tier-heading {
@@ -410,8 +535,7 @@
 }
 
 /*
- * A tile of a branch: a block outlined by a thin line in `divider`, as the frame of what the character
- * does; its name in `text-strong` with the dots of its ranks in `text` beside it, its description in
+ * A tile of a branch: a block outlined by a thin line in `divider`; its name in `text-strong` with the dots of its ranks in `text` beside it, its description in
  * `text-secondary`, „teraz → po kupnie” in `text`, the price in `text-secondary`, and „Kup” and
  * „Cofnij” last (D-40, D-199).
  */
@@ -490,20 +614,20 @@
 /*
  * The phone layout of the row of a tree (D-396, D-199; styleguide rules "Nothing scrolls to the side in the
  * phone layout, and no text crosses its frame" and "Everything is done by touch, and every control holds the
- * touch target"): the six columns of the computer layout are wider than the area, 318 px at a page area
- * 360 px wide, so the row takes two lines. The first line holds the collapser, the name with „+{n} pkt czeka w
- * pętli” and „{k} pkt”; the second holds „poziom {p}”, the bar of practice and „{wprawa} / {próg}” under
- * the name, the bar taking what the two texts leave. The collapser stands at the left of the two lines,
- * the row holding its touch target (the shared rule of `.collapser-row`), and each cell of the row stays what it is above: the same texts, the same
- * roles, the same bar. The area names are of this rule alone.
+ * touch target"): the six columns of the computer layout do not fit the area, so the row takes three: the
+ * collapser of 36 px at the left, and the name with „+{n} pkt czeka w pętli” beside it, the bar of practice
+ * under the name across the two last columns. The level, the numbers of the practice and the points stand
+ * in the computer layout alone. The collapser stands at the left, its row holding its touch target (the
+ * shared rule of `.collapser-row`), and each cell that stays keeps its text, role and bar. The area names
+ * are of this rule alone.
  */
 @media (width < 1280px) {
   .character-tree-row {
-    grid-template-columns: auto auto minmax(4em, 1fr) auto;
+    grid-template-columns: 36px 1fr auto;
     grid-template-areas:
-      "collapser name name points"
-      "collapser level bar amount";
-    gap: var(--space-xs) var(--space-s);
+      "collapser name name"
+      "collapser bar bar";
+    gap: var(--tree-row-gap) var(--tree-gap);
   }
 
   .character-tree-row > .button {
@@ -514,25 +638,20 @@
     grid-area: name;
   }
 
-  .character-tree-level {
-    grid-area: level;
+  /* The phone layout leaves out the level, the numbers of the practice and the points (D-199). */
+  .character-tree-level,
+  .character-tree-amount,
+  .character-tree-points {
+    display: none;
   }
 
   .character-tree-bar {
     grid-area: bar;
   }
 
-  .character-tree-amount {
-    grid-area: amount;
-  }
-
-  .character-tree-points {
-    grid-area: points;
-  }
-
-  /* The tiles of a tier stand one under another (D-199). */
+  /* The tiles of a tier stand one under another, and the branches stand with no indent (D-199). */
   .character-branches {
-    padding-left: var(--space-m);
+    padding-left: 0;
   }
 
   .character-tier-tiles {

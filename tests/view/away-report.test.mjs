@@ -82,7 +82,7 @@ test("importing the report touches no DOM: Node has no document and the import s
 });
 
 test("the sentence of a full chest is the wording of D-246", () => {
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   assert.equal(CHEST_FULL_TEXT, "Skrzynka jest pełna.");
 });
 
@@ -364,7 +364,7 @@ const stoppedInCatchUp = (count) =>
 // that stopped, a part of zero standing, and the role of the sentence other than `danger` where a
 // loop stopped and `positive` otherwise (D-246).
 test("the sentence counts the loops that stopped and those that went on, each declined, a part of zero left out, in danger where one stopped", () => {
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines, each line of an earning loop a death stopped as a loop that stopped and every other line as a loop that went on, in `danger` where a loop stopped and in `positive` otherwise, then „Skrzynka jest pełna.” in `warning` where the chest is full, and one button „Zamknij” that closes the whole report."
   // decision: D-246 "The sentence reads „Bez ciebie {s} pętla stanęła, {k} chodziła bez przeszkód.” with each count declined — „1 pętla stanęła”, „2 pętle stanęły”, „5 pętli stanęło”, then „1 chodziła”, „2 chodziły”, „5 chodziło” — and a part of zero left out, the part of the loops that went on then reading „{k} pętla chodziła bez przeszkód”, „2 pętle chodziły”, „5 pętli chodziło”"
   const cases = [
     [
@@ -432,7 +432,7 @@ test("„Bez ciebie” opens the sentence only where every line is one of a retu
 // Catches a sentence for a report with no line, and lines of a character the team does not hold counted
 // though no card shows them.
 test("a report with no line of the team's characters gives no sentence, and a line of a character the team does not hold is not counted", () => {
-  // decision: D-246 "While the report holds a line, one row above „Drużyna” holds a sentence that counts its lines"
+  // decision: D-246 "While the report holds a line, one row above the tabs of Siedziba holds a sentence that counts its lines"
   assert.equal(summaryOf([]), null);
   assert.equal(summaryOf([line(9, { minutes: 5 })]), null);
   assert.deepEqual(summaryOf([line(9, { minutes: 5 }), ...wentOn(1)]), {

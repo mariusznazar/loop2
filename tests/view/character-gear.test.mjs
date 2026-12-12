@@ -1,7 +1,7 @@
-// The tiles of the nine slots of the gear in the section „Wyposażenie” of the screen Postać (D-454,
+// The tiles of the nine slots of the gear in the tab „Wyposażenie” of the screen Postać (D-454,
 // D-456, D-461, D-462, D-287) on jsdom through tests/view/page-document.mjs (D-264): which tiles the screen
 // builds and where, what each shows of the gear the game keeps at the character in the camp, in an
-// earning loop and beside a manual map run, which sentence stands under the heading, which tile is
+// earning loop and beside a manual map run, which sentence stands at the top of the tab, which tile is
 // chosen, and what the pick of the tile „Plecy” offers. Where a tile stands on the page and how it
 // looks is the browser check's (D-88): the order of the tiles in the document is what the cases read,
 // and a colour case reads which token a rule of the real stylesheet lands on.
@@ -176,6 +176,7 @@ function computed(element, property) {
 // legs, the back) standing only once an item for it exists, tiles standing in another order or on another side
 // of the figure than the decisions give, and a pocket shown as one tile.
 test("nine tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right with „Plecy” under the second hand, and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character"
   // decision: D-454 "The screen Postać shows every slot of the gear, a slot that no item of the game fits yet included: it stands there and is empty."
   // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   await withPage(async (page) => {
@@ -257,10 +258,10 @@ test("the tile „Plecy” stands on the right under „Druga ręka”: empty wi
   });
 });
 
-// Catches a line of wear that a counted item on „Plecy” brings under the tiles, and a club in the main hand
+// Catches a line of wear that a counted item on „Plecy” brings beside the tiles, and a club in the main hand
 // that loses its one line to a second one.
-test("a counted item on „Plecy” gives no line of wear under the tiles, and beside a club in the main hand the club keeps the one line", async () => {
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line right under the tiles of the gear and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
+test("a counted item on „Plecy” gives no line of wear beside the tiles, and beside a club in the main hand the club keeps the one line", async () => {
+  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line beside the tiles of the gear in the computer layout and under them in the phone layout and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
   await withPage(async (page) => {
     const screen = await mount(
       page,
@@ -275,8 +276,8 @@ test("a counted item on „Plecy” gives no line of wear under the tiles, and b
     assert.equal(section.querySelector(".character-gear-wear"), null);
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
-      ["H3", "DIV"],
-      "no line under the tiles, the heading and the tiles only",
+      ["DIV", "DIV"],
+      "no line of the sentence at the top: the figure with the tiles and the second column only",
     );
 
     const both = stateWith({
@@ -287,7 +288,9 @@ test("a counted item on „Plecy” gives no line of wear under the tiles, and b
     await inAct(() => screen.update(propsOf(both)));
     const lines = all(section, ".character-gear-wear");
     assert.deepEqual(
-      lines.map((line) => line.textContent),
+      lines.map(
+        (line) => line.querySelector(".character-gear-wear-words").textContent,
+      ),
       ["Tłuk — 14/20 ciosów, 12 obrażeń"],
       "the club's line alone",
     );
@@ -297,7 +300,7 @@ test("a counted item on „Plecy” gives no line of wear under the tiles, and b
 // Catches a pick of „Plecy” that offers the items of the chest which do not fit it, a count that the cell
 // does not show, „Zdejmij” standing on an empty slot, and a pick of a worn item that drops „Zdejmij”.
 test("the pick of „Plecy” offers the items of the chest that fit it, each with its count, and „Zdejmij” only where the slot holds one", async () => {
-  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens under it a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
+  // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
     const chest = { hideCarrier: 2, stick: 4 };
     const cellsOf = () =>
@@ -393,12 +396,12 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
   });
 });
 
-// Catches the blows left of the weapon in the main hand missing from its line under the tiles, from the
+// Catches the blows left of the weapon in the main hand missing from its line beside the tiles, from the
 // header of the pick or from the name the tile has for a reader, that line standing in another place than
-// right under the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the
+// beside the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the
 // limit less the blows the character has lost with that kind of weapon.
-test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń” in a line right under the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone", async () => {
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line right under the tiles of the gear and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
+test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń” in a line beside the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone", async () => {
+  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line beside the tiles of the gear in the computer layout and under them in the phone layout and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
   await withPage(async (page) => {
     const state = stateWith({
       gear: CLUB_AT_HAND,
@@ -408,15 +411,19 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
     await mount(page, propsOf(state));
     const section = page.root.querySelector(".character-screen-gear");
     const line = section.querySelector(".character-gear-wear");
-    assert.equal(line.textContent, "Tłuk — 14/20 ciosów, 12 obrażeń");
     assert.equal(
-      line.previousElementSibling.className,
-      "character-gear-body",
-      "the line stands right under the tiles",
+      line.querySelector(".character-gear-wear-words").textContent,
+      "Tłuk — 14/20 ciosów, 12 obrażeń",
+    );
+    assert.equal(
+      line.parentElement.className,
+      "character-gear-side",
+      "the line stands in the second column, beside the tiles",
     );
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
-      ["H3", "DIV", "P"],
+      ["DIV", "DIV"],
+      "the figure with the tiles, then the second column; the heading is gone (D-287)",
     );
     const hand = tilesOf(page.root).right[0];
     assert.equal(
@@ -435,19 +442,16 @@ test("the club in the main hand gives „Tłuk — 14/20 ciosów, 12 obrażeń�
       "Ręka główna: Tłuk — 14/20 ciosów, 12 obrażeń",
     );
     assert.equal(
-      section.querySelector(".character-gear-wear").textContent,
+      section.querySelector(".character-gear-wear-words").textContent,
       "Tłuk — 14/20 ciosów, 12 obrażeń",
       "the line stands while the pick is open",
     );
     assert.deepEqual(
-      [...section.children].map((child) => child.className.split(" ")[0]),
-      [
-        "section-heading",
-        "character-gear-body",
-        "character-gear-wear",
-        "character-gear-pick",
-      ],
-      "the pick stands under the line",
+      [...section.querySelector(".character-gear-side").children].map(
+        (child) => child.className.split(" ")[0],
+      ),
+      ["character-gear-explain", "character-gear-wear", "character-gear-pick"],
+      "the pick stands under the line, in the second column",
     );
   });
 });
@@ -466,7 +470,7 @@ test("the blows left of a club are its piece's own limit and wear at each readin
     });
     const screen = await mount(page, propsOf(state));
     const line = () =>
-      page.root.querySelector(".character-gear-wear").textContent;
+      page.root.querySelector(".character-gear-wear-words").textContent;
     assert.equal(
       line(),
       "Tłuk — 14/20 ciosów, 12 obrażeń",
@@ -509,7 +513,7 @@ test("a character with no weapon in its main hand and no piece in another slot h
     assert.equal(section.querySelector(".character-gear-wear"), null);
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
-      ["H3", "DIV"],
+      ["DIV", "DIV"],
     );
     assert.equal(
       tilesOf(page.root).pockets[0].getAttribute("aria-label"),
@@ -523,7 +527,7 @@ test("a character with no weapon in its main hand and no piece in another slot h
     });
     await inAct(() => screen.update(propsOf(armed)));
     assert.equal(
-      section.querySelector(".character-gear-wear").textContent,
+      section.querySelector(".character-gear-wear-words").textContent,
       "Tłuk — 1/20 ciosów, 12 obrażeń",
     );
     await inAct(() => screen.update(propsOf(state)));
@@ -533,7 +537,7 @@ test("a character with no weapon in its main hand and no piece in another slot h
 
 // Catches a line of wear in a role other than the text of the screen: a value to read, not an explanation
 // (text-secondary), a warning or a name (text-strong). The case reads the line of a club in the main hand.
-test("a line of wear under the tiles stands in text", async () => {
+test("a line of wear beside the tiles stands in text", async () => {
   await withPage(async (page) => {
     await mount(
       page,
@@ -589,16 +593,16 @@ test("at a character in an earning loop the blows left are those of the gear set
     );
     await mount(page, propsOf(wornInRun));
     assert.equal(
-      page.root.querySelector(".character-gear-wear").textContent,
+      page.root.querySelector(".character-gear-wear-words").textContent,
       "Tłuk — 14/20 ciosów, 12 obrażeń",
     );
   });
 });
 
 // Catches the sentence of the earning loop on a character that is in none, the sentence standing
-// elsewhere than between the heading and the tiles, and, the break of D-462, tiles that show the gear of
-// the map run going on instead of the gear set for the next one.
-test("a character in an earning loop has the tiles of the gear set for its next map run, under the heading with its sentence above them, while the map run going on holds other gear", async () => {
+// elsewhere than at the top of the tab, and, the break of D-462, tiles that show the gear of the map run going on
+// instead of the gear set for the next one.
+test("a character in an earning loop has the tiles of the gear set for its next map run, with its sentence at the top of the tab above them, while the map run going on holds other gear", async () => {
   // decision: D-462 "At a character in an earning loop the tiles of the gear show the gear set for its next map run, with the sentence „Postać jest w pętli. Zmiana działa od następnego przejścia.” standing above them."
   await withPage(async (page) => {
     const camp = stateWith({ gear: STICK_AT_HAND });
@@ -629,8 +633,8 @@ test("a character in an earning loop has the tiles of the gear set for its next 
     const section = page.root.querySelector(".character-screen-gear");
     assert.deepEqual(
       [...section.children].map((child) => child.tagName),
-      ["H3", "P", "DIV"],
-      "the heading, the sentence, and then the tiles with the figure",
+      ["P", "DIV", "DIV"],
+      "the sentence at the top of the tab, then the figure with the tiles, then the second column",
     );
     assert.equal(
       shown(page.root)[3],
@@ -658,7 +662,7 @@ test("a character in an earning loop has the tiles of the gear set for its next 
 // any of the three states of the map run, a map named from anywhere but the data, tiles that show the
 // gear of the map run instead of the gear the character entered with, and a lock that falls on another
 // character as well.
-test("the tiles of the character of a manual map run, going, paused or ended, cannot be chosen and show the gear it entered with, with the sentence naming the map under the heading", async () => {
+test("the tiles of the character of a manual map run, going, paused or ended, cannot be chosen and show the gear it entered with, with the sentence naming the map at the top of the tab", async () => {
   // decision: D-287 "At the character of that map run the tiles of its gear cannot be selected, and under the heading „Wyposażenie” stands „Przejście na mapie {mapa} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.”, while the tiles of the gear of every other character stay selectable."
   await withPage(async (page) => {
     const camp = stateWith({ gear: STICK_AT_HAND });
@@ -710,11 +714,11 @@ test("the tiles of the character of a manual map run, going, paused or ended, ca
       const section = page.root.querySelector(".character-screen-gear");
       assert.deepEqual(
         [...section.children].map((child) => child.tagName),
-        ["H3", "P", "DIV", "P"],
-        `${name}: the sentence stands under the heading, and the stick's blows left under the tiles`,
+        ["P", "DIV", "DIV"],
+        `${name}: the sentence stands at the top of the tab, then the column of the figure with its tiles, then the column of the lines of wear, beside the tiles in the computer layout and under them in the phone layout, which holds the stick's blows left`,
       );
       assert.equal(
-        section.querySelector(".character-gear-wear").textContent,
+        section.querySelector(".character-gear-wear-words").textContent,
         "Patyk — 8/8 ciosów",
         `${name}: the blows left of the weapon the tile shows`,
       );
@@ -828,5 +832,171 @@ test("the sentences of the tiles stand in text-secondary", async () => {
     );
     assert.equal(note().textContent, SENTENCE_LOOP);
     assert.equal(computed(note(), "color"), "var(--text-secondary)");
+  });
+});
+
+// Catches the tab stood in one column in the computer layout, the sentence of the tiles and the lines of wear
+// and the pick mixed with the figure and the tiles, and a sentence of how to choose a tile stood where no tile
+// can be chosen. The two columns are the tab's own (To do 10 of the task: the figure with the tiles in a column
+// 360 px wide and 32 px beside it the rest); the cases read the shape of the second column.
+test("the tab stands in two columns: the figure with its tiles first, and the second column from the top with the sentence how to choose, the lines of wear and the pick", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({ gear: CLUB_AT_HAND, gearPieces: clubInHand(6) });
+    await mount(page, propsOf(state));
+    const section = page.root.querySelector(".character-screen-gear");
+    const body = page.root.querySelector(".character-gear-body");
+    const side = page.root.querySelector(".character-gear-side");
+    assert.ok(side, "the second column stands in the tab");
+    assert.deepEqual(
+      [...section.children].map((child) => child.className.split(" ")[0]),
+      ["character-gear-body", "character-gear-side"],
+      "the figure with the tiles, then the second column",
+    );
+    assert.ok(
+      body.contains(tilesOf(page.root).left[0]),
+      "the tiles stand in the figure's column",
+    );
+    assert.deepEqual(
+      [...side.children].map((child) => child.className.split(" ")[0]),
+      ["character-gear-explain", "character-gear-wear"],
+      "from the top: the sentence how to choose, then the line of the club; no pick while no tile is chosen",
+    );
+    const explain = side.querySelector(".character-gear-explain");
+    assert.equal(
+      explain.textContent,
+      "Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.",
+    );
+    assert.equal(computed(explain, "color"), "var(--text-secondary)");
+    assert.equal(
+      computed(section, "column-gap"),
+      "var(--space-2xl)",
+      "the columns are 32 px apart in the computer layout",
+    );
+    assert.equal(
+      computed(body, "max-width"),
+      "340px",
+      "the figure with the tiles stands at most 340 px wide",
+    );
+    // A grid with auto margins in a cell of another grid shrinks to its content, 272 px, where the
+    // mockup's block (`postac.html` line 67) is as wide as its column up to 340 px.
+    assert.equal(
+      computed(body, "width"),
+      "100%",
+      "the figure with the tiles fills its column, up to 340 px, and is centred",
+    );
+  });
+});
+
+/**
+ * A property of an element as the last of the game's rules that matches it and declares it writes it.
+ * `computed` cannot read a shorthand that holds a token, which jsdom resolves to 0.
+ */
+function declared(element, property) {
+  computed(element, property);
+  const { document } = element.ownerDocument.defaultView;
+  const { sheet } = document.querySelector("style[data-test-styles]");
+  return [...sheet.cssRules]
+    .filter(
+      (rule) =>
+        rule.selectorText !== undefined &&
+        element.matches(rule.selectorText) &&
+        rule.style.getPropertyValue(property) !== "",
+    )
+    .at(-1)
+    ?.style.getPropertyValue(property);
+}
+
+// Catches the sentence set 8 px over the lines of wear where the mockup sets 14 px, and a line of wear that
+// keeps 8 px between its icon, the name of its slot and its words where the mockup keeps 10 px
+// (`postac.html` lines 75–76).
+test("the sentence how to choose stands 14 px over the lines of wear, which keep 10 px between their icon, slot and words", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({ gear: CLUB_AT_HAND, gearPieces: clubInHand(6) });
+    await mount(page, propsOf(state));
+    const explain = page.root.querySelector(".character-gear-explain");
+    assert.equal(
+      declared(explain, "margin"),
+      "0 0 var(--gear-wear-list-offset)",
+    );
+    const line = page.root.querySelector(".character-gear-wear");
+    assert.equal(declared(line, "gap"), "var(--gear-wear-gap)");
+  });
+});
+
+// Catches a sentence of how to choose a tile that stands where no tile can be chosen: the tiles of a manual map
+// run going on are locked, so the sentence names nothing the player can do.
+test("the sentence how to choose stands only where a tile can be chosen, and the tab of a locked character has none", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({ gear: STICK_AT_HAND });
+    const screen = await mount(page, propsOf(state));
+    assert.ok(
+      page.root.querySelector(".character-gear-explain"),
+      "the sentence stands while the tiles are open",
+    );
+    await inAct(() => screen.update(propsOf(inRun(state))));
+    assert.equal(
+      page.root.querySelector(".character-gear-explain"),
+      null,
+      "no sentence of how to choose where no tile can be chosen",
+    );
+  });
+});
+
+// Catches a pick that stands with no block of its own, or with a frame, where the pick is set apart on the
+// background `highlight` with its radius (To do 10: a block with radius 6 px); its padding of 12 px is read in the browser walk.
+test("the pick of a tile stands in a block on highlight with no frame, radius 6 px", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith({ gear: STICK_AT_HAND })));
+    await press(tilesOf(page.root).right[0]);
+    const pick = page.root.querySelector(".character-gear-pick");
+    assert.ok(pick, "the pick of the chosen tile stands");
+    assert.equal(computed(pick, "background-color"), "var(--highlight)");
+    assert.equal(computed(pick, "border-top-style"), "none");
+    assert.equal(computed(pick, "border-radius"), "var(--radius-control)");
+  });
+});
+
+// Catches a line of wear that gives the slot's name and the item's words without the icon, a name in the wrong
+// role, and a line that is not divided from the next by a line in `divider`.
+test("a line of wear shows the icon of its item, the slot's name in text-secondary and the item's words in text, divided by a line in divider", async () => {
+  await withPage(async (page) => {
+    await mount(
+      page,
+      propsOf(stateWith({ gear: CLUB_AT_HAND, gearPieces: clubInHand(6) })),
+    );
+    const line = page.root.querySelector(".character-gear-wear");
+    assert.ok(line, "the line of the club stands");
+    const icon = line.querySelector(".icon-mask");
+    assert.ok(icon, "the line holds the icon of the club");
+    assert.equal(icon.getAttribute("aria-hidden"), "true");
+    assert.equal(icon.style.getPropertyValue("--icon"), iconOf("wood-club"));
+    assert.equal(computed(icon, "width"), "var(--gear-wear-icon-size)");
+    const slot = line.querySelector(".character-gear-wear-slot");
+    assert.equal(slot.textContent, "Ręka główna");
+    assert.equal(computed(slot, "color"), "var(--text-secondary)");
+    const words = line.querySelector(".character-gear-wear-words");
+    assert.equal(words.textContent, "Tłuk — 14/20 ciosów, 12 obrażeń");
+    assert.equal(computed(words, "color"), "var(--text)");
+    assert.equal(computed(line, "border-bottom-color"), "var(--divider)");
+    assert.equal(
+      computed(line, "padding-top"),
+      "var(--gear-wear-padding-block)",
+    );
+  });
+});
+
+// Catches a tile of a slot left at the size of the shared tile, 4 lines high, instead of the variant `slot` of
+// the shared button that D-461 gives the gear: 64 px square, so the figure with its tiles keeps the grid of 64 px.
+test("every tile of a slot of the gear is the variant `slot` of the shared button, 64 px square", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(stateWith({ gear: STICK_AT_HAND })));
+    for (const tile of everyTile(page.root)) {
+      assert.ok(
+        tile.classList.contains("slot"),
+        `the tile ${tile.getAttribute("aria-label") ?? tile.textContent} is the variant slot`,
+      );
+      assert.equal(computed(tile, "width"), "var(--slot-tile-size)");
+    }
   });
 });

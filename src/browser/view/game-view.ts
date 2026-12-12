@@ -164,7 +164,7 @@ function prefersReducedMotion(): boolean {
  * the screen Przejście (`run-screen-state.ts`) holds the question „Zapisać, odrzucić, wrócić?”, the
  * end-of-run window and the focus owed to it; the registry (`screen-registry.ts`) shows the screens
  * and draws them from the state and from the real moment of the clock's latest reading, which the
- * resurrection lines need and the state never holds. The screens are the entries of the table
+ * times to the next resurrection need and the state never holds. The screens are the entries of the table
  * below: Siedziba, Programy and Przejście built once and hidden while another shows, Postać, Mapy,
  * Wiedza and the list of accounts built on entering and taken down on leaving. A new screen is one
  * more line of the table.
@@ -183,8 +183,9 @@ function prefersReducedMotion(): boolean {
  * Every act of the player whose result changed the state, every game minute that ends the map run
  * in a death or a completion and every result in which an earning loop's map run ended is a moment of saving
  * (D-207); so is each hint that comes to count as shown (D-482), and the bringing back of the hints
- * from the menu „Konto” (D-280). Each reading of the clock rewrites the resurrection lines of the screen that shows
- * (D-217). The clock catches up the earning loops of a loaded state as the last step of building
+ * from the menu „Konto” (D-280). Each reading of the clock rewrites the time to the next resurrection on the screen
+ * that shows: the open explanation of the plaque on Siedziba and Postać, the line of each character in „Kto idzie”
+ * on Mapy (D-217). The clock catches up the earning loops of a loaded state as the last step of building
  * (D-247). After `halt()` the store replaces the state no more (D-323). Nothing here runs when the
  * module is imported.
  */
