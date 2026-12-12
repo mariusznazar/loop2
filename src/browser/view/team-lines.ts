@@ -103,8 +103,9 @@ export type ResurrectionPlaque = {
 /**
  * The plaque of the resurrection at the real moment `nowMs` (D-217): „♥ Wskrzeszenia {u} z {c}” with the
  * count from the balance data, in `danger` at zero uses alone. Its explanation is the sentence on what a
- * character's death keeps, then the time to the next return while the stock is not full (the same minutes
- * as in `resurrectionLine`, capitalised), then the sentence of what a death takes at zero uses alone. Pure.
+ * character's death keeps, then the time to the next return while the stock is not full, rounded up to a
+ * whole minute before the split into hours and minutes, then the sentence of what a death takes at zero
+ * uses alone. Pure.
  */
 export function resurrectionPlaque(
   team: Team,
