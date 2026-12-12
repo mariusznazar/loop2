@@ -5,7 +5,9 @@
 // line, the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
 // the result under the buttons, the earning loop at once or at the second click, „Puść mimo to”, the pick that
 // passes on and the focus after the loop, the sentence of a manual map run that waits, and the card with no
-// pick. The words of the tiles and the pick are the pure functions of send-lines.test.mjs and those of the
+// pick, and the card held in the window with the area of its result (D-504) and the bar of the phone (D-329),
+// which replaces the bar „Wejdź — wybierz postać” whose cases maps-screen.test.mjs lost. The words of the
+// tiles and the pick are the pure functions of send-lines.test.mjs and those of the
 // judging of judging-lines.test.mjs; here stand what the card draws of them, in which roles and with what an
 // act hands the page. Where the card lies in a real window, at the two sizes, is the browser check's (D-88): jsdom
 // lays nothing out and leaves the blocks of `@media` out.
@@ -1281,8 +1283,8 @@ test("a click draws the button disabled as „Oceniam…” before the page judg
     const card = page.root.querySelector(".send-card");
     assert.equal(
       kinds(card).at(-1),
-      "judging-result",
-      "the result stands under the buttons",
+      "send-card-result",
+      "the result stands under the buttons, in the card's area of it (D-504)",
     );
     assert.equal(
       kinds(card).at(-2),
@@ -2078,8 +2080,8 @@ test("a seed unsolved shows the result in the card and the sentence over the but
     );
     assert.equal(
       kinds(page.root.querySelector(".send-card")).at(-1),
-      "judging-result",
-      "under the buttons",
+      "send-card-result",
+      "under the buttons, in the card's area of the result (D-504)",
     );
     assert.deepEqual(loopStand(page.root), SECOND_CLICK);
 
@@ -2666,6 +2668,213 @@ test("the focus goes to the tile of the character the pick passed to after the s
     await press(loopButton(page.root));
     assert.equal(countOf(calls, "startLoop"), 1);
     assert.equal(document.activeElement, tileOf(page.root, "Bob"));
+  });
+});
+
+// --- the card held in the window and the bar of the phone ----------------------------------------------
+
+/** The bar pinned at the bottom of the screen in the phone layout, of the page of a map. */
+const phoneBar = (root) => root.querySelector(".maps-phone-bar");
+const phoneBarButton = (root) => phoneBar(root)?.querySelector("button");
+const barName = (root) =>
+  phoneBar(root)?.querySelector(".maps-phone-bar-name")?.textContent;
+const barProgram = (root) =>
+  phoneBar(root)?.querySelector(".maps-phone-bar-program")?.textContent;
+
+// D-329, D-274: in the phone layout a bar stands on the page of a map, after the card, with the name and the
+// program of the picked character and „Wejdź →” in the main look at the height of a plain button, the larger
+// size of the card kept to the card's own button. Catches a page with no bar, one with two, a bar that names
+// another character or program than the picked, a „Wejdź →” of the card's larger size and one that is a
+// plain button.
+test("the bar of the phone stands on the page of a map after the card, with the name and the program of the picked character and „Wejdź →” in the main look, as large as a plain button", async () => {
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
+  // decision: D-274 "On the page of a map the main button stands at „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and, in the phone layout, at „Wejdź →” in the bar pinned to the bottom of the screen, which does what that button does (D-329), though neither sends a form."
+  await withPage(async (page) => {
+    const state = createProgram(teamOf("Ala", "Bob")).state;
+    const [first, second] = state.programs;
+    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    await mount(page, propsOf(picked, "forest"));
+    assert.equal(all(page.root, ".maps-phone-bar").length, 1, "one bar");
+    assert.ok(
+      page.root
+        .querySelector(".send-card")
+        .compareDocumentPosition(phoneBar(page.root)) &
+        page.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      "the bar follows the card in the document",
+    );
+    assert.equal(barName(page.root), "Ala");
+    assert.equal(barProgram(page.root), first.name);
+    const button = phoneBarButton(page.root);
+    assert.ok(button, "the bar holds a button");
+    assert.equal(button.textContent, "Wejdź →");
+    assert.ok(button.classList.contains("main"), "the main look");
+    assert.equal(
+      button.classList.contains("large"),
+      false,
+      "no larger size: that is the card's own button",
+    );
+    assert.equal(button.getAttribute("type"), "button", "it submits no form");
+    assert.equal(button.disabled, false);
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(barName(page.root), "Bob", "the bar follows the pick");
+    assert.equal(
+      barProgram(page.root),
+      second.name,
+      "the program of the picked character as its list shows it",
+    );
+  });
+});
+
+// D-329: the bar's „Wejdź →” does what „Wejdź jako {imię} →” does: it hands the page the picked character, the
+// map and the program the list shows. Catches a bar button that sends the first character whoever is picked,
+// one that sends no program of the list and one that does nothing.
+test("the click on „Wejdź →” of the bar hands the page the picked character, the map and the program its list shows, as the card's button does", async () => {
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page, and a team with no character has in the card the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”"
+  await withPage(async (page) => {
+    const state = createProgram(teamOf("Ala", "Bob")).state;
+    const [, second] = state.programs;
+    const picked = { ...state, pickedPrograms: { 2: second.id } };
+    const { calls } = await mount(page, propsOf(picked, "forest"));
+    assert.ok(phoneBar(page.root), "precondition: the bar stands");
+    await press(phoneBarButton(page.root));
+    assert.deepEqual(calls, [["enter", 1, "forest", state.programs[0].id]]);
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(barName(page.root), "Bob");
+    await press(phoneBarButton(page.root));
+    assert.deepEqual(calls.at(-1), ["enter", 2, "forest", second.id]);
+    assert.equal(calls.length, 2, "one act for each click");
+  });
+});
+
+// D-329, D-287: where no character takes a pick, or the team has none, or a manual map run waits or has ended,
+// the bar stays on the page, with „Wejdź →” inactive and, where no character is picked, no name and no
+// program. Catches a bar that goes with the pick, one that names a character that is not picked, and one that
+// stays active where the card's button is inactive.
+test("with no character picked the bar stands with „Wejdź →” inactive and no name and no program, and while a manual map run waits or has ended it stands inactive with the character picked", async () => {
+  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character"
+  // decision: D-329 "its main button, as „Wejdź →” of the bar of the phone, stands in its place inactive as „Wejdź →”, with no name and no program."
+  // decision: D-287 "„Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand"
+  await withPage(async (page) => {
+    const empty = await mount(
+      page,
+      propsOf(withEdgeSolved(newGame()), "forest"),
+    );
+    assert.ok(phoneBar(page.root), "the bar stands over an empty team");
+    assert.equal(phoneBarButton(page.root)?.textContent, "Wejdź →");
+    assert.equal(phoneBarButton(page.root)?.disabled, true);
+    assert.equal(page.root.querySelector(".maps-phone-bar-name"), null);
+    assert.equal(page.root.querySelector(".maps-phone-bar-program"), null);
+    await inAct(() => empty.screen.dispose());
+
+    const loops = await mount(
+      page,
+      propsOf(solved(looping(teamOf("Ala", "Bob"), 1, 2)), "forest"),
+    );
+    assert.deepEqual(pickedNames(page.root), []);
+    assert.equal(phoneBarButton(page.root)?.disabled, true);
+    assert.equal(page.root.querySelector(".maps-phone-bar-name"), null);
+    assert.equal(page.root.querySelector(".maps-phone-bar-program"), null);
+    await inAct(() => loops.screen.dispose());
+
+    for (const run of [waitingRun, endedRun]) {
+      const waiting = run(solved(teamOf("Ala", "Bob")));
+      const { screen } = await mount(page, propsOf(waiting, "forest"));
+      assert.equal(barName(page.root), "Bob");
+      assert.equal(barProgram(page.root), waiting.programs[0].name);
+      assert.equal(phoneBarButton(page.root)?.textContent, "Wejdź →");
+      assert.equal(phoneBarButton(page.root)?.disabled, true);
+      await inAct(() => screen.dispose());
+    }
+  });
+});
+
+// D-499, D-40: the bar stands on `panel` with a line in `accent` at its top and its name in `text-strong` over
+// its program in `text-secondary`, and the computer layout shows no bar. Catches a bar on another background,
+// a line of another role, a name in the colour of the program, and a bar drawn beside the card at 1280 px.
+test("the bar of the phone stands on panel with a line in accent at its top, its name in text-strong over its program in text-secondary, and is drawn only in the phone layout", async () => {
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the window of a rule or a rule group (D-288), the details of an item and a sheet that slides in from the bottom among them."
+  await withPage(async (page) => {
+    const declared = styledBy(page);
+    await mount(page, propsOf(teamOf("Ala"), "forest"));
+    const bar = phoneBar(page.root);
+    assert.ok(bar, "precondition: the bar stands");
+    assert.equal(declared(bar, "background"), "var(--panel)");
+    assert.match(
+      declared(bar, "border-top"),
+      /var\(--frame-width\) solid var\(--accent\)/,
+    );
+    assert.equal(
+      declared(bar, "display"),
+      "none",
+      "no bar where the block of the phone layout does not apply",
+    );
+    assert.equal(
+      declared(page.root.querySelector(".maps-phone-bar-name"), "color"),
+      "var(--text-strong)",
+    );
+    assert.equal(
+      declared(page.root.querySelector(".maps-phone-bar-program"), "color"),
+      "var(--text-secondary)",
+    );
+  });
+});
+
+// D-504: the result of a judging stands in an area of its own, the last of the card, and where no result
+// stands there is none. Catches a result drawn straight into the card, which the card cannot give the rest of
+// its height, an area that outlives its result, and an area drawn before the buttons.
+test("the result of a judging stands in an area of the card that is its last and holds the result alone, and with no result there is no area", async () => {
+  // decision: D-504 "the result of a judging under the buttons takes the rest of the window's height and scrolls in its own area where it is longer"
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { screen } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    assert.equal(page.root.querySelector(".send-card-result"), null);
+    await press(judgeButton(page.root));
+    await until(() => resultOf(page.root) !== null);
+    const card = page.root.querySelector(".send-card");
+    assert.equal(kinds(card).at(-1), "send-card-result", "the card's last");
+    assert.equal(kinds(card).at(-2), "send-card-foot", "under the buttons");
+    const area = card.lastElementChild;
+    assert.deepEqual(kinds(area), ["judging-result"], "the result alone");
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(page.root.querySelector(".send-card-result"), null);
+    await inAct(() => screen.dispose());
+  });
+});
+
+// D-504: in the computer layout the card is held in the window and never taller than it, its result in an
+// area of its own that takes the rest and scrolls, the whole card scrolling in itself where its upper part
+// does not fit. Where the card lies in a real window is the browser check's: jsdom lays nothing out, so this
+// holds only what the stylesheet declares. Catches a card with no hold, one that is not bounded by the window,
+// a result that scrolls nowhere or does not give way to the upper part, a card that cannot scroll in itself
+// and a column of the card shorter than the row, which ends the hold at the end of the left column.
+test("the stylesheet holds the card in the window, bounds it by the window's height and gives the result an area that takes the rest and scrolls", async () => {
+  // decision: D-504 "In the computer layout the card „Wyślij na wyprawę” of the page of a map (D-329) stays held in the window while the page scrolls, whatever the height of the left column of the page, and is never taller than the window."
+  // decision: D-504 "where the upper part alone does not fit the window, the whole card scrolls in itself."
+  await withPage(async (page) => {
+    const declared = styledBy(page);
+    const state = solved(teamOf("Ala"));
+    const { screen } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    await press(judgeButton(page.root));
+    await until(() => resultOf(page.root) !== null);
+    const card = page.root.querySelector(".send-card");
+    assert.equal(declared(card, "position"), "sticky");
+    assert.match(declared(card, "top"), /var\(--space-/);
+    assert.match(declared(card, "max-height"), /100vh/);
+    assert.equal(declared(card, "overflow-y"), "auto", "the card scrolls");
+    const area = card.querySelector(".send-card-result");
+    assert.equal(declared(area, "overflow-y"), "auto", "the result scrolls");
+    assert.equal(declared(area, "min-height"), "120px", "it can be cut");
+    assert.match(declared(area, "flex"), /^1 1 /, "and takes the rest");
+    assert.equal(
+      declared(card.closest(".map-page-side"), "align-self"),
+      "stretch",
+      "the column is as tall as the row, so the hold does not end with the left column",
+    );
+    await inAct(() => screen.dispose());
   });
 });
 
