@@ -1194,7 +1194,7 @@ test("the line of the practice takes the room left of the button of a judging an
         "the line takes what is left, not the width of its text",
       );
       assert.equal(declared(practice, "flex-grow"), "1");
-      assert.equal(declared(practice, "min-width"), "0");
+      assert.equal(declared(practice, "min-width"), "0px");
       assert.notEqual(
         declared(judgeButton(page.root).parentElement, "flex-grow"),
         "1",
