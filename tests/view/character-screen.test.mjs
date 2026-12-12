@@ -1650,6 +1650,7 @@ test("the row of a tree has the columns, the gaps, the padding and the line unde
       "var(--radius-tree-bar)",
     );
     assert.equal(inPhone(row, "grid-template-columns"), "36px 1fr auto");
+    assert.equal(inPhone(row, "gap"), "var(--tree-row-gap) var(--tree-gap)");
     assert.match(
       inPhone(row, "grid-template-areas") ?? "",
       /collapser bar bar/,
