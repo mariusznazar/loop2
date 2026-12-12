@@ -6060,7 +6060,7 @@ the window, and neither a failed save (D-208) nor a broken game (D-323) is seen 
 
 ### D-133 — Where does the player see a map run's streak and a map's solving condition?
 
-During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks and „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such as „Kamień w plecaku {count}/{required}”, in that order when more than one is present. A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`, and the bar stands on the screen after the end of the map run too, on the state of its stopped game minute and with the streak as it stands then, such as „Passa 0/480” after a death of cold. The card of each open map shows the sentence of its solving condition from the map's data in its part „Żąda”, under the table, as „480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu”.
+During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks and „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such as „Kamień w plecaku {count}/{required}”, in that order when more than one is present. A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`, and the bar stands on the screen after the end of the map run too, on the state of its stopped game minute and with the streak as it stands then, such as „Passa 0/480” after a death of cold. The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”, under the bars of its requirements (D-327), as „480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu”.
 
 - **Scope:** browser-view, simulation
 - **Based on:** none
@@ -6072,17 +6072,17 @@ During a map run the header shows a bar with numbers for the requirements presen
   and the item's name from its data with a capital first letter; a met requirement's fill, name and numbers in `positive` while an unmet one beside it
   stays as it was; the bar standing after a death and after a completion, at the stopped game minute
   with the streak as it stands, „Passa 0/480” after a death of cold, and the pieces as the backpack
-  held them then; the sentence of each map's solving condition standing in its data and on its card
-  in „Żąda”.
+  held them then; the sentence of each map's solving condition standing in its data and on the page
+  of the map in „Cel”, under the bars of its requirements.
 - **Origin:** none
 
 *Rationale:* the player sees during a map run how far the program has come towards the map's
-condition, at any pace and at a glance, and on the card what each map asks before sending a
+condition, at any pace and at a glance, and on the page of a map what it asks before sending a
 character. The requirement of pieces of an item in the backpack stands in the bar as the bar of
 loop names it, by the item and „w plecaku”, after the streak and the attacks. A met requirement turns green with its name and numbers, as in loop, so on a map with
 two requirements the player sees which one is met, and the bar stays after the end, as in loop, so
 the player sees how far the map run came while reading why it ended. The bar shows the streak as it
-stands, not the longest one, which keeps D-135 true. The card shows what the data of the map hold
+stands, not the longest one, which keeps D-135 true. The page of a map shows what the data of the map hold
 whatever the player has discovered, so it changes nothing in the Understanding, and the sentence of
 the condition stands on it as it stood at the headquarters. The pause belongs to the whole map run, so its mark stands
 after the clock and not by the character's action. Accepted with it: a new text in each map's data,
@@ -6100,24 +6100,18 @@ given by the human — no cost to the product known.
 
 ### D-134 — Where does the player see that a map is solved?
 
-From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”: the card by that word in the role `positive`, the row of the list by its state circle filled (D-331).
+From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331), its page by the tag „✓ rozwiązana” in `positive` (D-327), and its row in the lists of the tabs „Co daje” and „Postęp” by its state circle filled (D-325).
 
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: the mark „rozwiązana” on the card of each solved map and none at an
-  unsolved map, and in the list the state circle of the row of each solved map filled and of an
-  open map empty, with no „rozwiązana” after the name of a map; a map staying solved, once,
-  through a restart, „Zakończ”, a send, a later completion and a later death. For the role of the
-  mark on the card, an agent compares a change with the part no test holds:
-  - complies: „rozwiązana” on the card of Las in `positive`
-  - violates: „rozwiązana” in `text` or in `text-secondary`
+- **Verification:** tests: the circle of each solved map with „✓” and that of an open map with none, and the tag „✓ rozwiązana” on the page of each solved map and none on the page of an unsolved one; in the lists the state circle of the row of each solved map filled and of an open map empty, with no „rozwiązana” after the name of a map; a map staying solved, once, through a restart, „Zakończ”, a send, a later completion and a later death. For the roles of the marks, an agent compares a change with the part no test holds:
+  - complies: „✓ rozwiązana” on the page of Las, and the „✓” and the frame of its circle, in `positive`
+  - violates: „rozwiązana” in `text` or in `text-secondary`; the circle of a solved map framed in `accent`, as a map that waits
 - **Origin:** none
 
-*Rationale:* a solved map stays solved, so the player sees where maps stand which of them a program
-has solved.
-*Rejected:* the solving seen at the moment of the completion alone — the player would not see later
-which maps are solved.
+*Rationale:* a solved map stays solved, so the player sees where maps stand which of them a program has solved; the green, which says that something is in order (D-39), tells a solved map from the amber of a map that waits, on the strip and on the page alike.
+*Rejected:* the solving seen at the moment of the completion alone — the player would not see later which maps are solved.
 
 ### D-135 — Does the game show the longest streak of a map run?
 
@@ -6175,22 +6169,20 @@ the completion. A solved map can be a place of work, and the chain of maps branc
 running in one line.
 *Rejected:* survival counted from the start of the map run — rewards patching on the go.
 
-### D-149 — When does the game offer a map opened by another map?
+### D-149 — When does the game offer a map opened by another map, and what does the screen Mapy show of it before?
 
-A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character. Before that the catalog shows no name and no row of the map: an empty place with no name stands for it in the view „Postęp”, and it counts in the counter of its region (D-325). The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send.
+A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none, and a region whose every map stands so shows its strip dimmed. In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325); from the opening map's first completion it stands with its circle and its page for every character. The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send.
+
+Such a strip is dimmed by a darker layer on the picture of its region alone: the circles of its padlocks and their conditions stand in their full colours, and the strip takes no opacity.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-53
-- **Verification:** tests: a map whose opener is unsolved absent from the catalog of the screen
-  Mapy and drawing no card where its address names it, and standing in the catalog with its card
-  once its opener is solved; in „Postęp” an empty place with no name for each map not yet opened
-  and the counter of its region counting every map of the region in the data; the availability of the simulation read from the game's solved maps alone, refusing a send
-  to a map whose opener is unsolved and reaching it once that map is solved.
+- **Verification:** tests: a map whose opener is unsolved standing on its strip as a padlock with no name, with „? · po: {mapa}” where its opener is open and „?” alone where it is not, opening no page on a click and drawing none where its address names it, a region with no open map showing its strip dimmed, and the map standing with its circle and its page once its opener is solved; in „Postęp” an empty place with no name for each map not yet opened and the counter of its region counting every map of the region in the data; the availability of the simulation read from the game's solved maps alone, refusing a send to a map whose opener is unsolved and reaching it once that map is solved.
 - **Origin:** none
 
-*Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. An empty place with no name tells the player how much of a region lies ahead without naming a map before it opens, and the counter of a region counts all its maps in the data for the same reason.
-*Rejected:* showing the locked map with an inactive send — reveals it before opening; filtering in the view alone — allows sending to an unavailable map through the simulation; Las — matecznik standing in the catalog from the start of the game, with its name and number, with no „Wejdź” and a note that the wolf pack reveals it — its text is announced before the player has met it, and before the wolf pack is solved the number has nothing to be made of, since a judging works only on maps that are open (D-439).
+*Rationale:* A shared availability check makes the visible offer and the simulation’s permission agree; the end of the map run that opens a map names the way to it. A padlock on the strip shows from the start how much of a region lies ahead and which map opens the next one, so the way through the game reads as a goal longer than the current map, while the name of a map stays hidden until it opens, so that no map is announced before the player can go there; the condition names its opening map only once that map is open, so the name of a map not yet opened stands nowhere, padlocks included. The counter of a region counts all its maps in the data for the same reason. A strip of padlocks is dimmed on its picture alone, so that the padlocks and their conditions keep the thresholds of D-42, which an opacity of the whole strip would take below them. Accepted with it: the names of the regions not yet reached stand from the start; a padlock whose opening map is not opened either says only that something lies ahead; the maps one map opens stand one after another on the strip (D-331), so a padlock may name a map several circles back or in another region; the strip of padlocks looks less dimmed than the mockup of the screen draws it, its padlocks standing bright on a darker picture.
+*Rejected:* a map not yet opened absent from the strip, an empty place in „Postęp” standing for it alone — the way through a region would end at its last open map, and how much of it lies ahead would stand in its counter alone; the padlock with the name of its map — it reveals the map before it opens; a page of a map not yet opened with an inactive send — it reveals the map before it opens; filtering in the view alone — allows sending to an unavailable map through the simulation; Las — matecznik standing in the catalog from the start of the game, with its name and number, with no „Wejdź” and a note that the wolf pack reveals it — its text is announced before the player has met it, and before the wolf pack is solved the number has nothing to be made of, since a judging works only on maps that are open (D-439); the strip of padlocks dimmed by an opacity of the whole strip, as the mockup of the screen draws it — the padlock in `text-label` falls below the 4.5:1 of D-42 on its circle.
 
 ### D-214 — By which moment's state is a manual map run judged for what it pays and returns?
 
@@ -11467,35 +11459,23 @@ map is inactive (D-55) and the player has to go back and end the map run; no but
 
 ### D-325 — What does the screen Mapy show?
 
-The screen Mapy holds on the left the catalog of the game's maps, and on the right a card of the picked map with what it asks, its terrain, what lies there, what lurks there and what it takes, and a section „Kto idzie” with the characters, their program, what enters from the trip plan, „Wejdź”, „Puść w pętlę” and the judging of their program (D-439), the card standing under the catalog in the phone layout (D-282, D-396).
+Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329). The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included, a bar of that share, its fill in `positive` on a track in `highlight`, and under them the strip of the region, on which each map of the region stands as a circle (D-331, D-149). „Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map.
 
-The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data, those not yet opened included, and offers a search that finds the open maps by a fragment of the name of the map or of a resource, and three views of one list, „Dokąd”, „Co daje” and „Postęp”, in the last of which a map not yet opened stands as an empty place with no name. A map whose data name a creature for the record shows the number of D-440 in its row. The view picked, the text typed and the regions unfolded in the catalog end with the screen, which opens on „Dokąd” with no text typed.
+A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back. A map whose data name a creature for the record shows the number of D-440 in its row. It shows that number on its page too.
+
+The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed. Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, while the label under it may fade further.
+
+The tab picked and the text typed live while the screen Mapy stands, under either of its addresses, and the screen opens on „Krainy” with no text typed. A click or tap on a circle opens the page of its map at the top of the window, with the picture of the region and the name of the map in sight, and „← Mapy” brings „Krainy” back scrolled vertically to where the player left it while the screen Mapy stands, while entering the screen Mapy from another screen opens it at the top.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-280 · derives from D-440
-- **Verification:** tests: the card of the map the address names, with what it asks, its terrain,
-  what lies there, what lurks there and what it takes; the section „Kto idzie” with each
-  character, its list „Program:”, „Wejdzie: …”, „Wejdź” and „Puść w pętlę”, and „Oceń na 12
-  ziarnach” at each character, on a map not yet solved and on a solved one; the catalog grouping
-  the maps by their region, each region with a header and a counter of its solved maps over all its
-  maps in the data, those not yet opened included, with a search finding the open maps by a
-  fragment of the name of the map or of a resource and the sentence of nothing found, with the three
-  views „Dokąd”, „Co daje” and „Postęp” and, in „Postęp”, an empty place with no name for each map
-  not yet opened; the number of D-440 in the row of a map whose data name a creature for it; the
-  view, the text typed and the regions unfolded ending with the screen. For the
-  catalog standing on the left and the card on the right in the computer layout and the card under
-  the catalog in the phone layout, an agent compares a change with the part no test holds:
-  - complies: in the computer layout the screen Mapy at `#/mapy/forest` with the catalog on the
-    left and on the right the card of Las with the section „Kto idzie” under it; in the phone layout
-    at a page area 360 px wide the catalog with the card of Las under it
-  - violates: the catalog standing on the right of the card or under it in the computer layout; the
-    card and the catalog side by side in the phone layout
+- **Verification:** tests: the catalog under `#/mapy` with its title, its search and its three tabs, „Krainy” standing first with every region of the data in its order, its counter of the solved maps over all its maps in the data, its bar and its strip, the lists of „Co daje” and „Postęp” with an empty place with no name in „Postęp” for each map not yet opened, the search keeping the rows it finds and dimming in „Krainy” each circle it does not find, with the sentence of nothing found, the page of a map under `#/mapy/{map}` in place of the catalog with „← Mapy” leading back, the number of D-440 in the row and on the page of a map whose data name a creature for it, and the tab and the text typed living under both addresses and ending with the screen.
 - **Origin:** none
 
-*Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on the card tell that a map takes supplies. When this was decided, nothing in the game but the sentence of the solving condition at each character's row in Siedziba said what a map asks, and a review of the game from the point of view of a veteran of idle games (2026-10-31) found that the player does not know how much game lies ahead, learns the demands of a map through a death, and has no goal longer than the current map; it proposed a catalogue of maps with empty places and a card of demands as the one cheap answer, at a medium cost: a new screen, though the data and the calculations already existed. The card gives the player the figures in place of a loss: „bez ognia 33 min” says by itself that without supplies the fire will not be made in time, so the player need not lose progress to find it out. The predecessor game had a catalogue of maps whose empty places say how many maps a region has but not which, and this game takes that catalogue whole, the predecessor's screen being the model of this one, beside which a screen that does less reads less clearly in a side-by-side of screenshots. Accepted with it: a region in the data of each map (D-24), three layouts of one list, a search and empty places.
-The section „Kto idzie” holds the judging of a program too, so the player learns where a program loses on the card where the character is sent from, before risking it.
-*Rejected:* the core of the catalog, regions with a counter of the solved maps and a row with a state circle, a name and a short demand, with no search and no three views — the predecessor's screenshot shows a search and three views that this game would lack, so this game would read less clearly beside it; a list as before, with the short demand in the row and Las — matecznik with its number, and no regions, counter, search or views — the least work, but in a side-by-side of screenshots the predecessor game easily comes out more legible, and the goal of the screen returns as a remark to the request; a map shown locked with an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the card of the map, and it gives a comparison of two programs that nothing asks for.
+*Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
+The card „Wyślij na wyprawę” holds the judging of a program too, so the player learns where a program loses on the page where the character is sent from, before risking it.
+*Rejected:* a list of the maps on the left, with bigger rows, and the card of the picked map on the right, with who goes, the program and „Wejdź” in a bar right under its picture — the nearest to the list on which a new player did not see at a glance where the maps were; the maps as tiles with a picture, grouped by region, each opening the page of its map — no cost to the product known; a map of the regions with the short description of the picked map and the card „Wyślij na wyprawę” beside it, the whole description behind „Pełny opis mapy” — what the map asks stands one click away from the place the character is sent from; a map not yet opened shown with its name and an inactive send — it reveals the map before it opens; the judging of a program on the screen of a map run, as in the predecessor game, comparing the copy with a program of the list — to judge, the player first enters a manual map run, which takes its stock from the chest and on a map not yet solved risks the character, while the earning loop starts from the page of the map, and it gives a comparison of two programs that nothing asks for; a row of „Co daje” with the line of the short demand alone, as in „Postęp” — the player who looks for a map by a resource cannot compare the maps of its group by how much of it they give and how fast it comes back; a row of „Co daje” with the numbers of its resource alone, with no short demand — no cost to the product known; a circle the search does not find inactive while the text stands, its frame and its icon in `text-disabled` — it loses the colours and the click D-331 gives it; that circle dimmed by an opacity the maker picks — its amber falls below the 4.5:1 of D-42, and below the 3:1 of non-text contrast when dimmed further; the window left where it stood when a circle opens the page of its map — the page opens in its middle, its picture with the name and the state of the map above the window; „Krainy” opening at its top after every „← Mapy” — a player who looks at the maps of a region far down one after another scrolls down again after each return.
 
 ### D-326 — What does the game say before an earning loop that earns nothing?
 
