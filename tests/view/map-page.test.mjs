@@ -200,8 +200,9 @@ test("the tag beside the name reads „● czeka” in accent on a map not yet s
 });
 
 // D-272: the labels stand on a part of the picture that a dark layer darkens, with a dark shadow, the tag in
-// its own colour and the name and the region in light text. Catches a label without the shadow, a layer
-// that does not lie under the labels, and a name in the colour of a role of the page instead of light text.
+// its own colour and the name and the region in light text, the colours the token file gives them as the
+// light text of the picture at the top of a page. Catches a label without the shadow, a layer that does not
+// lie under the labels, and a name or a region in any other colour than its light text.
 test("the name, the tag and the region stand with a dark shadow on the dark layer at the lower edge of the picture, the tag in its own colour and the others in light text", async () => {
   // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149) and every other label in light text."
   await withPage(async (page) => {
@@ -225,9 +226,16 @@ test("the name, the tag and the region stand with a dark shadow on the dark laye
       );
     const colourOf = (selector) => declared(must(page.root, selector), "color");
     assert.equal(colourOf(".map-page-tag"), "var(--accent)");
-    assert.notEqual(colourOf(".map-page-name"), colourOf(".map-page-tag"));
-    assert.notEqual(colourOf(".map-page-region"), colourOf(".map-page-tag"));
-    assert.notEqual(colourOf(".map-page-name"), "var(--text)");
+    assert.equal(
+      colourOf(".map-page-name"),
+      "var(--map-hero-name-colour)",
+      "the light text of the name",
+    );
+    assert.equal(
+      colourOf(".map-page-region"),
+      "var(--map-hero-region-colour)",
+      "the light text of the region",
+    );
   });
 });
 
@@ -572,8 +580,9 @@ test("the page holds „Cel” over the pair „Teren” and „Co tu jest” an
 });
 
 // D-499, D-40, D-327: each part is a card of its own with the heading of a section, none inside another, the
-// name of the map a title with no belt. Catches a part with no card, a card inside a card, a part heading in
-// the grey of labels or without the belt, and the name of the map drawn as the heading of a section.
+// name of the map a title with no belt; the parts are framed in divider and the card „Wyślij na wyprawę” in
+// accent (D-329). Catches a part with no card, a card inside a card, a part framed in another role, a part
+// heading in the grey of labels or without the belt, and the name of the map drawn as the heading of a section.
 test("each part of the page is a card with the heading of a section, no card stands inside another, and the name of the map is a title with no belt", async () => {
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
@@ -592,12 +601,26 @@ test("each part of the page is a card with the heading of a section, no card sta
         null,
         "no card stands inside another",
       );
+      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
+    }
+    const [parts, send] = [cards.slice(0, -1), cards.at(-1)];
+    for (const card of parts)
       assert.equal(
         declared(card, "border"),
         "var(--frame-width) solid var(--divider)",
+        "a part is framed in divider",
       );
-      assert.equal(declared(card, "border-radius"), "var(--radius-card)");
-    }
+    assert.ok(send.matches(".send-card"), "precondition: the last card sends");
+    assert.match(
+      declared(send, "border"),
+      /^var\(--frame-width\) solid /,
+      "the card „Wyślij na wyprawę” takes the frame of a card",
+    );
+    assert.equal(
+      declared(send, "border-color"),
+      "var(--accent)",
+      "and its frame in accent (D-329)",
+    );
     for (const heading of all(
       page.root,
       ".map-page-part-name, .send-card-heading",

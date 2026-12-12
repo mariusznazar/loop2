@@ -71,14 +71,30 @@ function specificity(selector) {
 const unbroken = (value) =>
   value.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
 
+/** The blocks of `@media` of the phone layout: a narrow window, and a narrow window of a touch screen. */
+const PHONE = ["(width < 1280px)", "(width < 1280px) and (hover: none)"];
+
 /**
  * The value the game's stylesheets give `element` as the first of `properties` a rule holds, by the
  * order of the cascade and the specificity of the selectors, or null. The rules are read from the
  * sheet, since jsdom drops a declaration that holds `var()` in a shorthand from its computed style.
  */
 function resolved(document, element, ...properties) {
+  return resolvedIn(document, [], element, ...properties);
+}
+
+/**
+ * As `resolved`, over the plain rules and the rules of the blocks of `@media` whose condition stands in
+ * `medias`, which jsdom applies to no element, so that a rule of such a block counts as the browser
+ * counts it in a window that meets the condition.
+ */
+function resolvedIn(document, medias, element, ...properties) {
+  const rules = [...document.styleSheets[0].cssRules].flatMap((rule) => {
+    if (rule.media === undefined) return [rule];
+    return medias.includes(rule.media.mediaText) ? [...rule.cssRules] : [];
+  });
   let best = null;
-  for (const rule of document.styleSheets[0].cssRules) {
+  for (const rule of rules) {
     if (rule.selectorText === undefined) continue;
     const matching = rule.selectorText
       .split(/,(?![^()]*\))/)
@@ -172,8 +188,9 @@ test("the counter of a region is its solved maps over all its maps of the data, 
   });
 });
 
-// Breaks: a bar that stands only in the computer layout, a fill in another role than `positive`, a
-// track in another role than `highlight`, or a share that is not the solved part of all the maps.
+// Breaks: a bar that stands only in the computer layout, one that a block of `@media` of the phone layout
+// hides, as the mockup hides it, a fill in another role than `positive`, a track in another role than
+// `highlight`, or a share that is not the solved part of all the maps.
 test("the bar of a region is the solved share in positive on a track in highlight, in both layouts", async () => {
   // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included, a bar of that share, its fill in `positive` on a track in `highlight`"
   await withPage(async (page) => {
@@ -191,13 +208,20 @@ test("the bar of a region is the solved share in positive on a track in highligh
         ["20%", "0%", "0%"],
         "three of fifteen is a fifth of the bar; a region with nothing solved has an empty one",
       );
+      // The phone layout is a narrow window, so the rules of its blocks of `@media` count there too.
+      const read = (element, ...properties) =>
+        resolvedIn(
+          page.document,
+          layout === "phone" ? PHONE : [],
+          element,
+          ...properties,
+        );
       assert.equal(
-        resolved(page.document, bars[0], "background-color", "background"),
+        read(bars[0], "background-color", "background"),
         "var(--highlight)",
       );
       assert.equal(
-        resolved(
-          page.document,
+        read(
           bars[0].querySelector(".region-bar-fill"),
           "background-color",
           "background",
@@ -205,7 +229,7 @@ test("the bar of a region is the solved share in positive on a track in highligh
         "var(--positive)",
       );
       assert.equal(
-        resolved(page.document, bars[0], "display"),
+        read(bars[0], "display"),
         null,
         `the bar is not hidden in the ${layout} layout`,
       );

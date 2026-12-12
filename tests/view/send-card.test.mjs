@@ -192,6 +192,33 @@ function styledBy({ document }) {
   };
 }
 
+/**
+ * As the reader `styledBy` gives, over the stylesheets `styledBy` put in the page, for a window that meets
+ * each condition of `medias`: the rules of the blocks of `@media` with those conditions count with the plain
+ * rules, in the order they stand, as a browser counts them in such a window; jsdom applies none of them.
+ */
+function declaredIn({ document }, medias) {
+  const rules = [...document.styleSheets[0].cssRules].flatMap((rule) => {
+    if (rule.media === undefined) return [rule];
+    return medias.includes(rule.media.mediaText) ? [...rule.cssRules] : [];
+  });
+  return (element, ...properties) => {
+    let last = null;
+    for (const rule of rules) {
+      if (
+        rule.selectorText === undefined ||
+        !element.matches(rule.selectorText)
+      )
+        continue;
+      const value = properties
+        .map((property) => rule.style.getPropertyValue(property))
+        .find((each) => each !== "");
+      if (value !== undefined) last = value;
+    }
+    return last;
+  };
+}
+
 // --- the empty team and the card with no pick --------------------------------------------------
 
 // D-329: a team with no character has the sentence in the card and the inactive „Wejdź →”, with no list of a
@@ -388,30 +415,42 @@ test("a tile that takes no pick stands dimmed by its roles with its picture dark
   });
 });
 
-// D-505, D-287: the words a tile that takes no pick gives of where its character is: an earning loop, a map
-// run that goes on or waits, one that ended in death. Catches the words of the mockup, a minute or a number
-// of the loop on the tile, and the ending of a map run left out.
-test("a tile that takes no pick says where its character is: „Pętla: Las”, „Przejście: Las” and „Przejście: Las · postać zginęła”, then „ · wskrzeszenia 3 z 3”", async () => {
+// D-505, D-287, D-329: the words a tile that takes no pick gives of where its character is: an earning loop, a
+// map run that goes on or waits, one that ended in death, with no dot „●” anywhere on the tile. Catches the
+// words of the mockup, a minute or a number of the loop on the tile, the ending of a map run left out, and a
+// dot before the line of a tile that takes no pick.
+test("a tile that takes no pick says where its character is: „Pętla: Las”, „Przejście: Las” and „Przejście: Las · postać zginęła”, then „ · wskrzeszenia 3 z 3”, with no dot", async () => {
   // decision: D-505 "Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop: „Przejście: {mapa}” while the manual map run of its character goes on or waits in a pause, „Przejście: {mapa} · postać zginęła” or „Przejście: {mapa} · mapa rozwiązana” once that map run has ended and waits for „Restart” or „Zakończ”,"
+  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-39)."
   await withPage(async (page) => {
     const base = solved(teamOf("Ala", "Bob"));
     const { screen } = await mount(page, propsOf(looping(base, 1), "forest"));
     const lines = () =>
       tiles(page.root).map((tile) => text(tile, ".pick-cell-line"));
+    /** Ala's tile, which takes no pick, stands with no dot anywhere on it. */
+    const noDot = (state) => {
+      const ala = tileOf(page.root, "Ala");
+      assert.ok(ala.classList.contains("greyed"), `${state}: it takes no pick`);
+      assert.equal(ala.textContent.includes("●"), false, `${state}: no dot`);
+    };
     assert.deepEqual(lines(), [
       "Pętla: Las · wskrzeszenia 3 z 3",
       "W obozie · wskrzeszenia 3 z 3",
     ]);
+    noDot("in an earning loop");
     const running = send(base, { mapId: "forest", characterId: 1 }, 1).state;
     await inAct(() => screen.update(propsOf(running, "forest")));
     assert.equal(lines()[0], "Przejście: Las · wskrzeszenia 3 z 3");
+    noDot("in a map run that goes on");
     await inAct(() => screen.update(propsOf(waitingRun(base), "forest")));
     assert.equal(lines()[0], "Przejście: Las · wskrzeszenia 3 z 3");
+    noDot("in a map run that waits");
     await inAct(() => screen.update(propsOf(endedRun(base), "forest")));
     assert.match(
       lines()[0],
       /^Przejście: Las · postać zginęła · wskrzeszenia \d z 3$/,
     );
+    noDot("in a map run that ended");
     assert.equal(lines()[1], "W obozie · wskrzeszenia 3 z 3");
   });
 });
@@ -2783,7 +2822,7 @@ test("the bar of the phone stands on the page of a map after the card, with the 
 // map and the program the list shows. Catches a bar button that sends the first character whoever is picked,
 // one that sends no program of the list and one that does nothing.
 test("the click on „Wejdź →” of the bar hands the page the picked character, the map and the program its list shows, as the card's button does", async () => {
-  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page, and a team with no character has in the card the sentence „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”"
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [, second] = state.programs;
@@ -2841,11 +2880,14 @@ test("with no character picked the bar stands with „Wejdź →” inactive and
   });
 });
 
-// D-499, D-40: the bar stands on `panel` with a line in `accent` at its top and its name in `text-strong` over
-// its program in `text-secondary`, and the computer layout shows no bar. Catches a bar on another background,
-// a line of another role, a name in the colour of the program, and a bar drawn beside the card at 1280 px.
+// D-499, D-40, D-329: the bar stands on `panel` with a line in `accent` at its top and its name in
+// `text-strong` over its program in `text-secondary`; the computer layout shows no bar and the block of
+// `@media` of the phone layout shows it. Catches a bar on another background, a line of another role, a name
+// in the colour of the program, a bar drawn beside the card at 1280 px, and a bar that the phone layout leaves
+// hidden.
 test("the bar of the phone stands on panel with a line in accent at its top, its name in text-strong over its program in text-secondary, and is drawn only in the phone layout", async () => {
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the window of a rule or a rule group (D-288), the details of an item and a sheet that slides in from the bottom among them."
+  // decision: D-499 "On the screen Mapy it also stands around the circle of a map that waits to be solved and as its icon or „●”, around the card „Wyślij na wyprawę” of the page of a map, as the dot of the option chosen in the round mark of the pick on the tile of the picked character in that card, and as the line at the top of the bar pinned to the bottom of the screen in the phone layout."
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times"
   await withPage(async (page) => {
     const declared = styledBy(page);
     await mount(page, propsOf(teamOf("Ala"), "forest"));
@@ -2861,6 +2903,14 @@ test("the bar of the phone stands on panel with a line in accent at its top, its
       "none",
       "no bar where the block of the phone layout does not apply",
     );
+    const phone = declaredIn(page, ["(width < 1280px)"]);
+    assert.notEqual(
+      phone(bar, "display"),
+      "none",
+      "the block of the phone layout shows the bar",
+    );
+    assert.equal(phone(bar, "position"), "sticky", "pinned in the window");
+    assert.match(phone(bar, "bottom"), /^0(px)?$/, "at its bottom");
     assert.equal(
       declared(page.root.querySelector(".maps-phone-bar-name"), "color"),
       "var(--text-strong)",

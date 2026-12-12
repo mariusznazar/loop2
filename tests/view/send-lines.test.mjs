@@ -2,7 +2,12 @@
 // Importing the module must not touch the DOM.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import {
+  createCharacter,
+  newGame,
+  send,
+  setPaused,
+} from "../../dist/browser/sim/game.js";
 import {
   emptyTeamSentence,
   enterActive,
@@ -153,16 +158,6 @@ test("the line of a character that takes no pick names its state cut down to the
   ]);
 });
 
-test("the line of a tile that takes no pick has no dot before it, and the words of its state carry no minute", () => {
-  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-39)."
-  const state = teamOf("Ala");
-  const ala = idOf(state, 0);
-  const line = tileLine(running(state, ala), ala, NOW)
-    .map((part) => part.text)
-    .join("");
-  assert.equal(line, "Przejście: Las · wskrzeszenia 3 z 3");
-});
-
 test("the main button names the picked character, and reads „Wejdź →” with none", () => {
   // decision: D-287 "„{imię}” in „Wejdź jako {imię} →” is the name of the character picked in the card."
   const state = teamOf("Ala", "Bo");
@@ -171,7 +166,7 @@ test("the main button names the picked character, and reads „Wejdź →” wit
   assert.equal(enterText(state, null), "Wejdź →");
 });
 
-test("the main button is active with a picked character and no manual map run, and inactive while a run waits or has ended", () => {
+test("the main button is active with a picked character and no manual map run, and inactive while a run goes on, waits in a pause or has ended", () => {
   // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive"
   const state = teamOf("Ala", "Bo");
   const [ala, bo] = [idOf(state, 0), idOf(state, 1)];
@@ -179,6 +174,8 @@ test("the main button is active with a picked character and no manual map run, a
   assert.equal(enterActive(state, ala), true);
   assert.equal(enterActive(state, null), false);
   assert.equal(enterActive(run, bo), false);
+  assert.equal(enterActive(setPaused(run, true).state, bo), false);
+  assert.equal(enterActive(dead(run), bo), false);
   assert.equal(enterActive(completed(run), bo), false);
 });
 

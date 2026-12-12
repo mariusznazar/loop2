@@ -132,11 +132,17 @@ async function pickTab(instance, name) {
   await press(tab);
 }
 
-/** The rows of Las in the list on the screen; „Co daje” holds one for each resource the map gives. */
-const lairRows = (instance) =>
-  all(instance.element, ".maps-list-item").filter(
+/**
+ * The rows of Las — matecznik in the list on the screen, which is to hold at least one; „Co daje” holds one
+ * for each resource the map gives.
+ */
+function lairRows(instance) {
+  const rows = all(instance.element, ".maps-list-item").filter(
     (row) => text(row, ".maps-catalog-name") === MAPS[LAIR].name,
   );
+  assert.ok(rows.length > 0, "the list holds the row of Las — matecznik");
+  return rows;
+}
 const factsOf = (row) => text(row, ".maps-catalog-facts");
 const part = (instance, name) =>
   all(instance.element, ".map-page-part").find(

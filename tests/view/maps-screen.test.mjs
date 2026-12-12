@@ -263,10 +263,12 @@ function styledBy({ document }) {
 }
 
 // Catches a catalog drawn in a card or in two columns, and a card of the page of a map that stands outside
-// the screen's stack of cards or lacks the frame, the corners or the padding of a card (D-499). The headings
-// and the places of the parts of the page are the cases of map-page.test.mjs.
+// the screen's stack of cards or lacks the background, the frame, the corners or the padding of a card, a part framed in
+// another role than divider and the card „Wyślij na wyprawę” framed in another than accent (D-40, D-329). The
+// headings and the places of the parts of the page are the cases of map-page.test.mjs.
 test("the catalog is no card and stands in one column, and the cards of the page of a map stand in the screen's stack of cards", async () => {
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`"
   await withPage(async (page) => {
     const declared = styledBy(page);
     const catalog = await mount(page, propsOf(solved(teamOf("Ala"))));
@@ -294,8 +296,15 @@ test("the catalog is no card and stands in one column, and the cards of the page
     );
     for (const card of cards) {
       assert.equal(
-        declared(card, "border"),
-        "var(--frame-width) solid var(--divider)",
+        declared(card, "background-color", "background"),
+        "var(--panel)",
+        "a block set apart",
+      );
+      assert.match(declared(card, "border"), /^var\(--frame-width\) solid /);
+      assert.equal(
+        declared(card, "border-color", "border").split(" ").at(-1),
+        card.matches(".send-card") ? "var(--accent)" : "var(--divider)",
+        "a part framed in divider, the card „Wyślij na wyprawę” in accent (D-329)",
       );
       assert.equal(declared(card, "border-radius"), "var(--radius-card)");
       assert.match(declared(card, "padding"), /var\(--card-padding\)/);

@@ -257,10 +257,13 @@ test("„Co daje” gives the tiles that hold a resource, its stock, and „nie 
   ]);
 });
 
-// D-325: the groups of „Co daje” go by the fewest open maps first, and within a group the solved maps
-// come first; the counter counts the resources in reach. Solved Skraj lasu, open Las: moss and fiber
-// (one map each) come before stick and berry (two each). Catches a sort by the most maps, a group
-// with its open map above the solved one, and a count of the wrong resources.
+// The groups of „Co daje” go by the fewest open maps first, and within a group the solved maps come first;
+// the counter counts the resources in reach. Solved Skraj lasu, open Las: moss and fiber (one map each)
+// come before stick and berry (two each). The order is the styleguide rule "The screen Mapy", which no
+// decision carries; of D-325 the case holds the row of Las under moss, with the line of its facts and the
+// numbers of moss on it. Catches a sort
+// by the most maps, a group with its open map above the solved one, a count of the wrong resources, and a
+// row of „Co daje” without the facts of its map or the numbers of the resource of its group.
 test("„Co daje” lists the resource the fewest open maps give first, the solved map first within a group", () => {
   // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
   const result = catalogLines(
