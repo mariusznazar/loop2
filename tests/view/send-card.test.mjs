@@ -1173,8 +1173,10 @@ test("„Oceń na 12 ziarnach” stands under the main button beside the line of
 // D-329: the line of the practice stands beside the button, so it takes the room left of the button in the row
 // and breaks inside its own area, in each of its two forms; the button keeps its own width and stays at the
 // right. Catches a line whose width is its text's, which fills the narrow column and pushes the button under
-// it. jsdom lays nothing out, so the case reads the rules the real stylesheet gives the two; the width the
-// row really takes is the browser check's (D-88).
+// it, and a line that may shrink to nothing: with „Puść w pętlę” in the row, both buttons fit beside a line
+// 4 px wide at 360 px, which no one reads, so the line keeps a floor and the buttons wrap under one another.
+// jsdom lays nothing out, so the case reads the rules the real stylesheet gives the two; the width the row
+// really takes is the browser check's (D-88).
 test("the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   await withPage(async (page) => {
@@ -1197,7 +1199,18 @@ test("the line of the practice takes the room left of the button of a judging an
         "the line takes what is left, not the width of its text",
       );
       assert.equal(declared(practice, "flex-grow"), "1");
-      assert.equal(declared(practice, "min-width"), "0px");
+      // With „Puść w pętlę” in the row the two buttons fit beside a line shrunk to nothing, so the line keeps
+      // a floor, a share of the row, under which the buttons wrap under one another instead.
+      const floor = declared(practice, "min-width");
+      assert.match(
+        floor,
+        /^\d+(\.\d+)?%$/,
+        "the line keeps a share of the row, not a length and not nothing",
+      );
+      assert.ok(
+        parseFloat(floor) > 0 && parseFloat(floor) <= 50,
+        "a share that leaves the buttons room beside it",
+      );
       assert.notEqual(
         declared(judgeButton(page.root).parentElement, "flex-grow"),
         "1",
