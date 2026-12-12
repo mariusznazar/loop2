@@ -5501,7 +5501,7 @@ since that check knows colours and not what lies under text. Where a picture is 
 — a region with its maps on its strip, a map at the top of its page — the label stands on it, as the
 levels of a game stand on its map, so that the regions read as places and not as a list beside a
 picture; only short labels stand there, and the dark layer under them and the dark shadow around
-their light letters set them off from any part of the picture. The figure of a character gives the
+their letters, or the counter's own dark pill, set them off from any part of the picture. The figure of a character gives the
 screen Postać, the card of a character on Siedziba and the card that sends it a picture of the
 character they speak of, beside its name. Accepted with it: no check measures the contrast of a
 label on a picture, so a lighter picture of a region drawn later can make a label hard to read with
