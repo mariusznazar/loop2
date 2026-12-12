@@ -4684,11 +4684,11 @@ narrower layout is the phone layout (D-396).
   in the tab „Drużyna” beside the tab „Skrzynka”, the content of one tab shown at a time. An agent
   compares a change with the part no test holds:
   - complies: the phone layout placing the world, the program and the area with the tabs „Kronika”
-    and „Teren” of the screen of a map run one above the other in that order; on Mapy the list of
-    maps and the card of a map each an area of its own; a further section of Siedziba, such as its
-    buildings, standing as a third tab
-  - violates: the list of maps and the card of a map of Mapy drawn as one block that the phone
-    layout cannot set apart; a further section of Siedziba standing under the content of its tabs;
+    and „Teren” of the screen of a map run one above the other in that order; on the page of a map,
+    what the map is and the card „Wyślij na wyprawę” each an area of its own; a further section of
+    Siedziba, such as its buildings, standing as a third tab
+  - violates: what a map is and the card „Wyślij na wyprawę” of the page of a map drawn as one block
+    that the phone layout cannot set apart; a further section of Siedziba standing under the content of its tabs;
     areas of a screen whose places the phone layout cannot change
 - **Origin:** none
 
