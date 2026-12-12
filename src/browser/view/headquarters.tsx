@@ -30,17 +30,9 @@
  * which the registry's hook `placed` gives it, and of a leaving with `leave()`. A drawing again and the
  * item „Siedziba” of the bar on Siedziba, which changes no address, are no entering. What stands open in
  * the content of a tab, over the screen or in it, closes at a change of tab and at a leaving: a content
- * hands the boundary its way to close with `useClosesWithTab`.
+ * hands the boundary its way to close with `useClosesWithTab` (`tab-closers.ts`).
  */
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -61,7 +53,17 @@ import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { CreditsWindow } from "./credits-section.js";
 import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { CharacterCreation, TeamCard } from "./team-cards.js";
+import {
+  createTabClosers,
+  TabClosersContext,
+  useClosesWithTab,
+  type TabClosers,
+} from "./tab-closers.js";
 import { resurrectionPlaque } from "./team-lines.js";
+
+// The closers of the boundary stand in `tab-closers.ts`, so that the contents of the tabs take them from
+// there; the screen gives them on, as it always has, to those that import them from it.
+export { createTabClosers, useClosesWithTab, type TabClosers };
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type HeadquartersProps = {
@@ -108,58 +110,6 @@ export type Headquarters = {
   /** Unmounts the screen and takes it out of the page. */
   dispose(): void;
 };
-
-/**
- * What the boundary gives the content of a tab to close what stands open: the closers registered with it
- * are called at each change of tab and at each leaving of Siedziba (D-502).
- */
-export type TabClosers = {
-  /** Registers `close`; the result takes it back. */
-  add(close: () => void): () => void;
-  /** Calls each registered closer. */
-  closeAll(): void;
-};
-
-export function createTabClosers(): TabClosers {
-  const closers = new Set<() => void>();
-  return {
-    add(close) {
-      // A closer of its own for each registration, so that one function registered twice is taken back once.
-      const entry = (): void => {
-        close();
-      };
-      closers.add(entry);
-      return () => {
-        closers.delete(entry);
-      };
-    },
-    closeAll() {
-      for (const close of [...closers]) close();
-    },
-  };
-}
-
-const TabClosersContext = createContext<TabClosers>(createTabClosers());
-
-/**
- * Hands the boundary of Siedziba the way to close what the content of a tab holds open — a block over
- * the screen, an explanation, details — which it calls at each change of tab and at each leaving. The
- * latest `close` is the one called, so the content passes a function it draws anew.
- */
-export function useClosesWithTab(close: () => void): void {
-  const closers = useContext(TabClosersContext);
-  const latest = useRef(close);
-  useLayoutEffect(() => {
-    latest.current = close;
-  });
-  useEffect(
-    () =>
-      closers.add(() => {
-        latest.current();
-      }),
-    [closers],
-  );
-}
 
 /** The tabs of the screen; one is chosen at a time. */
 type TabKey = "team" | "chest";

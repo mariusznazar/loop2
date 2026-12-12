@@ -6,6 +6,7 @@
 import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { keptPieceByPiece, type Piece } from "../sim/pieces.js";
+import { pieceCount } from "../sim/trip.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { pieceWords } from "./gear-lines.js";
@@ -62,15 +63,13 @@ export function chestTiles(
 }
 
 /**
- * The share of the chest's cap the chest fills (D-184): the pieces of all items together, the counted ones
- * and the pieces of the kinds kept piece by piece, over the chest's capacity from the balance data. Pure.
+ * The share of the chest's cap the chest fills (D-184): the pieces of all items together over the chest's
+ * capacity from the balance data. The counts of the chest hold the pieces of the kinds kept piece by piece
+ * too, one for each piece, so their sum is that number, the one the counter under the name of the tab reads
+ * (`pieceCount`), and the pieces are not added again. Pure.
  */
-export function chestShare(chest: Chest, pieces: readonly Piece[]): number {
-  const counted = Object.values(chest.pieces).reduce(
-    (sum, count) => sum + (count ?? 0),
-    0,
-  );
-  return (counted + pieces.length) / BALANCE.chestCapacity;
+export function chestShare(chest: Chest): number {
+  return pieceCount(chest.pieces) / BALANCE.chestCapacity;
 }
 
 /**

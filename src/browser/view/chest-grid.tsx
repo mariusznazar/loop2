@@ -18,17 +18,15 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { keptPieceByPiece, samePiece, type Piece } from "../sim/pieces.js";
-import { pieceCount } from "../sim/trip.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
-import { chestTiles, type ChestTile } from "./chest-lines.js";
+import { chestShare, chestTiles, type ChestTile } from "./chest-lines.js";
 import { ReactButton } from "./controls/react-button.js";
-import { useClosesWithTab } from "./headquarters.js";
 import { ItemDetails } from "./item-details.js";
 import { OverScreen } from "./over-screen.js";
+import { useClosesWithTab } from "./tab-closers.js";
 
 /**
  * What the details show: the item, and for a piece the piece and its place among the pieces of the chest
@@ -145,10 +143,7 @@ export function ChestGrid({
   const tiles = chestTiles(chest, pieces);
   const places = tilePlaces(tiles, pieces);
   const empty = tiles.length === 0;
-  // The counts of the chest already hold the pieces of the kinds kept piece by piece (one count for each
-  // piece the list holds), so the pieces of all items are the sum of the counts, as the counter under the
-  // name of the tab reads them (D-184).
-  const fillShare = pieceCount(chest.pieces) / BALANCE.chestCapacity;
+  const fillShare = chestShare(chest);
   return (
     <>
       <ChestBar share={fillShare} />
