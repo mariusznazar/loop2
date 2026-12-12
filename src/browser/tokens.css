@@ -178,6 +178,7 @@
   --space-xl: 24px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px, its step 24 px included */
   --space-2xl: 32px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
   --tree-gap: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 86 (`.tree .hd`, `gap:14px`): the space between the cells of the row of a tree, off the spacing scale */
+  --tree-row-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 97 (`.phone .tree .hd`, `row-gap:6px`): the space between the two lines of the row of a tree in the phone layout, off the spacing scale */
   --tree-indent: 38px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 92 (`.tree .body`, `padding-left:38px`): the indent of the branches of an open tree from the left edge of the tab, off the spacing scale */
 
   /* Lines */

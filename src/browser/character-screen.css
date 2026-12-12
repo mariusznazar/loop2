@@ -595,7 +595,7 @@
     grid-template-areas:
       "collapser name name"
       "collapser bar bar";
-    gap: var(--space-xs) var(--tree-gap);
+    gap: var(--tree-row-gap) var(--tree-gap);
   }
 
   .character-tree-row > .button {
