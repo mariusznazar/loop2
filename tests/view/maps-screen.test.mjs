@@ -1,8 +1,9 @@
 // The screen Mapy (D-325 to D-331, D-134, D-149, D-170, D-188, D-217, D-243, D-244, D-274,
 // D-282, D-287, D-326, D-439, D-440) on jsdom through tests/view/page-document.mjs (D-264): the catalog
-// of maps on the left (its own cases stand in map-catalog.test.mjs), the area on the right with no map named and with one, the card of a map from the
-// data, the section „Kto idzie” with each character's lines and buttons, what the buttons hand the
-// page, and the judging of a program: its button, its result and the mark beside the list „Program:”.
+// of maps under `#/mapy` (its own cases stand in map-catalog.test.mjs), the page of a map under
+// `#/mapy/{map}` in its place (its parts stand in map-page.test.mjs), the section „Kto idzie” with each
+// character's lines and buttons, what the buttons hand the page, and the judging of a program: its button,
+// its result and the mark beside the list „Program:”.
 // Real focus order and rendering are the browser check's (D-88), so a focus case here holds only
 // what jsdom shows.
 import {
@@ -18,7 +19,6 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -203,12 +203,6 @@ const buttonLabelled = (root, label) =>
 /** The classes an element has, the first of each child's, in the order the children stand. */
 const kinds = (element) =>
   [...element.children].map((child) => child.className.split(" ")[0]);
-/** The part of the card under the name given, such as „Teren”. */
-const part = (root, name) =>
-  all(root, ".maps-card-part").find(
-    (candidate) =>
-      candidate.querySelector(".maps-card-part-name").textContent === name,
-  );
 const members = (root) => all(root, ".maps-who-member");
 
 /** A game where a manual map run of character 1 on Las waits in a pause. */
@@ -259,7 +253,7 @@ test("with no map named the screen holds the catalog alone: its title, its tabs 
       "0 z 6",
       "0 z 8",
     ]);
-    assert.equal(page.root.querySelector(".maps-card"), null);
+    assert.equal(page.root.querySelector(".map-page"), null);
     assert.equal(page.root.querySelector(".maps-who"), null);
     assert.equal(page.root.querySelector(".maps-card-empty"), null);
     assert.equal(
@@ -322,11 +316,11 @@ test("a circle is a link to the map's address and says whether its map is solved
     assert.equal(back.tagName, "A");
     assert.equal(back.textContent, "← Mapy");
     assert.equal(back.getAttribute("href"), "#/mapy");
-    assert.ok(page.root.querySelector(".maps-card"), "the card of the map");
+    assert.ok(page.root.querySelector(".map-page"), "the page of the map");
     assert.ok(
-      back.compareDocumentPosition(page.root.querySelector(".maps-card")) &
+      back.compareDocumentPosition(page.root.querySelector(".map-page")) &
         page.window.Node.DOCUMENT_POSITION_FOLLOWING,
-      "the link stands above the card",
+      "the link stands above the page",
     );
     assert.equal(
       page.root.textContent.includes("Wybierz mapę z listy"),
@@ -338,18 +332,18 @@ test("a circle is a link to the map's address and says whether its map is solved
 
 // A map off the list is no map the screen draws a card for, since sending to it is refused (D-149): its
 // address draws no page, and the catalog stands where it would have.
-test("a map named whose opener is unsolved draws no card", async () => {
+test("a map named whose opener is unsolved draws no page", async () => {
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(teamOf("Ala"), "forestDeep"));
-    assert.equal(page.root.querySelector(".maps-card"), null);
+    assert.equal(page.root.querySelector(".map-page"), null);
     assert.equal(page.root.querySelector(".maps-back"), null);
     assert.ok(page.root.querySelector(".maps-catalog"), "the catalog stands");
     assert.equal(page.root.textContent.includes("Wybierz mapę z listy"), false);
     await inAct(() => screen.update(propsOf(newTeamOf("Ala"), "forest")));
-    assert.equal(page.root.querySelector(".maps-card"), null);
+    assert.equal(page.root.querySelector(".map-page"), null);
     assert.ok(page.root.querySelector(".maps-catalog"));
   });
 });
@@ -402,375 +396,6 @@ test("the tab picked and the text typed live while the screen stands, under both
   });
 });
 
-// --- the card ------------------------------------------------------------------------------
-
-/** The rows of a table of the card as [label, value], the value with its note. */
-const tableRows = (root) =>
-  all(root, ".maps-card-row").map((row) => [
-    text(row, ".maps-card-label"),
-    text(row, ".maps-card-value"),
-  ]);
-/** The rows of „Leży tu” or „Czyha” as [head, detail]. */
-const entries = (root) =>
-  all(root, ".maps-card-entry").map((entry) => [
-    text(entry, ".maps-card-entry-head"),
-    texts(entry, ".maps-card-entry-text > p").slice(1).join(" | "),
-  ]);
-/** The names of the parts of each of the two columns of the card. */
-const columns = (root) =>
-  all(root, ".maps-card-column").map((column) =>
-    texts(column, ".maps-card-part-name"),
-  );
-
-// D-327: the card of Skraj lasu, the map a new game opens on, with sticks and berries alone: the name
-// with the tag „otwarta”, no opener, no button, the one short sentence of the demand, the
-// tables „Żąda” and „Teren” on the left, „Żąda” closing with the whole sentence of the condition, and
-// „Leży tu” alone on the right.
-test("the card of Skraj lasu holds its heading with „otwarta” and no button, the short sentence of the demand, the tables „Żąda” with the condition and „Teren”, and its sticks and berries alone", async () => {
-  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
-  // decision: D-327 "The heading holds no button."
-  // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
-  await withPage(async (page) => {
-    await mount(page, propsOf(newTeamOf("Ala"), "forestEdge"));
-    assert.equal(text(page.root, ".maps-card-name"), "Skraj lasu");
-    assert.equal(text(page.root, ".maps-card-state"), "otwarta");
-    assert.equal(
-      page.root.querySelector(".maps-card-state").classList.contains("solved"),
-      false,
-    );
-    assert.equal(page.root.querySelector(".maps-card-opened-by"), null);
-    assert.deepEqual(
-      texts(page.root, ".maps-card button"),
-      [],
-      "no button stands on the card, at its top neither",
-    );
-    assert.equal(
-      text(page.root, ".maps-card-goal"),
-      "Osiem godzin bez jednej zmiany programu.",
-      "the short sentence of the map's data under the heading",
-    );
-    assert.deepEqual(columns(page.root), [["Żąda", "Teren"], ["Leży tu"]]);
-    assert.deepEqual(tableRows(part(page.root, "Żąda")), [["passa", "8 h"]]);
-    assert.equal(
-      text(part(page.root, "Żąda"), ".maps-card-condition"),
-      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
-      "the whole sentence of the condition from the data closes „Żąda”",
-    );
-    assert.deepEqual(tableRows(part(page.root, "Teren")), [
-      ["siatka", "4 × 4"],
-      ["wejście", "stałe"],
-      ["krok", "5 min"],
-      ["bez ognia", "83 min — otoczenie 25 °C"],
-    ]);
-    assert.deepEqual(entries(part(page.root, "Leży tu")), [
-      ["patyk", "≈ 16 z 16 kafelków · po 12 · +1 co 30 min"],
-      ["jagoda", "≈ 16 z 16 kafelków · po 8 · +1 co 40 min"],
-    ]);
-  });
-});
-
-// D-327: the card of Las, an unsolved Las with neither „Czyha” nor „Odbiera”, which Skraj lasu opens.
-test("the card of Las holds its heading, what it asks, its terrain and what lies there, and no part Las lacks", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
-  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
-  // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
-  await withPage(async (page) => {
-    await mount(page, propsOf(teamOf("Ala"), "forest"));
-    assert.equal(text(page.root, ".maps-card-name"), "Las");
-    assert.equal(text(page.root, ".maps-card-state"), "otwarta");
-    assert.equal(
-      text(page.root, ".maps-card-opened-by"),
-      "odsłania ją Skraj lasu",
-    );
-    assert.deepEqual(columns(page.root), [["Żąda", "Teren"], ["Leży tu"]]);
-    assert.equal(
-      text(page.root, ".maps-card-goal"),
-      "Osiem godzin bez jednej zmiany programu.",
-    );
-    assert.equal(
-      text(part(page.root, "Żąda"), ".maps-card-condition"),
-      "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
-    );
-    assert.deepEqual(tableRows(part(page.root, "Teren")), [
-      ["siatka", "4 × 4"],
-      ["wejście", "stałe"],
-      ["krok", "5 min"],
-      ["bez ognia", "83 min — otoczenie 25 °C"],
-    ]);
-    const lying = part(page.root, "Leży tu");
-    assert.deepEqual(entries(lying), [
-      ["patyk", "≈ 11 z 16 kafelków · po 12 · +1 co 30 min"],
-      ["jagoda", "≈ 8 z 16 kafelków · po 8 · +1 co 40 min"],
-      ["mech", "≈ 6 z 16 kafelków · po 6 · +1 co 60 min"],
-      ["włókno", "≈ 6 z 16 kafelków · po 6 · +1 co 60 min"],
-    ]);
-    // Each resource has the icon its data names, drawn as the mask of the file at the icons'
-    // address, in the colour of the text beside it, and as no picture of the file.
-    assert.deepEqual(
-      all(lying, ".icon-mask").map((icon) =>
-        icon.style.getPropertyValue("--icon"),
-      ),
-      [
-        'url("/icons/wood-stick.svg")',
-        'url("/icons/berry-bush.svg")',
-        'url("/icons/fern.svg")',
-        'url("/icons/flax.svg")',
-      ],
-    );
-    assert.equal(lying.querySelector("img"), null, "no icon is a picture");
-  });
-});
-
-// D-327, D-328: a solved Las shows the tag „rozwiązana”, and Las — głębiej shows its opener, the attacks
-// to beat with the wolf's icon, the wolf and the one total number, to a player whose Understanding holds
-// no wolf.
-test("the card of Las — głębiej names its opener, asks for the attacks to beat, shows the wolf and the mean gap, and the Understanding stays as it was", async () => {
-  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
-  // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
-  // decision: D-134 "From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”"
-  // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325); from the opening map's first completion it stands with its circle and its page for every character"
-  await withPage(async (page) => {
-    const state = solved(teamOf("Ala"));
-    const understanding = JSON.stringify(state.understanding);
-    const { screen } = await mount(page, propsOf(state, "forest"));
-    assert.equal(text(page.root, ".maps-card-state"), "rozwiązana");
-    assert.equal(
-      page.root.querySelector(".maps-card-state").classList.contains("solved"),
-      true,
-      "the tag of a solved map stands in its role",
-    );
-    // The name, the tag and the opener stand in the heading in that order, as the old Loop has them.
-    const heading = page.root.querySelector(".maps-card-heading");
-    assert.deepEqual(
-      [
-        ...heading.querySelectorAll(
-          ".maps-card-name, .maps-card-state, .maps-card-sep, .maps-card-opened-by",
-        ),
-      ].map((part) => part.className),
-      [
-        "maps-card-name",
-        "maps-card-state solved",
-        "maps-card-sep",
-        "maps-card-opened-by",
-      ],
-    );
-    // The tag, the separator and the opener are one item of the heading, so that a narrow heading
-    // breaks its line before them as a whole and leaves no separator at the end of a line.
-    assert.equal(
-      heading.querySelector(".maps-card-state").parentElement,
-      heading.querySelector(".maps-card-opened-by").parentElement,
-    );
-    assert.notEqual(
-      heading.querySelector(".maps-card-state").parentElement,
-      heading,
-    );
-    assert.equal(text(page.root, ".maps-card-name"), "Las");
-    assert.equal(
-      text(page.root, ".maps-card-opened-by"),
-      "odsłania ją Skraj lasu",
-    );
-    await inAct(() => screen.update(propsOf(state, "forestDeep")));
-    assert.equal(text(page.root, ".maps-card-name"), "Las — głębiej");
-    assert.equal(text(page.root, ".maps-card-state"), "otwarta");
-    assert.equal(
-      text(page.root, ".maps-card-goal"),
-      "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
-    );
-    assert.equal(text(page.root, ".maps-card-opened-by"), "odsłania ją Las");
-    assert.deepEqual(columns(page.root), [
-      ["Żąda", "Teren"],
-      ["Czyha", "Leży tu"],
-    ]);
-    const asks = part(page.root, "Żąda");
-    assert.deepEqual(tableRows(asks), [
-      ["passa", "9 h"],
-      ["do pokonania", "2"],
-    ]);
-    assert.deepEqual(
-      all(asks, ".icon-mask").map((icon) =>
-        icon.style.getPropertyValue("--icon"),
-      ),
-      ['url("/icons/wolf-head.svg")'],
-      "the attacks to beat stand with the icon of the creature that attacks",
-    );
-    assert.deepEqual(tableRows(part(page.root, "Teren")), [
-      ["siatka", "5 × 5"],
-      ["wejście", "losowe"],
-      ["krok", "5 min"],
-      ["bez ognia", "33 min — otoczenie 7 °C"],
-    ]);
-    assert.deepEqual(entries(part(page.root, "Leży tu"))[0], [
-      "patyk",
-      "≈ 18 z 25 kafelków · po 12 · +1 co 30 min",
-    ]);
-    const lurking = part(page.root, "Czyha");
-    assert.deepEqual(entries(lurking), [
-      [
-        "wilk · 24 zdrowia · cios 7",
-        "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
-      ],
-    ]);
-    // The creature stands with the icon its data names, drawn as a mask like a resource's icon.
-    assert.deepEqual(
-      all(lurking, ".icon-mask").map((icon) =>
-        icon.style.getPropertyValue("--icon"),
-      ),
-      ['url("/icons/wolf-head.svg")'],
-    );
-    assert.equal(lurking.querySelector("img"), null, "no icon is a picture");
-    assert.equal(
-      JSON.stringify(state.understanding),
-      understanding,
-      "drawing the card writes nothing into the Understanding",
-    );
-  });
-});
-
-// D-327, D-43: the heading of a card holds the small icon of each creature that attacks on the map,
-// between the name and the tag of its state, drawn as the mask of the creature's file in the colour of
-// the name beside it, `text-strong`; a map without an attacker has none there. Catches an icon left
-// out of the heading, one drawn after the tag, one drawn as a picture or in a colour of its own, and
-// an icon given to a map that has no attacker.
-test("the heading of the card of Las — głębiej holds the wolf's icon between the name and the tag in the colour of the name, and the headings of Skraj lasu and of Las hold none", async () => {
-  // decision: D-327 "Beside the name and the tag of its state the heading holds the small icon of each creature that attacks on the map, and a map without an attacker has none there"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
-  await withPage(async (page) => {
-    const style = page.document.createElement("style");
-    style.textContent = gameStylesheetText();
-    page.document.head.append(style);
-    const state = solved(teamOf("Ala"));
-    const { screen } = await mount(page, propsOf(state, "forestDeep"));
-    const heading = page.root.querySelector(".maps-card-heading");
-    assert.deepEqual(
-      [
-        ...heading.querySelectorAll(
-          ".maps-card-name, .icon-mask, .maps-card-state, .maps-card-sep, .maps-card-opened-by",
-        ),
-      ].map((part) =>
-        part.classList.contains("icon-mask")
-          ? `icon ${part.style.getPropertyValue("--icon")}`
-          : part.className,
-      ),
-      [
-        "maps-card-name",
-        'icon url("/icons/wolf-head.svg")',
-        "maps-card-state",
-        "maps-card-sep",
-        "maps-card-opened-by",
-      ],
-      "the name, the wolf's icon, the tag, the opener",
-    );
-    const icon = heading.querySelector(".icon-mask");
-    assert.equal(
-      icon.getAttribute("aria-hidden"),
-      "true",
-      "a mark, not a word",
-    );
-    assert.equal(heading.querySelector("img"), null, "no icon is a picture");
-    assert.equal(
-      page.window.getComputedStyle(icon).color,
-      page.window.getComputedStyle(heading.querySelector(".maps-card-name"))
-        .color,
-      "the icon stands in the colour of the name beside it",
-    );
-    assert.equal(
-      page.window.getComputedStyle(icon).color,
-      "var(--text-strong)",
-    );
-    for (const mapId of ["forest", "forestEdge"]) {
-      await inAct(() => screen.update(propsOf(state, mapId)));
-      assert.equal(
-        page.root.querySelector(".maps-card-heading .icon-mask"),
-        null,
-        `${mapId} has no attacker, so its heading holds no icon`,
-      );
-    }
-  });
-});
-
-// D-327: where the solving condition asks pieces of an item in the backpack, „Żąda” holds, after its table
-// and before the sentence of the condition, a row „{n} × {przedmiot} w plecaku” with the item's icon and
-// under it the sentence of the same minute; the count, the item's name and its icon come from the data.
-// Zbocze asks 10 stones, Las — głębiej asks none. Catches a card that drops the row, one that draws the
-// count with no item, no icon or no sentence under it, one that draws the row at another place of „Żąda”,
-// and a row on the card of a map that asks no pieces.
-test("the card of Zbocze draws „10 × kamień w plecaku” with the stone's icon and under it the sentence of the minute of the streak, and the card of Las — głębiej draws neither", async () => {
-  // decision: D-327 "„Żąda” holds the streak in hours, or in minutes where it is not a whole number of hours, the attacks to beat with the icon of the attacking creature, and a row „{n} × {przedmiot} w plecaku” with the item's icon over „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”, and under them the sentence of the solving condition (D-133)"
-  // decision: D-327 "The card of a map follows the card of the predecessor game, loop, with its numbers taken from the map's data, and a part the map lacks stands nowhere"
-  const { item, count } = MAPS.slope.solving.backpackItem;
-  const words = `${count} × ${ITEMS[item].name} w plecaku`;
-  const icon = `url("/icons/${ITEMS[item].icon}.svg")`;
-  const sentence =
-    "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz";
-  const state = {
-    ...teamOf("Ala"),
-    solvedMaps: ["forestEdge", "forest", "forestDeep"],
-  };
-  await withPage(async (page) => {
-    const { screen } = await mount(page, propsOf(state, "slope"));
-    assert.equal(text(page.root, ".maps-card-name"), "Zbocze");
-    const asks = part(page.root, "Żąda");
-    assert.deepEqual(
-      kinds(asks),
-      [
-        "maps-card-part-name",
-        "maps-card-table",
-        "maps-card-lines",
-        "maps-card-condition",
-      ],
-      "the row stands after the table and before the sentence of the condition",
-    );
-    assert.deepEqual(tableRows(asks), [["passa", "8 h"]]);
-    assert.deepEqual(entries(asks), [[words, sentence]]);
-    const hold = asks.querySelector(".maps-card-hold");
-    assert.deepEqual(
-      all(hold, ".icon-mask").map((mark) =>
-        mark.style.getPropertyValue("--icon"),
-      ),
-      [icon],
-      "the row stands with the item's icon, drawn as a mask",
-    );
-    assert.equal(hold.querySelector("img"), null, "the icon is no picture");
-    assert.deepEqual(
-      [...hold.querySelector(".maps-card-entry-text").children].map((line) => [
-        line.className,
-        line.textContent,
-      ]),
-      [
-        ["maps-card-entry-head", words],
-        ["maps-card-detail", sentence],
-      ],
-      "the sentence stands under the words of the row",
-    );
-    await inAct(() => screen.update(propsOf(state, "forestDeep")));
-    assert.equal(text(page.root, ".maps-card-name"), "Las — głębiej");
-    const deep = part(page.root, "Żąda");
-    assert.deepEqual(kinds(deep), [
-      "maps-card-part-name",
-      "maps-card-table",
-      "maps-card-condition",
-    ]);
-    assert.equal(page.root.querySelector(".maps-card-hold"), null);
-    assert.equal(
-      deep.querySelector(".maps-card-lines"),
-      null,
-      "no row of pieces stands on a card of a map that asks none",
-    );
-    assert.ok(
-      !page.root.querySelector(".maps-card").textContent.includes(sentence),
-      "nor the sentence of the minute",
-    );
-  });
-});
-
 /**
  * The browser's watch of what lies in the window (IntersectionObserver), which jsdom lacks, put on
  * `window`: each watch made is kept with its callback and its targets, `targets()` gives the targets of the
@@ -811,13 +436,12 @@ const CHOOSE = "Wejdź — wybierz postać";
 const chooseButtons = (root) =>
   all(root, "button").filter((button) => button.textContent === CHOOSE);
 
-// D-327: „Wejdź — wybierz postać” stands only while the section „Kto idzie” lies wholly out of the window,
+// The bar „Wejdź — wybierz postać” of the page of a map stands only while the section „Kto idzie” lies wholly out of the window,
 // so it never stands where its click moves nothing. Catches a button that stands while the section is in
 // sight, one that stays after the section comes back, one that watches another element than the section,
 // a click that neither brings the heading to the top nor gives it the focus, and a heading that stands in
 // the keyboard's order.
 test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only while no part of „Kto idzie” lies in the window, and its click brings the heading of „Kto idzie” to the top and gives it the focus", async () => {
-  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -870,7 +494,6 @@ test("„Wejdź — wybierz postać” stands in a bar pinned at the bottom only
 // window, by a scroll of the wheel or a finger too. Catches a bar that takes the focus of its button away with
 // it, and a focus given back with a scroll that moves the screen under the player's scroll.
 test("where „Kto idzie” comes into the window while the bar's button holds the focus, the focus goes to the heading of „Kto idzie”, with no scroll", async () => {
-  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window"
   await withPage(async (page) => {
     const watch = watchOfWindow(page.window);
     const scrolled = [];
@@ -900,10 +523,9 @@ test("where „Kto idzie” comes into the window while the bar's button holds t
   });
 });
 
-// D-327: the bar's coming and going moves nothing of the screen. Catches a bar drawn in the flow of the
+// The bar of the page: its coming and going moves nothing of the screen. Catches a bar drawn in the flow of the
 // screen, which pushes what stands under it, and a place for it that stands only while the bar does.
 test("the bar of „Wejdź — wybierz postać” comes and goes in a place at the end of the screen that stands either way, and no other part of the screen changes", async () => {
-  // decision: D-327 "„Wejdź — wybierz postać” stands in a bar pinned at the bottom of the screen, in every layout and every window, only while no part of the section „Kto idzie” lies in the window; its click or tap brings the heading of „Kto idzie” into sight and gives it the focus, and the bar comes and goes without moving anything of the screen"
   await withPage(async (page) => {
     const watch = watchOfWindow(page.window);
     await mount(page, propsOf(teamOf("Ala"), "forest"));
@@ -926,74 +548,6 @@ test("the bar of „Wejdź — wybierz postać” comes and goes in a place at t
     assert.equal(screen.lastElementChild.className, "maps-choose-dock");
     assert.deepEqual(outsideTheDock(), before);
   });
-});
-
-// D-327: the parts that no map of the data reaches today still stand in their roles when a map
-// reaches them. The case changes the data of the two maps for its length and restores them.
-test("a step other than the usual one, a resource that does not renew and the entry and exit caps stand in their roles", async () => {
-  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
-  const copies = Object.entries(MAPS).map(([id, map]) => [
-    id,
-    structuredClone(map),
-  ]);
-  try {
-    MAPS.forestDeep.stepMinutes = 10;
-    delete MAPS.forest.resources[0].renewMinutes;
-    MAPS.forest.carryIn = 5;
-    MAPS.forest.carryOut = 3;
-    await withPage(async (page) => {
-      const { screen } = await mount(
-        page,
-        propsOf(solved(teamOf("Ala")), "forest"),
-      );
-      const [sticks, berries] = all(
-        part(page.root, "Leży tu"),
-        ".maps-card-entry",
-      );
-      assert.equal(
-        text(sticks, ".maps-card-detail"),
-        "≈ 11 z 16 kafelków · po 12 · nie odnawia się",
-      );
-      assert.equal(
-        sticks.querySelector(".maps-card-warning").textContent,
-        "nie odnawia się",
-        "the words that say it does not renew stand in the element of the role warning",
-      );
-      assert.equal(
-        berries.querySelector(".maps-card-warning"),
-        null,
-        "a resource that renews has no such element",
-      );
-      assert.deepEqual(
-        texts(part(page.root, "Odbiera"), ".maps-card-warning"),
-        ["wnosisz najwyżej 5", "wynosisz najwyżej 3"],
-      );
-      await inAct(() =>
-        screen.update(propsOf(solved(teamOf("Ala")), "forestDeep")),
-      );
-      const step = all(part(page.root, "Teren"), ".maps-card-row")[2];
-      assert.equal(
-        text(step, ".maps-card-value"),
-        "10 min — drożej niż zwykle",
-      );
-      assert.equal(
-        step.querySelector(".maps-card-note").textContent,
-        " — drożej niż zwykle",
-      );
-      assert.equal(
-        part(page.root, "Odbiera"),
-        undefined,
-        "a map with no cap has no part „Odbiera”",
-      );
-    });
-  } finally {
-    for (const [id, copy] of copies) {
-      for (const key of Object.keys(MAPS[id])) delete MAPS[id][key];
-      Object.assign(MAPS[id], copy);
-    }
-  }
 });
 
 // --- headings and cards ----------------------------------------------------------------------
@@ -1025,12 +579,11 @@ function styledBy({ document }) {
   };
 }
 
-// Catches a catalog drawn in a card or in two columns, an area of the page of a map that is no card, a part of
-// the card of a map or „Kto idzie” left in the grey of labels, with no belt or not in the size of a section's
-// heading, a card inside a card, and the name of the map, a title, drawn as the heading of a section.
-test("the catalog is no card and stands in one column, the page of a map is one card in the screen's stack of cards, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title", async () => {
+// Catches a catalog drawn in a card or in two columns, and a card of the page of a map that stands outside
+// the screen's stack of cards or lacks the frame, the corners or the padding of a card (D-499). The headings
+// and the places of the parts of the page are the cases of map-page.test.mjs.
+test("the catalog is no card and stands in one column, and the cards of the page of a map stand in the screen's stack of cards", async () => {
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
-  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
   await withPage(async (page) => {
     const declared = styledBy(page);
     const catalog = await mount(page, propsOf(solved(teamOf("Ala"))));
@@ -1053,8 +606,8 @@ test("the catalog is no card and stands in one column, the page of a map is one 
     assert.match(declared(screen, "gap"), /var\(--space-l\)/);
     const cards = all(page.root, ".card");
     assert.deepEqual(
-      cards.map((card) => card.className),
-      ["screen-area card maps-card-area"],
+      cards.map((card) => card.querySelector("h3").textContent),
+      ["Cel", "Teren", "Co tu jest", "Kto idzie"],
     );
     for (const card of cards) {
       assert.equal(
@@ -1064,26 +617,6 @@ test("the catalog is no card and stands in one column, the page of a map is one 
       assert.equal(declared(card, "border-radius"), "var(--radius-card)");
       assert.match(declared(card, "padding"), /var\(--card-padding\)/);
     }
-    const headings = all(page.root, ".maps-card-part-name, .maps-who-heading");
-    assert.deepEqual(
-      headings.map((heading) => heading.textContent),
-      ["Żąda", "Teren", "Czyha", "Leży tu", "Kto idzie"],
-    );
-    for (const heading of headings) {
-      assert.equal(heading.classList.contains("section-heading"), true);
-      assert.equal(declared(heading, "color"), "var(--text-strong)");
-      assert.equal(declared(heading, "font-size"), "var(--font-size-section)");
-      assert.equal(
-        declared(heading, "border-left", "border"),
-        "var(--section-belt-width) solid var(--accent)",
-      );
-    }
-    const name = page.root.querySelector(".maps-card-name");
-    assert.equal(
-      declared(name, "font-size"),
-      "var(--font-size-map-card-title)",
-    );
-    assert.equal(declared(name, "border-left", "border"), null, "no belt");
   });
 });
 
