@@ -28,7 +28,7 @@ bez odstępstw zgodnie z D-38.
 | `text`            | text       | Treść do przeczytania; stoi też jako wypełnienie paska wymagania warunku mapy w nagłówku, póki wymaganie nie jest spełnione, i jako wypełnienie paska wprawy drzewa na ekranie Postać, choć wypełnienie nie jest tekstem.                                                                                                                                                                                                              | —          | D-40     |
 | `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 |
 | `text-label`      | text       | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością: „i”, „lub” i „→”; stoi też jako licznik pod nazwą zakładki i jako linie nawiasu warunku, choć linie nie są tekstem. | — | D-40 · D-276 |
-| `text-disabled`   | text       | Tego teraz nie da się użyć; stoi też jako tor wyłączonego przełącznika ustawienia, choć tego przełącznika da się użyć, a tor nie jest tekstem; stoi też jako tor paska wprawy drzewa na ekranie Postać, choć tor nie jest tekstem, z progiem 2:1 wobec `panel`, który na `page`, gdzie tor stoi, trzyma z zapasem (D-42). | — | D-40 |
+| `text-disabled`   | text       | Tego teraz nie da się użyć; stoi też jako tor wyłączonego przełącznika ustawienia, choć tego przełącznika da się użyć, a tor nie jest tekstem; stoi też jako tor paska wprawy drzewa na ekranie Postać, choć tor nie jest tekstem, z progiem 2:1 wobec `page`, `panel` i `highlight`, teł, na których stoi (D-42). | — | D-40 |
 | `positive`        | text       | To działa, jest w porządku albo jest teraz aktywne; stoi też jako pasek stanu reguły programu, której warunek jest spełniony i która może ruszyć, jako wypełnienie paska postępu nad głową postaci oraz jako tekst przycisku „Odbierz”, który wypłaca czekającą wprawę, i jako belka po lewej wybranego wiersza katalogu map, którego karta stoi otwarta; spełnione wymaganie warunku mapy w nagłówku ma w tej roli nazwę, liczby i wypełnienie swojego paska; stoi też jako wypełnienie paska zdrowia w wierszu ciała, na torze w `highlight`, z co najmniej 3:1 wobec toru przy pełnym kryciu; stoi też jako ramka karty postaci w Siedzibie i kropka „●” przed linią tego, co postać robi, na tej karcie i w karcie nagłówka ekranu Postać, dopóki postać jest na mapie, w pętli zarobkowej albo w przejściu ręcznym — kropka postaci w obozie stoi w `text-secondary`, a karta takiej postaci nie ma zielonej ramki; ramka mówi o stanie postaci, nie o tekście na karcie. | —          | D-39     |
 | `warning`         | text       | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu i „żadna reguła nie pasuje — postać stanie” w wierszu „Potem”; stoi też jako pasek stanu reguły programu, której warunek jest spełniony, ale która nie może ruszyć.                                                                                                                               | —          | D-39     |
 | `danger`          | text       | Grozi utrata postaci, postępu albo danych, także „marznie” i „głoduje” pod temperaturą i pod sytością w wierszu ciała i liczba wartości wiersza ciała poniżej jej progu, zdrowia poniżej 35 też; stoi też jako strefa przegrzania na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec `panel`.                                                                                                                                                                                                                                                       | —          | D-39     |
@@ -123,7 +123,7 @@ Nie jest nią: `0`, procent, rozmiar w `fr`, `vw` albo `vh`, słowo kluczowe
 (`transparent`, `currentColor`, `inherit`, `none`), próg szerokości ekranu
 w regule `@media` (które progi wolno napisać, mówi reguła Two layouts and one
 threshold between them), geometria rysunku siatki, sceny i obozu liczona w TypeScripcie,
-klatki i położenia obrazków postaci — ludzika, obrazka postaci na karcie w Siedzibie i w karcie nagłówka ekranu Postać — i zasobów sceny oraz obozu, atrybuty
+klatki i położenia obrazków postaci — ludzika — i zasobów sceny oraz obozu, atrybuty
 `width` i `height` obrazka, wymiar układu — szerokość albo wysokość z jej
 minimum i maksimum, rozmiary kolumn siatki układu — ani treść pliku ikony
 w `assets/icons/`. Ikona z `assets/icons/` jest rysowana jednym sposobem,
@@ -151,12 +151,13 @@ obrazka razy rozmiar piksela obrazka, wpisane w style elementów, a jej liczby w
 Tak samo ludzik na ekranie Postać: rozmiar jego pola i położenie arkusza stoją w TypeScripcie
 (`src/browser/view/character-figure.tsx`) jako liczby pikseli obrazka razy rozmiar piksela obrazka, a pole
 w danych gry, w `src/browser/sim/data/scene.ts`; arkusz stylów ekranu nie wpisuje długości obrazka (D-445).
-Tak samo obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać: pole obrazka
-i część klatki arkusza stania, którą ono pokazuje, w skali ułamkowej (D-446), stoją w TypeScripcie
-(`src/browser/view/character-portrait.tsx`) jako liczby pikseli, a nazwa pliku arkusza stania i jego
-klatka 64 px — w danych gry, w `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia; arkusz
-stylów części, `src/browser/character-portrait.css`, i arkusze obu ekranów nie wpisują długości obrazka
-(D-446, D-272).
+Obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać tego wyjątku nie ma: pole
+obrazka, rozmiar, w jakim rysowany jest arkusz stania, i jego przesunięcie w polu, które pokazuje część
+klatki w skali ułamkowej (D-446), są tokenami `src/browser/tokens.css` (`--portrait-card-*` i
+`--portrait-head-*`), każdy z nazwanym źródłem, a czyta je arkusz części, `src/browser/character-portrait.css`;
+`src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby, a nazwę pliku arkusza stania i jego
+klatkę 64 px bierze z danych gry, z `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia
+(D-446, D-272, D-43).
 Ten przewodnik nie wymienia w liście wartości dwóch rzeczy, które scena
 ma w tym samym pliku stylów: czasów ruchu sceny (klatek, dojścia maga, paska, lotu ikony, kurzu, powrotu odcienia i efektów odkrycia, śmierci i rozwiązania) oraz dwóch
 filtrów szarości, pauzy i martwego maga z wygasłym ogniskiem. Ich wartości stoją w regułach
@@ -231,11 +232,12 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   pod kursorem — a `positive` ma już 4,5:1 na obu z pierwszego punktu (D-39,
   D-42);
 - `text-disabled` nie ma progu jako tekst; jako tor paska wprawy drzewa na
-  ekranie Postać ma co najmniej 2:1 wobec `panel` — para osobna, próg własny
-  produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem, na którym stoi;
-  tor stoi na `page`, ciemniejszym od `panel`, więc ma tam więcej niż ten próg,
-  a test pilnuje pary z `panel`, ostrzejszej; tekstu w `text-disabled` ten próg
-  nie dotyczy (D-42, D-40);
+  ekranie Postać ma co najmniej 2:1 wobec `page`, `panel` i `highlight` — pary
+  osobne, próg własny produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem,
+  na którym stoi: z `page`, bo treść zakładki nie ma karty, z `highlight` pod
+  kursorem i z `panel`; `text-disabled` ma 2,54:1 na `page`, 2,36:1 na `panel`
+  i 2,09:1 na `highlight`, liczone z `tokens.css`; tekstu w `text-disabled` ten
+  próg nie dotyczy (D-42, D-40);
 - `control-border` i `focus` mają co najmniej 3:1 na `page`, `panel`,
   `highlight`, `rule-winning` i `rule-running`;
 - ramka bloku, który leży nad ekranem, w `accent` — ramki podpowiedzi
@@ -1824,8 +1826,8 @@ komputera, a w układzie telefonu jeden pod drugim (D-396). Wygląd ekranu stoi 
   razy tyle co pasek wymagania w nagłówku ekranu przejścia (3 px), tak jak pasek nad głową maga (6 px);
   ciemniejszy tor i jasne wypełnienie, bez zieleni, jak pasek niespełnionego wymagania w nagłówku przejścia,
   ale tor w `text-disabled`, bo tor w `highlight` ledwo widać na tle strony, na którym drzewo stoi, bez karty — z
-  co najmniej 2:1 wobec `panel`, które pilnuje test kontrastu (D-42), a wobec `page`, na którym tor stoi, ma
-  więcej, bo `page` jest ciemniejsze od `panel` — a wypełnienie w `text` (D-40). Kliknięcie w dowolne miejsce
+  co najmniej 2:1 wobec `page`, `panel` i `highlight`, teł, na których stoi, co pilnuje test kontrastu (D-42), a
+  wypełnienie w `text` (D-40). Kliknięcie w dowolne miejsce
   wiersza rozwija albo zwija drzewo, a klawiatura dochodzi do zwijaka, który robi to samo Enterem albo
   Spacją, jak każdy przycisk. Stany zwijaka podaje reguła States of shared controls: error, empty i loading
   go nie dotyczą, bo nie ma wpisu, listy i nie czeka na serwer. Każde wejście na ekran zaczyna ze zwiniętymi
