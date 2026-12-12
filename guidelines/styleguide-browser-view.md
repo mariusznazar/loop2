@@ -1038,11 +1038,12 @@ Kto bierze który poziom:
 - Akcją poboczną (`kind: "secondary"`) jest działanie, które otwiera albo
   opuszcza stan formularza i stoi pod tym formularzem — dziś „Nie pamiętam
   hasła”, „Wróć do logowania” i „Anuluj” karty logowania oraz „Anuluj” pod polem
-  otwartego kafelka „+ nowa postać” — i tak samo odnośnik „Autorzy grafiki”, który
-  stoi jako ostatnia rzecz Siedziby, pod treścią zakładki, i otwiera okno nad
-  ekranem z treścią sekcji autorów grafiki (D-275, D-27; reguła The section
-  „Skrzynka” of Siedziba). Zostaje przyciskiem, bo zmienia stan ekranu i nie ma
-  adresu, nigdy odnośnikiem.
+  otwartego kafelka „+ nowa postać”. Drugim rodzajem akcji pobocznej jest odnośnik
+  „Autorzy grafiki”, który stoi sam jako ostatnia rzecz Siedziby, pod treścią
+  zakładki, i otwiera okno nad ekranem z treścią sekcji autorów grafiki, w tekście
+  w rozmiarze drobnym (D-275, D-27; reguła The section „Skrzynka” of Siedziba).
+  Akcja poboczna zostaje przyciskiem, bo zmienia stan ekranu i nie ma adresu,
+  nigdy odnośnikiem.
 
 Wysokości w układzie komputera — każda wspólna kontrolka ma wysokość i odstępy,
 które rysuje makieta miejsca, w którym stoi:
@@ -2911,7 +2912,8 @@ kafla jako wspólnej kontrolki, w `src/browser/styles.css`.
   obrażeń”, nie „Tłuk — 16/22 ciosów, 14 obrażeń”. W prawym górnym rogu stoi „✕” w wysokości zwykłego
   przycisku, bez ramki i bez bocznego odstępu (reguła Main button, secondary action and tab).
 - Odnośnik „Autorzy grafiki” stoi jako ostatnia rzecz ekranu, 32 px pod treścią zakładki, poza kartą, w
-  `text-secondary` i w rozmiarze drobnym, jako akcja poboczna (D-275), i otwiera treść sekcji autorów grafiki
+  `text-secondary` i w rozmiarze drobnym, jako akcja poboczna drugiego rodzaju, który D-275 daje temu odnośnikowi
+  obok akcji pod formularzem. Otwiera treść sekcji autorów grafiki
   tak, jak stoi ona w złożonej sekcji karty logowania (D-27), w oknie nad ekranem: w układzie komputera na
   środku ekranu, z listą przewijaną w nim, gdy jest dłuższa niż okno, w układzie telefonu jako arkusz od dołu,
   jak szczegóły przedmiotu. Okno nazywa nagłówek „Autorzy grafiki”, a lista stoi w nim rozwinięta, bez
