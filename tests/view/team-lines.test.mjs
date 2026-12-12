@@ -70,7 +70,6 @@ const lineAt = (spent, nextMs) =>
   resurrectionLine(teamWithUses(spent, nextMs), NOW);
 
 test("a full stock reads its count from the data, with no time and out of danger", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full"
   assert.deepEqual(lineAt(0, null), {
     text: "Wskrzeszenie drużyny: użycia 3 z 3",
     danger: false,
@@ -78,7 +77,6 @@ test("a full stock reads its count from the data, with no time and out of danger
 });
 
 test("a new game's team holds its full stock with no moment, and its line is the full stock", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full"
   assert.deepEqual(resurrectionLine(newGame().team, NOW), {
     text: "Wskrzeszenie drużyny: użycia 3 z 3",
     danger: false,
@@ -86,7 +84,6 @@ test("a new game's team holds its full stock with no moment, and its line is the
 });
 
 test("a part of the stock reads the uses left and the time to the next return, in text-secondary and out of danger", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left"
   assert.deepEqual(lineAt(2, NOW + 3 * HOUR + 10 * MINUTE), {
     text: "Wskrzeszenie drużyny: użycia 1 z 3, następne za 3 godz. 10 min czasu realnego",
     danger: false,
@@ -94,7 +91,6 @@ test("a part of the stock reads the uses left and the time to the next return, i
 });
 
 test("no use left reads 0 of the count, the time to the next return and the warning, in danger", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses"
   assert.deepEqual(lineAt(3, NOW + 3 * HOUR + 10 * MINUTE), {
     text: `Wskrzeszenie drużyny: użycia 0 z 3, następne za 3 godz. 10 min czasu realnego${DANGER}`,
     danger: true,
@@ -104,7 +100,6 @@ test("no use left reads 0 of the count, the time to the next return and the warn
 // The three examples of D-217, written out: the minutes go up to a whole minute before the split, so a
 // time shown is never shorter than the real one.
 test("7 h 59 min 30 s reads 8 godz. 0 min, 59 min 30 s reads 1 godz. 0 min, and exactly 59 min reads 59 min", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour"
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
   assert.equal(
     lineAt(1, NOW + 7 * HOUR + 59 * MINUTE + 30 * SECOND).text,
@@ -138,7 +133,6 @@ test("hours and minutes split after the rounding up: 60 min is 1 godz. 0 min, 61
 
 test("below an hour only minutes stand, and 1 ms or 30 s left still reads one whole minute, never 0 min", () => {
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour"
   assert.equal(
     lineAt(1, NOW + 1).text,
     "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 min czasu realnego",
@@ -190,7 +184,7 @@ test("the label of a generation is „pokolenie {n}” from 2 up and nothing at 
 // D-244. Catches a number of the line read from the wrong place (the run's number for the
 // minute, the completed runs for the run's number) and a map name written into the view.
 test("the line of a character in an earning loop names the map, the run, its minute and the runs completed", () => {
-  // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
+  // decision: D-244 "A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
   assert.equal(
     loopLine({
       runNumber: 3,
@@ -228,7 +222,7 @@ test("the line after a stop lists the practice gathered in the skills' order, an
 // D-287. Catches a sentence that names the map by a typed name instead of the
 // data's, that drops the second sentence every inactive send shows, and a map other than the run's.
 test("the sentence beside an inactive send names the run's map from the data and tells the player to finish the run", () => {
-  // decision: D-287 "Under the inactive buttons of each character in the section „Kto idzie” of the card of a map stands „Przejście na mapie {mapa} jest niezakończone"
+  // decision: D-287 "Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”"
   const sentence = (mapId) => {
     const { lead, link } = runWaitingParts(mapId);
     return lead + link;
@@ -246,7 +240,7 @@ test("the sentence beside an inactive send names the run's map from the data and
 // D-287. Catches a screen that cuts the sentence at the wrong place, or the link text a second copy that
 // a change of the wording of the sentence alone leaves behind: the screen takes the two parts from here.
 test("the sentence beside an inactive send comes in two parts, the one that names the run's map and the one that leads back to it, and the parts make the sentence", () => {
-  // decision: D-287 "Under the inactive buttons of each character in the section „Kto idzie” of the card of a map stands „Przejście na mapie {mapa} jest niezakończone"
+  // decision: D-287 "Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.”"
   assert.deepEqual(runWaitingParts("forest"), {
     lead: "Przejście na mapie Las jest niezakończone. ",
     link: "Wróć do niego i je zakończ, żeby wysłać postać.",
@@ -285,7 +279,7 @@ test("the explanation of a full stock is the lead sentence alone, with no time a
 });
 
 test("the explanation gives the time to the next return in hours and minutes, rounded up to a whole minute", () => {
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full"
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour"
   assert.equal(
     plaqueAt(1, NOW + 125 * MINUTE).explanation.next,
     "Następne za 2 godz. 5 min czasu realnego.",
