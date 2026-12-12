@@ -5218,8 +5218,8 @@ In the files of the part browser-view other than its file of design tokens, a va
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-38
-- **Verification:** invariants: browser-view-token-values. tests: an icon of `assets/icons/` drawn as a mask of its file and no picture of it in the drawing of the map, the table of revealed tiles, the card of a map, the row of a rule, the trip plan, the badge over the mage's head and the plaque of the icon flying to the mage, the icons of the drawing of the map and the flying one in `text-strong` through the real stylesheet. For values the text of a file does not show and for the colour of an icon beside a text, an agent compares a change with the part no invariant and no test holds:
-  - complies: the icon of „Zbierz” drawn as a mask in the colour of the text beside it, dimmed with its greyed cell; the icon of a resource in the card of a map in the colour of the text beside it; the icon of „Zbierz” in the badge over the mage's head in `text-strong`; the icon on a plaque of a discovery in the scene in `text-strong`, which the plaque sets and the mask takes with `currentColor`;
+- **Verification:** invariants: browser-view-token-values. tests: an icon of `assets/icons/` drawn as a mask of its file and no picture of it in the drawing of the map, the table of revealed tiles, the page of a map, the row of a rule, the trip plan, the badge over the mage's head and the plaque of the icon flying to the mage, the icons of the drawing of the map and the flying one in `text-strong` through the real stylesheet. For values the text of a file does not show and for the colour of an icon beside a text, an agent compares a change with the part no invariant and no test holds:
+  - complies: the icon of „Zbierz” drawn as a mask in the colour of the text beside it, dimmed with its greyed cell; the icon of a resource in „Co tu jest” of the page of a map in the colour of the text beside it; the icon of „Zbierz” in the badge over the mage's head in `text-strong`; the icon on a plaque of a discovery in the scene in `text-strong`, which the plaque sets and the mask takes with `currentColor`;
   - violates: a TypeScript module that builds a colour from numbers it computes and writes it into a style; the icon of a greyed pick cell keeping the colour of an active one; the icon on a plaque of a discovery in the scene in `text` or in a colour the plaque takes from no role of the kind text.
 - **Origin:** none
 
@@ -5552,8 +5552,9 @@ A disabled main button or action of a section takes no `accent` and looks as eve
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-279 · derives from D-499
-- **Verification:** tests: „Wejdź” at a character in „Kto idzie” of the card of a map of the kind
-  `main` of the shared button, a button that sends no form; the main button filled with `accent`
+- **Verification:** tests: „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” of the kind `main`
+  of the shared button, in the larger size, and „Wejdź →” of the bar of the phone, buttons that send
+  no form; the main button filled with `accent`
   with its text in `on-accent`, underlined under the pointer, with a frame inside the fill when
   pressed and keeping its fill under a pointer that cannot hover; the action of a section with its
   text in `accent` and its frame in the colour of that text, no fill, and `highlight` under the
@@ -5710,7 +5711,7 @@ Inside the window of a rule or of a rule group the open condition, its choice an
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the bar in `accent` at the left of the heading of each section, with its size and its colour in `text-strong`, on the screens Wiedza and Mapy, in the region headers of the catalog of maps and in the section „Plan wyprawy”; „{k} pkt do wydania” under the name of the tab „Umiejętności” in `accent` while points wait; the fill of the bar of how full the chest is in `accent`; the item tile whose details stand open framed in `accent`; every block over the screen of the shared part, the details of an item, its sheet, the explanation of the plaque of the resurrection and the window „Autorzy grafiki” among them, on `panel` framed in `accent`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: design-token-contrast. tests: the bar in `accent` at the left of the heading of each section, with its size and its colour in `text-strong`, on the screens Wiedza and Mapy, in the region headers of the lists „Co daje” and „Postęp” of the catalog of maps and in the parts of the page of a map, and in the section „Plan wyprawy”; „{k} pkt do wydania” under the name of the tab „Umiejętności” in `accent` while points wait; the fill of the bar of how full the chest is in `accent`; the item tile whose details stand open framed in `accent`; every block over the screen of the shared part, the details of an item, its sheet, the explanation of the plaque of the resurrection and the window „Autorzy grafiki” among them, on `panel` framed in `accent`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
   - complies: „Kup” with its text and its frame in `accent`; the main button filled with `accent`, its text in `on-accent`; the line under the chosen tab and under the current item of the menu bar in `accent`; a hint of the tutorial framed in `accent`; the chosen cell of a pick inside the window of a rule framed in `selected`; „● czeka” in `accent` at the lower edge of the picture at the top of the page of a map that waits; the circle of Las — głębiej, while it waits, framed in `accent` with the wolf's head in `accent`; the card „Wyślij na wyprawę” framed in `accent`, the tile of the picked character in it framed in `selected` with the dot of its round mark in `accent`; the line at the top of the bar pinned to the bottom of the page of a map at a page area 360 px wide in `accent`
   - violates: the chosen cell of a picker framed in `accent`; a heading or a note written in `accent`; an entry of the chronicle in `accent`; a button of the switch of the pace filled with `accent`; the tile of the picked character framed in `accent`; the circle of a solved map framed in `accent`; the condition „? · po: {mapa}” of a padlock written in `accent`
 - **Origin:** none
@@ -14356,7 +14357,8 @@ The count is a part of the stored form of a judging, whose version rises with it
 - **Verification:** tests: the count of a character's acts in the game state and in the saved game
   state, from 0 at a new character, one higher after each putting on, exchanging and taking off of a
   piece by the player on the screen Postać; a judging stored with the count of its character and
-  read again by a cache opened anew, standing beside „Program:” only while the count equals that of
+  read again by a cache opened anew, standing beside the list „Program” of the card „Wyślij na
+  wyprawę” only while the count equals that of
   the character in the game state, and gone, on every map of that character and no other, after a
   change of the gear the player made; a value stored without the count, under the key of the version
   before, showing nothing; the opening removing the values of this game whose count stands above
