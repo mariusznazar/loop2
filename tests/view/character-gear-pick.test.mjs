@@ -422,6 +422,30 @@ test("the cells of the gear pick take the wider padding of that place, with the 
   });
 });
 
+// Catches the cells of the pick standing in a grid of equal columns, which stretches a short cell to half the
+// width of the block, instead of in a row that wraps with each cell at the width of its words and 8 px
+// between them, and the block set 8 px under the lines of wear where the mockup sets 12 px
+// (`postac.html` lines 78 and 80).
+test("the cells of the gear pick stand in a row that wraps, 8 px apart, in a block 12 px under the lines of wear", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({
+      gear: { ...NOTHING, mainHand: "stick" },
+      pieces: { stick: 1 },
+    });
+    await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    const cells = pickOf(page.root).querySelector(".character-gear-pick-cells");
+    assert.equal(declared(cells, "display"), "flex");
+    assert.equal(declared(cells, "flex-wrap"), "wrap");
+    assert.equal(declared(cells, "gap"), "var(--space-s)");
+    assert.equal(declared(pickOf(page.root), "margin-top"), "var(--space-m)");
+    assert.equal(
+      declared(pickOf(page.root).querySelector("h4"), "margin"),
+      "0 0 var(--space-s)",
+    );
+  });
+});
+
 /**
  * A stand-in of the state store: `act` runs its body with a `take` that replaces the state and records
  * the call, and the redraw the page's registry makes after a result is made by `after`. The reading of the

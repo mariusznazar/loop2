@@ -876,6 +876,49 @@ test("the tab stands in two columns: the figure with its tiles first, and the se
       "340px",
       "the figure with the tiles stands at most 340 px wide",
     );
+    // A grid with auto margins in a cell of another grid shrinks to its content, 272 px, where the
+    // mockup's block (`postac.html` line 67) is as wide as its column up to 340 px.
+    assert.equal(
+      computed(body, "width"),
+      "100%",
+      "the figure with the tiles fills its column, up to 340 px, and is centred",
+    );
+  });
+});
+
+/**
+ * A property of an element as the last of the game's rules that matches it and declares it writes it.
+ * `computed` cannot read a shorthand that holds a token, which jsdom resolves to 0.
+ */
+function declared(element, property) {
+  computed(element, property);
+  const { document } = element.ownerDocument.defaultView;
+  const { sheet } = document.querySelector("style[data-test-styles]");
+  return [...sheet.cssRules]
+    .filter(
+      (rule) =>
+        rule.selectorText !== undefined &&
+        element.matches(rule.selectorText) &&
+        rule.style.getPropertyValue(property) !== "",
+    )
+    .at(-1)
+    ?.style.getPropertyValue(property);
+}
+
+// Catches the sentence set 8 px over the lines of wear where the mockup sets 14 px, and a line of wear that
+// keeps 8 px between its icon, the name of its slot and its words where the mockup keeps 10 px
+// (`postac.html` lines 75–76).
+test("the sentence how to choose stands 14 px over the lines of wear, which keep 10 px between their icon, slot and words", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({ gear: CLUB_AT_HAND, gearPieces: clubInHand(6) });
+    await mount(page, propsOf(state));
+    const explain = page.root.querySelector(".character-gear-explain");
+    assert.equal(
+      declared(explain, "margin"),
+      "0 0 var(--gear-wear-list-offset)",
+    );
+    const line = page.root.querySelector(".character-gear-wear");
+    assert.equal(declared(line, "gap"), "var(--gear-wear-gap)");
   });
 });
 

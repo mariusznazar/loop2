@@ -1825,6 +1825,27 @@ test("the stylesheet stretches the area of the name's link over its card and set
   });
 });
 
+// Catches a bar of tabs that stays at the top of the window and is drawn under a positioned part of the
+// card that scrolls beneath it: a button of a card of a character sits on the layer 1 and the cards and the
+// tiles stand later in the page, so a bar with no layer of its own, or a card that does not keep its layer to
+// itself, lets the content show over the bar. jsdom paints nothing, so the case reads the rules that order
+// the layers; the order itself is the walk's.
+test("the bar of tabs has a layer above the content that scrolls under it, and a card of a character keeps the layer of its buttons to itself", async () => {
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf({ ...teamOf(2), loops: { 1: LOOP } }));
+    const bar = page.root.querySelector(".headquarters-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.equal(lastDeclared(page.document, bar, "z-index"), "1");
+    const card = rowOf(page.root, "Ala");
+    assert.equal(lastDeclared(page.document, card, "isolation"), "isolate");
+    const stop = buttonLabelled(card, "Zatrzymaj: Ala");
+    assert.equal(lastDeclared(page.document, stop, "z-index"), "1");
+  });
+});
+
 /** The rules of the phone layout that the stylesheet holds in its block `@media (width < 1280px)`. */
 const phoneRules = (document) =>
   [...document.styleSheets[0].cssRules]

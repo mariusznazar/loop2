@@ -1670,6 +1670,62 @@ test("the row of a tree has the columns, the gaps, the padding and the line unde
   });
 });
 
+// Catches a tree named at the weight of the body where the mockup names it in emphasis, a level drawn at the
+// size of a detail where the mockup draws it at the size of the body, and points to spend drawn at the size and
+// weight of the body where the mockup draws them as a detail in emphasis (`postac.html` lines 87–88 and 91).
+test("the row of a tree names the tree in the weight of emphasis, says its level at the size of the body and its points at the size of a detail in the weight of emphasis", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const row = page.root.querySelector(".character-tree-row");
+    assert.equal(
+      declared(row.querySelector(".character-tree-name"), "font-weight"),
+      "var(--font-weight-emphasis)",
+    );
+    assert.equal(
+      declared(row.querySelector(".character-tree-level"), "font-size"),
+      null,
+      "the level keeps the size of the body",
+    );
+    const points = row.querySelector(".character-tree-points");
+    assert.equal(declared(points, "font-size"), "var(--font-size-detail)");
+    assert.equal(
+      declared(points, "font-weight"),
+      "var(--font-weight-emphasis)",
+    );
+  });
+});
+
+// Catches the name of the character held 4 px off the line of facts under it, where the mockup sets the
+// line right under the name, the phone layout keeping the 16 px of the computer layout between the picture,
+// the facts and the button where the mockup takes 12 px, and a bar of tabs with no layer above the content
+// that scrolls under it (`postac.html` lines 113 and 15).
+test("the name stands flush over the line of facts, the header card has 12 px between its parts in the phone layout, and the bar of tabs lies over the content", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const header = headerOf(page.root);
+    assert.equal(declared(header.querySelector("h2"), "margin"), "0px");
+    assert.equal(declared(header, "gap"), "var(--space-l)");
+    assert.equal(inPhone(header, "gap"), "var(--space-m)");
+    // A block of the phone layout that stands before the rule it changes loses to it.
+    const rules = [...styleSheetOf(header).cssRules];
+    const base = rules.findIndex(
+      (rule) => rule.selectorText === ".character-header",
+    );
+    const phone = rules.findIndex(
+      (rule) =>
+        rule.cssRules !== undefined &&
+        /1280px/.test(String(rule.media)) &&
+        [...rule.cssRules].some(
+          (inner) => inner.selectorText === ".character-header",
+        ),
+    );
+    assert.ok(phone > base, "the phone block comes after the rule it changes");
+    const bar = page.root.querySelector(".character-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.equal(declared(bar, "z-index"), "1");
+  });
+});
+
 // Changed with D-276, whose wording stands „Wyposażenie” and „Umiejętności” of Postać as two tabs and calls
 // the two sections side by side in the computer layout a violation: the case held two areas side by side.
 // Catches the screen drawn with the gear and the skills in two areas side by side, both contents shown at
