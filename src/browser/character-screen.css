@@ -96,23 +96,71 @@
  * the row of the three pockets under all three, in the middle. The tiles are the shared button's own
  * (styles.css gives their look and their size); this rule
  * only gives them their places, and the columns may shrink below the tiles in them (`minmax(0, 1fr)`) so
- * that nothing in the tab widens the screen. The gap between the columns is the narrower step, `--space-xs`,
- * which leaves the tiles the most room in a window 360 px wide. The layout of the content, the figure and
- * the tiles with the wear lines and the pick under them, stands as it stood in the card of the section; the
- * two columns of the tab in the computer layout are the work of a later change.
+ * that nothing in the tab widens the screen. The figure with its tiles stands in a column 360 px wide in the
+ * computer layout, beside the second column (`.character-gear-side`), 32 px apart; the grid of the figure is
+ * 64 px, the rest, 64 px, four rows of 64 px with 8 px between them, at most 340 px wide and centred
+ * (`postac.html` lines 67–70), the figure over the three rows of the middle and the pockets in the fourth.
  */
-.character-gear-body {
+.character-screen-gear {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: 360px minmax(0, 1fr);
+  row-gap: var(--space-s);
+  column-gap: var(--space-2xl);
+  align-items: start;
+}
+
+.character-screen-gear > .character-gear-note {
+  grid-column: 1 / -1;
+}
+
+/*
+ * The tab „Wyposażenie” in one column with 8 px between its parts, the figure with the tiles first, then the
+ * second column's lines of wear and the pick under them (To do 10 of the task). It comes after the rule of
+ * the computer layout, which it overrides.
+ */
+@media (width < 1280px) {
+  .character-screen-gear {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.character-gear-body {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: var(--slot-tile-size) minmax(0, 1fr) var(
+      --slot-tile-size
+    );
+  grid-template-rows: repeat(3, var(--slot-tile-size)) var(--slot-tile-size);
   grid-template-areas:
+    "left figure right"
+    "left figure right"
     "left figure right"
     "pockets pockets pockets";
   align-items: center;
-  gap: var(--space-s) var(--space-xs);
+  gap: var(--space-s);
+  max-width: 340px;
+  margin: 0 auto;
 }
 
 .character-gear-body > .character-figure {
   grid-area: figure;
+  justify-self: center;
+}
+
+/*
+ * The second column of the tab (D-461, D-467; To do 10 of the task): from the top the sentence how to choose
+ * a tile, the lines of wear and the pick of the chosen tile, beside the figure with its tiles in the computer
+ * layout and under them in the phone layout.
+ */
+.character-gear-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.character-gear-explain {
+  margin: 0 0 var(--space-s);
+  color: var(--text-secondary);
 }
 
 .character-gear-left,
@@ -140,15 +188,42 @@
 }
 
 /*
- * A line of wear under the tiles (D-467, D-471): one for the weapon in the main hand and one for each other
- * slot that holds a piece, with the words of its kind, as „Tłuk — 14/20 ciosów, 12 obrażeń” or „Czapka z
- * włókna — 480/500 min, −9 % chłodu”. The lines stand right under the tiles, a step apart, in `text` as
- * the line of what the character does is (values to read, D-40); the pick under them stands a step lower.
- * Their words wrap between words where the tab is narrow.
+ * A line of wear in the second column (D-467, D-471): one for the weapon in the main hand and one for each
+ * other slot that holds a piece, with the icon of its item, the slot's name and the words of the item, as
+ * „Ręka główna” and „Tłuk — 14/20 ciosów, 12 obrażeń” or „Głowa” and „Czapka z włókna — 480/500 min, −9 %
+ * chłodu”. Each line is divided from the next by a line in `divider` with its padding above and below
+ * (`postac.html` lines 75–77); the icon is 18 px and takes the colour of the words, the slot's name stands in
+ * `text-secondary` at the small size in a column 88 px wide, and the words in `text` (values to read, D-40).
+ * The lines stand beside the tiles in the computer layout and under them in the phone layout (D-467).
  */
 .character-gear-wear {
-  margin: var(--space-s) 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding-top: var(--gear-wear-padding-block);
+  padding-bottom: var(--gear-wear-padding-block);
+  border-bottom-width: var(--frame-width);
+  border-bottom-style: solid;
+  border-bottom-color: var(--divider);
   color: var(--text);
+}
+
+.character-gear-wear > .icon-mask {
+  flex: none;
+  width: var(--gear-wear-icon-size);
+  height: var(--gear-wear-icon-size);
+}
+
+.character-gear-wear-slot {
+  flex: none;
+  min-width: 88px;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.character-gear-wear-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /*
@@ -156,13 +231,16 @@
  * `text-strong`, the name to look at first (D-40), and under it the cells of the pick, the shared pick
  * cells of the rule panel, two to a line in both layouts as the rule panel's pick stands in the phone
  * layout (program-panel.css): two cells fit the tab in the phone layout, where the word of a cell's reason
- * does not fit a third column, and the same two to a line stand in the computer layout until a later change
- * lays the pick beside the tiles. A sentence of a chest with nothing that fits stands in `text-secondary`,
+ * does not fit a third column, and the same two to a line stand in the second column of the computer layout.
+ * A sentence of a chest with nothing that fits stands in `text-secondary`,
  * as the sentences of the tab do (D-40). The columns may shrink below their cells (`minmax(0, 1fr)`),
  * so nothing in the pick widens the screen.
  */
 .character-gear-pick {
   margin-top: var(--space-s);
+  padding: var(--space-m);
+  border-radius: var(--radius-control);
+  background-color: var(--highlight);
 }
 
 .character-gear-pick-heading {

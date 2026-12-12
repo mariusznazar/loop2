@@ -9,9 +9,10 @@
  * the slot holds nothing, and a tile with an icon is named for a reader of the screen „{miejsce}: {rzecz}”
  * as the heading of its pick is, the pockets by their numbers; every slot stands, empty or not (D-454).
  * Where the main hand holds a weapon, or another slot a piece kept piece by piece, the words of its wear
- * stand in a line right under the tiles, one line for each such slot — „Ręka główna”, „Druga ręka”,
- * „Głowa”, „Tułów”, „Nogi”, then the pockets in their order —, in the heading of the pick of the slot and
- * in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
+ * stand in a line beside the tiles in the computer layout and under them in the phone layout, one line for
+ * each such slot — „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, then the pockets in their order —
+ * with the item's icon, the slot's name and the item's words; they stand also in the heading of the pick of
+ * the slot and in the name of its tile, and never on the tile, which keeps its icon alone (D-461, D-467).
  *
  * The tiles show the gear the game keeps at the character outside a map run (D-452): for a character in
  * an earning loop that is the gear of its next map run, with „Postać jest w pętli. Zmiana działa od
@@ -31,6 +32,7 @@
  * pick. Nothing runs when the module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   GEAR_PLACES,
   GEAR_SLOTS,
@@ -269,6 +271,7 @@ function GearBody({
     <ReactButton
       key={slot}
       kind="tile"
+      variant="slot"
       tile={faceOf(character, slot)}
       selected={chosen === slot}
       disabled={locked}
@@ -281,12 +284,23 @@ function GearBody({
   const pick = chosen === null ? null : gearPick(state, character.id, chosen);
   const wearLines = slotsOf(WEAR_LINE_PLACES).flatMap((slot) => {
     const words = wearOf(character, slot);
-    return words === null
+    const item = character.gear[slot];
+    return words === null || item === null
       ? []
       : [
-          <p key={slot} className="character-gear-wear">
-            {words}
-          </p>,
+          <div key={slot} className="character-gear-wear">
+            <span
+              className="icon-mask"
+              aria-hidden="true"
+              style={
+                {
+                  "--icon": `url("/icons/${ITEMS[item].icon}.svg")`,
+                } as CSSProperties
+              }
+            />
+            <span className="character-gear-wear-slot">{slotName(slot)}</span>
+            <span className="character-gear-wear-words">{words}</span>
+          </div>,
         ];
   });
   return (
@@ -303,25 +317,32 @@ function GearBody({
           {slotsOf([POCKETS_PLACE]).map(tile)}
         </div>
       </div>
-      {wearLines}
-      {chosen === null || pick === null ? null : (
-        <GearPickCells
-          character={character}
-          slot={chosen}
-          pick={pick}
-          onPick={(option) =>
-            act(chosen, () =>
-              "piece" in option
-                ? onPutOn(chosen, option.item, {
-                    piece: option.piece,
-                    place: option.place,
-                  })
-                : onPutOn(chosen, option.item),
-            )
-          }
-          onTake={() => act(chosen, () => onTakeOff(chosen))}
-        />
-      )}
+      <div className="character-gear-side">
+        {locked ? null : (
+          <p className="character-gear-explain">
+            Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.
+          </p>
+        )}
+        {wearLines}
+        {chosen === null || pick === null ? null : (
+          <GearPickCells
+            character={character}
+            slot={chosen}
+            pick={pick}
+            onPick={(option) =>
+              act(chosen, () =>
+                "piece" in option
+                  ? onPutOn(chosen, option.item, {
+                      piece: option.piece,
+                      place: option.place,
+                    })
+                  : onPutOn(chosen, option.item),
+              )
+            }
+            onTake={() => act(chosen, () => onTakeOff(chosen))}
+          />
+        )}
+      </div>
     </>
   );
 }
