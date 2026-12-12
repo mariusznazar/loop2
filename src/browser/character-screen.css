@@ -287,12 +287,27 @@
   vertical-align: bottom;
 }
 
+/*
+ * What the character does stands as one box in the line of facts, so that where the line breaks it goes
+ * whole to the next line, with its dot, and a line longer than the card, that of an earning loop, breaks
+ * in the box between its words and inside a word that does not fit.
+ */
+.character-screen-doing {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  max-width: 100%;
+  vertical-align: top;
+}
+
 .character-screen-state {
+  min-width: 0;
   color: var(--text);
 }
 
-/* The dot in `text-secondary` at the camp, in `positive` while the character is not in it (D-39). */
+/* The dot in `text-secondary` at the camp, in `positive` while the character is not in it (D-39), at the small size of the dot on the card on Siedziba. */
 .character-screen-dot {
+  font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
