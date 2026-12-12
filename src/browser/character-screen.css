@@ -29,6 +29,15 @@
 }
 
 /*
+ * The bar of tabs stays at the top of the window while the content scrolls, so it lies over what the content
+ * draws under it: a positioned part of the content stands later in the page and would be drawn over a bar
+ * with no layer of its own, so the bar takes the first layer above the unlayered content.
+ */
+.character-tabs .tab-bar {
+  z-index: 1;
+}
+
+/*
  * „← Siedziba” at the top of the screen, above the header card (D-280; styleguide rule "The screen
  * Postać"): a link that stands by itself, its text in `text-secondary` with no underline, as an item
  * of the menu bar that does not mark the place, in the middle of its least height,
@@ -59,24 +68,6 @@
   .character-screen-back {
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
-  }
-
-  /*
-   * The header card (D-396; `postac.html` lines 118–119): the row wraps, so the button, 100% wide, stands
-   * under the picture and the facts across the card, and a button across the card holds its height, the
-   * main button 52 px and „Zatrzymaj” the touch target.
-   */
-  .character-header {
-    flex-wrap: wrap;
-    margin-bottom: var(--space-m);
-  }
-
-  .character-header-act {
-    width: 100%;
-  }
-
-  .character-header-act > .button {
-    width: 100%;
   }
 }
 
@@ -138,6 +129,7 @@
     "pockets pockets pockets";
   align-items: center;
   gap: var(--space-s);
+  width: 100%;
   max-width: 340px;
   margin: 0 auto;
 }
@@ -159,7 +151,7 @@
 }
 
 .character-gear-explain {
-  margin: 0 0 var(--space-s);
+  margin: 0 0 var(--gear-wear-list-offset);
   color: var(--text-secondary);
 }
 
@@ -199,7 +191,7 @@
 .character-gear-wear {
   display: flex;
   align-items: center;
-  gap: var(--space-s);
+  gap: var(--gear-wear-gap);
   padding-top: var(--gear-wear-padding-block);
   padding-bottom: var(--gear-wear-padding-block);
   border-bottom-width: var(--frame-width);
@@ -229,22 +221,21 @@
 /*
  * The pick under the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
  * `text-strong`, the name to look at first (D-40), and under it the cells of the pick, the shared pick
- * cells of the rule panel, two to a line in both layouts as the rule panel's pick stands in the phone
- * layout (program-panel.css): two cells fit the tab in the phone layout, where the word of a cell's reason
- * does not fit a third column, and the same two to a line stand in the second column of the computer layout.
- * A sentence of a chest with nothing that fits stands in `text-secondary`,
- * as the sentences of the tab do (D-40). The columns may shrink below their cells (`minmax(0, 1fr)`),
- * so nothing in the pick widens the screen.
+ * cells of the rule panel, in a row that wraps with each cell at the width of its own words and 8 px
+ * between the cells (`postac.html` lines 80–81), the block standing 12 px under the lines of wear (line 78).
+ * A cell wider than the block takes the width of the block (`max-width: 100%`) and breaks its words inside,
+ * so nothing in the pick widens the screen. A sentence of a chest with nothing that fits stands in
+ * `text-secondary`, as the sentences of the tab do (D-40).
  */
 .character-gear-pick {
-  margin-top: var(--space-s);
+  margin-top: var(--space-m);
   padding: var(--space-m);
   border-radius: var(--radius-control);
   background-color: var(--highlight);
 }
 
 .character-gear-pick-heading {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--space-s);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
@@ -252,18 +243,18 @@
 }
 
 .character-gear-pick-empty {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--space-s);
   color: var(--text-secondary);
 }
 
 .character-gear-pick-cells {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-xs);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
 }
 
 .character-gear-pick-cells > .pick-cell {
-  width: 100%;
+  max-width: 100%;
 }
 
 /*
@@ -319,11 +310,34 @@
   flex: none;
 }
 
+/*
+ * The phone layout of the header card (D-396; `postac.html` lines 15 and 118–119): the row wraps, so the
+ * button, 100% wide, stands under the picture and the facts across the card, with the gap of the cards of
+ * the phone layout, 12 px, between the parts and under the card, and a button across the card holds its
+ * height, the main button 52 px and „Zatrzymaj” the touch target. It comes after the rules of the computer
+ * layout that it changes.
+ */
+@media (width < 1280px) {
+  .character-header {
+    flex-wrap: wrap;
+    gap: var(--space-m);
+    margin-bottom: var(--space-m);
+  }
+
+  .character-header-act {
+    width: 100%;
+  }
+
+  .character-header-act > .button {
+    width: 100%;
+  }
+}
+
 /* The heading is the name of the character, the title of the screen, in the size of a title with no
  * belt (styleguide rule "Section headings, group headings and cards"). The player types it: a name with
  * no space breaks inside the screen (styleguide rule "A name typed by the player breaks in its row"). */
 .character-screen h2 {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
   overflow-wrap: anywhere;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
@@ -412,9 +426,11 @@
 }
 
 /*
- * The row of a tree (D-199, D-40) in columns: the collapser (D-500), the name in `text-strong` with „+{n} pkt czeka w
- * pętli” right after it in `text`, „poziom {p}” in `text-secondary`, the bar of practice, „{wprawa} /
- * {próg}” or „najwyższy” in `text-secondary`, and „{k} pkt” in `text-strong`. The bar has a darker track
+ * The row of a tree (D-199, D-40) in columns: the collapser (D-500), the name in `text-strong` at the emphasis weight
+ * with „+{n} pkt czeka w pętli” right after it in `text`, „poziom {p}” in `text-secondary` at the size of the
+ * body, the bar of practice, „{wprawa} / {próg}” or „najwyższy” in `text-secondary` at the size of a detail, and
+ * „{k} pkt” in `text-strong` at the size of a detail and the emphasis weight (`postac.html` lines 87–88 and
+ * 91, 313). The bar has a darker track
  * and a light fill, as the bar of an unmet requirement in the header of a map run: the track in
  * `text-disabled`, which stands out from the `panel` of the area where `highlight` can hardly be seen,
  * and the fill in `text` (D-40). Its thickness is `--bar-width` tripled, 6 px, as the bar of the mockup
@@ -437,6 +453,7 @@
 
 .character-tree-name {
   min-width: 0;
+  font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
 
@@ -446,7 +463,10 @@
   color: var(--text);
 }
 
-.character-tree-level,
+.character-tree-level {
+  color: var(--text-secondary);
+}
+
 .character-tree-amount {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
@@ -474,6 +494,8 @@
 
 .character-tree-points {
   text-align: right;
+  font-size: var(--font-size-detail);
+  font-weight: var(--font-weight-emphasis);
   font-variant-numeric: tabular-nums;
   color: var(--text-strong);
 }

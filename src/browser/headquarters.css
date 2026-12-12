@@ -118,6 +118,16 @@
 }
 
 /*
+ * The bar stays at the top of the window while the card scrolls, so it lies over what the card draws under it:
+ * the positioned parts of the card — the item tiles, the cards of the characters and their buttons — stand later
+ * in the page and would be drawn over a bar with no layer of its own, so the bar takes the first layer above
+ * the unlayered content, and a card of a character keeps its own layer for the button that stands above its link.
+ */
+.headquarters-tabs .tab-bar {
+  z-index: 1;
+}
+
+/*
  * The link „Autorzy grafiki”, the last thing of the screen, 32 px under the content of the tab (the
  * spacing step `--space-2xl`) and outside the cards: the secondary action of the shared button in
  * `text-secondary` at the size of a detail, which is the size of the caption of the credits on the login
@@ -246,6 +256,7 @@
  */
 .team-member {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
