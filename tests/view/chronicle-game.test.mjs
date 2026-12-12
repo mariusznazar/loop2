@@ -242,9 +242,11 @@ test("„Zakończ” clears the chronicle and a new send starts with Kronika and
 
     await press(buttonIn(byClass(root, "run-header")[0], "Zakończ"));
     await follow(address, "#/mapy/forest");
+    // The main button of the card „Wyślij na wyprawę” reads „Wejdź jako {imię} →” (D-274, D-329).
     const enter = all(root).find(
       (element) =>
-        element.getAttribute("aria-label") === "Wejdź: Ala, mapa Las",
+        element.localName === "button" &&
+        element.textContent === "Wejdź jako Ala →",
     );
     await press(enter);
     assert.ok(

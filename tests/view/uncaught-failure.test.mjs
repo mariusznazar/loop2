@@ -468,8 +468,9 @@ test("after an error nothing handled, the buttons of the screen Mapy change no s
     await held.answer("currentAccount", ACCOUNT);
     await held.answer("loadSavedGame", saveOf(state, 4));
     await settle();
+    // The main button of the card „Wyślij na wyprawę” reads „Wejdź jako {imię} →” (D-274, D-329).
     assert.ok(
-      buttonNamed(root, "Wejdź"),
+      buttonNamed(root, "Wejdź jako Ala →"),
       "precondition: the screen Mapy stands",
     );
     assert.deepEqual(waitingCalls(held), [], "precondition: no save waits");
@@ -488,7 +489,7 @@ test("after an error nothing handled, the buttons of the screen Mapy change no s
     );
     await press(second);
     await inAct(async () => mock.timers.tick(100));
-    await press(buttonNamed(root, "Wejdź"));
+    await press(buttonNamed(root, "Wejdź jako Ala →"));
     // The button of a judging goes through the act of the store as „Puść w pętlę” does, and a judging
     // remembered in the game state would be a change of it (D-440).
     await press(buttonNamed(root, "Oceń na 12 ziarnach"));
