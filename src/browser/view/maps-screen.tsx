@@ -1,9 +1,12 @@
 /**
- * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): two areas of their own, each a card
- * (D-499), on the left the catalog of the maps (`map-catalog.tsx`) and on the right the card of the map the address
- * names with, under it, the section „Kto idzie”. Before a map is named the right area says to pick
- * one. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz postać”, which stands
- * while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
+ * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of the maps
+ * (`map-catalog.tsx`), the title, the search and the tabs „Krainy”, „Co daje” and „Postęp”, one area with no
+ * card; under `#/mapy/{map}` the link „← Mapy” and, under it, the card of the map the address names with the
+ * section „Kto idzie”, in place of the catalog. The tab picked and the text typed live here, in the screen, so
+ * they stand under both addresses and end with the screen. A map the list does not hold draws no card, and the
+ * catalog stands in its place. With a card, the end of the screen holds the place of the bar „Wejdź — wybierz
+ * postać”, which stands while „Kto idzie” lies out of the window (`maps-choose-bar.tsx`, D-327). The card is
+ * drawn from the map's data by `map-card.tsx` (D-327, D-328); under it each character of the team
  * stands with its lines, the two buttons that send it and the button of a judging of its program, whose
  * result unfolds under it (D-329, D-243, D-244, D-287, D-326, D-439, D-440). „Puść w pętlę” judges the
  * program anew first, starts the earning loop at once where all twelve seeds are solved, and otherwise
@@ -57,7 +60,7 @@ import {
 import { MapCard } from "./map-card.js";
 import { ChooseBar } from "./maps-choose-bar.js";
 import { sendMaps } from "./map-lines.js";
-import { MapCatalog } from "./map-catalog.js";
+import { MapCatalog, type CatalogTab } from "./map-catalog.js";
 import { screenAddress } from "./screen-address.js";
 import {
   loopLine,
@@ -474,7 +477,7 @@ function resultKept(
   return without(now, characterId);
 }
 
-/** The screen: the catalog of maps and the right area with the card and „Kto idzie”, or the sentence to pick. */
+/** The screen: the catalog of maps, or, where the address names an open map, its card with „Kto idzie” under „← Mapy”. */
 function MapsView({
   controls,
   props,
@@ -492,6 +495,9 @@ function MapsView({
   const cardMap = useRef(mapId);
   const whoHeading = useRef<HTMLHeadingElement>(null);
   const whoSection = useRef<HTMLElement>(null);
+  // The tab picked and the text typed live while the screen stands, under both addresses (D-325).
+  const [tab, setTab] = useState<CatalogTab>("krainy");
+  const [query, setQuery] = useState("");
 
   // Another map of the list is leaving the card: no result of a judging stands past it (D-329).
   if (shownOn !== mapId) {
@@ -619,66 +625,67 @@ function MapsView({
     mapCard: open !== null,
     places: ["whoGoesProgram"],
   });
-  return (
-    <div className="screen maps-screen card-stack">
-      <section className="screen-area card maps-list-area">
+  if (open === null)
+    return (
+      <div className="screen maps-screen card-stack">
         <MapCatalog
           solvedMaps={state.solvedMaps}
-          selected={open}
+          tab={tab}
+          query={query}
+          onTab={setTab}
+          onQuery={setQuery}
           recordOf={(forMap) => props.readMapRecord(forMap)}
         />
-      </section>
+      </div>
+    );
+  return (
+    <div className="screen maps-screen card-stack">
+      <a className="maps-back" href={screenAddress({ kind: "maps" })}>
+        ← Mapy
+      </a>
       <section className="screen-area card maps-card-area">
-        {open === null ? (
-          <p className="maps-card-empty">Wybierz mapę z listy.</p>
-        ) : (
-          <>
-            <MapCard
-              mapId={open}
-              solved={state.solvedMaps.includes(open)}
-              record={props.readMapRecord(open)}
-            />
-            <section className="maps-who" ref={whoSection}>
-              {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
-                  view, and stands outside the keyboard's order otherwise. */}
-              <h3
-                className="maps-who-heading section-heading"
-                tabIndex={-1}
-                ref={whoHeading}
-              >
-                Kto idzie
-              </h3>
-              {state.team.characters.length === 0 ? (
-                <p className="maps-who-empty">
-                  Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.
-                </p>
-              ) : (
-                <ul className="maps-who-list">
-                  {state.team.characters.map((character, index) => (
-                    <CharacterRow
-                      key={character.id}
-                      character={character}
-                      mapId={open}
-                      props={props}
-                      controls={controls}
-                      focus={focus}
-                      judging={judging}
-                      hint={
-                        index === 0 ? (
-                          <WhoHint tracker={controls.hints} hints={whoHints} />
-                        ) : null
-                      }
-                    />
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
-        )}
+        <MapCard
+          mapId={open}
+          solved={state.solvedMaps.includes(open)}
+          record={props.readMapRecord(open)}
+        />
+        <section className="maps-who" ref={whoSection}>
+          {/* The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into
+              view, and stands outside the keyboard's order otherwise. */}
+          <h3
+            className="maps-who-heading section-heading"
+            tabIndex={-1}
+            ref={whoHeading}
+          >
+            Kto idzie
+          </h3>
+          {state.team.characters.length === 0 ? (
+            <p className="maps-who-empty">
+              Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.
+            </p>
+          ) : (
+            <ul className="maps-who-list">
+              {state.team.characters.map((character, index) => (
+                <CharacterRow
+                  key={character.id}
+                  character={character}
+                  mapId={open}
+                  props={props}
+                  controls={controls}
+                  focus={focus}
+                  judging={judging}
+                  hint={
+                    index === 0 ? (
+                      <WhoHint tracker={controls.hints} hints={whoHints} />
+                    ) : null
+                  }
+                />
+              ))}
+            </ul>
+          )}
+        </section>
       </section>
-      {open === null ? null : (
-        <ChooseBar section={whoSection} heading={whoHeading} />
-      )}
+      <ChooseBar section={whoSection} heading={whoHeading} />
     </div>
   );
 }

@@ -1,33 +1,62 @@
 /*
- * The stylesheet of the screen Mapy (D-421): the list of maps, the strips of the regions, the card of a map
- * and the section „Kto idzie” with its characters. The columns of the two areas stand in styles.css with those of Programy
- * and Wiedza. The page links it after styles.css, and it reads each value of appearance from the design
- * tokens of tokens.css by var(--…).
+ * The stylesheet of the screen Mapy (D-421): the catalog with its title, search and tabs, the strips of the
+ * regions, the lists of „Co daje” and „Postęp”, the card of a map and the section „Kto idzie” with its
+ * characters. The screen has no columns of its own in styles.css: it stands in one column here. The page
+ * links this sheet after styles.css, and it reads each value of appearance from the design tokens of
+ * tokens.css by var(--…).
  */
 
 /*
- * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): two areas as the
- * columns of Programy (in styles.css), one under the other in the phone layout, a window under 1280 px
- * (D-396, D-282), each a card (styles.css, `.card`). The headings of the regions, of the parts of a card
- * of a map and of „Kto idzie” are headings of a section (styles.css, `.section-heading`), which lie in a
- * card already and take no card of their own (D-499). The left one holds the catalog of the maps (D-325): the search field with its
- * magnifying glass, the three views as shared buttons selected in their group, the counter of the view,
- * and under it the regions or the resources, each a header over its rows. The catalog is a column that leaves no room to the side: every item of it shrinks to
- * the width of the area and breaks its text there.
+ * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): one column, which the shared
+ * rule of the screens (styles.css, `.screen`) gives two for the screens that stand in two areas. Under `#/mapy`
+ * the catalog stands on the page with no card round it (a region has its heading and its strip in a thin frame
+ * of its own, and the lists have their headings, D-499); under `#/mapy/{map}` the link „← Mapy” stands over
+ * the card of the map, a card of the stack (styles.css, `.card-stack`). The headings of the regions and of the
+ * parts of a card of a map and of „Kto idzie” are headings of a section (styles.css, `.section-heading`), which
+ * lie in a card already or on the page and take no card of their own (D-499). The catalog is a column that
+ * leaves no room to the side: every item of it shrinks to the width of the area and breaks its text there.
  */
+.screen.maps-screen {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .maps-catalog {
   display: flex;
   flex-direction: column;
-  gap: var(--space-s);
+  gap: var(--space-l);
 }
 
 /*
- * The search field takes the width of the area; the shared field is as wide as its text otherwise. The
- * magnifying glass (D-27) stands inside the frame of the field at its left, in `text-label`, the role of
- * the hint beside it, and lets a click through to the field; the text of the field begins after it.
+ * The title „Mapy” and the search beside it, in one row (D-325; the mockup, line 224): the title in `text-strong`
+ * at the size of the title of a screen, as „Siedziba” stands on its screen (D-40), and the search field after it,
+ * which takes the rest of the row. A row too narrow for both breaks so that the field stands under the title.
+ */
+.maps-catalog-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-l);
+}
+
+.maps-catalog-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+/*
+ * The search field takes the width the row leaves it, at least 260 px, and at most 360 px; the shared field is as
+ * wide as its text otherwise. The magnifying glass (D-27) stands inside the frame of the field at its left, in
+ * `text-label`, the role of the hint beside it, and lets a click through to the field; the text of the field
+ * begins after it.
  */
 .maps-catalog-search {
   position: relative;
+  flex: 1 1 auto;
+  min-width: 260px;
+  max-width: 360px;
+  margin-left: auto;
 }
 
 .maps-catalog-search-icon {
@@ -52,14 +81,24 @@
 }
 
 /*
- * The three views are shared buttons selected in their group (D-44, D-40), framed as the buttons of a
- * group are, so that they read as buttons at once; the picked one has its frame in `selected` and its
- * text in `text-strong`, from styles.css.
+ * The bar of the three tabs stays at the top of the window while the content scrolls, so it lies over what the
+ * content draws under it: the circles of the strips are positioned and stand later in the page, and would be
+ * drawn over a bar with no layer of its own, so the bar takes the first layer above the unlayered content. Its
+ * tabs have the side padding the mockup draws, 22 px in the computer layout (`mapy.html` line 61); the phone
+ * layout's block below gives the 4 px of line 63, since the tabs share the bar there in equal parts (styles.css,
+ * the bar of tabs).
  */
-.maps-catalog-views {
+.maps-catalog-tabs {
+  --tab-padding-inline: var(--tab-padding-inline-maps);
+  z-index: 1;
+}
+
+/* What the tab holds, in a column: the strips with a gap between them, or a counter, a sentence and the groups of a list. */
+.maps-catalog-body {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
 }
 
 /* The counter of the view and the sentence where nothing fits the search: a summary and a note, `text-secondary`. */
@@ -71,11 +110,32 @@
 }
 
 /*
- * A region of „Dokąd” and „Postęp”, a resource of „Co daje”: a thin `divider` line above and the heading of
- * a section (`.section-heading`). In „Co daje” the header holds the icon of the resource, its name and, at
- * the right, how many maps give it, a count beside the heading, so in `text-secondary` at the size of a
- * label. In „Dokąd” and „Postęp” the count of the solved maps ends the heading after the name, in the
- * same colour and size.
+ * „← Mapy” at the top of the page of a map, above its card (D-325): a link that stands by itself, its text in
+ * `text-secondary` with no underline, in the middle of its least height, `--back-link-height`, as „← Siedziba”
+ * stands on the screen Postać, and under the pointer on `highlight` with the role of its text kept; the focus is
+ * the one :focus-visible rule of styles.css.
+ */
+.maps-back {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  justify-self: start;
+  min-height: var(--back-link-height);
+  padding: 0 var(--space-xs);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.maps-back:hover {
+  background: var(--highlight);
+}
+
+/*
+ * A region of „Postęp”, a resource of „Co daje”: a thin `divider` line above and the heading of a section
+ * (`.section-heading`). In „Co daje” the header holds the icon of the resource, its name and, at the right, how
+ * many maps give it, a count beside the heading, so in `text-secondary` at the size of a label. In „Postęp” the
+ * count of the solved maps ends the heading after the name, in the same colour and size.
  */
 .maps-catalog-region {
   border-top: var(--frame-width) solid var(--divider);
@@ -113,9 +173,8 @@
  * the right, the icons of the creatures that attack on the map; on the second, under the name, the
  * facts of the map in `text-secondary`, which wrap where the area is narrow. The row is a grid of three
  * columns so that the names of all rows begin on one line whatever the circle is. The row is a link in
- * `text`, a row under the pointer on `highlight`; the picked one stands filled with `highlight`, its
- * text in `text-strong` and a bar in `positive` at its left, as the picked row of the predecessor game
- * does (D-331, D-39, D-40). Focus is the one :focus-visible rule of styles.css.
+ * `text`, a row under the pointer on `highlight` (D-331, D-39, D-40). Focus is the one :focus-visible rule of
+ * styles.css.
  */
 .maps-list-item {
   display: grid;
@@ -127,12 +186,6 @@
   color: var(--text);
   text-decoration: none;
   border-left: var(--bar-width) solid transparent;
-}
-
-.maps-list-item[aria-current="page"] {
-  color: var(--text-strong);
-  background: var(--highlight);
-  border-left-color: var(--positive);
 }
 
 .maps-list-item:hover {
@@ -182,20 +235,6 @@
 }
 
 /*
- * The row that folds the solved maps of a region and unfolds them: the shared collapser (D-500) at its start,
- * its words beside it, with no belt and no heading, for it is a list and no section; the whole row, of the
- * class `collapser-row` (styles.css), takes `highlight` under the pointer and folds on a click. It stands
- * under the open rows and the picked solved map that stands above it while it is folded (D-331), and it works
- * always, with a search typed or a map picked. The paddings are in the touch target the row holds, and the
- * collapser begins where the state circles of the rows do.
- */
-.maps-catalog-fold {
-  box-sizing: border-box;
-  padding: var(--space-xs) var(--space-s) var(--space-xs)
-    calc(var(--space-s) + var(--bar-width));
-}
-
-/*
  * An empty place of „Postęp”, a map the player has not opened yet, which has no name: a dashed line in
  * `text-disabled`, the colour of what cannot be used yet, of three different lengths in turn so that
  * the places do not pass for a text. It begins under the names; it is a picture and no row of a link.
@@ -220,12 +259,6 @@
 
 .maps-catalog-empty-place:nth-child(3n + 3) .maps-catalog-empty-bar {
   width: 52%;
-}
-
-/* The sentence on the right before a map is picked: a description, so `text-secondary` (D-331). */
-.maps-card-empty {
-  margin: 0;
-  color: var(--text-secondary);
 }
 
 /*
@@ -635,17 +668,26 @@
 
 /*
  * The phone layout of Mapy (D-396; styleguide rule "Everything is done by touch, and every control holds
- * the touch target"). The card stands in one column. Two links of this screen are controls by themselves and hold the minimum of the touch
- * target, `--touch-target-min`, high and wide: a row of the catalog, a whole-row link to the card of a
- * map, and the name of a character in „Kto idzie”, which stands alone at the head of its lines as the
+ * the touch target"). The card stands in one column. Three links of this screen are controls by themselves and hold the minimum of the touch
+ * target, `--touch-target-min`, high and wide: a row of a list, a whole-row link to the page of a map, „← Mapy”
+ * over that page, and the name of a character in „Kto idzie”, which stands alone at the head of its lines as the
  * way to the screen Postać (D-329). The two lines of a row stand at the middle of its target; a long name
- * of a character still breaks in its column. The link in the sentence about a map run that waits
+ * of a character still breaks in its column. The tabs take the narrow side padding of the mockup. The link in the sentence about a map run that waits
  * (`maps-who-run-link`) is a link inside a running sentence and keeps its size. The tabs, the search field
  * and the buttons of the catalog and of „Kto idzie” are shared controls that hold the minimum in styles.css.
  */
 @media (width < 1280px) {
+  .maps-catalog-tabs {
+    --tab-padding-inline: var(--tab-padding-inline-maps-phone);
+  }
+
   .maps-list-item {
     box-sizing: border-box;
+    min-height: var(--touch-target-min);
+  }
+
+  .maps-back {
+    min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
   }
 
@@ -670,11 +712,10 @@
 /*
  * The background under the pointer where nothing hovers (D-40; styleguide rule "Two layouts and one
  * threshold between them"): a browser of touch keeps `:hover` on the row of the map last tapped, so in
- * the phone layout on a device whose pointer cannot hover the row keeps its background of rest; the
- * picked map keeps its fill, its text and its bar.
+ * the phone layout on a device whose pointer cannot hover the row keeps its background of rest.
  */
 @media (width < 1280px) and (hover: none) {
-  .maps-list-item:hover:not([aria-current="page"]) {
+  .maps-list-item:hover {
     background: transparent;
   }
 }
@@ -839,14 +880,15 @@
   border-width: var(--map-node-frame-width);
   border-radius: 50%;
   background-color: var(--panel);
-  font-size: var(--font-size-section);
+  box-shadow: var(--map-node-shadow);
+  font-size: var(--map-node-glyph-size);
   font-weight: var(--font-weight-emphasis);
 }
 
 .region-strips.phone .region-disc {
   width: var(--map-node-size-phone);
   height: var(--map-node-size-phone);
-  font-size: var(--font-size-body);
+  font-size: var(--map-node-glyph-size-phone);
 }
 
 .region-disc .icon-mask {
@@ -862,6 +904,7 @@
 .region-circle.waiting .region-disc {
   border-color: var(--accent);
   color: var(--accent);
+  box-shadow: var(--map-node-ring), var(--map-node-shadow);
 }
 
 .region-circle.padlock .region-disc {
@@ -871,8 +914,8 @@
 
 /*
  * The name under a circle and the condition under a padlock: short labels on the picture, in light text
- * with a dark shadow of the page's dark, which the eye judges on the darkened picture (D-272, D-42). The
- * condition stands in `text-label` (D-149).
+ * with the dark shadow the mockup draws under them, which the eye judges on the darkened picture (D-272,
+ * D-42). The condition stands in `text-label` (D-149).
  */
 .region-label,
 .region-condition {
@@ -880,9 +923,7 @@
   font-size: var(--map-node-label-size);
   line-height: 1.2;
   overflow-wrap: anywhere;
-  text-shadow:
-    0 var(--frame-width) var(--space-xs) var(--page),
-    0 0 var(--space-2xs) var(--page);
+  text-shadow: var(--map-node-label-shadow);
 }
 
 .region-strips.phone .region-label,
@@ -891,7 +932,7 @@
 }
 
 .region-label {
-  color: var(--text-strong);
+  color: var(--map-node-label-colour);
 }
 
 .region-condition {
@@ -933,7 +974,7 @@
 .region-circle.dimmed .region-label {
   color: color-mix(
     in srgb,
-    var(--text-strong) calc(var(--dimmed-circle-share) * 100%),
+    var(--map-node-label-colour) calc(var(--dimmed-circle-share) * 100%),
     var(--panel)
   );
 }

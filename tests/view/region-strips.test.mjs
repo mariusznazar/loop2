@@ -586,7 +586,11 @@ test("a padlock is a circle on panel framed in divider with the padlock icon in 
     assert.equal(read(disc, "background-color", "background"), "var(--panel)");
     const condition = closed.querySelector(".region-condition");
     assert.equal(read(condition, "color"), "var(--text-label)");
-    assert.match(read(condition, "text-shadow"), /var\(--page\)/);
+    assert.equal(
+      read(condition, "text-shadow"),
+      "var(--map-node-label-shadow)",
+      "the same dark shadow as the name under a circle",
+    );
     assert.ok(
       !closed.textContent.includes("Las — głębiej III"),
       "the name of a map not opened stands nowhere",

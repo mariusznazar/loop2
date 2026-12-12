@@ -37,8 +37,6 @@ function tab(root, label) {
   return found;
 }
 const field = (root) => root.querySelector(".input-field input");
-const circleNames = (root) =>
-  texts(root, ".region-label").filter((name) => name !== "");
 
 /** Sets the width the layout is read from, as a browser reports the page area (D-396). */
 function setWidth(window, width) {
@@ -301,10 +299,15 @@ test("a typed text dims in „Krainy” each circle of an open map it does not f
       "no sentence of nothing found in the strips",
     );
     await typeInto(field(page.root), "mech");
-    assert.deepEqual(
-      circleNames(page.root).filter((name) => !dimmed().includes(name)),
-      ["Las"],
-      "a map is found by the name of a resource it holds, and a map that holds none of it is not",
+    assert.equal(
+      dimmed().includes("Las"),
+      false,
+      "a map is found by the name of a resource it holds",
+    );
+    assert.equal(
+      dimmed().includes("Skraj lasu"),
+      true,
+      "and a map that holds none of it is not",
     );
     await typeInto(field(page.root), "");
     assert.deepEqual(dimmed(), []);

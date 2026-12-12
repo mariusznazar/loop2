@@ -1,44 +1,54 @@
 /**
- * The catalog of the maps on the left of the screen Mapy, in React (D-325, D-331, D-134, D-149): the
- * search field with its magnifying glass above the list, the three views as buttons selected in their
- * group, and under them the regions with their counters and the rows of the maps, drawn from the pure
- * lines of `catalog-lines.ts`. Each row is a link to `#/mapy/{map}` with the state circle at its left,
- * the name, the facts of the map and the icons of its attackers; the row of the picked map is marked
- * filled with a bar at its left. In „Dokąd” the solved maps of a region stand folded under one row with the
- * collapser at its start (D-500), which unfolds them, and in „Postęp” a map not yet opened stands as an empty
- * place with no name. The header of a region is the heading of a section (D-499).
+ * The catalog of the maps under `#/mapy`, in React (D-325, D-331, D-134, D-149, D-276): the title „Mapy”
+ * with the search field and its magnifying glass beside it, under them the bar of tabs `ReactTabBar` with
+ * „Krainy”, „Co daje” and „Postęp”, each with its counter under its name, and under the bar what the tab
+ * holds. „Krainy” holds the strips of the regions (`region-strips.tsx`), in which the search dims the
+ * circle of each open map it does not find; „Co daje” and „Postęp” are the lists of the pure lines of
+ * `catalog-lines.ts`, which keep only the rows the search finds. A row is a link to `#/mapy/{map}` with
+ * the state circle at its left, the name, the facts of the map and the icons of its attackers, and in
+ * „Postęp” a map not yet opened stands as an empty place with no name.
  *
- * The view, the typed text and the regions the player unfolded, and those whose matches of a search the
- * player folded, are the state of this component, so they live as long as the screen does and no
- * longer. The fold row always works; a picked solved map under a folded row stands above it, which the
- * lines decide, and the pick is stored nowhere (D-331). The component names no map, resource or
- * creature: every name comes from the lines. Nothing here runs when the module is imported.
+ * The tab and the typed text are the screen's, not this component's: they live while the screen Mapy
+ * stands, under both of its addresses (D-325), so the screen holds them and gives them with the two
+ * calls that change them. The layout is the page area's (D-396), read at the first draw and again at each
+ * resize of the window. The component names no map, resource or creature: every name comes from the
+ * lines. Nothing here runs when the module is imported.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import type { RegionName } from "../sim/data/maps.js";
 import type { MapId } from "../sim/types.js";
 import { catalogLines } from "./catalog-lines.js";
 import type {
   CatalogFact,
   CatalogMapRow,
   CatalogResourceRow,
-  CatalogView,
-  DokadRegion,
   PostepRegion,
   ResourceGroup,
 } from "./catalog-lines.js";
-import { CATALOG_VIEWS } from "./catalog-lines.js";
-import { ReactButton } from "./controls/react-button.js";
+import { ReactTabBar } from "./controls/react-tab-bar.js";
+import type { Tab } from "./controls/react-tab-bar.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { SEARCH_ICON } from "./credits.js";
+import { phoneLayout } from "./over-screen.js";
+import { RegionStrips } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
+import { stripLines } from "./strip-lines.js";
+import type { StripLayout } from "./strip-lines.js";
+
+/** The three tabs of the catalog, in the order the screen shows them (D-325). */
+export type CatalogTab = "krainy" | "coDaje" | "postep";
 
 export type MapCatalogProps = {
   /** The maps the player has solved, from the game state. */
   solvedMaps: readonly MapId[];
-  /** The map the address names, or null where none is picked. */
-  selected: MapId | null;
+  /** The tab that is picked; it opens on „Krainy”. */
+  tab: CatalogTab;
+  /** The text typed in the search, as the player typed it. */
+  query: string;
+  /** Called with the tab the player picks. */
+  onTab: (tab: CatalogTab) => void;
+  /** Called with the text of the search field after each change. */
+  onQuery: (query: string) => void;
   /** The record of D-440 for a map, or null; the catalog asks at each draw, so a new record shows at once. */
   recordOf: (mapId: MapId) => number | null;
 };
@@ -100,14 +110,13 @@ function Facts({ facts }: { facts: readonly CatalogFact[] }) {
   );
 }
 
-/** A row of a map: its state, its name and facts, and the icons of its attackers; a link to its card. */
+/** A row of a map: its state, its name and facts, and the icons of its attackers; a link to its page. */
 function MapRowItem({ row }: { row: CatalogMapRow }) {
   return (
     <li>
       <a
         className="maps-list-item maps-catalog-row"
         href={screenAddress({ kind: "map", mapId: row.id })}
-        aria-current={row.selected ? "page" : undefined}
       >
         <StateCircle solved={row.solved} />
         <span className="maps-catalog-main">
@@ -131,7 +140,6 @@ function ResourceRowItem({ row }: { row: CatalogResourceRow }) {
       <a
         className="maps-list-item maps-catalog-row"
         href={screenAddress({ kind: "map", mapId: row.id })}
-        aria-current={row.selected ? "page" : undefined}
       >
         <StateCircle solved={row.solved} />
         <span className="maps-catalog-main">
@@ -144,52 +152,6 @@ function ResourceRowItem({ row }: { row: CatalogResourceRow }) {
         </span>
       </a>
     </li>
-  );
-}
-
-/**
- * A region of „Dokąd”: the open maps, then the solved ones folded under one row that unfolds them. The whole
- * row folds and unfolds, so the click of its collapser reaches the row, which holds the one handler; the
- * words of the row are the collapser's name too.
- */
-function DokadGroup({
-  region,
-  onToggle,
-}: {
-  region: DokadRegion;
-  onToggle: (name: RegionName) => void;
-}) {
-  const { solved } = region;
-  return (
-    <section className="maps-catalog-region">
-      <h3 className="maps-catalog-region-header section-heading">
-        {region.region}{" "}
-        <span className="maps-catalog-region-count">{region.count}</span>
-      </h3>
-      <ul className="maps-list-items" aria-label={region.header}>
-        {region.rows.map((row) => (
-          <MapRowItem key={row.id} row={row} />
-        ))}
-        {solved === null ? null : (
-          <>
-            <li
-              className="maps-catalog-fold collapser-row"
-              onClick={() => onToggle(region.region)}
-            >
-              <ReactButton
-                kind="collapser"
-                label={solved.text}
-                expanded={solved.expanded}
-              />
-              <span>{solved.text}</span>
-            </li>
-            {solved.expanded
-              ? solved.rows.map((row) => <MapRowItem key={row.id} row={row} />)
-              : null}
-          </>
-        )}
-      </ul>
-    </section>
   );
 }
 
@@ -237,67 +199,62 @@ function ResourceGroupItem({ group }: { group: ResourceGroup }) {
   );
 }
 
-/** The catalog: search, the three views and the list of the picked view (D-325). */
-export function MapCatalog({
+/** The layout of the page area (D-396), which a resize of the window brings anew. */
+function useStripLayout(): StripLayout {
+  const [phone, setPhone] = useState(phoneLayout);
+  useEffect(() => {
+    const read = () => setPhone(phoneLayout());
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+  return phone ? "phone" : "computer";
+}
+
+/**
+ * The tabs with the counters the mockup draws under their names: „{n} czeka” under „Krainy” while a map
+ * waits, which invites the player to act, and nothing at none; „lista po zasobach” under „Co daje”;
+ * „{m} z {n}” under „Postęp” (D-325, D-499).
+ */
+function tabsOf(solvedMaps: readonly MapId[]): Tab<CatalogTab>[] {
+  const { counters } = stripLines(solvedMaps, "computer");
+  return [
+    {
+      key: "krainy",
+      text: "Krainy",
+      counter:
+        counters.krainy === null
+          ? undefined
+          : { text: counters.krainy, invites: true },
+    },
+    { key: "coDaje", text: "Co daje", counter: { text: "lista po zasobach" } },
+    { key: "postep", text: "Postęp", counter: { text: counters.postep } },
+  ];
+}
+
+/** The list under the tab „Co daje” or „Postęp”: its counter, the sentence where nothing fits the search, its groups. */
+function ListTab({
   solvedMaps,
-  selected,
+  tab,
+  query,
   recordOf,
-}: MapCatalogProps) {
-  const [view, setView] = useState<CatalogView>("dokad");
-  const [query, setQuery] = useState("");
-  const [unfolded, setUnfolded] = useState<readonly RegionName[]>([]);
-  const [foldedInSearch, setFoldedInSearch] = useState<readonly RegionName[]>(
-    [],
-  );
+}: Pick<MapCatalogProps, "solvedMaps" | "query" | "recordOf"> & {
+  tab: "coDaje" | "postep";
+}) {
   const lines = catalogLines({
     solvedMaps,
     query,
-    view,
-    unfolded,
-    foldedInSearch,
-    selected,
+    view: tab,
+    unfolded: [],
+    foldedInSearch: [],
+    selected: null,
     recordOf,
   });
-  // With a search typed the fold row folds and unfolds the matches, and with none the whole group; each
-  // keeps its own state, so clearing the search brings back the folding the player left there.
-  const toggle = (name: RegionName) =>
-    (query.trim() === "" ? setUnfolded : setFoldedInSearch)((now) =>
-      now.includes(name) ? now.filter((each) => each !== name) : [...now, name],
-    );
   return (
-    <div className="maps-catalog">
-      <div className="maps-catalog-search">
-        <IconMask
-          name={SEARCH_ICON.icon}
-          className="maps-catalog-search-icon"
-        />
-        <ReactTextField
-          label="Szukaj mapy albo zasobu"
-          hint="szukaj mapy albo zasobu"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
-      <div className="maps-catalog-views">
-        {CATALOG_VIEWS.map((each) => (
-          <ReactButton
-            key={each.id}
-            text={each.label}
-            selected={view === each.id}
-            onClick={() => setView(each.id)}
-          />
-        ))}
-      </div>
+    <>
       <p className="maps-catalog-counter">{lines.counter}</p>
       {lines.none === null ? null : (
         <p className="maps-catalog-none">{lines.none}</p>
       )}
-      {lines.view === "dokad"
-        ? lines.regions.map((region) => (
-            <DokadGroup key={region.region} region={region} onToggle={toggle} />
-          ))
-        : null}
       {lines.view === "postep"
         ? lines.regions.map((region) => (
             <PostepGroup key={region.header} region={region} />
@@ -308,6 +265,56 @@ export function MapCatalog({
             <ResourceGroupItem key={group.resource} group={group} />
           ))
         : null}
+    </>
+  );
+}
+
+/** The catalog: the title and the search, the bar of tabs and the picked tab (D-325). */
+export function MapCatalog({
+  solvedMaps,
+  tab,
+  query,
+  onTab,
+  onQuery,
+  recordOf,
+}: MapCatalogProps) {
+  const layout = useStripLayout();
+  return (
+    <div className="maps-catalog">
+      <div className="maps-catalog-top">
+        <h2 className="maps-catalog-title">Mapy</h2>
+        <div className="maps-catalog-search">
+          <IconMask
+            name={SEARCH_ICON.icon}
+            className="maps-catalog-search-icon"
+          />
+          <ReactTextField
+            label="Szukaj mapy albo zasobu"
+            hint="szukaj mapy albo zasobu"
+            spellCheck={false}
+            value={query}
+            onChange={(event) => onQuery(event.target.value)}
+          />
+        </div>
+      </div>
+      <ReactTabBar
+        className="maps-catalog-tabs"
+        tabs={tabsOf(solvedMaps)}
+        chosen={tab}
+        onPick={onTab}
+      />
+      <div className="maps-catalog-body">
+        {tab === "krainy" ? (
+          <RegionStrips solvedMaps={solvedMaps} layout={layout} query={query} />
+        ) : (
+          <ListTab
+            solvedMaps={solvedMaps}
+            tab={tab}
+            query={query}
+            recordOf={recordOf}
+          />
+        )}
+      </div>
     </div>
   );
 }

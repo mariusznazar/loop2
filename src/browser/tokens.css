@@ -254,6 +254,15 @@
   --map-node-label-width-phone: 84px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 204 (`.phone .node`, `width:84px`): the width of the label under a circle on the phone layout */
   --map-node-label-size: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 165 (`.node .l`, `font-size:12px`): the size of the label under a circle on the computer layout */
   --map-node-label-size-phone: 11px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 169 (`.phone .node .l`, `font-size:11px`): the size of the label under a circle on the phone layout */
+  --map-node-label-colour: #ffffff; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 165 (`.node .l`, `color:#fff`): the colour of the name under a circle on the picture of a strip, the light text D-272 asks for */
+  --map-node-label-shadow:
+    0 1px 3px #000000, 0 0 2px #000000; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 165 (`.node .l`, `text-shadow:0 1px 3px #000, 0 0 2px #000`): the dark shadow under the name or the condition under a circle, which holds it off the picture */
+  --map-node-shadow: 0 2px 6px rgba(0, 0, 0, 0.6); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 160 (`.node .c`, `box-shadow:0 2px 6px rgba(0,0,0,.6)`): the drop shadow of the circle of a map */
+  --map-node-ring: 0 0 0 4px rgba(232, 168, 56, 0.25); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 162 (`.node.open .c`, `box-shadow:0 0 0 4px rgba(232,168,56,.25), …`): the glow ring round the circle of a map that waits, laid over the drop shadow of the circle */
+  --map-node-glyph-size: 20px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 159 (`.node .c`, `font-size:20px`): the size of the „✓” and the „●” in a circle on the computer layout */
+  --map-node-glyph-size-phone: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 169 (`.phone .node .c`, `font-size:16px`): the size of the „✓” and the „●” in a circle on the phone layout */
+  --tab-padding-inline-maps: 22px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 61 (`.tabs button`, `padding:6px 22px`): the side padding of a tab of the screen Mapy in the computer layout */
+  --tab-padding-inline-maps-phone: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 63 (`.phone .tabs button`, `flex:1`, `padding:6px 4px`): the side padding of a tab of the screen Mapy in the phone layout, where the tabs share the bar in equal parts */
   --map-path-colour: rgba(
     255,
     240,
