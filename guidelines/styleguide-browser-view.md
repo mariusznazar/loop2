@@ -2827,7 +2827,7 @@ ekranem, a jak je pisać, mówią wspólne części: „Blok nad ekranem jest ws
 wspólną częścią, `src/browser/view/item-details.tsx` z `src/browser/item-details.css`; obrazek postaci na
 karcie i w karcie nagłówka jest wspólną częścią, `src/browser/view/character-portrait.tsx` z
 `src/browser/character-portrait.css`; plakietka wskrzeszeń jest wspólną częścią,
-`src/browser/view/resurrection-plaque.tsx`.” Wygląd siatki i kafli stoi w `src/browser/headquarters.css` i, dla
+`src/browser/view/resurrection-plaque.tsx` z `src/browser/resurrection-plaque.css`.” Wygląd siatki i kafli stoi w `src/browser/headquarters.css` i, dla
 kafla jako wspólnej kontrolki, w `src/browser/styles.css`.
 
 - U góry zakładki stoi pasek zapełnienia skrzynki (D-184), wysoki na 6 px, z promieniem 3 px, tor w
