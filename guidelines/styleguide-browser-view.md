@@ -513,7 +513,7 @@ Kontrolki odstępujące od tej listy stanów:
   pozycja wyboru w oknie reguły (D-288, D-44): default — ramka w
   `control-border`, tekst w `text`, bez wypełnienia, a w wyborze miejsca wyposażenia
   na ekranie Postać na tle `panel`, bo blok wyboru stoi tam na `highlight`, jak
-  rysuje makieta (`postac.html` wiersz 81); wypełnienie, którego miejsce nie
+  rysuje makieta ekranu Postać (wiersz 81); wypełnienie, którego miejsce nie
   podaje, zostaje przezroczyste, a miejsce podaje je własnością
   `--pick-cell-fill`; hover — tło `highlight`; visible focus —
   obwódka z reguły Visible focus (D-47); wybrana wygląda jak przycisk wybrany
