@@ -2340,7 +2340,8 @@ test("where a result with a failure already stands in the card, „Puść w pęt
     assert.equal(all(page.root, ".judging-result").length, 1);
 
     // A different result where the old one failed and the new one solves all twelve: no failure, so no wait.
-    await judgeWith(loopButton(page.root), judgedOf(), 7);
+    await judgeWith(judgeButton(page.root), MIXED, 7);
+    await judgeWith(loopButton(page.root), judgedOf(), 8);
     await until(() => countOf(calls, "startLoop") === 2);
     assert.equal(loopSentence(page.root), null);
     assert.equal(

@@ -8,7 +8,6 @@ import { MAPS } from "../sim/data/maps.js";
 import { judgeAndRecord } from "../sim/judging.js";
 import type { JudgingIds } from "../sim/judging-record.js";
 import { pickProgram } from "../sim/programs.js";
-import { stopLoop } from "../sim/loop.js";
 import type { Judging, MapId } from "../sim/types.js";
 import { createMapsScreen } from "./maps-screen.js";
 import type { JudgingCache } from "./judging-cache.js";
@@ -128,11 +127,6 @@ export function createMapsEntry(options: MapsEntryOptions): ScreenEntry {
           startLoop(characterId, looped, programId) {
             mapsAct(() =>
               store.startLoop({ mapId: looped, characterId, programId }),
-            );
-          },
-          stop(characterId) {
-            mapsAct(() =>
-              store.act((take) => take(stopLoop(store.get(), characterId))),
             );
           },
           // The judging is an act of the store, so the time is counted first and the state the

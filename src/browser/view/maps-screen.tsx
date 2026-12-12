@@ -11,11 +11,14 @@
  * na wyprawę” lies out of the window (`maps-choose-bar.tsx`, D-327). The page is drawn from the map's data by
  * `map-page.tsx` (D-327, D-328) and holds in its right column the card „Wyślij na wyprawę” (`send-card.tsx`,
  * D-329): a tile for each character of the team, the pick, the program and what enters for the character
- * picked, the main button that sends it and the button of a judging of its program. The pick passes to the
- * first character that takes one where the character picked stops taking it, and stays where the character
- * that took it comes back (D-329). The result of a judging lives here too, with the button that waits for it:
- * it stands while the character, the program and the map it was judged for stand in the card, and goes where
- * any of them changes or the page is left (D-329).
+ * picked, the main button that sends it, the button of a judging of its program and „Puść w pętlę”. The pick
+ * passes to the first character that takes one where the character picked stops taking it, as after „Puść w
+ * pętlę”, and stays where the character that took it comes back (D-329). The result of a judging lives here
+ * too, with the buttons that wait for it and the second click of „Puść w pętlę” that a result with a seed
+ * unsolved asks for: it stands while the character, the program and the map it was judged for stand in the
+ * card, and goes where any of them changes or the page is left (D-329, D-243). Once the earning loop starts
+ * the focus goes to the tile of the character the pick passed to, or to the heading of the card where none
+ * takes it (the rule "Focus does not fall to the page" of the styleguide).
  *
  * The page holds the screen behind one boundary, `createMapsScreen` (D-36), as it holds the screen
  * Postać: an element of its own for the page to place, a first render that is synchronous,
@@ -40,6 +43,7 @@ import type {
 import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
+import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { ChooseBar } from "./maps-choose-bar.js";
 import { sendMaps } from "./map-lines.js";
@@ -79,10 +83,9 @@ export type MapsScreenControls = {
   /**
    * Puts a character into an earning loop on a map it completed, with the program its list shows; the screen
    * asks for it after the judging of „Puść w pętlę” or at the second click, and it judges nothing (D-243).
+   * The card has no „Zatrzymaj”, so the screen asks the page for no stop (D-243).
    */
   startLoop(characterId: CharacterId, mapId: MapId, programId: ProgramId): void;
-  /** Stops a character's earning loop at once. */
-  stop(characterId: CharacterId): void;
   /**
    * Judges the program of a character's list „Program” on the map of the page and gives the judging
    * back (D-439); the page counts the time first and remembers the judging's record (D-409, D-440, D-441).
@@ -118,9 +121,11 @@ export type MapsScreen = {
 };
 
 /**
- * Hint 1 of the tutorial (D-482), drawn above the list „Program” of the picked character: the hints of
- * `hints` with their words from the data; nothing without a tracker. Its place takes no height, so the
- * frame lies over the lines above the list and leaves „Wejdź” uncovered (Choice C12).
+ * Hint 1 of the tutorial (D-482), drawn at the list „Program” of the picked character in the card „Wyślij na
+ * wyprawę”, at the moment of the page of an open map: the hints of `hints` with their words from the data;
+ * nothing without a tracker. Its place takes no height, and the frame lies down from the top edge of the list
+ * over the list, „Wejdzie: …” and the warning of a clipped plan, so the tiles, the heading of the card and
+ * „Wejdź jako {imię} →” stay uncovered (styleguide rule "Hints of the tutorial"; task 6 replaces the hint).
  */
 function WhoHint({
   tracker,
@@ -151,28 +156,48 @@ function sameIds(first: JudgingIds | null, second: JudgingIds | null): boolean {
   );
 }
 
-/** The result of a judging with the character, program and map it was made for. */
-type Standing = JudgingIds & { judging: Judging };
+/** The click a judging answers: the button of a judging, or the first click of „Puść w pętlę” (D-243). */
+type Act = "judge" | "loop";
+
+/** The judging a click asked for and the page has not yet made, with the button that asked. */
+type Waiting = JudgingIds & { act: Act };
 
 /**
- * The judging of the card (D-329, D-439). `current` is the triple the card stands for, the picked character,
- * the program its list shows and the map of the page, or null where the card has none. A click draws the
- * button waiting first, and the page is asked after the browser has painted it, in the task after the next
- * frame; a click on a map or a character the player has left asks the page for nothing. The result stands
- * while `current` is the triple it was made for, so it goes where another program or character is picked,
- * where the pick passes on and where the player leaves the page, and a new judging replaces it. The button
- * that held the focus at the click, and lost it by turning disabled, gets it back with the result.
+ * The result of a judging with the character, program and map it was made for. `from` is the click that made
+ * it: only a result of the button of a judging counts as the result that stands, to which a click of „Puść w
+ * pętlę” gives the same twelve rows (D-243). `asking` is set where the result is that of the first click of
+ * „Puść w pętlę” and the earning loop waits for the second.
+ */
+type Standing = JudgingIds & { judging: Judging; from: Act; asking: boolean };
+
+/** What the focus is owed after the commit that answers a click: one of the two buttons, or the card after the loop. */
+type Owed = Act | "afterLoop";
+
+/**
+ * The judging of the card and the earning loop that follows it (D-329, D-439, D-243). `current` is the triple
+ * the card stands for, the picked character, the program its list shows and the map of the page, or null where
+ * the card has none. A click draws the button waiting first, and the page is asked after the browser has
+ * painted it, in the task after the next frame; a click on a map or a character the player has left asks the
+ * page for nothing. The result stands while `current` is the triple it was made for, so it goes where another
+ * program or character is picked, where the pick passes on and where the player leaves the page, and a new
+ * judging replaces it. „Puść w pętlę” starts the earning loop on that judging at once where it solves all
+ * twelve seeds, or gives each seed the row of the result of the button of a judging that stands, and otherwise
+ * leaves the result and waits for the second click, which starts it with no judging. The button that held the
+ * focus at the click, and lost it by turning disabled, gets it back with the result; once the loop starts,
+ * `moveAfterLoop` gives it to the place the card names then, in the commit that draws the pick passed on.
  */
 function useJudging(
-  judge: MapsScreenControls["judge"],
+  controls: Pick<MapsScreenControls, "judge" | "startLoop">,
   current: JudgingIds | null,
+  moveAfterLoop: () => void,
 ) {
-  const [waiting, setWaiting] = useState<JudgingIds | null>(null);
+  const [waiting, setWaiting] = useState<Waiting | null>(null);
   const [shown, setShown] = useState<Standing | null>(null);
-  const button = useRef<HTMLButtonElement>(null);
+  const judgeButton = useRef<HTMLButtonElement>(null);
+  const loopButton = useRef<HTMLButtonElement>(null);
   const alive = useRef(false);
   const drawn = useRef(current);
-  const owed = useRef(false);
+  const owed = useRef<Owed | null>(null);
 
   // A result speaks of one triple: where the card stands for another, it is taken away.
   if (shown !== null && !sameIds(shown, current)) setShown(null);
@@ -193,15 +218,32 @@ function useJudging(
   // After every commit, so the move follows the commit that answers the click: the pressed button has by
   // then been enabled again, and a disabled control cannot take focus.
   useLayoutEffect(() => {
-    if (!owed.current) return;
-    owed.current = false;
-    const element = button.current;
+    const asked = owed.current;
+    if (asked === null) return;
+    owed.current = null;
+    if (asked === "afterLoop") {
+      moveAfterLoop();
+      return;
+    }
+    const element = (asked === "judge" ? judgeButton : loopButton).current;
     if (element !== null && !element.disabled) focusClearOfHints(element);
   });
 
-  function start(ids: JudgingIds, hadFocus: boolean): void {
-    setWaiting(ids);
-    const unwait = () => setWaiting((now) => (sameIds(now, ids) ? null : now));
+  /** The first click of a button: the page judges after the browser has painted the waiting button. */
+  function start(act: Act, ids: JudgingIds, hadFocus: boolean): void {
+    // The result of the button of a judging that stands for these ids, on whose rows „Puść w pętlę” starts at once.
+    const standing =
+      act === "loop" &&
+      shown !== null &&
+      sameIds(shown, ids) &&
+      shown.from === "judge"
+        ? shown.judging
+        : undefined;
+    setWaiting({ ...ids, act });
+    const unwait = () =>
+      setWaiting((now) =>
+        now !== null && now.act === act && sameIds(now, ids) ? null : now,
+      );
     const run = () => {
       if (!alive.current) return;
       if (!sameIds(drawn.current, ids)) {
@@ -209,12 +251,36 @@ function useJudging(
         return;
       }
       let judged: Judging | null = null;
+      let starting = false;
       try {
-        judged = judge(ids.characterId, ids.mapId, ids.programId);
+        judged = controls.judge(ids.characterId, ids.mapId, ids.programId);
+        starting =
+          act === "loop" &&
+          (solvedSeeds(judged) === judged.results.length ||
+            (standing !== undefined && sameLines(standing, judged)));
+        if (starting) {
+          // Only where the pressed button held the focus: a focus that stood elsewhere is not taken.
+          if (hadFocus) owed.current = "afterLoop";
+          controls.startLoop(ids.characterId, ids.mapId, ids.programId);
+        }
       } finally {
-        if (hadFocus) owed.current = true;
+        if (hadFocus && !starting) owed.current = act;
         unwait();
-        if (judged !== null) setShown({ ...ids, judging: judged });
+        if (judged !== null) {
+          const done = judged;
+          // A start keeps the result that stood only where the new judging gives it the same rows.
+          if (starting)
+            setShown((now) =>
+              standing !== undefined && sameLines(standing, done) ? now : null,
+            );
+          else
+            setShown({
+              ...ids,
+              judging: done,
+              from: act,
+              asking: act === "loop",
+            });
+        }
       }
     };
     // The button is drawn waiting before the simulation runs, which blocks the page until it has counted
@@ -222,11 +288,34 @@ function useJudging(
     window.requestAnimationFrame(() => window.setTimeout(run, 0));
   }
 
+  /** A press of „Puść w pętlę”, or of „Puść mimo to” where a result with a seed unsolved waits for it. */
+  function pressLoop(ids: JudgingIds, hadFocus: boolean): void {
+    if (shown === null || !sameIds(shown, ids) || !shown.asking) {
+      start("loop", ids, hadFocus);
+      return;
+    }
+    if (hadFocus) owed.current = "afterLoop";
+    controls.startLoop(ids.characterId, ids.mapId, ids.programId);
+    // After the start: the page's store redraws other screens with `flushSync` on its way, which would
+    // commit this update, and use up the owed focus, before the screen draws the pick passed on.
+    setShown((now) =>
+      now !== null && sameIds(now, ids) ? { ...now, asking: false } : now,
+    );
+  }
+
+  const waitsFor = (act: Act) =>
+    waiting !== null && waiting.act === act && sameIds(waiting, current);
+  const standing = shown !== null && sameIds(shown, current) ? shown : null;
   return {
-    waiting: sameIds(waiting, current),
-    shown: sameIds(shown, current) && shown !== null ? shown.judging : null,
-    button,
-    start,
+    judgeWaiting: waitsFor("judge"),
+    loopWaiting: waitsFor("loop"),
+    shown: standing === null ? null : standing.judging,
+    asking: standing !== null && standing.asking ? standing.judging : null,
+    judgeButton,
+    loopButton,
+    judge: (ids: JudgingIds, hadFocus: boolean) =>
+      start("judge", ids, hadFocus),
+    pressLoop,
   };
 }
 
@@ -268,6 +357,13 @@ function MapsView({
   const { state, mapId } = props;
   const cardSection = useRef<HTMLElement>(null);
   const cardHeading = useRef<HTMLHeadingElement>(null);
+  // The item of each tile of the card, for the focus the earning loop owes the tile the pick passed to.
+  const tiles = useRef(new Map<CharacterId, HTMLLIElement>());
+  const tileRef =
+    (characterId: CharacterId) => (element: HTMLLIElement | null) => {
+      if (element === null) tiles.current.delete(characterId);
+      else tiles.current.set(characterId, element);
+    };
   // The tab picked and the text typed live while the screen stands, under both addresses (D-325).
   const [tab, setTab] = useState<CatalogTab>("krainy");
   const [query, setQuery] = useState("");
@@ -285,11 +381,12 @@ function MapsView({
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
   useVerticalPlace(open);
-  // The judging of the card: the triple of the character picked, the program its list shows and the map of
-  // the page, where the page and a pick stand (D-329).
+  // The judging of the card and the earning loop after it: the triple of the character picked, the program its
+  // list shows and the map of the page, where the page and a pick stand (D-329, D-243). Once the loop starts
+  // the focus goes to the tile of the character the pick passed to, and where none takes a pick, to the
+  // heading of the card, which stands in no order of the keyboard otherwise.
   const judging = useJudging(
-    (characterId, judged, programId) =>
-      controls.judge(characterId, judged, programId),
+    controls,
     open !== null && picked !== null
       ? {
           characterId: picked,
@@ -297,6 +394,14 @@ function MapsView({
           mapId: open,
         }
       : null,
+    () => {
+      const tile =
+        picked === null
+          ? null
+          : (tiles.current.get(picked)?.querySelector("button") ?? null);
+      const target = tile ?? cardHeading.current;
+      if (target !== null) focusClearOfHints(target);
+    },
   );
   // The page of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
   // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
@@ -346,11 +451,21 @@ function MapsView({
               controls.enter(characterId, entered, programId)
             }
             judging={judging.shown}
-            judgeWaiting={judging.waiting}
-            judgeRef={judging.button}
+            judgeWaiting={judging.judgeWaiting}
+            judgeRef={judging.judgeButton}
             onJudge={(characterId, judged, programId, hadFocus) =>
-              judging.start({ characterId, mapId: judged, programId }, hadFocus)
+              judging.judge({ characterId, mapId: judged, programId }, hadFocus)
             }
+            loopWaiting={judging.loopWaiting}
+            loopAsking={judging.asking}
+            loopRef={judging.loopButton}
+            onLoop={(characterId, looped, programId, hadFocus) =>
+              judging.pressLoop(
+                { characterId, mapId: looped, programId },
+                hadFocus,
+              )
+            }
+            tileRef={tileRef}
           />
         }
       />

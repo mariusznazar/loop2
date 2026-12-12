@@ -4,15 +4,16 @@
  * name and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program”
  * with the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warning of a clipped plan
  * (D-188), the main button „Wejdź jako {imię} →” (D-274) with the sentence of a manual map run that waits
- * under it (D-287), and under them, in one row, the line of the practice of the map (D-489) and „Oceń na 12
- * ziarnach” (D-274, D-439), whose result unfolds under the row (D-329). Where no character takes a pick the
- * card holds no list and no line of a character, and the main button stands inactive as „Wejdź →”; a team
- * with no character has the sentence of D-329 in place of the tiles.
+ * under it (D-287), and under them, in one row, the line of the practice of the map (D-489), „Oceń na 12
+ * ziarnach” (D-274, D-439) and, at a character that completed the map itself, „Puść w pętlę” (D-490, D-243),
+ * whose result unfolds under the row (D-329). Where no character takes a pick the card holds no list and no
+ * line of a character, and the main button stands inactive as „Wejdź →”; a team with no character has the
+ * sentence of D-329 in place of the tiles.
  *
  * The card knows nothing of what the pick is made of, nor of what the judging has made: the screen keeps
  * them and passes them in, with the words and the roles that `send-lines.ts` and `judging-lines.ts` give
- * (D-395). It performs nothing itself: a click on a tile, a change of the program, the main button and the
- * button of a judging go to the screen. Nothing here runs when the module is imported.
+ * (D-395). It performs nothing itself: a click on a tile, a change of the program, the main button, the
+ * button of a judging and „Puść w pętlę” go to the screen. Nothing here runs when the module is imported.
  */
 import type { ReactNode, RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
@@ -32,7 +33,12 @@ import { CharacterPortrait } from "./character-portrait.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
-import { JUDGE_BUTTON_TEXT, JUDGING_WAITING_TEXT } from "./judging-lines.js";
+import {
+  JUDGE_BUTTON_TEXT,
+  JUDGING_WAITING_TEXT,
+  LOOP_ANYWAY_TEXT,
+  unsolvedSentence,
+} from "./judging-lines.js";
 import { JudgingMarkLine, JudgingResult } from "./judging-result.js";
 import { screenAddress } from "./screen-address.js";
 import {
@@ -44,7 +50,15 @@ import {
   tileLine,
 } from "./send-lines.js";
 import { programPositions } from "./team-lines.js";
-import { entersLine, mapPracticeLine, tripWarning } from "./trip-lines.js";
+import {
+  emptyLoopMark,
+  entersLine,
+  mapPracticeLine,
+  tripWarning,
+} from "./trip-lines.js";
+
+/** The button that starts the earning loop (D-243), which reads `LOOP_ANYWAY_TEXT` at its second click. */
+const LOOP_BUTTON_TEXT = "Puść w pętlę";
 
 /** What the screen gives the card; every draw of the screen gives it whole. */
 export type SendCardProps = {
@@ -90,6 +104,29 @@ export type SendCardProps = {
     programId: ProgramId,
     hadFocus: boolean,
   ) => void;
+  /** Whether „Puść w pętlę” waits for the page to judge, its text kept while it does (D-243). */
+  loopWaiting: boolean;
+  /**
+   * The result of the first click of „Puść w pętlę” that left a seed unsolved, while the second click waits for
+   * the player, or null: the card then draws the sentence over the button and reads „Puść mimo to” (D-243).
+   */
+  loopAsking: Judging | null;
+  /** „Puść w pętlę”, which the screen gives the focus back to when its judging ends and the loop does not start. */
+  loopRef: RefObject<HTMLButtonElement | null>;
+  /**
+   * The player presses „Puść w pętlę” or, as the second click, „Puść mimo to”, for the program the picked
+   * character's list shows; `hadFocus` is as for `onJudge`.
+   */
+  onLoop: (
+    characterId: CharacterId,
+    mapId: MapId,
+    programId: ProgramId,
+    hadFocus: boolean,
+  ) => void;
+  /** The ref of the tile of a character, which the screen gives the focus to once the pick has passed to it (D-243). */
+  tileRef: (
+    characterId: CharacterId,
+  ) => (element: HTMLLIElement | null) => void;
 };
 
 /**
@@ -103,15 +140,17 @@ function Tile({
   character,
   picked,
   onPick,
+  itemRef,
 }: {
   state: GameState;
   nowMs: number;
   character: Character;
   picked: boolean;
   onPick: (characterId: CharacterId) => void;
+  itemRef: (element: HTMLLIElement | null) => void;
 }) {
   return (
-    <li className="send-card-tile">
+    <li className="send-card-tile" ref={itemRef}>
       <ReactPickCell
         text={character.name}
         chosen={picked}
@@ -203,9 +242,59 @@ function RunNote({ state }: { state: GameState }) {
 }
 
 /**
- * The row under the main button: the line of the practice of the map for the picked character (D-489) and the
+ * „Puść w pętlę” of the picked character, which completed the map itself (D-490), the action of a section
+ * (D-274), with the sentence of an empty list „Wynieś” beside it (D-326). After its judging left a seed
+ * unsolved, the sentence about the seeds stands over it in `warning` and it reads „Puść mimo to” (D-243).
+ */
+function LoopStart({
+  props,
+  character,
+}: {
+  props: SendCardProps;
+  character: Character;
+}) {
+  const { state, mapId, loopAsking } = props;
+  const map = MAPS[mapId];
+  const program = rowProgram(state, character.id);
+  const emptyLoop = emptyLoopMark(program.program.tripPlan);
+  const text = loopAsking === null ? LOOP_BUTTON_TEXT : LOOP_ANYWAY_TEXT;
+  return (
+    <div className="send-card-loop">
+      {loopAsking === null ? null : (
+        <p className="send-card-loop-unsolved warning">
+          {unsolvedSentence(loopAsking)}
+        </p>
+      )}
+      <div className="send-card-loop-row">
+        <ReactButton
+          kind="action"
+          text={text}
+          label={`${text}: ${character.name}, mapa ${map.name}`}
+          disabled={props.loopWaiting || props.judgeWaiting}
+          buttonRef={props.loopRef}
+          onClick={(event) => {
+            const button = event.currentTarget;
+            props.onLoop(
+              character.id,
+              mapId,
+              program.id,
+              button.ownerDocument.activeElement === button,
+            );
+          }}
+        />
+        {emptyLoop === null ? null : (
+          <span className="send-card-loop-empty warning">{emptyLoop}</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The row under the main button: the line of the practice of the map for the picked character (D-489), the
  * button of a judging of the program its list shows, the action of a section (D-274), which reads „Oceniam…”
- * and stands disabled while the judging counts (D-329).
+ * and stands disabled while the judging counts (D-329), and „Puść w pętlę” where the character completed the
+ * map itself (D-490).
  */
 function FootRow({
   props,
@@ -228,6 +317,7 @@ function FootRow({
           kind="action"
           text={JUDGE_BUTTON_TEXT}
           waitingText={props.judgeWaiting ? JUDGING_WAITING_TEXT : null}
+          disabled={props.loopWaiting}
           label={`${text}: ${character.name}, mapa ${map.name}`}
           buttonRef={props.judgeRef}
           onClick={(event) => {
@@ -241,6 +331,9 @@ function FootRow({
           }}
         />
       </div>
+      {character.completedMaps.includes(mapId) ? (
+        <LoopStart props={props} character={character} />
+      ) : null}
     </div>
   );
 }
@@ -275,6 +368,7 @@ export function SendCard(props: SendCardProps) {
               character={listed}
               picked={listed.id === picked}
               onPick={props.onPickCharacter}
+              itemRef={props.tileRef(listed.id)}
             />
           ))}
         </ul>
