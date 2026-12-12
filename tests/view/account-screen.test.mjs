@@ -2620,8 +2620,8 @@ const ACTS = [
     expected: (start) => createCharacter(start, "Ola").state,
   },
   {
-    // The program is picked at the character in „Kto idzie” of the card of a map (D-170).
-    name: "the pick at a character in „Kto idzie”",
+    // The program is picked for the character picked in the card „Wyślij na wyprawę” (D-170).
+    name: "the pick of the program in the card „Wyślij na wyprawę”",
     start: twoPrograms,
     hash: "#/mapy/forest",
     act: (root) => pickOn(listLabelled(root, "Program: Ala"), "2"),
@@ -2661,21 +2661,24 @@ const ACTS = [
     },
   },
   {
-    name: "„Zatrzymaj” at a character in „Kto idzie”",
+    name: "„Zatrzymaj” on the screen Postać",
     start: () => loopingAla(false),
-    hash: "#/mapy/forest",
+    hash: "#/postac/1",
     act: (root) =>
-      fire(buttonNamed(byClass(root, "maps-screen")[0], "Zatrzymaj"), "click"),
+      fire(
+        buttonLabelled(byClass(root, "character-screen")[0], "Zatrzymaj: Ala"),
+        "click",
+      ),
     check: (game) => {
       assert.equal(game.loops[1], undefined);
       assert.notEqual(game.stoppedLoops[1], undefined);
     },
   },
   {
-    name: "„Wejdź”",
+    name: "„Wejdź jako {imię} →”",
     start: twoPrograms,
     hash: "#/mapy/forest",
-    act: (root) => fire(buttonLabelled(root, "Wejdź: Ala, mapa Las"), "click"),
+    act: (root) => fire(buttonNamed(root, "Wejdź jako Ala →"), "click"),
     // The send takes the real date as its time, so its seed is not this case's to write.
     check: (game) => {
       assert.equal(game.run.mapId, "forest");
@@ -2760,8 +2763,8 @@ test("each act of the player that changes the game state is saved at once, and o
   // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs, creating a character, sending one, „Puść w pętlę”, „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a pause and a pace"
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
   // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
-  // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
   // The clock reads no real time, so an act that starts the map run again leaves no carried time.
@@ -2836,30 +2839,38 @@ function rowOf(root, name) {
   return row;
 }
 
-/** The block of the character named `name` in „Kto idzie” of the screen Mapy under `root`. */
-function whoOf(root, name) {
-  const member = byClass(root, "maps-who-member").find(
-    (candidate) => byClass(candidate, "maps-who-name")[0].textContent === name,
-  );
-  assert.ok(member, `a block of ${name} stands in „Kto idzie”`);
-  return member;
+/** The card „Wyślij na wyprawę” of the page of a map of the screen Mapy under `root`. */
+function sendCardOf(root) {
+  const [card] = byClass(root, "send-card");
+  assert.ok(card, "the card „Wyślij na wyprawę” stands");
+  return card;
 }
 
+/** The tile of the character named `name` in the card `card`, the button of its pick. */
+function tileOf(card, name) {
+  const tile = byClass(card, "pick-tile").find(
+    (candidate) => byClass(candidate, "pick-cell-name")[0].textContent === name,
+  );
+  assert.ok(tile, `a tile of ${name} stands in the card`);
+  return tile;
+}
+
+/** The line under the name on the tile of the character named `name`: where it is, and the resurrection. */
+const tileLineOf = (card, name) =>
+  byClass(tileOf(card, name), "pick-cell-line")[0];
+
 /**
- * Starts the earning loop of the character named `name` on Las from the screen Mapy under `root`:
- * „Puść w pętlę” judges the program of the list first and waits for a second click where a seed
- * stays unsolved, which the programs of these cases do (D-243), so the helper lets the page judge,
- * checks that the second click stands, and presses it.
+ * Starts the earning loop of the character named `name` on Las from the screen Mapy under `root`: the
+ * click on its tile picks it in the card, then „Puść w pętlę” judges the program of the list first and
+ * waits for a second click where a seed stays unsolved, which the programs of these cases do (D-243),
+ * so the helper lets the page judge, checks that the second click stands, and presses it.
  */
 async function startLoopOf(root, name) {
-  await press(
-    buttonLabelled(whoOf(root, name), `Puść w pętlę: ${name}, mapa Las`),
-  );
+  const card = sendCardOf(root);
+  await press(tileOf(card, name));
+  await press(buttonLabelled(card, `Puść w pętlę: ${name}, mapa Las`));
   await inAct(async () => mock.timers.tick(100));
-  const second = buttonLabelled(
-    whoOf(root, name),
-    `Puść mimo to: ${name}, mapa Las`,
-  );
+  const second = buttonLabelled(card, `Puść mimo to: ${name}, mapa Las`);
   assert.equal(second.disabled, false, `${name}: the second click stands`);
   await press(second);
 }
@@ -2897,16 +2908,18 @@ function alaLoopingOlaFree() {
 }
 
 // Catches a row that draws the earning loop line and „Zatrzymaj” for every character or for none, and
-// buttons disabled for the whole team (or by the one map run, as before) when only the character in
-// the earning loop must be shut out; „Kup” and the program list must stay active (D-200, D-170).
-test("a character in an earning loop shows its line and „Zatrzymaj” in Siedziba and in „Kto idzie”; its „Wejdź” and „Puść w pętlę” are disabled, another character's are not, and „Kup” and the program list stay active", async () => {
+// a card „Wyślij na wyprawę” that lets the character in the earning loop be picked, or shuts out the
+// whole team when only that character must be shut out; „Kup” and the program list must stay active
+// (D-200, D-170, D-329).
+test("a character in an earning loop shows its line and „Zatrzymaj” in Siedziba; in the card „Wyślij na wyprawę” its tile says so and takes no pick, another character can be sent and put into an earning loop, and „Kup” and the program list stay active", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
+  // decision: D-329 "The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick"
+  // decision: D-505 "Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop"
   // decision: D-330 "„Wybierz mapę →” picks no map and no character."
   // decision: D-200 "The player buys a branch rank with „Kup” on the screen Postać, at a character in an earning loop too, and the rank acts from that character's next map run, the next map run of that earning loop included, while the map run going on keeps the skills of its start"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
-  // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
-  // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
+  // decision: D-244 "A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”, while the tile of that character in the card „Wyślij na wyprawę” of the page of a map stands dimmed, takes no pick and says in its line of where the character is that it is in an earning loop on that map (D-329)."
   await onPage(async ({ root }) => {
     const address = fakeAddress("#/");
     const { view } = await viewOf(alaLoopingOlaFree(), address);
@@ -2935,53 +2948,63 @@ test("a character in an earning loop shows its line and „Zatrzymaj” in Siedz
       );
     }
 
-    // The character's block in „Kto idzie”, under each map of the list.
-    await follow(address, "#/mapy/forest");
-    const whoAla = whoOf(root, "Ala");
-    const whoOla = whoOf(root, "Ola");
-    assert.equal(
-      byClass(whoAla, "maps-who-loop-line")[0].textContent,
-      "Pętla: Las · przejście 1 · minuta 0 · domknięte 0",
-    );
-    assert.equal(byClass(whoOla, "maps-who-loop").length, 0);
-    for (const map of ["Las", "Las — głębiej"]) {
-      await follow(
-        address,
-        map === "Las" ? "#/mapy/forest" : "#/mapy/forestDeep",
-      );
+    // The card on the page of each map: Ala's tile says where she is and takes no pick, so the card
+    // stands for Ola alone.
+    for (const [map, hash] of [
+      ["Las", "#/mapy/forest"],
+      ["Las — głębiej", "#/mapy/forestDeep"],
+    ]) {
+      await follow(address, hash);
+      const card = sendCardOf(root);
       assert.equal(
-        buttonLabelled(whoOf(root, "Ala"), `Wejdź: Ala, mapa ${map}`).disabled,
-        true,
+        tileLineOf(card, "Ala").textContent,
+        "Pętla: Las · wskrzeszenia 3 z 3",
         map,
       );
       assert.equal(
-        buttonLabelled(whoOf(root, "Ola"), `Wejdź: Ola, mapa ${map}`).disabled,
-        false,
+        tileLineOf(card, "Ola").textContent,
+        "W obozie · wskrzeszenia 3 z 3",
         map,
       );
+      await press(tileOf(card, "Ala"));
+      assert.equal(
+        tileOf(card, "Ala").getAttribute("aria-disabled"),
+        "true",
+        map,
+      );
+      assert.equal(
+        tileOf(card, "Ala").getAttribute("aria-pressed"),
+        "false",
+        map,
+      );
+      assert.equal(
+        tileOf(card, "Ola").getAttribute("aria-pressed"),
+        "true",
+        map,
+      );
+      assert.equal(buttonNamed(card, "Wejdź jako Ola →").disabled, false, map);
+      // No control of the card names Ala: neither her list „Program” nor a button for her.
+      assert.equal(
+        all(card).filter((element) =>
+          element.getAttribute("aria-label")?.includes(": Ala"),
+        ).length,
+        0,
+        map,
+      );
+      assert.equal(listLabelled(card, "Program: Ola").disabled, false, map);
     }
     await follow(address, "#/mapy/forest");
     assert.equal(
-      buttonLabelled(whoOf(root, "Ala"), "Puść w pętlę: Ala, mapa Las")
-        .disabled,
-      true,
-    );
-    assert.equal(
-      buttonLabelled(whoOf(root, "Ola"), "Puść w pętlę: Ola, mapa Las")
-        .disabled,
+      buttonLabelled(sendCardOf(root), "Puść w pętlę: Ola, mapa Las").disabled,
       false,
     );
     // The map not yet solved has no earning loop button at all.
     await follow(address, "#/mapy/forestDeep");
     assert.equal(
-      all(whoOf(root, "Ola")).filter((element) =>
+      all(sendCardOf(root)).filter((element) =>
         element.getAttribute("aria-label")?.startsWith("Puść w pętlę"),
       ).length,
       0,
-    );
-    assert.equal(
-      listLabelled(whoOf(root, "Ala"), "Program: Ala").disabled,
-      false,
     );
     await inAct(() => view.dispose());
     // „Kup” is not on Siedziba; the character in the earning loop buys on its screen Postać (D-200).
@@ -2995,13 +3018,12 @@ test("a character in an earning loop shows its line and „Zatrzymaj” in Siedz
   });
 });
 
-// D-287. Catches a block whose inactive „Wejdź” and „Puść w pętlę” say
-// nothing after the end of a map run, a sentence standing beside the buttons rather than under them,
-// one sentence per map instead of one per character, a sentence left on after „Zakończ”, and a
-// sentence of sending that stays in Siedziba.
-test("after the end of a map run every character's „Wejdź” is inactive under the sentence why, and „Zakończ” takes the sentence away", async () => {
-  // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź” and, at that map run's character, „Puść w pętlę” stand inactive"
-  // decision: D-287 "Under the inactive buttons of each character in the section „Kto idzie” of the card of a map stands „Przejście na mapie {mapa} jest niezakończone"
+// D-287. Catches a card whose inactive „Wejdź jako {imię} →” says nothing after the end of a map run,
+// a sentence standing beside the button rather than under it, a sentence left on after „Zakończ”, a
+// sentence of sending that stays in Siedziba, and a card that lets the character of that run be picked.
+test("after the end of a map run the tile of its character takes no pick and the card's „Wejdź jako {imię} →” is inactive under the sentence why, and „Zakończ” takes the sentence away", async () => {
+  // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive and that map run's character takes no pick in the card „Wyślij na wyprawę” of the page of a map (D-329)."
+  // decision: D-287 "Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone"
   // decision: D-55 "The game holds one manual map run at a time: while one character is in a manual map run, the game sends no other on a manual map run"
   await onPage(async ({ root }) => {
     const endedWithOla = createCharacter(ended(), "Ola").state;
@@ -3009,16 +3031,15 @@ test("after the end of a map run every character's „Wejdź” is inactive unde
       "Przejście na mapie Las jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.";
     const address = fakeAddress("#/mapy/forest");
     const { view } = await viewOf(endedWithOla, address);
-    for (const name of ["Ala", "Ola"]) {
-      const who = whoOf(root, name);
-      const notes = byClass(who, "maps-who-run-note");
-      assert.equal(notes.length, 1, `${name}: one sentence at the character`);
-      assert.equal(notes[0].textContent, sentence, name);
-      assert.ok(shown(notes[0]), `${name}: the sentence shows`);
-      const enter = buttonLabelled(who, `Wejdź: ${name}, mapa Las`);
-      assert.equal(enter.disabled, true, name);
-      assertInOrder(root, [enter, notes[0]]);
-    }
+    const card = sendCardOf(root);
+    assert.equal(tileOf(card, "Ala").getAttribute("aria-disabled"), "true");
+    const notes = byClass(card, "send-card-run-note");
+    assert.equal(notes.length, 1, "one sentence in the card");
+    assert.equal(notes[0].textContent, sentence);
+    assert.ok(shown(notes[0]), "the sentence shows");
+    const enter = buttonNamed(card, "Wejdź jako Ola →");
+    assert.equal(enter.disabled, true);
+    assertInOrder(root, [enter, notes[0]]);
     // Siedziba says nothing of sending.
     await follow(address, "#/");
     for (const name of ["Ala", "Ola"])
@@ -3034,13 +3055,15 @@ test("after the end of a map run every character's „Wejdź” is inactive unde
     await inAct(() => fire(buttonNamed(root, "Zakończ"), "click"));
     await follow(runAddress, "#/mapy/forest");
     for (const name of ["Ala", "Ola"]) {
+      const sending = sendCardOf(root);
+      await press(tileOf(sending, name));
       assert.equal(
-        byClass(whoOf(root, name), "maps-who-run-note").length,
+        byClass(sending, "send-card-run-note").length,
         0,
         `${name}: no run, no sentence`,
       );
       assert.equal(
-        buttonLabelled(whoOf(root, name), `Wejdź: ${name}, mapa Las`).disabled,
+        buttonNamed(sending, `Wejdź jako ${name} →`).disabled,
         false,
         name,
       );
@@ -3067,43 +3090,59 @@ test("the name in a character's row is a link to its screen Postać, which then 
 });
 
 // D-329. Catches a click on „Puść w pętlę” that leaves the character as it was, that opens a
-// map run or leads away from the screen Mapy, that is not saved, or that does not move the focus to
-// the „Zatrzymaj” that now stands in the button's place; the earning loop line must stand at once with the
-// buttons of the character shut. The program of the list does not solve all twelve seeds of Las, so
-// the earning loop starts at the second click, „Puść mimo to” (D-243).
-test("„Puść w pętlę” puts the character into an earning loop, at its second click where a seed stays unsolved, and the player stays on the screen Mapy, where the character shows it", async () => {
+// map run or leads away from the screen Mapy, that is not saved, or that leaves the focus on the page
+// where no character takes a pick any more: the focus goes to the heading of the card, the tile says at
+// once that the character is in an earning loop, and the card sends nobody. The program of the list does
+// not solve all twelve seeds of Las, so the earning loop starts at the second click, „Puść mimo to”
+// (D-243).
+test("„Puść w pętlę” puts the character into an earning loop, at its second click where a seed stays unsolved, and the player stays on the screen Mapy, where the card shows it", async () => {
   // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs, creating a character, sending one, „Puść w pętlę”"
-  // decision: D-329 "„Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card"
-  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where that character may run one (D-490), and takes the program of that character's list „Program:”, which its click first judges anew (D-439)."
-  // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
-  // decision: D-243 "At a character in an earning loop „Wejdź” and „Puść w pętlę” are inactive, and the player stops the earning loop first"
-  // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page"
+  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character"
+  // decision: D-505 "Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop"
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
+  // decision: D-244 "A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”, while the tile of that character in the card „Wyślij na wyprawę” of the page of a map stands dimmed, takes no pick and says in its line of where the character is that it is in an earning loop on that map (D-329)."
   await onPage(async ({ root }) => {
     const address = fakeAddress("#/mapy/forest");
     const { view, held } = await viewOf(solvedAla(), address);
-    const ala = whoOf(root, "Ala");
-    assert.equal(byClass(ala, "maps-who-loop").length, 0);
+    const card = sendCardOf(root);
+    assert.equal(
+      tileLineOf(card, "Ala").textContent,
+      "W obozie · wskrzeszenia 3 z 3",
+    );
     // The first click judges and changes no game state, so nothing is saved for it (D-207).
-    await press(buttonLabelled(ala, "Puść w pętlę: Ala, mapa Las"));
+    await press(buttonLabelled(card, "Puść w pętlę: Ala, mapa Las"));
     await inAct(async () => mock.timers.tick(100));
     await settle();
     assert.deepEqual(waitingCalls(held), [], "the judging saves nothing");
-    await press(buttonLabelled(ala, "Puść mimo to: Ala, mapa Las"));
+    // The button holds the focus at the press, as a click in a browser gives it.
+    const second = buttonLabelled(card, "Puść mimo to: Ala, mapa Las");
+    second.focus();
+    await press(second);
     assert.equal(shownScreen(root), "maps", "the player stays on Mapy");
     assert.deepEqual(address.entries, ["#/mapy/forest"], "with no new entry");
     assert.equal(
-      byClass(ala, "maps-who-loop-line")[0].textContent,
-      "Pętla: Las · przejście 1 · minuta 0 · domknięte 0",
+      tileLineOf(card, "Ala").textContent,
+      "Pętla: Las · wskrzeszenia 3 z 3",
     );
-    assert.equal(buttonLabelled(ala, "Wejdź: Ala, mapa Las").disabled, true);
     assert.equal(
-      buttonLabelled(ala, "Puść w pętlę: Ala, mapa Las").disabled,
-      true,
+      tileOf(card, "Ala").getAttribute("aria-disabled"),
+      "true",
+      "the tile takes no pick",
+    );
+    assert.equal(buttonNamed(card, "Wejdź →").disabled, true);
+    assert.equal(
+      all(card).filter((element) =>
+        element.getAttribute("aria-label")?.startsWith("Puść"),
+      ).length,
+      0,
     );
     assert.equal(
       pageDocument().activeElement,
-      buttonNamed(ala, "Zatrzymaj"),
-      "the focus goes to „Zatrzymaj”, which took the place of the pressed button",
+      byClass(card, "send-card-heading")[0],
+      "the focus goes to the heading of the card, where no character takes a pick",
     );
     assert.equal(
       byClass(rowOf(root, "Ala"), "team-member-loop")[0].textContent,
@@ -3149,7 +3188,7 @@ test("„Zatrzymaj” stops at once and the row shows „Pętla zatrzymana” wi
     // On the screen Mapy the character may enter again, and the next start clears the line.
     await follow(address, "#/mapy/forest");
     assert.equal(
-      buttonLabelled(whoOf(root, "Ala"), "Wejdź: Ala, mapa Las").disabled,
+      buttonNamed(sendCardOf(root), "Wejdź jako Ala →").disabled,
       false,
     );
     await startLoopOf(root, "Ala");
@@ -3192,10 +3231,11 @@ test("a game built from a state with a stopped earning loop shows the line of th
 });
 
 // Catches the chest inside the key of the rows: a deposit, or a take at another
-// character's start, rebuilt every row of Siedziba and every block of „Kto idzie”, so a list open
-// at a character went. The start is made on the screen Mapy, where the characters are sent from, and
-// Siedziba, hidden meanwhile, draws the chest on.
-test("a change of the chest redraws the chest alone: the rows of Siedziba and the blocks of „Kto idzie” stay, with their lists", async () => {
+// character's start, rebuilt every row of Siedziba and the card „Wyślij na wyprawę”, so a list open
+// in the card went. The start is made on the screen Mapy, where the characters are sent from, and
+// Siedziba, hidden meanwhile, draws the chest on. Ela takes the pick once Ola is in an earning loop,
+// so the card keeps a list „Program” to stay.
+test("a change of the chest redraws the chest alone: the rows of Siedziba and the card „Wyślij na wyprawę” stay, with its tiles and its list", async () => {
   await onPage(async ({ root }) => {
     const solved = { ...eatingPoint(), solvedMaps: ["forestEdge", "forest"] };
     const stocked = {
@@ -3206,13 +3246,19 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
       ...stocked.programs[0].program,
       tripPlan: { take: [{ item: "stick", count: 3 }], bring: [] },
     }).state;
-    const team = completedByAll(createCharacter(taking, "Ola").state);
+    const three = createCharacter(
+      createCharacter(taking, "Ola").state,
+      "Ela",
+    ).state;
+    const team = completedByAll(three);
     const begun = startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
     const { view } = await viewOf(begun, fakeAddress("#/mapy/forest"));
     const row = rowOf(root, "Ala");
     const stop = buttonNamed(row, "Zatrzymaj");
-    const who = whoOf(root, "Ala");
-    const list = listLabelled(who, "Program: Ala");
+    const card = sendCardOf(root);
+    const tile = tileOf(card, "Ala");
+    const list = listLabelled(card, "Program: Ola");
+    assert.ok(list, "precondition: the card stands for Ola");
     const chestText = () =>
       childrenOf(byClass(root, "chest-grid")[0]).map((item) =>
         item.firstElementChild.getAttribute("aria-label"),
@@ -3229,8 +3275,9 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
     assert.ok(counter().startsWith("4 / "));
     assert.equal(rowOf(root, "Ala"), row, "the row is the same element");
     assert.equal(buttonNamed(row, "Zatrzymaj"), stop);
-    assert.equal(whoOf(root, "Ala"), who, "the block is the same element");
-    assert.equal(listLabelled(who, "Program: Ala"), list);
+    assert.equal(sendCardOf(root), card, "the card is the same element");
+    assert.equal(tileOf(card, "Ala"), tile, "the tile is the same element");
+    assert.equal(listLabelled(card, "Program: Ela"), list);
     await inAct(() => view.dispose());
   });
 });
@@ -4102,7 +4149,7 @@ test("the report survives a reload, and a closed report stays closed after one",
 // after „Zakończ”. Catches the report drawn
 // on the screen of a manual map run or on Postać, and one not shown when Siedziba is reached.
 test("a manual map run hides the report with Siedziba, „Zakończ” opens Postać without it, and Siedziba shows it on being reached", async () => {
-  // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   // decision: D-246 "An earning loop a death stops in the open game enters the same report, as the one kind of line that is no line of a return, „pętla stanęła — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and a player returning to a manual map run reads the report on reaching Siedziba"
   await onPage(async ({ root }) => {
     const address = fakeAddress();
@@ -4341,51 +4388,41 @@ test("the item Wiedza of the bar opens the screen Wiedza, which the bar marks an
   });
 });
 
-// D-281, D-331. Catches a reload that leaves Mapy for another
-// screen, a map picked at `#/mapy` before the player picks one, a card that is not the map the
-// address names, and the name of a character in „Kto idzie” that is no link to its screen Postać.
-test("a reload at #/mapy/forest stays on Mapy with Las picked, #/mapy picks none, and the name of a character is a link to its screen Postać", async () => {
+// D-281, D-325, D-331. Catches a reload that leaves Mapy for another screen, a page drawn at `#/mapy`
+// before the player picks a map, a page that is not of the map the address names, a catalog standing
+// beside the page, a circle of the catalog that leads to no page, and a card „Wyślij na wyprawę”
+// without the tile of a character.
+test("a reload at #/mapy/forest stays on Mapy with the page of Las and a tile for each character, and #/mapy shows the circles of the maps with no page", async () => {
   // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
   // decision: D-281 "An address names a screen in the fragment after `#`"
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
-  // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
-  // decision: D-331 "Under `#/mapy`, before the player picks a map, „Wybierz mapę z listy.” stands on the right"
-  // decision: D-331 "A row of the list is a link to `#/mapy/{map}` with the name of the map"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`."
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = await reloadedAt(held, "#/mapy/forest", fullGame());
     assert.equal(shownScreen(root), "maps");
     assert.deepEqual(address.entries, ["#/mapy/forest"], "no new entry");
-    assert.equal(byClass(root, "maps-card-name")[0].textContent, "Las");
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Las");
+    assert.equal(byClass(root, "region-circle").length, 0, "no catalog");
     assert.deepEqual(
-      byClass(root, "maps-list-item").map((item) => [
-        item.querySelector(".maps-catalog-name").textContent,
-        item.getAttribute("aria-current"),
-      ]),
-      [["Las", "page"]],
-      "the picked open map is the marked row, and the solved one stays folded",
+      byClass(sendCardOf(root), "pick-cell-name").map(
+        (name) => name.textContent,
+      ),
+      ["Ala", "Ola"],
     );
-    const names = byClass(root, "maps-who-name");
-    assert.deepEqual(
-      names.map((name) => [name.textContent, name.getAttribute("href")]),
-      [
-        ["Ala", "#/postac/1"],
-        ["Ola", "#/postac/2"],
-      ],
-    );
-    // The link of a name leads on: the page opens the screen the link names.
-    await follow(address, names[0].getAttribute("href"));
-    assert.equal(shownScreen(root), "character");
-    assert.equal(byClass(root, "maps-screen-host").length, 0);
   });
   await onPage(async ({ root }) => {
     const held = heldClient();
     await reloadedAt(held, "#/mapy", fullGame());
     assert.equal(shownScreen(root), "maps");
-    assert.equal(byClass(root, "maps-card").length, 0, "no card before a pick");
-    assert.equal(
-      byClass(root, "maps-card-empty")[0].textContent,
-      "Wybierz mapę z listy.",
+    assert.equal(byClass(root, "map-page").length, 0, "no page before a pick");
+    assert.equal(byClass(root, "send-card").length, 0, "no card before a pick");
+    assert.deepEqual(
+      byClass(root, "region-circle")
+        .filter((circle) => circle.localName === "a")
+        .map((circle) => circle.getAttribute("href")),
+      ["#/mapy/forestEdge", "#/mapy/forest"],
     );
   });
 });
@@ -4543,13 +4580,13 @@ test("an address that leads to no existing screen opens the nearest one and has 
 test("a send leads to the screen of the map run and „Zakończ” to the screen Postać of that character, each with a new entry, and back after „Zakończ” lands on Postać", async () => {
   // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
   // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
-  // decision: D-329 "„Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card"
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page"
   // decision: D-207 "The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown."
-  // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = await reloadedAt(held, "#/mapy/forest", twoPrograms());
-    await press(buttonLabelled(root, "Wejdź: Ala, mapa Las"));
+    await press(buttonNamed(root, "Wejdź jako Ala →"));
     assert.equal(shownScreen(root), "run");
     assert.deepEqual(address.entries, ["#/mapy/forest", RUN_ADDRESS]);
     assert.equal(
@@ -4557,7 +4594,7 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
       0,
       "the screen Mapy is gone",
     );
-    // „Wejdź” left with the screen Mapy, so the screen opened takes the keyboard's focus.
+    // „Wejdź jako Ala →” left with the screen Mapy, so the screen opened takes the keyboard's focus.
     assert.equal(pageDocument().activeElement, byClass(root, "run-screen")[0]);
     assert.equal(
       returnItem(root),
@@ -4607,18 +4644,18 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
 
 // D-280, D-330. Catches a way from Siedziba to the first
 // map run that takes more than three clicks, a first click that is no item of the bar (it may also be
-// the main button „Wybierz mapę →” of the card of a character at the camp), a row of the
-// list that leads elsewhere than to its map, and „Wejdź” that does not send the one character with
+// the main button „Wybierz mapę →” of the card of a character at the camp), a circle that leads
+// elsewhere than to its map, and „Wejdź jako {imię} →” that does not send the one character with
 // the program its list shows. A click on a link is the address changing, which the case makes with
 // `follow` on the address the link itself holds.
-test("a player with one character, who has picked nothing, goes from Siedziba through „Mapy”, the row of Skraj lasu and „Wejdź” to the screen of the map run in three clicks", async () => {
-  // decision: D-280 "A player reaches a first map run from Siedziba in at most three clicks: the item „Mapy” of the menu bar, the map's row and „Wejdź”"
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
-  // decision: D-329 "„Wejdź” opens the screen of the map run and „Puść w pętlę” leaves the player on the card"
-  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it."
-  // decision: D-331 "Under `#/mapy`, before the player picks a map, „Wybierz mapę z listy.” stands on the right"
+test("a player with one character, who has picked nothing, goes from Siedziba through „Mapy”, the circle of Skraj lasu and „Wejdź jako Ala →” to the screen of the map run in three clicks", async () => {
+  // decision: D-280 "A player reaches a first map run from Siedziba in at most three clicks: „Wybierz mapę →” on the card of a character at the camp or the item „Mapy” of the menu bar, the circle of the map on the screen Mapy, and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map."
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog"
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character"
+  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the circle of the map on the screen Mapy and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map follow it."
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`."
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
-  // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = await reloadedAt(held, "#/", newWithCharacter());
@@ -4640,22 +4677,21 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
     );
     await follow(address, bar.getAttribute("href"));
     assert.equal(shownScreen(root), "maps");
-    assert.equal(
-      byClass(root, "maps-card-empty")[0].textContent,
-      "Wybierz mapę z listy.",
-    );
+    assert.equal(byClass(root, "map-page").length, 0, "no page before a pick");
 
-    // Second click: the row of Skraj lasu, the one map the list holds.
-    const rows = byClass(root, "maps-list-item");
+    // Second click: the circle of Skraj lasu, the one map that has a circle to open.
+    const circles = byClass(root, "region-circle").filter(
+      (circle) => circle.localName === "a",
+    );
     assert.deepEqual(
-      rows.map((item) => item.querySelector(".maps-catalog-name").textContent),
+      circles.map((circle) => byClass(circle, "region-label")[0].textContent),
       ["Skraj lasu"],
     );
-    await follow(address, rows[0].getAttribute("href"));
-    assert.equal(byClass(root, "maps-card-name")[0].textContent, "Skraj lasu");
+    await follow(address, circles[0].getAttribute("href"));
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Skraj lasu");
 
-    // Third click: „Wejdź” at the character.
-    await press(buttonLabelled(root, "Wejdź: Ala, mapa Skraj lasu"));
+    // Third click: „Wejdź jako Ala →” in the card.
+    await press(buttonNamed(root, "Wejdź jako Ala →"));
     assert.equal(shownScreen(root), "run");
     assert.equal(clockTextOf(root), "Minuta 0");
     assert.deepEqual(address.entries, [
@@ -5376,18 +5412,17 @@ test("„Wróć do przejścia · {mapa} · minuta {m}” stands on Siedziba, Pos
 });
 
 // D-217: the screens refresh as time passes, so a reading of the clock rewrites the time to the next
-// return in the open explanation of the plaque of Siedziba and of Postać and the resurrection line of
-// the characters in „Kto idzie” of the screen Mapy whenever they show, also while a manual map run
-// waits. Catches the texts refreshed only without a map run, a screen that draws its text at the
-// moment it was built, and a tick that saves.
-test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection line of Mapy while a manual map run waits, and saves nothing", async () => {
+// return in the open explanation of the plaque of Siedziba and of Postać, and the count of uses on the
+// tiles of the card „Wyślij na wyprawę” of the screen Mapy, whenever they show, also while a manual
+// map run waits. Catches the texts refreshed only without a map run, a screen that draws its text at
+// the moment it was built, and a tick that saves.
+test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection on the tiles of Mapy while a manual map run waits, and saves nothing", async () => {
   // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
   // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
-  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour, its minutes rounded up as those of the explanation are."
+  // decision: D-217 "The tile of a character in the card „Wyślij na wyprawę” of the page of a map (D-329) shows, from the character's creation, „wskrzeszenia {u} z {c}” after its state, as „W obozie · wskrzeszenia 3 z 3”, in `text-secondary` while a use is left and in `danger` at zero uses."
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes."
   // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
   const T = 1_760_000_000_000;
-  const warning = " — śmierć zabierze wprawę i wykupione stopnie";
   /** Ala at generation 2 with a paused map run, the first of her team's three spent uses 59 min 30 s away at `T`. */
   const waiting = () => ({
     ...passing(),
@@ -5399,17 +5434,23 @@ test("a clock tick rewrites the open explanation of the plaque of Siedziba and o
   for (const [hash, kind] of [
     ["#/", "plaque"],
     ["#/postac/1", "plaque"],
-    ["#/mapy/forest", "line"],
+    ["#/mapy/forest", "tiles"],
   ]) {
     await onPage(async ({ root }) => {
       let current = T;
       const date = mock.method(Date, "now", () => current);
       try {
         const held = heldClient();
-        await reloadedAt(held, hash, waiting());
+        // On Mapy a second character in the camp stands beside Ala, whose tile takes a pick, so the
+        // danger of zero uses shows on a tile.
+        const game =
+          kind === "tiles"
+            ? createCharacter(waiting(), "Ola").state
+            : waiting();
+        await reloadedAt(held, hash, game);
         assert.ok(returnItem(root), `${hash}: precondition, the map run waits`);
-        // What the case reads at `hash`: the open explanation of the plaque, or the line of the
-        // character in „Kto idzie”, the one element each time.
+        // What the case reads at `hash`: the open explanation of the plaque, or the lines of the
+        // tiles of the card, the same elements each time.
         let read;
         let inDanger;
         let words;
@@ -5428,14 +5469,19 @@ test("a clock tick rewrites the open explanation of the plaque of Siedziba and o
             explained("Następne za 4 godz. 0 min czasu realnego.", false),
           ];
         } else {
-          const [line] = byClass(root, "maps-who-resurrection");
-          assert.ok(shown(line), hash);
-          read = () => line.textContent;
-          inDanger = () => line.classList.contains("danger");
+          const card = sendCardOf(root);
+          const ala = tileLineOf(card, "Ala");
+          const ola = tileLineOf(card, "Ola");
+          assert.ok(shown(ala) && shown(ola), hash);
+          read = () => `${ala.textContent} | ${ola.textContent}`;
+          inDanger = () => byClass(ola, "danger").length === 1;
+          // A tile shows no time to the next return, so it changes at the return alone.
+          const spent =
+            "Przejście: Las · wskrzeszenia 0 z 3 | W obozie · wskrzeszenia 0 z 3";
           words = [
-            `Wskrzeszenie drużyny: użycia 0 z 3, następne za 1 godz. 0 min czasu realnego${warning}`,
-            `Wskrzeszenie drużyny: użycia 0 z 3, następne za 59 min czasu realnego${warning}`,
-            "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
+            spent,
+            spent,
+            "Przejście: Las · wskrzeszenia 1 z 3 | W obozie · wskrzeszenia 1 z 3",
           ];
         }
         assert.equal(read(), words[0], hash);
