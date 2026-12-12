@@ -218,7 +218,10 @@ test("a strip opens at its first waiting map, and a strip where none waits at it
   const lines = stripLines(LAS_START, "computer");
   assert.equal(regionOf(lines, "Las").openAt, "forestPack");
   assert.equal(regionOf(lines, "Zbocze").openAt, "slope");
-  const pustkowie = regionOf(stripLines(PUSTKOWIE_SOLVED, "phone"), "Pustkowie");
+  const pustkowie = regionOf(
+    stripLines(PUSTKOWIE_SOLVED, "phone"),
+    "Pustkowie",
+  );
   assert.equal(pustkowie.openAt, "wasteland3");
 });
 
@@ -317,7 +320,9 @@ test("the solved circles of Pustkowie in the phone layout share its counter and 
   assert.equal(pustkowie.share, 62.5);
   assert.equal(pustkowie.dimmed, false);
   assert.deepEqual(
-    pustkowie.circles.slice(5).map((circle) => [circle.state, circle.condition]),
+    pustkowie.circles
+      .slice(5)
+      .map((circle) => [circle.state, circle.condition]),
     [
       ["padlock", "?"],
       ["padlock", "?"],
