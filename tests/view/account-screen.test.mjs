@@ -2611,8 +2611,8 @@ const ACTS = [
     start: twoPrograms,
     ownActs: true,
     act: async (root) => {
-      // A team that holds a character opens the field with „+ postać” first.
-      const add = buttonNamed(root, "+ postać");
+      // A team that holds a character opens the field with the closed tile „+ nowa postać” first.
+      const add = buttonNamed(root, "+ nowa postać");
       if (add !== undefined) await press(add);
       inputLabelled(root, "Imię nowej postaci").value = "Ola";
       await press(buttonNamed(root, "Załóż"));
@@ -3321,14 +3321,62 @@ function renewing(at, left) {
   };
 }
 
+/**
+ * The plaque of the resurrection on the screen that shows: the button of the explanation kind
+ * (D-44, D-217). Siedziba is built once and hidden while another screen shows, with its own plaque.
+ */
+const plaqueOf = (root) =>
+  tagged(root, "button").find(
+    (button) => button.classList.contains("explain") && shown(button),
+  );
+
+/** The explanation of the plaque while it stands open: it lies over the screen, in the body of the page (D-40). */
+const explanationOf = () =>
+  pageDocument().querySelector('[role="dialog"] .resurrection-explanation');
+
+/** The words of the explanation of the plaque that stand first, and its sentence of a death at zero uses (D-217). */
+const EXPLANATION_LEAD =
+  "Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.";
+const EXPLANATION_DEATH = "Śmierć zabierze wprawę i wykupione stopnie.";
+
+/**
+ * Counts the changes `element` and what stands under it undergo in text and in structure, as the
+ * page's document records them. The observer reports at the next await, so `writes()` settles first
+ * and returns the count since its last call; `stop()` ends the watch.
+ */
+function watchWrites(element) {
+  let recorded = 0;
+  const watcher = new globalThis.window.MutationObserver((records) => {
+    recorded += records.length;
+  });
+  watcher.observe(element, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+    attributes: true,
+  });
+  return {
+    writes: async () => {
+      await settle();
+      const count = recorded;
+      recorded = 0;
+      return count;
+    },
+    stop: () => watcher.disconnect(),
+  };
+}
+
 // D-207, D-217. Catches a headquarters that draws the passing of real time only when the game state
-// changes, one that rewrites a line that did not change, and a tick that makes a new state, which
-// the saver would send. The screen is drawn in React, so the writes of the line are counted as the
-// changes of its text the page's document records, and a tick that changes the text runs in act.
-test("a clock tick rewrites the resurrection line of the headquarters at the clock's moment, writes a line only when it changed, and saves nothing", async () => {
-  // decision: D-217 "Siedziba shows that line once, in the same words and roles, under the heading „Drużyna” and above the cards of the characters while the team holds a character"
-  // decision: D-217 "The screen of a character, and that character in the section „Kto idzie” of the card of a map, show, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour."
-  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
+// changes, an explanation of the plaque that is not rewritten at the clock's moment while it stands
+// open, one that rewrites a text that did not change, a plaque that is built anew at a reading, which
+// would drop the explanation, and a tick that makes a new state, which the saver would send. The screen
+// is drawn in React, so the writes are counted as the changes the page's document records, and a tick
+// that changes the text runs in act.
+test("a clock tick rewrites the time to the next return in the open explanation of the plaque of the resurrection on the headquarters at the clock's moment, writes it only when it changed, and saves nothing", async () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "After the text of the plaque stands the sign „ⓘ”, which says that the plaque can be clicked and which a reader of the screen skips, beside that text and no part of it."
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
+  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes."
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`"
   // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
   await onPage(async ({ root }) => {
@@ -3341,67 +3389,71 @@ test("a clock tick rewrites the resurrection line of the headquarters at the clo
       await held.answer("currentAccount", ACCOUNT);
       // Every use spent, the first 59 min 30 s away at the clock's start: rounded up, one whole hour.
       await held.answer("loadSavedGame", saveOf(renewing(T, 3_570_000), 4));
-      const [line] = byClass(root, "team-resurrection");
-      const warning = " — śmierć zabierze wprawę i wykupione stopnie";
+      const plaque = plaqueOf(root);
       assert.equal(
-        line.textContent,
-        `Wskrzeszenie drużyny: użycia 0 z 3, następne za 1 godz. 0 min czasu realnego${warning}`,
+        plaque.textContent,
+        "♥ Wskrzeszenia 0 z 3 ⓘ",
+        "the plaque holds no time",
       );
-      assert.ok(line.classList.contains("danger"));
+      assert.ok(plaque.classList.contains("danger"));
       const [label] = byClass(root, "team-member-generation");
       assert.equal(label.textContent, "pokolenie 2");
+      assert.equal(explanationOf(), null, "the explanation waits for a click");
 
-      let recorded = 0;
-      const watcher = new globalThis.window.MutationObserver((records) => {
-        recorded += records.length;
-      });
-      watcher.observe(line, {
-        characterData: true,
-        childList: true,
-        subtree: true,
-      });
-      /** The changes of the line's text since the last call; the observer reports them at the next await. */
-      const writes = async () => {
-        await settle();
-        const count = recorded;
-        recorded = 0;
-        return count;
-      };
+      await press(plaque);
+      const explanation = explanationOf();
+      assert.equal(
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 1 godz. 0 min czasu realnego. ${EXPLANATION_DEATH}`,
+      );
+
+      const text = watchWrites(explanation);
+      const face = watchWrites(plaque);
       // 20 s on: 59 min 10 s left is 60 minutes still; the tick writes nothing.
       current = T + 20_000;
       await inAct(() => mock.timers.tick(200));
-      assert.equal(await writes(), 0);
-      // 31 s on: 58 min 59 s left rounds up to 59 minutes.
+      assert.equal(await text.writes(), 0);
+      assert.equal(await face.writes(), 0);
+      // 31 s on: 58 min 59 s left rounds up to 59 minutes; the explanation is rewritten, the plaque not.
       current = T + 31_000;
       await inAct(() => mock.timers.tick(200));
-      assert.equal(await writes(), 1);
+      assert.equal(await text.writes(), 1);
+      assert.equal(await face.writes(), 0);
+      assert.equal(explanationOf(), explanation, "the very same element");
       assert.equal(
-        line.textContent,
-        `Wskrzeszenie drużyny: użycia 0 z 3, następne za 59 min czasu realnego${warning}`,
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 59 min czasu realnego. ${EXPLANATION_DEATH}`,
       );
       await inAct(() => mock.timers.tick(200));
       assert.equal(
-        await writes(),
+        await text.writes(),
         0,
         "a tick in the same minute writes nothing",
       );
-      // At the moment the first use returns the line shows one use, within one tick, loses `danger`,
-      // and counts the next return four hours on.
+      // At the moment the first use returns the plaque shows one use, within one tick, loses `danger`,
+      // and the explanation counts the next return four hours on and drops the sentence of a death.
       current = T + 3_570_000;
       await inAct(() => mock.timers.tick(200));
+      assert.equal(plaqueOf(root), plaque, "the very same plaque");
+      assert.equal(plaque.textContent, "♥ Wskrzeszenia 1 z 3 ⓘ");
+      assert.ok(!plaque.classList.contains("danger"));
+      assert.equal(plaque.getAttribute("aria-expanded"), "true");
+      assert.equal(explanationOf(), explanation, "the very same element");
       assert.equal(
-        line.textContent,
-        "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 4 godz. 0 min czasu realnego.`,
       );
-      assert.ok(!line.classList.contains("danger"));
-      assert.equal(await writes(), 1);
+      assert.ok((await text.writes()) > 0);
+      assert.ok((await face.writes()) > 0);
       // Eight hours after it the other two have returned: the stock is full and no return is named.
       current = T + 3_570_000 + 2 * 14_400_000;
       await inAct(() => mock.timers.tick(200));
-      assert.equal(line.textContent, "Wskrzeszenie drużyny: użycia 3 z 3");
-      assert.ok(!line.classList.contains("danger"));
-      assert.equal(await writes(), 1);
-      watcher.disconnect();
+      assert.equal(plaque.textContent, "♥ Wskrzeszenia 3 z 3 ⓘ");
+      assert.ok(!plaque.classList.contains("danger"));
+      assert.equal(explanation.textContent, EXPLANATION_LEAD);
+      assert.ok((await text.writes()) > 0);
+      text.stop();
+      face.stop();
 
       // Nothing was saved: the ticks made no new state, and the saver's own check finds none.
       mock.timers.tick(60_000);
@@ -4554,7 +4606,8 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
 });
 
 // D-280, D-330. Catches a way from Siedziba to the first
-// map run that takes more than three clicks, a first click that is no item of the bar, a row of the
+// map run that takes more than three clicks, a first click that is no item of the bar (it may also be
+// the main button „Wybierz mapę →” of the card of a character at the camp), a row of the
 // list that leads elsewhere than to its map, and „Wejdź” that does not send the one character with
 // the program its list shows. A click on a link is the address changing, which the case makes with
 // `follow` on the address the link itself holds.
@@ -4577,8 +4630,8 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
             shown(button) && !button.closest(".tabs, .headquarters-credits"),
         )
         .map((button) => button.textContent),
-      ["+ postać"],
-      "no button of Siedziba leads to the maps or sends",
+      ["♥ Wskrzeszenia 3 z 3 ⓘ", "+ nowa postać"],
+      "no button of Siedziba leads to the maps or sends: the plaque of the resurrection and the closed tile of a new character are all",
     );
 
     // First click: the item „Mapy” of the bar.
@@ -5322,14 +5375,16 @@ test("„Wróć do przejścia · {mapa} · minuta {m}” stands on Siedziba, Pos
   });
 });
 
-// D-217: the screens refresh as time passes, so a reading of the clock rewrites the resurrection
-// lines of Siedziba, of Postać and of the characters in „Kto idzie” of the screen Mapy whenever they
-// show, also while a manual map run waits. Catches the lines refreshed only without a map run, a
-// screen that draws its line at the moment it was built, and a tick that saves.
-test("a clock tick rewrites the resurrection line of Siedziba, of Postać and of Mapy while a manual map run waits, and saves nothing", async () => {
-  // decision: D-217 "Siedziba shows that line once, in the same words and roles, under the heading „Drużyna” and above the cards of the characters while the team holds a character"
-  // decision: D-217 "The screen of a character, and that character in the section „Kto idzie” of the card of a map, show, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour."
-  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
+// D-217: the screens refresh as time passes, so a reading of the clock rewrites the time to the next
+// return in the open explanation of the plaque of Siedziba and of Postać and the resurrection line of
+// the characters in „Kto idzie” of the screen Mapy whenever they show, also while a manual map run
+// waits. Catches the texts refreshed only without a map run, a screen that draws its text at the
+// moment it was built, and a tick that saves.
+test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection line of Mapy while a manual map run waits, and saves nothing", async () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
+  // decision: D-217 "A character in the section „Kto idzie” of the card of a map shows, from its creation, „Wskrzeszenie drużyny: użycia {u} z {c}” in `text-secondary` while the stock of uses is full, „Wskrzeszenie drużyny: użycia {u} z {c}, następne za {g} godz. {m} min czasu realnego” in `text-secondary` while the stock is not full and a use is left, and „Wskrzeszenie drużyny: użycia 0 z {c}, następne za {g} godz. {m} min czasu realnego — śmierć zabierze wprawę i wykupione stopnie” in `danger` at zero uses, the count {c} coming from the balance data and the time reading „następne za {m} min czasu realnego” below one hour, its minutes rounded up as those of the explanation are."
+  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes."
   // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
   const T = 1_760_000_000_000;
   const warning = " — śmierć zabierze wprawę i wykupione stopnie";
@@ -5338,10 +5393,13 @@ test("a clock tick rewrites the resurrection line of Siedziba, of Postać and of
     ...passing(),
     team: renewing(T, 3_570_000).team,
   });
-  for (const [hash, lineClass] of [
-    ["#/", "team-resurrection"],
-    ["#/postac/1", "character-screen-resurrection"],
-    ["#/mapy/forest", "maps-who-resurrection"],
+  /** The explanation of the plaque at the three moments of the case: 59 min 30 s, 58 min 59 s and the first return. */
+  const explained = (next, death) =>
+    `${EXPLANATION_LEAD} ${next}${death ? ` ${EXPLANATION_DEATH}` : ""}`;
+  for (const [hash, kind] of [
+    ["#/", "plaque"],
+    ["#/postac/1", "plaque"],
+    ["#/mapy/forest", "line"],
   ]) {
     await onPage(async ({ root }) => {
       let current = T;
@@ -5350,28 +5408,45 @@ test("a clock tick rewrites the resurrection line of Siedziba, of Postać and of
         const held = heldClient();
         await reloadedAt(held, hash, waiting());
         assert.ok(returnItem(root), `${hash}: precondition, the map run waits`);
-        const [line] = byClass(root, lineClass);
-        assert.ok(shown(line), hash);
-        assert.equal(
-          line.textContent,
-          `Wskrzeszenie drużyny: użycia 0 z 3, następne za 1 godz. 0 min czasu realnego${warning}`,
-          hash,
-        );
+        // What the case reads at `hash`: the open explanation of the plaque, or the line of the
+        // character in „Kto idzie”, the one element each time.
+        let read;
+        let inDanger;
+        let words;
+        if (kind === "plaque") {
+          const plaque = plaqueOf(root);
+          assert.ok(shown(plaque), hash);
+          assert.equal(plaque.textContent, "♥ Wskrzeszenia 0 z 3 ⓘ", hash);
+          assert.ok(plaque.classList.contains("danger"), hash);
+          await press(plaque);
+          const explanation = explanationOf();
+          read = () => explanation.textContent;
+          inDanger = () => plaque.classList.contains("danger");
+          words = [
+            explained("Następne za 1 godz. 0 min czasu realnego.", true),
+            explained("Następne za 59 min czasu realnego.", true),
+            explained("Następne za 4 godz. 0 min czasu realnego.", false),
+          ];
+        } else {
+          const [line] = byClass(root, "maps-who-resurrection");
+          assert.ok(shown(line), hash);
+          read = () => line.textContent;
+          inDanger = () => line.classList.contains("danger");
+          words = [
+            `Wskrzeszenie drużyny: użycia 0 z 3, następne za 1 godz. 0 min czasu realnego${warning}`,
+            `Wskrzeszenie drużyny: użycia 0 z 3, następne za 59 min czasu realnego${warning}`,
+            "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
+          ];
+        }
+        assert.equal(read(), words[0], hash);
+        assert.ok(inDanger(), hash);
         current = T + 31_000;
         await inAct(() => mock.timers.tick(200));
-        assert.equal(
-          line.textContent,
-          `Wskrzeszenie drużyny: użycia 0 z 3, następne za 59 min czasu realnego${warning}`,
-          hash,
-        );
+        assert.equal(read(), words[1], hash);
         current = T + 3_570_000;
         await inAct(() => mock.timers.tick(200));
-        assert.equal(
-          line.textContent,
-          "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
-          hash,
-        );
-        assert.ok(!line.classList.contains("danger"), hash);
+        assert.equal(read(), words[2], hash);
+        assert.ok(!inDanger(), hash);
         await inAct(() => mock.timers.tick(60_000));
         assert.deepEqual(waitingCalls(held), [], `${hash}: nothing is saved`);
       } finally {
