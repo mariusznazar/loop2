@@ -417,22 +417,22 @@
  * {próg}” or „najwyższy” in `text-secondary`, and „{k} pkt” in `text-strong`. The bar has a darker track
  * and a light fill, as the bar of an unmet requirement in the header of a map run: the track in
  * `text-disabled`, which stands out from the `panel` of the area where `highlight` can hardly be seen,
- * and the fill in `text` (D-40). Its thickness is `--bar-width` doubled, as the bar over the mage's head,
- * and its length a layout dimension (D-43); the fill is as long as the share TypeScript gives in
- * `--share`. Rows stand apart by a thin line in `divider`, and a click anywhere on a row opens
- * or folds its tree; the row, of the class `collapser-row`, takes the pointer's cursor and
- * `highlight` (styles.css).
+ * and the fill in `text` (D-40). Its thickness is `--bar-width` tripled, 6 px, as the bar of the mockup
+ * and twice the bar of the header of a map run (D-40), with the corners of `--radius-tree-bar`, and its
+ * length a layout dimension (D-43); the fill is as long as the share TypeScript gives in `--share`.
+ * Each row stands with 12 px above and below its content and a thin line in `divider` under it, and a
+ * click anywhere on a row opens or folds its tree; the row, of the class `collapser-row`, takes the
+ * pointer's cursor and `highlight` (styles.css).
  */
-.character-screen-tree {
-  border-top: var(--frame-width) solid var(--divider);
-}
-
 .character-tree-row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 6em minmax(4em, 10em) 6em 4em;
+  grid-template-columns:
+    36px minmax(160px, 1.4fr) auto minmax(120px, 1fr)
+    auto auto;
   align-items: center;
-  gap: var(--space-s) var(--space-m);
-  padding: var(--space-xs) 0;
+  gap: var(--tree-gap);
+  padding: var(--space-m) 0;
+  border-bottom: var(--frame-width) solid var(--divider);
 }
 
 .character-tree-name {
@@ -459,7 +459,9 @@
 
 .character-tree-bar {
   display: block;
-  height: calc(var(--bar-width) * 2);
+  height: calc(var(--bar-width) * 3);
+  border-radius: var(--radius-tree-bar);
+  overflow: hidden;
   background-color: var(--text-disabled);
 }
 
@@ -487,7 +489,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
-  padding: var(--space-xs) 0 var(--space-m) var(--space-xl);
+  padding: var(--space-xs) 0 var(--space-m) var(--tree-indent);
 }
 
 .character-tier-heading {
@@ -580,20 +582,20 @@
 /*
  * The phone layout of the row of a tree (D-396, D-199; styleguide rules "Nothing scrolls to the side in the
  * phone layout, and no text crosses its frame" and "Everything is done by touch, and every control holds the
- * touch target"): the six columns of the computer layout are wider than the area, 318 px at a page area
- * 360 px wide, so the row takes two lines. The first line holds the collapser, the name with „+{n} pkt czeka w
- * pętli” and „{k} pkt”; the second holds „poziom {p}”, the bar of practice and „{wprawa} / {próg}” under
- * the name, the bar taking what the two texts leave. The collapser stands at the left of the two lines,
- * the row holding its touch target (the shared rule of `.collapser-row`), and each cell of the row stays what it is above: the same texts, the same
- * roles, the same bar. The area names are of this rule alone.
+ * touch target"): the six columns of the computer layout do not fit the area, so the row takes three: the
+ * collapser of 36 px at the left, and the name with „+{n} pkt czeka w pętli” beside it, the bar of practice
+ * under the name across the two last columns. The level, the numbers of the practice and the points stand
+ * in the computer layout alone. The collapser stands at the left, its row holding its touch target (the
+ * shared rule of `.collapser-row`), and each cell that stays keeps its text, role and bar. The area names
+ * are of this rule alone.
  */
 @media (width < 1280px) {
   .character-tree-row {
-    grid-template-columns: auto auto minmax(4em, 1fr) auto;
+    grid-template-columns: 36px 1fr auto;
     grid-template-areas:
-      "collapser name name points"
-      "collapser level bar amount";
-    gap: var(--space-xs) var(--space-s);
+      "collapser name name"
+      "collapser bar bar";
+    gap: var(--space-xs) var(--tree-gap);
   }
 
   .character-tree-row > .button {
@@ -604,25 +606,20 @@
     grid-area: name;
   }
 
-  .character-tree-level {
-    grid-area: level;
+  /* The phone layout leaves out the level, the numbers of the practice and the points (D-199). */
+  .character-tree-level,
+  .character-tree-amount,
+  .character-tree-points {
+    display: none;
   }
 
   .character-tree-bar {
     grid-area: bar;
   }
 
-  .character-tree-amount {
-    grid-area: amount;
-  }
-
-  .character-tree-points {
-    grid-area: points;
-  }
-
-  /* The tiles of a tier stand one under another (D-199). */
+  /* The tiles of a tier stand one under another, and the branches stand with no indent (D-199). */
   .character-branches {
-    padding-left: var(--space-m);
+    padding-left: 0;
   }
 
   .character-tier-tiles {

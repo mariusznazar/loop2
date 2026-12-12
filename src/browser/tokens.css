@@ -145,6 +145,7 @@
   --shadow-end-window: 0 12px 40px rgba(0, 0, 0, 0.6); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 151 and samouczek.html line 178, the window of the tutorial, which question Q7 of the task wyglad-wspolny (part 2, way a), 2026-12-11, gives the end-of-run window, which no mockup draws: its shadow */
   --radius-window: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/program.html line 83 (`.ed`): the window of a rule and the window of a rule group */
   --radius-item-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the corners of an item tile of the chest */
+  --radius-tree-bar: 3px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 89 (`.bar`, `border-radius:3px`): the corners of the bar of practice of a tree */
   --radius-chest-bar: 3px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 122 (`.cap`, `border-radius:3px`): the corners of the bar of how full the chest is */
   --radius-picture: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 63–64 (`.big-mage`): the corners of the picture in the header card of the screen Postać */
   --radius-character-card: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 97 (`.s-wiekszy .char`, `border-radius:8px`): the corners of the card of a character on Siedziba */
@@ -176,6 +177,8 @@
   --space-l: 16px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
   --space-xl: 24px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px, its step 24 px included */
   --space-2xl: 32px; /* Source: Mariusz's choice, 2026-10-20: the spacing scale 2, 4, 8, 12, 16, 24, 32 px */
+  --tree-gap: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 86 (`.tree .hd`, `gap:14px`): the space between the cells of the row of a tree, off the spacing scale */
+  --tree-indent: 38px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 92 (`.tree .body`, `padding-left:38px`): the indent of the branches of an open tree from the left edge of the tab, off the spacing scale */
 
   /* Lines */
   --frame-width: 1px; /* Source: Mariusz's choice, 2026-10-20: frames 1 px */
