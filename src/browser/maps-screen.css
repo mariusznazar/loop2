@@ -20,6 +20,8 @@
  */
 .screen.maps-screen {
   grid-template-columns: minmax(0, 1fr);
+  /* „← Mapy” holds its own margins over the page of a map, as „← Siedziba” does on the screen Postać, so the screen adds no gap between them. */
+  row-gap: 0;
 }
 
 .maps-catalog {
@@ -112,9 +114,10 @@
 
 /*
  * „← Mapy” at the top of the page of a map, above its page (D-325): a link that stands by itself, its text in
- * `text-secondary` with no underline, in the middle of its least height, `--back-link-height`, as „← Siedziba”
- * stands on the screen Postać, and under the pointer on `highlight` with the role of its text kept; the focus is
- * the one :focus-visible rule of styles.css.
+ * `text-secondary` with no underline, in the middle of its least height, `--back-link-height`, with the margins
+ * of the mockup over and under it (`mapy.html` line 35), as „← Siedziba” stands on the screen Postać, and under
+ * the pointer on `highlight` with the role of its text kept; the focus is the one :focus-visible rule of
+ * styles.css.
  */
 .maps-back {
   box-sizing: border-box;
@@ -123,6 +126,7 @@
   align-self: start;
   justify-self: start;
   min-height: var(--back-link-height);
+  margin: var(--space-xs) 0;
   padding: 0 var(--space-xs);
   color: var(--text-secondary);
   text-decoration: none;
@@ -369,25 +373,27 @@
 
 /*
  * A part of the page is a card (styles.css, `.card`) whose heading is the heading of a section. „Cel” holds
- * the short sentence of the map's data in `text`, a bar for each requirement — its name and „0 / {required}”
- * in `text` beside a track in `highlight`, which stands empty since the page knows no map run — the row of
- * the pieces to hold, with the item's icon in the colour of its words and the sentence of the same minute in
- * `text-secondary` under it, and the sentence of the solving condition in `text-secondary` at the size of a
- * detail. The bars share the column of their words, so the tracks begin on one line.
+ * the short sentence of the map's data in `text` at the size of a name, as the mockup draws it (`mapy.html`
+ * line 310), a bar for each requirement — its name and „0 / {required}” in `text` at the size of a detail beside
+ * a track in `highlight`, which stands empty since the page knows no map run — the row of the pieces to hold,
+ * with the item's icon in the colour of its words and the sentence of the same minute in `text-secondary`
+ * under it, and the sentence of the solving condition in `text-secondary` at the size of a detail. The bars
+ * share the column of their words, so the tracks begin on one line, and each row takes the space the mockup
+ * draws over and under a row.
  */
 .map-page-part p {
   margin: 0;
 }
 
 .map-page-goal {
-  margin-bottom: var(--space-m);
+  font-size: var(--font-size-heading);
   color: var(--text);
 }
 
 .map-page-bars {
   display: grid;
   grid-template-columns: fit-content(50%) minmax(0, 1fr);
-  gap: var(--space-s) var(--space-m);
+  column-gap: var(--space-m);
   align-items: center;
   list-style: none;
   margin: 0;
@@ -399,10 +405,12 @@
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
   align-items: center;
+  padding-block: var(--map-row-padding-block);
 }
 
 .map-page-bar-words {
   min-width: var(--requirement-label-width);
+  font-size: var(--font-size-detail);
   color: var(--text);
 }
 
@@ -413,6 +421,7 @@
 .map-page-bar-track {
   display: block;
   height: var(--requirement-bar-height);
+  border-radius: var(--requirement-bar-radius);
   background-color: var(--highlight);
 }
 
@@ -479,7 +488,7 @@
 }
 
 .map-page-entry {
-  padding-bottom: var(--space-xs);
+  padding-block: var(--map-row-padding-block);
 }
 
 .map-page-attacker .map-page-entry-name {
@@ -588,7 +597,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--map-field-gap);
   width: 100%;
   max-width: 100%;
 }
@@ -605,7 +614,9 @@
   min-width: 0;
 }
 
+/* The name of the list, small as the mockup draws it (`mapy.html` line 327, `.muted.small`). */
 .send-card-program-label {
+  font-size: var(--font-size-label);
   color: var(--text-label);
 }
 
@@ -891,7 +902,7 @@
 .region-strips {
   display: flex;
   flex-direction: column;
-  gap: var(--space-l);
+  gap: var(--map-region-gap);
 }
 
 .region-head {
