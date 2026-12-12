@@ -5323,6 +5323,11 @@ whose licence asks for a credit, the game takes the pack LPC Wolf under its lice
 bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its
 licence CC BY 4.0 and credits, and the character of the scene is the mage of Pixel Crawler.
 
+The picture of each region, which stands on the strip of the region on the screen Mapy and at the
+top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack
+Pixel Crawler, every pixel of them unchanged, kept in `assets/sprites/` as the other sprites are, so
+that the regions differ by their pictures, and the picture of Pustkowie stands on dry ground.
+
 CSS may draw in the scene layers, such as the tint of its light,
 the cold layer of a death of cold and the frost, and specks, and the frost and the specks are squares of one pixel of the scene on its
 grid in colours of the palettes of the packs, while the colours of the tint layer and of the cold layer have their source in
@@ -5411,7 +5416,19 @@ the scene stands on: Pixel Crawler holds a chest with fittings in the same style
 sheet as the trees were, the clearing is composed of the same pictures as the forest, and the pack asks for no
 credit of a game with no saxophone solo, so the game's credits stay as they are. The chest is one picture because how much it holds is said by
 the heading of the chest's section, not by the picture; accepted with it: one more cut from the pack's sheet.
-*Rejected:* for the chest of the picture band: an icon of game-icons.net drawn by a mask, as the icons over the mage's
+The pictures of the regions are composed from the pack the scene and the picture band already stand
+on, so no licence and no line of the credits comes with them, and each region has a picture of its
+own, as the mockup of the screen Mapy gives each region another, so that the regions read as
+different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
+more than what stands on snow. Accepted with it: snow in the scene of each map, the cold maps of
+Pustkowie included, is a matter of the scene and not of the picture of its region.
+*Rejected:* for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
+brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
+of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter of
+the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
+Zbocze and Pustkowie look like the same forest in another hue, with no rocks and no dead trees; one
+picture of the forest of the scene, unchanged, for every region — the regions do not differ by their
+pictures, while the mockup gives each region another; for the chest of the picture band: an icon of game-icons.net drawn by a mask, as the icons over the mage's
 head are — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in
 the scene, and a new row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond 3.0 for the wolf, whose
 terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and few readers know the name; GPL 2.0 and GPL 3.0 —
@@ -11493,7 +11510,7 @@ The tab picked and the text typed live while the screen Mapy stands, under eithe
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-280 · derives from D-440
-- **Verification:** tests: the catalog under `#/mapy` with its title, its search and its three tabs, „Krainy” standing first with every region of the data in its order, its counter of the solved maps over all its maps in the data, its bar and its strip, the lists of „Co daje” and „Postęp” with an empty place with no name in „Postęp” for each map not yet opened, the search keeping the rows it finds and dimming in „Krainy” each circle it does not find, with the sentence of nothing found, the page of a map under `#/mapy/{map}` in place of the catalog with „← Mapy” leading back, the number of D-440 in the row and on the page of a map whose data name a creature for it, and the tab and the text typed living under both addresses and ending with the screen.
+- **Verification:** invariants: design-token-contrast. tests: the catalog under `#/mapy` with its title, its search and its three tabs, „Krainy” standing first with every region of the data in its order, its counter of the solved maps over all its maps in the data, its bar and its strip, the lists of „Co daje” and „Postęp” with an empty place with no name in „Postęp” for each map not yet opened, the search keeping the rows it finds and dimming in „Krainy” each circle it does not find, with the sentence of nothing found, the page of a map under `#/mapy/{map}` in place of the catalog with „← Mapy” leading back, the number of D-440 in the row and on the page of a map whose data name a creature for it, and the tab and the text typed living under both addresses and ending with the screen.
 - **Origin:** none
 
 *Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
