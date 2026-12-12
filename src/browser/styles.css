@@ -886,11 +886,12 @@ a.button {
  * background `highlight` and framed in `control-border`, which opens an explanation. Its text is at the
  * small size, followed by the sign „ⓘ” that a reader of the screen skips; it stays as it is under the
  * pointer and while its explanation stands open (D-40). Its text is `text`, and `danger` where the
- * screen marks it. The computer layout gives it the small height; the phone layout the touch target,
- * 48 px, which the block `@media (width < 1280px)` below holds.
+ * screen marks it. The computer layout gives it no least height, so it is as high as its text and
+ * padding (the mockup's 32 px stands in its phone layout only); the phone layout holds the touch target,
+ * 48 px, in the block `@media (width < 1280px)` below.
  */
 .button.explain {
-  min-height: var(--control-height-small);
+  min-height: 0;
   padding: var(--explain-padding-block) var(--explain-padding-inline);
   border-radius: var(--radius-pill);
   background: var(--highlight);

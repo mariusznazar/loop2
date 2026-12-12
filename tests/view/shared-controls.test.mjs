@@ -3869,7 +3869,8 @@ test("the stylesheets draw the explanation button as a pill of padding 2 px and 
     assert.equal(resolved(document, plaque, ["color"]), "var(--text)");
     assert.equal(
       resolved(document, plaque, ["min-height"]),
-      "var(--control-height-small)",
+      "0px",
+      "no least height in the computer layout: the mockup's 32 px stands in the phone layout only",
     );
     assert.equal(
       resolved(document, plaque, ["min-height"], [PHONE]),
