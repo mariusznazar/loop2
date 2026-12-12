@@ -3214,8 +3214,8 @@ test("a change of the chest redraws the chest alone: the rows of Siedziba and th
     const who = whoOf(root, "Ala");
     const list = listLabelled(who, "Program: Ala");
     const chestText = () =>
-      childrenOf(byClass(root, "chest-list")[0]).map(
-        (item) => item.textContent,
+      childrenOf(byClass(root, "chest-grid")[0]).map((item) =>
+        item.firstElementChild.getAttribute("aria-label"),
       );
     // The counter under the name of the tab „Skrzynka”, which follows the chest (D-184).
     const counter = () =>

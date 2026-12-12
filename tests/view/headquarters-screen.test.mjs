@@ -10,6 +10,7 @@ import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
 } from "../../dist/browser/sim/data/archetypes.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SCENE_MAGES } from "../../dist/browser/sim/data/scene.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
@@ -68,6 +69,27 @@ const withChest = (state, pieces) => ({
   ...state,
   team: { ...state.team, chest: { pieces } },
 });
+
+/** `state` with the counts of the chest and the pieces of the kinds kept piece by piece it keeps beside them. */
+const withPieces = (state, pieces, chestPieces) => ({
+  ...state,
+  team: { ...state.team, chest: { pieces }, chestPieces },
+});
+
+// Two clubs made apart: the first has borne 6 of its 22 blows and deals 14 damage, the second is whole,
+// 18 blows, 9 damage (D-467, D-471).
+const FIRST_CLUB = {
+  kind: "club",
+  numbers: { damage: 14, blows: 22 },
+  wear: 6,
+};
+const SECOND_CLUB = {
+  kind: "club",
+  numbers: { damage: 9, blows: 18 },
+  wear: 0,
+};
+const FIRST_CLUB_WORDS = "Tłuk — 16/22 ciosów, 14 obrażeń";
+const SECOND_CLUB_WORDS = "Tłuk — 18/18 ciosów, 9 obrażeń";
 
 const LOOP = {
   runNumber: 3,
@@ -157,6 +179,19 @@ const inOrder = (first, second) =>
 /** The window „Autorzy grafiki” or its sheet, which lie over the screen in the body of the page. */
 const creditsBlock = (document) =>
   document.querySelector(".over-screen.credits-window");
+/** The tiles of the chest, in the card of the tab „Skrzynka”. */
+const chestTiles = (root) => all(chestPanel(root), ".chest-grid > li > button");
+/** The tile of the chest that a reader of the screen hears as `label`. */
+const tileLabelled = (root, label) =>
+  chestTiles(root).find((tile) => tile.getAttribute("aria-label") === label);
+/** The details of an item or of a piece: the block over the screen that holds their content, or undefined. */
+const detailsBlock = (document) =>
+  all(document, ".over-screen").find(
+    (block) => block.querySelector(".item-details") !== null,
+  );
+/** Which tiles of the chest stand framed as the ones whose details are open. */
+const openTiles = (root) =>
+  chestTiles(root).map((tile) => tile.getAttribute("aria-expanded"));
 
 const COMPUTER = 1400;
 const PHONE = 800;
@@ -656,31 +691,545 @@ test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile 
   });
 });
 
-// Catches a chest counted by kinds, a list that does not follow the data's order of items, and an empty
-// chest with no sentence in the tab, or one that keeps a heading with its counter (D-184).
-test("the tab „Skrzynka” holds today's list in the order of the items, and an empty chest says so under „0 / 60”, with no heading in the tab", async () => {
-  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
+// --- the tab „Skrzynka” ------------------------------------------------------------------------
+
+// Catches a chest drawn as a list of lines, a counted item that stands as more than one tile, a piece
+// that takes a count in its corner or merges with an equal piece, tiles out of the order of the data, an
+// empty tile after the last one, and a heading or an empty note left in a tab that holds items.
+test("the tab „Skrzynka” holds a grid of tiles, one for each counted item and each piece, in the order of the data, a count in the corner of a counted one alone, and no empty tile", async () => {
+  // decision: D-503 "The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest."
+  // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   await withPage(async (page) => {
+    const state = withPieces(teamOf(1), { stick: 5, moss: 2, club: 2 }, [
+      FIRST_CLUB,
+      SECOND_CLUB,
+    ]);
+    await mount(page, propsOf(state));
+    const tiles = chestTiles(page.root);
+    assert.deepEqual(
+      tiles.map((tile) => tile.getAttribute("aria-label")),
+      ["patyk: 5", "mech: 2", FIRST_CLUB_WORDS, SECOND_CLUB_WORDS],
+    );
+    assert.deepEqual(
+      tiles.map((tile) => tile.getAttribute("title")),
+      ["Patyk", "Mech", FIRST_CLUB_WORDS, SECOND_CLUB_WORDS],
+    );
+    assert.deepEqual(
+      tiles.map((tile) => text(tile, ".item-count") ?? null),
+      ["5", "2", null, null],
+    );
+    assert.deepEqual(
+      tiles.map((tile) =>
+        tile.querySelector(".icon-mask").style.getPropertyValue("--icon"),
+      ),
+      [
+        'url("/icons/wood-stick.svg")',
+        'url("/icons/fern.svg")',
+        'url("/icons/wood-club.svg")',
+        'url("/icons/wood-club.svg")',
+      ],
+    );
+    assert.ok(
+      tiles.every((tile) => tile.matches("button.item-tile")),
+      "each tile is the shared control of its kind",
+    );
+    assert.equal(
+      all(chestPanel(page.root), ".chest-grid > li").length,
+      4,
+      "no tile without an item",
+    );
+    assert.equal(all(chestPanel(page.root), "h2, h3").length, 0);
+    assert.equal(
+      chestPanel(page.root).querySelector(".chest-list, .headquarters-empty"),
+      null,
+    );
+  });
+});
+
+// Catches a bar that counts the counted items alone, that is drawn for a reader of the screen, that
+// takes a least width, whose fill is not in `accent` or whose track is not in `highlight` with its 6 px and
+// its radius, and one that stands under the grid.
+test("the bar at the top of the tab shows the pieces of all items over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
     const state = teamOf(1);
     const { screen } = await mount(
       page,
-      propsOf(withChest(state, { moss: 2, stick: 5 })),
+      propsOf(
+        withPieces(state, { stick: 4, club: 2 }, [FIRST_CLUB, SECOND_CLUB]),
+      ),
     );
-    const chest = () => chestPanel(page.root);
-    assert.equal(counterOf(page.root, "Skrzynka"), "7 / 60");
-    assert.deepEqual(
-      all(chest(), ".chest-list li").map((item) => item.textContent),
-      ["patyk: 5", "mech: 2"],
-    );
-    assert.equal(chest().querySelector(".headquarters-empty"), null);
-    assert.equal(all(chest(), "h2, h3").length, 0, "no heading in the tab");
+    const card = () => chestPanel(page.root);
+    const bar = () => card().querySelector(".chest-bar");
+    const fill = () => card().querySelector(".chest-bar-fill");
+    const share = () => fill().style.getPropertyValue("--share");
+    assert.equal(counterOf(page.root, "Skrzynka"), "6 / 60");
+    assert.equal(bar().getAttribute("aria-hidden"), "true");
+    assert.equal(share(), "0.1", "6 pieces of 60: the clubs count once");
+    assert.ok(inOrder(bar(), chestTiles(page.root)[0]), "over the grid");
+    assert.equal(card().firstElementChild, bar(), "the first thing of the tab");
 
-    await inAct(() => screen.update(propsOf(withChest(state, {}))));
+    await inAct(() =>
+      screen.update(propsOf(withPieces(state, { stick: 12 }, []))),
+    );
+    assert.equal(share(), "0.2", "12 of 60");
+    await inAct(() =>
+      screen.update(propsOf(withPieces(state, { stick: 1 }, []))),
+    );
+    assert.equal(Number(share()), 1 / 60, "no least width");
+    await inAct(() =>
+      screen.update(propsOf(withPieces(state, { stick: 60 }, []))),
+    );
+    assert.equal(share(), "1");
+
+    const declared = (element, ...properties) =>
+      lastDeclared(page.document, element, ...properties);
+    assert.equal(declared(bar(), "height"), "var(--chest-bar-height)");
+    assert.equal(declared(bar(), "border-radius"), "var(--radius-chest-bar)");
+    assert.equal(
+      declared(bar(), "background-color", "background"),
+      "var(--highlight)",
+    );
+    assert.equal(declared(bar(), "overflow"), "hidden");
+    assert.equal(
+      declared(fill(), "background-color", "background"),
+      "var(--accent)",
+    );
+    assert.equal(declared(fill(), "width"), "calc(var(--share) * 100%)");
+    assert.equal(declared(fill(), "min-width"), null, "no least width");
+  });
+});
+
+// Catches an empty chest with no sentence, a sentence in another role, a grid or a fill left in a chest
+// with nothing in it, and a sentence that does not go once an item comes.
+test("an empty chest stands as the track of the bar alone over „Skrzynka jest pusta.” in text-secondary, with no grid, and the items bring the grid back", async () => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
+  // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const state = teamOf(1);
+    const { screen } = await mount(page, propsOf(withChest(state, {})));
+    const card = () => chestPanel(page.root);
     assert.equal(counterOf(page.root, "Skrzynka"), "0 / 60");
-    assert.equal(text(chest(), ".headquarters-empty"), "Skrzynka jest pusta.");
-    assert.equal(chest().querySelector(".chest-list"), null);
-    assert.equal(all(chest(), "h2, h3").length, 0);
+    const bar = card().querySelector(".chest-bar");
+    assert.ok(bar, "the track stands");
+    assert.equal(card().querySelector(".chest-bar-fill"), null, "no fill");
+    const sentence = card().querySelector(".headquarters-empty");
+    assert.equal(sentence.textContent, "Skrzynka jest pusta.");
+    assert.ok(inOrder(bar, sentence), "under the track");
+    assert.equal(
+      lastDeclared(page.document, sentence, "color"),
+      "var(--text-secondary)",
+    );
+    assert.equal(card().querySelector(".chest-grid"), null);
+    assert.equal(all(card(), "h2, h3").length, 0);
+
+    await inAct(() => screen.update(propsOf(withChest(state, { stick: 2 }))));
+    assert.equal(card().querySelector(".headquarters-empty"), null);
+    assert.equal(chestTiles(page.root).length, 1);
+    assert.ok(card().querySelector(".chest-bar-fill"));
+  });
+});
+
+// Catches a grid left at the five columns of the mockup or with a count of columns of its own in the
+// computer layout, a gap other than 6 px, and a phone layout whose columns do not stretch to the row, which
+// would leave the tiles rectangular or fixed at five. jsdom lays nothing out, so the case reads the rules
+// that do it; the layout is the walk's (styleguide rule "A change is checked in both layouts").
+test("the grid stands in columns of the width of a tile, as many as fit, 6 px apart, and in the phone layout in columns of at least that width stretched to the row", async () => {
+  // decision: D-503 "The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(withChest(teamOf(1), { stick: 3 })));
+    const grid = chestPanel(page.root).querySelector(".chest-grid");
+    const declared = (...properties) =>
+      lastDeclared(page.document, grid, ...properties);
+    assert.equal(declared("display"), "grid");
+    assert.equal(
+      declared("grid-template-columns"),
+      "repeat(auto-fill, var(--item-tile-size))",
+    );
+    assert.equal(declared("gap"), "var(--item-grid-gap)");
+    assert.equal(declared("list-style"), "none");
+    const phone = phoneRules(page.document)
+      .filter((rule) => grid.matches(rule.selectorText))
+      .map((rule) => rule.style.getPropertyValue("grid-template-columns"))
+      .findLast((value) => value !== "");
+    assert.equal(
+      phone.replace(/\s+/g, ""),
+      "repeat(auto-fill,minmax(var(--item-tile-size),1fr))",
+    );
+  });
+});
+
+// Catches a tile that opens nothing, details beside no tile or under the screen, details that miss the
+// icon, the name, the count, the description, the numbers of a piece or „✕”, a count of „1” at a piece
+// of two, a tile not framed while its details stand, and a click that takes the focus off the tile.
+test("a click on a tile opens its details in a window over the screen beside it with the icon, the name, how many of it the chest holds, the description and „✕”, the tile framed meanwhile and the focus on it", async () => {
+  // decision: D-503 "A tile is a button that gives the name of its item under the pointer and opens its details at a click or a touch, in a window beside the tile in the computer layout and in a sheet that slides in from the bottom of the screen in the phone layout (D-396), each lying over the screen (D-40), and the tile stands framed in `accent` while its details stand open."
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”, {n} counting the pieces of that item in the chest, in the details of a piece too, so that the details of each of two clubs read „w skrzynce: 2”."
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const state = withPieces(teamOf(1), { stick: 5, club: 2 }, [
+      FIRST_CLUB,
+      SECOND_CLUB,
+    ]);
+    await mount(page, propsOf(state));
+    const { document } = page;
+    assert.equal(detailsBlock(document), undefined, "closed at first");
+    assert.deepEqual(openTiles(page.root), ["false", "false", "false"]);
+
+    await press(tabNamed(page.root, "Skrzynka"));
+    const stick = tileLabelled(page.root, "patyk: 5");
+    stick.focus();
+    await press(stick);
+    const block = detailsBlock(document);
+    assert.ok(block.classList.contains("over-screen-window"));
+    assert.equal(document.querySelector(".over-screen-layer"), null);
+    assert.equal(block.parentElement, document.body, "lies over the screen");
+    assert.equal(block.getAttribute("role"), "dialog");
+    assert.equal(block.getAttribute("aria-label"), "Szczegóły: Patyk");
+    assert.equal(block.style.top, "8px", "8 px under its tile");
+    assert.equal(text(block, ".item-details-name"), "Patyk");
+    assert.equal(text(block, ".item-details-count"), "w skrzynce: 5");
+    assert.equal(
+      text(block, ".item-details-description"),
+      ITEMS.stick.description,
+    );
+    assert.ok(
+      block.querySelector(".item-details-icon .item-details-picture"),
+      "the icon in its square",
+    );
+    assert.equal(block.querySelector(".item-details-piece"), null);
+    assert.deepEqual(
+      all(block, "button").map((button) => button.textContent),
+      ["✕"],
+    );
+    assert.deepEqual(openTiles(page.root), ["true", "false", "false"]);
+    assert.equal(document.activeElement, stick, "the focus stays on the tile");
+
+    const second = tileLabelled(page.root, SECOND_CLUB_WORDS);
+    second.focus();
+    await press(second);
+    const next = detailsBlock(document);
+    assert.equal(text(next, ".item-details-name"), "Tłuk");
+    assert.equal(
+      text(next, ".item-details-count"),
+      "w skrzynce: 2",
+      "the clubs of the chest, not the one",
+    );
+    assert.equal(
+      text(next, ".item-details-piece"),
+      "18/18 ciosów, 9 obrażeń",
+      "the numbers of that piece, without the name",
+    );
+    assert.deepEqual(openTiles(page.root), ["false", "false", "true"]);
+    const first = tileLabelled(page.root, FIRST_CLUB_WORDS);
+    first.focus();
+    await press(first);
+    assert.equal(
+      text(detailsBlock(document), ".item-details-count"),
+      "w skrzynce: 2",
+    );
+    assert.equal(
+      text(detailsBlock(document), ".item-details-piece"),
+      "16/22 ciosów, 14 obrażeń",
+    );
+  });
+});
+
+// Catches details that „✕” or Escape leaves open or leaves the focus off the tile, a click outside that
+// does not close them, one that eats the click so that it acts nowhere, a focus pulled to the tile off the
+// place that took the click, a place with no focus that leaves the page holding it, and a click inside
+// the details that closes them.
+test("the details close by „✕” and Escape and give the focus to their tile; a click outside closes them and acts where it landed, the focus staying there or going to the tile where that place takes none", async () => {
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    await mount(page, propsOf(withChest(teamOf(1), { stick: 5, moss: 2 })));
+    const { document } = page;
+    const stick = tileLabelled(page.root, "patyk: 5");
+    const open = async () => {
+      stick.focus();
+      await press(stick);
+      assert.ok(detailsBlock(document), "the details stand");
+    };
+
+    await press(tabNamed(page.root, "Skrzynka"));
+    await open();
+    await press(buttonNamed(detailsBlock(document), "✕"));
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, stick, "„✕” gives the tile the focus");
+    assert.deepEqual(openTiles(page.root), ["false", "false"]);
+
+    await open();
+    await pressKey(document, "Escape");
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, stick, "Escape too");
+
+    await open();
+    await press(detailsBlock(document).querySelector(".item-details-name"));
+    assert.ok(detailsBlock(document), "a click inside leaves them open");
+
+    // A click on a tab: it closes the details and the tab acts; the focus stays on the tab.
+    const team = tabNamed(page.root, "Drużyna");
+    team.focus();
+    await press(team);
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(team.getAttribute("aria-pressed"), "true", "the tab acted");
+    assert.equal(document.activeElement, team);
+    await press(tabNamed(page.root, "Skrzynka"));
+
+    // A click on a place that takes no focus: the tile has it.
+    await open();
+    document.activeElement.blur();
+    await press(page.root.querySelector(".headquarters h2"));
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, stick);
+  });
+});
+
+// Catches details that a click on another tile closes and leaves closed, one frame left on the tile
+// first opened, and a second click on the open tile that closes its details, which would be a toggle.
+test("in the computer layout a click on another tile shows its details at once, and a second click on the open tile leaves them open", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    await mount(page, propsOf(withChest(teamOf(1), { stick: 5, moss: 2 })));
+    const { document } = page;
+    const stick = tileLabelled(page.root, "patyk: 5");
+    const moss = tileLabelled(page.root, "mech: 2");
+    await press(tabNamed(page.root, "Skrzynka"));
+    stick.focus();
+    await press(stick);
+    moss.focus();
+    await press(moss);
+    assert.equal(all(document, ".over-screen").length, 1, "one block stands");
+    assert.equal(text(detailsBlock(document), ".item-details-name"), "Mech");
+    assert.deepEqual(openTiles(page.root), ["false", "true"]);
+    assert.equal(document.activeElement, moss);
+
+    await press(moss);
+    assert.equal(text(detailsBlock(document), ".item-details-name"), "Mech");
+    assert.deepEqual(openTiles(page.root), ["false", "true"]);
+    await press(stick);
+    assert.equal(text(detailsBlock(document), ".item-details-name"), "Patyk");
+    assert.deepEqual(openTiles(page.root), ["true", "false"]);
+  });
+});
+
+// Catches details that stand as a window in the phone layout, a layer that is missing, one that lets a
+// touch through to the tile under it or opens another tile's details, a sheet that only „✕” closes, and a
+// focus that does not go back to the tile.
+test("in the phone layout the details are a sheet over a layer that takes each touch outside it and only closes it, the focus going to the tile", async () => {
+  // decision: D-503 "A tile is a button that gives the name of its item under the pointer and opens its details at a click or a touch, in a window beside the tile in the computer layout and in a sheet that slides in from the bottom of the screen in the phone layout (D-396), each lying over the screen (D-40), and the tile stands framed in `accent` while its details stand open."
+  await withPage(async (page) => {
+    setWidth(page.window, PHONE);
+    await mount(page, propsOf(withChest(teamOf(1), { stick: 5, moss: 2 })));
+    const { document } = page;
+    const stick = tileLabelled(page.root, "patyk: 5");
+    await press(tabNamed(page.root, "Skrzynka"));
+    stick.focus();
+    await press(stick);
+    const sheet = detailsBlock(document);
+    assert.ok(sheet.classList.contains("over-screen-sheet"));
+    assert.equal(sheet.classList.contains("over-screen-window"), false);
+    const layer = document.querySelector(".over-screen-layer");
+    assert.ok(layer, "the layer stands under the sheet");
+    assert.ok(inOrder(layer, sheet));
+    assert.deepEqual(
+      all(sheet, "button").map((button) => button.textContent),
+      ["✕"],
+    );
+    assert.equal(document.activeElement, stick, "the focus stays on the tile");
+
+    await press(layer);
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.querySelector(".over-screen-layer"), null);
+    assert.deepEqual(openTiles(page.root), ["false", "false"], "none opened");
+    assert.equal(document.activeElement, stick);
+
+    await press(stick);
+    await press(buttonNamed(detailsBlock(document), "✕"));
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, stick);
+    await press(stick);
+    await pressKey(document, "Escape");
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, stick);
+  });
+});
+
+// Catches details left open over the tab „Drużyna” after a change of tab, ones that come back with the
+// tab, details left over the next screen after the player leaves Siedziba, and a frame that stays.
+test("a change of tab and a leaving of Siedziba close the details, and they do not come back", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const registry = await inAct(() =>
+      registryOn(page.root, withChest(teamOf(1), { stick: 5 })),
+    );
+    await inAct(() => registry.start());
+    const { document } = page;
+    await press(tabNamed(page.root, "Skrzynka"));
+    await press(tileLabelled(page.root, "patyk: 5"));
+    assert.ok(detailsBlock(document));
+    await press(tabNamed(page.root, "Drużyna"));
+    assert.equal(detailsBlock(document), undefined, "a change of tab");
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.equal(detailsBlock(document), undefined, "they do not come back");
+    assert.deepEqual(openTiles(page.root), ["false"]);
+
+    await press(tileLabelled(page.root, "patyk: 5"));
+    assert.ok(detailsBlock(document));
+    await inAct(() => registry.show({ kind: "maps" }, "go"));
+    assert.equal(detailsBlock(document), undefined, "a leaving");
+    await inAct(() => registry.show({ kind: "headquarters" }, "go"));
+    assert.equal(detailsBlock(document), undefined, "they do not come back");
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.deepEqual(openTiles(page.root), ["false"]);
+    await inAct(() => registry.dispose());
+  });
+});
+
+// Catches details of a counted item that keep the count they opened with, that follow the place of the
+// tile in the grid and not the item, that stay over a kind the chest no longer holds, and a frame left
+// on the tile whose item moved.
+test("the details of a counted item follow its kind with its new count, the frame with them, and close once the chest holds none of it", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const state = teamOf(1);
+    const { screen } = await mount(
+      page,
+      propsOf(withChest(state, { stick: 5, moss: 2 })),
+    );
+    const { document } = page;
+    const redraw = (pieces) =>
+      inAct(() => screen.update(propsOf(withChest(state, pieces))));
+    const count = () => text(detailsBlock(document), ".item-details-count");
+    await press(tabNamed(page.root, "Skrzynka"));
+    await press(tileLabelled(page.root, "mech: 2"));
+    assert.equal(count(), "w skrzynce: 2");
+
+    await redraw({ stick: 5, moss: 3 });
+    assert.equal(count(), "w skrzynce: 3");
+    assert.deepEqual(openTiles(page.root), ["false", "true"]);
+
+    // A kind that comes between them in the data moves the tile of moss to the third place.
+    await redraw({ stick: 5, berry: 1, moss: 3 });
+    assert.deepEqual(
+      chestTiles(page.root).map((tile) => tile.getAttribute("aria-label")),
+      ["patyk: 5", "jagoda: 1", "mech: 3"],
+    );
+    assert.deepEqual(openTiles(page.root), ["false", "false", "true"]);
+    assert.equal(text(detailsBlock(document), ".item-details-name"), "Mech");
+    assert.equal(count(), "w skrzynce: 3");
+
+    await redraw({ stick: 5, berry: 1 });
+    assert.equal(detailsBlock(document), undefined, "none of the kind is left");
+    assert.deepEqual(openTiles(page.root), ["false", "false"]);
+  });
+});
+
+// Catches details of a piece that stay with the place in the grid while another piece took it, or that
+// follow the first equal piece where its own place still holds one, and details that stay over a piece the
+// chest no longer holds.
+test("the details of a piece follow that piece, at its place where it stands there and otherwise as the first equal piece, and close where there is none", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const state = teamOf(1);
+    const clubs = (...pieces) =>
+      withPieces(state, { club: pieces.length }, pieces);
+    const { screen } = await mount(
+      page,
+      propsOf(clubs(FIRST_CLUB, SECOND_CLUB)),
+    );
+    const { document } = page;
+    const redraw = (...pieces) =>
+      inAct(() => screen.update(propsOf(clubs(...pieces))));
+    await press(tabNamed(page.root, "Skrzynka"));
+    await press(chestTiles(page.root)[1]);
+    assert.equal(
+      text(detailsBlock(document), ".item-details-piece"),
+      "18/18 ciosów, 9 obrażeń",
+    );
+
+    // A piece comes in at the end: the open one stays at its place, with the new count.
+    await redraw(FIRST_CLUB, SECOND_CLUB, FIRST_CLUB);
+    assert.deepEqual(openTiles(page.root), ["false", "true", "false"]);
+    assert.equal(
+      text(detailsBlock(document), ".item-details-count"),
+      "w skrzynce: 3",
+    );
+
+    // The piece before it is taken: its place holds another piece, so it is found where it stands now.
+    await redraw(SECOND_CLUB, FIRST_CLUB);
+    assert.deepEqual(openTiles(page.root), ["true", "false"]);
+    assert.equal(
+      text(detailsBlock(document), ".item-details-piece"),
+      "18/18 ciosów, 9 obrażeń",
+    );
+
+    // Where its own place still holds an equal piece it stays there, not at the first equal one.
+    await redraw(FIRST_CLUB, SECOND_CLUB, SECOND_CLUB);
+    assert.deepEqual(
+      openTiles(page.root),
+      ["false", "true", "false"],
+      "the first equal piece, since the old place 0 holds another",
+    );
+    await press(chestTiles(page.root)[2]);
+    assert.deepEqual(openTiles(page.root), ["false", "false", "true"]);
+    await redraw(SECOND_CLUB, SECOND_CLUB, SECOND_CLUB);
+    assert.deepEqual(
+      openTiles(page.root),
+      ["false", "false", "true"],
+      "at its own place, which still holds an equal piece",
+    );
+    await redraw(FIRST_CLUB, SECOND_CLUB, FIRST_CLUB);
+    assert.deepEqual(
+      openTiles(page.root),
+      ["false", "true", "false"],
+      "its place holds another piece, so the first equal one",
+    );
+
+    await redraw(FIRST_CLUB);
+    assert.equal(detailsBlock(document), undefined, "no equal piece is left");
+    assert.deepEqual(openTiles(page.root), ["false"]);
+  });
+});
+
+// Catches a focus left on the page when the tile that held it goes with its details: the keyboard would
+// then start the screen from its top (styleguide, "Focus does not fall to the page").
+test("where the tile that holds the focus goes, the focus goes to the tab „Skrzynka”", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, COMPUTER);
+    const state = teamOf(1);
+    const { screen } = await mount(
+      page,
+      propsOf(withChest(state, { stick: 5, moss: 1 })),
+    );
+    const { document } = page;
+    const tab = tabNamed(page.root, "Skrzynka");
+    await press(tab);
+    const stick = tileLabelled(page.root, "patyk: 5");
+    stick.focus();
+    await press(stick);
+    await inAct(() => screen.update(propsOf(withChest(state, { moss: 1 }))));
+    assert.equal(detailsBlock(document), undefined);
+    assert.equal(document.activeElement, tab);
+
+    // A tile that goes with no details open takes the same way, and a tile that stays takes nothing.
+    const moss = tileLabelled(page.root, "mech: 1");
+    moss.focus();
+    await inAct(() => screen.update(propsOf(withChest(state, { moss: 2 }))));
+    assert.equal(document.activeElement, moss, "the tile that stays keeps it");
+    await inAct(() => screen.update(propsOf(withChest(state, {}))));
+    assert.equal(document.activeElement, tab);
   });
 });
 

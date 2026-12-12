@@ -1,5 +1,5 @@
 // The words of the pieces a character wears (D-461, D-475, D-471): clothing and the shield read by their
-// own numbers and wear on the screen Postać and in the chest list of Siedziba, on jsdom through
+// own numbers and wear on the screen Postać and in the tiles of the chest of Siedziba, on jsdom through
 // tests/view/page-document.mjs (D-264). A weapon's words are the ones gear-lines.test.mjs and
 // character-gear.test.mjs hold. Where the lines and cells stand on the page, how they wrap and how they
 // look is the browser check's (D-88).
@@ -286,10 +286,10 @@ test("the header of the pick of a held slot reads „{miejsce}: {words}”, and 
   });
 });
 
-// Catches a chest list that words a cap, a tunic or a shield as a weapon, that orders the kinds by the
-// order the pieces came, or that orders the two tunics against it.
-test("the chest list of Siedziba names a cap, two tunics and a shield with their words, the kinds in the order of the data and the tunics in the order they came", async () => {
-  // decision: D-475 "The chest list of Siedziba under the heading of D-184 names each piece of a kind kept piece by piece on a line of its own, with its numbers, in the order the pieces came into the chest, and a counted item as one kind with its count."
+// Catches a tile of the chest that words a cap, a tunic or a shield as a weapon, that orders the kinds by
+// the order the pieces came, or that orders the two tunics against it.
+test("the tiles of the chest of Siedziba name a cap, two tunics and a shield with their words, the kinds in the order of the data and the tunics in the order they came", async () => {
+  // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   await withPage(async (page) => {
     const state = stateWith(
       {},
@@ -311,7 +311,9 @@ test("the chest list of Siedziba names a cap, two tunics and a shield with their
       page.root.append(screen.element);
     });
     assert.deepEqual(
-      all(page.root, ".chest-list li").map((item) => item.textContent),
+      all(page.root, ".chest-grid > li > button").map((tile) =>
+        tile.getAttribute("aria-label"),
+      ),
       ["patyk: 3", CAP_WORDS, SECOND_TUNIC_WORDS, TUNIC_WORDS, SHIELD_WORDS],
     );
   });
