@@ -590,10 +590,13 @@
 /*
  * Under the main button, in one row, as the mockup draws its foot (`mapy.html` line 329): the line of the
  * practice of the map at the left and the buttons of the card's lines at the right (D-329, D-274). The line
- * takes the room the buttons leave and breaks inside it, so the buttons stand beside it at any width of the
+ * takes the room the buttons leave and breaks inside it, so a button stands beside it at any width of the
  * card: its two forms are longer than the mockup's short line, and at the width of their text they would
- * fill the column and push the button under them. The buttons keep their own width. The row still wraps, so
- * that buttons too wide for the card together break under one another, not out of it.
+ * fill the column and push the button under them. The buttons keep their own width, and the line keeps a
+ * floor, a share of the row: with „Puść w pętlę” beside „Oceń na 12 ziarnach” both buttons would fit beside a
+ * line a few pixels wide, so where the three do not fit the buttons wrap under one another and the line
+ * stays readable. The row wraps, so buttons too wide for the card together break under one another, not out
+ * of it.
  */
 .send-card-foot {
   display: flex;
@@ -605,7 +608,7 @@
 
 .send-card-foot > .send-card-practice {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: 30%;
 }
 
 .send-card-judge {
