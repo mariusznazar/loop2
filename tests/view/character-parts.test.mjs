@@ -50,7 +50,7 @@ const MINUTE = 60_000;
 // --- the picture -----------------------------------------------------------------------------
 
 test("the picture on the card is a field of 56 px with the idle sheet drawn 336 by 84 px, shifted by -14 and -28 px", () => {
-  // decision: D-446 "the picture of a character on its card ... 56 × 56 px ... sheet drawn as 336 × 84 px and shifted by −14 px and −28 px"
+  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-card-size"), "56px");
   assert.equal(tokenValue("portrait-card-sheet-width"), "336px");
   assert.equal(tokenValue("portrait-card-sheet-height"), "84px");
@@ -71,7 +71,7 @@ test("the picture on the card is a field of 56 px with the idle sheet drawn 336 
 });
 
 test("the picture in the header card is a field of 96 px with the idle sheet drawn 576 by 144 px, shifted by -24 and -48 px, radius 8 px", () => {
-  // decision: D-446 "in the header card a field 96 × 96 px with the sheet drawn as 576 × 144 px and shifted by −24 px and −48 px ... radius 8 px"
+  // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-head-size"), "96px");
   assert.equal(tokenValue("portrait-head-sheet-width"), "576px");
   assert.equal(tokenValue("portrait-head-sheet-height"), "144px");
@@ -93,7 +93,7 @@ test("the picture in the header card is a field of 96 px with the idle sheet dra
 });
 
 test("the picture on the card stands on panel framed in divider and stays on panel under the pointer", () => {
-  // decision: D-446 "on a `panel` field framed in `divider` that stays on `panel` under the pointer"
+  // decision: D-272 "A figure of a character stands with no clearing under it, on the flat background of its area."
   assert.match(
     ruleOf(".character-portrait-card"),
     /background-color: var\(--panel\)/,
