@@ -64,6 +64,10 @@ function specificity(selector) {
   return count(/#[\w-]+/g) * 10000 + classes * 100 + elements;
 }
 
+/** A declared value with the line breaks and the spaces a formatter puts inside brackets taken out. */
+const unbroken = (value) =>
+  value.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+
 /**
  * The value the game's stylesheets give `element` as the first of `properties` a rule holds, by the
  * order of the cascade and the specificity of the selectors, or null. The rules are read from the
@@ -86,7 +90,7 @@ function resolved(document, element, ...properties) {
       continue;
     best = { weight, value: rule.style.getPropertyValue(property) };
   }
-  return best === null ? null : best.value;
+  return best === null ? null : unbroken(best.value);
 }
 
 /** Clicks `element` as a browser does, so that a link navigates the page's fragment. */
@@ -135,7 +139,7 @@ test("each region of the data stands in the order of the data with its name as t
 // Breaks: a counter that counts only the maps the player opened, or says „rozwiązanych” in the phone
 // layout, or leaves the words out in the computer layout.
 test("the counter of a region is its solved maps over all its maps of the data, with „rozwiązanych” in the computer layout alone", async () => {
-  // decision: D-325 "a counter of its solved maps over all its maps in the game's data, those not yet opened included"
+  // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included"
   await withPage(async (page) => {
     withStylesheets(page);
     const computer = await mount(page, {
@@ -168,7 +172,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
 // Breaks: a bar that stands only in the computer layout, a fill in another role than `positive`, a
 // track in another role than `highlight`, or a share that is not the solved part of all the maps.
 test("the bar of a region is the solved share in positive on a track in highlight, in both layouts", async () => {
-  // decision: D-325 "a bar of that share, its fill in `positive` on a track in `highlight`"
+  // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included, a bar of that share, its fill in `positive` on a track in `highlight`"
   await withPage(async (page) => {
     withStylesheets(page);
     for (const layout of ["computer", "phone"]) {
@@ -210,7 +214,6 @@ test("the bar of a region is the solved share in positive on a track in highligh
 // pixels or stretched over the strip, one that does not repeat sideways, or one in the phone layout
 // at another size than in the computer one.
 test("the picture of a strip is the file the data names at twice its pixels, 1344 by 200, repeated sideways and centred in height, in both layouts", async () => {
-  // decision: D-272 "on the strip of each region of Mapy and at the top of the page of a map"
   await withPage(async (page) => {
     withStylesheets(page);
     for (const layout of ["computer", "phone"]) {
@@ -268,7 +271,7 @@ test("each picture of a region is 672 by 100 pixels, which twice is the 1344 by 
 // Breaks: a picture lit as much as the dark layer of an open strip leaves it or darkened more, a
 // filter that is not the token, or a path that is not dashed.
 test("the picture lies under the dark layer of its token and the path is dashed in the colour and width of its tokens", async () => {
-  // decision: D-331 "the maps of the region stand as circles on a dashed path over the picture of the region (D-272)"
+  // decision: D-331 "On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272)"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -302,7 +305,7 @@ test("the picture lies under the dark layer of its token and the path is dashed 
 // Breaks: circles in another order than the data's, a path that does not pass through their centres,
 // a zigzag that stays level or starts low, positions that are not those of the layout.
 test("the circles stand in the order of the data on a path through their centres, one higher and the next lower, at the positions of the layout", async () => {
-  // decision: D-331 "in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch"
+  // decision: D-331 "On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272), in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch"
   await withPage(async (page) => {
     withStylesheets(page);
     const computer = await mount(page, {
@@ -359,7 +362,7 @@ test("the circles stand in the order of the data on a path through their centres
       phoneLas
         .querySelector(".region-path")
         .getAttribute("points")
-        .slice(0, 40),
+        .slice(0, 41),
       "56,64.8 152,111.6 248,64.8 344,111.6 440,",
     );
   });
@@ -369,7 +372,7 @@ test("the circles stand in the order of the data on a path through their centres
 // `positive`, whose background is not `panel`, or whose name is not under it.
 test("a solved circle is a link to its map on panel with „✓” and its frame in positive and the name of the map under it", async () => {
   // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
-  // decision: D-134 "its circle on the strip of its region by „✓” and its frame in `positive` (D-331)"
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331)"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -403,7 +406,7 @@ test("a solved circle is a link to its map on panel with „✓” and its frame
 // Breaks: a waiting circle that takes the frame of a solved one, one whose icon is not that of the
 // creature its data names or is a picture and no mask, one with no „●” where no creature attacks.
 test("a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks", async () => {
-  // decision: D-331 "and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -483,7 +486,7 @@ test("the name under a circle is light text with a dark shadow, inside the link 
 // Breaks: a padlock that is a link or a button, takes a place in the keyboard's order, shows the name
 // of its map, or whose condition is not under it in text-label; a padlock that opens a page.
 test("a padlock is a circle on panel framed in divider with the padlock icon in text-label and its condition under it, with no name and no link", async () => {
-  // decision: D-149 "with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none, and a region whose every map stands so shows its strip dimmed"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none, and a region whose every map stands so shows its strip dimmed"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -544,7 +547,7 @@ test("a padlock is a circle on panel framed in divider with the padlock icon in 
 // Breaks: a click on a circle that opens no page, a click on a padlock that opens one, a dimmed circle
 // whose click does nothing.
 test("a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing", async () => {
-  // decision: D-331 "the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -760,7 +763,6 @@ test("the search finds an open map by a fragment of its name or of the name of a
 // Breaks: a circle that stands too small to take a finger in the phone layout, a layout that does not
 // change the circle's size and the label's width, or a phone circle left in the computer's.
 test("the phone layout takes the circle and the label of its tokens and keeps the touch target", async () => {
-  // decision: D-331 "a click or tap on either opens `#/mapy/{map}`"
   await withPage(async (page) => {
     withStylesheets(page);
     const computer = await mount(page, {
@@ -814,6 +816,39 @@ test("the phone layout takes the circle and the label of its tokens and keeps th
         "height",
       ),
       "var(--realm-strip-height)",
+    );
+  });
+});
+
+// Breaks: a strip wider than its area that widens the area, so that the page scrolls to the side (the
+// walk found it in the browser), or one that does not scroll inside its own thin frame in divider.
+test("a strip longer than its area scrolls inside its own frame in divider and takes no width from its content", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const frame = las.querySelector(".region-frame");
+    assert.equal(read(frame, "border-color"), "var(--divider)");
+    assert.equal(read(frame, "overflow"), "hidden");
+    assert.equal(
+      read(frame, "contain"),
+      "inline-size",
+      "the frame is no part of the width its area asks for",
+    );
+    const scroll = las.querySelector(".region-scroll");
+    assert.equal(read(scroll, "overflow-x"), "auto");
+    assert.equal(read(scroll, "overflow-y"), "hidden");
+    assert.equal(
+      las.querySelector(".region-track").style.minWidth,
+      "2120px",
+      "the track is as wide as the path, so that it is the scroll that holds it",
     );
   });
 });

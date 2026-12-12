@@ -1,6 +1,6 @@
 /*
- * The stylesheet of the screen Mapy (D-421): the list of maps, the card of a map and the section „Kto
- * idzie” with its characters. The columns of the two areas stand in styles.css with those of Programy
+ * The stylesheet of the screen Mapy (D-421): the list of maps, the strips of the regions, the card of a map
+ * and the section „Kto idzie” with its characters. The columns of the two areas stand in styles.css with those of Programy
  * and Wiedza. The page links it after styles.css, and it reads each value of appearance from the design
  * tokens of tokens.css by var(--…).
  */
@@ -677,4 +677,263 @@
   .maps-list-item:hover:not([aria-current="page"]) {
     background: transparent;
   }
+}
+
+/*
+ * The strips of the regions in the tab „Krainy” (D-325, D-331, D-149, D-134, D-272; styleguide rule "The
+ * screen Mapy"), drawn by `region-strips.tsx`. Each region has a heading row, its name as the heading of a
+ * section, its counter in `text-secondary` and the bar of its solved share, and under it the strip in a
+ * thin frame in `divider` with no card of its own. The picture of the region, the dashed path and the
+ * circles lie one over the other in the track of the strip; the geometry of the picture and the places of
+ * the circles are computed in the TypeScript of the view and written into the style of each element
+ * (D-43), so the sheet holds no length of them. The phone layout is the class `phone` of the root, which
+ * the screen sets from its layout, not a block of `@media`.
+ */
+.region-strips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.region-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-m);
+  margin-bottom: var(--space-s);
+}
+
+.region-head .section-heading {
+  margin: 0;
+}
+
+.region-count {
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+/* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-39). */
+.region-bar {
+  flex: none;
+  width: var(--region-bar-width);
+  height: var(--region-bar-height);
+  border-radius: var(--radius-chest-bar);
+  background-color: var(--highlight);
+  overflow: hidden;
+}
+
+.region-bar-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--positive);
+}
+
+/*
+ * The strip lies in its own thin frame in `divider` and, longer than its area, scrolls inside it, so
+ * the page keeps the width of the window (D-396). The frame takes no width from its content
+ * (`contain: inline-size`), so a strip of 2000 px does not widen the area it stands in, which a grid
+ * column would otherwise grow to. The scrolling by arrows and by a drag, the fades and the counter
+ * beyond the right edge are drawn over this frame by the part that moves the strip.
+ */
+.region-frame {
+  position: relative;
+  contain: inline-size;
+  border-width: var(--frame-width);
+  border-style: solid;
+  border-color: var(--divider);
+  border-radius: var(--radius-block);
+  overflow: hidden;
+}
+
+.region-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) transparent;
+}
+
+.region-track {
+  position: relative;
+  width: 100%;
+  height: var(--realm-strip-height);
+}
+
+.region-strips.phone .region-track {
+  height: var(--realm-strip-height-phone);
+}
+
+/*
+ * The picture of the region at twice its pixels (the size is written into its style), repeated
+ * sideways and centred in height, the part outside the strip cut off, under the dark layer of the
+ * token: a filter on the picture alone, so that nothing over it is darkened (D-272, D-389). A pixel
+ * picture is drawn with sharp pixels. The strip of a region whose every map is a padlock lies under the
+ * darker layer; its padlocks and their conditions keep their full colours and the strip takes no
+ * opacity, which would take them below the thresholds of D-42 (D-149).
+ */
+.region-picture {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-position: left center;
+  filter: brightness(var(--realm-picture-brightness));
+  image-rendering: pixelated;
+}
+
+.region.locked-all .region-picture {
+  filter: brightness(var(--realm-picture-brightness-locked));
+}
+
+/* The dashed path through the centres of the circles; the drawing is as high as the track and wider by the path's own width. */
+.region-drawing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.region-path {
+  fill: none;
+  stroke: var(--map-path-colour);
+  stroke-width: var(--map-path-width);
+  stroke-dasharray: var(--map-path-dash);
+}
+
+/*
+ * A circle with the name under it, whose centre stands at the place written into its style: the node is
+ * as wide as the label and lifted by half the circle. A solved or waiting circle is a link in the colour
+ * of the page and a padlock a plain block. In the phone layout the node holds the touch target.
+ */
+.region-circle {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  box-sizing: border-box;
+  width: var(--map-node-label-width);
+  transform: translate(-50%, calc(var(--map-node-size) / -2));
+  text-align: center;
+  text-decoration: none;
+}
+
+.region-strips.phone .region-circle {
+  width: var(--map-node-label-width-phone);
+  min-height: var(--touch-target-min);
+  transform: translate(-50%, calc(var(--map-node-size-phone) / -2));
+}
+
+/*
+ * The circle itself, on `panel` with its frame: solved with „✓” in `positive`, waiting with its icon or
+ * „●” in `accent`, a padlock framed in `divider` with its icon in `text-label` (D-331, D-149, D-134). The
+ * icon is a mask in the colour of the circle, so that it follows it.
+ */
+.region-disc {
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--map-node-size);
+  height: var(--map-node-size);
+  border-style: solid;
+  border-width: var(--map-node-frame-width);
+  border-radius: 50%;
+  background-color: var(--panel);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-emphasis);
+}
+
+.region-strips.phone .region-disc {
+  width: var(--map-node-size-phone);
+  height: var(--map-node-size-phone);
+  font-size: var(--font-size-body);
+}
+
+.region-disc .icon-mask {
+  width: var(--space-xl);
+  height: var(--space-xl);
+}
+
+.region-circle.solved .region-disc {
+  border-color: var(--positive);
+  color: var(--positive);
+}
+
+.region-circle.waiting .region-disc {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.region-circle.padlock .region-disc {
+  border-color: var(--divider);
+  color: var(--text-label);
+}
+
+/*
+ * The name under a circle and the condition under a padlock: short labels on the picture, in light text
+ * with a dark shadow of the page's dark, which the eye judges on the darkened picture (D-272, D-42). The
+ * condition stands in `text-label` (D-149).
+ */
+.region-label,
+.region-condition {
+  max-width: 100%;
+  font-size: var(--map-node-label-size);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 var(--frame-width) var(--space-xs) var(--page),
+    0 0 var(--space-2xs) var(--page);
+}
+
+.region-strips.phone .region-label,
+.region-strips.phone .region-condition {
+  font-size: var(--map-node-label-size-phone);
+}
+
+.region-label {
+  color: var(--text-strong);
+}
+
+.region-condition {
+  color: var(--text-label);
+}
+
+/*
+ * The circle of an open map the search does not find stands dimmed and still opens its map: its frame, its
+ * icon and its label take their colour mixed with `panel` at the share of the token file, 80 %, which
+ * keeps the frame and the icon at 4.5:1 or more on the circle's background. It takes no opacity, which
+ * would take them below the thresholds of D-42 (D-325, D-331).
+ */
+.region-circle.dimmed.solved .region-disc {
+  border-color: color-mix(
+    in srgb,
+    var(--positive) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+  color: color-mix(
+    in srgb,
+    var(--positive) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+}
+
+.region-circle.dimmed.waiting .region-disc {
+  border-color: color-mix(
+    in srgb,
+    var(--accent) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+  color: color-mix(
+    in srgb,
+    var(--accent) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
+}
+
+.region-circle.dimmed .region-label {
+  color: color-mix(
+    in srgb,
+    var(--text-strong) calc(var(--dimmed-circle-share) * 100%),
+    var(--panel)
+  );
 }
