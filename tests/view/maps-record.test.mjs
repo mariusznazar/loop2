@@ -1,12 +1,13 @@
-// The record of the most health the creature of a map lost in one fight (D-440, D-441), shown on the
-// screen Mapy: in the row of the map in the catalog and on its card, in „Czyha”, where the map's data
-// name a creature for it. The screen is built by the entry of Mapy on jsdom through
-// tests/view/page-document.mjs (D-264), on a real judging cache over a storage backed by a map and the
-// real simulation. The numbers in the cases that offer a record to the cache are the foundation's own
-// examples (24 of the bear's 70, then 10 and 30); the cases that judge on the screen derive their
-// expected number from the judging of the simulation itself, asked for apart from the screen, since
-// no reference program takes exactly 24 of the bear's health. Real focus and rendering are the
-// browser check's (D-88).
+// The record of the most health the creature of a map lost in one fight (D-440, D-441), shown where the
+// screen Mapy shows it (D-325, D-327): in the row of the map in the lists „Co daje” and „Postęp” under
+// `#/mapy`, and on the page of the map under `#/mapy/{map}`, in „Co tu jest”, at the creature the map's data
+// name for it. The screen is built by the entry of Mapy on jsdom through tests/view/page-document.mjs
+// (D-264), on a real judging cache over a storage backed by a map and the real simulation. The entry moves
+// between the catalog and the page the way the registry moves it, through `placed`. The numbers in the cases
+// that offer a record to the cache are the foundation's own examples (24 of the bear's 70, then 10 and 30);
+// the cases that judge on the screen derive their expected number from the judging of the simulation itself,
+// asked for apart from the screen, since no reference program takes exactly 24 of the bear's health. Real
+// focus and rendering are the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
@@ -35,6 +36,8 @@ const LAIR = "forestLair";
 const BEAR = CREATURES.bear;
 const OPEN_LAIR = ["forestEdge", "forest", "forestDeep", "forestPack"];
 const LAIR_FACTS = "10 h · 1 do pokonania · ⊘ wnosisz 0 · bez ognia 33 min";
+const LIST = { kind: "maps" };
+const LAIR_PAGE = { kind: "map", mapId: LAIR };
 
 const all = (root, selector) => [...root.querySelectorAll(selector)];
 const text = (root, selector) => root.querySelector(selector)?.textContent;
@@ -96,44 +99,65 @@ function gameWith(program) {
   return { ...state, solvedMaps: OPEN_LAIR };
 }
 
-/** Builds the entry of Mapy on the card of the lair in the page and gives the instance. */
-async function enterLair(page, store, cache) {
+/**
+ * Builds the entry of Mapy on `screen` in the page and gives the instance. The catalog is `LIST`, the page
+ * of the lair is `LAIR_PAGE`; `moveTo` moves the instance between them.
+ */
+async function enterAt(page, store, cache, screen) {
   let instance = null;
   await inAct(() => {
     instance = createMapsEntry({ store, judgingCache: cache }).build(
       {
-        current: () => ({ kind: "map", mapId: LAIR }),
+        current: () => screen,
         show() {},
         focusShown() {},
         focusIfLost() {},
       },
-      { kind: "map", mapId: LAIR },
+      screen,
     );
     page.root.append(instance.element);
   });
   return instance;
 }
 
-const rowOf = (root, name) =>
-  all(root, ".maps-list-item").find(
-    (row) => text(row, ".maps-catalog-name") === name,
+/** Moves the screen to `screen`, as the registry does when the address changes (D-325). */
+const moveTo = (instance, screen) => inAct(() => instance.placed(screen));
+
+/** Picks the tab of the catalog whose text starts with `name`; its counter follows the name. */
+async function pickTab(instance, name) {
+  const tab = all(instance.element, ".maps-catalog-tabs button").find(
+    (button) => button.textContent.startsWith(name),
   );
-const lairRow = (root) => rowOf(root, MAPS[LAIR].name);
+  assert.ok(tab, `the tab „${name}” stands`);
+  await press(tab);
+}
+
+/** The rows of Las in the list on the screen; „Co daje” holds one for each resource the map gives. */
+const lairRows = (instance) =>
+  all(instance.element, ".maps-list-item").filter(
+    (row) => text(row, ".maps-catalog-name") === MAPS[LAIR].name,
+  );
 const factsOf = (row) => text(row, ".maps-catalog-facts");
-const part = (root, name) =>
-  all(root, ".map-page-part").find(
+const part = (instance, name) =>
+  all(instance.element, ".map-page-part").find(
     (candidate) => text(candidate, ".map-page-part-name") === name,
   );
-const cardRecord = (root) =>
-  all(part(root, "Co tu jest"), ".map-page-record").map(
+const pageRecord = (instance) =>
+  all(part(instance, "Co tu jest"), ".map-page-record").map(
     (line) => line.textContent,
   );
-const judgeButton = (root) => root.querySelector(".maps-who-judge button");
+/** The item of the bear in „Co tu jest” of the page on the screen. */
+const bearItem = (instance) =>
+  all(part(instance, "Co tu jest"), ".map-page-attacker").find(
+    (item) => text(item, ".map-page-entry-name") === "niedźwiedź",
+  );
+const judgeButton = (instance) =>
+  instance.element.querySelector(".maps-who-judge button");
 
 /** Presses the judge button and waits until the store has been asked to act and the screen has drawn. */
-async function judge(page, store) {
+async function judge(instance, store) {
   const before = store.acts.length;
-  await press(judgeButton(page.root));
+  await press(judgeButton(instance));
   await inAct(async () => {
     for (let round = 0; round < 800 && store.acts.length === before; round += 1)
       await new Promise((resolve) => setTimeout(resolve, 5));
@@ -145,11 +169,11 @@ async function judge(page, store) {
 // record reads „z 70”, not „ze 70”: the number starts with „sie”, not with „sze” or „st”, and is no zero,
 // so the rule of the screen Mapy (guidelines/styleguide-browser-view.md) gives „z”. Every expectation
 // below that held the bear's former 120 and 20 takes these numbers instead, and nothing else changes.
-// Catches a record that stands in the row alone or on the card alone, in a role other than `text`, or
+// Catches a record that stands in the rows alone or on the page alone, in a role other than `text`, or
 // outside the facts of the row.
-test("a record of 24 of the bear's 70 stands in the row of Las — matecznik among its facts and on its card in „Czyha”, in the role text", async () => {
+test("a record of 24 of the bear's 70 stands in the rows of Las — matecznik among their facts in „Co daje” and „Postęp”, and on its page in „Co tu jest”, in the role text", async () => {
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -157,41 +181,50 @@ test("a record of 24 of the bear's 70 stands in the row of Las — matecznik amo
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const cache = cacheOn(mapStorage(), state);
     cache.offerRecord(LAIR, BEAR, 24);
-    await enterLair(page, standInStore(state), cache);
-
-    const row = lairRow(page.root);
-    assert.equal(
-      factsOf(row),
-      `${LAIR_FACTS} · niedźwiedź: 24 z 70`,
-      "among the facts of the row, after the others",
-    );
-    const record = row.querySelector(".maps-catalog-record");
-    assert.equal(record.textContent, "niedźwiedź: 24 z 70");
+    const instance = await enterAt(page, standInStore(state), cache, LIST);
     const colour = (element) => page.window.getComputedStyle(element).color;
-    assert.equal(colour(record), "var(--text)", "the role text");
+
+    for (const tab of ["Co daje", "Postęp"]) {
+      await pickTab(instance, tab);
+      const rows = lairRows(instance);
+      assert.ok(rows.length > 0, `${tab}: Las has its row`);
+      for (const row of rows) {
+        assert.equal(
+          factsOf(row),
+          `${LAIR_FACTS} · niedźwiedź: 24 z 70`,
+          `${tab}: among the facts, after the others`,
+        );
+        const record = row.querySelector(".maps-catalog-record");
+        assert.equal(record.textContent, "niedźwiedź: 24 z 70");
+        assert.equal(colour(record), "var(--text)", `${tab}: the role text`);
+        assert.equal(
+          colour(row.querySelector(".maps-catalog-fact")),
+          "var(--text-secondary)",
+          `${tab}: the facts beside it keep their own role`,
+        );
+      }
+    }
+
+    await moveTo(instance, LAIR_PAGE);
+    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 24 z 70"]);
+    const bear = bearItem(instance);
+    assert.ok(bear !== undefined, "the bear stands in „Co tu jest”");
     assert.equal(
-      colour(row.querySelector(".maps-catalog-fact")),
-      "var(--text-secondary)",
-      "the facts beside it keep their own role",
-    );
-    assert.deepEqual(cardRecord(page.root), ["niedźwiedź: 24 z 70"]);
-    const bear = part(page.root, "Czyha").querySelector(".maps-card-attacker");
-    assert.equal(
-      text(bear, ".maps-card-entry-head"),
-      "niedźwiedź · 70 zdrowia · cios 12",
+      all(bear, ".map-page-detail")[0].textContent,
+      "70 zdrowia · cios 12",
       "the number stands at the bear's lines",
     );
     assert.ok(
-      bear.querySelector(".maps-card-attacker-record") !== null,
+      bear.querySelector(".map-page-record") !== null,
       "inside the bear's own item",
     );
     assert.equal(
-      colour(bear.querySelector(".maps-card-attacker-record")),
+      colour(bear.querySelector(".map-page-record")),
       "var(--text)",
-      "the number on the card stands in the role text, as the content of the part",
+      "the number on the page stands in the role text, as the content of the part",
     );
     assert.equal(
-      colour(bear.querySelector(".maps-card-attacker-odds")),
+      colour(all(bear, ".map-page-detail")[1]),
       "var(--text-secondary)",
       "while the detail of the attack above it is a description",
     );
@@ -199,21 +232,28 @@ test("a record of 24 of the bear's 70 stands in the row of Las — matecznik amo
 });
 
 // Catches a number that falls with a lower judging, one that ignores a higher judging, and a row and a
-// card that read the record at different moments.
-test("a record offered lower leaves the number, one offered higher raises it, in the row and on the card alike", async () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+// page that read the record at different moments.
+test("a record offered lower leaves the number, one offered higher raises it, in the rows and on the page alike", async () => {
+  // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const cache = cacheOn(mapStorage(), state);
     const store = standInStore(state);
     cache.offerRecord(LAIR, BEAR, 24);
-    const instance = await enterLair(page, store, cache);
-    const shows = (number) => {
+    const instance = await enterAt(page, store, cache, LIST);
+    await pickTab(instance, "Postęp");
+    const shows = async (number) => {
       const line = `niedźwiedź: ${number} z 70`;
-      assert.ok(factsOf(lairRow(page.root)).endsWith(line), `row ${line}`);
-      assert.deepEqual(cardRecord(page.root), [line], `card ${line}`);
+      await inAct(() => instance.drawResult());
+      assert.ok(lairRows(instance).length > 0, "Las has its row");
+      for (const row of lairRows(instance))
+        assert.ok(factsOf(row).endsWith(line), `row ${line}`);
+      await moveTo(instance, LAIR_PAGE);
+      assert.deepEqual(pageRecord(instance), [line], `page ${line}`);
+      await moveTo(instance, LIST);
     };
-    shows(24);
+    await shows(24);
     for (const [offered, expected] of [
       [10, 24],
       [24, 24],
@@ -221,42 +261,48 @@ test("a record offered lower leaves the number, one offered higher raises it, in
       [12, 30],
     ]) {
       cache.offerRecord(LAIR, BEAR, offered);
-      await inAct(() => instance.drawResult());
-      shows(expected);
+      await shows(expected);
     }
   });
 });
 
 // Catches a number or a „0” standing before the first judging on the map, and a first judging that took
 // nothing leaving no number.
-test("nothing stands in the row or on the card before the first judging on the map, and a first judging that took nothing stands as 0", async () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
+test("nothing stands in the rows or on the page before the first judging on the map, and a first judging that took nothing stands as 0", async () => {
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const cache = cacheOn(mapStorage(), state);
-    const instance = await enterLair(page, standInStore(state), cache);
-    assert.equal(factsOf(lairRow(page.root)), LAIR_FACTS);
-    assert.equal(page.root.querySelector(".maps-catalog-record"), null);
-    assert.deepEqual(cardRecord(page.root), []);
+    const store = standInStore(state);
+    const instance = await enterAt(page, store, cache, LIST);
+    await pickTab(instance, "Co daje");
+    for (const row of lairRows(instance))
+      assert.equal(factsOf(row), LAIR_FACTS);
+    assert.equal(
+      instance.element.querySelector(".maps-catalog-record"),
+      null,
+      "no record in any row",
+    );
+    await moveTo(instance, LAIR_PAGE);
+    assert.deepEqual(pageRecord(instance), []);
     assert.ok(
-      !page.root.textContent.includes("z 70"),
-      "no number and no 0 anywhere on the screen",
+      !instance.element.textContent.includes("z 70"),
+      "no number and no 0 anywhere on the page",
     );
     cache.offerRecord(LAIR, BEAR, 0);
     await inAct(() => instance.drawResult());
-    assert.equal(
-      factsOf(lairRow(page.root)),
-      `${LAIR_FACTS} · niedźwiedź: 0 z 70`,
-    );
-    assert.deepEqual(cardRecord(page.root), ["niedźwiedź: 0 z 70"]);
+    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 0 z 70"]);
+    await moveTo(instance, LIST);
+    for (const row of lairRows(instance))
+      assert.equal(factsOf(row), `${LAIR_FACTS} · niedźwiedź: 0 z 70`);
   });
 });
 
 // Catches a view that names the creature or the map itself: a record the cache holds for another map,
 // or for one whose data name no creature for it, must show nowhere.
-test("a record stands only at the map whose data name a creature for it: the other maps' rows and cards show none, whatever the cache holds", async () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+test("a record stands only at the map whose data name a creature for it: the other maps' rows and pages show none, whatever the cache holds", async () => {
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
@@ -266,22 +312,35 @@ test("a record stands only at the map whose data name a creature for it: the oth
       cache.offerRecord(mapId, wolf, 9);
       cache.offerRecord(mapId, BEAR, 9);
     }
-    await enterLair(page, standInStore(state), cache);
-    assert.equal(page.root.querySelectorAll(".maps-catalog-record").length, 0);
-    for (const row of all(page.root, ".maps-list-item")) {
+    const instance = await enterAt(page, standInStore(state), cache, LIST);
+    await pickTab(instance, "Co daje");
+    assert.equal(
+      instance.element.querySelectorAll(".maps-catalog-record").length,
+      0,
+    );
+    for (const row of all(instance.element, ".maps-list-item")) {
       assert.ok(
         !factsOf(row).includes("niedźwiedź"),
         `${text(row, ".maps-catalog-name")} shows no record`,
       );
     }
-    // The card of the lair carries it only once the lair itself has one.
-    assert.deepEqual(cardRecord(page.root), []);
+    for (const mapId of OPEN_LAIR) {
+      await moveTo(instance, { kind: "map", mapId });
+      assert.deepEqual(
+        pageRecord(instance),
+        [],
+        `the page of ${MAPS[mapId].name} shows no record`,
+      );
+    }
+    // The page of the lair carries it only once the lair itself has one.
+    await moveTo(instance, LAIR_PAGE);
+    assert.deepEqual(pageRecord(instance), []);
   });
 });
 
 // Catches a record that is shown after the numbers of its creature changed.
-test("a record made at other numbers of the bear shows nothing in the row or on the card", async () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+test("a record made at other numbers of the bear shows nothing in the rows or on the page", async () => {
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const cache = cacheOn(mapStorage(), state);
@@ -295,18 +354,21 @@ test("a record made at other numbers of the bear shows nothing in the row or on 
       { health: BEAR.health + 10, strikeDamage: BEAR.strikeDamage },
       24,
     );
-    await enterLair(page, standInStore(state), cache);
-    assert.equal(factsOf(lairRow(page.root)), LAIR_FACTS);
-    assert.deepEqual(cardRecord(page.root), []);
+    const instance = await enterAt(page, standInStore(state), cache, LIST);
+    await pickTab(instance, "Co daje");
+    for (const row of lairRows(instance))
+      assert.equal(factsOf(row), LAIR_FACTS);
+    await moveTo(instance, LAIR_PAGE);
+    assert.deepEqual(pageRecord(instance), []);
   });
 });
 
 // Catches the entry that does not give the judging's damage to the record, one that gives the last seed
 // instead of the largest, one that gives it before the halt is checked, and a record that falls with a
 // worse judging.
-test("a judging on the screen offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it", async () => {
+test("a judging on the page offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it", async () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
     const small = REFERENCE_PROGRAMS.forestSettledPatrol;
     const large = REFERENCE_PROGRAMS.forestDeepBest;
@@ -334,56 +396,57 @@ test("a judging on the screen offers the largest damage of its twelve seeds to t
     const storage = mapStorage();
     const cache = cacheOn(storage, withBoth);
     const store = standInStore(pickProgram(withBoth, 1, smallProgramId).state);
-    const instance = await enterLair(page, store, cache);
+    const instance = await enterAt(page, store, cache, LAIR_PAGE);
     assert.equal(cache.readRecord(LAIR, BEAR), null, "no judging yet");
 
-    await judge(page, store);
+    await judge(instance, store);
     assert.equal(cache.readRecord(LAIR, BEAR), smallDamage);
-    assert.equal(
-      factsOf(lairRow(page.root)),
-      `${LAIR_FACTS} · niedźwiedź: ${smallDamage} z 70`,
-      "the screen's one draw after the act shows the record",
+    assert.deepEqual(
+      pageRecord(instance),
+      [`niedźwiedź: ${smallDamage} z 70`],
+      "the screen's one draw after the act shows the record on the page",
     );
-    assert.deepEqual(cardRecord(page.root), [
-      `niedźwiedź: ${smallDamage} z 70`,
-    ]);
 
     store.set(pickProgram(store.get(), 1, largeProgramId).state);
     await inAct(() => instance.drawResult());
-    await judge(page, store);
+    await judge(instance, store);
     assert.equal(
       cache.readRecord(LAIR, BEAR),
       largeDamage,
       "a judging that took more raises it",
     );
-    assert.ok(
-      factsOf(lairRow(page.root)).endsWith(`niedźwiedź: ${largeDamage} z 70`),
-    );
+    assert.deepEqual(pageRecord(instance), [`niedźwiedź: ${largeDamage} z 70`]);
 
     store.set(pickProgram(store.get(), 1, smallProgramId).state);
     await inAct(() => instance.drawResult());
-    await judge(page, store);
+    await judge(instance, store);
     assert.equal(
       cache.readRecord(LAIR, BEAR),
       largeDamage,
       "a judging that took less leaves it",
     );
-    assert.deepEqual(cardRecord(page.root), [
-      `niedźwiedź: ${largeDamage} z 70`,
-    ]);
+    assert.deepEqual(pageRecord(instance), [`niedźwiedź: ${largeDamage} z 70`]);
+
+    await moveTo(instance, LIST);
+    await pickTab(instance, "Co daje");
+    for (const row of lairRows(instance))
+      assert.ok(
+        factsOf(row).endsWith(`niedźwiedź: ${largeDamage} z 70`),
+        "the row shows the same record",
+      );
   });
 });
 
 // Catches a record bound to the program or to the character: a change of the program, a deletion of the
 // program judged and the death of the character each leave the number as it was.
 test("a change of the program and the loss of the character leave the number as it was", async () => {
-  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the catalog and on its card from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
+  // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.forestDeepBest);
     const cache = cacheOn(mapStorage(), state);
     const store = standInStore(state);
-    const instance = await enterLair(page, store, cache);
-    await judge(page, store);
+    const instance = await enterAt(page, store, cache, LAIR_PAGE);
+    await judge(instance, store);
     const damage = cache.readRecord(LAIR, BEAR);
     assert.ok(
       damage > 0,
@@ -391,7 +454,7 @@ test("a change of the program and the loss of the character leave the number as 
     );
     const line = `niedźwiedź: ${damage} z 70`;
     assert.ok(
-      text(page.root, ".maps-who-mark") !== undefined,
+      instance.element.querySelector(".maps-who-mark") !== null,
       "precondition: the judging's mark stands beside the list",
     );
 
@@ -404,19 +467,22 @@ test("a change of the program and the loss of the character leave the number as 
     store.set(edited);
     await inAct(() => instance.drawResult());
     assert.equal(
-      text(page.root, ".maps-who-mark"),
-      undefined,
+      instance.element.querySelector(".maps-who-mark"),
+      null,
       "the mark of the old program is gone",
     );
-    assert.ok(factsOf(lairRow(page.root)).endsWith(line));
-    assert.deepEqual(cardRecord(page.root), [line]);
+    assert.deepEqual(pageRecord(instance), [line]);
 
     // The character is gone, as after a death that takes its practice: a new one stands in its place.
     const gone = { ...edited, team: { ...edited.team, characters: [] } };
     store.set(createCharacter(gone, "Ola").state);
     await inAct(() => instance.drawResult());
-    assert.ok(factsOf(lairRow(page.root)).endsWith(line));
-    assert.deepEqual(cardRecord(page.root), [line]);
+    assert.deepEqual(pageRecord(instance), [line]);
+
+    await moveTo(instance, LIST);
+    await pickTab(instance, "Co daje");
+    for (const row of lairRows(instance))
+      assert.ok(factsOf(row).endsWith(line), "the row keeps the number");
   });
 });
 
@@ -428,8 +494,8 @@ test("a judging after the store has halted leaves no record", async () => {
     const storage = mapStorage();
     const cache = cacheOn(storage, state);
     const store = standInStore(state, { halted: true });
-    await enterLair(page, store, cache);
-    await judge(page, store);
+    const instance = await enterAt(page, store, cache, LAIR_PAGE);
+    await judge(instance, store);
     assert.equal(cache.readRecord(LAIR, BEAR), null);
     assert.equal(storage.held.size, 0, "nothing stored: no judging, no record");
   });
@@ -442,12 +508,15 @@ test("a screen built anew on the same storage shows the record again, and a stor
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const storage = mapStorage();
     cacheOn(storage, state).offerRecord(LAIR, BEAR, 24);
-    const first = await enterLair(
+    const first = await enterAt(
       page,
       standInStore(state),
       cacheOn(storage, state),
+      LIST,
     );
-    assert.ok(factsOf(lairRow(page.root)).endsWith("niedźwiedź: 24 z 70"));
+    await pickTab(first, "Co daje");
+    for (const row of lairRows(first))
+      assert.ok(factsOf(row).endsWith("niedźwiedź: 24 z 70"));
     await inAct(() => first.dispose());
     const other = openJudgingCache({
       accountId: ACCOUNT,
@@ -455,8 +524,9 @@ test("a screen built anew on the same storage shows the record again, and a stor
       afterRefusedSave: false,
       storage,
     });
-    await enterLair(page, standInStore(state), other);
-    assert.equal(factsOf(lairRow(page.root)), LAIR_FACTS);
+    const second = await enterAt(page, standInStore(state), other, LIST);
+    await pickTab(second, "Co daje");
+    for (const row of lairRows(second)) assert.equal(factsOf(row), LAIR_FACTS);
   });
 });
 
@@ -464,7 +534,7 @@ test("a screen built anew on the same storage shows the record again, and a stor
 // data, one drawn where the map names no creature, one drawn with no record, and a record line on the
 // attacker the map does not name for it.
 test("the line of the record takes the creature's name and health from the data, and stands at the named attacker alone", () => {
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   const { forestLair, forestDeep } = MAPS;
   assert.equal(recordLine(forestLair, 24), "niedźwiedź: 24 z 70");
   assert.equal(recordLine(forestLair, 0), "niedźwiedź: 0 z 70");
