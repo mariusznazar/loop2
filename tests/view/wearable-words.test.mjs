@@ -123,7 +123,9 @@ const TILE_AT = {
 };
 const tile = (root, slot) => everyTile(root)[TILE_AT[slot]];
 const wearLines = (root) =>
-  all(root, ".character-gear-wear").map((line) => line.textContent);
+  all(root, ".character-gear-wear").map(
+    (line) => line.querySelector(".character-gear-wear-words").textContent,
+  );
 const headingOf = (root) =>
   root.querySelector(".character-gear-pick-heading")?.textContent;
 const cellNames = (root) =>
@@ -176,14 +178,17 @@ test("under the tiles stands a line for each held piece, the main hand first, th
     ];
     assert.deepEqual(wearLines(page.root), expected);
     await press(tile(page.root, "head"));
-    const section = page.root.querySelector(".character-screen-gear");
+    const side = page.root.querySelector(
+      ".character-screen-gear .character-gear-side",
+    );
     assert.deepEqual(
-      [...section.children].map((child) => child.className.split(" ")[0]),
+      [...side.children].map((child) => child.className.split(" ")[0]),
       [
-        "character-gear-body",
+        "character-gear-explain",
         ...expected.map(() => "character-gear-wear"),
         "character-gear-pick",
       ],
+      "the second column holds the sentence, the lines and the pick, in this order (To do 10)",
     );
   });
 });
