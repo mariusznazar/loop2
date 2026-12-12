@@ -5537,7 +5537,9 @@ A disabled main button or action of a section takes no `accent` and looks as eve
 An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam
 hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action: underlined text
 in `text-secondary` without a frame, and a button still, since it changes the state of the screen
-and has no address. Every other action of the browser view keeps the button D-44 gives it.
+and has no address. The link „Autorzy grafiki”, which stands alone as the last thing of Siedziba and
+opens the window of the credits over the screen (D-27), is a secondary action as well, its text at
+the small size. Every other action of the browser view keeps the button D-44 gives it.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -5548,18 +5550,25 @@ and has no address. Every other action of the browser view keeps the button D-44
   secondary actions and the plain button of every other action, an agent compares a change with the
   part no test holds:
   - complies: „Wróć do logowania” under the form „Nie pamiętam hasła” as underlined text without a
-    frame; „Wyloguj” in the menu „Konto” kept a plain button
+    frame; „Wyloguj” in the menu „Konto” kept a plain button; „Autorzy grafiki” at the foot of
+    Siedziba as underlined text in `text-secondary` at the small size, without a frame, opening the
+    window of the credits
   - violates: „Usuń” of a program rule drawn as underlined text; „Anuluj” of the form „Ustaw nowe
-    hasło” drawn as a plain framed button; a secondary action given a frame
+    hasło” drawn as a plain framed button; a secondary action given a frame; „Autorzy grafiki” drawn
+    as a plain framed button; „Podejrzyj wyprawę” or another action outside a form drawn as
+    underlined text by its likeness to „Autorzy grafiki”
 - **Origin:** none
 
 *Rationale:* a way into or out of a form's state, such as a forgotten password, is commonly made as
 clickable text, so beside the main button it reads as the lesser way; it stays a button because it
 changes the card and leads to no address. Its text is a note, as the credits on the same card are.
 At rest it has no frame and no spacing at its sides, so that it begins level with the fields; under
-the pointer its text takes `text`, and disabled it takes `text-disabled`. Holding the text to the
-actions under a form leaves no screen to judge for itself what is secondary. Accepted with it: outside forms
-the hierarchy of actions stands in the three levels of D-274, not in text.
+the pointer its text takes `text`, and disabled it takes `text-disabled`. The link „Autorzy
+grafiki” at the foot of Siedziba is a note of that screen, as the credits are on the login card, and
+opens a window rather than taking the player on, so it stands as the lesser way, as the mockup of
+Siedziba draws it. Holding the text to the actions under a form and to that one link, each named
+here, leaves no screen to judge for itself what is secondary. Accepted with it: outside forms and
+that link the hierarchy of actions stands in the three levels of D-274, not in text.
 *Rejected:* leaving every button as it is — four alike buttons, and the next screens repeat the
 layout; the secondary actions left as plain buttons — no new look, but the hierarchy rests on the
 main button alone; text wherever an action is secondary — each agent judges what is secondary, so
