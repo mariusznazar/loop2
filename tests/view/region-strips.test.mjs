@@ -6,8 +6,9 @@
 // adds. The expected values are written out by hand from the data of Las, Zbocze and Pustkowie and
 // from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
 // jsdom draws nothing; the real drawing is the browser check's (D-88).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { layOutStrips } from "./strip-layout.mjs";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -913,6 +914,401 @@ test("a strip longer than its area scrolls inside its own frame in divider and t
       las.querySelector(".region-track").style.minWidth,
       "2120px",
       "the track is as wide as the path, so that it is the scroll that holds it",
+    );
+  });
+});
+
+// --- the scrolling of a strip (D-331, D-396) ------------------------------------------------------
+
+// The width of the scroll box the cases give each strip: narrower than the path of Las (2120 px in the
+// computer layout, 1456 px in the phone layout), so that it scrolls, and wider than the path of Zbocze
+// in neither layout.
+const VIEW = 300;
+
+const scrollOf = (region) => region.querySelector(".region-scroll");
+const arrowsOf = (region) =>
+  all(region.querySelector(".region-head"), "button");
+const arrowNamed = (region, name) =>
+  arrowsOf(region).find((arrow) => arrow.getAttribute("aria-label") === name);
+const fadesOf = (region) =>
+  all(region, ".region-fade").map((fade) =>
+    fade.classList.contains("left") ? "left" : "right",
+  );
+const counterOf = (region) =>
+  region.querySelector(".region-more")?.textContent ?? null;
+
+/** Puts the strip at `left` and tells the page it scrolled, as a browser does. */
+async function scrolledTo(region, left) {
+  const box = scrollOf(region);
+  box.scrollLeft = left;
+  await inAct(() => fire(box, "scroll"));
+  return box.scrollLeft;
+}
+
+/** Whether the circle whose centre stands `x` px from the start of the path is in the window of a strip scrolled to `left`. */
+const inSight = (left, x) => left <= x && x <= left + VIEW;
+
+// Breaks: a strip that opens at its start whatever it holds, one that opens at the last solved map where
+// a map waits (or at the first where none is solved), one that puts the circle it opens at at the very
+// edge with nothing before it in sight, and a strip of padlocks that opens somewhere but its start.
+test("a strip opens at the first map of its region that waits, else at its last solved map, else at its start, with the circle before it in sight", async () => {
+  // decision: D-331 "it opens scrolled to the first map of the region that waits"
+  // decision: D-331 "the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    // Skraj lasu, Las and Las — głębiej solved: in Las the first map that waits is Las — wataha, the
+    // fourth, whose centre stands 500 px from the start with the circle of Las — głębiej, 360 px,
+    // before it; in Zbocze and Pustkowie the first map waits.
+    const first = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = scrollOf(regionOf(first.host, "Las")).scrollLeft;
+    assert.ok(
+      inSight(las, 500),
+      `Las opens at ${las}: its first map that waits is in sight`,
+    );
+    assert.ok(
+      inSight(las, 360),
+      `Las opens at ${las}: the circle before it is in sight`,
+    );
+    assert.equal(scrollOf(regionOf(first.host, "Zbocze")).scrollLeft, 0);
+    assert.equal(scrollOf(regionOf(first.host, "Pustkowie")).scrollLeft, 0);
+
+    // Pustkowie solved as far as it opens (its five first maps), the rest of it behind padlocks that
+    // Las — wąwóz would open: no map of it waits, and its last solved map is the fifth, 640 px from
+    // the start, with the fourth, 500 px, before it. Zbocze has no solved map and none that waits.
+    const none = await mount(page, {
+      solvedMaps: [
+        "forestEdge",
+        "forest",
+        "wasteland",
+        "wastelandDen",
+        "wastelandDen2",
+        "wasteland2",
+        "wasteland3",
+      ],
+      layout: "computer",
+      query: "",
+    });
+    const pustkowie = scrollOf(regionOf(none.host, "Pustkowie")).scrollLeft;
+    assert.ok(
+      inSight(pustkowie, 640),
+      `Pustkowie opens at ${pustkowie}: its last solved map is in sight`,
+    );
+    assert.ok(
+      inSight(pustkowie, 500),
+      `Pustkowie opens at ${pustkowie}: the circle before it is in sight`,
+    );
+    assert.equal(
+      scrollOf(regionOf(none.host, "Zbocze")).scrollLeft,
+      0,
+      "a strip of padlocks, none solved, opens at its start",
+    );
+    const lasThen = scrollOf(regionOf(none.host, "Las")).scrollLeft;
+    assert.ok(
+      inSight(lasThen, 360),
+      `Las opens at ${lasThen}: Las — głębiej waits and is in sight`,
+    );
+  });
+});
+
+// Breaks: a strip drawn anew, as the screen draws it when the clock reads, that jumps back to the map
+// it opens at, which takes the strip out of the player's hands while the screen stands.
+test("a strip stays where the player left it when it is drawn again", async () => {
+  // decision: D-331 "while the screen Mapy stands it stays where the player left it"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const { host, draw } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.equal(await scrolledTo(las, 1000), 1000);
+    await draw({
+      solvedMaps: [...LAS_START, "forestPack"],
+      layout: "computer",
+      query: "typed",
+    });
+    assert.equal(
+      scrollOf(regionOf(host, "Las")).scrollLeft,
+      1000,
+      "another map solved and another text typed move nothing",
+    );
+  });
+});
+
+// Breaks: arrows in the phone layout, where the strip scrolls by a drag; arrows that are no shared
+// button of the square variant or carry no name; an arrow that stays active at its end; a step that is
+// no more than half the strip, or the whole of it, which leaves no circle in sight to go by.
+test("the computer layout holds the arrows „W lewo” and „W prawo” at the heading, inactive at the end their strip stands at, each moving it by most of its width, and the phone layout holds none", async () => {
+  // decision: D-331 "by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const computer = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(computer.host, "Las");
+    assert.deepEqual(
+      arrowsOf(las).map((arrow) => [
+        arrow.getAttribute("class"),
+        arrow.getAttribute("aria-label"),
+        arrow.textContent,
+      ]),
+      [
+        ["button square", "W lewo", "‹"],
+        ["button square", "W prawo", "›"],
+      ],
+    );
+    const stateOf = () =>
+      ["W lewo", "W prawo"].map((name) => arrowNamed(las, name).disabled);
+    assert.deepEqual(
+      stateOf(),
+      [true, false],
+      "at the start only „W prawo” moves it",
+    );
+
+    await press(arrowNamed(las, "W prawo"));
+    const stepped = scrollOf(las).scrollLeft;
+    assert.ok(
+      stepped > VIEW / 2 && stepped < VIEW,
+      `a step of ${stepped} px is most of the ${VIEW} px of the strip, and not the whole of it`,
+    );
+    await scrolledTo(las, stepped);
+    assert.deepEqual(
+      stateOf(),
+      [false, false],
+      "between its ends both move it",
+    );
+
+    await press(arrowNamed(las, "W lewo"));
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      0,
+      "a step to the left from one step",
+    );
+    await scrolledTo(las, 5000);
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      1820,
+      "the box keeps the end its content has",
+    );
+    assert.deepEqual(
+      stateOf(),
+      [false, true],
+      "at the end only „W lewo” moves it",
+    );
+
+    const phone = await mount(page, {
+      solvedMaps: [],
+      layout: "phone",
+      query: "",
+    });
+    assert.deepEqual(
+      all(phone.host, ".region-head button"),
+      [],
+      "no arrow in the phone layout",
+    );
+  });
+});
+
+// Breaks: arrows that stay active on a strip that fits its area, which scrolls nothing.
+test("a strip that fits its area has both arrows inactive, no fade and no counter", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways"
+  await withPage(async (page) => {
+    layOutStrips(page.window, 2000);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const zbocze = regionOf(host, "Zbocze");
+    assert.deepEqual(
+      arrowsOf(zbocze).map((arrow) => arrow.disabled),
+      [true, true],
+    );
+    assert.deepEqual(fadesOf(zbocze), []);
+    assert.equal(counterOf(zbocze), null);
+    assert.ok(
+      fadesOf(regionOf(host, "Las")).includes("right"),
+      "Las, 2120 px of path, does not fit 2000 px",
+    );
+  });
+});
+
+// Breaks: a fade at an edge with no circle beyond it, none where circles remain, a fade that takes the
+// click of the circle under it, and one that scrolls away with the content instead of staying at the
+// edge of the strip.
+test("a strip shows a fade at each edge beyond which circles stand, over the strip's own frame, taking no click", async () => {
+  // decision: D-331 "with a fade at each edge beyond which circles stand"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    layOutStrips(page.window, VIEW);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.deepEqual(
+      fadesOf(las),
+      ["right"],
+      "at the start only the right edge",
+    );
+    await scrolledTo(las, 600);
+    assert.deepEqual(fadesOf(las), ["left", "right"], "between its ends both");
+    await scrolledTo(las, 5000);
+    assert.deepEqual(fadesOf(las), ["left"], "at the end only the left edge");
+    for (const fade of all(las, ".region-fade")) {
+      assert.equal(fade.getAttribute("aria-hidden"), "true");
+      assert.equal(
+        fade.closest(".region-frame"),
+        las.querySelector(".region-frame"),
+      );
+      assert.equal(
+        fade.closest(".region-scroll"),
+        null,
+        "the fade stands at the frame's edge, not in the content",
+      );
+      assert.equal(resolved(page.document, fade, "pointer-events"), "none");
+      assert.equal(
+        resolved(page.document, fade, "width"),
+        "var(--realm-fade-width)",
+      );
+    }
+    assert.match(
+      resolved(
+        page.document,
+        las.querySelector(".region-fade.left"),
+        "background-image",
+      ),
+      /^linear-gradient\(90deg, var\(--page\), transparent\)$/,
+    );
+    assert.match(
+      resolved(
+        page.document,
+        las.querySelector(".region-fade.right"),
+        "background-image",
+      ),
+      /^linear-gradient\(270deg, var\(--page\), transparent\)$/,
+    );
+  });
+});
+
+// Breaks: a counter that leaves the padlocks out, one that counts a circle standing exactly at the
+// edge, one that stays at none, one that does not follow the scroll, one that scrolls away with the
+// content, and the colours of its pill.
+test("the counter „jeszcze {n} →” counts every circle whose centre stands beyond the right edge, padlocks included, follows the scroll and is gone at none", async () => {
+  // decision: D-331 "the counter „jeszcze {n} →” of the circles beyond its right edge"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    layOutStrips(page.window, VIEW);
+    const computer = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(computer.host, "Las");
+    // Fifteen circles at 80 + 140 i px; the first waits and the other fourteen are padlocks. In a
+    // window of 300 px from the start the centres at 360 px and beyond are out: thirteen.
+    assert.equal(counterOf(las), "jeszcze 13 →");
+    await scrolledTo(las, 140);
+    assert.equal(
+      counterOf(las),
+      "jeszcze 12 →",
+      "beyond 440 px: from 500 px on",
+    );
+    await scrolledTo(las, 60);
+    assert.equal(
+      counterOf(las),
+      "jeszcze 12 →",
+      "the centre at 360 px stands at the edge of a window 60 to 360 px, not beyond it",
+    );
+    await scrolledTo(las, 5000);
+    assert.equal(counterOf(las), null, "the last circle in sight: no counter");
+    assert.equal(las.querySelector(".region-more"), null);
+
+    await scrolledTo(las, 1700);
+    const pill = las.querySelector(".region-more");
+    assert.equal(
+      pill.textContent,
+      "jeszcze 1 →",
+      "beyond 2000 px: the last, at 2040 px",
+    );
+    assert.equal(
+      pill.closest(".region-frame"),
+      las.querySelector(".region-frame"),
+    );
+    assert.equal(
+      pill.closest(".region-scroll"),
+      null,
+      "the counter stands at the edge of the frame",
+    );
+    assert.equal(resolved(page.document, pill, "pointer-events"), "none");
+    assert.equal(
+      resolved(page.document, pill, "background-color", "background"),
+      "var(--realm-count-background)",
+    );
+    assert.equal(
+      resolved(page.document, pill, "color"),
+      "var(--realm-count-text)",
+    );
+
+    const phone = await mount(page, {
+      solvedMaps: [],
+      layout: "phone",
+      query: "",
+    });
+    // Circles at 56 + 96 i px, fifteen of them: from 344 px on beyond 300 px, twelve.
+    assert.equal(counterOf(regionOf(phone.host, "Las")), "jeszcze 12 →");
+  });
+});
+
+// Breaks: a strip drawn before the page gave it a width, as the screen is, that never opens where it
+// should once it has one, that shows its counter at a width of nothing, or that goes back to its
+// opening place at each change of width.
+test("a strip drawn before it has a width opens at its map when the width comes, and keeps the player's place after", async () => {
+  // decision: D-331 "it opens scrolled to the first map of the region that waits"
+  await withPage(async (page) => {
+    const resized = [];
+    page.window.ResizeObserver = class {
+      constructor(callback) {
+        resized.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.equal(counterOf(las), null, "no width, no circle beyond it");
+    assert.deepEqual(fadesOf(las), []);
+    layOutStrips(page.window, VIEW);
+    await inAct(() => resized.forEach((callback) => callback([])));
+    const opened = scrollOf(las).scrollLeft;
+    assert.ok(
+      inSight(opened, 500),
+      `opens at ${opened}: the first map that waits in sight`,
+    );
+    assert.ok(
+      inSight(opened, 360),
+      `opens at ${opened}: the circle before it in sight`,
+    );
+    assert.deepEqual(fadesOf(las), ["left", "right"]);
+
+    await scrolledTo(las, 1100);
+    await inAct(() => resized.forEach((callback) => callback([])));
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      1100,
+      "a new reading of the width moves nothing",
     );
   });
 });
