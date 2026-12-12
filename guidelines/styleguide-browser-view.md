@@ -197,7 +197,7 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 
 ### Contrast of every pair
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-499
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-499 · D-325
 - **Invariant:** design-token-contrast
 - **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
@@ -258,6 +258,11 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
 - `condition-unmet`, pasek reguły, której warunek nie jest spełniony, nie ma
   progu, a pasek w `positive` i w `warning` nie dokłada pary, bo te role
   mają już próg 4,5:1 na pięciu tłach;
+- `accent` i `positive`, każde zmieszane z `panel` w udziale, który plik tokenów
+  podaje ramce i ikonie kółka mapy, której szukanie ekranu Mapy nie znajduje
+  (reguła The screen Mapy), mają co najmniej 4,5:1 wobec `panel`, tła kółka,
+  liczone z kanałów sRGB bez zaokrąglenia — para osobna, więc przy zmianie
+  palety udział liczy się od nowa (D-325, D-42);
 - `character` ma co najmniej 3:1 na `tile-revealed` i na `tile-hidden`;
 - `tile-revealed` ma co najmniej 3:1 wobec `tile-hidden`;
 - wypełnienia pasków wiersza ciała — `positive` zdrowia, `satiety-fill` sytości
@@ -1358,203 +1363,81 @@ ekranu czyta jego nagłówki i bloki wobec tej reguły.
 
 ### The screen Mapy
 
-- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-43 · D-44 · D-282 · D-396 · D-499 · D-500
+- **Decision:** D-325 · D-326 · D-327 · D-328 · D-329 · D-331 · D-332 · D-333 · D-439 · D-440 · D-441 · D-466 · D-243 · D-133 · D-134 · D-149 · D-188 · D-217 · D-244 · D-274 · D-279 · D-287 · D-281 · D-27 · D-39 · D-40 · D-42 · D-43 · D-44 · D-54 · D-55 · D-170 · D-180 · D-272 · D-276 · D-282 · D-389 · D-396 · D-447 · D-482 · D-489 · D-490 · D-499 · D-504 · D-505
 - **Invariant:** none
-- **Good:** Nagłówek regionu w `text-strong` z belką w `accent`, a pod otwartymi mapami wiersz „2 rozwiązane” ze zwijakiem na początku, cały na `highlight` pod kursorem; „Wejdź” przy postaci wypełniony `accent`, a „Puść w pętlę” i „Oceń na 12 ziarnach” z tekstem i ramką w `accent`; wiersz rozwiązanej mapy w katalogu: kółko wypełnione w `positive`, nazwa w `text`, pod nią fakty w `text-secondary`, z „⊘ wnosisz 0” w `warning`; w wierszu Zbocza, w jego regionie, za passą „10 × Kamień” w `text-secondary`; wybrany wiersz wypełniony `highlight`, z tekstem w `text-strong` i belką w `positive` po lewej; trzy widoki jako przyciski w ramkach, wybrany z ramką w `selected`; w nagłówku karty Las — głębiej nazwa w `text-strong`, obok niej wilcza głowa maską w tym samym kolorze i obok nich „otwarta” w `text-secondary`, a w nagłówku żadnego przycisku; przy karcie przewiniętej tak, że żadnej części „Kto idzie” nie widać w oknie, u dołu okna pasek na `panel` z tekstem w `text` i cienką linią w `divider` u góry, a w nim po prawej zwykły wspólny przycisk „Wejdź — wybierz postać”; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 z 70” w `text`; na karcie Zbocza w „Żąda” pod „passa 8 h” wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; przed wyborem w obszarze karty „Wybierz mapę z listy.” w `text-secondary`; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program:” „szczelny: 12 z 12” w `positive`.
-- **Bad:** Kółko stanu rozwiązanej mapy w `text` albo „rozwiązana” po nazwie wiersza katalogu; wybrany wiersz z samą belką, bez wypełnienia, albo z belką w `selected`; „10 × kamień” z małą literą albo po „⊘ wnosisz” w wierszu Zbocza; zwijak przygaszony, gdy stoi wybrana mapa albo wpisany tekst; widoki jako podkreślone zakładki; „otwarta” w `positive`; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”; obszar karty przed wyborem pusty; pułap „wnosisz najwyżej {n}” w `text`, a nie w `warning`; kamienie Zbocza w „Żąda” samą liczbą, bez ikony albo bez zdania o tej samej minucie, albo zdanie o tej samej minucie w `text`; sekcja „Kto idzie” bez nagłówka; nagłówek regionu albo części karty w `text-label` bez belki; część karty mapy we własnej karcie; „{n} rozwiązane” jako zwykły przycisk bez zwijaka; „Wejdź” w zwykłym wyglądzie obok „Puść w pętlę” w tym samym wyglądzie; „Oceń na 12 ziarnach” albo „Puść w pętlę” zwykłym przyciskiem; „Wejdź — wybierz postać” w nagłówku karty albo w pasku, choć nagłówek „Kto idzie” albo któraś postać tej sekcji stoi w oknie; pasek, który przy pojawieniu się albo zniknięciu przesuwa treść ekranu, albo zakrywa koniec ekranu, którego żadne przewinięcie spod niego nie wyciąga; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; „Oceń na 12 ziarnach” albo „Puść mimo to” w głównym wyglądzie.
+- **Good:** Na pasie Lasu kółko rozwiązanej mapy z „✓” i ramką w `positive`, a kółko Lasu — głębiej, które czeka, z ramką i głową wilka w `accent`, każde z nazwą mapy pod sobą jasnym tekstem z ciemnym cieniem na przyciemnionym obrazie; kłódka z ramką w `divider`, ikoną i podpisem „? · po: Las — głębiej” w `text-label`, na pasie z ciemniejszą warstwą na samym obrazie i z kłódkami w pełnym kolorze; kółko, którego wyszukiwarka nie znajduje, z ramką i ikoną w swoim kolorze zmieszanym z `panel`; pod nazwą zakładki „Krainy” „2 czeka” w `accent`, a pod „Postęp” „2 z 22” w `text-label`; u góry strony mapy nazwa mapy w rozmiarze tytułu ekranu i „● czeka” w `accent` na obrazie krainy; karta „Wyślij na wyprawę” w ramce `accent`, kafelek wybranej postaci w ramce `selected` z kropką znaczka wyboru w `accent`, a kafelek postaci w pętli z napisami i ramką w `text-disabled`, z przyciemnionym obrazem i linią „Pętla: Skraj lasu · wskrzeszenia 3 z 3”; „Wejdź jako Ala →” wypełnione `accent`, a „Puść w pętlę” i „Oceń na 12 ziarnach” z tekstem i ramką w `accent`; na telefonie pasek u dołu strony na `panel` z linią w `accent` u góry i „Wejdź →” w głównym wyglądzie; wiersz mapy w „Co daje” z linią faktów i pod nią liczbami zasobu, a w „Postęp” puste miejsce jako przerywana kreska w `text-disabled`; przy Mateczniku po pierwszej ocenie na końcu wiersza „niedźwiedź: 24 z 70” w `text`; w „Cel” strony Zbocza pod paskami wiersz „10 × kamień w plecaku” w `text` z ikoną kamienia maską w tym samym kolorze, a pod nim zdanie o tej samej minucie w `text-secondary` w rozmiarze szczegółu; pod postacią wynik oceny z nagłówkiem w `text-strong`, wierszem śmierci w `danger` i wierszem bez rozstrzygnięcia w `warning`, a przy liście „Program” „szczelny: 12 z 12” w `positive`.
+- **Bad:** Pas, którego obraz rozciągnięto na szerokość pasa albo przeskalowano ułamkiem; kółko rozwiązanej mapy w `accent`, a mapy, która czeka, w `positive`; kłódka z nazwą mapy albo z warunkiem w `accent`; pas samych kłódek przygaszony przezroczystością całego pasa, przy której kłódka i jej warunek schodzą poniżej progów D-42; kółko, którego wyszukiwarka nie znajduje, przygaszone przezroczystością albo wyłączone, albo z kolorem schodzącym poniżej 4,5:1 na tle kółka; „jeszcze {n} →”, które nie liczy kłódek, albo stoi przy zerze; strona mapy otwarta w środku okna, z obrazem krainy nad oknem; „Krainy” otwierające się od góry po każdym „← Mapy”; kafelek postaci, której nie da się wybrać, przygaszony przezroczystością, z linią w `text-secondary` albo z „wskrzeszenia 0 z {c}” w `danger`; kropka „●” przed linią kafelka; „Na wyprawie: {mapa}” na kafelku; „Wejdź” przy każdej postaci karty; kafelek wybranej postaci w ramce `accent`; „Wejdź jako {imię} →” z imieniem postaci, która nie jest wybrana, albo bez zdania D-287 pod nieaktywnym „Wejdź →”; „Wejdź →” w pasku telefonu w zwykłym wyglądzie albo większe niż zwykły przycisk; karta „Wyślij na wyprawę” przytrzymana tylko w obrębie lewej kolumny strony, wyższa od okna albo z wynikiem oceny wychodzącym poza dolną krawędź okna; „Oceń na 12 ziarnach” albo „Puść w pętlę” w głównym wyglądzie; wiersz śmierci z oceny w `warning` albo wiersz bez rozstrzygnięcia w `danger`; „szczelny: 12 z 12” w `text`; zdanie „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `text-secondary`; wiersz „10 × kamień w plecaku” samą liczbą, bez ikony albo bez zdania o tej samej minucie; „Odbiera” puste na mapie bez pułapu i bez wygaszonej umiejętności; „Teren” i „Co tu jest” obok siebie w układzie telefonu; liczba niedźwiedzia przy Mateczniku przed pierwszą oceną albo jako „0”.
 
-Ekran Mapy (`#/mapy` i `#/mapy/{map}`, D-325, D-331) ma dwa obszary: w układzie
-komputera po lewej katalog map, po prawej kartę wybranej mapy, a w układzie
-telefonu karta stoi pod katalogiem (D-282, D-396).
+Ekran Mapy ma dwa adresy (D-325, D-332): pod `#/mapy` stoi katalog map, a pod `#/mapy/{map}` strona tej mapy w miejscu katalogu, z odnośnikiem „← Mapy” nad nią, który prowadzi do `#/mapy`. Katalog i strona nigdy nie stoją obok siebie, więc inną mapę wybiera się przez „← Mapy”. Strona mapy ma w układzie komputera dwie kolumny, a w układzie telefonu jedną, jeden obszar pod drugim (D-327, D-282, D-396). Zakładka, wpisany tekst, wybrana postać i miejsce, w którym gracz zostawił pasy i listy, żyją, dopóki ekran Mapy stoi, pod obu jego adresami; po wyjściu z ekranu otwiera się on na „Krainy”, z pustym polem szukania, od góry, z pasami otwartymi tak, jak mówi akapit o przewijaniu pasa w bok, i z kartą wybierającą pierwszą postać, którą da się wybrać (D-325, D-331, D-329).
 
-Katalog (D-325) stoi w jednej kolumnie, od góry:
+Góra katalogu (D-325, D-276). Od góry stoi tytuł „Mapy” w rozmiarze tytułu ekranu, 24 px w obu układach, w `text-strong` i bez belki (reguła Section headings, group headings and cards), a obok niego w tym samym wierszu pole szukania; wąski wiersz łamie się tak, że pole stoi pod tytułem. Pod nimi stoją zakładki „Krainy”, „Co daje” i „Postęp” — wygląd zakładki i jej stany podają reguły Main button, secondary action and tab i States of shared controls — a ich pasek zostaje u góry okna, gdy treść się przewija (D-276). Na starcie wybrana jest „Krainy”. Pod nazwą zakładki stoi licznik, jak rysuje go makieta: „{n} czeka” w `accent` pod „Krainy”, dopóki jakaś mapa czeka, a gdy żadna nie czeka — nic; „lista po zasobach” w `text-label` pod „Co daje”; „{m} z {n}” w `text-label` pod „Postęp”, czyli rozwiązane mapy na wszystkie mapy z danych gry (D-276, D-499).
 
-- Pole szukania z napisem „Szukaj mapy albo zasobu” i podpowiedzią „szukaj mapy
-  albo zasobu”, na całą szerokość obszaru; w ramce pola, po lewej, stoi lupa —
-  ikona z game-icons.net (D-27) rysowana maską w `text-label`, roli podpowiedzi
-  obok niej — a tekst pola zaczyna się za nią. Szuka fragmentu nazwy mapy albo nazwy zasobu bez względu na
-  wielkość liter, po obcięciu spacji na brzegach; polskich liter nie zrównuje,
-  więc „ł” nie znajduje „l”. Gdy nic nie pasuje, stoi „Nic nie pasuje do
-  „{zapytanie}”.” w `text-secondary`.
-- Trzy widoki „Dokąd”, „Co daje” i „Postęp” jako wspólne przyciski wybrane w
-  grupie (D-44, D-40), w ramkach, jak przyciski tempa, żeby od razu było widać, że
-  to przyciski: wybrany ma ramkę w `selected` i tekst w `text-strong`; zakładkami
-  nie są. Na starcie wybrana jest „Dokąd”. Pod nimi licznik w `text-secondary`: w „Dokąd”
-  „{n} poznanych · {m} rozwiązanych”, w „Co daje” „{n} zasobów w zasięgu”, w
-  „Postęp” „{m} rozwiązanych z {n} poznanych”; liczby mają polską odmianę, więc
-  nowa gra czyta „1 poznana · 0 rozwiązanych”, a dalej „2 poznane · 1 rozwiązana”,
-  „5 poznanych · 4 rozwiązane”, „0 rozwiązanych z 1 poznanej”, „1 rozwiązana z 2
-  poznanych” (po „z” stoi dopełniacz, więc „z 1 poznanej”).
-- Region ma linię `divider` nad nagłówkiem sekcji (reguła Section headings,
-  group headings and cards), a leży w bloku katalogu, więc własnej karty nie ma.
-  W „Dokąd” i „Postęp” nagłówek to nazwa regionu i „{m} z {n}”: m rozwiązanych
-  spośród n wszystkich map regionu w danych gry, także jeszcze nieotwartych
-  (D-325). W „Co daje” nagłówek to ikona zasobu, jego nazwa i z prawej liczba
-  otwartych map, które go dają. Region, w którym nic nie jest otwarte, nie stoi
-  wcale.
-- „Dokąd”: w regionie najpierw otwarte, nierozwiązane mapy, a rozwiązane zwinięte
-  pod jednym wierszem zwijaka (D-500): zwijak na początku wiersza, za nim
-  „{n} rozwiązane” bez belki i bez nagłówka sekcji, a cały wiersz zwija
-  i rozwija listę; zwijak mówi przez `aria-expanded`, czy stoi otwarta (reguła
-  States of shared controls). Zwijak nie stoi, gdy region nie ma
-  rozwiązanej mapy. Zwijak działa zawsze, także przy wybranej mapie i przy
-  wpisanym tekście szukania (D-331). Bez szukania rozwiązane stoją zwinięte, aż
-  gracz je rozwinie; przy szukaniu pasujące rozwiązane stoją rozwinięte, a zwijak
-  zwija je i rozwija tak samo. Wybrana mapa, która stoi wśród zwiniętych
-  rozwiązanych, stoi nad zwijakiem, żeby jej wiersz z belką był widać, a po
-  rozwinięciu stoi na swoim miejscu wśród rozwiązanych, raz. Rozwinięcie, które
-  gracz wybrał, zostaje, dopóki ekran stoi, osobno bez szukania i przy szukaniu.
-- „Co daje”: grupy po zasobie, zaczynając od tego, który daje najmniej otwartych
-  map; w grupie najpierw rozwiązane. Wiersz zasobu ma ten sam wygląd co wiersz
-  mapy, a jego fakty to „≈ {n} z {kafelki} · po {zapas}” i „+1 co {min} min”,
-  albo „nie wraca” w `warning`.
-- „Postęp”: w regionie wiersze wszystkich map, które gracz już otworzył —
-  rozwiązanych i nierozwiązanych razem, w kolejności danych gry, bez osobnego
-  miejsca dla rozwiązanych (D-466) — a za nimi po jednym pustym miejscu
-  na każdą mapę, której gracz jeszcze nie otworzył. Puste miejsce to przerywana
-  kreska w `text-disabled`, bez nazwy, o trzech długościach po kolei; przy
-  szukaniu go nie ma.
-- Wiersz mapy to odnośnik do `#/mapy/{map}` w dwóch liniach. W pierwszej stoi
-  kółko stanu po lewej, nazwa mapy w `text` i po prawej ikony stworzeń, które na
-  mapie napadają, w `text-secondary`. Kółko to „●” w `positive` przy mapie
-  rozwiązanej i „○” w `text-secondary` przy otwartej; czytnik ekranu czyta je jako
-  „Rozwiązana” albo „Otwarta” (D-134). W drugiej linii, pod nazwą, stoją fakty
-  mapy w `text-secondary`, w tej kolejności: czas passy („12 h”, a gdy nie jest
-  pełną liczbą godzin, w minutach), „{n} do pokonania”, „{n} × {Przedmiot}”,
-  gdy warunek mapy żąda sztuk przedmiotu w plecaku — „10 × Kamień”, z nazwą
-  przedmiotu z jego wpisu w danych i wielką pierwszą literą, jak w starej grze —
-  „⊘ wnosisz {n}” i „wynosisz {n}” w `warning`, „bez ognia {n} min” oraz „krok {n}
-  min” tylko tam, gdzie krok odstaje od kroku większości map (D-333). Mapa,
-  której warunek nie żąda sztuk, faktu „{n} × {Przedmiot}” nie ma. Każdy fakt
-  jest osobnym elementem, który się nie łamie w środku; wąski wiersz łamie się
-  między faktami.
-  Wiersz wybranej mapy stoi wypełniony `highlight`, z tekstem w `text-strong`
-  i belką w `positive` o grubości `--bar-width` po lewej, jak wybrany wiersz
-  starej gry (D-331, D-39, D-40); wiersz pod kursorem ma tło `highlight`.
-- Rekord niedźwiedzia (D-440) stoi na mapie, której dane nazywają to stworzenie
-  do rekordu (Las — matecznik): po pierwszej ocenie na tej mapie jest ostatnim
-  faktem wiersza, „niedźwiedź: {n} z {zdrowie}”, w roli `text`, z „ze” zamiast „z”
-  przed liczbą, której pierwsze wypowiedziane słowo zaczyna się od „sze” albo „st”
-  albo jest zerem („ze 120”, „ze 16”, ale „z 24”, „z 7”, „z 70”). Stoi w „Dokąd”
-  i w „Postęp”, nie w „Co daje”, gdzie wiersz jest wierszem zasobu. Przed pierwszą
-  oceną nie stoi wcale. Zapamiętuje go przeglądarka (D-441).
-- W układzie telefonu wiersz mapy ma co najmniej `--touch-target-min` wysokości
-  i jest celem dotyku (D-396), a wybrany wiersz zostaje wypełniony także na
-  urządzeniu, które nie najeżdża.
-- Widok, wpisany tekst i rozwinięte zwijaki żyją, dopóki ekran stoi: po wyjściu
-  z ekranu katalog zaczyna od „Dokąd” i pustego pola.
-- Karta mapy (D-327), jak karta starej gry. U góry nagłówek: nazwa mapy w
-  `text-strong`, w rozmiarze `--font-size-map-card-title`, jak tytuł ekranu,
-  i wadze tekstu — to tytuł, więc bez belki; obok niej znacznik stanu w rozmiarze
-  podpisu — „rozwiązana” w `positive` (D-134) albo „otwarta” w `text-secondary` —
-  a przy mapie otwieranej przez inną mapę po „ · ” „odsłania ją {mapa}” w
-  `text-secondary`; znacznik, „ · ” i „odsłania ją {mapa}” przechodzą razem do
-  linii pod nazwą, gdy obok niej się nie mieszczą, na przykład w wąskim
-  nagłówku układu telefonu (D-327); obok nazwy i znacznika stoi ikona każdego stworzenia, które napada na mapie, rysowana maską w kolorze tekstu obok, czyli w `text-strong` nazwy, a mapa bez napastnika ikony nie ma (D-327, D-43); w nagłówku nie ma przycisku, bo
-  „Wejdź — wybierz postać” stoi w pasku u dołu ekranu (punkt niżej). Pod nagłówkiem jedno krótkie zdanie tego,
-  czego mapa żąda, pisane ręcznie w danych mapy, jak w starej grze, w `text`
-  („Osiem godzin bez jednej zmiany programu.”). Pod nim dwie
-  kolumny: po lewej „Żąda” i „Teren”, po prawej „Czyha”, „Leży tu” i „Odbiera”;
-  w układzie telefonu jedna pod drugą, lewa nad prawą. Każda część ma cienką
-  linię `divider` nad nazwą, a nazwy części są nagłówkami sekcji; część leży
-  w karcie mapy, więc dostaje sam nagłówek, bez własnej karty (reguła Section
-  headings, group headings and cards). „Żąda” i „Teren” to tabele: podpis w `text-secondary` w jednej kolumnie
-  i wartość w `text` w następnej — „passa 8 h”, „do pokonania 2” z ikoną
-  stworzenia, które napada; pod tabelą „Żąda”, gdy warunek mapy żąda sztuk
-  przedmiotu w plecaku, wiersz „{n} × {przedmiot} w plecaku” — „10 × kamień w
-  plecaku” — w `text`, z ikoną przedmiotu z danych gry rysowaną maską w kolorze
-  tekstu obok (D-43), jak nazwa wiersza „Leży tu”, a pod nim zdanie „w tej samej
-  minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz” w
-  `text-secondary` w rozmiarze szczegółu, jak szczegół wiersza „Leży tu”; dopiero
-  pod nimi zdanie warunku rozwiązania z danych mapy w `text-secondary` w
-  rozmiarze szczegółu (D-133); słowa wiersza, nazwę i ikonę przedmiotu, daje jego
-  wpis w danych, a mapa, której warunek nie żąda sztuk, wiersza nie ma;
-  „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez
-  ognia 83 min — otoczenie 25 °C”, gdzie dopisek po wartości, także „— drożej niż
-  zwykle” albo „— taniej niż zwykle” przy kroku innym niż zwykły, stoi w
-  `text-secondary`. Wiersz „Leży tu” i „Czyha” ma ikonę w osobnej kolumnie, w
-  pierwszej linii nazwę w `text`, a pod nią szczegół w `text-secondary` w
-  rozmiarze szczegółu: „≈ 16 z 16 kafelków · po 12 · +1 co 30 min”, przy stworzeniu
-  szansę, spokój i średni odstęp; „nie odnawia się” w `warning`; „wnosisz najwyżej
-  {n}” i „wynosisz najwyżej {n}” w `warning`, a pod nimi, przy mapie, której dane
-  wygaszają umiejętności, wiersz „gasi: {umiejętność}” na każdą z nich w kolejności
-  danych mapy, też w `warning`, więc „Odbiera” stoi także na mapie bez pułapu, która
-  coś wygasza (D-327). Części, której mapa nie ma, nie rysuje się wcale.
-  W „Czyha” mapy, której dane nazywają stworzenie do rekordu, pod wierszem szansy
-  tego stworzenia stoi jego rekord „niedźwiedź: {n} z {zdrowie}”, pisany jak w
-  wierszu katalogu („z 70”, „z 24”), w roli `text`, jak nazwa stworzenia, i dopiero po pierwszej ocenie na tej mapie (D-440).
-- Sekcja „Kto idzie” pod kartą (D-329): nagłówek sekcji, bez własnej karty, który bierze
-  fokus od „Wejdź — wybierz postać” i poza tym nie stoi w kolejności klawiatury. Przy
-  każdej postaci, z góry: imię jako odnośnik do jej ekranu Postać w
-  `text-strong`; wiersz wskrzeszenia w `text-secondary`, a przy zerze użyć
-  w `danger` (D-217); przy postaci w pętli zarobkowej wiersz
-  pętli w `text` z „Zatrzymaj” (D-244); „Program:” w `text-label` z listą
-  programów; „Wejdzie: …” i „Wejdzie: nic” w `text-secondary`; ostrzeżenie
-  o przyciętym planie w `warning` (D-188); linia o wprawie za mapę w
-  `text-secondary` zaraz nad „Wejdź”, „Za pierwsze rozwiązanie tej mapy dostanie
-  wprawę.” albo „Tę mapę już rozwiązała: przejście nie da jej wprawy.” (D-329,
-  D-489); „Wejdź” głównym przyciskiem, wypełnionym `accent` (D-274);
-  „Puść w pętlę” akcją sekcji, tylko przy postaci, która mapę sama
-  rozwiązała (D-490), a obok „Pętla nic nie zarobi do
-  skrzynki” w `warning`, gdy lista „Wynieś” jest pusta (D-326); zdanie
-  o przejściu ręcznym, które czeka albo się skończyło, pod wyłączonymi
-  przyciskami każdej postaci, w `text-secondary` (D-287); jego druga część,
-  „Wróć do niego i je zakończ, żeby wysłać postać.”, jest odnośnikiem do ekranu
-  tego przejścia (D-281), tego samego w każdym wierszu, w tej samej roli
-  `text-secondary`.
-- Pasek „Wejdź — wybierz postać” (D-327, D-44, D-40): przypięty do dołu okna, stoi tylko wtedy, gdy
-  żadna część sekcji „Kto idzie” — ani jej nagłówek, ani żadna postać — nie leży w oknie, w obu
-  układach i w każdym oknie, także w telefonie obróconym bokiem, w tablecie i w niskim oknie komputera;
-  gdy choć część sekcji widać, paska nie ma, więc przycisk nigdy nie stoi tam, gdzie jego kliknięcie
-  niczego by nie ruszyło. Pasek to blok na tle `panel` z tekstem w `text` i cienką linią w `divider`
-  u góry, bo kończy się nad nim ekran, który pasek przykrywa (D-40); leży nad ekranem i jego
-  warstwami, ramkami podpowiedzi też. Po prawej stronie paska, w szerokości treści pod paskiem menu,
-  stoi zwykły wspólny przycisk „Wejdź — wybierz postać” (D-44); jego kliknięcie albo dotknięcie
-  przewija nagłówek „Kto idzie” na górę okna i przenosi na niego fokus. Miejsce paska stoi na końcu
-  ekranu, przez wszystkie jego kolumny, czy pasek stoi, czy nie, i jest tak wysokie jak pasek w
-  układzie telefonu, więc pojawienie się i zniknięcie paska niczego na ekranie nie przesuwa, a koniec
-  ekranu da się przewinąć spod paska. W układzie telefonu pasek trzyma boczny odstęp strony tego
-  układu, a przycisk cel dotyku `--touch-target-min`, jak każdy przycisk. Wysokość miejsca to suma
-  tokenów, a szerokość rzędu przycisku — wymiar układu, którego D-43 nie liczy; pasek nie wnosi nowej
-  roli, wartości tokenu ani znaczenia roli. Kiedy pasek stoi, mówi przeglądarce jej obserwator tego,
-  co leży w oknie (`IntersectionObserver`), więc reguły paska nie sprawdza test układu, tylko agent w
-  przeglądarce (reguła A change is checked in both layouts).
-- Ocena programu przy postaci (D-439, D-440, D-329, D-243): przycisk „Oceń na
-  12 ziarnach” stoi obok „Wejdź” przy każdej postaci, na mapie rozwiązanej
-  i nierozwiązanej, jako akcja sekcji (D-274) — nie w głównym wyglądzie — a na
-  czas liczenia oceny jest wyłączony i czyta „Oceniam…” (reguła States of
-  shared controls). Pod postacią stoi wynik oceny, dopóki stoi (D-329):
-  - nagłówek „Ocena na 12 ziarnach: {n} z 12 rozwiązanych” w `text-strong`, bo
-    to wartość, na którą patrzy się najpierw (D-40);
-  - dwanaście wierszy „Ziarno {i}: …”, każdy w roli swojego wyniku: „rozwiązane”
-    w `positive`; śmierć — „mag zamarzł w {m}. minucie”, „mag umarł z głodu
-    w {m}. minucie” albo „mag zginął w walce w {m}. minucie” — w `danger`, bo
-    w pętli taka śmierć grozi utratą postaci; „bez rozstrzygnięcia po {pułap}
-    minutach” w `warning`, bo mapa nie zostanie rozwiązana (D-39). {pułap} to
-    pułap minut z danych gry (D-439);
-  - pod wierszami zdanie „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie
-    płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.” w
-    `text-secondary`, jako wyjaśnienie (D-40).
-- Ocena zapamiętana obok listy „Program:” (D-440): „szczelny: 12 z 12” w
-  `positive` przy wyniku dwanaście z dwunastu, a przy niższym wyniku „{n} z 12”
-  w `text`. Gdy skrzynka ma mniej przedmiotu, niż ocena wzięła, wynik zostaje bez
-  odznaki — „12 z 12” stoi wtedy w `text`, bo odznaka gaśnie — a obok niego stoi
-  dopisek „oceniono z zapasem, którego dziś nie ma w skrzynce” w `warning`, jak
-  inne ostrzeżenia karty, które mówią, że coś nie zadziała tak, jak wynik
-  obiecuje, na przykład „Pętla nic nie zarobi do skrzynki” (D-39, D-326).
-- Drugie kliknięcie „Puść w pętlę” (D-243): po pierwszym kliknięciu, gdy któreś
-  ziarno nie jest rozwiązane, nad przyciskiem stoi „Na {k} z 12 ziaren program mapy
-  nie rozwiązuje.” w `warning` (mapa nie zostanie rozwiązana, D-39), a przycisk
-  czyta „Puść mimo to”; zostaje akcją sekcji, jak „Puść w pętlę”.
-  Gdy wszystkie dwanaście ziaren jest rozwiązane, „Puść w pętlę” rusza od razu
-  i żadne takie zdanie nie stoi.
-- Ocena, jej odznaka, dopisek o zapasie i zdanie przed drugim kliknięciem nie
-  wnoszą nowej roli, wartości tokenu ani znaczenia roli: każda część stoi
-  w znaczeniu z tabeli Roles, a przyciski oceny i „Puść w pętlę” — także jako
-  „Puść mimo to” — to akcje sekcji, jeden z rodzajów wspólnego przycisku
-  (D-274, D-44).
-- Drużyna bez postaci: „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.”
-  w `text-secondary`.
+Pole szukania (D-325) ma napis „Szukaj mapy albo zasobu” i podpowiedź „szukaj mapy albo zasobu”; w jego ramce, po lewej, stoi lupa — ikona z game-icons.net (D-27) rysowana maską w `text-label`, roli podpowiedzi obok niej — a tekst pola zaczyna się za nią. Szuka otwartych map po fragmencie nazwy mapy albo nazwy zasobu, bez względu na wielkość liter, po obcięciu spacji na brzegach; polskich liter nie zrównuje, więc „ł” nie znajduje „l”. Mapa, której gracz jeszcze nie otworzył, nie ma nazwy, więc szukanie jej nie dotyczy. W „Krainy” szukanie przygasza kółko każdej otwartej mapy, której nie znajduje (niżej), a w „Co daje” i „Postęp” zostawia tylko znalezione wiersze; gdy nic nie pasuje, w miejscu list stoi „Nic nie pasuje do „{zapytanie}”.” w `text-secondary`. Wpisany tekst i wybrana zakładka żyją, dopóki ekran Mapy stoi, pod oboma adresami.
+
+Zakładka „Krainy” (D-325, D-331, D-149). Każda kraina z danych gry stoi w kolejności danych, także kraina bez otwartej mapy, i ma od góry:
+
+- nagłówek sekcji z nazwą krainy (reguła Section headings, group headings and cards), a obok niego licznik „{m} z {n} rozwiązanych” w układzie komputera i „{m} z {n}” w układzie telefonu, w `text-secondary`: m to rozwiązane mapy krainy, n wszystkie jej mapy w danych gry, także jeszcze nieotwarte;
+- pasek tego udziału: wypełnienie w `positive` na torze w `highlight`, w obu układach, także w układzie telefonu (D-39); przy nagłówku, w układzie komputera, po prawej, stoją dwie strzałki (niżej);
+- pas krainy z jej obrazem, ścieżką i kółkami map, w cienkiej ramce w `divider`, bez własnej karty.
+
+Obraz krainy (D-272, D-271, D-389). Pas ma 200 px wysokości w układzie komputera i 180 px w układzie telefonu, a góra strony mapy 180 px i 120 px; obraz krainy stoi w dwukrotnym powiększeniu swoich pikseli w obu układach, 1344 × 200 px, wyśrodkowany w pionie, a część poza obszarem jest ucięta. Obraz nie jest nigdy przeskalowany ułamkowo ani rozciągnięty na szerokość pasa (D-389); pas dłuższy od obrazu powtarza obraz w bok, a obraz przewija się razem z pasem. Obraz leży pod ciemną warstwą (D-272). Każda kraina ma własny obraz złożony z obrazów paczki Pixel Crawler, a nazwę jego pliku bierze widok z danych krain, nie z nazwy krainy (D-271). Obraz na górze strony mapy ma ten sam rozmiar pikseli, a jego wysokość tnie obszar.
+
+Ścieżka i kółka (D-331, D-466). Mapy krainy stoją jako kółka na przerywanej ścieżce, w kolejności danych map, ustawione przez grę zygzakiem — jedno wyżej, następne niżej — bez rozgałęzień: ścieżka łączy środki kolejnych kółek. Kółka stoją co 140 px w układzie komputera i co 96 px w układzie telefonu, pierwsze i ostatnie 80 px i 56 px od końców ścieżki, a środek każdego na 36 % wysokości pasa i następnego na 62 %, na przemian; te położenia są geometrią rysunku, liczoną w TypeScripcie w widoku (D-43). Kolor i grubość ścieżki to wartości wyglądu z pliku tokenów, nazwane po tym, do czego służą, nie rola z tabeli Roles (reguła No value in place of a design token). Kółko stoi na `panel`, a jego nazwa pod nim, na obrazie, jasnym tekstem z ciemnym cieniem, na części obrazu, którą ciemna warstwa przyciemnia; to krótki napis na obrazie, który ocenia się okiem (D-272, D-42). Kółko razem z nazwą jest jednym odnośnikiem do `#/mapy/{map}` (D-281, D-332), a w układzie telefonu trzyma cel dotyku `--touch-target-min` (D-396):
+
+- rozwiązana mapa: „✓” i ramka w `positive` (D-331, D-134, D-39); nazwa mapy stoi pod kółkiem;
+- mapa, która czeka, czyli otwarta i jeszcze nierozwiązana: ramka w `accent` i ikona pierwszego stworzenia, które na niej napada w kolejności danych mapy, albo „●” w `accent`, gdy żadne nie napada; ikona jest rysowana maską w tym samym kolorze (D-43, D-499); `accent` stoi tu jako ramka i jako ikona, nie jako tekst nazwy (D-499);
+- czytnik ekranu czyta stan mapy, nie sam znak „✓” albo „●” (D-134);
+- mapa, której mapa otwierająca nie jest rozwiązana, stoi jako kłódka bez nazwy: kółko na `panel` w ramce `divider`, w nim ikona `padlock` z game-icons.net rysowana maską w `text-label` (D-149, D-27); pod nią jej warunek otwarcia w `text-label`, z ciemnym cieniem na obrazie — „? · po: {mapa}”, który nazywa mapę otwierającą tam, gdzie ta jest otwarta, albo samo „?”, gdzie nie jest otwarta (D-149, D-272); nazwa mapy nieotwartej nie stoi nigdzie, kłódka także. Kłódka nie otwiera strony: nie jest odnośnikiem ani przyciskiem i nie wchodzi w kolejność klawiatury, a adres, który nazywa taką mapę, nie rysuje strony. Kłódki nie dotyczy szukanie: mapa bez nazwy nie ma czego znaleźć.
+
+Kółko, którego wyszukiwarka nie znajduje (D-325, D-42). Kółko otwartej mapy, której szukanie nie znajduje, stoi przygaszone i dalej działa: kliknięcie albo dotknięcie otwiera stronę mapy. Rysuje swoją ramkę i swoją ikonę — także „✓” i „●” — w kolorze z D-331 zmieszanym z `panel` w udziale, który podaje plik tokenów, 80 %, a podpis pod nim w tym samym udziale. Kolor jest przyciemniony tylko tak daleko, że ramka i ikona trzymają co najmniej 4,5:1 na tle kółka; tę parę, `accent` i `positive` zmieszane z `panel`, trzyma niezmiennik `design-token-contrast` (reguła Contrast of every pair), więc przy zmianie palety udział liczy się od nowa. Przygaszenie nie bierze przezroczystości, która zepchnęłaby ramkę i ikonę poniżej progów D-42.
+
+Przygaszenie przez role, nie przez przezroczystość (D-42, D-505, D-149). Na ekranie Mapy dwie rzeczy gasną inaczej niż kółko, którego szukanie nie znajduje, i żadna z nich nie bierze przezroczystości, która spycha tekst i ramki poniżej progów D-42:
+
+- pas krainy, której każda mapa stoi jako kłódka, stoi przygaszony ciemniejszą warstwą na samym obrazie krainy; kółka kłódek i ich warunki stoją w pełnym kolorze, a sam pas nie dostaje przezroczystości (D-149);
+- kafelek postaci, której nie da się wybrać: jego napisy i ramka stoją w `text-disabled`, a obraz postaci jest przyciemniony (D-505; niżej).
+
+Ten akapit mówi tylko o tych dwóch rzeczach; kółko, którego szukanie nie znajduje, gaśnie tak, jak podaje poprzedni. Wartości przyciemnienia — ciemniejszej warstwy pasa kłódek i przyciemnienia obrazu na kafelku — ocenia się okiem, bo D-42 nie daje obrazowi progu.
+
+Przewijanie pasa w bok (D-331, D-396). Pas dłuższy od swojego obszaru przewija się w bok we własnej ramce, a strona zachowuje szerokość okna (reguła Nothing scrolls to the side in the phone layout, and no text crosses its frame). W układzie komputera przewija go strzałki przy nagłówku krainy, a w układzie telefonu przeciągnięcie. Strzałki przy nagłówku krainy to zwykłe wspólne przyciski w wariancie `square` ze znakiem „‹” albo „›”, nazwane „W lewo” i „W prawo”, nieaktywne na tym końcu, na którym stoi ich pas; w układzie telefonu ich nie ma, bo pas przewija się przeciągnięciem. Przy krawędzi, za którą stoją kółka, pas ma zanik: lewy, gdy jest przewinięty od początku, prawy, gdy za jego prawą krawędzią coś jeszcze stoi. Licznik „jeszcze {n} →” stoi przy prawej krawędzi pasa, na jego obrazie, i liczy każde kółko pasa, kłódki też, którego środek stoi za prawą krawędzią pasa; przy zerze go nie ma (D-272). Pas otwiera się przewinięty do pierwszej mapy krainy, która czeka, tak że kółko tej mapy stoi w oknie pasa, z kółkami przed nim po lewej, o ile są. Tak otwiera się przy wejściu na ekran Mapy z innego ekranu; dopóki ekran Mapy stoi, pas stoi tam, gdzie gracz go zostawił, także po powrocie ze strony mapy przez „← Mapy”. Pas krainy, w której żadna mapa nie czeka, otwiera się przy ostatniej rozwiązanej mapie krainy, a gdy żadna nie jest rozwiązana, na początku.
+
+Miejsce w pionie. Kliknięcie albo dotknięcie kółka otwiera stronę mapy od góry okna, z obrazem krainy i nazwą mapy w oknie, nie w jej środku. „← Mapy” wraca do „Krainy” przewiniętej w pionie tam, gdzie gracz ją zostawił, a wejście na ekran Mapy z innego ekranu otwiera go od góry (D-325). Katalog trzyma jedno miejsce w pionie, dopóki ekran Mapy stoi, bez względu na to, która zakładka stoi: „← Mapy” je przywraca, a wejście na ekran z innego ekranu otwiera katalog od góry.
+
+„Co daje” i „Postęp” (D-325, D-134, D-466, D-149). Obie zakładki to listy, w których wiersz otwartej mapy jest odnośnikiem do `#/mapy/{map}`:
+
+- „Co daje”: grupy po zasobie, zaczynając od tego, który daje najmniej otwartych map; nagłówek grupy to ikona zasobu, jego nazwa i z prawej liczba otwartych map, które go dają; w grupie najpierw rozwiązane. Wiersz mapy ma pod nazwą najpierw linię faktów mapy, z jej krótkim żądaniem, a pod nią liczby zasobu swojej grupy: „≈ {n} z {kafelki} · po {zapas}” i „+1 co {min} min”, albo „nie wraca” w `warning`. Szukanie szuka dalej po nazwie mapy albo zasobu: mapa znaleziona po nazwie zasobu stoi tylko w grupie tego zasobu, mapa znaleziona po własnej nazwie w każdej swojej grupie, a grupa bez wiersza nie stoi.
+- „Postęp”: każda kraina z danych gry w kolejności danych, także kraina bez otwartej mapy, ma nagłówek — nazwę krainy i „{m} z {n}” w `text-secondary` — a pod nim wiersze wszystkich map, które gracz już otworzył, rozwiązanych i nierozwiązanych razem, w kolejności danych gry, bez osobnego miejsca dla rozwiązanych (D-466); za nimi stoi po jednym pustym miejscu na każdą mapę, której gracz jeszcze nie otworzył. Puste miejsce to przerywana kreska w `text-disabled`, bez nazwy, o trzech długościach po kolei; przy szukaniu go nie ma, a kraina, w której szukanie nic nie znalazło, nie stoi.
+- Wiersz mapy w obu listach ma dwie linie. W pierwszej stoi kółko stanu po lewej, nazwa mapy w `text` i po prawej ikony stworzeń, które na mapie napadają, w `text-secondary`. Kółko to „●” w `positive` przy mapie rozwiązanej i „○” w `text-secondary` przy otwartej; czytnik ekranu czyta je jako „Rozwiązana” albo „Otwarta” (D-134). W drugiej linii, pod nazwą, stoją fakty mapy w `text-secondary`, w tej kolejności: czas passy („12 h”, a gdy nie jest pełną liczbą godzin, w minutach), „{n} do pokonania”, „{n} × {Przedmiot}”, gdy warunek mapy żąda sztuk przedmiotu w plecaku — „10 × Kamień”, z nazwą przedmiotu z jego wpisu w danych i wielką pierwszą literą — „⊘ wnosisz {n}” i „wynosisz {n}” w `warning`, „bez ognia {n} min” oraz „krok {n} min” tylko tam, gdzie krok odstaje od kroku większości map (D-333). Mapa, której warunek nie żąda sztuk, faktu „{n} × {Przedmiot}” nie ma. Każdy fakt jest osobnym elementem, który się nie łamie w środku; wąski wiersz łamie się między faktami.
+- Rekord niedźwiedzia (D-440) stoi w wierszu mapy, której dane nazywają to stworzenie do rekordu (Las — matecznik), w obu listach: po pierwszej ocenie na tej mapie jest ostatnim faktem wiersza, „niedźwiedź: {n} z {zdrowie}”, w roli `text`, z „ze” zamiast „z” przed liczbą, której pierwsze wypowiedziane słowo zaczyna się od „sze” albo „st” albo jest zerem („ze 120”, „ze 16”, ale „z 24”, „z 7”, „z 70”). Przed pierwszą oceną nie stoi wcale. Zapamiętuje go przeglądarka (D-441).
+- W układzie telefonu wiersz mapy ma co najmniej `--touch-target-min` wysokości i jest celem dotyku (D-396); wiersz pod kursorem ma tło `highlight`, a na urządzeniu bez kursora, które nie najeżdża, tła pod kursorem nie ma (reguła Two layouts and one threshold between them).
+
+Strona mapy (D-327, D-328, D-333). Strona zaczyna się od obrazu krainy tej mapy na górze, z ciemną warstwą przy dolnym brzegu, na którym stoją krótkie napisy (D-272): nazwa mapy w rozmiarze tytułu ekranu, 24 px w obu układach, także w układzie telefonu, w jasnym tekście z ciemnym cieniem, obok niej znacznik stanu — „✓ rozwiązana” w `positive` (D-134), a przed rozwiązaniem „● czeka” w `accent` — a pod nimi nazwa krainy (D-499). Pod obrazem układ komputera ma lewą kolumnę z „Cel” u góry i parą „Teren” i „Co tu jest” obok siebie pod nim, a w prawej kolumnie kartę „Wyślij na wyprawę”; układ telefonu ma „Cel”, „Teren”, „Co tu jest” i „Odbiera” jedno pod drugim w tej kolejności, a kartę ostatnią (D-396). „Odbiera” stoi tylko na mapie z pułapem albo wygaszoną umiejętnością, w układzie komputera pod parą „Teren” i „Co tu jest”, na całą szerokość lewej kolumny. Każda część to karta z nagłówkiem sekcji (reguła Section headings, group headings and cards), a części, której mapa nie ma, nie rysuje się wcale. Strona pokazuje wszystko, co dane mapy trzymają, bez względu na to, co gracz odkrył (D-328); liczby bierze z funkcji symulacji, a widok je tylko wypisuje (D-333).
+
+- „Cel” (D-327, D-133): krótkie zdanie, czego mapa żąda, pisane ręcznie w danych mapy, w `text`; pod nim pasek na każde wymaganie warunku rozwiązania, z torem w `highlight`, z nazwą i „0 / {wymagane}” w `text` obok, w kolejności i z nazwami paska w nagłówku ekranu przejścia (D-133), a passa w godzinach, albo w minutach, gdy nie jest pełną liczbą godzin; paski stoją na stronie puste, bo strona nie zna przejścia. Przy wymaganiu sztuk przedmiotu w plecaku stoi ikona przedmiotu z danych gry, rysowana maską w kolorze tekstu obok (D-43), i pod nim zdanie „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz” w `text-secondary` w rozmiarze szczegółu; dopiero pod paskami zdanie warunku rozwiązania z danych mapy w `text-secondary` w rozmiarze szczegółu (D-133). Słowa wymagania, nazwę i ikonę przedmiotu daje jego wpis w danych, a mapa, której warunek nie żąda sztuk, wiersza nie ma.
+- „Teren”: tabela, podpis w `text-secondary` w jednej kolumnie i wartość w `text` w następnej — „siatka 4 × 4”, „wejście stałe”, „krok 5 min”, „bez ognia 83 min — otoczenie 25 °C”, gdzie dopisek po wartości, także „— drożej niż zwykle” albo „— taniej niż zwykle” przy kroku innym niż zwykły, stoi w `text-secondary` (D-333).
+- „Co tu jest”: zasoby, a po nich stworzenia, które napadają na mapie. Wiersz zasobu i wiersz stworzenia mają ikonę w osobnej kolumnie, w pierwszej linii nazwę, a pod nią szczegół w `text-secondary` w rozmiarze szczegółu. Zasób ma nazwę w `text` i „≈ 16 z 16 kafelków · po 12 · +1 co 30 min”, albo „nie odnawia się” w `warning`. Stworzenie ma nazwę w `danger`, bo może kosztować postać (D-39), a pod nią jego zdrowie i cios, szansę napaści na minutę, spokój i średni odstęp — jedną łączną liczbę — pisane według D-333. W wierszu stworzenia, które dane mapy nazywają do rekordu, pod wierszem szansy stoi jego rekord „niedźwiedź: {n} z {zdrowie}”, pisany jak w wierszu listy („z 70”, „z 24”), w roli `text`, i dopiero po pierwszej ocenie na tej mapie (D-440).
+- „Odbiera”: „wnosisz najwyżej {n}” i „wynosisz najwyżej {n}” w `warning`, a pod nimi, przy mapie, której dane wygaszają umiejętności, wiersz „gasi: {umiejętność}” na każdą z nich w kolejności danych mapy, też w `warning`; „Odbiera” stoi także na mapie bez pułapu, która coś wygasza.
+
+Karta „Wyślij na wyprawę” (D-329, D-504). Karta stoi na `panel` w ramce w `accent` (D-499), a jej nagłówek „Wyślij na wyprawę” jest nagłówkiem sekcji. W układzie komputera stoi w prawej kolumnie strony, przytrzymana w oknie, gdy strona się przewija: zawsze, bez względu na wysokość lewej kolumny, i nigdy nie jest wyższa od okna. Jej górna część — kafelki, „Program”, „Wejdzie: …”, „Wejdź jako {imię} →”, linia wprawy, „Oceń na 12 ziarnach” i „Puść w pętlę” — stoi w oknie w całości, a wynik oceny pod przyciskami dostaje resztę wysokości okna i przewija się we własnym obszarze, gdy jest dłuższy; gdy sama górna część nie mieści się w oknie, cała karta przewija się w sobie (D-504). W układzie telefonu karta stoi ostatnia na stronie, w jej przepływie. Od góry stoją w niej:
+
+- kafelek każdej postaci w kolejności utworzenia (D-54). Kafelek to wspólna komórka wyboru w wyglądzie kafelka (D-44): obraz postaci, jej imię, pod nim jej linia i po prawej okrągły znaczek wyboru. Stoi stale na tle `highlight`, jaśniejszy od karty, z ramką w `control-border`, bo się go klika, a pod kursorem tło i ramka zostają (D-40). Obraz na kafelku to nieruchoma pierwsza klatka arkusza stania, w polu 40 px, arkusz rysowany w 240 × 60 px i przesunięty o −10 px i −20 px, jak rysuje go makieta (D-272). Imię stoi w `text-strong` i łamie się w swoim wierszu, bez ucinania (reguła A name typed by the player breaks in its row). Linia pod imieniem mówi, gdzie postać jest, i stoi w `text-secondary`: „W obozie · wskrzeszenia 3 z 3”, z „wskrzeszenia {u} z {c}” po stanie, a przy zerze użyć w `danger` (D-217); nie stoi przed nią kropka „●” (D-329, D-39), bo to nie jest linia tego, co postać robi (D-447), i nie stoi po niej „ⓘ”. Znaczek wyboru to pierścień w `control-border`, a w nim, przy postaci wybranej, kropka w `accent` (D-499);
+- wybór: gracz wybiera jedną postać kliknięciem albo dotknięciem jej kafelka; wybrany kafelek stoi w ramce `selected` (D-40, D-329). Karta otwiera się z pierwszą postacią w kolejności D-54, którą da się wybrać, a wybór żyje, dopóki ekran Mapy stoi, pod obu adresami. Gdy wybrana postać przestaje dawać się wybrać, jak po „Puść w pętlę”, wybór przechodzi na pierwszą postać w kolejności D-54, którą da się wybrać, jak przy otwarciu karty, a karta pokazuje jej program i jej linie;
+- kafelek postaci, której nie da się wybrać — jest w pętli zarobkowej albo w ręcznym przejściu (D-55, D-244) — stoi przygaszony przez role, nie przez przezroczystość, na tym samym tle `highlight` co każdy kafelek: jego napisy i ramka stoją w `text-disabled`, a obraz postaci jest przyciemniony (D-505, D-42). Jego linia, cała, także „wskrzeszenia {u} z {c}” i także przy zerze użyć, stoi w `text-disabled`; `text-secondary` i `danger` z D-217 mówią o kafelku, który da się wybrać. Przed „ · wskrzeszenia {u} z {c}” stoją słowa stanu z D-447 i D-244, skrócone do mapy, bez minuty i liczb pętli: „Przejście: {mapa}”, dopóki ręczne przejście tej postaci trwa albo czeka w pauzie; „Przejście: {mapa} · postać zginęła” albo „Przejście: {mapa} · mapa rozwiązana”, gdy się skończyło i czeka na „Restart” albo „Zakończ”; „Pętla: {mapa}”, gdy postać jest w pętli zarobkowej; {mapa} to nazwa mapy z danych gry (D-505). Przed tą linią też nie stoi kropka „●” (D-329). Kafelka, którego nie da się wybrać, nie klika się;
+- lista „Program” wybranej postaci (D-170) jako wspólna lista wyboru, z nazwą pola „Program” w `text-label`, a obok niej ocena zapamiętana (D-440): „szczelny: 12 z 12” w `positive` przy wyniku dwanaście z dwunastu, a przy niższym wyniku „{n} z 12” w `text`. Gdy skrzynka ma mniej przedmiotu, niż ocena wzięła, wynik zostaje bez odznaki — „12 z 12” stoi wtedy w `text`, bo odznaka gaśnie — a obok niego stoi dopisek „oceniono z zapasem, którego dziś nie ma w skrzynce” w `warning`, jak inne ostrzeżenia karty, które mówią, że coś nie zadziała tak, jak wynik obiecuje, na przykład „Pętla nic nie zarobi do skrzynki” (D-39, D-326). Przy liście stoi podpowiedź 1 samouczka, od otwarcia strony mapy z postacią do „Wejdź jako {imię} →” (D-482; reguła Hints of the tutorial);
+- „Wejdzie: …” w `text-secondary`, zawsze, także „Wejdzie: nic” (D-180), i ostrzeżenie o przyciętym planie w `warning` (D-188);
+- „Wejdź jako {imię} →”, główny przycisk wypełniony `accent`, z tekstem w `on-accent` (D-274), w jednym rozmiarze, który reguła Main button, secondary action and tab daje przyciskowi głównemu stojącemu samemu w karcie, która wysyła gracza dalej: 52 px wysokości i tekst 17 px, w obu układach. „{imię}” to imię postaci wybranej w karcie; imię łamie się w przycisku, bez ucinania. Kliknięcie otwiera ekran przejścia wybranej postaci;
+- pod przyciskiem, w jednym wierszu, linia wprawy mapy w `text-secondary` — „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” albo „Tę mapę już rozwiązała: przejście nie da jej wprawy.” (D-329, D-489) — obok „Oceń na 12 ziarnach” i, tylko przy postaci, która mapę sama rozwiązała, „Puść w pętlę” (D-490), obie jako akcje sekcji z tekstem i ramką w `accent`, bez wypełnienia (D-274, D-279); obok „Puść w pętlę” stoi „Pętla nic nie zarobi do skrzynki” w `warning`, gdy lista „Wynieś” jest pusta (D-326);
+- wynik oceny pod przyciskami, dopóki stoi (D-329, D-439): nagłówek „Ocena na 12 ziarnach: {n} z 12 rozwiązanych” w `text-strong`, bo to wartość, na którą patrzy się najpierw (D-40); dwanaście wierszy „Ziarno {i}: …”, każdy w roli swojego wyniku — „rozwiązane” w `positive`; śmierć — „mag zamarzł w {m}. minucie”, „mag umarł z głodu w {m}. minucie” albo „mag zginął w walce w {m}. minucie” — w `danger`, bo w pętli taka śmierć grozi utratą postaci; „bez rozstrzygnięcia po {pułap} minutach” w `warning`, bo mapa nie zostanie rozwiązana (D-39), przy czym {pułap} to pułap minut z danych gry (D-439) — a pod wierszami zdanie „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.” w `text-secondary`, jako wyjaśnienie (D-40). Przycisk „Oceń na 12 ziarnach” na czas liczenia oceny jest wyłączony i czyta „Oceniam…” (reguła States of shared controls). Wynik stoi, dopóki gracz nie wybierze innego programu albo innej postaci, nie oceni ponownie albo nie opuści strony;
+- drugie kliknięcie „Puść w pętlę” (D-243): po pierwszym kliknięciu, gdy któreś ziarno nie jest rozwiązane, nad przyciskiem stoi „Na {k} z 12 ziaren program mapy nie rozwiązuje.” w `warning` (mapa nie zostanie rozwiązana, D-39), a przycisk czyta „Puść mimo to” i zostaje akcją sekcji, jak „Puść w pętlę”. Gdy wszystkie dwanaście ziaren jest rozwiązane, „Puść w pętlę” rusza od razu i żadne takie zdanie nie stoi. Po „Puść w pętlę” albo „Puść mimo to”, gdy pętla rusza, fokus stoi na kafelku postaci, na którą przeszedł wybór, a gdy żadna postać nie da się wybrać, na nagłówku „Wyślij na wyprawę” karty, który bierze wtedy fokus, a poza tym nie stoi w kolejności klawiatury (reguła Focus does not fall to the page).
+
+Ocena, jej odznaka, dopisek o zapasie i zdanie przed drugim kliknięciem nie wnoszą nowej roli, wartości tokenu ani znaczenia roli: każda część stoi w znaczeniu z tabeli Roles, a przyciski oceny i „Puść w pętlę” — także jako „Puść mimo to” — to akcje sekcji, jeden z rodzajów wspólnego przycisku (D-274, D-44).
+
+Karta bez wyboru (D-329, D-287). Gdy żadnej postaci nie da się wybrać, bo każda jest w pętli zarobkowej albo w ręcznym przejściu, albo gdy drużyna jest pusta, karta stoi bez wyboru: kafelki stoją przygaszone, każdy z tym, gdzie jest postać, a lista „Program” i linie postaci — „Wejdzie: …”, linia wprawy, „Oceń na 12 ziarnach” i „Puść w pętlę” — nie stoją. Główny przycisk stoi na swoim miejscu, nieaktywny, jako „Wejdź →” bez imienia, i traci główny wygląd, jak każdy wyłączony przycisk główny. Pusta drużyna ma w karcie zdanie „Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.” w `text-secondary`.
+
+Ręczne przejście, które czeka albo się skończyło (D-287). „Wejdź jako {imię} →” i „Wejdź →” karty i „Wejdź →” paska telefonu stoją nieaktywne, a postać tego przejścia nie daje się wybrać w karcie. Pod nieaktywnym „Wejdź jako {imię} →” stoi „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać postać.” w `text-secondary`; gdy w karcie nie ma wybranej postaci — bo postać tego przejścia jest jedyną postacią drużyny albo każda inna jest w pętli zarobkowej — to samo zdanie stoi pod nieaktywnym „Wejdź →” karty. Druga część zdania, „Wróć do niego i je zakończ, żeby wysłać postać.”, jest odnośnikiem do ekranu tego przejścia (D-281), `#/postac/{n}/przejscie` postaci tego przejścia, nie postaci wybranej, w tej samej roli `text-secondary`. Po „Zakończ” zdania i odnośnika nie ma.
+
+Pasek telefonu (D-329, D-327, D-44, D-499). W układzie telefonu u dołu okna jest przypięty pasek, który stoi na stronie mapy zawsze: blok na tle `panel` z tekstem w `text` i cienką linią w `accent` u góry (D-499). Linia jest linią bloku, nie tekstu, i nie bierze koloru tekstu obok. Pasek leży nad ekranem i jego warstwami, ramkami podpowiedzi też. Po lewej stoją imię wybranej postaci w `text-strong` i pod nim nazwa jej programu w `text-secondary`, w rozmiarze szczegółu; po prawej „Wejdź →” w głównym wyglądzie, który robi to samo co „Wejdź jako {imię} →” karty — a wysokość ma zwykłego przycisku, bez większego rozmiaru karty (reguła Main button, secondary action and tab). Imię i nazwa programu łamią się w pasku w swoim wierszu, bez ucinania. Gdy w karcie nie ma wybranej postaci, pasek stoi dalej, z nieaktywnym „Wejdź →”, bez imienia i bez programu. Miejsce paska stoi na końcu strony, jest tak wysokie jak pasek, więc koniec strony da się przewinąć spod paska. W układzie telefonu pasek trzyma boczny odstęp strony tego układu, a przycisk cel dotyku `--touch-target-min`, jak każdy przycisk; wysokość miejsca to suma tokenów, a pasek nie wnosi nowej roli ani znaczenia roli.
+
+Układ telefonu i komputera (D-396). W układzie telefonu cel dotyku `--touch-target-min` trzymają kółko z nazwą, zakładka, wiersz listy, kafelek postaci i „Wejdź →” paska. Przytrzymanie karty w oknie, zanik pasa, licznik „jeszcze {n} →” i pasek telefonu pokazuje przeglądarka, nie test układu: sprawdza je agent w przeglądarce, w oknie 1280 × 720 px i przy obszarze strony 360 px, przy karcie z kilkoma postaciami i rozwiniętym wynikiem oceny, także na mapie o krótkiej lewej kolumnie (reguła A change is checked in both layouts). Przegląd zmiany ekranu Mapy czyta użyte role wobec ich decyzji, każde przygaszenie wobec pytania, czy nie bierze przezroczystości, i każdy obraz wobec pytania, czy stoi w dwukrotnym powiększeniu pikseli.
 
 ### The screen Wiedza
 
