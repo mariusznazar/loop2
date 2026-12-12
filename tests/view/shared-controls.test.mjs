@@ -3668,6 +3668,16 @@ test("a tab takes the side padding its place gives the bar, 16 px where it gives
       "never below its own text",
     );
   });
+  // The parts are parts of the bar: no gap between them, and the room kept for the ring of focus
+  // reaches out of the bar, so the tabs of the container fill the bar's width.
+  await withStyledBar({}, ({ scroller, read }) => {
+    assert.equal(read(scroller, "gap"), "var(--space-s)");
+    assert.ok(["0", "0px"].includes(read(scroller, "gap", [PHONE])), "no gap");
+    assert.equal(
+      read(scroller, "margin-inline", [PHONE]),
+      "calc(-1 * var(--space-xs))",
+    );
+  });
 });
 
 // Breaks: a fade that takes the click or the touch meant for the tab under it, one of another width,

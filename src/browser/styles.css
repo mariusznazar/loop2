@@ -1340,7 +1340,14 @@ a.button {
   /*
    * The tabs of a bar share its width in equal parts (a basis of 0, each growing alike), none under its
    * own text: `max-content` replaces the minimum width of the touch target above, which no name is under.
+   * The parts are parts of the bar, so no gap stands between them, and the room the container keeps for
+   * the ring of focus reaches out of the bar by a negative margin, which leaves the tabs the bar's width.
    */
+  .tabs {
+    gap: 0;
+    margin-inline: calc(-1 * var(--space-xs));
+  }
+
   .tabs > .button.tab {
     flex: 1 0 0%;
     min-width: max-content;
