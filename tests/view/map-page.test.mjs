@@ -1,8 +1,8 @@
 // The page of a map under `#/mapy/{map}` (D-325, D-327, D-328, D-133, D-134, D-272) on jsdom through
 // tests/view/page-document.mjs (D-264): the picture of the region with the name of the map, the tag of its
 // state and the name of the region, the parts „Cel”, „Teren”, „Co tu jest” and „Odbiera” each a card with
-// its heading, their order and their places in the two columns, and the section „Kto idzie” in the right
-// column, which Slice 18 replaces with the card „Wyślij na wyprawę”. The words come from `map-lines.ts`
+// its heading, their order and their places in the two columns, and the card „Wyślij na wyprawę” in the right
+// column. The words come from `map-lines.ts`
 // (its cases stand in map-lines.test.mjs); here stand what the page draws of them and in which roles.
 // Where the page lies out in a real window, at the two sizes, is the browser check's (D-88): jsdom lays
 // nothing out and leaves the blocks of `@media` out.
@@ -529,7 +529,7 @@ test("a map with both caps and a suppressed skill reads the entry cap, the exit 
 // side and „Odbiera” under that pair, the right one holding the section that sends a character; the phone
 // layout stands the same parts one under the other in the order of the document. Catches „Odbiera” inside
 // the pair, a part out of the order, and the section of the characters before the parts.
-test("the page holds „Cel” over the pair „Teren” and „Co tu jest” and „Odbiera” under the pair, in the left column, and „Kto idzie” in the right column after them", async () => {
+test("the page holds „Cel” over the pair „Teren” and „Co tu jest” and „Odbiera” under the pair, in the left column, and „Wyślij na wyprawę” in the right column after them", async () => {
   // decision: D-327 "Under the picture the computer layout holds the section „Cel” in a left column with „Teren” and „Co tu jest” side by side under it, and the card „Wyślij na wyprawę” in a right column (D-329), and the phone layout holds them one under the other in that order (D-396)."
   // decision: D-327 "In the computer layout „Odbiera” stands under the pair of „Teren” and „Co tu jest”, across the whole width of the left column."
   await withPage(async (page) => {
@@ -547,15 +547,15 @@ test("the page holds „Cel” over the pair „Teren” and „Co tu jest” an
       ["Cel", ["Teren", "Co tu jest"], "Odbiera"],
     );
     assert.equal(
-      text(side, ".maps-who-heading"),
-      "Kto idzie",
+      text(side, ".send-card-heading"),
+      "Wyślij na wyprawę",
       "the section that sends a character stands in the right column",
     );
     assert.deepEqual(
-      all(page.root, ".map-page-part-name, .maps-who-heading").map(
+      all(page.root, ".map-page-part-name, .send-card-heading").map(
         (heading) => heading.textContent,
       ),
-      ["Cel", "Teren", "Co tu jest", "Odbiera", "Kto idzie"],
+      ["Cel", "Teren", "Co tu jest", "Odbiera", "Wyślij na wyprawę"],
       "the document order, which is the order of the phone layout",
     );
     await inAct(() => screen.update(propsOf("forestEdge")));
@@ -583,7 +583,7 @@ test("each part of the page is a card with the heading of a section, no card sta
     const cards = all(page.root, ".card");
     assert.deepEqual(
       cards.map((card) => card.querySelector("h3").textContent),
-      ["Cel", "Teren", "Co tu jest", "Odbiera", "Kto idzie"],
+      ["Cel", "Teren", "Co tu jest", "Odbiera", "Wyślij na wyprawę"],
       "each part and the section of the characters is a card",
     );
     for (const card of cards) {
@@ -600,7 +600,7 @@ test("each part of the page is a card with the heading of a section, no card sta
     }
     for (const heading of all(
       page.root,
-      ".map-page-part-name, .maps-who-heading",
+      ".map-page-part-name, .send-card-heading",
     )) {
       assert.equal(heading.classList.contains("section-heading"), true);
       assert.equal(declared(heading, "color"), "var(--text-strong)");

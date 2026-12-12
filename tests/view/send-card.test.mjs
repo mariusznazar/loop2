@@ -312,7 +312,7 @@ test("the line of a tile that takes a pick stands in text-secondary and in dange
       "uses are left",
     );
     assert.equal(
-      declared(bob.querySelector(".pick-cell-line *"), "color"),
+      declared(bob.querySelector(".send-card-line-part"), "color"),
       "var(--text-disabled)",
     );
     const spent = withUses(state, 3, NOW + 8 * HOUR);
@@ -339,7 +339,7 @@ test("the line of a tile that takes a pick stands in text-secondary and in dange
       "Pętla: Las · wskrzeszenia 0 z 3",
     );
     assert.equal(bobAtZero.querySelector(".send-card-line-part.danger"), null);
-    for (const part of all(bobAtZero, ".pick-cell-line *"))
+    for (const part of all(bobAtZero, ".send-card-line-part"))
       assert.equal(declared(part, "color"), "var(--text-disabled)");
   });
 });

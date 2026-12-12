@@ -68,33 +68,6 @@ export function generationLabel(generation: number): string | null {
   return generation >= 2 ? `pokolenie ${generation}` : null;
 }
 
-/** The resurrection line of the team: its text, and whether it stands in `danger`. */
-export type ResurrectionLine = {
-  text: string;
-  danger: boolean;
-};
-
-/**
- * The resurrection line that stands at each character, from the team's one resurrection at the real
- * moment `nowMs` (D-217): „Wskrzeszenie drużyny: użycia {u} z {c}” with the count from the balance
- * data, and once a use is spent „, następne za {g} godz. {m} min czasu realnego” (below an hour
- * „, następne za {m} min czasu realnego”). At zero uses the line stands in `danger` and ends with the
- * warning about the practice and the bought ranks. The time left is rounded up to whole minutes
- * first, then divided into hours and minutes, so the line never promises sooner than the real time.
- * A clock set back gives more time left. Pure.
- */
-export function resurrectionLine(team: Team, nowMs: number): ResurrectionLine {
-  const { usesLeft, nextReturnMs } = resurrectionAt(team, nowMs);
-  const stock = `Wskrzeszenie drużyny: użycia ${usesLeft} z ${BALANCE.resurrectionUses}`;
-  if (nextReturnMs === null) return { text: stock, danger: false };
-  const next = nextReturnPhrase(minutesToNextReturn(nextReturnMs, nowMs));
-  if (usesLeft > 0) return { text: `${stock}, ${next}`, danger: false };
-  return {
-    text: `${stock}, ${next} — śmierć zabierze wprawę i wykupione stopnie`,
-    danger: true,
-  };
-}
-
 /** The line of a character in an earning loop (D-244): the map, the run, its minute, runs completed. Pure. */
 export function loopLine(loop: EarningLoop): string {
   return `Pętla: ${MAPS[loop.run.mapId].name} · przejście ${loop.runNumber} · minuta ${loop.run.minute} · domknięte ${loop.completed}`;

@@ -8,7 +8,6 @@ import {
   generationLabel,
   loopLine,
   programPositions,
-  resurrectionLine,
   resurrectionPlaque,
   runWaitingParts,
   stoppedLoopLine,
@@ -51,8 +50,6 @@ const NOW = 1_760_000_000_000;
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
-// D-217: the sentence after the count at zero uses, in `danger` alone.
-const DANGER = " — śmierć zabierze wprawę i wykupione stopnie";
 
 /**
  * A team whose resurrection holds `spent` uses not yet returned, the next of them returning at the
@@ -65,85 +62,57 @@ const teamWithUses = (spent, nextMs) => ({
   resurrectionNextReturnAtMs: nextMs,
 });
 
-/** The resurrection line of a team with `spent` uses not yet returned, read at the moment `NOW`. */
-const lineAt = (spent, nextMs) =>
-  resurrectionLine(teamWithUses(spent, nextMs), NOW);
-
-test("a full stock reads its count from the data, with no time and out of danger", () => {
-  assert.deepEqual(lineAt(0, null), {
-    text: "Wskrzeszenie drużyny: użycia 3 z 3",
-    danger: false,
-  });
-});
-
-test("a new game's team holds its full stock with no moment, and its line is the full stock", () => {
-  assert.deepEqual(resurrectionLine(newGame().team, NOW), {
-    text: "Wskrzeszenie drużyny: użycia 3 z 3",
-    danger: false,
-  });
-});
-
-test("a part of the stock reads the uses left and the time to the next return, in text-secondary and out of danger", () => {
-  assert.deepEqual(lineAt(2, NOW + 3 * HOUR + 10 * MINUTE), {
-    text: "Wskrzeszenie drużyny: użycia 1 z 3, następne za 3 godz. 10 min czasu realnego",
-    danger: false,
-  });
-});
-
-test("no use left reads 0 of the count, the time to the next return and the warning, in danger", () => {
-  assert.deepEqual(lineAt(3, NOW + 3 * HOUR + 10 * MINUTE), {
-    text: `Wskrzeszenie drużyny: użycia 0 z 3, następne za 3 godz. 10 min czasu realnego${DANGER}`,
-    danger: true,
-  });
-});
+/** The plaque of a team with `spent` uses not yet returned, read at the moment `NOW`. */
+const plaqueAt = (spent, nextMs) =>
+  resurrectionPlaque(teamWithUses(spent, nextMs), NOW);
 
 // The three examples of D-217, written out: the minutes go up to a whole minute before the split, so a
-// time shown is never shorter than the real one.
+// time shown is never shorter than the real one. The explanation behind the plaque holds the time.
 test("7 h 59 min 30 s reads 8 godz. 0 min, 59 min 30 s reads 1 godz. 0 min, and exactly 59 min reads 59 min", () => {
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
   assert.equal(
-    lineAt(1, NOW + 7 * HOUR + 59 * MINUTE + 30 * SECOND).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 8 godz. 0 min czasu realnego",
+    plaqueAt(1, NOW + 7 * HOUR + 59 * MINUTE + 30 * SECOND).explanation.next,
+    "Następne za 8 godz. 0 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + 59 * MINUTE + 30 * SECOND).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 godz. 0 min czasu realnego",
+    plaqueAt(1, NOW + 59 * MINUTE + 30 * SECOND).explanation.next,
+    "Następne za 1 godz. 0 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + 59 * MINUTE).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 59 min czasu realnego",
+    plaqueAt(1, NOW + 59 * MINUTE).explanation.next,
+    "Następne za 59 min czasu realnego.",
   );
 });
 
 test("hours and minutes split after the rounding up: 60 min is 1 godz. 0 min, 61 min is 1 godz. 1 min, 2 h 1 s is 2 godz. 1 min", () => {
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
   assert.equal(
-    lineAt(1, NOW + 60 * MINUTE).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 godz. 0 min czasu realnego",
+    plaqueAt(1, NOW + 60 * MINUTE).explanation.next,
+    "Następne za 1 godz. 0 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + 61 * MINUTE).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 godz. 1 min czasu realnego",
+    plaqueAt(1, NOW + 61 * MINUTE).explanation.next,
+    "Następne za 1 godz. 1 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + 2 * HOUR + SECOND).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 2 godz. 1 min czasu realnego",
+    plaqueAt(1, NOW + 2 * HOUR + SECOND).explanation.next,
+    "Następne za 2 godz. 1 min czasu realnego.",
   );
 });
 
 test("below an hour only minutes stand, and 1 ms or 30 s left still reads one whole minute, never 0 min", () => {
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
   assert.equal(
-    lineAt(1, NOW + 1).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 min czasu realnego",
+    plaqueAt(1, NOW + 1).explanation.next,
+    "Następne za 1 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + 30 * SECOND).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 min czasu realnego",
+    plaqueAt(1, NOW + 30 * SECOND).explanation.next,
+    "Następne za 1 min czasu realnego.",
   );
   assert.equal(
-    lineAt(1, NOW + MINUTE + 1).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 2 min czasu realnego",
+    plaqueAt(1, NOW + MINUTE + 1).explanation.next,
+    "Następne za 2 min czasu realnego.",
   );
 });
 
@@ -152,25 +121,26 @@ test("below an hour only minutes stand, and 1 ms or 30 s left still reads one wh
 // included, so the stock reads full at that moment and one use less spent by the next return.
 test("a use returns at its moment itself and not a millisecond before, and the next one is a renewal later", () => {
   // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
-  assert.deepEqual(lineAt(1, NOW), {
-    text: "Wskrzeszenie drużyny: użycia 3 z 3",
-    danger: false,
-  });
+  assert.equal(plaqueAt(1, NOW).text, "♥ Wskrzeszenia 3 z 3");
+  assert.equal(plaqueAt(1, NOW).explanation.next, null);
+  assert.equal(plaqueAt(1, NOW + 1).text, "♥ Wskrzeszenia 2 z 3");
   assert.equal(
-    lineAt(1, NOW + 1).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 1 min czasu realnego",
+    plaqueAt(1, NOW + 1).explanation.next,
+    "Następne za 1 min czasu realnego.",
   );
-  assert.deepEqual(lineAt(3, NOW), {
-    text: "Wskrzeszenie drużyny: użycia 1 z 3, następne za 4 godz. 0 min czasu realnego",
-    danger: false,
-  });
+  assert.equal(plaqueAt(3, NOW).text, "♥ Wskrzeszenia 1 z 3");
+  assert.equal(
+    plaqueAt(3, NOW).explanation.next,
+    "Następne za 4 godz. 0 min czasu realnego.",
+  );
 });
 
 test("a clock set back lengthens the time left: a moment an hour before the reading reads 9 godz. 0 min for a next use due 8 hours after it", () => {
   // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes"
   assert.equal(
-    resurrectionLine(teamWithUses(1, NOW + 8 * HOUR), NOW - HOUR).text,
-    "Wskrzeszenie drużyny: użycia 2 z 3, następne za 9 godz. 0 min czasu realnego",
+    resurrectionPlaque(teamWithUses(1, NOW + 8 * HOUR), NOW - HOUR).explanation
+      .next,
+    "Następne za 9 godz. 0 min czasu realnego.",
   );
 });
 
@@ -252,8 +222,6 @@ test("the sentence beside an inactive send comes in two parts, the one that name
 });
 
 // D-217. The plaque of the resurrection and its explanation: the words the screens draw, read at the moment NOW.
-const plaqueAt = (spent, nextMs) =>
-  resurrectionPlaque(teamWithUses(spent, nextMs), NOW);
 
 test("the plaque reads its count from the data and stands in text, out of danger, while a use is left", () => {
   // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data"

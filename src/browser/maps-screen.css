@@ -1,7 +1,7 @@
 /*
  * The stylesheet of the screen Mapy (D-421): the catalog with its title, search and tabs, the strips of the
- * regions, the lists of „Co daje” and „Postęp”, the page of a map and the section „Kto idzie” with its
- * characters. The screen has no columns of its own in styles.css: it stands in one column here. The page
+ * regions, the lists of „Co daje” and „Postęp”, the page of a map and the card „Wyślij na wyprawę” with its
+ * tiles. The screen has no columns of its own in styles.css: it stands in one column here. The page
  * links this sheet after styles.css, and it reads each value of appearance from the design tokens of
  * tokens.css by var(--…).
  */
@@ -12,7 +12,7 @@
  * the catalog stands on the page with no card round it (a region has its heading and its strip in a thin frame
  * of its own, and the lists have their headings, D-499); under `#/mapy/{map}` the link „← Mapy” stands over
  * the page of the map, whose parts are cards of the stack (styles.css, `.card-stack`). The headings of the
- * regions and of the parts of the page of a map and of „Kto idzie” are headings of a section (styles.css,
+ * regions and of the parts of the page of a map and of „Wyślij na wyprawę” are headings of a section (styles.css,
  * `.section-heading`), which lie in a card already or on the page and take no card of their own (D-499). The
  * catalog is a column that leaves no room to the side: every item of it shrinks to the width of the area and
  * breaks its text there.
@@ -224,7 +224,7 @@
   white-space: nowrap;
 }
 
-/* The record of D-440 stands among the facts in the role `text`, as the mark „{n} z 12” beside the list „Program:” does. */
+/* The record of D-440 stands among the facts in the role `text`, as the mark „{n} z 12” beside the list „Program” does. */
 .maps-catalog-record {
   color: var(--text);
 }
@@ -491,128 +491,76 @@
 }
 
 /*
- * The section „Kto idzie” in the right column of the page (D-329), a card of its own (styles.css, `.card`):
- * the heading of a section and, at each character, the lines from the top. A divider tells one character
- * from the next (D-40). The name is a name, so `text-strong`; the resurrection line is `text-secondary`, in
- * `danger` at zero uses (D-217); the earning loop's line is `text` (D-244); „Wejdzie: …” and the
- * line of the practice of the map (D-329) are `text-secondary`; the sentence of a waiting map run is `text-secondary` as in Siedziba (D-287);
- * the clipped-plan line is the `warning` line `trip-warning` draws (D-188).
+ * The card „Wyślij na wyprawę” in the right column of the page (D-329, D-499), a card of its own (styles.css,
+ * `.card`) framed in `accent` in place of `divider`: the heading of a section, a column of tiles, the list
+ * „Program” of the character picked and the lines under it, the main button across the card and the
+ * sentences under it. The tile is the shared pick cell in the look of a tile (styles.css, `.pick-tile`); the
+ * line under its name is `text-secondary`, `danger` for a resurrection at zero uses (D-217), and a tile that
+ * takes no pick is dimmed there by its roles (D-505). „Wejdzie: …”, the line of the practice and the
+ * sentence of a waiting map run are `text-secondary` (D-329, D-287); the clipped-plan line is the `warning`
+ * line `trip-warning` draws (D-188).
  */
+.card.send-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  border-color: var(--accent);
+}
 
 /*
- * The space under the heading keeps the frame of hint 1, which grows upward from the list „Program:” of
- * the first character (`.maps-who-program > .hint-place` below), off the heading also where that
- * character runs no earning loop, so that its name and resurrection line alone stand under the frame.
- * It stands with no hint too, since a hint moves nothing (D-482). The step `--space-l` also keeps the focus
- * outline of the heading, which reaches 4 px below it (`--focus-width` and `--focus-offset`), wholly above
- * that frame, in both layouts. The bar „Wejdź — wybierz postać” brings the heading to the top of the
- * window with a step of space above it, so the focus outline drawn round it stays in the window.
+ * The heading takes the focus from „Wejdź — wybierz postać” of the bar, which brings it into view, and stands
+ * outside the keyboard's order otherwise. The bar brings it to the top of the window with a step of space
+ * above it, so the focus outline drawn round it stays in the window.
  */
-.maps-who-heading {
-  margin: 0 0 var(--space-l);
+.send-card-heading {
+  margin: 0;
   scroll-margin-top: var(--space-m);
 }
 
-.maps-who-empty {
+.send-card-empty,
+.send-card-enters,
+.send-card-practice,
+.send-card-run-note {
   margin: 0;
   color: var(--text-secondary);
 }
 
-.maps-who-list {
+.send-card-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.maps-who-member {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  padding: var(--space-s) 0;
-  border-top: var(--frame-width) solid var(--divider);
-}
-
-.maps-who-member:first-child {
-  border-top: none;
-  padding-top: 0;
-}
-
-/* The name of a character, typed by the player: a name with no space breaks inside its row of „Kto idzie”
- * (styleguide rule "A name typed by the player breaks in its row"). `min-width: 0` lets the item of the
- * column shrink below its longest word, and `overflow-wrap: anywhere` breaks that word. */
-.maps-who-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: var(--font-weight-emphasis);
-  color: var(--text-strong);
-}
-
-.maps-who-resurrection,
-.maps-who-enters,
-.maps-who-practice,
-.maps-who-run-note {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-/* The second part of that sentence is a link to the screen of the manual map run (D-287): it keeps the role of the
- * sentence, `text-secondary`, and the underline of a link inside a sentence. Focus is the one :focus-visible rule of
- * styles.css. */
-.maps-who-run-link {
-  color: var(--text-secondary);
-}
-
-.maps-who-resurrection.danger {
+/* The zero of the resurrection on a tile that takes a pick; the dimmed tile's rule of styles.css wins on a tile that takes none. */
+.send-card-line-part.danger {
   color: var(--danger);
 }
 
-.maps-who-loop,
-.maps-who-program,
-.maps-who-actions,
-.maps-who-judge,
-.maps-who-loop-row {
+/*
+ * The row „Program” is no wider than the card, so the select list in it takes at most that width and cuts a
+ * long name of a program, as styles.css draws it, in place of widening the page.
+ */
+.send-card-program {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-s);
-}
-
-/*
- * „Puść w pętlę” with what stands over it: after its judging found a seed unsolved, the sentence about the
- * seeds in `warning`, as the other warnings of the page are (D-243, D-39), stands over the row of the
- * button, which then reads „Puść mimo to” and stays the action of a section (D-274).
- */
-.maps-who-loop-start {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
-}
-
-.maps-who-loop-unsolved {
-  margin: 0;
-  color: var(--warning);
-}
-
-.maps-who-actions {
-  align-items: flex-start;
-}
-
-/*
- * The row „Program:” is no wider than its character's column, so the select list in it takes at most
- * that width and cuts a long name of a program, as styles.css draws it, in place of widening the page.
- */
-.maps-who-program {
-  position: relative;
   width: 100%;
   max-width: 100%;
 }
 
-/* Hint 1 of the tutorial (D-482, Choice C12): its place sits in the list „Program:”, takes no height there, and
- * the frame stands on the lines above that list, so its bottom edge meets the list's top edge and „Wejdź” below
- * stays uncovered. The place is out of the flow of the list, as a frame in a stack is (styles.css `.hint-place`). */
-.maps-who-program > .hint-place {
+.send-card-program-label {
+  color: var(--text-label);
+}
+
+/* Hint 1 of the tutorial (D-482): its place sits in the row of the list „Program”, takes no height there, and the
+ * frame stands on the lines above that list, so its bottom edge meets the list's top edge and the main button
+ * below stays uncovered. The place is out of the flow of the row, as a frame in a stack is (styles.css `.hint-place`). */
+.send-card-program > .hint-place {
   position: absolute;
   bottom: 100%;
   left: 0;
@@ -620,31 +568,21 @@
   height: auto;
 }
 
-.maps-who-loop-line {
-  margin: 0;
-  color: var(--text);
+/* The main button takes the width of the card, as the mockup draws it (`mapy.html` line 124). */
+.send-card-enter > .button {
+  width: 100%;
 }
 
-.maps-who-program-label {
-  color: var(--text-label);
-}
-
-/* „Wejdź” at its character, in its own column. */
-.maps-who-enter {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xs);
-}
-
-/* The sentence beside „Puść w pętlę” when the list „Wynieś” is empty, in `warning` (D-326). */
-.maps-who-empty-loop {
-  color: var(--warning);
+/* The second part of the sentence of a waiting map run is a link to the screen of that map run (D-287): it keeps the
+ * role of the sentence, `text-secondary`, and the underline of a link inside a sentence. Focus is the one
+ * :focus-visible rule of styles.css. */
+.send-card-run-link {
+  color: var(--text-secondary);
 }
 
 /*
  * The judging of a program at a character (D-329, D-440; styleguide rule "The screen Mapy"). The mark
- * beside the list „Program:” is the count in `text` and the badge „szczelny: 12 z 12” in `positive`; the
+ * beside the list „Program” is the count in `text` and the badge „szczelny: 12 z 12” in `positive`; the
  * note that the chest holds less than the judging took is `warning`, as the other warnings of the page
  * are. The result under the character has its heading in `text-strong`, each row in the role of its
  * result — solved `positive`, a death `danger`, a seed left undecided `warning` — and the sentence that
@@ -700,7 +638,7 @@
 
 /*
  * „Wejdź — wybierz postać”: a bar pinned at the bottom of the window, standing only while no part
- * of „Kto idzie” lies in the window, with the plain shared button at its right. The bar is a block on `panel` with its text in `text` and a thin `divider` line
+ * of the card „Wyślij na wyprawę” lies in the window, with the plain shared button at its right. The bar is a block on `panel` with its text in `text` and a thin `divider` line
  * over it, where the screen it lies over ends for the eye (D-40), and it lies over the layers of the screen,
  * the frames of hints among them. Its place, the dock, stands at the end of the screen across its columns
  * whether the bar stands or not, as tall as the bar at its tallest — the touch target of its button in the
@@ -736,13 +674,13 @@
 
 /*
  * The phone layout of Mapy (D-396; styleguide rule "Everything is done by touch, and every control holds
- * the touch target"). The page stands in one column. Three links of this screen are controls by themselves and hold the minimum of the touch
- * target, `--touch-target-min`, high and wide: a row of a list, a whole-row link to the page of a map, „← Mapy”
- * over that page, and the name of a character in „Kto idzie”, which stands alone at the head of its lines as the
- * way to the screen Postać (D-329). The two lines of a row stand at the middle of its target; a long name
- * of a character still breaks in its column. The tabs take the narrow side padding of the mockup. The link in the sentence about a map run that waits
- * (`maps-who-run-link`) is a link inside a running sentence and keeps its size. The tabs, the search field
- * and the buttons of the catalog and of „Kto idzie” are shared controls that hold the minimum in styles.css.
+ * the touch target"). The page stands in one column. Two links of this screen are controls by themselves and
+ * hold the minimum of the touch target, `--touch-target-min`, high and wide: a row of a list, a whole-row
+ * link to the page of a map, and „← Mapy” over that page. The two lines of a row stand at the middle of its
+ * target. The tabs take the narrow side padding of the mockup. The link in the sentence about a map run that
+ * waits (`send-card-run-link`) is a link inside a running sentence and keeps its size. The tabs, the search
+ * field, the tiles of the card and the buttons of the catalog and of the card are shared controls that hold
+ * the minimum in styles.css.
  */
 @media (width < 1280px) {
   .maps-catalog-tabs {
@@ -771,13 +709,6 @@
 
   .map-page-labels {
     padding-inline: var(--card-padding-phone);
-  }
-
-  .maps-who-name {
-    display: flex;
-    align-items: center;
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
   }
 
   /* The bar keeps the side space of the page of the phone layout (styles.css). */
