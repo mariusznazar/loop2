@@ -10,8 +10,10 @@ import {
   minutesWithoutFire,
   usualStep,
 } from "../sim/map-card.js";
+import type { SolvingRequirement } from "../sim/run.js";
 import type { MapId } from "../sim/types.js";
 import { withPreposition } from "./counted-name.js";
+import { requirementText } from "./status-row.js";
 
 /** The maps a character can be sent to, in the data's order. Pure. */
 export function sendMaps(solvedMaps?: readonly MapId[]): MapId[] {
@@ -64,27 +66,94 @@ export type TableRow = {
 };
 
 /**
- * A resource of „Leży tu”: its identifier for the icon, its name, the tiles that hold it with its
- * stock, and its renewal, which stands apart.
+ * A resource of „Leży tu” and of „Co tu jest”: its identifier, the icon file of its data, its name, the
+ * tiles that hold it with its stock, and its renewal, which stands apart.
  */
 export type ResourceLine = {
   id: ResourceId;
+  icon: string;
   name: string;
   spread: string;
   renewal: CardLine;
 };
 
 /**
- * An attacker of „Czyha”: its icon file from the data, its name, health and blow, and its chance,
- * quiet time and mean gap.
+ * An attacker of „Czyha” and of „Co tu jest”: its icon file from the data, its name, which the page
+ * draws in `danger` (D-327), its health and blow, and its chance, quiet time and mean gap. `head` is the
+ * name and the health and blow in one line, which the card draws until the page replaces it.
  */
 export type AttackerLines = {
   icon: string;
+  name: string;
+  /** „{n} zdrowia · cios {m}”, the creature's health and blow from its data. */
+  strength: string;
   head: string;
   odds: string;
   /** The record of D-440 as a line, set at the creature the map's data name for it where a record stands. */
   record?: string;
 };
+
+/** The tag of the state of a map beside its name on the page, and the role it stands in. */
+export type StateTag = { text: string; role: "positive" | "accent" };
+
+/**
+ * The tag of the state of the page of a map (D-327): „✓ rozwiązana” in `positive` once the map is solved,
+ * „● czeka” in `accent` before. Pure.
+ */
+export function stateTag(solved: boolean): StateTag {
+  return solved
+    ? { text: "✓ rozwiązana", role: "positive" }
+    : { text: "● czeka", role: "accent" };
+}
+
+/** A bar of „Cel”: the name of the requirement as the header of a map run writes it, and its numbers at zero. */
+export type GoalBar = { name: string; numbers: string };
+
+/**
+ * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in
+ * the order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the
+ * backpack — with the name the header gives it, and „0 / {required}”, the streak in hours or in minutes
+ * where it is not a whole number of hours; a condition that lacks a requirement gives no bar for it. The
+ * page knows no map run, so every bar stands at zero. Pure.
+ */
+export function goalBars(map: MapDef): GoalBar[] {
+  const { streak, defeatedAttacks, backpackItem } = map.solving;
+  const bars: GoalBar[] = [];
+  const add = (requirement: SolvingRequirement, required: string) => {
+    const header = requirementText(requirement);
+    bars.push({
+      name: header.slice(0, header.lastIndexOf(" ")),
+      numbers: `0 / ${required}`,
+    });
+  };
+  if (streak !== undefined)
+    add(
+      { kind: "streak", count: 0, required: streak, met: false },
+      streakText(streak),
+    );
+  if (defeatedAttacks !== undefined)
+    add(
+      {
+        kind: "defeatedAttacks",
+        count: 0,
+        required: defeatedAttacks,
+        met: false,
+      },
+      `${defeatedAttacks}`,
+    );
+  if (backpackItem !== undefined)
+    add(
+      {
+        kind: "backpackItem",
+        item: backpackItem.item,
+        count: 0,
+        required: backpackItem.count,
+        met: false,
+      },
+      `${backpackItem.count}`,
+    );
+  return bars;
+}
 
 /**
  * The heading of a card (D-327): the map's name, the tag of its state — „rozwiązana” once the map is
@@ -201,6 +270,7 @@ export function resourceLines(map: MapDef): ResourceLine[] {
     const { holding, tiles } = expectedTiles(map, resource);
     return {
       id: resource.id,
+      icon: RESOURCES[resource.id].icon,
       name: RESOURCES[resource.id].name,
       spread: `≈ ${holding} z ${tiles} kafelków · po ${resource.stock}`,
       renewal:
@@ -253,9 +323,12 @@ export function attackerLines(
   const line = recordLine(map, record);
   return (map.attackers ?? []).map((attacker) => {
     const creature = CREATURES[attacker.id];
+    const strength = `${creature.health} zdrowia · cios ${creature.strikeDamage}`;
     return {
       icon: creature.icon,
-      head: `${creature.name} · ${creature.health} zdrowia · cios ${creature.strikeDamage}`,
+      name: creature.name,
+      strength,
+      head: `${creature.name} · ${strength}`,
       odds: `${percentText(attacker.chancePerMinute)} % szansy na minutę, ${attacker.cooldownMinutes} min spokoju od wejścia i po każdej walce — średnio co ≈ ${meanAttackGap(attacker)} min`,
       ...(line !== null && attacker.id === map.recordCreature
         ? { record: line }
