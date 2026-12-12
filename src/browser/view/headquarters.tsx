@@ -9,8 +9,10 @@
  * game's icons in a window over the screen (D-27). The tab „Drużyna” holds the plaque of the team's
  * resurrection at the right, while the team holds a character, and the grid of the cards of the characters
  * in the order of creation, each with the lines of the report in it and the button of its state at its
- * foot, ended by the tile „+ nowa postać” (`team-cards.tsx`); the tab „Skrzynka” holds the team's chest. Both tabs stay in the page and the one not chosen is hidden, so what
- * stands open in a tab, the tile with its typed name among it, stays through a change of tab. The screen
+ * foot, ended by the tile „+ nowa postać” (`team-cards.tsx`); the tab „Skrzynka” holds the bar of how full
+ * the team's chest is and the grid of its item tiles with their details (`chest-grid.tsx`). Both tabs stay
+ * in the page and the one not chosen is hidden, so what stands open in a tab, the tile with its typed name
+ * among it, stays through a change of tab. The screen
  * sends nobody: a character is sent from the card of a map on the screen Mapy, which the bar's „Mapy” and
  * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
  * run, whose character is not in the camp and whose minute its card shows.
@@ -53,12 +55,13 @@ import {
 import { statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { Camp } from "./camp.js";
+import { ChestGrid } from "./chest-grid.js";
 import { countedName } from "./counted-name.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { CreditsWindow } from "./credits-section.js";
 import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { CharacterCreation, TeamCard } from "./team-cards.js";
-import { chestLines, resurrectionPlaque } from "./team-lines.js";
+import { resurrectionPlaque } from "./team-lines.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type HeadquartersProps = {
@@ -335,18 +338,22 @@ function HeadquartersView({
   const body = useRef<HTMLDivElement>(null);
   const tab = useSyncExternalStore(session.subscribe, session.tab);
 
+  // The focus goes to the chosen tab where what held it is gone, so the next key press reaches the tabs,
+  // not the page's body.
+  function focusChosenTab(): void {
+    body.current
+      ?.querySelector<HTMLElement>('.tabs [aria-pressed="true"]')
+      ?.focus();
+  }
+
   // „Zamknij” leaves the page with the report, and the focus goes to the chosen tab, since the heading of a
-  // section that took it is no longer in the tab, so the next key press reaches the tabs, not the page's body.
+  // section that took it is no longer in the tab.
   function closeReport(): void {
     controls.closeReport();
-    if (reportSection.current?.hidden === true)
-      body.current
-        ?.querySelector<HTMLElement>('.tabs [aria-pressed="true"]')
-        ?.focus();
+    if (reportSection.current?.hidden === true) focusChosenTab();
   }
 
   const chest = state.team.chest;
-  const lines = chestLines(chest, state.team.chestPieces);
   const characters = state.team.characters;
   const tabs: Tab<TabKey>[] = [
     {
@@ -410,16 +417,11 @@ function HeadquartersView({
               className="headquarters-section headquarters-chest card"
               hidden={tab !== "chest"}
             >
-              {lines.length === 0 ? (
-                <p className="headquarters-empty">Skrzynka jest pusta.</p>
-              ) : (
-                <ul className="chest-list">
-                  {lines.map((line, index) => (
-                    // Two pieces of one kind with the same numbers give the same line, so the place keys it.
-                    <li key={index}>{line}</li>
-                  ))}
-                </ul>
-              )}
+              <ChestGrid
+                chest={chest}
+                pieces={state.team.chestPieces}
+                focusTab={focusChosenTab}
+              />
             </section>
           </div>
           <CreditsLink />

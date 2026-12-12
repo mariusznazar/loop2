@@ -160,15 +160,44 @@
   color: var(--warning);
 }
 
-/* An empty team or chest: a note in `text-secondary` (D-40). */
+/* An empty team or chest: a note in `text-secondary` (D-40), under the bar of the chest. */
 .headquarters-empty {
   margin: 0 0 var(--space-s);
   color: var(--text-secondary);
 }
 
-.chest-list {
+/*
+ * The tab „Skrzynka” (D-184, D-503, D-475): at the top of its card the bar of how full the chest is, 6 px
+ * high with the corners of its own, its track in `highlight` and its fill in `accent` over the share the
+ * screen gives as `--share`, with no least width, and under it the grid of the item tiles (`siedziba.html`
+ * lines 112 and 122–123). The bar is a picture that a reader of the screen skips; the counter under the
+ * name of the tab says the numbers. It stands the gap of the cards apart from what is under it.
+ */
+.chest-bar {
+  height: var(--chest-bar-height);
+  margin-bottom: var(--space-l);
+  overflow: hidden;
+  border-radius: var(--radius-chest-bar);
+  background: var(--highlight);
+}
+
+.chest-bar-fill {
+  height: 100%;
+  width: calc(var(--share) * 100%);
+  background: var(--accent);
+}
+
+/*
+ * The grid of the item tiles: in the computer layout columns the width of a tile, as many as fit, 6 px
+ * apart; the tile itself stands in styles.css, the shared button of the kind `item-tile`. The grid ends
+ * at the last item or piece, with no empty tile after it.
+ */
+.chest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--item-tile-size));
+  gap: var(--item-grid-gap);
   list-style: none;
-  margin: 0 0 var(--space-s);
+  margin: 0;
   padding: 0;
 }
 
@@ -418,6 +447,24 @@
 @media (width < 1280px) {
   .team-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /*
+   * The grid of the chest in as many columns as fit, each at least the width of a tile and stretched
+   * evenly to the row, so that the tile, which takes the width of its column and is square (styles.css),
+   * is never narrower than its computer size: five at an area of 360 px, more in a wider window. The
+   * mockup fixes five columns (`siedziba.html` line 113), which square tiles do not allow in a wider
+   * window.
+   */
+  .chest-grid {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(var(--item-tile-size), 1fr)
+    );
+  }
+
+  .chest-bar {
+    margin-bottom: var(--space-m);
   }
 
   .team-member {
