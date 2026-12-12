@@ -93,7 +93,7 @@ test("the picture in the header card is a field of 96 px with the idle sheet dra
 });
 
 test("the picture on the card stands on panel framed in divider and stays on panel under the pointer", () => {
-  // decision: D-272 "A figure of a character stands with no clearing under it, on the flat background of its area."
+  // decision: D-446 "On its card on Siedziba the field of the picture stands on `panel`, framed in `divider`, and stays on `panel` while the card under the pointer takes `highlight`."
   assert.match(
     ruleOf(".character-portrait-card"),
     /background-color: var\(--panel\)/,
