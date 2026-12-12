@@ -5,7 +5,14 @@
 // page, and the judging of a program: its button, its result and the mark beside the list „Program:”.
 // Real focus order and rendering are the browser check's (D-88), so a focus case here holds only
 // what jsdom shows.
-import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
+import {
+  assert,
+  fire,
+  inAct,
+  press,
+  typeInto,
+  withPage,
+} from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -226,118 +233,172 @@ function endedRun(state) {
   return ended;
 }
 
-// --- the catalog and the right area -----------------------------------------------------------
+// --- the catalog and the page of a map -------------------------------------------------------
 
-// D-331, D-149: nothing is picked under #/mapy, and a map whose opener is unsolved is not in the catalog:
-// a new game lists Skraj lasu alone, and the solved maps stand folded under one row of their region.
-test("with no map named the catalog holds the open maps alone, the solved ones folded, and the right area says to pick from it", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
-  // decision: D-331 "Under `#/mapy`, before the player picks a map, „Wybierz mapę z listy.” stands on the right"
+// D-325, D-331: under #/mapy the screen holds the catalog alone, with the circles of the open maps on the
+// strips of the regions and the padlocks of the others, and no card and no sentence to pick from a list.
+test("with no map named the screen holds the catalog alone: its title, its tabs and the circles of the open maps on the strips, and no card", async () => {
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
-  // decision: D-134 "From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(newTeamOf("Ala")));
-    assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Skraj lasu"]);
+    assert.equal(text(page.root, ".maps-catalog-title"), "Mapy");
+    assert.deepEqual(
+      texts(page.root, ".maps-catalog-tabs button").map((label) =>
+        label.replace(/ .*/, ""),
+      ),
+      ["Krainy", "Co", "Postęp"],
+    );
+    assert.deepEqual(texts(page.root, ".region-label"), ["Skraj lasu"]);
+    // The page area of a jsdom window is 1024 px, the phone layout, so the counters have no words after them.
     // Las holds fifteen maps of the game's data, the rungs counted in the region of their opener (D-464, D-466).
-    assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 0 z 15",
+    assert.deepEqual(texts(page.root, ".region-count"), [
+      "0 z 15",
+      "0 z 6",
+      "0 z 8",
     ]);
-    assert.equal(
-      text(page.root, ".maps-card-area"),
-      "Wybierz mapę z listy.",
-      "the right area holds the sentence and nothing else",
-    );
-    assert.ok(
-      page.root.querySelector(".maps-card-empty"),
-      "the sentence stands in its own element",
-    );
     assert.equal(page.root.querySelector(".maps-card"), null);
     assert.equal(page.root.querySelector(".maps-who"), null);
+    assert.equal(page.root.querySelector(".maps-card-empty"), null);
     assert.equal(
-      page.root.querySelector("[aria-current]"),
+      page.root.textContent.includes("Wybierz mapę z listy"),
+      false,
+      "no sentence to pick a map from a list: the circles are the pick",
+    );
+    assert.equal(
+      page.root.querySelector(".maps-back"),
       null,
-      "no row is marked",
+      "no way back from the catalog",
     );
     await inAct(() => screen.update(propsOf(teamOf("Ala"))));
-    assert.deepEqual(texts(page.root, ".maps-catalog-name"), ["Las"]);
-    assert.deepEqual(texts(page.root, ".maps-catalog-fold"), ["1 rozwiązana"]);
+    assert.deepEqual(texts(page.root, ".region-label"), ["Skraj lasu", "Las"]);
     await inAct(() => screen.update(propsOf(solved(teamOf("Ala")))));
-    assert.deepEqual(texts(page.root, ".maps-catalog-name"), [
+    assert.deepEqual(texts(page.root, ".region-label"), [
+      "Skraj lasu",
+      "Las",
       "Las — głębiej",
       "Pustkowie",
     ]);
-    assert.deepEqual(texts(page.root, ".maps-catalog-fold"), ["2 rozwiązane"]);
   });
 });
 
-// D-134, D-331, D-282: a row is a link to the map's address from the data, the state circle stands at
-// its left, and the row of the map named is the one marked.
-test("a row is a link to the map's address, its circle says whether the map is solved, and the map named is the marked row", async () => {
-  // decision: D-281 "An address names a screen in the fragment after `#`"
-  // decision: D-331 "A row of the list is a link to `#/mapy/{map}` with the name of the map"
-  // decision: D-332 "In `#/mapy/{map}`, {map} is the identifier of the map in the game's data as it stands"
-  // decision: D-134 "From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”"
+// D-134, D-331, D-325: a circle is a link to the map's address from the data and says whether the map is
+// solved; under the address of a map the page stands in place of the catalog, with „← Mapy” above it.
+test("a circle is a link to the map's address and says whether its map is solved, and under that address the page stands in place of the catalog with „← Mapy” above it", async () => {
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331)"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   await withPage(async (page) => {
-    const { screen } = await mount(
-      page,
-      propsOf(solved(teamOf("Ala")), "forestDeep"),
-    );
-    // The picked map is an open one, so it leaves the solved maps folded; the player unfolds them.
+    const { screen } = await mount(page, propsOf(solved(teamOf("Ala"))));
+    const circles = all(page.root, ".region-circle:not(.padlock)");
     assert.deepEqual(
-      all(page.root, ".maps-list-item").map((row) => row.getAttribute("href")),
-      ["#/mapy/forestDeep", "#/mapy/wasteland"],
-    );
-    await press(page.root.querySelector(".maps-catalog-fold button"));
-    const rows = all(page.root, ".maps-list-item");
-    assert.deepEqual(
-      rows.map((row) => row.getAttribute("href")),
+      circles.map((circle) => circle.getAttribute("href")),
       [
-        "#/mapy/forestDeep",
         "#/mapy/forestEdge",
         "#/mapy/forest",
+        "#/mapy/forestDeep",
         "#/mapy/wasteland",
       ],
     );
     assert.deepEqual(
-      rows.map((row) => row.querySelector(".maps-catalog-state").textContent),
-      ["○", "●", "●", "○"],
-      "a solved map has the filled circle and an open map the empty one",
+      circles.map((circle) =>
+        circle.querySelector(".region-disc").getAttribute("aria-label"),
+      ),
+      ["Rozwiązana", "Rozwiązana", "Czeka", "Czeka"],
+      "a solved map has its circle read as solved and an open map as waiting",
     );
-    assert.deepEqual(
-      rows.map((row) => row.querySelector(".maps-list-solved")),
-      [null, null, null, null],
-      "no row says „rozwiązana” after its name",
+    await inAct(() =>
+      screen.update(propsOf(solved(teamOf("Ala")), "forestDeep")),
     );
-    assert.equal(rows[0].getAttribute("aria-current"), "page");
-    assert.equal(rows[1].getAttribute("aria-current"), null);
-    assert.equal(rows[2].getAttribute("aria-current"), null);
-    assert.equal(all(page.root, "[aria-current]").length, 1);
     assert.equal(
-      page.root.querySelector(".maps-card-empty"),
+      page.root.querySelector(".maps-catalog"),
       null,
-      "with a map named the sentence is gone",
+      "the catalog and the page never stand side by side",
     );
-    await inAct(() => screen.update(propsOf(solved(teamOf("Ala")), "forest")));
-    const marked = all(page.root, "[aria-current]");
-    assert.equal(marked.length, 1);
-    assert.equal(marked[0].getAttribute("href"), "#/mapy/forest");
+    assert.equal(page.root.querySelector(".region-strips"), null);
+    const back = page.root.querySelector(".maps-back");
+    assert.equal(back.tagName, "A");
+    assert.equal(back.textContent, "← Mapy");
+    assert.equal(back.getAttribute("href"), "#/mapy");
+    assert.ok(page.root.querySelector(".maps-card"), "the card of the map");
+    assert.ok(
+      back.compareDocumentPosition(page.root.querySelector(".maps-card")) &
+        page.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      "the link stands above the card",
+    );
+    assert.equal(
+      page.root.textContent.includes("Wybierz mapę z listy"),
+      false,
+      "with a map named the sentence to pick is gone",
+    );
   });
 });
 
-// A map off the list is no map the screen draws a card for, since sending to it is refused (D-149).
+// A map off the list is no map the screen draws a card for, since sending to it is refused (D-149): its
+// address draws no page, and the catalog stands where it would have.
 test("a map named whose opener is unsolved draws no card", async () => {
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(teamOf("Ala"), "forestDeep"));
     assert.equal(page.root.querySelector(".maps-card"), null);
-    assert.equal(text(page.root, ".maps-card-empty"), "Wybierz mapę z listy.");
+    assert.equal(page.root.querySelector(".maps-back"), null);
+    assert.ok(page.root.querySelector(".maps-catalog"), "the catalog stands");
+    assert.equal(page.root.textContent.includes("Wybierz mapę z listy"), false);
     await inAct(() => screen.update(propsOf(newTeamOf("Ala"), "forest")));
     assert.equal(page.root.querySelector(".maps-card"), null);
-    assert.equal(text(page.root, ".maps-card-empty"), "Wybierz mapę z listy.");
+    assert.ok(page.root.querySelector(".maps-catalog"));
+  });
+});
+
+// D-325: the tab and the text live while the screen stands, under both of its addresses, and a screen
+// entered anew opens on „Krainy” with no text. Catches a tab or a text kept by the catalog alone, which
+// goes when the page of a map takes its place, and state that outlives the screen.
+test("the tab picked and the text typed live while the screen stands, under both addresses, and a screen built anew opens on „Krainy” with no text", async () => {
+  // decision: D-325 "The tab picked and the text typed live while the screen Mapy stands, under either of its addresses, and the screen opens on „Krainy” with no text typed."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const { screen } = await mount(page, propsOf(state));
+    const tabs = () =>
+      all(page.root, ".maps-catalog-tabs button").map((button) =>
+        button.getAttribute("aria-pressed"),
+      );
+    assert.deepEqual(
+      tabs(),
+      ["true", "false", "false"],
+      "it opens on „Krainy”",
+    );
+    await press(
+      all(page.root, ".maps-catalog-tabs button").find((button) =>
+        button.textContent.startsWith("Postęp"),
+      ),
+    );
+    await typeInto(page.root.querySelector(".input-field input"), "las");
+    await inAct(() => screen.update(propsOf(state, "forestDeep")));
+    assert.equal(page.root.querySelector(".maps-catalog"), null);
+    await inAct(() => screen.update(propsOf(state, "forest", NOW + HOUR)));
+    await inAct(() => screen.update(propsOf(state)));
+    assert.deepEqual(
+      tabs(),
+      ["false", "false", "true"],
+      "„Postęp” stands again",
+    );
+    assert.equal(
+      page.root.querySelector(".input-field input").value,
+      "las",
+      "so does the text typed",
+    );
+    await inAct(() => screen.dispose());
+    await mount(page, propsOf(state));
+    assert.deepEqual(
+      tabs(),
+      ["true", "false", "false"],
+      "a new screen: „Krainy”",
+    );
+    assert.equal(page.root.querySelector(".input-field input").value, "");
   });
 });
 
@@ -366,7 +427,7 @@ const columns = (root) =>
 // tables „Żąda” and „Teren” on the left, „Żąda” closing with the whole sentence of the condition, and
 // „Leży tu” alone on the right.
 test("the card of Skraj lasu holds its heading with „otwarta” and no button, the short sentence of the demand, the tables „Żąda” with the condition and „Teren”, and its sticks and berries alone", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
   // decision: D-327 "The heading holds no button."
@@ -414,7 +475,7 @@ test("the card of Skraj lasu holds its heading with „otwarta” and no button,
 // D-327: the card of Las, an unsolved Las with neither „Czyha” nor „Odbiera”, which Skraj lasu opens.
 test("the card of Las holds its heading, what it asks, its terrain and what lies there, and no part Las lacks", async () => {
   // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
   // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
@@ -470,12 +531,12 @@ test("the card of Las holds its heading, what it asks, its terrain and what lies
 // to beat with the wolf's icon, the wolf and the one total number, to a player whose Understanding holds
 // no wolf.
 test("the card of Las — głębiej names its opener, asks for the attacks to beat, shows the wolf and the mean gap, and the Understanding stays as it was", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
   // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
   // decision: D-134 "From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
+  // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325); from the opening map's first completion it stands with its circle and its page for every character"
   await withPage(async (page) => {
     const state = solved(teamOf("Ala"));
     const understanding = JSON.stringify(state.understanding);
@@ -870,7 +931,7 @@ test("the bar of „Wejdź — wybierz postać” comes and goes in a place at t
 // D-327: the parts that no map of the data reaches today still stand in their roles when a map
 // reaches them. The case changes the data of the two maps for its length and restores them.
 test("a step other than the usual one, a resource that does not renew and the entry and exit caps stand in their roles", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-327 "The card of a map follows the card of the predecessor game"
   // decision: D-328 "The card of a map shows all that the map's data holds, whatever the player has discovered, and the Understanding does not change by it"
   const copies = Object.entries(MAPS).map(([id, map]) => [
@@ -964,21 +1025,36 @@ function styledBy({ document }) {
   };
 }
 
-// Catches an area of the screen that is no card, a part of the card of a map or „Kto idzie” left in the
-// grey of labels, with no belt or not in the size of a section's heading, a card inside a card, and the
-// name of the map, a title, drawn as the heading of a section.
-test("the two areas of Mapy are cards a card gap apart, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title", async () => {
+// Catches a catalog drawn in a card or in two columns, an area of the page of a map that is no card, a part of
+// the card of a map or „Kto idzie” left in the grey of labels, with no belt or not in the size of a section's
+// heading, a card inside a card, and the name of the map, a title, drawn as the heading of a section.
+test("the catalog is no card and stands in one column, the page of a map is one card in the screen's stack of cards, and the names of the parts of the map card and „Kto idzie” are section headings with no card of their own, the name of the map a title", async () => {
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
   await withPage(async (page) => {
     const declared = styledBy(page);
+    const catalog = await mount(page, propsOf(solved(teamOf("Ala"))));
+    assert.deepEqual(
+      all(page.root, ".card").map((card) => card.className),
+      [],
+      "the catalog stands on the page, in no card",
+    );
+    assert.equal(
+      declared(
+        page.root.querySelector(".maps-screen"),
+        "grid-template-columns",
+      ),
+      "minmax(0, 1fr)",
+      "one column: no area beside another",
+    );
+    await inAct(() => catalog.screen.dispose());
     await mount(page, propsOf(solved(teamOf("Ala")), "forestDeep"));
     const screen = page.root.querySelector(".maps-screen");
     assert.match(declared(screen, "gap"), /var\(--space-l\)/);
     const cards = all(page.root, ".card");
     assert.deepEqual(
       cards.map((card) => card.className),
-      ["screen-area card maps-list-area", "screen-area card maps-card-area"],
+      ["screen-area card maps-card-area"],
     );
     for (const card of cards) {
       assert.equal(
@@ -1079,7 +1155,7 @@ test("each character reads whether its completion of the map would still pay pra
 // D-54, D-329, D-217, D-170: the characters stand in the order of their creation, and each one's
 // lines stand from the top in the order D-329 gives.
 test("the characters stand in the order of their creation, each with its lines from the top", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
   // decision: D-170 "The player picks the program a character enters a map with on the select list beside the label „Program:”, whose options are the names of the player's programs, at that character in the section „Kto idzie” of the card of a map"
   // decision: D-180 "The card of a map shows what of the plan enters"
@@ -1638,7 +1714,7 @@ function holdFrames(window) {
 // D-329, D-439, D-325: the button of a judging stands beside „Wejdź” at each character, on a map
 // not yet solved and on a solved one, as the action of a section (D-274).
 test("„Oceń na 12 ziarnach” stands beside „Wejdź” at each character on a map not yet solved and on a solved one, as the action of a section", async () => {
-  // decision: D-325 "The screen Mapy holds on the left the catalog of the game's maps"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog, with the link „← Mapy” above it, which leads back to `#/mapy` (D-327, D-329)."
   // decision: D-329 "The button of a judging, „Oceń na 12 ziarnach”, judges the program of the character's list „Program:” on the map of the card (D-439)"
   // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run"
   // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card of a map."

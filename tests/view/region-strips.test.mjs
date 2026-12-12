@@ -470,16 +470,66 @@ test("the name under a circle is light text with a dark shadow, inside the link 
     const label = circlesOf(regionOf(host, "Las"))[0].querySelector(
       ".region-label",
     );
-    assert.equal(resolved(page.document, label, "color"), "var(--text-strong)");
-    assert.match(
+    assert.equal(
+      resolved(page.document, label, "color"),
+      "var(--map-node-label-colour)",
+      "the light colour the mockup draws the name in",
+    );
+    assert.equal(
       resolved(page.document, label, "text-shadow"),
-      /var\(--page\)/,
-      "a shadow in the dark of the page",
+      "var(--map-node-label-shadow)",
+      "the dark shadow the mockup draws under the name",
     );
     assert.equal(
       resolved(page.document, label, "font-size"),
       "var(--map-node-label-size)",
     );
+  });
+});
+
+// Breaks: a circle with no drop shadow, a waiting circle with no glow ring round it, a ring on a circle
+// that does not wait, a ring that takes the shadow away, and a rule that reads a token the token file
+// does not hold (a custom property that is missing makes its whole declaration void, so the circle would
+// stand with no shadow at all and no test of the rule would show it).
+test("each circle casts the drop shadow of its token, a waiting circle adds the glow ring of its token round it, and the tokens the circles read stand in the token file", async () => {
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const circles = circlesOf(regionOf(host, "Las"));
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const disc = (circle) => circle.querySelector(".region-disc");
+    assert.equal(
+      read(disc(circles[0]), "box-shadow"),
+      "var(--map-node-shadow)",
+    );
+    assert.equal(
+      read(disc(circles[3]), "box-shadow"),
+      "var(--map-node-ring), var(--map-node-shadow)",
+      "the circle that waits has the ring and, under it, the same shadow",
+    );
+    assert.equal(
+      read(disc(circles[5]), "box-shadow"),
+      "var(--map-node-shadow)",
+      "a padlock casts the shadow of a circle and has no ring",
+    );
+    const tokens = readFileSync(
+      new URL("../../src/browser/tokens.css", import.meta.url),
+      "utf8",
+    );
+    for (const name of [
+      "map-node-shadow",
+      "map-node-ring",
+      "map-node-label-colour",
+      "map-node-label-shadow",
+      "map-node-glyph-size",
+      "map-node-glyph-size-phone",
+    ])
+      assert.match(tokens, new RegExp(`^\\s+--${name}:`, "m"), name);
   });
 });
 
@@ -687,14 +737,14 @@ test("a circle the search does not find stands dimmed in its colour mixed with p
     assert.equal(read(waitingDisc, "color"), dimmed("accent"));
     assert.equal(
       read(solved.querySelector(".region-label"), "color"),
-      dimmed("text-strong"),
+      dimmed("map-node-label-colour"),
       "its label at the same share",
     );
     const found = circles[3].querySelector(".region-disc");
     assert.equal(read(found, "border-color"), "var(--accent)");
     assert.equal(
       read(circles[3].querySelector(".region-label"), "color"),
-      "var(--text-strong)",
+      "var(--map-node-label-colour)",
     );
     const padlock = circles[5].querySelector(".region-disc");
     assert.equal(read(padlock, "border-color"), "var(--divider)");
@@ -789,6 +839,16 @@ test("the phone layout takes the circle and the label of its tokens and keeps th
     assert.equal(
       read(pick(phone.host).querySelector(".region-label"), "font-size"),
       "var(--map-node-label-size-phone)",
+    );
+    assert.equal(
+      read(pick(phone.host).querySelector(".region-disc"), "font-size"),
+      "var(--map-node-glyph-size-phone)",
+      "the glyph in the circle of the phone layout",
+    );
+    assert.equal(
+      read(pick(computer.host).querySelector(".region-disc"), "font-size"),
+      "var(--map-node-glyph-size)",
+      "the glyph in the circle of the computer layout",
     );
     assert.equal(
       read(pick(computer.host), "width"),
