@@ -147,7 +147,7 @@ const KIND_CASES = [
     name: "a dashed button",
     // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
     kind: "dashed",
-    text: "+ postać",
+    text: "+ nowa postać",
     expectedClass: "button dashed",
   },
   {
@@ -1261,7 +1261,7 @@ test("the stylesheets draw a dashed button with a dashed frame in control-border
     const dashed = drawnElement(
       await drawn(
         document,
-        createElement(ReactButton, { text: "+ postać", kind: "dashed" }),
+        createElement(ReactButton, { text: "+ nowa postać", kind: "dashed" }),
       ),
     );
     const look = () => ({
