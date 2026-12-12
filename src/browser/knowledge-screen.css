@@ -222,9 +222,9 @@
 
 /*
  * The phone layout of the branches (D-396; styleguide rule "Nothing scrolls to the side in the phone
- * layout, and no text crosses its frame"): the branches stand less indented, as those of the screen
- * Postać do, so the line of steps keeps the width it needs. The row of a tree holds the collapser's
- * touch target by the shared rule of `.collapser-row`.
+ * layout, and no text crosses its frame"): the branches stand 12 px indented, so the line of steps
+ * keeps the width it needs. The row of a tree holds the collapser's touch target by the shared rule
+ * of `.collapser-row`.
  */
 @media (width < 1280px) {
   .knowledge-branches {
