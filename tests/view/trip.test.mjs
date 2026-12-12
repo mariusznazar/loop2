@@ -157,7 +157,7 @@ test("completion keeps actual deposit text while later editing cannot change it"
 
 test("map warning appears below desired load and backpack capacity, including a zero map cap", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-188 "On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64)"
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64)"
   // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   assert.equal(tripWarning(plan, 15, MAPS.forest), null);
   assert.equal(tripWarning(plan, 3, { ...MAPS.forest, carryIn: 3 }), null);
@@ -173,8 +173,8 @@ test("map warning appears below desired load and backpack capacity, including a 
 // without „nic”.
 test("the enter line gives what a send takes, cut by the chest, the capacity and the entry cap", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-329 "At each character in the section „Kto idzie” stand, from the top, the name as a link to the screen Postać"
-  // decision: D-180 "The card of a map shows what of the plan enters"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188)"
+  // decision: D-180 "The page of a map shows what of the plan enters"
   const take = (...entries) => ({ take: entries, bring: [] });
   const stocked = { pieces: { stick: 10, berry: 10 } };
   assert.equal(
