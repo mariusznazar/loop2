@@ -2867,7 +2867,11 @@ test("the stylesheet holds the card in the window, bounds it by the window's hei
     assert.equal(declared(card, "overflow-y"), "auto", "the card scrolls");
     const area = card.querySelector(".send-card-result");
     assert.equal(declared(area, "overflow-y"), "auto", "the result scrolls");
-    assert.equal(declared(area, "min-height"), "120px", "it can be cut");
+    assert.match(
+      declared(area, "min-height"),
+      /^\d/,
+      "it can be cut below its content: an item of a column that keeps its own height as its floor never scrolls",
+    );
     assert.match(declared(area, "flex"), /^1 1 /, "and takes the rest");
     assert.equal(
       declared(card.closest(".map-page-side"), "align-self"),
@@ -2875,6 +2879,23 @@ test("the stylesheet holds the card in the window, bounds it by the window's hei
       "the column is as tall as the row, so the hold does not end with the left column",
     );
     await inAct(() => screen.dispose());
+  });
+});
+
+// The styleguide rule "A name typed by the player breaks in its row": the main button names the picked
+// character, so a name with no space breaks inside it and the page does not grow to the side. Catches a button
+// that keeps a long name in one piece and widens the card past a phone.
+test("a name with no space breaks inside the main button of the card", async () => {
+  await withPage(async (page) => {
+    const declared = styledBy(page);
+    const name = "Bartłomiejnadzwyczajniedługieimię";
+    await mount(page, propsOf(teamOf(name), "forest"));
+    assert.equal(mainButton(page.root).textContent, `Wejdź jako ${name} →`);
+    assert.equal(
+      declared(mainButton(page.root), "overflow-wrap"),
+      "anywhere",
+      "the word breaks where it must",
+    );
   });
 });
 
