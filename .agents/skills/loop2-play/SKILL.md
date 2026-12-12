@@ -91,9 +91,11 @@ The way into a map run:
    expected here.
 2. In „Drużyna”, fill „Imię nowej postaci” in the tile at the end of the cards and click „Załóż”. A new
    team has that tile open; a team that holds a character opens it with „+ nowa postać” first.
-3. Click „Mapy” in the bar, then the row „Skraj lasu” in the list, then „Wejdź” at the character (its button
-   reads „Wejdź: <name>, mapa Skraj lasu”). The line „Minuta …” appears and its number grows once a second
-   at the pace 1×.
+3. Click „Mapy” in the bar, then the circle „Skraj lasu” on the strip of the region „Las” (a link named by
+   its state and its map, „Czeka Skraj lasu” before the map is solved), which opens the page of the map,
+   then „Wejdź jako <name> →” in its card „Wyślij na wyprawę”. It sends the character picked in the card,
+   the first that can be sent unless you pick another tile. The line „Minuta …” appears and its number grows
+   once a second at the pace 1×.
 4. After a reload the same map run comes back paused, with „(pauza)” in that line. Click „Wznów”.
    A map run also stops by itself at a discovery, again with „Wznów”.
 
@@ -211,6 +213,13 @@ a sign, not a verdict: the picture of the scene or a clipped element may show th
 map run at a page area 360 px wide the list holds `div.world-area "Czeka — …" content 330 > box 318`,
 named by the text of its first row: the 330 px are the place of the scene's picture, 342 px wide,
 which reaches into the side padding of the world area, while each text of the area ends inside it.
+On the screen Mapy the strip of a region longer than its frame stands on `contentWiderThanItsBox` as
+`div.region-scroll`, and its picture, path and circles beyond the window stand on `outsideTheWindow`:
+the strip scrolls sideways inside its own frame (D-331, D-396), so it is no fault while
+`scrollsToTheSide` is `false`. On the page of a map the bar at the bottom reaches over the side space of
+the page, so the boxes above it, `div.maps-screen-host` among them, report content 8 px wider than
+themselves; on a screen with a bar of tabs they report 4 px, the room its tabs keep for the focus ring.
+Neither is a fault.
 
 **Take another page area.** `resize` on the open session takes another page area, for instance the
 one of a fault seen at 1100 px; the touch stays and the layout is the phone layout below 1280 px:
@@ -439,7 +448,7 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
    It answers `200 {"revision":…}`. On Playwright MCP, which takes no such file, give
    `browser_run_code_unsafe` the same function with the document pasted in as `saved`.
 5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”;
-   click „Mapy”, the row „Skraj lasu” and „Wejdź” at „Agent”. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
+   click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
    open the window of that rule, which opens under its row and leaves the tabs as they were. Click
    the value of the field „Czynność”: its pick holds the cells „Uderz”, „Kopnij”, „Odskocz” and
    „Obchód”. A strike names its weapon as a target in the field „Cel czynności”, and a rule that
