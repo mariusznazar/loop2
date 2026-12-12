@@ -10043,35 +10043,35 @@ split of a span would change who gets the chest, and `minute-span-split` would n
 
 ### D-243 — How does the player start an earning loop?
 
-The player starts an earning loop with „Puść w pętlę”, which stands beside „Wejdź” at a character in the section „Kto idzie” of the card of a map where
-that character may run one (D-490), and takes the program of that
-character's list „Program:”, which its click first judges anew (D-439). For that list the start counts as a send:
+The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while
+the character picked there may run one (D-490), and takes the program of that
+character's list „Program”, which its click first judges anew (D-439). For that list the start counts as a send:
 the program becomes the one the character used last and the one with which a character last entered
-a map, and the pick clears. At a character in an earning loop „Wejdź” and „Puść w pętlę” are
-inactive, and the player stops the earning loop first.
+a map, and the pick clears. A character in an earning loop takes no pick in that card (D-329),
+and the player stops the earning loop first.
 
 The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment,
 and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the
-same line as the result of the button of a judging (D-329) that stands under the character. Otherwise
-the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren
+same line as the result of the button of a judging (D-329) that stands in the card. Otherwise
+the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren
 program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”,
 and a second click starts the earning loop.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-170 · derives from D-239 · derives from D-490
-- **Verification:** tests: „Puść w pętlę” standing beside „Wejdź” at a character in „Kto idzie”, with the program the character's list „Program:” shows; its
-  click judging that program on the map of the card first, and starting the earning loop at once
+- **Verification:** tests: „Puść w pętlę” standing in the card „Wyślij na wyprawę” beside „Oceń na 12 ziarnach”, with the program the list „Program” shows for the picked character; its
+  click judging that program on the map of the page first, and starting the earning loop at once
   where the judging solves all twelve seeds, or gives each seed the same row as a result of the
-  button of a judging that stands under the character, a result an earlier „Puść w pętlę” left
-  there being none; otherwise the new result under the character, „Na {k} z 12 ziaren program mapy
+  button of a judging that stands in the card, a result an earlier „Puść w pętlę” left
+  there being none; otherwise the new result in the card, „Na {k} z 12 ziaren program mapy
   nie rozwiązuje.” above the button in `warning`, the button reading „Puść mimo to”, and the second
-  click starting the earning loop with no new judging, the player staying on the card; the second
-  click gone where another program is picked, a new judging is made or the player leaves the card,
+  click starting the earning loop with no new judging, the player staying on the page; the second
+  click gone where another program is picked, a new judging is made or the player leaves the page,
   and kept where the chest or the time changes alone; the start making that program the one the
   character used last and the one with which a character last entered a map, and clearing the
-  pick; at a character in an earning loop „Wejdź” and „Puść w pętlę” inactive and a send and a
-  start refused, while those of another character stay active.
+  pick; a character in an earning loop taking no pick in the card and a send and a
+  start refused for it, while another character stays pickable with its buttons active.
 - **Origin:** none
 
 *Rationale:* a character goes to earn from the place it is sent from, on the program it already
@@ -10087,8 +10087,8 @@ Stopping first keeps the backpack of the map run going on from being lost by a c
 button. Accepted with it: one click more at every program that loses on some seed, also where the
 player knows what it does, so „Puść w pętlę” is no longer one click for such a program; a moment
 of counting at each start; a little more logic of the screen; a player who judged a program before
-and forgot its result starts the earning loop with one click, while that result stands under the
-character until the player leaves the card; one click more where the predecessor game stopped the
+and forgot its result starts the earning loop with one click, while that result stands in the
+card until the player leaves the page; one click more where the predecessor game stopped the
 earning loop when a character was sent.
 *Rejected:* a section „Pętle” with a pick of character, map and program — a second place for sending
 characters and several times more to draw; „Wejdź” stopping the earning loop by itself, as sending a
@@ -10099,23 +10099,23 @@ it speaks of a missing judging, not of one judged with a chest that has changed 
 pętlę” inactive until the program has a judging remembered — every program is judged first with a
 click of its own, and a judging made with another chest unlocks the button as a fresh one does;
 „Puść w pętlę” waiting for a second click after every judging with a failure, also where the same
-result stands under the character — a player who judged the program on purpose and sends it in
-spite of its failures clicks twice though the result was seen; a result standing under the
-character counted as seen, with no new judging, the earning loop starting at once — where the chest
+result stands in the card — a player who judged the program on purpose and sends it in
+spite of its failures clicks twice though the result was seen; a result standing in the
+card counted as seen, with no new judging, the earning loop starting at once — where the chest
 has changed since the judging, the earning loop starts on a result that no longer holds, which the
 judging anew at each start guards against.
 
 ### D-244 — What does the player see of an earning loop?
 
-A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”. The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were.
+A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”, while the tile of that character in the card „Wyślij na wyprawę” of the page of a map stands dimmed, takes no pick and says in its line of where the character is that it is in an earning loop on that map (D-329). The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-239 · narrows D-133 · narrows D-166 · narrows D-171 · narrows D-174 · narrows D-186 · narrows D-196 · narrows D-201
 - **Verification:** tests: the line „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”
-  of a running earning loop, with „Zatrzymaj”, on the card of its character on Siedziba, on its
-  screen Postać and at it in „Kto idzie” of the card of a map, and at no character outside an earning
-  loop; an earning loop's map run gathering no firing counts, and the start of an earning loop
+  of a running earning loop, with „Zatrzymaj”, on the card of its character on Siedziba and on its
+  screen Postać, and at no character outside an earning
+  loop; the tile of that character in the card „Wyślij na wyprawę” dimmed, taking no pick and naming the earning loop; an earning loop's map run gathering no firing counts, and the start of an earning loop
   leaving the counts a manual map run left as they were. For the role of the line and for what the
   map-run view and the program editor show, an agent compares a change with the part no test holds:
   - complies: the line in `text`; the program editor staying on the player's programs and the
@@ -10124,8 +10124,8 @@ A running earning loop shows on the card and the screen of its character, and at
     earning loop's map run; the line in `text-secondary` or `danger`
 - **Origin:** none
 
-*Rationale:* the player checks a program in a manual map run and reads an earning loop by what it brings, so one line says what it does and how far it has come. The screen of a map run takes its map run as a parameter, so a preview can come later as an addition. The firing counts stay as they were because D-93 holds a manual map run's counts until the next send or map run restart. On the card of a map the character in an earning loop shows the same line as on its card in Siedziba, with „Zatrzymaj”, and the buttons below it inactive. Accepted with it: the player sees neither what the character does nor why it died, cannot watch an earning loop, as the predecessor game allowed, and checks a program only by a manual map run, the rule that a map run counts its firings takes an exception, and a destructive button stands on the screen where characters are sent.
-*Rejected:* a button „Podgląd” with the map of an earning loop's map run to watch — a second kind of map-run screen and a large piece of work; on the card of a map a sentence in place of „Zatrzymaj”, telling the player to stop the earning loop in Siedziba or on the screen Postać — a new sentence and one more transition, though nothing destructive would stand on the card; the inactive buttons alone — a button inactive with no reason shown, which D-287 refuses for a manual map run.
+*Rationale:* the player checks a program in a manual map run and reads an earning loop by what it brings, so one line says what it does and how far it has come. The screen of a map run takes its map run as a parameter, so a preview can come later as an addition. The firing counts stay as they were because D-93 holds a manual map run's counts until the next send or map run restart. On the page of a map the tile of a character in an earning loop stands dimmed and says where the character is, so the player sees the whole team and why that character does not go, while „Zatrzymaj” stands on the character's own card and screen. Accepted with it: the player sees neither what the character does nor why it died, cannot watch an earning loop, as the predecessor game allowed, and checks a program only by a manual map run, the rule that a map run counts its firings takes an exception, and the player who wants to send a character that is in an earning loop goes from the page of a map to Siedziba or to its screen Postać to stop the loop first, one more transition.
+*Rejected:* a button „Podgląd” with the map of an earning loop's map run to watch — a second kind of map-run screen and a large piece of work; the line of the earning loop with „Zatrzymaj” at that character on the page of a map, with „Wejdź” and „Puść w pętlę” inactive under it — on the page of a map the tile of a character that cannot go stands dimmed and takes no pick (D-329); on the page of a map a sentence in place of „Zatrzymaj”, telling the player to stop the earning loop in Siedziba or on the screen Postać — a new sentence, where the line of the tile already says where the character is; the inactive buttons alone — a button inactive with no reason shown, which D-287 refuses for a manual map run.
 
 ### D-245 — What does „Zatrzymaj” do?
 
@@ -10140,7 +10140,7 @@ of the saved game state too, stands in the role `text-secondary` „Pętla zatrz
 - **Relations:** derives from D-44 · derives from D-183 · derives from D-189
 - **Verification:** invariants: trip-run-end · loop-practice-payment. tests: „Zatrzymaj” as a
   destructive button that stops the earning loop at once on the click, on the card of the character,
-  on its screen Postać and in „Kto idzie”, paying the practice of the earning loop and of its map run
+  and on its screen Postać, paying the practice of the earning loop and of its map run
   going on into the character skills, after a death of that map run only the earning loop's own, and
   leaving the character outside any earning loop, free to be sent again; the line „Pętla zatrzymana ·
   wprawa: {umiejętność} +{n}, …” in the order of the skills' data, or the bare „Pętla zatrzymana”
@@ -11900,15 +11900,17 @@ the game would have to remember who paused it, and a reload loses that memory.
 
 While the game state holds a manual map run that waits in a pause, or that has ended and waits for
 „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the
-simulation allows, while „Wejdź” and, at that map run's character, „Puść w pętlę” stand
-inactive. Under the inactive buttons of each character in the section „Kto idzie” of the card of a
-map stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać
-postać.”, and at the section „Umiejętności” of the screen Postać of that map run's character alone
+simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand
+inactive and that map run's character takes no pick in the card „Wyślij na wyprawę” of the page of a
+map (D-329). Under the inactive „Wejdź jako {imię} →” of that card stands „Przejście na mapie {mapa} jest niezakończone. Wróć do niego i je zakończ, żeby wysłać
+postać.”, and in the tab „Umiejętności” of the screen Postać of that map run's character alone
 „Przejście na mapie {mapa} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje
-działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.” Wherever the sentence under the buttons of a
-character stands, „Wróć do niego i je zakończ, żeby wysłać postać.” in it is a link to the screen of
+działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.” Wherever the sentence under „Wejdź jako {imię} →”
+stands, „Wróć do niego i je zakończ, żeby wysłać postać.” in it is a link to the screen of
 that manual map run, `#/postac/{n}/przejscie` with {n} the number of the map run's character
 (D-281).
+
+„{imię}” in „Wejdź jako {imię} →” is the name of the character picked in the card. Where the card holds no picked character while such a map run waits or has ended, as where its character is the only one of the team or each other character is in an earning loop, the same sentence, its link included, stands under the inactive „Wejdź →” of the card (D-329).
 
 At the character of that map run the tiles of its gear cannot be selected, and under the heading „Wyposażenie” stands „Przejście na mapie {mapa} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.”, while the tiles of the gear of every other character stay selectable.
 
@@ -11918,15 +11920,18 @@ The name of a tab is the heading of the section that stands in it, and no sectio
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
 - **Verification:** tests: on the screen Mapy, while a manual map run goes on, waits or has ended,
-  „Wejdź” of every character inactive and „Puść w pętlę” inactive at that map run's character
-  alone, another character's staying active; „Kup” on the screen Postać active while the map run
-  waits and after its end; under the buttons of each character in „Kto idzie” the sentence naming
-  the map from the data, gone after „Zakończ”; at „Umiejętności” of the map run's character the
-  sentence that a rank bought acts, and one taken back stops acting, from its next map run, in a
-  loop too, and that „Restart” starts without these changes, and no such sentence at another character; while the map run waits and after its end, „Wróć do niego i je
-  zakończ, żeby wysłać postać.” of the sentence under the buttons of every character a link to the
-  screen of that map run, `#/postac/{n}/przejscie` of the map run's character and not of the row's,
-  the rest of the sentence standing before it as text, and the link gone after „Zakończ”; the tiles
+  „Wejdź jako {imię} →” and „Wejdź →” inactive whichever character is picked, that map run's
+  character taking no pick in the card „Wyślij na wyprawę”, and „Puść w pętlę” of another character
+  staying active; „Kup” on the screen Postać active while the map run waits and after its end; under
+  „Wejdź jako {imię} →” the sentence naming the map from the data, gone after „Zakończ”, and with no
+  character picked in the card the same sentence under the inactive „Wejdź →” of the card; in the
+  tab „Umiejętności” of the map run's character the sentence that a rank bought acts, and one taken
+  back stops acting, from its next map run, in a loop too, and that „Restart” starts without these
+  changes, and no such sentence at another character; while the map run waits and after its end,
+  „Wróć do niego i je zakończ, żeby wysłać postać.” of the sentence under „Wejdź jako {imię} →” a
+  link to the screen of that map run, `#/postac/{n}/przejscie` of the map run's character and not of
+  the character picked, the rest of the sentence standing before it as text, and the link gone after
+  „Zakończ”; the tiles
   of the gear of that map run's character not selectable, with its sentence under „Wyposażenie”,
   and those of another character selectable; that sentence at the top of the tab „Wyposażenie”,
   right under its name and over all of its content, and that of „Umiejętności” at the top of its
@@ -11944,9 +11949,11 @@ do not act and what the player does to free them, and what the simulation allows
 simulation refuses to send a character while the game state holds a map run, one that has ended
 included, refuses an earning loop only to the character of that map run, and takes a purchase while
 the map run waits or has ended (D-200), so the rest stays active. The words that tell the player to
-go back to the map run lead there, so the player who meets an inactive „Wejdź” on a card reaches the
-map run that holds it with one click. Accepted with it: the sentence repeats under the buttons of
-each character in „Kto idzie”, its link included. The sentence at „Umiejętności” says when a rank
+go back to the map run lead there, so the player who meets an inactive „Wejdź jako {imię} →” on the page of a map reaches the
+map run that holds it with one click. „{imię}” is the name of the character picked, so where no
+character is picked the button carries no name and the sentence stands under it all the same, and
+the button names no character that cannot be sent. Accepted with it: the sentence stands whichever character is picked,
+and the character of that map run takes no pick, its line of where it is saying why. The sentence in the tab „Umiejętności” says when a rank
 bought acts and a rank taken back stops acting, since a player who changes a rank in the wait and
 presses „Restart” does not see the change (D-200); it stands at the character of that map run alone, since „Restart” is nothing to another
 character, whose next map run, of an earning loop included, takes the change as any purchase or take-back gives it.
@@ -11962,12 +11969,14 @@ Postać and the screen Mapy for viewing alone — the player could not start the
 another character, and the code would have to block what the simulation allows; the gear changed
 only where the character is at the camp, outside its earning loop — to change the weapon of a
 character in an earning loop the player stops the loop, and the next „Puść w pętlę” judges the
-program first; the sentence at „Umiejętności” at every character, saying that a rank acts from the
+program first; the sentence in the tab „Umiejętności” at every character, saying that a rank acts from the
 next map run sent by „Wejdź” — at every character „Restart” would be named where it means nothing,
 and „Wejdź” where a character in an earning loop takes the rank from the next map run of its loop, a
-rule wrong at most characters; the sentence at „Umiejętności” speaking of the rank bought alone — a
+rule wrong at most characters; the sentence in the tab „Umiejętności” speaking of the rank bought alone — a
 player who takes back a rank in the wait and presses „Restart” sees it still acting with no word of
-explanation.
+explanation; where no character is picked because the manual map run keeps its character from a
+pick, „Wejdź jako {imię} →” named after that character, the sentence under it — the button names a
+character whose tile stands dimmed and that cannot be sent.
 
 ### D-311 — How is the screen of a map run laid out?
 
