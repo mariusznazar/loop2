@@ -506,8 +506,8 @@ a.button {
 }
 
 /*
- * The secondary action: an action that opens or leaves the state of a form and stands under it, as
- * underlined text in `text-secondary`, without a frame and without padding at its sides, so it
+ * The secondary action: an action that opens or leaves the state of a form and stands under it, and
+ * the link „Autorzy grafiki” at the foot of Siedziba (D-275), as underlined text in `text-secondary`, without a frame and without padding at its sides, so it
  * begins level with the fields. The top and the bottom keep the button's size, the frame's place
  * kept by a transparent line. Under the pointer the text turns to `text`, the background stays.
  */
