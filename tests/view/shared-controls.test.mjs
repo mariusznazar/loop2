@@ -2786,7 +2786,7 @@ test("the stylesheets let the name and the line of a tile break in their row, ne
     );
     assert.equal(window.getComputedStyle(cell).overflowWrap, "break-word");
     const text = partOf(cell, ".pick-cell-tile-text");
-    assert.equal(resolved(document, text, ["min-width"]), "0");
+    assert.equal(resolved(document, text, ["min-width"]), "0px");
     for (const element of [
       cell,
       text,

@@ -5,11 +5,35 @@
  * module is imported.
  */
 import { useId } from "react";
-import type { CSSProperties, MouseEventHandler } from "react";
+import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
 
-export type ReactPickCellProps = {
-  /** The cell's name, such as „Kopnij”. */
+/**
+ * The parts a screen gives a cell in the look of a tile (D-44, D-329): the control draws them in
+ * their roles and knows nothing of the screen that built them (D-395).
+ */
+export type PickCellTile = {
+  /** What the tile stands for as a picture, drawn before the name, built by the screen. */
+  picture: ReactNode;
+  /** The line under the name, in its role, with the roles the screen gives its own parts. */
+  line: ReactNode;
+};
+
+type PickCellCommon = {
+  /** The cell's name, such as „Kopnij”; on a tile, the name over its line. */
   text: string;
+  /** The cell is the one chosen in its group. */
+  chosen?: boolean;
+  /** The cell may not be picked now; on a tile, the tile takes no pick. */
+  greyed?: boolean;
+  /** Called on a click of a cell that may be picked; a greyed cell never calls it. */
+  onPick?: MouseEventHandler<HTMLButtonElement>;
+  /** The cell's place in the order of Tab; left out, the button sets none. The rule panel sets it. */
+  tabIndex?: number;
+};
+
+/** The cell of a pick of the rule panel: the icon of an action, a description and a reason. */
+type PickCellPlain = {
+  tile?: undefined;
   /** File name in `assets/icons` of the action's icon, without the extension; left out, no icon. */
   icon?: string;
   /**
@@ -17,23 +41,31 @@ export type ReactPickCellProps = {
    * description, not as part of its name (D-486); null or left out, none.
    */
   description?: string | null;
-  /** The cell is the one chosen in its group. */
-  chosen?: boolean;
-  /** The cell may not be picked now. */
-  greyed?: boolean;
   /** Why the cell is greyed, drawn inside it; null or left out, no reason. */
   reason?: string | null;
-  /** Called on a click of a cell that may be picked; a greyed cell never calls it. */
-  onPick?: MouseEventHandler<HTMLButtonElement>;
-  /** The cell's place in the order of Tab; left out, the button sets none. The rule panel sets it. */
-  tabIndex?: number;
 };
+
+/** The cell in the look of a tile, which draws the parts the screen gives and no icon, description or reason. */
+type PickCellTiled = {
+  tile: PickCellTile;
+  icon?: never;
+  description?: never;
+  reason?: never;
+};
+
+export type ReactPickCellProps = PickCellCommon &
+  (PickCellPlain | PickCellTiled);
 
 /**
  * A pick cell of the rule panel: a button of its group, selected when chosen, greyed when not picked.
  * Inside it, in this order, stand the icon, the name, the description and, on a greyed cell, the
  * reason, which is part of the button's name; the description is hidden from the name and read as the
  * button's description, so a reader of the screen hears the name of each cell first.
+ *
+ * Given `tile`, the cell stands in the look of a tile (D-329): the picture the screen gives, then in
+ * one column the name and the line the screen gives under it, then at the right the round mark of the
+ * pick, with the dot of the chosen option in it. A greyed tile takes no pick and is dimmed by the
+ * stylesheet's roles, never by opacity (D-505).
  */
 export function ReactPickCell({
   text,
@@ -42,6 +74,7 @@ export function ReactPickCell({
   chosen = false,
   greyed = false,
   reason,
+  tile,
   onPick,
   tabIndex,
 }: ReactPickCellProps) {
@@ -53,6 +86,7 @@ export function ReactPickCell({
       className={[
         "button",
         "pick-cell",
+        tile !== undefined ? "pick-tile" : undefined,
         chosen ? "selected" : undefined,
         greyed ? "greyed" : undefined,
       ]
@@ -64,26 +98,41 @@ export function ReactPickCell({
       onClick={greyed ? undefined : onPick}
       tabIndex={tabIndex}
     >
-      {icon !== undefined ? (
-        <span
-          className="icon-mask"
-          aria-hidden="true"
-          style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
-        />
-      ) : null}
-      <span className="pick-cell-name">{text}</span>
-      {described ? (
-        <span
-          className="pick-cell-description"
-          id={descriptionId}
-          aria-hidden="true"
-        >
-          {description}
-        </span>
-      ) : null}
-      {greyed && reason ? (
-        <span className="pick-cell-reason">{reason}</span>
-      ) : null}
+      {tile !== undefined ? (
+        <>
+          <span className="pick-cell-picture">{tile.picture}</span>
+          <span className="pick-cell-tile-text">
+            <span className="pick-cell-name">{text}</span>
+            <span className="pick-cell-line">{tile.line}</span>
+          </span>
+          <span className="pick-cell-mark" aria-hidden="true">
+            {chosen ? <span className="pick-cell-mark-dot" /> : null}
+          </span>
+        </>
+      ) : (
+        <>
+          {icon !== undefined ? (
+            <span
+              className="icon-mask"
+              aria-hidden="true"
+              style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
+            />
+          ) : null}
+          <span className="pick-cell-name">{text}</span>
+          {described ? (
+            <span
+              className="pick-cell-description"
+              id={descriptionId}
+              aria-hidden="true"
+            >
+              {description}
+            </span>
+          ) : null}
+          {greyed && reason ? (
+            <span className="pick-cell-reason">{reason}</span>
+          ) : null}
+        </>
+      )}
     </button>
   );
 }
