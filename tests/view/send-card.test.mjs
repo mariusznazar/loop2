@@ -2903,7 +2903,7 @@ test("the result of a judging stands in an area of the card that is its last and
 // a result that scrolls nowhere or does not give way to the upper part, a card that cannot scroll in itself
 // and a column of the card shorter than the row, which ends the hold at the end of the left column.
 test("the stylesheet holds the card in the window, bounds it by the window's height and gives the result an area that takes the rest and scrolls", async () => {
-  // decision: D-504 "In the computer layout the card „Wyślij na wyprawę” of the page of a map (D-329) stays held in the window while the page scrolls, whatever the height of the left column of the page, and is never taller than the window."
+  // decision: D-504 "In the computer layout the card „Wyślij na wyprawę” of the page of a map (D-329) stays held in the window while the page scrolls on from the moment the page has scrolled it to the top of the window, whatever the height of the left column of the page, and is never taller than the window."
   // decision: D-504 "Its upper part — the tiles, the list „Program”, „Wejdzie: …”, „Wejdź jako {imię} →”, the line of the practice, „Oceń na 12 ziarnach” and „Puść w pętlę” — stands whole in the window, and the result of a judging under the buttons takes the rest of the window's height and scrolls in its own area where it is longer; where the upper part alone does not fit the window, the whole card scrolls in itself."
   await withPage(async (page) => {
     const declared = styledBy(page);
