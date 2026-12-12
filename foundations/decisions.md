@@ -5872,7 +5872,7 @@ sends no other on a manual map run.
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: a send refused while a map run exists, for the character already in
-  it; „Wejdź” of every character in „Kto idzie” of the card of a map inactive on the screen Mapy
+  it; „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” of the page of a map inactive, whichever character is picked, on the screen Mapy
   while a manual map run goes on, waits in a pause or has ended, until „Zakończ”. For the
   simulation refusing to send another character, an agent compares a change with the part no test
   holds:
@@ -6451,7 +6451,7 @@ headquarters before sending any character to a game map.
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: a new game whose team holds no character; the headquarters of an empty
-  team saying so beside the creation of a character, and the section „Kto idzie” of the card of a
+  team saying so beside the creation of a character, and the card „Wyślij na wyprawę” of the page of a
   map holding no character to send and sending the player to the creation in Siedziba.
 - **Origin:** none
 
@@ -6495,7 +6495,7 @@ The characters of the team stand on its list in the order they were created.
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: the characters standing in the order of their creation on the team's
-  list in the game state, on Siedziba, in „Kto idzie” of the card of a map and in the picture band of
+  list in the game state, on Siedziba, in the card „Wyślij na wyprawę” of the page of a map and in the picture band of
   Siedziba.
 - **Origin:** none
 
