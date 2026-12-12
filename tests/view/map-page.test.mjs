@@ -249,6 +249,11 @@ test("„Cel” of Skraj lasu holds the short sentence, the one bar of the strea
     );
     assert.deepEqual(bars(goal), [["Passa", "0 / 8 h"]]);
     assert.equal(
+      declaredBy(page)(must(goal, ".map-page-bar-track"), "background-color"),
+      "var(--highlight)",
+      "the track of a bar stands in highlight",
+    );
+    assert.equal(
       text(goal, ".map-page-condition"),
       "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
     );
