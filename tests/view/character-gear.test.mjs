@@ -176,6 +176,7 @@ function computed(element, property) {
 // legs, the back) standing only once an item for it exists, tiles standing in another order or on another side
 // of the figure than the decisions give, and a pocket shown as one tile.
 test("nine tiles stand around the figure from the creation of the character: head, torso and legs on its left, the main and the second hand on its right with „Plecy” under the second hand, and three pockets under it, each with the pale name of its slot while it holds nothing", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character"
   // decision: D-454 "The screen Postać shows every slot of the gear, a slot that no item of the game fits yet included: it stands there and is empty."
   // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   await withPage(async (page) => {
@@ -944,6 +945,7 @@ test("the sentence how to choose stands only where a tile can be chosen, and the
 // Catches a pick that stands with no block of its own, or with a frame, where the pick is set apart on the
 // background `highlight` with its radius (To do 10: a block with radius 6 px); its padding of 12 px is read in the browser walk.
 test("the pick of a tile stands in a block on highlight with no frame, radius 6 px", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith({ gear: STICK_AT_HAND })));
     await press(tilesOf(page.root).right[0]);

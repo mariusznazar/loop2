@@ -400,6 +400,7 @@ test("the tabs carry under their names the number of characters declined and the
 test("„Autorzy grafiki” is a secondary action of the shared button, last on the screen outside the cards, 32 px under the content of the tab, in text-secondary at the size of a detail", async () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen"
   // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-275 "The link „Autorzy grafiki”, which stands alone as the last thing of Siedziba and opens the window of the credits over the screen (D-27), is a secondary action as well, its text at the small size."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -752,6 +753,7 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
 // its radius, and one that stands under the grid.
 test("the bar at the top of the tab shows the pieces of all items over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section and as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the bar of how full the chest is"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -1439,6 +1441,7 @@ test("a pick of another tab closes what stands open and a pick of the chosen one
 // of the tab „Drużyna” and above the cards, standing under a heading of a section that D-287 takes out of
 // the tab, drawn as the line of text it replaces, or drawn a second time (D-217).
 test("the team's plaque of the resurrection stands once, at the right at the top of the tab „Drużyna” with no heading over it and above the cards, and in no card", async () => {
+  // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447)"
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
   await withPage(async (page) => {
@@ -1642,6 +1645,9 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
 test("the foot of a card holds „Wybierz mapę →” at a character in the camp, „Podejrzyj wyprawę” at the character of a manual map run and nothing at one in an earning loop, under the report", async () => {
   // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba; each leads to `#/mapy` (D-280)."
   // decision: D-447 "In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280)."
+  // decision: D-274 "„Wybierz mapę →” stands as that main button both in the header card of the screen Postać and on the card of each character at the camp on Siedziba (D-447), so Siedziba holds one at each such card."
+  // decision: D-280 "„Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character."
+  // decision: D-280 "„Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run"
   await withPage(async (page) => {
     const state = { ...reported(), loops: {} };
     const { screen } = await mount(page, propsOf(state));
@@ -2332,6 +2338,7 @@ test("a name empty once trimmed creates nothing and says „Wpisz imię postaci.
 // touch took away, the field opened anywhere but at the end of the cards (D-54), and „Anuluj” missing
 // or drawn as another look than the secondary action (D-275).
 test("„+ nowa postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
+  // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać” after them (D-44)"
   // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle"
   await withPage(async (page) => {

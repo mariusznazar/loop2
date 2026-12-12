@@ -52,6 +52,7 @@ function texts(host, selector) {
 // Catches the square of the icon counted with the frame and the padding outside its size, which would make
 // the square 52 px instead of 40 px with an icon of 28 px in it, and an icon missing its square on highlight.
 test("the icon square is 40 by 40 px in all on highlight framed in divider, with radius 6 px and padding 5 px, its icon 28 px", () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // The values are the mockup's (siedziba.html, line 134, `.itempop .hd img` under `#app * { box-sizing:border-box }`, line 42), each with its source in tokens.css.
   assert.equal(tokenValue("item-details-icon-square"), "40px");
   assert.equal(tokenValue("item-details-icon-padding"), "5px");

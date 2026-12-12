@@ -100,6 +100,7 @@ test("the facts of a stick are where it comes from and its base values, each spl
 // screen writes none. The lines are those the screen Wiedza writes for each item, and no item is left out.
 test("for each item the pairs are the lines the screen Wiedza writes, split at the first colon, none lost and none added", () => {
   // decision: D-487 "The line of where a thing comes from names the actions, items and creatures the data give"
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416)"
   for (const id of Object.keys(ITEMS)) {
     const lines = [...itemOrigins(id), itemBaseValues(id)].filter(
       (line) => line !== null,

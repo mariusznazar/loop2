@@ -71,6 +71,7 @@ test("the picture on the card is a field of 56 px with the idle sheet drawn 336 
 });
 
 test("the picture in the header card is a field of 96 px with the idle sheet drawn 576 by 144 px, shifted by -24 and -48 px, radius 8 px", () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // decision: D-446 "The picture of the character stands still, the same part of a frame of its idle sheet in both places, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-head-size"), "96px");
   assert.equal(tokenValue("portrait-head-sheet-width"), "576px");

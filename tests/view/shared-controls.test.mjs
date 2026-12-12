@@ -3714,6 +3714,8 @@ test("an item tile draws its icon as a mask of its file, its count in an element
 // stand open, a count in another role or size, or one that in the phone layout is not the width of its
 // column.
 test("the stylesheets draw an item tile 56 px square on highlight with its frame in control-border, unchanged under the pointer, framed 2 px in accent while its details stand open, its count in text-strong at 11 px", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const tile = await button({
@@ -3858,6 +3860,7 @@ test("an explanation button is a pill of text with its sign after the text hidde
 // that changes under the pointer or while the explanation stands open; the sign's text in another
 // colour; a danger text not in `danger`; a height in the phone layout under 48 px.
 test("the stylesheets draw the explanation button as a pill of padding 2 px and 10 px, at the small size, on highlight, unchanged under the pointer and while open, with its text in text or danger, 48 px high in the phone layout", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const plaque = await button({
@@ -3959,6 +3962,7 @@ test("a dashed button of the variant tall is at least 150 px high, and 56 px hig
 // Breaks: a tile of a slot not 64 px square with its icon 34 px and its pale name 12 px, or one whose
 // background or frame changes under the pointer, which the tile keeps on `highlight` at rest.
 test("a tile of a slot of the variant slot is 64 px square with its icon 34 px and its pale name at 12 px, on highlight, unchanged under the pointer", async () => {
+  // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it"
   await withStyledPage(async ({ document, button }) => {
     const slot = await button({
