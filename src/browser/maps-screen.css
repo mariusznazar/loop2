@@ -540,17 +540,30 @@
 }
 
 /*
- * The row „Program” is no wider than the card, so the select list in it takes at most that width and cuts a
- * long name of a program, as styles.css draws it, in place of widening the page.
+ * The list „Program” stands under its label, as the mockup draws it (`mapy.html` line 121), and the judging
+ * remembered beside the list (D-170, D-440). The block is no wider than the card, so the select list takes
+ * at most that width and cuts a long name of a program, as styles.css draws it, in place of widening the
+ * page; it takes the rest of its row, as the mockup's list takes the whole card.
  */
 .send-card-program {
   position: relative;
   display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  max-width: 100%;
+}
+
+.send-card-program-pick {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs) var(--space-s);
-  width: 100%;
-  max-width: 100%;
+}
+
+.send-card-program-pick > .select-list {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .send-card-program-label {

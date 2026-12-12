@@ -142,15 +142,17 @@ function PickedLines({
       <div className="send-card-program">
         {hint}
         <span className="send-card-program-label">Program</span>
-        <ReactSelectList
-          label={`Program: ${character.name}`}
-          options={positions.options}
-          value={positions.value}
-          onChange={(event) =>
-            props.onPickProgram(character.id, Number(event.target.value))
-          }
-        />
-        {mark === null ? null : <JudgingMarkLine mark={mark} />}
+        <div className="send-card-program-pick">
+          <ReactSelectList
+            label={`Program: ${character.name}`}
+            options={positions.options}
+            value={positions.value}
+            onChange={(event) =>
+              props.onPickProgram(character.id, Number(event.target.value))
+            }
+          />
+          {mark === null ? null : <JudgingMarkLine mark={mark} />}
+        </div>
       </div>
       <p className="send-card-enters">
         {entersLine(plan, state.team.chest, height, map)}

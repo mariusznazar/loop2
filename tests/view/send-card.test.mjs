@@ -605,6 +605,15 @@ test("the list „Program” is the picked character's, shows its program in the
       "one list, the picked character's",
     );
     assert.equal(text(page.root, ".send-card-program-label"), "Program");
+    // The list stands under its label, as the mockup draws it, with the judging remembered beside the list.
+    assert.deepEqual(kinds(page.root.querySelector(".send-card-program")), [
+      "send-card-program-label",
+      "send-card-program-pick",
+    ]);
+    assert.deepEqual(
+      kinds(page.root.querySelector(".send-card-program-pick")),
+      ["select-list"],
+    );
     let list = page.root.querySelector("select");
     assert.equal(list.getAttribute("aria-label"), "Program: Ala");
     assert.deepEqual(
