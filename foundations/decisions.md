@@ -8175,7 +8175,7 @@ manual map run pays its practice to its character at that character's first comp
 once for each character and each map. A manual map run of a map its character has already completed
 pays no practice, whichever character completed the map first.
 
-The card of a map shows at each character whether its completion would still pay practice.
+The page of a map shows, for the character picked in its card „Wyślij na wyprawę” (D-329), whether its completion would still pay practice.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -8184,7 +8184,7 @@ The card of a map shows at each character whether its completion would still pay
   solved for the account; a manual map run paying its character its practice at that character's
   first completion of the map, also of a map another character completed, and no use of the
   resurrection returned there; a manual map run of a map its character has completed, a restart
-  included, paying none; the card of a map saying at each character whether its completion would
+  included, paying none; the page of a map saying for the picked character whether its completion would
   still pay practice.
 - **Origin:** none
 
@@ -8835,7 +8835,7 @@ players (D-206), for one sentence of the band.
 
 Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds. Where an item comes from — gathered from the tiles of maps by „Zbierz”, made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description.
 
-The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the card of a map does not change it (D-328).
+The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -8845,7 +8845,7 @@ The line of where a thing comes from names the actions, items and creatures the 
   - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives
 - **Origin:** none
 
-*Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the card of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it.
+*Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it.
 *Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data
 
 ## How a program runs: rules, actions and conditions
@@ -10435,7 +10435,7 @@ An act of the player that depends on the passing of time goes through the store 
 
 A character runs an earning loop only on a map it has completed itself.
 
-„Puść w pętlę” stands in the section „Kto idzie” of the card of a map only at such a character.
+„Puść w pętlę” stands in the card „Wyślij na wyprawę” of the page of a map only while such a character is picked there.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -10443,8 +10443,8 @@ A character runs an earning loop only on a map it has completed itself.
 - **Verification:** tests: an earning loop starting for a character on a map that character has
   completed and refused on one it has not, one another character of the account completed included,
   also as a saved game state admits it; the maps a character completed kept through its death, one
-  that takes its practice included; „Puść w pętlę” standing in „Kto idzie” of the card of a map at
-  each character that completed it and at no other.
+  that takes its practice included; „Puść w pętlę” standing in the card „Wyślij na wyprawę” of the page of a map while
+  a character that completed it is picked, and while no other is.
 - **Origin:** none
 
 *Rationale:* Each character goes through the maps on its own account: it solves a map by hand first,
