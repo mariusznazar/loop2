@@ -661,9 +661,11 @@
   gap: var(--space-s);
 }
 
+/* The line of the practice at the size of a detail, as the mockup of the screen draws it beside its button. */
 .send-card-foot > .send-card-practice {
   flex: 1 1 0;
   min-width: 30%;
+  font-size: var(--font-size-detail);
 }
 
 .send-card-judge {
@@ -926,9 +928,18 @@
   margin-left: auto;
 }
 
+/*
+ * The counter beside the name of the region: the size of the content text in the computer layout and that of
+ * a label in the phone layout, where it drops „rozwiązanych”, as the mockup of the screen draws it (`.muted`
+ * in the heading of a region, and its smaller size in the phone layout).
+ */
 .region-count {
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-body);
   color: var(--text-secondary);
+}
+
+.region-strips.phone .region-count {
+  font-size: var(--font-size-label);
 }
 
 /* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-39). */
