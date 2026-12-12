@@ -1,1 +1,0 @@
-D-439 | A program can be judged on every map open to the player, a map not yet solved included, and for a character in an earning loop or in a manual map run
