@@ -349,7 +349,7 @@ komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
 kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
 przy którym stoi, D-500), `item-tile` (kafel przedmiotu: kwadrat z ikoną przedmiotu
 i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka tekstu, która
-otwiera objaśnienie, jak „♥ Wskrzeszenia”, z znakiem „ⓘ” po tekście, D-44, D-217).
+otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
 Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
 miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
 `combiner-pill`, `filter-pill`, `large`, `slot` albo `tall`. Wspólne
