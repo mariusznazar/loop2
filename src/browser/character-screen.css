@@ -1,22 +1,21 @@
 /*
- * The stylesheet of the screen Postać (D-421): its two areas and the column of the left one, the name
- * and the facts of a character with its resurrection line, the frame of what the character does, the
- * section „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the
- * section „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The page links
- * it after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
+ * The stylesheet of the screen Postać (D-421): the header card of the character with its picture, name,
+ * line of facts, plaque and button, its two areas and the column of the left one, the section
+ * „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and the section
+ * „Umiejętności” with its rows of trees and the tiles of their branches in tiers. The page links it
+ * after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
  * var(--…).
  */
 
 /*
  * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245; styleguide rule "The
- * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), and two areas.
- * The left one is a column of two cards, the block of the character over the card „Wyposażenie”, with no
- * block round the two, and the right one is one card; the cards, the gap between them and their padding
- * are the shared ones of styles.css (D-499; styleguide rule "Section headings, group headings and
- * cards"). The areas take the proportion of the columns of Mapy and Wiedza, a quarter and three
- * quarters, and stand one over the other in the phone layout, a window under 1280 px (D-282, D-396); the
- * rule is the screen's own, with the same column sizes and threshold as the shared rule of those screens
- * in styles.css.
+ * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), the header card
+ * across it and under the card two areas. The left one is a column holding the card „Wyposażenie”, and
+ * the right one is one card; the cards, the gap between them and their padding are the shared ones of
+ * styles.css (D-499; styleguide rule "Section headings, group headings and cards"). The areas take the
+ * proportion of the columns of Mapy and Wiedza, a quarter and three quarters, and stand one over the
+ * other in the phone layout, a window under 1280 px (D-282, D-396); the rule is the screen's own, with
+ * the same column sizes and threshold as the shared rule of those screens in styles.css.
  */
 .character-screen {
   box-sizing: border-box;
@@ -71,6 +70,24 @@
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
   }
+
+  /*
+   * The header card (D-396; `postac.html` lines 118–119): the row wraps, so the button, 100% wide, stands
+   * under the picture and the facts across the card, and a button across the card holds its height, the
+   * main button 52 px and „Zatrzymaj” the touch target.
+   */
+  .character-header {
+    flex-wrap: wrap;
+    margin-bottom: var(--space-m);
+  }
+
+  .character-header-act {
+    width: 100%;
+  }
+
+  .character-header-act > .button {
+    width: 100%;
+  }
 }
 
 /* A device that does not hover keeps no `highlight` on „← Siedziba” once it is touched (D-396). */
@@ -81,7 +98,7 @@
 }
 
 /*
- * The section „Wyposażenie” (D-461) in its card under the block of the character, in the left area, from
+ * The section „Wyposażenie” (D-461) in its card, in the left area under the header card, from
  * the creation of the character, with a heading of a section as „Umiejętności” has (`.section-heading`
  * of styles.css, D-499). The body of the section holds the figure
  * of the character (D-445) in the middle of its width, with the tiles of the slots around it
@@ -209,10 +226,29 @@
   }
 }
 
-/* The name and the facts stand at the top of the left area, above the frame of what the character does (D-446). */
-.character-facts {
+/*
+ * The header card (D-446; styleguide rule "The screen Postać"): a card of a section across the content, with
+ * no heading, holding the picture, the facts and the button of the character's state in a row, 16 px apart
+ * (`postac.html` lines 113–114), the picture and the button each at its own size and
+ * the facts taking the rest of the row, which they may shrink below the longest word of a name
+ * (`min-width: 0`). It stands apart from the areas under it by the gap of the cards, 16 px in the computer
+ * layout and 12 px in the phone layout (styles.css).
+ */
+.character-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  margin-bottom: var(--space-l);
+}
+
+.character-header-who {
+  flex: 1;
   min-width: 0;
-  margin-bottom: var(--space-m);
+}
+
+/* The button at the right of the card, at its own size (D-447). */
+.character-header-act {
+  flex: none;
 }
 
 /* The heading is the name of the character, the title of the screen, in the size of a title with no
@@ -226,13 +262,17 @@
   color: var(--text-strong);
 }
 
-/* The generation and the archetype in `text-secondary` (D-218, D-40), the archetype's icon a mask in the colour of its name (D-43). */
+/*
+ * The line of facts, in flowing text so that its joining „ · ” stands between the parts and the line
+ * breaks between words where the card is narrow: the generation and the archetype in `text-secondary`
+ * (D-218, D-40), the archetype's icon a mask in the colour of its name (D-43), and what the character does
+ * in `text` with the dot „●” before it (D-447). The line holds the name of a map and the numbers of an
+ * earning loop, so it breaks inside a word that does not fit, as a name typed by the player does.
+ */
 .character-screen-facts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-s);
   margin: 0 0 var(--space-xs);
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
 }
 
 .character-screen-generation,
@@ -244,63 +284,31 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-}
-
-/* The resurrection line in `text-secondary`, at zero uses in `danger` (D-217). */
-.character-screen-resurrection {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.character-screen-resurrection.danger {
-  color: var(--danger);
-}
-
-/*
- * The frame of what the character does (D-447): always there, with no heading, a rectangle outlined by
- * a thin line in `divider` inside the left area. Its first line, the state, in `text`; the earning loop's
- * line in `text` with „Zatrzymaj” (D-244); the stopped line in `text-secondary` (D-245); and, for a
- * character in the camp, the link „Wybierz mapę →” last (D-447, D-280).
- */
-.character-screen-status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-s) var(--space-m);
-  border: var(--frame-width) solid var(--divider);
+  vertical-align: bottom;
 }
 
 .character-screen-state {
-  margin: 0;
   color: var(--text);
 }
 
-.character-screen-loop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs) var(--space-s);
-}
-
-.character-screen-loop-line {
-  margin: 0;
-  color: var(--text);
-}
-
-.character-screen-stopped {
-  margin: 0;
+/* The dot in `text-secondary` at the camp, in `positive` while the character is not in it (D-39). */
+.character-screen-dot {
   color: var(--text-secondary);
 }
 
-/*
- * „Wybierz mapę →”, the last line of the frame of a character in the camp (D-447, D-280): a link that
- * stands by itself with the look of the larger main button (D-274), which the classes `button`, `main`
- * and `large` of styles.css give it in both layouts, under the pointer and pressed too, with a height
- * over the phone layout's touch target; the focus is the one :focus-visible rule of styles.css (D-47).
- * This rule only keeps it to its own width in the column of the frame.
- */
-.character-screen-maps-link {
-  align-self: flex-start;
+.character-screen-doing.active .character-screen-dot {
+  color: var(--positive);
+}
+
+/* The line of a stopped earning loop, right under the line of what the character does, in `text-secondary` (D-245). */
+.character-screen-stopped {
+  margin: 0 0 var(--space-xs);
+  color: var(--text-secondary);
+}
+
+/* The plaque of the resurrection under the facts, 8 px under them, at the left (`postac.html` line 237). */
+.character-header-plaque {
+  margin-top: var(--space-s);
 }
 
 /*
@@ -410,8 +418,7 @@
 }
 
 /*
- * A tile of a branch: a block outlined by a thin line in `divider`, as the frame of what the character
- * does; its name in `text-strong` with the dots of its ranks in `text` beside it, its description in
+ * A tile of a branch: a block outlined by a thin line in `divider`; its name in `text-strong` with the dots of its ranks in `text` beside it, its description in
  * `text-secondary`, „teraz → po kupnie” in `text`, the price in `text-secondary`, and „Kup” and
  * „Cofnij” last (D-40, D-199).
  */

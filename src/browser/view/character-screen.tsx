@@ -1,15 +1,16 @@
 /**
  * The screen Postać (D-445, D-446, D-447, D-199, D-200, D-217, D-218, D-244, D-245, D-280, D-287): at its
- * top the link „← Siedziba” to Siedziba, and under it one character in
- * two areas side by side, as the columns of Mapy and Wiedza. The narrow left area is a column of two
- * cards. The upper one holds, from the top, the character's name as the title of the screen, the line of
- * its generation and archetype with the archetype's icon, and its resurrection line; under them the
- * frame of what the character does: its state, the line of its earning loop with „Zatrzymaj”, or the
- * line of a stopped earning loop, and for a character in the camp the link „Wybierz mapę →” to the
- * catalogue of maps as its last line. The lower one is the card of the section „Wyposażenie”, from the
- * creation of the character, with the figure of the character and the tiles of its gear in it
- * (`character-gear.tsx`). The wide right area is the card of the section „Umiejętności” once a tree is
- * known (D-499). The page holds the screen behind one
+ * top the link „← Siedziba” to Siedziba, and under it across the content the header card of the character
+ * (D-446): its picture (`character-portrait.tsx`), the name as the title of the screen, one line with the
+ * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
+ * (D-447, D-39), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
+ * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
+ * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card two areas side by side, as the
+ * columns of Mapy and Wiedza: on the left the card of the section „Wyposażenie”, from the creation of the
+ * character, with the figure of the character and the tiles of its gear in it (`character-gear.tsx`), and on
+ * the right the card of the section „Umiejętności” once a tree is known (D-499). The explanation of the
+ * plaque lies over the screen and goes with the screen, which the page takes down at a leaving, so the plaque
+ * keeps whether it stands open to itself. The page holds the screen behind one
  * boundary, `createCharacterScreen` (D-36): an element of its own for the page to place, a first render
  * that is synchronous, `update(props)` and `dispose()`. The page calls them from an event handler or the
  * continuation of an answer, never from render or an effect. Its acts go to the page through `onBuy` for a
@@ -27,24 +28,21 @@ import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
 import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
-import type { CharacterId, GameState } from "../sim/types.js";
+import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear } from "./character-gear.js";
+import { CharacterPortrait } from "./character-portrait.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { CharacterTrees } from "./character-trees.js";
+import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { screenAddress } from "./screen-address.js";
-import {
-  generationLabel,
-  loopLine,
-  resurrectionLine,
-  stoppedLoopLine,
-} from "./team-lines.js";
+import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type CharacterScreenProps = {
   /** The game state the screen draws. */
   state: GameState;
-  /** The real moment of the clock's last reading, at which the resurrection line is drawn. */
+  /** The real moment of the clock's last reading, at which the plaque of the resurrection is drawn. */
   nowMs: number;
   /** The character the screen shows, by its number (D-56). */
   characterId: CharacterId;
@@ -79,7 +77,120 @@ type CharacterViewProps = Omit<CharacterScreenOptions, "props"> & {
   props: CharacterScreenProps;
 };
 
-/** The screen: on the left the character's facts and frame over the card of its gear, on the right its skills. */
+/** What the header card needs: the character, the game state, the real moment of the reading and the stop. */
+type HeaderProps = {
+  character: Character;
+  state: GameState;
+  nowMs: number;
+  onStop: () => void;
+};
+
+/**
+ * The header card of the character (D-446), a card across the content: the picture at the left, beside
+ * it the name as the title of the screen and under it the line of the facts — „pokolenie {n} · ” from 2
+ * up, the archetype's icon and name, and after „ · ” and the dot „●” the line of what the character does
+ * (D-447) — then the line of a stop under it, where the character stopped an earning loop (D-245), and the
+ * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
+ * at the camp, „Zatrzymaj” in an earning loop, none in a manual map run; under the facts, across the
+ * card, in the phone layout. The dot stands in `positive` while the character is away from the camp
+ * (D-39), and hides from a reader of the screen, since the line names the state.
+ *
+ * Once „Zatrzymaj” takes its button away, the focus moves on to „Wybierz mapę →”, which stands in its
+ * place; a refused stop leaves the button, and its focus, where they stand (styleguide, "Focus does not
+ * fall to the page"). The name of the character takes the focus only where no such link stands.
+ */
+function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
+  const name = useRef<HTMLHeadingElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
+  const maps = useRef<HTMLAnchorElement>(null);
+  const archetype = ARCHETYPES[character.archetypeId];
+  const generation = generationLabel(character.generation);
+  const loop = state.loops[character.id];
+  const line =
+    loop === undefined ? statusLine(state, character.id) : loopLine(loop);
+  const stoppedPractice =
+    loop === undefined ? state.stoppedLoops[character.id] : undefined;
+  const camp = inCamp(state, character.id);
+  const act =
+    loop !== undefined ? (
+      <ReactButton
+        text="Zatrzymaj"
+        kind="destructive"
+        label={`Zatrzymaj: ${character.name}`}
+        buttonRef={stop}
+        onClick={() => {
+          onStop();
+          if (stop.current === null) (maps.current ?? name.current)?.focus();
+        }}
+      />
+    ) : camp ? (
+      <a
+        ref={maps}
+        className="button main large"
+        href={screenAddress({ kind: "maps" })}
+      >
+        Wybierz mapę →
+      </a>
+    ) : null;
+  return (
+    <section className="card character-header">
+      <CharacterPortrait archetypeId={character.archetypeId} size="head" />
+      <div className="character-header-who">
+        <h2 ref={name} tabIndex={-1} className="character-screen-name">
+          {character.name}
+        </h2>
+        <p className="character-screen-facts">
+          {generation === null ? null : (
+            <>
+              <span className="character-screen-generation">{generation}</span>
+              {" · "}
+            </>
+          )}
+          <span className="character-screen-archetype">
+            <span
+              className="icon-mask"
+              aria-hidden="true"
+              style={
+                {
+                  "--icon": `url("/icons/${archetype.icon}.svg")`,
+                } as CSSProperties
+              }
+            />
+            {archetype.name}
+          </span>
+          {line === null ? null : (
+            <>
+              {" · "}
+              <span
+                className={
+                  camp
+                    ? "character-screen-doing"
+                    : "character-screen-doing active"
+                }
+              >
+                <span className="character-screen-dot" aria-hidden="true">
+                  ●
+                </span>{" "}
+                <span className="character-screen-state">{line}</span>
+              </span>
+            </>
+          )}
+        </p>
+        {stoppedPractice === undefined ? null : (
+          <p className="character-screen-stopped">
+            {stoppedLoopLine(stoppedPractice)}
+          </p>
+        )}
+        <div className="character-header-plaque">
+          <ResurrectionPlaque team={state.team} nowMs={nowMs} />
+        </div>
+      </div>
+      {act === null ? null : <div className="character-header-act">{act}</div>}
+    </section>
+  );
+}
+
+/** The screen: the header card of the character over its gear on the left and its skills on the right. */
 function CharacterView({
   onBuy,
   onTakeBack,
@@ -89,20 +200,13 @@ function CharacterView({
   props,
 }: CharacterViewProps) {
   const { state, nowMs, characterId } = props;
-  const name = useRef<HTMLHeadingElement>(null);
-  const stop = useRef<HTMLButtonElement>(null);
   const character = state.team.characters.find(
     (entry) => entry.id === characterId,
   );
   if (character === undefined) return null;
 
   const archetype = ARCHETYPES[character.archetypeId];
-  const generation = generationLabel(character.generation);
-  const resurrection = resurrectionLine(state.team, nowMs);
-  const status = statusLine(state, characterId);
   const loop = state.loops[characterId];
-  const stoppedPractice =
-    loop === undefined ? state.stoppedLoops[characterId] : undefined;
 
   // The trees the character's archetype may grow that the player knows (D-199).
   const predispositions = archetype.predispositions as readonly SkillId[];
@@ -119,78 +223,14 @@ function CharacterView({
       >
         ← Siedziba
       </a>
+      <CharacterHeader
+        character={character}
+        state={state}
+        nowMs={nowMs}
+        onStop={onStop}
+      />
       <div className="screen character-areas card-stack">
         <div className="character-left card-stack">
-          <section className="screen-area card character-identity">
-            <div className="character-facts">
-              <h2 ref={name} tabIndex={-1} className="character-screen-name">
-                {character.name}
-              </h2>
-              <p className="character-screen-facts">
-                {generation === null ? null : (
-                  <span className="character-screen-generation">
-                    {generation}
-                  </span>
-                )}
-                <span className="character-screen-archetype">
-                  <span
-                    className="icon-mask"
-                    aria-hidden="true"
-                    style={
-                      {
-                        "--icon": `url("/icons/${archetype.icon}.svg")`,
-                      } as CSSProperties
-                    }
-                  />
-                  {archetype.name}
-                </span>
-              </p>
-              <p
-                className={
-                  resurrection.danger
-                    ? "character-screen-resurrection danger"
-                    : "character-screen-resurrection"
-                }
-              >
-                {resurrection.text}
-              </p>
-            </div>
-            <div className="character-screen-status">
-              {status === null ? null : (
-                <p className="character-screen-state">{status}</p>
-              )}
-              {loop === undefined ? null : (
-                <div className="character-screen-loop">
-                  <p className="character-screen-loop-line">{loopLine(loop)}</p>
-                  <ReactButton
-                    text="Zatrzymaj"
-                    kind="destructive"
-                    label={`Zatrzymaj: ${character.name}`}
-                    buttonRef={stop}
-                    onClick={() => {
-                      onStop();
-                      // The stop removes the button, which then has no element to keep: the focus moves on to
-                      // the character's name, while a refused stop leaves the button, and its focus, where they stand.
-                      if (stop.current === null) name.current?.focus();
-                    }}
-                  />
-                </div>
-              )}
-              {stoppedPractice === undefined ? null : (
-                <p className="character-screen-stopped">
-                  {stoppedLoopLine(stoppedPractice)}
-                </p>
-              )}
-              {inCamp(state, characterId) ? (
-                <a
-                  className="button main large character-screen-maps-link"
-                  href={screenAddress({ kind: "maps" })}
-                >
-                  Wybierz mapę →
-                </a>
-              ) : null}
-            </div>
-          </section>
           <CharacterGear
             character={character}
             state={state}
