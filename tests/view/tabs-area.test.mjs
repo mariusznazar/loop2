@@ -23,6 +23,7 @@ import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { TabsArea } from "../../dist/browser/view/tabs-area.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declarationsOf } from "./rule-reading.mjs";
 
 // The hook of React's developer tools: react-dom looks for it once, when it loads, and then hands it
 // every commit, so react-dom is loaded only after the hook stands. A case that watches the commits
@@ -152,6 +153,27 @@ const pressedIn = (container) =>
         .filter((button) => button.getAttribute("aria-pressed") === "true")
         .map((button) => button.textContent)
     : null;
+
+// Catches the tabs of the area under the drawing keeping the bar's default side padding in the phone
+// layout, where the mockup shares the bar among them with 2 px (`przejscie.html` line 123), and one that stands
+// in the computer layout too. The computer layout keeps the default, 16 px, which the
+// same mockup draws (line 122).
+test("the area under the drawing gives its tabs the side padding of the mockup of the screen of a map run in the phone layout alone", async () => {
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const { chronicle, state } = sentChronicle();
+    const { container } = await draw(document, chronicle, state);
+    const bar = byClass(container, "run-tabs-row")[0];
+    assert.deepEqual(declarationsOf(style.sheet, bar, "--tab-padding-inline"), [
+      {
+        media: "(width < 1280px)",
+        value: "var(--tab-padding-inline-run-phone)",
+      },
+    ]);
+  });
+});
 
 // D-311, D-346. Catches the tabs missing or in another order, „Teren” picked at the
 // start, both contents standing at once, a pick the memory is not told, and a pick that does not

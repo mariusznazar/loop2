@@ -570,6 +570,12 @@ a.button {
  * and in it the container of the class `tabs`, which scrolls sideways where the tabs do not fit,
  * snapping to whole tabs, with no scrollbar. A tab keeps its name on one line, and its height is the
  * bar's, lower in a dense place; the phone layout's block below gives every tab the touch target's.
+ * Its side padding is the property `--tab-padding-inline` of the bar, 16 px (`--space-l`) where the
+ * place gives none: a screen whose mockup draws another gives the property to its bar, in its own
+ * stylesheet and for each layout, since the control knows no screen (D-395). In the computer layout the
+ * tabs keep the width of their names and their padding; in the phone layout they share the bar in equal
+ * parts, as the mockups draw (`siedziba.html` line 153, `postac.html` line 125), none narrower than its
+ * own text, so a bar whose tabs do not fit still scrolls.
  *
  * A box that scrolls cuts what leaves it, the ring of focus among that, so the container keeps room
  * for the ring round its tabs, and hangs by the room under them below the frame, so that the bottom
@@ -602,6 +608,7 @@ a.button {
 .tabs > .button.tab {
   flex: none;
   min-height: var(--tab-height);
+  padding-inline: var(--tab-padding-inline, var(--space-l));
   white-space: nowrap;
   scroll-snap-align: start;
 }
@@ -958,15 +965,23 @@ a.button {
   gap: var(--space-xs);
   min-height: 0;
   padding: var(--pick-padding-block) var(--pick-padding-inline);
+  background: var(--pick-cell-fill, transparent);
   overflow-wrap: break-word;
   text-align: left;
 }
 
 /*
  * The class of the place of the gear pick (D-461): the box round the cells of the pick of a tile of Postać,
- * whose cells are padded wider than the pick cell's own, in both layouts. The control knows no screen
- * (D-395), so the screen gives the class to its box.
+ * whose cells are padded wider than the pick cell's own, in both layouts, and stand on `panel`, the other of
+ * the two grounds of the mockup from the block of the pick, which stands on `highlight` (`postac.html` line
+ * 81). The control knows no screen (D-395), so the screen gives the class to its box; the fill is the
+ * property `--pick-cell-fill`, which the pick cell reads, so the background `highlight` under the pointer
+ * (above) still wins over it.
  */
+.gear-pick-place {
+  --pick-cell-fill: var(--panel);
+}
+
 .gear-pick-place > .button.pick-cell {
   padding: var(--gear-pick-padding-block) var(--gear-pick-padding-inline);
 }
@@ -1001,9 +1016,12 @@ a.button {
   border-color: var(--selected);
 }
 
-/* A greyed cell keeps no highlight under the pointer, so the one that may not be picked looks so. */
+/*
+ * A greyed cell keeps no highlight under the pointer, so the one that may not be picked looks so: it keeps
+ * the fill its place gives it, none where the place gives none.
+ */
 .button.pick-cell.greyed:hover {
-  background: transparent;
+  background: var(--pick-cell-fill, transparent);
 }
 
 /*
@@ -1317,6 +1335,15 @@ a.button {
   .tabs > .button.tab,
   .tab-bar.dense .button.tab {
     min-height: var(--touch-target-min);
+  }
+
+  /*
+   * The tabs of a bar share its width in equal parts (a basis of 0, each growing alike), none under its
+   * own text: `max-content` replaces the minimum width of the touch target above, which no name is under.
+   */
+  .tabs > .button.tab {
+    flex: 1 0 0%;
+    min-width: max-content;
   }
 
   /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */

@@ -715,7 +715,7 @@ test("the tiles of the character of a manual map run, going, paused or ended, ca
       assert.deepEqual(
         [...section.children].map((child) => child.tagName),
         ["P", "DIV", "DIV"],
-        `${name}: the sentence stands under the heading, and the stick's blows left under the tiles`,
+        `${name}: the sentence stands at the top of the tab, then the column of the figure with its tiles, then the column of the lines of wear, beside the tiles in the computer layout and under them in the phone layout, which holds the stick's blows left`,
       );
       assert.equal(
         section.querySelector(".character-gear-wear-words").textContent,

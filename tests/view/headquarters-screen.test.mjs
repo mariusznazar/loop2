@@ -22,6 +22,7 @@ import { createHeadquartersEntry } from "../../dist/browser/view/headquarters-en
 import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declarationsOf } from "./rule-reading.mjs";
 
 // --- the page ------------------------------------------------------------------------------
 
@@ -335,6 +336,27 @@ test("the title stands in the size of a title, the sentence under it in text-sec
       assert.equal(declared(card, "border-radius"), "var(--radius-card)");
       assert.match(declared(card, "padding"), /var\(--card-padding\)/);
     }
+  });
+});
+
+// Catches the tabs of Siedziba standing with the bar's default side padding in either layout, instead of
+// the 28 px of the mockup in the computer layout and the 2 px of the tabs that share the bar in the phone
+// layout, and a phone block that comes before the rule it changes.
+test("the bar of tabs gives its tabs the side padding of the Siedziba mockup in each layout, the phone block after the computer rule", async () => {
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    await mount(page, propsOf(teamOf(1)));
+    const bar = page.root.querySelector(".headquarters-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.deepEqual(declarationsOf(style.sheet, bar, "--tab-padding-inline"), [
+      { media: null, value: "var(--tab-padding-inline-headquarters)" },
+      {
+        media: "(width < 1280px)",
+        value: "var(--tab-padding-inline-headquarters-phone)",
+      },
+    ]);
   });
 });
 
@@ -701,6 +723,7 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
   // decision: D-503 "The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest."
   // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
   await withPage(async (page) => {
     const state = withPieces(teamOf(1), { stick: 5, moss: 2, club: 2 }, [
       FIRST_CLUB,

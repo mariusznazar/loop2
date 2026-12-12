@@ -2124,6 +2124,21 @@ test("a pick cell chosen carries the class selected and aria-pressed true", asyn
   });
 });
 
+// Breaks: a pick cell that takes a fill of its own wherever it stands, which a place cannot take back, or
+// one that ignores the fill its place gives (`--pick-cell-fill`, the gear pick of Postać gives `panel`).
+test("a pick cell reads the fill its place gives and is see-through where the place gives none", async () => {
+  await withStyledPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(document, createElement(ReactPickCell, { text: PICK_TEXT })),
+    );
+    assert.equal(
+      resolved(document, cell, ["background"]),
+      "var(--pick-cell-fill, transparent)",
+    );
+    assert.equal(resolved(document, cell, ["--pick-cell-fill"]), null);
+  });
+});
+
 test("a greyed pick cell is aria-disabled, not disabled, and shows its reason inside it", async () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   await withPage(async ({ document }) => {
@@ -2404,7 +2419,7 @@ test("the stylesheets draw a chosen greyed pick cell with its dashed frame in se
       frame: "var(--selected)",
       line: "dashed",
       name: "var(--text-disabled)",
-      background: "transparent",
+      background: "var(--pick-cell-fill, transparent)",
     };
     assert.deepEqual(look(chosen), expected, "chosen and greyed");
     assert.deepEqual(
@@ -3633,6 +3648,26 @@ test("a tab of the bar is higher than a button, lower in a dense place, and hold
       assert.equal(read(tab, "min-height", [PHONE]), "var(--touch-target-min)");
     });
   }
+});
+
+// Breaks: a tab whose side padding is the plain button's and not the place's (`--tab-padding-inline`
+// of the bar, which a screen sets from its mockup), a bar whose tabs keep their natural width in the
+// phone layout instead of sharing the bar in equal parts, and a tab in the phone layout that may shrink
+// below its own text, so that a bar whose tabs do not fit cuts a name instead of scrolling.
+test("a tab takes the side padding its place gives the bar, 16 px where it gives none, and in the phone layout the tabs share the bar in equal parts that never shrink below a tab's own text", async () => {
+  await withStyledBar({}, ({ tab, read }) => {
+    assert.equal(
+      read(tab, "padding-inline"),
+      "var(--tab-padding-inline, var(--space-l))",
+    );
+    assert.equal(read(tab, "flex"), "0 0 auto", "the natural width");
+    assert.equal(read(tab, "flex", [PHONE]), "1 0 0%", "an equal part");
+    assert.equal(
+      read(tab, "min-width", [PHONE]),
+      "max-content",
+      "never below its own text",
+    );
+  });
 });
 
 // Breaks: a fade that takes the click or the touch meant for the tab under it, one of another width,

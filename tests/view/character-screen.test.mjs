@@ -5,6 +5,7 @@
 // only what jsdom shows, and a colour case reads which token a rule of the real stylesheet lands on.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declarationsOf } from "./rule-reading.mjs";
 import { test } from "node:test";
 import {
   ARCHETYPES,
@@ -258,7 +259,7 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
     assert.equal(
       page.root.querySelector(".character-identity"),
       null,
-      "no card of the character's state in the left area",
+      "no card of the character's state apart from the header card",
     );
     assert.equal(page.root.querySelector(".character-screen-status"), null);
     const header = headerOf(page.root);
@@ -1723,6 +1724,27 @@ test("the name stands flush over the line of facts, the header card has 12 px be
     const bar = page.root.querySelector(".character-tabs .tab-bar");
     assert.ok(bar, "the bar of tabs stands");
     assert.equal(declared(bar, "z-index"), "1");
+  });
+});
+
+// Catches the tabs of Postać standing with the bar's default side padding in either layout, instead of
+// the 20 px of the mockup in the computer layout and the 4 px of the tabs that share the bar in the phone
+// layout, and a phone block that comes before the rule it changes.
+test("the bar of tabs gives its tabs the side padding of the Postać mockup in each layout, the phone block after the computer rule", async () => {
+  await withPage(async (page) => {
+    await mount(page, propsOf(knowingTwo()));
+    const bar = page.root.querySelector(".character-tabs .tab-bar");
+    assert.ok(bar, "the bar of tabs stands");
+    assert.deepEqual(
+      declarationsOf(styleSheetOf(bar), bar, "--tab-padding-inline"),
+      [
+        { media: null, value: "var(--tab-padding-inline-character)" },
+        {
+          media: "(width < 1280px)",
+          value: "var(--tab-padding-inline-character-phone)",
+        },
+      ],
+    );
   });
 });
 

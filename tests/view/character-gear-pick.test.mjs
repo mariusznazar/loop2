@@ -398,6 +398,30 @@ function declared(element, property) {
     ?.style.getPropertyValue(property);
 }
 
+// Catches the cells of the gear pick standing with no fill of their own on the block of the pick, which is
+// `highlight`, where the mockup draws them on `panel` (`postac.html` line 81): the fill of the place
+// left off the box of the cells, or the cell reading it no more.
+test("the cells of the gear pick stand on panel in the block of the pick on highlight", async () => {
+  await withPage(async (page) => {
+    const state = stateWith({
+      gear: { ...NOTHING, mainHand: "stick" },
+      pieces: { stick: 1 },
+    });
+    await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    const block = pickOf(page.root);
+    assert.equal(declared(block, "background-color"), "var(--highlight)");
+    const box = block.querySelector(".character-gear-pick-cells");
+    assert.equal(declared(box, "--pick-cell-fill"), "var(--panel)");
+    for (const cell of cellsOf(page.root)) {
+      assert.equal(
+        declared(cell, "background"),
+        "var(--pick-cell-fill, transparent)",
+      );
+    }
+  });
+});
+
 // Catches the cells of the gear pick falling back to the narrower padding of the pick cell of the rule
 // window: the class of the place left off the box of the cells, or its rule gone from the shared stylesheet.
 test("the cells of the gear pick take the wider padding of that place, with the corners of a control", async () => {

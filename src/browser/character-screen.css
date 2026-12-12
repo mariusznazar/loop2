@@ -33,8 +33,13 @@
  * The bar of tabs stays at the top of the window while the content scrolls, so it lies over what the content
  * draws under it: a positioned part of the content stands later in the page and would be drawn over a bar
  * with no layer of its own, so the bar takes the first layer above the unlayered content.
+ *
+ * Its tabs have the side padding the mockup draws, 20 px in the computer layout (`postac.html` line 123);
+ * the phone layout's block below gives the 4 px of line 125, since the tabs share the bar there in equal
+ * parts (styles.css, the bar of tabs).
  */
 .character-tabs .tab-bar {
+  --tab-padding-inline: var(--tab-padding-inline-character);
   z-index: 1;
 }
 
@@ -61,10 +66,14 @@
 }
 
 /*
- * The phone layout (D-396, D-282): the screen stands in one column in both layouts, so the tabs and their
- * content change nothing here.
+ * The phone layout (D-396, D-282): the screen stands in one column in both layouts, so the content of the
+ * tabs changes nothing here; the tabs themselves take the narrow side padding of the mockup.
  */
 @media (width < 1280px) {
+  .character-tabs .tab-bar {
+    --tab-padding-inline: var(--tab-padding-inline-character-phone);
+  }
+
   /* „← Siedziba” stands by itself as a control, so it holds the touch target. */
   .character-screen-back {
     min-width: var(--touch-target-min);

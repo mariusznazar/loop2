@@ -122,8 +122,13 @@
  * the positioned parts of the card — the item tiles, the cards of the characters and their buttons — stand later
  * in the page and would be drawn over a bar with no layer of its own, so the bar takes the first layer above
  * the unlayered content, and a card of a character keeps its own layer for the button that stands above its link.
+ *
+ * Its tabs have the side padding the mockup draws, 28 px in the computer layout (`siedziba.html` line 182);
+ * the phone layout's block below gives the 2 px of line 154, since the tabs share the bar there in equal parts
+ * (styles.css, the bar of tabs).
  */
 .headquarters-tabs .tab-bar {
+  --tab-padding-inline: var(--tab-padding-inline-headquarters);
   z-index: 1;
 }
 
@@ -458,6 +463,11 @@
 @media (width < 1280px) {
   .team-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The tabs of the bar share it in equal parts, with the narrow padding of the mockup (`siedziba.html` line 154). */
+  .headquarters-tabs .tab-bar {
+    --tab-padding-inline: var(--tab-padding-inline-headquarters-phone);
   }
 
   /*

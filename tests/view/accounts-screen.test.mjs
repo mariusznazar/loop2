@@ -360,7 +360,7 @@ test("„Zablokuj” is a destructive button, and the confirmation's two buttons
     );
     assert.ok(
       !withdraw.classList.contains("secondary"),
-      "„Wróć” of the confirmation is no secondary action: D-275 gives that only to a form",
+      "„Wróć” of the confirmation is no secondary action: D-275 gives that to an action under a form and to the link „Autorzy grafiki” alone",
     );
     assert.ok(!withdraw.classList.contains("destructive"));
   });
