@@ -1,0 +1,212 @@
+﻿
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/strip-lines.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ the regions stand in the order of the game's regions, each with its maps in the data's order (1.6822ms)
+✖ each circle is solved, waiting or a padlock, with the name, the icon, the condition and the centre the data and the layout give (0.1937ms)
+✖ a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand (0.101ms)
+✖ a strip opens at its first waiting map, and a strip where none waits at its last solved map (0.1188ms)
+✖ a region's circles of a solved opening map wait, and those after an unsolved one stand as padlocks with the condition that names it (0.0989ms)
+✖ a strip of padlocks alone is dimmed, and the circles of Pustkowie in the phone layout stand 96 px apart from 56 px (0.1061ms)
+✖ the solved circles of Pustkowie in the phone layout share its counter and its share (0.0912ms)
+✖ the circles whose centre stands beyond the right edge of a scrolled strip are counted, padlocks included (0.0781ms)
+✖ the tabs' counters read the waiting maps and the solved maps of all the data (0.9628ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.4486
+
+✖ failing tests:
+
+test at tests\view\strip-lines.test.mjs:35:1
+✖ the regions stand in the order of the game's regions, each with its maps in the data's order (1.6822ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'Las',
+  -   'Zbocze',
+  -   'Pustkowie'
+  - ]
+  
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:37:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'Las', 'Zbocze', 'Pustkowie' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:66:1
+✖ each circle is solved, waiting or a padlock, with the name, the icon, the condition and the centre the data and the layout give (0.1937ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Las
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:67:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:207:1
+✖ a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand (0.101ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Las
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:208:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:217:1
+✖ a strip opens at its first waiting map, and a strip where none waits at its last solved map (0.1188ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Las
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:219:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:226:1
+✖ a region's circles of a solved opening map wait, and those after an unsolved one stand as padlocks with the condition that names it (0.0989ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Zbocze
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:227:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:287:1
+✖ a strip of padlocks alone is dimmed, and the circles of Pustkowie in the phone layout stand 96 px apart from 56 px (0.1061ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Pustkowie
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:288:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:310:1
+✖ the solved circles of Pustkowie in the phone layout share its counter and its share (0.0912ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Pustkowie
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:311:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:329:1
+✖ the circles whose centre stands beyond the right edge of a scrolled strip are counted, padlocks included (0.0781ms)
+  AssertionError [ERR_ASSERTION]: no strip of the region Pustkowie
+      at regionOf (tests/view/strip-lines.test.mjs:31:10)
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:330:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\strip-lines.test.mjs:338:1
+✖ the tabs' counters read the waiting maps and the solved maps of all the data (0.9628ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   krainy: null,
+  +   postep: ''
+  -   krainy: '4 czeka',
+  -   postep: '3 z 29'
+    }
+  
+      at TestContext.<anonymous> (tests/view/strip-lines.test.mjs:339:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { krainy: null, postep: '' },
+    expected: { krainy: '4 czeka', postep: '3 z 29' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,277 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/shared-controls.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a plain button is a button of the type button with the class button, and shows its text (23.6692ms)
+✔ a button with an accessible name carries it as aria-label and keeps its visible text (6.2484ms)
+✔ a submit button is of the type submit, and a button given no submit is never (6.17ms)
+✔ a destructive button is a button of the type button with the class button destructive, and says nothing of selection (5.7287ms)
+✔ a button in positive is a button of the type button with the class button positive, and says nothing of selection (10.5685ms)
+✔ a main button outside a form is a button of the type button with the class button main, and says nothing of selection (6.046ms)
+✔ a secondary action is a button of the type button with the class button secondary, and says nothing of selection (6.7773ms)
+✔ a dashed button is a button of the type button with the class button dashed, and says nothing of selection (9.8332ms)
+✔ an action of a section is a button of the type button with the class button action, and says nothing of selection (5.8449ms)
+✔ a destructive button has its text in danger at rest, a plain one in text, and a disabled one in text-disabled (146.0312ms)
+✔ a button selected in its group carries the class selected and aria-pressed true, and one not selected aria-pressed false (6.4749ms)
+✔ a tab selected in its group is a button with the classes tab and selected and aria-pressed true (5.5013ms)
+✔ a tab not selected in its group has the class tab alone and aria-pressed false (5.5668ms)
+✔ a click on a tab reaches the screen's handler, and the screen's selection is what aria-pressed shows (12.1223ms)
+✔ a button given aria-expanded carries it as given, and one given none carries none (6.8747ms)
+✔ a submit button that waits shows its waiting text, is disabled and busy, and is whole again when it stops (8.9602ms)
+✔ a plain button locked while the screen waits is disabled with its text kept and is not busy (5.3647ms)
+✔ a button selected in its group locked while the screen waits is disabled with its text kept and is not busy (5.0003ms)
+✔ a secondary action locked while the screen waits is disabled with its text kept and is not busy (4.723ms)
+✔ a main button locked while the screen waits is disabled with its text kept and is not busy (4.341ms)
+✔ an action of a section locked while the screen waits is disabled with its text kept and is not busy (8.9133ms)
+✔ a tab selected in its group locked while the screen waits is disabled with its text kept and is not busy (4.4143ms)
+✔ a tab not selected in its group locked while the screen waits is disabled with its text kept and is not busy (4.1266ms)
+✔ a click on the button reaches the screen's handler, and a waiting or a locked button gives none (8.0157ms)
+✔ a button of a cell holds the name and the number on one line, a bar under them and a note under the bar, and says whether its explanation stands open (7.3807ms)
+✔ the parts of a cell stand apart in its text, and a button given the id of the block it opens names it by aria-controls (6.2501ms)
+✔ a button of a cell with no note draws none, and one given a scale draws it in place of the fill (5.1037ms)
+✔ a button of a cell carries the states its screen names as classes beside its own, and says nothing of them otherwise (5.1299ms)
+✔ a click on a button of a cell reaches the screen's handler, and a locked one gives none (7.3557ms)
+✔ under the pointer a button of a cell keeps its background and lightens its name to text-strong, as an open one does, and a plain button takes highlight (105.7717ms)
+✔ on a device whose pointer cannot hover a closed cell under the pointer keeps its grey name, and an open one its lit name (56.9541ms)
+✔ the stylesheets draw the bar of a cell on a track in highlight twice --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled (49.3857ms)
+✔ the health cell is a button of the kind of a cell of the body row, framed in control-border like the others, and says whether its explanation stands open (86.3633ms)
+✔ the button of a cell carries the data attributes its screen marks it with and holds what the screen lays over it after its parts (5.2643ms)
+✔ a tile with an item's icon draws the icon as a mask of its file, hidden from a reader of the screen, and names the button by the item's name (4.4077ms)
+✔ a tile of an empty slot shows the slot's name as its text, with no icon and no label of its own (7.0046ms)
+✔ a tile chosen in its group carries the class selected and aria-pressed true, one not chosen aria-pressed false, and one of no group none (10.5888ms)
+✔ a click on a tile reaches the screen's handler, and a disabled tile gives none and is disabled for the reader of the screen too (6.4248ms)
+✔ the stylesheets draw a tile square with its icon in text-strong and its pale name in text-label, a chosen one with the frame in selected, a disabled one in text-disabled (63.541ms)
+✔ the stylesheets draw a dashed button with a dashed frame in control-border, its text in text in the middle, and the background highlight under the pointer with frame and text unchanged (45.5295ms)
+✔ in the phone layout a tile is at least --touch-target-min wide and high (30.4059ms)
+✔ a button that sends its form is filled with accent, underlines its text under the pointer and draws a frame inside the fill when pressed (79.3703ms)
+✔ on a device whose pointer cannot hover a button that sends its form under the pointer keeps its fill and shows no underline (49.6062ms)
+✔ a button of the kind main is filled with accent, underlines its text under the pointer and draws a frame inside the fill when pressed (75.9531ms)
+✔ on a device whose pointer cannot hover a button of the kind main under the pointer keeps its fill and shows no underline (50.5157ms)
+✔ an action of a section has its text in accent and its frame in the colour of that text, with no fill, and takes highlight under the pointer (62.1093ms)
+✔ a main button that sends its form that is disabled looks as every disabled button does, under the pointer too (43.3889ms)
+✔ a main button of the kind main that is disabled looks as every disabled button does, under the pointer too (43.6448ms)
+✔ an action of a section that is disabled looks as every disabled button does, under the pointer too (41.6912ms)
+✔ a destructive button that is disabled looks as every disabled button does, under the pointer too (46.7858ms)
+✔ a destructive button has its frame in the colour of its text, danger, at rest and under the pointer (60.8402ms)
+✔ the chosen tab has its text in text-strong and its line in accent, an unchosen one its text in text-secondary, and a button selected in its group keeps its frame in selected (75.3815ms)
+✔ a tab holds its counter under its name, in text-label, in accent while it invites and in text-disabled while the tab is locked (40.792ms)
+✔ a button of the variant small carries its class and takes its sizes, and holds its height in the phone layout (56.3128ms)
+✔ a button of the variant dense carries its class and takes its sizes, and holds its height in the phone layout (58.5716ms)
+✔ a button of the variant square carries its class and takes its sizes, and holds its height in the phone layout (78.7585ms)
+✔ a button of the variant close carries its class and takes its sizes, and holds its height in the phone layout (67.8429ms)
+✔ a button of the variant combiner-pill carries its class and takes its sizes, and holds its height in the phone layout (58.0697ms)
+✔ a button of the variant filter-pill carries its class and takes its sizes, and holds its height in the phone layout (57.2343ms)
+✔ a button of the variant pace carries its class and takes its sizes, and holds its height in the phone layout (60.9834ms)
+✔ a button of the variant large carries its class and takes its sizes, and holds its height in the phone layout (60.1661ms)
+✔ the plain button is 40 px high by its token in the computer layout and holds the touch target in the phone layout (70.5532ms)
+✔ the close variant has no frame, and a pill takes the corners of a button in the phone layout (65.1059ms)
+✔ the close variant is at least as wide as it is high: 40 px in the computer layout, 48 px in the phone layout (58.028ms)
+✔ a link with the classes of the larger main button is drawn as that button, its text in the middle and not underlined at rest (87.3574ms)
+✔ the fields take the sizes of a button, a dense list is lower, and a number field and a pick cell take their own paddings (220.8741ms)
+✔ a text field with a hidden label names its input by aria-label and draws no label element (6.3411ms)
+✔ a text field with a visible label, a hint and an autocomplete token joins the label to its input (7.6086ms)
+✔ a password field is an input of the type password, with the autocomplete token it is given (5.9681ms)
+✔ an address field asks for the keyboard of an address and for no spell check (5.6916ms)
+✔ a field locked while it waits for the server is disabled (5.6126ms)
+✔ the error message of a field is the one its input points at, and the field is in the error state (5.9152ms)
+✔ a field that leaves the error state by a new render shows no error, points at no message and hides it (5.8522ms)
+✔ a typed value reaches the screen's handler and stays in a controlled field (5.6047ms)
+✔ the form warning is an alert paragraph with the class form-warning, shown with its sentence and hidden without (4.498ms)
+✔ the form note is a status paragraph with the class form-note, shown with its sentence and hidden without (3.9605ms)
+✔ a warning that was shown and then cleared is hidden and empty again (3.7835ms)
+✔ a pick cell available is a button of its group, not pressed, with its name (3.4626ms)
+✔ a pick cell chosen carries the class selected and aria-pressed true (3.8045ms)
+✔ a pick cell reads the fill its place gives and is see-through where the place gives none (32.2497ms)
+✔ a greyed pick cell is aria-disabled, not disabled, and shows its reason inside it (6.6317ms)
+✔ a pick cell chosen and greyed carries both classes, and a greyed cell with no reason draws none (6.2994ms)
+✔ a pick cell with the icon of an action draws it as a hidden mask of that file, before its name (7.1481ms)
+✔ a pick cell holds its name in an element of its own, after the icon and before the reason (4.5368ms)
+✔ a pick cell with a description draws it under its name and before the reason, as the button's description and outside its name (11.1823ms)
+✔ a pick cell with no description, or with null, draws none and names none (7.7592ms)
+✔ the stylesheets give the description of a pick cell a line of its own in text-secondary in the size of a detail, on a greyed cell too (27.3706ms)
+✔ the stylesheets let the name of a pick cell wrap beside its icon and break where no space helps (27.1368ms)
+✔ the stylesheets let the reason of a greyed pick cell break only between its words (31.9127ms)
+✔ the stylesheets draw a chosen greyed pick cell with its dashed frame in selected and its name in text-disabled, and a greyed one not chosen with its frame in text-disabled (52.44ms)
+✔ a pick cell takes its tab index from the property it is given, and sets none when none is given (5.0875ms)
+✔ a greyed pick cell gives no pick, an available one gives one (4.7375ms)
+✖ a pick cell given a tile look draws the picture the screen gives, then the name over the line it gives, then the round mark, in one button of its group (3.728ms)
+✖ a pick cell in the look of a tile that is chosen carries the class selected, aria-pressed true and the dot in its round mark (26.1663ms)
+✖ a pick cell in the look of a tile stands on highlight framed in control-border, and keeps both under the pointer and on a device that cannot hover (30.0651ms)
+✖ a pick cell in the look of a tile that is chosen is framed in selected, and its dot is in accent (28.0204ms)
+✖ the round mark of a tile is a ring of the size and the frame of the character mark tokens in control-border, and its dot fills a part of it (28.0905ms)
+✖ a pick cell in the look of a tile that takes no pick has its texts and its frame in text-disabled and its picture darkened, and no part of it takes an opacity (22.8388ms)
+✖ a pick cell in the look of a tile that takes no pick keeps the frame in text-disabled though it is chosen (30.3971ms)
+✔ a pick cell in the look of a tile gives a pick on a click, and one that takes no pick never gives it (22.213ms)
+✖ the stylesheets let the name and the line of a tile break in their row, never cutting them, and let the column shrink below its longest word (29.7946ms)
+✔ a pick cell in the look of a tile holds the touch target of the phone layout (34.1488ms)
+✔ a pick cell with no tile look keeps its own layout, padding and fill (41.1548ms)
+✔ a select list holds its positions in their order, shows the value it is given and is named by aria-label (12.3718ms)
+✔ a select list with no positions holds no option (5.7516ms)
+✔ a disabled select list is disabled (3.7978ms)
+✔ a choice in a select list reaches the screen's handler and a controlled list keeps the value the screen holds (5.2162ms)
+✔ a number field is an input of the type number with the range and the step of its number, showing its value (5.7002ms)
+✔ a number field in the error state shows its message, which the input points at (5.6633ms)
+✔ a disabled number field is disabled (5.1975ms)
+✔ a number field keeps the text typed into it through ten renders and commits it on Enter (12.1391ms)
+✔ a number field takes a new value from its props only while it has no focus (8.9773ms)
+✔ a number field commits the clamped number when left after typing, and nothing when left untouched (10.9364ms)
+✔ a number field commits what the rule the screen gives it reads, and not by a range rule of its own (9.7466ms)
+✔ a number field under the trip count rule commits nothing on text that is no whole count from 1, keeps its draft and reports it (11.861ms)
+✔ the hints stand as one stack in one place, each an aside holding its text and the shared button „✕” labelled „Zamknij podpowiedź” (9.0273ms)
+✔ the place of the stack takes no height in the stylesheets, so the stack moves nothing under it (27.5375ms)
+✔ a hint is drawn on the background panel with its text in text and its frame in accent (35.6954ms)
+✔ a click on the close button of a hint calls the screen's handler with that hint's id, and no other (7.9801ms)
+✔ a stack of no hints draws nothing (3.8113ms)
+✔ a collapser is a button of the type button with the class collapser, named, saying by aria-expanded whether it stands open, with a chevron alone (4.9024ms)
+✔ a click on a collapser reaches the screen's handler and the row it stands in (6.1196ms)
+✔ a collapser a screen gives its own touch field carries the class own-touch-field (4.1533ms)
+✔ a collapser is a square of 32 px framed in control-border in the computer layout and of 40 px in the phone layout (68.5757ms)
+✔ the chevron of a collapser is a stroke of 16 px in the colour of its text, turned a quarter while open, in 0.15 s unless less motion is asked for (63.2355ms)
+✔ the row of a collapser takes highlight under the pointer, not on a device that cannot hover, and holds the touch target in the phone layout (43.0489ms)
+✔ in the phone layout a collapser with its own touch field takes touches over 48 px and keeps that room in its place (44.3421ms)
+✔ a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader (5.3697ms)
+✔ a click on a switch of a setting reaches the screen's handler, and a disabled one takes no click (4.9623ms)
+✔ the window of a rule holds „Opisy” as the switch of a setting, on, and a click turns the setting off (11.5671ms)
+✔ the window of a rule holds „Opisy” as the switch of a setting, off, and a click turns the setting on (6.2133ms)
+✔ a switch of a setting takes the roles of D-40 off, on and disabled, and under the pointer changes its background alone (115.6552ms)
+✔ a switch of a setting is 32 px high with text of the detail size in the computer layout and holds the touch target in the phone layout, with a track of 26 by 14 px and a knob of 10 px (56.0297ms)
+✔ the bar of tabs holds its tabs as the direct children of a container of the class tabs, the chosen one pressed and a counter under the name of one (8.589ms)
+✔ a click on a tab of the bar picks its key, and a disabled bar disables each tab (7.9051ms)
+✔ the bar shows a fade with a chevron at each edge beyond which tabs remain, hidden from the reader and holding no control (15.836ms)
+✔ a newly chosen tab out of view scrolls into view, and a drawing with the same choice leaves the bar where the player put it (13.9033ms)
+✔ a chosen tab scrolls into view clear of the fade, by the scroll padding of the bar (13.2976ms)
+✔ a bar that gets its width after it was drawn scrolls to its chosen tab and shows its fades, and keeps its place while its width stays (10.241ms)
+✔ the stylesheets keep the bar at the top of the window on the surface it stands on, and scroll its tabs sideways, whole, with no scrollbar (134.326ms)
+✔ a tab of the bar is higher than a button, lower in a dense place, and holds the touch target in the phone layout (76.0242ms)
+✔ a tab takes the side padding its place gives the bar, 16 px where it gives none, and in the phone layout the tabs share the bar in equal parts that never shrink below a tab's own text (71.3831ms)
+✔ a fade of the bar is --tab-fade-width wide at its edge and takes no pointer, and the bar glides only where no less motion is asked for (55.177ms)
+✔ an item tile draws its icon as a mask of its file, its count in an element of its own, its title and its name, and says whether its details stand open (5.2675ms)
+✔ the stylesheets draw an item tile 56 px square on highlight with its frame in control-border, unchanged under the pointer, framed 2 px in accent while its details stand open, its count in text-strong at 11 px (73.9444ms)
+✔ an explanation button is a pill of text with its sign after the text hidden from the reader, named by its text alone, with the frame of a plain button, and says whether its explanation stands open (7.5366ms)
+✔ the stylesheets draw the explanation button as a pill of padding 2 px and 10 px, at the small size, on highlight, unchanged under the pointer and while open, with its text in text or danger, 48 px high in the phone layout (65.8555ms)
+✔ a dashed button of the variant tall is at least 150 px high, and 56 px high in the phone layout (34.0861ms)
+✔ a tile of a slot of the variant slot is 64 px square with its icon 34 px and its pale name at 12 px, on highlight, unchanged under the pointer (42.4885ms)
+✔ on a device whose pointer cannot hover a tile of a slot keeps its standing highlight under the pointer (45.6316ms)
+✔ on a device whose pointer cannot hover an item tile keeps its standing highlight under the pointer (48.8157ms)
+✔ on a device whose pointer cannot hover an explanation button keeps its standing highlight under the pointer (42.9073ms)
+ℹ tests 152
+ℹ suites 0
+ℹ pass 144
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5183.8236
+
+✖ failing tests:
+
+test at tests\view\shared-controls.test.mjs:2555:1
+✖ a pick cell given a tile look draws the picture the screen gives, then the name over the line it gives, then the round mark, in one button of its group (3.728ms)
+  Error: expected {"type":"button","class":"button pick-cell pick-tile","aria-pressed":"false"}, got {"type":"button","class":"button pick-cell","aria-pressed":"false"}
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/shared-controls.test.mjs:2564:12
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2557:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2588:1
+✖ a pick cell in the look of a tile that is chosen carries the class selected, aria-pressed true and the dot in its round mark (26.1663ms)
+  Error: expected {"type":"button","class":"button pick-cell pick-tile selected","aria-pressed":"true"}, got {"type":"button","class":"button pick-cell selected","aria-pressed":"true"}
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (tests/view/page-document.mjs:242:5)
+      at tests/view/shared-controls.test.mjs:2592:12
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2590:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2608:1
+✖ a pick cell in the look of a tile stands on highlight framed in control-border, and keeps both under the pointer and on a device that cannot hover (30.0651ms)
+  Error: the standing background: expected "var(--highlight)", got null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/shared-controls.test.mjs:2616:12
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2610:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2643:1
+✖ a pick cell in the look of a tile that is chosen is framed in selected, and its dot is in accent (28.0204ms)
+  Error: .pick-cell-mark-dot stands in the cell: expected anything but null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.notEqual (tests/view/page-document.mjs:227:5)
+      at partOf (tests/view/shared-controls.test.mjs:2525:10)
+      at tests/view/shared-controls.test.mjs:2652:26
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2645:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2661:1
+✖ the round mark of a tile is a ring of the size and the frame of the character mark tokens in control-border, and its dot fills a part of it (28.0905ms)
+  Error: .pick-cell-mark stands in the cell: expected anything but null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.notEqual (tests/view/page-document.mjs:227:5)
+      at partOf (tests/view/shared-controls.test.mjs:2525:10)
+      at tests/view/shared-controls.test.mjs:2664:18
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2662:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2684:1
+✖ a pick cell in the look of a tile that takes no pick has its texts and its frame in text-disabled and its picture darkened, and no part of it takes an opacity (22.8388ms)
+  Error: .pick-cell-line stands in the cell: expected anything but null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.notEqual (tests/view/page-document.mjs:227:5)
+      at partOf (tests/view/shared-controls.test.mjs:2525:10)
+      at tests/view/shared-controls.test.mjs:2689:26
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2686:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2746:1
+✖ a pick cell in the look of a tile that takes no pick keeps the frame in text-disabled though it is chosen (30.3971ms)
+  Error: expected "var(--text-disabled)", got "var(--selected)"
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.equal (tests/view/page-document.mjs:220:5)
+      at tests/view/shared-controls.test.mjs:2749:12
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2747:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\shared-controls.test.mjs:2777:1
+✖ the stylesheets let the name and the line of a tile break in their row, never cutting them, and let the column shrink below its longest word (29.7946ms)
+  Error: .pick-cell-tile-text stands in the cell: expected anything but null
+      at refuse (tests/view/page-document.mjs:192:9)
+      at Object.notEqual (tests/view/page-document.mjs:227:5)
+      at partOf (tests/view/shared-controls.test.mjs:2525:10)
+      at tests/view/shared-controls.test.mjs:2788:18
+      at async tests/view/shared-controls.test.mjs:2549:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async withTilePage (tests/view/shared-controls.test.mjs:2534:3)
+      at async TestContext.<anonymous> (tests/view/shared-controls.test.mjs:2779:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+exit 1

@@ -1,0 +1,269 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/send-lines.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ a character takes a pick in the camp, and takes none in an earning loop or as the character of the manual map run (3.5338ms)
+✖ the card opens with the first character in the order of the team that takes a pick, and with none where none does (0.6006ms)
+✖ the pick passes to the first character that takes one when the picked one stops taking one, and stays where it still takes one (0.4912ms)
+✖ the line of a character that takes a pick says it is in the camp, its resurrection in text-secondary, and in danger at zero uses (1.8063ms)
+✖ the line of a character that takes no pick names its state cut down to the map and its resurrection, all in text-disabled, at zero uses too (3.4964ms)
+✖ the line of a tile that takes no pick has no dot before it, and the words of its state carry no minute (0.848ms)
+✖ the main button names the picked character, and reads „Wejdź →” with none (0.3649ms)
+✖ the main button is active with a picked character and no manual map run, and inactive while a run waits or has ended (0.5611ms)
+✖ the sentence of a waiting or ended run stands under the main button whether a character is picked or not, and names the run's map and its character (1.6243ms)
+✖ a team with no character has the sentence of the card, and a team with one has none (0.5079ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.0922
+
+✖ failing tests:
+
+test at tests\view\send-lines.test.mjs:73:1
+✖ a character takes a pick in the camp, and takes none in an earning loop or as the character of the manual map run (3.5338ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:86:1
+✖ the card opens with the first character in the order of the team that takes a pick, and with none where none does (0.6006ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 1
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:96:1
+✖ the pick passes to the first character that takes one when the picked one stops taking one, and stays where it still takes one (0.4912ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 2
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:100:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:108:1
+✖ the line of a character that takes a pick says it is in the camp, its resurrection in text-secondary, and in danger at zero uses (1.8063ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     role: 'text-secondary',
+  -     text: 'W obozie · '
+  -   },
+  -   {
+  -     role: 'text-secondary',
+  -     text: 'wskrzeszenia 3 z 3'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:112:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { text: 'W obozie · ', role: 'text-secondary' }, { text: 'wskrzeszenia 3 z 3', role: 'text-secondary' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:129:1
+✖ the line of a character that takes no pick names its state cut down to the map and its resurrection, all in text-disabled, at zero uses too (3.4964ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     role: 'text-disabled',
+  -     text: 'Pętla: Las · wskrzeszenia 3 z 3'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:135:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { text: 'Pętla: Las · wskrzeszenia 3 z 3', role: 'text-disabled' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:159:1
+✖ the line of a tile that takes no pick has no dot before it, and the words of its state carry no minute (0.848ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'Przejście: Las · wskrzeszenia 3 z 3'
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:166:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Przejście: Las · wskrzeszenia 3 z 3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:169:1
+✖ the main button names the picked character, and reads „Wejdź →” with none (0.3649ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'Wejdź jako Ala →'
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:172:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'Wejdź jako Ala →',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:177:1
+✖ the main button is active with a picked character and no manual map run, and inactive while a run waits or has ended (0.5611ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:182:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:188:1
+✖ the sentence of a waiting or ended run stands under the main button whether a character is picked or not, and names the run's map and its character (1.6243ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   parts: {
+  -     lead: 'Przejście na mapie Las jest niezakończone. ',
+  -     link: 'Wróć do niego i je zakończ, żeby wysłać postać.'
+  -   },
+  -   runCharacterId: 1
+  - }
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:194:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { parts: { lead: 'Przejście na mapie Las jest niezakończone. ', link: 'Wróć do niego i je zakończ, żeby wysłać postać.' }, runCharacterId: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\send-lines.test.mjs:204:1
+✖ a team with no character has the sentence of the card, and a team with one has none (0.5079ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.'
+  
+      at TestContext.<anonymous> (tests/view/send-lines.test.mjs:206:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

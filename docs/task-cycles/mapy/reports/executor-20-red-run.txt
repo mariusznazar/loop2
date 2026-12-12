@@ -1,0 +1,78 @@
+# Red runs of slice 20 at commit 4c1ff1dd (tests only), commands and exit codes
+
+## npm test -- tests/view/send-card.test.mjs (exit: 1)
+✖ „Puść w pętlę” stands in the row of the buttons only while the picked character has completed the map itself, as the action of a section (22.1044ms)
+✖ an empty list „Wynieś” puts „Pętla nic nie zarobi do skrzynki” in warning beside „Puść w pętlę”, which still acts (21.8505ms)
+✖ „Puść w pętlę” judges the program the list shows on the map of the page with its text kept, and where all twelve seeds are solved starts the earning loop at once (23.2455ms)
+✖ a seed unsolved shows the result in the card and the sentence over the button, the button reads „Puść mimo to”, and the second click starts the earning loop (19.5215ms)
+✖ once the earning loop starts the tile of its character dims and the pick passes on, and where no character takes a pick the card stands with no pick (25.9353ms)
+✖ a result left in the card by an earlier „Puść w pętlę” is no result of the button of a judging: the same rows wait for the second click again (19.1785ms)
+✖ the waiting second click goes where another program is picked, a new judging is made or the player leaves the page, and stays where the chest or the time changes alone (17.7321ms)
+✖ where a result with a failure already stands in the card, „Puść w pętlę” judges anew, starts at once on the same twelve rows and waits for the second click on a different result (79.7236ms)
+✖ the focus stays on „Puść w pętlę” through its judging and comes back to it as „Puść mimo to”, and a focus that stood elsewhere at the click is not taken (21.0778ms)
+✖ a screen taken down while „Puść w pętlę” judges never asks the page to judge or to start the earning loop, and nor does a click whose map the player has left (21.1511ms)
+✖ the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the look of the action of a section (60.898ms)
+✖ the entry judges and remembers through one act of the store at the first click, and at the second click starts the loop with no judging (17.9583ms)
+✖ after „Puść w pętlę” and after „Puść mimo to” start the earning loop the focus goes to the tile of the character the pick passed to, and with no character to take it to the heading of the card (19.1211ms)
+✖ an earning loop that „Puść w pętlę” or „Puść mimo to” starts takes no focus that stood elsewhere at the click (22.4013ms)
+✖ the focus goes to the tile of the character the pick passed to after the second click too, where starting the earning loop redraws another screen on its way (18.319ms)
+ℹ tests 54
+ℹ pass 39
+ℹ fail 15
+✖ failing tests:
+✖ „Puść w pętlę” stands in the row of the buttons only while the picked character has completed the map itself, as the action of a section (22.1044ms)
+  Error: one button, the picked character's: expected 1, got 0
+✖ an empty list „Wynieś” puts „Pętla nic nie zarobi do skrzynki” in warning beside „Puść w pętlę”, which still acts (21.8505ms)
+  TypeError: Cannot read properties of null (reading 'textContent')
+✖ „Puść w pętlę” judges the program the list shows on the map of the page with its text kept, and where all twelve seeds are solved starts the earning loop at once (23.2455ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ a seed unsolved shows the result in the card and the sentence over the button, the button reads „Puść mimo to”, and the second click starts the earning loop (19.5215ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ once the earning loop starts the tile of its character dims and the pick passes on, and where no character takes a pick the card stands with no pick (25.9353ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ a result left in the card by an earlier „Puść w pętlę” is no result of the button of a judging: the same rows wait for the second click again (19.1785ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ the waiting second click goes where another program is picked, a new judging is made or the player leaves the page, and stays where the chest or the time changes alone (17.7321ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ where a result with a failure already stands in the card, „Puść w pętlę” judges anew, starts at once on the same twelve rows and waits for the second click on a different result (79.7236ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ the focus stays on „Puść w pętlę” through its judging and comes back to it as „Puść mimo to”, and a focus that stood elsewhere at the click is not taken (21.0778ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+✖ a screen taken down while „Puść w pętlę” judges never asks the page to judge or to start the earning loop, and nor does a click whose map the player has left (21.1511ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the look of the action of a section (60.898ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ the entry judges and remembers through one act of the store at the first click, and at the second click starts the loop with no judging (17.9583ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ after „Puść w pętlę” and after „Puść mimo to” start the earning loop the focus goes to the tile of the character the pick passed to, and with no character to take it to the heading of the card (19.1211ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+✖ an earning loop that „Puść w pętlę” or „Puść mimo to” starts takes no focus that stood elsewhere at the click (22.4013ms)
+  Error: what the case presses stands: expected a true value, got null
+✖ the focus goes to the tile of the character the pick passed to after the second click too, where starting the earning loop redraws another screen on its way (18.319ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+
+## npm test -- tests/view/hints-maps-screen.test.mjs (exit: 1)
+✖ the place of hint 1 lies on the top edge of the list Program, laid down from there, out of the flow so that it moves nothing (344.9579ms)
+✖ after „Puść w pętlę” with hint 1 standing the focus goes to the tile of the character the pick passed to, and with no such character to the heading of the card, not to the frame's „✕” (41.1669ms)
+ℹ tests 9
+ℹ pass 7
+ℹ fail 2
+✖ failing tests:
+✖ the place of hint 1 lies on the top edge of the list Program, laid down from there, out of the flow so that it moves nothing (344.9579ms)
+  Error: its top edge on the top edge of the block of the list: expected a true value, got false
+✖ after „Puść w pętlę” with hint 1 standing the focus goes to the tile of the character the pick passed to, and with no such character to the heading of the card, not to the frame's „✕” (41.1669ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+
+## npm test -- tests/view/maps-screen.test.mjs (exit: 0)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+
+## npm test -- tests/view/send-card.test.mjs at commit 6325e35a (the row's test only), exit 1
+✖ the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it (70.2362ms)
+ℹ tests 54
+ℹ pass 53
+ℹ fail 1
+✖ failing tests:
+✖ the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it (70.2362ms)
+  Error: the line keeps a share of the row, not a length and not nothing: expected a match of /^\d+(\.\d+)?%$/, got "0px"

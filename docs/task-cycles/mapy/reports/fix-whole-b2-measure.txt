@@ -1,0 +1,31 @@
+Measurement of the card „Wyślij na wyprawę” for B2, at the head of the fix (after 104363e1 was built by
+`npm run local`), Chromium through Playwright CLI 0.1.22, session `fixwhole`, window 1280 x 720 with a mouse,
+a new account `fixwhole@example.test` with three characters at the camp (Ala, Bartek, Celina), the page
+`#/mapy/forestEdge` (Skraj lasu, the only open map), hint 1 of the tutorial standing as for a new player.
+
+Command (after opening the page by the circle „Skraj lasu”):
+playwright-cli -s=fixwhole --raw run-code "async (page) => page.evaluate(() => { const r = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return { scrollY, maxScroll: document.documentElement.scrollHeight - innerHeight, card: r('.send-card'), enter: r('.send-card-enter button'), foot: r('.send-card-foot'), left: r('.map-page-main') }; })"
+
+At scroll 0:
+{"scrollY":0,"maxScroll":87,"card":[298,807],"tiles":[[356,414],[422,480],[488,546]],"enter":[667,719],"foot":[731,786],"left":[298,651]}
+
+At the end of the scroll (window.scrollTo(0, scrollHeight)):
+{"scrollY":87,"card":[211,720],"enter":[580,632],"foot":[644,699],"practice":[644,699],"judge":[652,692]}
+
+Reading: the card starts at y 298 under the picture of the region; at scroll 0 „Wejdź jako Ala →” stands at
+667-719, inside the 720 px window by 1 px, and the row of the line of the practice and „Oceń na 12 ziarnach”
+at 731-786, below it. The page scrolls 87 px at most, while the card would stick (top 12 px) only after 286 px,
+so on this map the card is never held; it stands whole in the window only at the end of the scroll. Each
+further tile adds 66 px (tile 58 px and gap 8 px), so a fourth character takes the main button below the
+window at scroll 0.
+
+Phone, 360 x 740 with touch, same account and page: hint 1 frame 1138.08-1252.08, „Wejdź jako Ala →”
+1255.27-1307.27 (3.19 px between them); the line of the practice 13px; the region counter „0 z 15” 13px.
+Computer: the region counter „0 z 15 rozwiązanych” 15px; the picked tile box-shadow
+„rgb(251, 244, 234) 0px 0px 0px 1px inset” beside its 1px border in the same colour.
+
+Screenshots (public repository, commit 4aeb0a089b7eccbf35d5bd37ee398225d8210e19):
+https://github.com/mariusznazar/screenshots/blob/4aeb0a089b7eccbf35d5bd37ee398225d8210e19/loop2/mapy/fix-whole-card-1280-three-characters-top.png?raw=true
+https://github.com/mariusznazar/screenshots/blob/4aeb0a089b7eccbf35d5bd37ee398225d8210e19/loop2/mapy/fix-whole-card-1280-three-characters-end.png?raw=true
+https://github.com/mariusznazar/screenshots/blob/4aeb0a089b7eccbf35d5bd37ee398225d8210e19/loop2/mapy/fix-whole-card-360.png?raw=true
+https://github.com/mariusznazar/screenshots/blob/4aeb0a089b7eccbf35d5bd37ee398225d8210e19/loop2/mapy/fix-whole-krainy-1280.png?raw=true

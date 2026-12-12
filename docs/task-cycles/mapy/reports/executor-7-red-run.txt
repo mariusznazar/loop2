@@ -1,0 +1,314 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/icons.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ every icon file passes the untrusted-input rules (4.8385ms)
+✔ the check rejects an svg holding a script (0.2196ms)
+✔ the check rejects an svg holding an onload attribute (0.1279ms)
+✔ the check rejects an svg holding a foreignObject (0.1051ms)
+✔ the check rejects an svg holding an external href (0.1386ms)
+✔ the check rejects an svg holding an external xlink:href (0.0705ms)
+✔ the check rejects an svg holding an external url( (0.0807ms)
+✔ the check rejects an svg holding a data: URI (0.0778ms)
+✔ the check rejects an svg holding a protocol-relative address (0.0751ms)
+✔ the check rejects an svg holding an xmlns with another value (0.1505ms)
+✔ the check rejects an svg holding a <!DOCTYPE (0.0737ms)
+✔ the check rejects an svg holding an <!ENTITY (0.0583ms)
+✔ the check rejects an svg holding an <?xml-stylesheet (0.0358ms)
+✔ the check rejects an svg holding a <style element (0.0283ms)
+✔ the check rejects an svg holding an @import (0.0298ms)
+✔ the check rejects an svg holding an unquoted href (0.0271ms)
+✔ the check rejects an svg holding an unquoted xlink:href (0.0212ms)
+✔ the check passes an svg holding only the two allowed namespace declarations (0.0662ms)
+✔ every icon file is a light shape without a background: svg and path elements, allowed attributes only (3.9574ms)
+✔ each icon credit says how the file differs from its source, those taken with no background by their colour alone (0.2083ms)
+✖ the section credits the campfire's icon, by Lorc, after the five items' icons (9.8289ms)
+✔ the section credits the extinguished campfire's icon, by Delapouite, right after the campfire's (5.4504ms)
+✔ the section credits the bandage's icon, the first aid kit by Delapouite, among the items' lines, before the catalog's six and the campfire's (5.9557ms)
+✔ the section credits „Opatrz”'s icon, the roll of bandage by Lorc, once, among the actions' icons after „Zjedz” (8.5143ms)
+✔ the bandage's data names the icon file first-aid-kit.svg and its title on game-icons.net, and the file exists (0.2448ms)
+✔ the section credits the actions' icons after the two campfires', one line each, in the order of the data (7.4623ms)
+✔ the section credits the wolf's icon, by Lorc, after the actions' icons and before the bear's (6.9449ms)
+✔ the section credits the bear's icon, by Delapouite, after the wolf's and before the fox's (7.2504ms)
+✔ the section credits the fox's icon, by Lorc, after the bear's and before the archetype's (7.2657ms)
+✔ the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists (0.239ms)
+✔ the section credits the elemental mage's icon, the cultist by Lorc, after the creatures' and before the icons of the interface (8.1381ms)
+✖ the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the packs (7.6491ms)
+✖ the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the packs (7.3938ms)
+✖ the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists (0.1813ms)
+✔ the search field's icon names the file magnifying-glass.svg and its title on game-icons.net, and the file exists (0.1954ms)
+✔ the elemental mage's data names the icon file cultist.svg and its title on game-icons.net, and the file exists (0.1588ms)
+✔ the wolf's data names the icon file wolf-head.svg and its title on game-icons.net, and the file exists (0.1376ms)
+✔ the bear's data names the icon file bear-head.svg and its title on game-icons.net, and the file exists (0.1255ms)
+✔ the campfire's data names the icon file campfire.svg and its title on game-icons.net (0.044ms)
+✔ the extinguished campfire's data names the icon file wood-pile.svg and its title on game-icons.net (0.0318ms)
+✔ each icon the data names, the campfire's included, exists as a file (1.4054ms)
+✔ each action of the data names an icon and its title, and the icon file exists (0.7851ms)
+✖ each icon file has a credit with an author and the source commit (0.3161ms)
+✖ the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names (7.6609ms)
+✖ each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit (7.9927ms)
+✖ the section's last three lines credit the packs of the dust, of the wolf and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0 (7.4572ms)
+✖ each PNG file directly in assets/sprites is assigned to one of the four packs, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it (21.3199ms)
+✖ each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler (0.2356ms)
+✔ each pack with a file in assets/sprites whose licence asks for a credit has a line among the credits of the section, and a pack without one fails by name (7.0098ms)
+✖ the section links each icon's page and the licence, each opening in a new tab without opener or referrer (7.6175ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 39
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 460.637
+
+✖ failing tests:
+
+test at tests\view\icons.test.mjs:353:1
+✖ the section credits the campfire's icon, by Lorc, after the five items' icons (9.8289ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  59 !== 60
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:355:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 59,
+    expected: 60,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:502:1
+✖ the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the packs (7.6491ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^kłódka mapy: /. Input:
+  
+  'Kurz i obłok walki: „Smoke &amp; Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)'
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:518:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Kurz i obłok walki: „Smoke &amp; Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)',
+    expected: /^kłódka mapy: /,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:522:1
+✖ the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the packs (7.3938ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Kurz i obłok walki: „Smoke &amp; Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)'
+  - 'kłódka mapy: „Padlock icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)'
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:532:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Kurz i obłok walki: „Smoke &amp; Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)',
+    expected: 'kłódka mapy: „Padlock icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:542:1
+✖ the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists (0.1813ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'Lorc'
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:545:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'Lorc',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:612:1
+✖ each icon file has a credit with an author and the source commit (0.3161ms)
+  AssertionError [ERR_ASSERTION]: padlock
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:617:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:625:1
+✖ the section is the row of a folded collapser named Autorzy grafiki with its caption, and the list of credits stays in the markup, hidden, which the collapser names (7.6609ms)
+  AssertionError [ERR_ASSERTION]: every credit stands in the markup while the section is folded
+  
+  59 !== 60
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:639:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 59,
+    expected: 60,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:646:1
+✖ each line of the section holds the icon's title, author, game-icons.net, CC BY 3.0 and the change, for the icon of each credit (7.9927ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  59 !== 60
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:648:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 59,
+    expected: 60,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:658:1
+✖ the section's last three lines credit the packs of the dust, of the wolf and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0 (7.4572ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 3
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:661:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:775:1
+✖ each PNG file directly in assets/sprites is assigned to one of the four packs, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it (21.3199ms)
+  AssertionError [ERR_ASSERTION]: the pack each sprite file has in the list of README.md, against PACK_OF_SPRITE
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      'bear-bite.png': '[LPC] bears, deer, lions and more',
+      'bear-death.png': '[LPC] bears, deer, lions and more',
+      'bear-idle.png': '[LPC] bears, deer, lions and more',
+      'bear-run.png': '[LPC] bears, deer, lions and more',
+  ...
+      'moss.png': 'Pixel Crawler',
+  -   'region-las.png': 'Pixel Crawler',
+  -   'region-pustkowie.png': 'Pixel Crawler',
+  -   'region-zbocze.png': 'Pixel Crawler',
+      'sticks.png': 'Pixel Crawler',
+      'wolf-bite.png': '[LPC] Wolf Animation',
+      'wolf-death.png': '[LPC] Wolf Animation',
+      'wolf-idle.png': '[LPC] Wolf Animation',
+      'wolf-run.png': '[LPC] Wolf Animation'
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:785:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { 'login-backdrop.png': 'Pixel Crawler', 'forest-scene.png': 'Pixel Crawler', 'mage-idle.png': 'Pixel Crawler', 'mage-run.png': 'Pixel Crawler', 'mage-death.png': 'Pixel Crawler', 'fire.png': 'Pixel Crawler', 'sticks.png': 'Pixel Crawler', 'berry-bush.png': 'Pixel Crawler', 'moss.png': 'Pixel Crawler', 'mage-bend.png': 'Pixel Crawler', 'fire-small.png': 'Pixel Crawler', 'camp-clearing.png': 'Pixel Crawler', 'chest.png': 'Pixel Crawler', 'wolf-idle.png': '[LPC] Wolf Animation', 'wolf-run.png': '[LPC] Wolf Animation', 'wolf-bite.png': '[LPC] Wolf Animation', 'wolf-death.png': '[LPC] Wolf Animation', 'dust.png': 'Smoke & Fire Animated Particle [16x16]', 'bear-idle.png': '[LPC] bears, deer, lions and more', 'bear-run.png': '[LPC] bears, deer, lions and more', 'bear-bite.png': '[LPC] bears, deer, lions and more', 'bear-death.png': '[LPC] bears, deer, lions and more', 'fox-idle.png': '[LPC] bears, deer, lions and more', 'fox-run.png': '[LPC] bears, deer, lions and more', 'fox-bite.png': '[LPC] bears, deer, lions and more', 'fox-death.png': '[LPC] bears, deer, lions and more' },
+    expected: { 'bear-bite.png': '[LPC] bears, deer, lions and more', 'bear-death.png': '[LPC] bears, deer, lions and more', 'bear-idle.png': '[LPC] bears, deer, lions and more', 'bear-run.png': '[LPC] bears, deer, lions and more', 'berry-bush.png': 'Pixel Crawler', 'camp-clearing.png': 'Pixel Crawler', 'chest.png': 'Pixel Crawler', 'dust.png': 'Smoke & Fire Animated Particle [16x16]', 'fire-small.png': 'Pixel Crawler', 'fire.png': 'Pixel Crawler', 'forest-scene.png': 'Pixel Crawler', 'fox-bite.png': '[LPC] bears, deer, lions and more', 'fox-death.png': '[LPC] bears, deer, lions and more', 'fox-idle.png': '[LPC] bears, deer, lions and more', 'fox-run.png': '[LPC] bears, deer, lions and more', 'login-backdrop.png': 'Pixel Crawler', 'mage-bend.png': 'Pixel Crawler', 'mage-death.png': 'Pixel Crawler', 'mage-idle.png': 'Pixel Crawler', 'mage-run.png': 'Pixel Crawler', 'moss.png': 'Pixel Crawler', 'region-las.png': 'Pixel Crawler', 'region-pustkowie.png': 'Pixel Crawler', 'region-zbocze.png': 'Pixel Crawler', 'sticks.png': 'Pixel Crawler', 'wolf-bite.png': '[LPC] Wolf Animation', 'wolf-death.png': '[LPC] Wolf Animation', 'wolf-idle.png': '[LPC] Wolf Animation', 'wolf-run.png': '[LPC] Wolf Animation' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:793:1
+✖ each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler (0.2356ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   Las: 'region-las.png',
+  -   Pustkowie: 'region-pustkowie.png',
+  -   Zbocze: 'region-zbocze.png'
+  - }
+  
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:797:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { Las: 'region-las.png', Zbocze: 'region-zbocze.png', Pustkowie: 'region-pustkowie.png' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\icons.test.mjs:834:1
+✖ the section links each icon's page and the licence, each opening in a new tab without opener or referrer (7.6175ms)
+  TypeError: Cannot read properties of undefined (reading 'sourceUrl')
+      at tests/view/icons.test.mjs:841:44
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (tests/view/icons.test.mjs:836:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

@@ -1,0 +1,106 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/maps-record.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ a record of 24 of the bear's 70 stands in the row of Las — matecznik among its facts and on its card in „Czyha”, in the role text (170.022ms)
+✖ a record offered lower leaves the number, one offered higher raises it, in the row and on the card alike (35.1242ms)
+✖ nothing stands in the row or on the card before the first judging on the map, and a first judging that took nothing stands as 0 (17.3337ms)
+✔ a record stands only at the map whose data name a creature for it: the other maps' rows and cards show none, whatever the cache holds (19.6429ms)
+✖ a record made at other numbers of the bear shows nothing in the row or on the card (18.6817ms)
+✖ a judging on the screen offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it (261.8592ms)
+✖ a change of the program and the loss of the character leave the number as it was (78.5654ms)
+✔ a judging after the store has halted leaves no record (66.5264ms)
+✖ a screen built anew on the same storage shows the record again, and a storage of another game shows none (16.8092ms)
+✔ the line of the record takes the creature's name and health from the data, and stands at the named attacker alone (0.8609ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 3
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1807.1404
+
+✖ failing tests:
+
+test at tests\view\maps-record.test.mjs:150:1
+✖ a record of 24 of the bear's 70 stands in the row of Las — matecznik among its facts and on its card in „Czyha”, in the role text (170.022ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:164:7
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:153:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\maps-record.test.mjs:203:1
+✖ a record offered lower leaves the number, one offered higher raises it, in the row and on the card alike (35.1242ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at shows (tests/view/maps-record.test.mjs:213:17)
+      at tests/view/maps-record.test.mjs:216:5
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:205:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:232:1
+✖ nothing stands in the row or on the card before the first judging on the map, and a first judging that took nothing stands as 0 (17.3337ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:239:18
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:235:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:283:1
+✖ a record made at other numbers of the bear shows nothing in the row or on the card (18.6817ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:299:18
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:285:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:307:1
+✖ a judging on the screen offers the largest damage of its twelve seeds to the record; a judging that took less leaves it, one that took more raises it (261.8592ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:343:7
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:310:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:379:1
+✖ a change of the program and the loss of the character leave the number as it was (78.5654ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:411:15
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:381:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\maps-record.test.mjs:439:1
+✖ a screen built anew on the same storage shows the record again, and a storage of another game shows none (16.8092ms)
+  TypeError: Cannot read properties of undefined (reading 'querySelector')
+      at text (tests/view/maps-record.test.mjs:40:39)
+      at factsOf (tests/view/maps-record.test.mjs:122:26)
+      at tests/view/maps-record.test.mjs:450:15
+      at async withPage (tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (tests/view/maps-record.test.mjs:441:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
