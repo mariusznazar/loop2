@@ -11,6 +11,9 @@
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -130,7 +133,7 @@ async function mount({ root }, props, reaction = {}) {
   const calls = [];
   let screen = null;
   const controls = Object.fromEntries(
-    ["pick", "enter", "startLoop", "stop", "judge"].map((name) => [
+    ["pick", "enter", "startLoop", "judge"].map((name) => [
       name,
       (...values) => {
         calls.push([name, ...values]);
@@ -1147,9 +1150,9 @@ test("„Oceń na 12 ziarnach” stands under the main button beside the line of
       );
       const foot = page.root.querySelector(".send-card-foot");
       assert.deepEqual(
-        kinds(foot),
+        kinds(foot).slice(0, 2),
         ["send-card-practice", "send-card-judge"],
-        "the line of the practice and the button, in one row",
+        "the line of the practice and the button, in one row, „Puść w pętlę” after them where the character completed the map",
       );
       assert.equal(
         foot.previousElementSibling.classList.contains("send-card-enter"),
@@ -1855,6 +1858,789 @@ test("an entry given a cache with no storage shows the result and the mark of a 
     );
     assert.equal(markText(page.root), null);
     await inAct(() => reloaded.dispose());
+  });
+});
+
+// --- „Puść w pętlę”: the earning loop, the second click and the focus ------------------------------
+
+const loopButton = (root) => root.querySelector(".send-card-loop button");
+const loopSentence = (root) => root.querySelector(".send-card-loop-unsolved");
+const countOf = (calls, name) =>
+  calls.filter(([called]) => called === name).length;
+/** The button as the player meets it: what it reads and the sentence over it. */
+const loopStand = (root) => ({
+  text: loopButton(root)?.textContent ?? null,
+  sentence: loopSentence(root)?.textContent ?? null,
+});
+const ORDINARY = { text: "Puść w pętlę", sentence: null };
+const SECOND_CLICK = {
+  text: "Puść mimo to",
+  sentence: "Na 4 z 12 ziaren program mapy nie rozwiązuje.",
+};
+const headingOfCard = (root) => root.querySelector(".send-card-heading");
+
+/** `state` with the characters of the given ids having completed `mapId`, and no other character having. */
+const completedBy = (state, mapId, ...ids) => ({
+  ...state,
+  solvedMaps: [...new Set([...state.solvedMaps, mapId])],
+  team: {
+    ...state.team,
+    characters: state.team.characters.map((character) => ({
+      ...character,
+      completedMaps: ids.includes(character.id) ? [mapId] : [],
+    })),
+  },
+});
+
+// D-490, D-243, D-274: „Puść w pętlę” stands in the row of the buttons only while the picked character has
+// completed the map itself, as the action of a section; another character of the account having completed it
+// is no reason. Catches a button at a character that has not completed the map, one that follows the account's
+// solved maps, one at no character picked, and one that is no action of a section.
+test("„Puść w pętlę” stands in the row of the buttons only while the picked character has completed the map itself, as the action of a section", async () => {
+  // decision: D-490 "„Puść w pętlę” stands in the card „Wyślij na wyprawę” of the page of a map only while such a character is picked there."
+  // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
+  await withPage(async (page) => {
+    const state = completedBy(teamOf("Ala", "Bob"), "forest", 1);
+    const { screen } = await mount(page, propsOf(state, "forest"));
+    assert.deepEqual(pickedNames(page.root), ["Ala"]);
+    const buttons = all(page.root, ".send-card-loop button");
+    assert.equal(buttons.length, 1, "one button, the picked character's");
+    const [button] = buttons;
+    assert.equal(button.textContent, "Puść w pętlę");
+    assert.equal(button.className, "button action", "an action of a section");
+    assert.equal(button.getAttribute("type"), "button");
+    assert.equal(button.disabled, false);
+    assert.equal(
+      button.getAttribute("aria-label"),
+      "Puść w pętlę: Ala, mapa Las",
+    );
+    assert.deepEqual(
+      kinds(page.root.querySelector(".send-card-foot")),
+      ["send-card-practice", "send-card-judge", "send-card-loop"],
+      "in the row of the line of the practice and the button of a judging",
+    );
+
+    await press(tileOf(page.root, "Bob"));
+    assert.equal(
+      loopButton(page.root),
+      null,
+      "Ala completed Las, Bob did not: the account's solved map is no reason",
+    );
+    assert.equal(
+      judgeButton(page.root).disabled,
+      false,
+      "the button of a judging stands at him all the same",
+    );
+
+    await inAct(() => screen.update(propsOf(teamOf("Ala", "Bob"), "forest")));
+    assert.equal(loopButton(page.root), null, "a map no character completed");
+    await inAct(() =>
+      screen.update(
+        propsOf(looping(completedBy(state, "forest", 1, 2), 1, 2), "forest"),
+      ),
+    );
+    assert.equal(
+      loopButton(page.root),
+      null,
+      "no character picked, no row of buttons",
+    );
+  });
+});
+
+// D-326, D-243: the sentence of an empty list „Wynieś” stands beside „Puść w pętlę” in warning, and the button
+// acts. Catches a sentence in another role, one that stands elsewhere or at a list that is not empty, and a
+// button that does not act with it.
+test("an empty list „Wynieś” puts „Pętla nic nie zarobi do skrzynki” in warning beside „Puść w pętlę”, which still acts", async () => {
+  // decision: D-326 "Where the bring list of the program picked is empty, „Pętla nic nie zarobi do skrzynki” stands in `warning` beside „Puść w pętlę”, and the button still acts."
+  await withPage(async (page) => {
+    const empty = solved(teamOf("Ala"));
+    const { screen, calls } = await mount(page, propsOf(empty, "forest"), {
+      judge: () => judgedOf(),
+    });
+    const mark = page.root.querySelector(".send-card-loop-empty");
+    assert.equal(mark.textContent, "Pętla nic nie zarobi do skrzynki");
+    assert.equal(roleOf(mark), "warning");
+    assert.equal(
+      mark.parentElement,
+      loopButton(page.root).parentElement,
+      "the mark stands beside the button",
+    );
+    assert.equal(loopButton(page.root).disabled, false);
+    await press(loopButton(page.root));
+    await until(() => calls.length === 2);
+    assert.deepEqual(
+      calls.map(([name]) => name),
+      ["judge", "startLoop"],
+      "the button acts, after its judging",
+    );
+    await inAct(() =>
+      screen.update(
+        propsOf(
+          withPlan(empty, { take: [], bring: [{ item: "stick", count: 1 }] }),
+          "forest",
+        ),
+      ),
+    );
+    assert.equal(page.root.querySelector(".send-card-loop-empty"), null);
+  });
+});
+
+// D-243, D-329: the click draws the button inactive with its own text before the page judges, and where all
+// twelve seeds are solved the earning loop starts at once, with no sentence, no second click and no result.
+// Catches a button that waits for nothing or changes its words, a page asked before the screen is drawn, a
+// loop that waits for a second click on a result with no failure, and a result left standing.
+test("„Puść w pętlę” judges the program the list shows on the map of the page with its text kept, and where all twelve seeds are solved starts the earning loop at once", async () => {
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
+  // decision: D-243 "The player starts an earning loop with „Puść w pętlę”, which stands in the card „Wyślij na wyprawę” of the page of a map, beside „Oceń na 12 ziarnach”, while the character picked there may run one (D-490), and takes the program of that character's list „Program”, which its click first judges anew (D-439)."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => judgedOf(),
+    });
+    await press(loopButton(page.root));
+    assert.deepEqual(
+      loopStand(page.root),
+      ORDINARY,
+      "the text stays while it counts",
+    );
+    assert.equal(
+      loopButton(page.root).disabled,
+      true,
+      "and no second click is taken",
+    );
+    assert.equal(
+      judgeButton(page.root).textContent,
+      "Oceń na 12 ziarnach",
+      "the button of a judging waits for nothing: the click is not its own",
+    );
+    assert.deepEqual(calls, [], "the screen is drawn before the page is asked");
+
+    await until(() => calls.length === 2);
+    const programId = state.programs[0].id;
+    assert.deepEqual(calls, [
+      ["judge", 1, "forest", programId],
+      ["startLoop", 1, "forest", programId],
+    ]);
+    assert.equal(loopSentence(page.root), null);
+    assert.equal(
+      resultOf(page.root),
+      null,
+      "no result is shown where the earning loop starts at once",
+    );
+    assert.equal(loopButton(page.root).disabled, false);
+  });
+});
+
+// D-243: with a seed unsolved the new result stands in the card, the sentence over the button in warning, the
+// button reads „Puść mimo to”, and the second click starts the earning loop with no judging, and the player
+// stays on the page. Catches a loop started on a result with a failure, a sentence in another role or place,
+// a button of another words or look, and a second click that judges again.
+test("a seed unsolved shows the result in the card and the sentence over the button, the button reads „Puść mimo to”, and the second click starts the earning loop", async () => {
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  // decision: D-326 "Where the bring list of the program picked is empty, „Pętla nic nie zarobi do skrzynki” stands in `warning` beside „Puść w pętlę”, and the button still acts."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    await press(loopButton(page.root));
+    await until(() => calls.length === 1);
+    assert.deepEqual(calls, [["judge", 1, "forest", state.programs[0].id]]);
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+      "the result stands in the card",
+    );
+    assert.equal(
+      kinds(page.root.querySelector(".send-card")).at(-1),
+      "judging-result",
+      "under the buttons",
+    );
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+
+    const sentence = loopSentence(page.root);
+    const button = loopButton(page.root);
+    assert.equal(roleOf(sentence), "warning", "the sentence is in warning");
+    assert.equal(button.className, "button action", "the action of a section");
+    assert.equal(button.disabled, false);
+    assert.equal(
+      button.getAttribute("aria-label"),
+      "Puść mimo to: Ala, mapa Las",
+      "the name of the button says what it reads",
+    );
+    assert.ok(
+      sentence.parentElement.contains(button),
+      "the sentence stands in the place of the button",
+    );
+    assert.ok(
+      sentence.compareDocumentPosition(button) &
+        page.window.Node.DOCUMENT_POSITION_FOLLOWING,
+      "above the button",
+    );
+    assert.equal(
+      text(page.root, ".send-card-loop-empty"),
+      "Pętla nic nie zarobi do skrzynki",
+      "the sentence of an empty list stands beside the button of the second click too",
+    );
+
+    await press(button);
+    assert.deepEqual(calls.slice(1), [
+      ["startLoop", 1, "forest", state.programs[0].id],
+    ]);
+    assert.equal(countOf(calls, "judge"), 1, "the second click judges no more");
+    assert.equal(
+      loopSentence(page.root),
+      null,
+      "the sentence is spent with the second click",
+    );
+  });
+});
+
+// D-243, D-329: once the earning loop starts, the tile of its character dims and the pick passes to the next
+// character that takes one, which shows its own program and lines, with no result of the character left; with
+// no such character the card stands with no pick. Catches a result or a sentence kept for the next character,
+// and a card that keeps the list and the buttons of a character in a loop.
+test("once the earning loop starts the tile of its character dims and the pick passes on, and where no character takes a pick the card stands with no pick", async () => {
+  // decision: D-329 "Where the picked character stops taking a pick, as after „Puść w pętlę”, the pick passes to the first character of D-54 that takes one, with its program and lines."
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
+  await withPage(async (page) => {
+    const idle = solved(teamOf("Ala", "Bob"));
+    const { screen } = await mount(page, propsOf(idle, "forest"), {
+      judge: () => MIXED,
+      startLoop: (shown) => shown.update(propsOf(looping(idle, 1), "forest")),
+    });
+    await press(loopButton(page.root));
+    await until(() => resultOf(page.root) !== null);
+    await press(loopButton(page.root));
+    assert.deepEqual(pickedNames(page.root), ["Bob"], "the pick passed on");
+    assert.equal(
+      tileOf(page.root, "Ala").classList.contains("greyed"),
+      true,
+      "the tile of the character in the loop is dimmed",
+    );
+    assert.equal(
+      text(tileOf(page.root, "Ala"), ".pick-cell-line"),
+      "Pętla: Las · wskrzeszenia 3 z 3",
+    );
+    assert.equal(mainButton(page.root).textContent, "Wejdź jako Bob →");
+    assert.equal(
+      judgeButton(page.root).getAttribute("aria-label"),
+      "Oceń na 12 ziarnach: Bob, mapa Las",
+    );
+    assert.equal(resultOf(page.root), null, "the result was Ala's");
+    assert.deepEqual(loopStand(page.root), ORDINARY, "Bob's own button");
+
+    await press(loopButton(page.root));
+    await until(() => resultOf(page.root) !== null);
+    await inAct(() => screen.update(propsOf(looping(idle, 1, 2), "forest")));
+    assert.deepEqual(pickedNames(page.root), []);
+    for (const gone of [
+      "select",
+      ".send-card-foot",
+      ".send-card-loop",
+      ".judging-result",
+    ])
+      assert.equal(page.root.querySelector(gone), null, `no ${gone}`);
+    assert.equal(mainButton(page.root).textContent, "Wejdź →");
+    assert.equal(mainButton(page.root).disabled, true);
+  });
+});
+
+// D-243: only a result of the button of a judging counts as seen. The result an earlier first click of „Puść
+// w pętlę” left in the card, its second click pressed, is none: the next click whose judging gives the same
+// twelve rows waits for „Puść mimo to” again. Catches a result of the loop itself taken for a seen one.
+test("a result left in the card by an earlier „Puść w pętlę” is no result of the button of a judging: the same rows wait for the second click again", async () => {
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    // The page leaves the character in the card, as a start the store refused would.
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    const names = () => calls.map(([name]) => name);
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "judge") === 1);
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+    await press(loopButton(page.root));
+    assert.deepEqual(
+      loopStand(page.root),
+      ORDINARY,
+      "the second click is spent",
+    );
+    assert.ok(resultOf(page.root), "the result of the first click stands");
+
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "judge") === 2);
+    assert.deepEqual(
+      names(),
+      ["judge", "startLoop", "judge"],
+      "the same rows start no earning loop: the result that stood came from „Puść w pętlę”",
+    );
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+  });
+});
+
+// D-243: the waiting second click goes with what makes the result go; the chest changing alone is no such
+// thing, for the second click starts the earning loop on what the chest holds then. Catches a second click
+// that outlives another program, a new judging or the page, and one that goes with the chest or the time.
+test("the waiting second click goes where another program is picked, a new judging is made or the player leaves the page, and stays where the chest or the time changes alone", async () => {
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  await withPage(async (page) => {
+    const state = solved(createProgram(teamOf("Ala")).state);
+    const [first, second] = state.programs;
+    const answers = [];
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => answers.shift(),
+      pick: (shown, characterId, programId) =>
+        shown.update(
+          propsOf(
+            { ...state, pickedPrograms: { [characterId]: programId } },
+            "forest",
+          ),
+        ),
+    });
+    /** The first click with `answer` as the result of the judging, awaited until the page has judged. */
+    const clickLoop = async (answer) => {
+      answers.push(answer);
+      const before = countOf(calls, "judge");
+      await press(loopButton(page.root));
+      await until(() => countOf(calls, "judge") === before + 1);
+    };
+
+    await clickLoop(MIXED);
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+
+    // The chest and the time change: the second click stays, with the result.
+    await inAct(() =>
+      screen.update(
+        propsOf(withChest(state, { stick: 3 }), "forest", NOW + HOUR),
+      ),
+    );
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+    assert.ok(resultOf(page.root));
+
+    // Another program picked on the list: the result and the second click go, and they stay gone.
+    const list = () => page.root.querySelector("select");
+    await inAct(() => {
+      list().value = String(second.id);
+      fire(list(), "change");
+    });
+    assert.deepEqual(loopStand(page.root), ORDINARY);
+    assert.equal(resultOf(page.root), null);
+    await inAct(() => {
+      list().value = String(first.id);
+      fire(list(), "change");
+    });
+    assert.deepEqual(
+      loopStand(page.root),
+      ORDINARY,
+      "picked back it is not asked again",
+    );
+
+    // A new judging by the button of a judging replaces the result: no second click is left.
+    await clickLoop(MIXED);
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+    answers.push(judgedOf());
+    await press(judgeButton(page.root));
+    await until(() => countOf(calls, "judge") === 3);
+    assert.deepEqual(loopStand(page.root), ORDINARY);
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 12 z 12 rozwiązanych",
+    );
+    assert.equal(countOf(calls, "startLoop"), 0, "no earning loop was started");
+
+    // Leaving the page: coming back finds neither.
+    await clickLoop(MIXED);
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+    await inAct(() => screen.update(propsOf(state, "forestDeep")));
+    await inAct(() => screen.update(propsOf(state, "forest")));
+    assert.deepEqual(loopStand(page.root), ORDINARY);
+    assert.equal(resultOf(page.root), null);
+  });
+});
+
+// D-243: a result with a failure that stands from the button of a judging does not count as seen: „Puść w
+// pętlę” judges anew, starts at once on the same twelve rows and waits for the second click on different ones.
+// Catches a start on a different result, a wait on the same one, and a result of another character taken as seen.
+test("where a result with a failure already stands in the card, „Puść w pętlę” judges anew, starts at once on the same twelve rows and waits for the second click on a different result", async () => {
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const answers = [];
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => answers.shift(),
+    });
+    const judgeWith = async (button, answer, count) => {
+      answers.push(answer);
+      await press(button);
+      await until(() => countOf(calls, "judge") === count);
+    };
+
+    // Bob's result stands from the button of a judging, and Ala is picked after it: a result seen at another
+    // character is no result seen at this one.
+    await press(tileOf(page.root, "Bob"));
+    await judgeWith(judgeButton(page.root), MIXED, 1);
+    await press(tileOf(page.root, "Ala"));
+    await judgeWith(loopButton(page.root), MIXED, 2);
+    assert.equal(countOf(calls, "startLoop"), 0, "Bob's result is not Ala's");
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+
+    // The button of a judging replaces the result with one of its own, which asks for no second click.
+    await judgeWith(judgeButton(page.root), MIXED, 3);
+    assert.deepEqual(loopStand(page.root), ORDINARY, "the second click went");
+
+    // The same twelve rows: the earning loop starts at once.
+    await judgeWith(
+      loopButton(page.root),
+      judgedOf(...MIXED.results.slice(0, 4)),
+      4,
+    );
+    await until(() => countOf(calls, "startLoop") === 1);
+    assert.deepEqual(calls.at(-2), [
+      "judge",
+      1,
+      "forest",
+      state.programs[0].id,
+    ]);
+    assert.deepEqual(calls.at(-1), [
+      "startLoop",
+      1,
+      "forest",
+      state.programs[0].id,
+    ]);
+    assert.equal(
+      headingOf(page.root),
+      "Ocena na 12 ziarnach: 8 z 12 rozwiązanych",
+      "the result that stood stays where the new one gives the same rows",
+    );
+
+    // A different result (a death a minute later): it replaces the one that stands and waits.
+    await judgeWith(judgeButton(page.root), MIXED, 5);
+    await judgeWith(
+      loopButton(page.root),
+      judgedOf(
+        death("cold", 38),
+        death("hunger", 412),
+        death("combat", 5),
+        UNDECIDED,
+      ),
+      6,
+    );
+    assert.equal(countOf(calls, "startLoop"), 1, "no new start");
+    assert.deepEqual(loopStand(page.root), SECOND_CLICK);
+    assert.equal(
+      text(page.root, ".judging-row"),
+      "Ziarno 1: mag zamarzł w 38. minucie",
+      "the new result stands in place of the old",
+    );
+    assert.equal(all(page.root, ".judging-result").length, 1);
+
+    // A different result where the old one failed and the new one solves all twelve: no failure, so no wait.
+    await judgeWith(loopButton(page.root), judgedOf(), 7);
+    await until(() => countOf(calls, "startLoop") === 2);
+    assert.equal(loopSentence(page.root), null);
+    assert.equal(
+      resultOf(page.root),
+      null,
+      "the result that stood is gone where the new judging solves all twelve seeds",
+    );
+  });
+});
+
+// The styleguide's rule "Focus does not fall to the page": the button that turns inactive while „Puść w
+// pętlę” judges gets the focus back as „Puść mimo to”; a focus the player moved meanwhile stays.
+test("the focus stays on „Puść w pętlę” through its judging and comes back to it as „Puść mimo to”, and a focus that stood elsewhere at the click is not taken", async () => {
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { document } = page;
+    const { calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => MIXED,
+    });
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    assert.equal(loopButton(page.root).disabled, true);
+    await until(() => calls.length === 1);
+    assert.equal(
+      document.activeElement,
+      loopButton(page.root),
+      "the focus is on the button again, which now reads „Puść mimo to”",
+    );
+    assert.equal(loopButton(page.root).textContent, "Puść mimo to");
+
+    // A focus the click left on the list: the judging that ends there does not take it.
+    await press(tileOf(page.root, "Bob"));
+    const list = page.root.querySelector("select");
+    list.focus();
+    await press(loopButton(page.root));
+    await until(() => calls.length === 2);
+    assert.equal(document.activeElement, list);
+  });
+});
+
+// The wait lives in the screen (D-407): one taken down while „Puść w pętlę” judges asks the page for nothing,
+// and one whose page the player has left for another map asks for nothing either, nor starts a loop.
+test("a screen taken down while „Puść w pętlę” judges never asks the page to judge or to start the earning loop, and nor does a click whose map the player has left", async () => {
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
+  await withPage(async (page) => {
+    const { screen, calls } = await mount(
+      page,
+      propsOf(solved(teamOf("Ala")), "forest"),
+      { judge: () => judgedOf() },
+    );
+    const release = holdFrames(page.window);
+    await press(loopButton(page.root));
+    await inAct(() => screen.dispose());
+    await release();
+    assert.deepEqual(calls, []);
+  });
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala", "Bob"));
+    const { screen, calls } = await mount(page, propsOf(state, "forest"), {
+      judge: () => judgedOf(),
+    });
+    for (const leave of [
+      () => inAct(() => screen.update(propsOf(state, "forestEdge"))),
+      () => press(tileOf(page.root, "Bob")),
+    ]) {
+      const release = holdFrames(page.window);
+      await press(loopButton(page.root));
+      await leave();
+      assert.deepEqual(
+        loopStand(page.root),
+        ORDINARY,
+        "the button of the card now standing waits for nothing",
+      );
+      assert.equal(loopButton(page.root).disabled, false);
+      await release();
+      assert.deepEqual(calls, []);
+      await inAct(() => screen.update(propsOf(state, "forest")));
+      await press(tileOf(page.root, "Ala"));
+    }
+  });
+});
+
+// D-243 and the styleguide's rule „The screen Mapy”: the sentence over „Puść mimo to” is warning and the
+// button keeps the look of the action of a section. jsdom resolves no custom property, so the case reads the
+// token each rule lands on. Catches a sentence in text-secondary and a button of another look.
+test("the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the look of the action of a section", async () => {
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  await withPage(async (page) => {
+    const style = page.document.createElement("style");
+    style.textContent = gameStylesheetText();
+    page.document.head.append(style);
+    const { calls } = await mount(
+      page,
+      propsOf(solved(teamOf("Ala")), "forest"),
+      { judge: () => MIXED },
+    );
+    await press(loopButton(page.root));
+    await until(() => calls.length === 1);
+    const colourOf = (element) => page.window.getComputedStyle(element).color;
+    assert.equal(colourOf(loopSentence(page.root)), "var(--warning)");
+    assert.equal(colourOf(loopButton(page.root)), "var(--accent)");
+    assert.equal(
+      colourOf(loopButton(page.root)),
+      colourOf(judgeButton(page.root)),
+      "as the button of a judging beside it",
+    );
+    assert.equal(
+      colourOf(page.root.querySelector(".send-card-loop-empty")),
+      "var(--warning)",
+      "and the sentence of an empty list beside it",
+    );
+  });
+});
+
+// D-243: the click acts on the state at its moment through the act of the store, as the button of a judging
+// does; the second click is a start of the store and judges nothing. Catches a first click that starts a loop
+// at once where the default program leaves a seed unsolved, and a second click that judges again.
+test("the entry judges and remembers through one act of the store at the first click, and at the second click starts the loop with no judging", async () => {
+  // decision: D-409 "An act of the player that depends on the passing of time goes through the store of the game state, which reads the clock and passes the time elapsed to the simulation before the act runs, so no act reads the clock itself before it calls the simulation."
+  // decision: D-440 "A judging, the one „Puść w pętlę” runs included (D-243), replaces the judging remembered for its character, program and map."
+  await withPage(async (page) => {
+    const state = solved(teamOf("Ala"));
+    const store = standInStore(state);
+    const { log } = store;
+    const cache = cacheOn(mapStorage(), state);
+    const instance = await enterMaps(page, store, cache);
+    const programId = state.programs[0].id;
+    await press(loopButton(page.root));
+    await until(() => log.length > 0);
+    const remembered = cache.read({
+      characterId: 1,
+      programId,
+      mapId: "forest",
+    });
+    const unsolvedSeeds = remembered.results.filter(
+      (kind) => kind !== "solved",
+    ).length;
+    assert.ok(
+      unsolvedSeeds > 0,
+      "precondition: the default program does not solve all twelve seeds of Las",
+    );
+    assert.deepEqual(
+      log,
+      ["act"],
+      "one act judges and remembers, nothing starts",
+    );
+    assert.equal(store.taken.length, 0, "the judging takes no result");
+    assert.equal(remembered.results.length, 12);
+    assert.equal(
+      markText(page.root),
+      `${12 - unsolvedSeeds} z 12`,
+      "the judging is remembered beside the list",
+    );
+    assert.deepEqual(loopStand(page.root), {
+      text: "Puść mimo to",
+      sentence: `Na ${unsolvedSeeds} z 12 ziaren program mapy nie rozwiązuje.`,
+    });
+
+    await press(loopButton(page.root));
+    assert.deepEqual(
+      log,
+      ["act", ["startLoop", { mapId: "forest", characterId: 1, programId }]],
+      "the second click is a start of the store and no judging",
+    );
+    await inAct(() => instance.dispose());
+  });
+});
+
+// The screen asks the page for no „Zatrzymaj”: the card has none, and the page's controls for the screen hold
+// no `stop`. Catches a card that draws the button of an earning loop for a character in one.
+test("the card of a character in an earning loop holds no „Zatrzymaj”, and the screen works with controls that have no stop", async () => {
+  // decision: D-243 "A character in an earning loop takes no pick in that card (D-329), and the player stops the earning loop first."
+  await withPage(async (page) => {
+    const state = looping(solved(teamOf("Ala", "Bob")), 1);
+    await mount(page, propsOf(state, "forest"));
+    assert.equal(
+      all(page.root, "button").some((button) =>
+        button.textContent.includes("Zatrzymaj"),
+      ),
+      false,
+    );
+    assert.equal(
+      all(page.root, "button").some((button) =>
+        (button.getAttribute("aria-label") ?? "").includes("Zatrzymaj"),
+      ),
+      false,
+    );
+  });
+});
+
+// The rule "Focus does not fall to the page" with the choice „focus after the loop”: after „Puść w pętlę” or
+// „Puść mimo to” starts the earning loop, the focus stands on the tile of the character the pick passed to,
+// and where no character takes a pick on the heading of the card, which stands in no order of the keyboard
+// otherwise. Catches a focus left on the page when the pressed button goes, one on a tile that takes no pick,
+// and a heading that is a stop of Tab.
+test("after „Puść w pętlę” and after „Puść mimo to” start the earning loop the focus goes to the tile of the character the pick passed to, and with no character to take it to the heading of the card", async () => {
+  await withPage(async (page) => {
+    const idle = solved(teamOf("Ala", "Bob"));
+    const { document } = page;
+    const answers = [judgedOf(), MIXED];
+    const loops = [];
+    const { screen, calls } = await mount(page, propsOf(idle, "forest"), {
+      judge: () => answers.shift(),
+      startLoop: (shown, characterId) => {
+        loops.push(characterId);
+        shown.update(propsOf(looping(idle, ...loops), "forest"));
+      },
+    });
+    // All twelve seeds solved: the loop starts at once, and Bob's tile takes the focus.
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "startLoop") === 1);
+    assert.deepEqual(pickedNames(page.root), ["Bob"]);
+    assert.equal(
+      document.activeElement,
+      tileOf(page.root, "Bob"),
+      "the tile of the character the pick passed to",
+    );
+
+    // „Puść mimo to” of Bob, the last character that takes a pick: the heading takes the focus.
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "judge") === 2);
+    assert.equal(loopButton(page.root).textContent, "Puść mimo to");
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    assert.equal(countOf(calls, "startLoop"), 2);
+    assert.deepEqual(pickedNames(page.root), []);
+    assert.equal(
+      document.activeElement,
+      headingOfCard(page.root),
+      "no character takes a pick: the heading of the card",
+    );
+    assert.equal(
+      headingOfCard(page.root).getAttribute("tabindex"),
+      "-1",
+      "the heading stands in no order of the keyboard",
+    );
+    await inAct(() => screen.update(propsOf(idle, "forest")));
+    assert.equal(headingOfCard(page.root).getAttribute("tabindex"), "-1");
+  });
+});
+
+// The same rule: the focus follows only a button that held it. Catches a focus taken from the list the
+// player moved to before the loop started, by the first click and by the second.
+test("an earning loop that „Puść w pętlę” or „Puść mimo to” starts takes no focus that stood elsewhere at the click", async () => {
+  await withPage(async (page) => {
+    const idle = solved(teamOf("Ala", "Bob", "Cyryl"));
+    const { document } = page;
+    const answers = [judgedOf(), MIXED];
+    const loops = [];
+    const { calls } = await mount(page, propsOf(idle, "forest"), {
+      judge: () => answers.shift(),
+      startLoop: (shown, characterId) => {
+        loops.push(characterId);
+        shown.update(propsOf(looping(idle, ...loops), "forest"));
+      },
+    });
+    const list = () => page.root.querySelector("select");
+    list().focus();
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "startLoop") === 1);
+    assert.equal(document.activeElement, list());
+
+    await press(loopButton(page.root));
+    await until(() => countOf(calls, "judge") === 2);
+    list().focus();
+    await press(loopButton(page.root));
+    assert.equal(countOf(calls, "startLoop"), 2);
+    assert.equal(document.activeElement, list());
+  });
+});
+
+// The same rule: the page's store redraws the other screens with `flushSync` while it starts the earning loop,
+// and that flush takes the screen's own queued updates with it, so neither click may leave an update queued
+// before the loop is drawn. Catches a focus that goes to the page where another root is redrawn on the way.
+test("the focus goes to the tile of the character the pick passed to after the second click too, where starting the earning loop redraws another screen on its way", async () => {
+  await withPage(async (page) => {
+    const idle = solved(teamOf("Ala", "Bob"));
+    const { document } = page;
+    const host = document.createElement("div");
+    page.root.append(host);
+    const other = createRoot(host);
+    const { calls } = await mount(page, propsOf(idle, "forest"), {
+      judge: () => MIXED,
+      startLoop: (shown) => {
+        // What the store does on its way: it redraws another root synchronously, which flushes what the maps
+        // screen has queued, before it draws the maps screen itself.
+        flushSync(() => other.render(createElement("p", null, "redrawn")));
+        shown.update(propsOf(looping(idle, 1), "forest"));
+      },
+    });
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    await until(() => calls.length === 1);
+    assert.equal(loopButton(page.root).textContent, "Puść mimo to");
+    loopButton(page.root).focus();
+    await press(loopButton(page.root));
+    assert.equal(countOf(calls, "startLoop"), 1);
+    assert.equal(document.activeElement, tileOf(page.root, "Bob"));
   });
 });
 

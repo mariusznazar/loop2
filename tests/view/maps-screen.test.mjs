@@ -49,10 +49,7 @@ const propsOf = (state, mapId = null, nowMs = NOW) => ({
 async function mount({ root }, props) {
   let screen = null;
   const controls = Object.fromEntries(
-    ["pick", "enter", "startLoop", "stop", "judge"].map((name) => [
-      name,
-      () => {},
-    ]),
+    ["pick", "enter", "startLoop", "judge"].map((name) => [name, () => {}]),
   );
   await inAct(() => {
     screen = createMapsScreen({ controls, props });
