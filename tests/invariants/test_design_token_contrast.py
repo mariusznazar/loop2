@@ -86,6 +86,13 @@ BODY_ROW_FILLS = ("positive", "satiety-fill", "text-strong")
 BODY_ROW_TRACK = "highlight"
 TEMPERATURE_ZONES = ("chill-zone", "safe-zone", "danger")
 
+# The circle of a map the search does not find: each of these roles mixed with the panel at the
+# share the file gives, which stands against the panel at 4.5:1 or more (D-42, D-325, D-331).
+DIMMED_SHARE = "dimmed-circle-share"
+DIMMED_ROLES = ("accent", "positive")
+DIMMED_BACKGROUND = "panel"
+SHARE = re.compile(r"0(?:\.\d+)?|1(?:\.0+)?")
+
 # (foreground, background, least ratio), as the invariant's sentence lists them.
 PAIRS = tuple(
     [(role, background, TEXT_THRESHOLD) for role in TEXT_ROLES for background in BACKGROUNDS]
@@ -125,10 +132,14 @@ COMMENT = re.compile(r"/\*.*?\*/", re.S)
 HEX_COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
 
 
-def relative_luminance(colour):
+def channels(colour):
+    return tuple(int(colour[start : start + 2], 16) for start in (1, 3, 5))
+
+
+def luminance_of(channel_values):
     luminance = 0.0
-    for weight, start in zip(LUMINANCE_WEIGHTS, (1, 3, 5), strict=True):
-        q = int(colour[start : start + 2], 16) / 255
+    for weight, value in zip(LUMINANCE_WEIGHTS, channel_values, strict=True):
+        q = value / 255
         linear = (
             q / LINEAR_DIVISOR
             if q <= LINEAR_LIMIT
@@ -138,9 +149,17 @@ def relative_luminance(colour):
     return luminance
 
 
-def contrast_ratio(first, second):
-    lighter, darker = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
+def relative_luminance(colour):
+    return luminance_of(channels(colour))
+
+
+def ratio_of_luminances(first, second):
+    lighter, darker = sorted((first, second), reverse=True)
     return (lighter + RATIO_OFFSET) / (darker + RATIO_OFFSET)
+
+
+def contrast_ratio(first, second):
+    return ratio_of_luminances(relative_luminance(first), relative_luminance(second))
 
 
 def role_values(text):
@@ -160,6 +179,41 @@ def role_values(text):
     return values, problems
 
 
+def share_value(text):
+    """(the share the file gives the dimmed circle or None, [what could not be read])."""
+    code = COMMENT.sub(" ", text)
+    declared = re.findall(r"(?<![\w-])--" + re.escape(DIMMED_SHARE) + r"\s*:([^;}]*)", code)
+    if len(declared) != 1:
+        return None, [f"--{DIMMED_SHARE} is declared {len(declared)} times, not once"]
+    value = declared[0].strip()
+    if not SHARE.fullmatch(value):
+        return None, [f"--{DIMMED_SHARE} holds {value!r}, not a share from 0 to 1"]
+    return float(value), []
+
+
+def dimmed_findings(text):
+    """The pairs of the dimmed circle: each role of DIMMED_ROLES mixed with the panel at the file's share."""
+    values, _ = role_values(text)
+    share, found = share_value(text)
+    if share is None or any(role not in values for role in (*DIMMED_ROLES, DIMMED_BACKGROUND)):
+        return found
+    panel = channels(values[DIMMED_BACKGROUND])
+    panel_luminance = relative_luminance(values[DIMMED_BACKGROUND])
+    for role in DIMMED_ROLES:
+        # No rounding: each channel is the share of the role's channel and the rest of the panel's.
+        mixed = tuple(
+            share * role_channel + (1 - share) * panel_channel
+            for role_channel, panel_channel in zip(channels(values[role]), panel, strict=True)
+        )
+        ratio = ratio_of_luminances(luminance_of(mixed), panel_luminance)
+        if ratio < TEXT_THRESHOLD:
+            found.append(
+                f"--{role} at share {share} mixed with --{DIMMED_BACKGROUND} "
+                f"{values[DIMMED_BACKGROUND]}: {ratio:.3f}:1, less than {TEXT_THRESHOLD}:1"
+            )
+    return found
+
+
 def findings(text):
     values, found = role_values(text)
     for foreground, background, least in PAIRS:
@@ -170,7 +224,11 @@ def findings(text):
                     f"--{foreground} {values[foreground]} on --{background} "
                     f"{values[background]}: {ratio:.3f}:1, less than {least}:1"
                 )
-    return found
+    return found + dimmed_findings(text)
+
+
+def share_text(share):
+    return f":root {{\n  --{DIMMED_SHARE}: {share}; /* Source: made up */\n}}\n"
 
 
 def tokens(values):
@@ -201,6 +259,8 @@ PASSING = {
     "warming-frame": "#808080",
     # 3.949:1 on each zone in mid grey, `danger` among them.
     "scale-marker": "#ffffff",
+    # At a share of 1 the circle is the role itself: #808080 is 5.317:1 on black.
+    DIMMED_SHARE: "1",
 }
 
 
@@ -350,6 +410,22 @@ class DesignTokenContrast(unittest.TestCase):
         path = os.path.join(support.ROOT, *TOKEN_FILE.split("/"))
         self.assertTrue(os.path.isfile(path), f"{TOKEN_FILE} does not exist")
         self.assertEqual(findings(support.read_text(path)), [])
+
+    def test_dimmed_circle_keeps_its_pair(self):
+        # invariant: design-token-contrast
+        path = os.path.join(support.ROOT, *TOKEN_FILE.split("/"))
+        self.assertEqual(dimmed_findings(support.read_text(path)), [])
+
+    def test_control_dimmed_circle_at_its_share_and_below(self):
+        # invariant: design-token-contrast
+        # Panel #1c1814 with positive #00bc7d: 4.965:1 at a share of 0.8 and 4.077:1 at 0.7,
+        # computed by the formula of the invariant (WCAG 2.2 relative luminance, unrounded).
+        roles = {"accent": "#ffffff", "positive": "#00bc7d", "panel": "#1c1814"}
+        self.assertEqual(dimmed_findings(tokens(roles) + share_text(0.8)), [])
+        found = dimmed_findings(tokens(roles) + share_text(0.7))
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("--positive", found[0])
+        self.assertIn("4.077:1", found[0])
 
     def test_control_ratios_of_hand_checked_pairs(self):
         # invariant: design-token-contrast
