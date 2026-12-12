@@ -236,7 +236,7 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   osobne, próg własny produktu, nie kryterium WCAG, żeby tor nie zlał się z tłem,
   na którym stoi: z `page`, bo treść zakładki nie ma karty, z `highlight` pod
   kursorem i z `panel`; `text-disabled` ma 2,54:1 na `page`, 2,36:1 na `panel`
-  i 2,09:1 na `highlight`, liczone z `tokens.css`; tekstu w `text-disabled` ten
+  i 2,09:1 na `highlight`, liczone z `src/browser/tokens.css`; tekstu w `text-disabled` ten
   próg nie dotyczy (D-42, D-40);
 - `control-border` i `focus` mają co najmniej 3:1 na `page`, `panel`,
   `highlight`, `rule-winning` i `rule-running`;
