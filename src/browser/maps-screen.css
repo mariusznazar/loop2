@@ -493,8 +493,8 @@
 /*
  * The card „Wyślij na wyprawę” in the right column of the page (D-329, D-499), a card of its own (styles.css,
  * `.card`) framed in `accent` in place of `divider`: the heading of a section, a column of tiles, the list
- * „Program” of the character picked and the lines under it, the main button across the card and the
- * sentences under it. The tile is the shared pick cell in the look of a tile (styles.css, `.pick-tile`); the
+ * „Program” of the character picked and the lines under it, the main button across the card, the sentences
+ * under it, the row of the practice and the judging and its result. The tile is the shared pick cell in the look of a tile (styles.css, `.pick-tile`); the
  * line under its name is `text-secondary`, `danger` for a resurrection at zero uses (D-217), and a tile that
  * takes no pick is dimmed there by its roles (D-505). „Wejdzie: …”, the line of the practice and the
  * sentence of a waiting map run are `text-secondary` (D-329, D-287); the clipped-plan line is the `warning`
@@ -586,6 +586,23 @@
   width: 100%;
 }
 
+/*
+ * Under the main button, in one row, as the mockup draws its foot (`mapy.html` line 329): the line of the
+ * practice of the map at the left and the button of a judging at the right (D-329, D-274). A row too narrow
+ * for both breaks, the button under the line, still at the right.
+ */
+.send-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.send-card-judge {
+  margin-left: auto;
+}
+
 /* The second part of the sentence of a waiting map run is a link to the screen of that map run (D-287): it keeps the
  * role of the sentence, `text-secondary`, and the underline of a link inside a sentence. Focus is the one
  * :focus-visible rule of styles.css. */
@@ -594,10 +611,10 @@
 }
 
 /*
- * The judging of a program at a character (D-329, D-440; styleguide rule "The screen Mapy"). The mark
- * beside the list „Program” is the count in `text` and the badge „szczelny: 12 z 12” in `positive`; the
+ * The judging of a program at the picked character (D-329, D-440; styleguide rule "The screen Mapy"). The
+ * mark beside the list „Program” is the count in `text` and the badge „szczelny: 12 z 12” in `positive`; the
  * note that the chest holds less than the judging took is `warning`, as the other warnings of the page
- * are. The result under the character has its heading in `text-strong`, each row in the role of its
+ * are. The result under the buttons of the card has its heading in `text-strong`, each row in the role of its
  * result — solved `positive`, a death `danger`, a seed left undecided `warning` — and the sentence that
  * the judging costs nothing in `text-secondary`. The button is the action of a section (D-274) and takes
  * its look, waiting included, from styles.css.
