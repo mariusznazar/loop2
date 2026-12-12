@@ -9415,12 +9415,12 @@ In the name field of a program, on Programy and on the screen of a map run, Ente
 
 ### D-170 — Where does the player pick the program a character enters a map with, and which one stands there first?
 
-The player picks the program a character enters a map with on the select list beside the label „Program:”, whose options are the names of the player's programs, at that character in the section „Kto idzie” of the card of a map. The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list.
+The player picks the program a character enters a map with on the select list under the label „Program”, whose options are the names of the player's programs, in the card „Wyślij na wyprawę” of the page of a map, for the character picked there (D-329). The list shows the first program still on the player's list of these: the program picked for that character before it is sent, which stays with the character until it is sent; the program that character used last, the program it was switched to during a map run included; the program with which any character last entered a map; the first program of the player's list.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-53
-- **Verification:** tests: the select list „Program:” at each character in „Kto idzie” of the card
+- **Verification:** tests: the select list „Program” for the character picked in the card „Wyślij na wyprawę” of the page
   of a map, holding the player's programs in their order and handing the page the pick; the program
   it shows, which a send takes, being the first still on the player's list of the program picked for
   the character, kept until it is sent, the program it used last, the program it was switched to
@@ -9628,7 +9628,7 @@ Of the pieces of a kind kept piece by piece that a list names, „Zabierz” tak
 - **Verification:** invariants: trip-transfer · trip-run-end. tests: the trip plan held as a field of the program,
   which an edit of the program, a save of the copy and the detection of a change over the program
   include; a map's own cap down to zero, on entry and on exit; a trip plan over the map's entry cap
-  entering the map cut, the player told so beforehand on the card of the map and beside „Restart”;
+  entering the map cut, the player told so beforehand on the page of the map and beside „Restart”;
   „Zabierz” taking from the chest the pieces of a kind kept piece by piece that came first to it, at
   a send, a restart, the start of a map run of an earning loop and each of the twelve runs of a
   judging, and leaving the others there; „Wynieś” bringing to the end of the chest the pieces that
@@ -9640,7 +9640,7 @@ Of the pieces of a kind kept piece by piece that a list names, „Zabierz” tak
 
 ### D-180 — Where does the player arrange the trip plan?
 
-The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”. Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list. The card of a map shows what of the plan enters.
+The screen Programy shows a section „Plan wyprawy” folded to a line of icons between the program's name and its rules, with the lists „Zabierz” and „Wynieś”. Each position holds an item select list, a number field, „↑”, „↓” and „Usuń”, and „Dodaj przedmiot” stands below each list. The page of a map shows what of the plan enters (D-329).
 
 The collapser of the section (D-500) folds it and unfolds it.
 
@@ -9651,8 +9651,8 @@ The collapser of the section (D-500) folds it and unfolds it.
   its rules, folded to a line of each position's item icon and count with „Zabierz” and „Wynieś”,
   and unfolding to the two lists by the collapser that starts the row of the section, before its
   heading; each position's item select list, number field, buttons that move
-  it up and down and „Usuń”, and a button that adds an item to each list; the line „Wejdzie: …” at
-  each character on the card of a map, giving what of the plan enters. For the texts of the move
+  it up and down and „Usuń”, and a button that adds an item to each list; the line „Wejdzie: …” for
+  the picked character on the page of a map, giving what of the plan enters. For the texts of the move
   buttons and the text and place of the add button, an agent compares a change with the part no
   test holds:
   - complies: the move buttons of a position reading „↑” and „↓”, and „Dodaj przedmiot” standing
@@ -9661,8 +9661,8 @@ The collapser of the section (D-500) folds it and unfolds it.
     words in place of „↑” and „↓”
 - **Origin:** none
 
-*Rationale:* The plan stays with the program the player writes, and the screen of a map run is for watching it act. The card of a map shows at each character what of the plan enters, and shows it always, also when the whole plan enters, so that a player with a full chest sees what will enter. Accepted with it: the plan of the copy is not changed during a map run, and one more line „Wejdzie: …” at each character on the card.
-*Rejected:* the section under the rule groups, and on the screen of a map run — it takes the space of what the player watches, and with a long program the plan is reached only by scrolling; the plan in the headquarters character row; the line „Wejdzie: …” on the card only when less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters.
+*Rationale:* The plan stays with the program the player writes, and the screen of a map run is for watching it act. The page of a map shows for the picked character what of the plan enters, and shows it always, also when the whole plan enters, so that a player with a full chest sees what will enter. Accepted with it: the plan of the copy is not changed during a map run, and one more line „Wejdzie: …” in the card „Wyślij na wyprawę”.
+*Rejected:* the section under the rule groups, and on the screen of a map run — it takes the space of what the player watches, and with a long program the plan is reached only by scrolling; the plan in the headquarters character row; the line „Wejdzie: …” on the page only when less enters than the plan asks, as in the predecessor game — a player with a full chest would not see what enters.
 
 ### D-181 — Which entries does a trip list accept?
 
@@ -9814,25 +9814,25 @@ A map's data can set two independent whole-piece caps from zero up, one for entr
 
 ### D-188 — Where does the player learn that a map cuts the trip plan?
 
-On the card of a map, at a character, „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent.
+On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-170 · derives from D-179 · derives from D-187 · derives from D-64
 - **Verification:** tests: the line „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n}
-  sztuk.” at a character on the card of a map and, for the current copy and map, on the screen of
+  sztuk.” for the picked character on the page of a map and, for the current copy and map, on the screen of
   a map run beside „Restart”, standing when the map's entry cap is below the smaller of the take
   list's requested total and the height of the character's backpack, whatever the chest holds, and
   absent when the backpack's height alone clips the plan or the plan fits, and the height read there
-  being the carrying capacity raised by the item worn on „Plecy”, on the card and beside „Restart”.
+  being the carrying capacity raised by the item worn on „Plecy”, on the page and beside „Restart”.
   For the role of the line, which no test holds, an agent compares a change with the part no test
   holds:
-  - complies: the line in `warning` on the card of a map and beside „Restart”
+  - complies: the line in `warning` on the page of a map and beside „Restart”
   - violates: the line in `text-secondary` or in `danger`
 - **Origin:** none
 
 *Rationale:* The player can see the cut before either kind of start, at the cost of keeping the same comparison at two places. A „Restart” is a map run, and a map run begins with entering the map, so the plan of the copy over the map's cap enters cut at a „Restart” and the player has to learn of it beforehand. The line compares the entry cap with the smaller of the take list's total and the backpack's height, so it speaks of the map only when the map cuts the plan and not the backpack; when the backpack's height alone cuts it, the backpack already shows its cap as „Plecak {pieces}/{cap}”.
-*Rejected:* a warning confined to the card — omits the next restart; a warning in the headquarters only, as the line first stood beside the character, and not before a „Restart” — a restart would enter cut with no word beforehand.
+*Rejected:* a warning confined to the page — omits the next restart; a warning in the headquarters only, as the line first stood beside the character, and not before a „Restart” — a restart would enter cut with no word beforehand.
 
 ### D-189 — What pays, and what takes from the chest?
 
