@@ -3,8 +3,10 @@
  * archetype, in a field that the screens place, on the card of a character on Siedziba, in the header
  * card of the screen Postać and on the tile of a character in the card „Wyślij na wyprawę”. The same part
  * of the frame is drawn at three sizes, `card`, `head` and `tile`, by the classes `character-portrait-card`,
- * `character-portrait-head` and `character-portrait-tile`, which no rule of a card of a section reads; the sizes, the drawn size of the sheet and its shift stand in the stylesheet `src/browser/character-portrait.css`,
- * read from `src/browser/tokens.css`. The file of the idle sheet comes from the scene's data; the view names none.
+ * `character-portrait-head` and `character-portrait-tile`, which no rule of a card of a section reads; the
+ * sizes, the drawn size of the sheet and its shift stand in the stylesheet `src/browser/character-portrait.css`,
+ * read from `src/browser/tokens.css`. The file of the idle sheet comes from the scene's data; the view names
+ * none.
  *
  * The picture is still: it has no animation, and it is hidden from a reader of the screen, since the card
  * is named by the character's name. No element of it takes the keyboard or a click, and no text stands on it.
