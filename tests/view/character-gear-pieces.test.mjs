@@ -1,4 +1,4 @@
-// The pieces of a kind kept piece by piece in the pick and in the header of the section „Wyposażenie” of
+// The pieces of a kind kept piece by piece in the pick and in the header of the tab „Wyposażenie” of
 // the screen Postać (D-461, D-474, D-467, D-471): the pick holds a cell for each piece of the chest that
 // fits the slot, in the order the pieces came to the chest, each with its icon and the numbers of its own
 // piece; a touch on a cell sends the act with that piece and its place; the numbers of the piece a slot
@@ -269,9 +269,9 @@ const withToporeks = () =>
     },
   });
 
-// Catches the line of a toporek missing under the tiles, one standing before that of „Nogi” or out of the
+// Catches the line of a toporek missing beside the tiles, one standing before that of „Nogi” or out of the
 // order of the pockets, and a line of a pocket whose item is counted.
-test("each pocket that holds a toporek gives a line under the tiles after that of „Nogi”, in the order of the pockets, and a pocket with a bandage none", async () => {
+test("each pocket that holds a toporek gives a line beside the tiles after that of „Nogi”, in the order of the pockets, and a pocket with a bandage none", async () => {
   // decision: D-467 "Elsewhere the words of the hatchet give the minutes by which it shortens beside its wear, „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”: on the screen Postać in a line beside the tiles of the gear in the computer layout and under them in the phone layout for each pocket that holds a hatchet, after that of „Nogi” and in the order of the pockets, in the name a screen reader reads for the tile of that pocket, which keeps its icon alone, in the cells of the pick of a slot and above the pick of a held one (D-461), and in the name and the details of its tile in the chest of Siedziba (D-475)."
   await withPage(async (page) => {
     await mount(page, propsOf(withToporeks()));

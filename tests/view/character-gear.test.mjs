@@ -1,4 +1,4 @@
-// The tiles of the nine slots of the gear in the section „Wyposażenie” of the screen Postać (D-454,
+// The tiles of the nine slots of the gear in the tab „Wyposażenie” of the screen Postać (D-454,
 // D-456, D-461, D-462, D-287) on jsdom through tests/view/page-document.mjs (D-264): which tiles the screen
 // builds and where, what each shows of the gear the game keeps at the character in the camp, in an
 // earning loop and beside a manual map run, which sentence stands under the heading, which tile is
@@ -258,9 +258,9 @@ test("the tile „Plecy” stands on the right under „Druga ręka”: empty wi
   });
 });
 
-// Catches a line of wear that a counted item on „Plecy” brings under the tiles, and a club in the main hand
+// Catches a line of wear that a counted item on „Plecy” brings beside the tiles, and a club in the main hand
 // that loses its one line to a second one.
-test("a counted item on „Plecy” gives no line of wear under the tiles, and beside a club in the main hand the club keeps the one line", async () => {
+test("a counted item on „Plecy” gives no line of wear beside the tiles, and beside a club in the main hand the club keeps the one line", async () => {
   // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand; on the screen Postać it stands in a line beside the tiles of the gear in the computer layout and under them in the phone layout and in the header of the pick of the main hand, and the tile of the main hand keeps its icon alone and carries it in the name a screen reader reads for the tile"
   await withPage(async (page) => {
     const screen = await mount(
@@ -396,7 +396,7 @@ test("a tile of a slot that holds a piece shows the icon of its item alone, name
   });
 });
 
-// Catches the blows left of the weapon in the main hand missing from its line under the tiles, from the
+// Catches the blows left of the weapon in the main hand missing from its line beside the tiles, from the
 // header of the pick or from the name the tile has for a reader, that line standing in another place than
 // beside the tiles, written on the tile itself, whose icon must stay alone, and a count that is not the
 // limit less the blows the character has lost with that kind of weapon.
@@ -537,7 +537,7 @@ test("a character with no weapon in its main hand and no piece in another slot h
 
 // Catches a line of wear in a role other than the text of the screen: a value to read, not an explanation
 // (text-secondary), a warning or a name (text-strong). The case reads the line of a club in the main hand.
-test("a line of wear under the tiles stands in text", async () => {
+test("a line of wear beside the tiles stands in text", async () => {
   await withPage(async (page) => {
     await mount(
       page,

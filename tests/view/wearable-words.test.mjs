@@ -166,7 +166,7 @@ test("the noun of the damage a shield takes off is declined by its number", () =
 // content of the tab no longer opens with the heading of the section.
 // Catches a screen that keeps the line of the main hand alone, lines in the order of the tiles on the
 // page (the head first) or of the pieces, and a line placed below the pick.
-test("under the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
+test("beside the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(DRESSED));
     const expected = [
@@ -212,7 +212,7 @@ test("a stick in the hand keeps its line before the cap's, and a slot with nothi
 
 // Catches the lines tied to the weapon in the main hand, so that a character whose hand is empty reads
 // nothing of what it wears.
-test("a character with an empty main hand and a shield in the second hand reads the shield's line under the tiles", async () => {
+test("a character with an empty main hand and a shield in the second hand reads the shield's line beside the tiles", async () => {
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(wearing({ secondHand: SHIELD })));
     assert.deepEqual(wearLines(page.root), [SHIELD_WORDS]);

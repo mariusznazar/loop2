@@ -27,7 +27,8 @@
  * the chosen one takes it away. Which tile is chosen is this section's own state, and it stays through a
  * change of tab, where the screen keeps this content in the page; each entering of the screen, which builds
  * it anew, starts with none chosen, as the trees of „Umiejętności” start folded.
- * Under the tiles stands the pick of the chosen tile (D-461), in the pick cells of the rule panel: what
+ * Beside the tiles, under them in the phone layout, stands the pick of the chosen tile (D-461), in the
+ * pick cells of the rule panel: what
  * it offers is `gearPick` of the simulation, and a cell sends its act out of the section and closes the
  * pick. Nothing runs when the module is imported.
  */
@@ -81,7 +82,7 @@ const RIGHT_PLACES: readonly GearPlace[] = ["mainHand", "secondHand", "back"];
 /** The place whose tiles stand in a row under the figure. */
 const POCKETS_PLACE: GearPlace = "pocket";
 /**
- * The places that can give a line of wear under the tiles, in the order of the lines: the hands first, the
+ * The places that can give a line of wear beside the tiles, in the order of the lines: the hands first, the
  * pockets last. The back is left out: what stands on it is counted in pieces and does not wear (D-456, D-461).
  */
 const WEAR_LINE_PLACES: readonly GearPlace[] = [
@@ -171,7 +172,7 @@ type GearActs = {
 };
 
 /**
- * The pick under the chosen tile (D-461): the heading with the slot's place and its piece, and under it the
+ * The pick of the chosen tile (D-461): the heading with the slot's place and its piece, and under it the
  * cells of the pick — one for each item of the chest that fits the slot, with its icon and its name and
  * pieces, then „Zdejmij” with no icon where the slot holds a piece — or, where the chest holds nothing
  * that fits, the one sentence of it. What the pick holds is `gearPick` of the simulation: which items fit
@@ -236,7 +237,7 @@ function GearPickCells({
 }
 
 /**
- * The body of the section: the figure with the tiles around it, which tile is chosen, under the tiles the
+ * The body of the section: the figure with the tiles around it, which tile is chosen, beside the tiles the
  * lines of the wear of what the character holds (`wearOf`), and under them the pick of the chosen tile. A
  * pick or „Zdejmij” sends its act and closes the pick, and the focus goes to the tile of the slot, since
  * the cell that held it has left the screen with the pick.

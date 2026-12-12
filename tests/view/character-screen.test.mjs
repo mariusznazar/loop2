@@ -1098,7 +1098,7 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
   });
 });
 
-// --- the left area: the figure ---------------------------------------------------------------
+// --- the tab „Wyposażenie”: the figure --------------------------------------------------------
 
 // Catches a figure drawn from another sheet or at another scale than twice the character's in the
 // picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a

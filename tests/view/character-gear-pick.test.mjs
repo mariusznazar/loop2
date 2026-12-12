@@ -1,4 +1,4 @@
-// The pick under a chosen tile of the section „Wyposażenie” of the screen Postać (D-461, D-453, D-409):
+// The pick of a chosen tile of the tab „Wyposażenie” of the screen Postać (D-461, D-453, D-409):
 // what the pick shows for a slot — the items of the chest that fit it with their icons, names and pieces,
 // „Zdejmij” without an icon, the heading „{miejsce}: {rzecz}” or „{miejsce}: nic”, the sentence of a chest
 // with nothing that fits, a cell greyed with its reason — what a cell does and how the pick closes, where

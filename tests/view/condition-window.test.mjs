@@ -543,7 +543,7 @@ test("the other half of a switch joins its own list by the other connective, and
 
 // Breaks: „+ warunek” and „+ nawias” missing, standing under the whole condition alone or under the
 // open row's list alone, standing before the parts of their list or outside its indent; a condition
-// of one row left with none; the two drawn in the dashed look of „+ postać” or as a button of the
+// of one row left with none; the two drawn in the dashed look of „+ nowa postać” or as a button of the
 // screen's own.
 test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the small shared button", async () => {
   // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."

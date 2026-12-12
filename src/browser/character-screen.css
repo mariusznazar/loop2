@@ -1,7 +1,8 @@
 /*
  * The stylesheet of the screen Postać (D-421): the header card of the character with its picture, name,
  * line of facts, plaque and button, the bar of tabs under it with the content of the tab chosen, the
- * content of the tab „Wyposażenie” with the figure and the tiles of its slots and the pick under them, and
+ * content of the tab „Wyposażenie” with the figure and the tiles of its slots and beside them the lines of
+ * wear and the pick, and
  * the content of the tab „Umiejętności” with its rows of trees and the tiles of their branches in tiers.
  * The page links it after styles.css, and it reads each value of appearance from the design tokens of
  * tokens.css by var(--…).
@@ -219,7 +220,7 @@
 }
 
 /*
- * The pick under the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
+ * The pick of the chosen tile (D-461): its heading „{miejsce}: {rzecz}” or „{miejsce}: nic” in
  * `text-strong`, the name to look at first (D-40), and under it the cells of the pick, the shared pick
  * cells of the rule panel, in a row that wraps with each cell at the width of its own words and 8 px
  * between the cells (`postac.html` lines 80–81), the block standing 12 px under the lines of wear (line 78).

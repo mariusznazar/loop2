@@ -73,8 +73,8 @@ export function createHeadquartersEntry(
           headquarters.leave();
         },
         drawResult: () => headquarters.update(props()),
-        // Real time passes with no change of the game state: the resurrection lines of the screen
-        // that shows are rewritten at the moment read (D-217).
+        // Real time passes with no change of the game state: the plaque of the resurrection and its
+        // open explanation are rewritten at the moment read (D-217).
         drawReading(shown) {
           if (shown) headquarters.update(props());
         },
