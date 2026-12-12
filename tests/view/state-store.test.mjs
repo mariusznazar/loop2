@@ -449,9 +449,9 @@ test("an act that ends the moment of a hint that stood counts it as shown, and a
   });
 });
 
-// Catches a send that does not end the moment of the hint at the card of a map, and an earning loop
-// start taken for „Wejdź”.
-test("a send counts the hint at the card of a map that stood, and a start of an earning loop does not", async () => {
+// Catches a send that does not end the moment of the hint at the page of a map, and an earning loop
+// start taken for „Wejdź jako {imię} →”.
+test("a send counts the hint at the page of a map that stood, and a start of an earning loop does not", async () => {
   // decision: D-482 "A hint stands from the start of its moment to its end"
   await onStore(idle(), async ({ store, sent }) => {
     draw(store, "whoGoes", true);

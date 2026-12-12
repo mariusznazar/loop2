@@ -1,8 +1,8 @@
 /**
- * The texts of the judging of a program in „Kto idzie” (D-329, D-439, D-440): the button and its waiting
- * text, the heading and the twelve rows of a result, the sentence under it, and the mark beside the list
- * „Program:”. Pure; nothing runs when the module is imported. The number of seeds and the cap of game
- * minutes come from the game's data (D-18), the words of a death from the one place that names the causes.
+ * The texts of the judging of a program in the card „Wyślij na wyprawę” (D-329, D-439, D-440): the button
+ * and its waiting text, the heading and the twelve rows of a result, the sentence under it, and the mark
+ * beside the list „Program”. Pure; nothing runs when the module is imported. The number of seeds and the
+ * cap of game minutes come from the game's data (D-18), the words of a death from the one place that names the causes.
  */
 import { BALANCE } from "../sim/data/balance.js";
 import type { JudgingMark } from "../sim/judging-record.js";
@@ -13,7 +13,7 @@ import { deathText } from "./now-lines.js";
 /** One of the rows under the heading of a result: the kind of the result and the words of the row. */
 export type SeedLine = { kind: SeedResult["kind"]; text: string };
 
-/** How the mark beside the list „Program:” reads: its words, their role, and the note on the stock or null. */
+/** How the mark beside the list „Program” reads: its words, their role, and the note on the stock or null. */
 export type MarkLine = {
   text: string;
   role: "positive" | "text";
@@ -111,7 +111,7 @@ export function sameLines(first: Judging, second: Judging): boolean {
 }
 
 /**
- * The mark beside the list „Program:” (D-440): the badge in `positive` where all seeds are solved and the
+ * The mark beside the list „Program” (D-440): the badge in `positive` where all seeds are solved and the
  * chest holds what the judging took, otherwise the count in `text`, with the note where the chest holds less.
  */
 export function markLine(mark: JudgingMark): MarkLine {

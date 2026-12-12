@@ -54,7 +54,7 @@ test("Skraj lasu has the map data of D-398, no opening map, and opens Las", () =
   // decision: D-398 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
+  // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
   assert.deepEqual(MAPS.forestEdge, {
     name: "Skraj lasu",
     region: "Las",
@@ -82,7 +82,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   // decision: D-388 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together — and a map opens when the map its data names as its opener is solved"
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
+  // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
   // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
@@ -554,7 +554,7 @@ test("each rung of the game has the resources in the same order, the attackers, 
 });
 
 test("the sentence of each map's solving condition begins with the minutes of the map's own streak", () => {
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
+  // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
   for (const [id, map] of Object.entries(MAPS)) {
     assert.ok(
       map.solvingText.startsWith(`${map.solving.streak} minut `),

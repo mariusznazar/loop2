@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS, REGIONS } from "../../dist/browser/sim/data/maps.js";
 import {
-  CATALOG_VIEWS,
   catalogLines,
   catalogLinesOf,
 } from "../../dist/browser/view/catalog-lines.js";
@@ -19,15 +18,6 @@ const edgeRow = {
   id: "forestEdge",
   name: "Skraj lasu",
   solved: false,
-  selected: false,
-  icons: [],
-  facts: [plain("8 h"), plain("bez ognia 83 min")],
-};
-const forestRow = {
-  id: "forest",
-  name: "Las",
-  solved: false,
-  selected: false,
   icons: [],
   facts: [plain("8 h"), plain("bez ognia 83 min")],
 };
@@ -35,7 +25,6 @@ const lairRow = {
   id: "forestLair",
   name: "Las — matecznik",
   solved: false,
-  selected: false,
   icons: ["bear-head"],
   facts: [
     plain("10 h"),
@@ -52,10 +41,7 @@ function input(overrides) {
   return {
     solvedMaps: [],
     query: "",
-    view: "dokad",
-    unfolded: [],
-    foldedInSearch: [],
-    selected: null,
+    view: "postep",
     recordOf: () => null,
     ...overrides,
   };
@@ -69,7 +55,7 @@ function input(overrides) {
 // record stays last. Catches the fact put after what the map takes or after the record, a lower-case name,
 // the stone written into the code, and a map that asks no pieces given the fact.
 test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after the streak and the attacks to beat, before what the map takes, the name capital and from the data", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   const result = catalogLines(
     input({ solvedMaps: ["forestEdge", "forest", "forestDeep"] }),
   );
@@ -87,7 +73,6 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         id: "slope",
         name: "Zbocze",
         solved: false,
-        selected: false,
         icons: ["wolf-head"],
         facts: [
           plain("8 h"),
@@ -97,7 +82,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         ],
       },
     ],
-    solved: null,
+    empty: 5,
   });
   const ropeData = {
     ...MAPS,
@@ -131,142 +116,83 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   ]);
 });
 
-test("importing the catalog touches no DOM, and the three views come in the order of the screen", () => {
+test("importing the catalog touches no DOM", () => {
   assert.equal(typeof globalThis.document, "undefined");
-  assert.deepEqual(
-    CATALOG_VIEWS.map((view) => view.label),
-    ["Dokąd", "Co daje", "Postęp"],
-  );
 });
 
-// D-325: the header of a region counts its solved maps over all its maps in the data, those not yet
-// opened included: „Las · 0 z 15” with none solved (fifteen maps of Las in maps.ts; Zbocze is a region of its own), and
-// the map not yet opened does not stand on the list. Catches a counter that counts only the open maps or
-// the maps of another region, or the list that shows a closed map.
-test("the region's counter counts all fifteen maps of Las in the data, and only the open map stands on the list", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+// D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
+// in the data, a region with no open map included, which holds empty places alone, one for each of its maps
+// not yet opened (fifteen maps of Las, six of Zbocze and eight of Pustkowie in maps.ts; none of the last two
+// is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
+// counts only the open maps, and an empty place counted from the open maps.
+test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
+  // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
   const result = catalogLines(input({ solvedMaps: [] }));
-  assert.equal(result.view, "dokad");
-  assert.equal(result.counter, "1 poznana · 0 rozwiązanych");
+  assert.equal(result.view, "postep");
+  assert.equal(result.counter, "0 rozwiązanych z 1 poznanej");
   assert.deepEqual(result.regions, [
     {
       region: "Las",
       header: "Las · 0 z 15",
       count: "· 0 z 15",
       rows: [edgeRow],
-      solved: null,
+      empty: 14,
+    },
+    {
+      region: "Zbocze",
+      header: "Zbocze · 0 z 6",
+      count: "· 0 z 6",
+      rows: [],
+      empty: 6,
+    },
+    {
+      region: "Pustkowie",
+      header: "Pustkowie · 0 z 8",
+      count: "· 0 z 8",
+      rows: [],
+      empty: 8,
     },
   ]);
   assert.equal(result.none, null);
 });
 
-// D-325, D-331: solved maps fold under one row that counts them, the open unsolved maps stay on top. With
-// no search the fold opens where the player unfolded the region; with a search typed it stands open, and
-// the player can fold the matches as well. A picked solved map under a folded row stands above that row,
-// so that its row with the bar is seen, and the fold still works. Catches a solved map left on top, a fold
-// that counts the wrong maps, a fold that never opens, a fold held open by a pick or a search, which the
-// player then cannot fold, and a picked row hidden under a folded row, or drawn twice.
-test("a solved map folds under one row that counts it, the player folds and unfolds it with or without a search, and a picked solved map stands above the folded row", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
-  // decision: D-331 "The picked row is not hidden by a fold: where the solved maps of its region stand folded, it stands above the row that folds them, which the player folds and unfolds at any time, a search typed included."
-  const solvedEdge = { ...edgeRow, solved: true };
-  const pickedEdge = { ...solvedEdge, selected: true };
-  const pickedForest = { ...forestRow, selected: true };
-  const region = (overrides) =>
-    catalogLines(input({ solvedMaps: ["forestEdge"], ...overrides }))
-      .regions[0];
-  const closed = region({});
-  assert.equal(closed.header, "Las · 1 z 15");
-  assert.equal(closed.count, "· 1 z 15");
-  assert.deepEqual(closed.rows, [forestRow]);
-  assert.deepEqual(closed.solved, {
-    text: "1 rozwiązana",
-    expanded: false,
-    rows: [solvedEdge],
-  });
-  assert.deepEqual(
-    region({ unfolded: ["Las"] }).solved.expanded,
-    true,
-    "a region the player unfolded stands open",
-  );
-  const pickedFolded = region({ selected: "forestEdge" });
-  assert.deepEqual(
-    pickedFolded.rows,
-    [forestRow, pickedEdge],
-    "the picked solved map stands above the folded row",
-  );
-  assert.equal(
-    pickedFolded.solved.expanded,
-    false,
-    "and the pick unfolds nothing",
-  );
-  const pickedUnfolded = region({ selected: "forestEdge", unfolded: ["Las"] });
-  assert.deepEqual(
-    pickedUnfolded.rows,
-    [forestRow],
-    "unfolded, the picked map stands among the solved ones, once",
-  );
-  assert.deepEqual(pickedUnfolded.solved.rows, [pickedEdge]);
-  assert.equal(pickedUnfolded.solved.expanded, true);
-  const pickedOpen = region({ selected: "forest" });
-  assert.deepEqual(pickedOpen.rows, [pickedForest]);
-  assert.equal(pickedOpen.solved.expanded, false);
-  assert.equal(
-    region({ query: "las" }).solved.expanded,
-    true,
-    "a search shows the solved maps that match",
-  );
-  assert.equal(
-    region({ query: "las", foldedInSearch: ["Las"] }).solved.expanded,
-    false,
-    "the player folds the matches of a search",
-  );
-  assert.deepEqual(
-    region({ query: "las", foldedInSearch: ["Las"], selected: "forestEdge" })
-      .rows,
-    [forestRow, pickedEdge],
-    "the picked match stands above the folded row of the search",
-  );
-  assert.equal(
-    region({ query: "", foldedInSearch: ["Las"] }).solved.expanded,
-    false,
-    "the folding of a search does not reach the list without one",
-  );
-  assert.equal(
-    region({ query: "las", unfolded: [] }).solved.expanded,
-    true,
-    "and the folding without a search does not reach the search",
-  );
-});
-
-// D-325, D-327: the facts of a row in the old game's order — the demand in whole hours, what the map
+// D-325: the facts of a row in the old game's order — the demand in whole hours, what the map
 // takes with its „⊘” on the first only, the terrain. Catches a demand in the wrong unit, a „⊘” on each
 // line, a zero cap dropped as unset, and the step given where it is the usual one.
 test("the facts of a row keep the old order: the demand, what the map takes with the mark on the first, the terrain", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   const result = catalogLines(
     input({ solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"] }),
   );
-  // The rung Las — głębiej II stands before the lair, the jar after it, and Las — wataha II, which Las — wataha
-  // opens, last of them (D-466); Zbocze, which the same solved maps open, stands in its own region, and so does
-  // Pustkowie, which Las opens. The rungs' numbers are not pinned here: they are not settled yet, so the case
-  // checks the identifiers and the order only.
-  assert.deepEqual(
-    result.regions[0].rows.map((row) => row.id),
-    ["forestDeep2", "forestLair", "forestRavine", "forestPack2"],
-  );
+  // The rung Las — głębiej II stands before the lair, the jar after it, and Las — wataha II, which Las —
+  // wataha opens, last of them (D-466); Zbocze, which the same solved maps open, stands in its own region, and so
+  // does Pustkowie, which Las opens. The rungs' numbers are not pinned here: they are not settled yet, so the
+  // case checks the identifiers and the order only. „Postęp” lists the solved maps among the open ones, in the
+  // data's order.
   assert.deepEqual(
     result.regions.map((region) => region.rows.map((row) => row.id)),
     [
-      ["forestDeep2", "forestLair", "forestRavine", "forestPack2"],
+      [
+        "forestEdge",
+        "forest",
+        "forestDeep",
+        "forestPack",
+        "forestDeep2",
+        "forestLair",
+        "forestRavine",
+        "forestPack2",
+      ],
       ["slope"],
       ["wasteland"],
     ],
   );
-  assert.deepEqual(rowOf(result.regions[0].rows, "forestLair"), lairRow);
+  const las = result.regions[0].rows;
+  assert.deepEqual(rowOf(las, "forestLair"), lairRow);
   assert.deepEqual(
-    result.regions[0].solved.rows.map((row) => row.facts),
+    ["forestEdge", "forest", "forestDeep", "forestPack"].map(
+      (id) => rowOf(las, id).facts,
+    ),
     [
       [plain("8 h"), plain("bez ognia 83 min")],
       [plain("8 h"), plain("bez ognia 83 min")],
@@ -274,7 +200,13 @@ test("the facts of a row keep the old order: the demand, what the map takes with
       [plain("9 h"), plain("6 do pokonania"), plain("bez ognia 33 min")],
     ],
   );
-  assert.deepEqual(result.regions[0].solved.rows[2].icons, ["wolf-head"]);
+  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf-head"]);
+  assert.deepEqual(
+    ["forestEdge", "forest", "forestDeep", "forestPack"].map(
+      (id) => rowOf(las, id).solved,
+    ),
+    [true, true, true, true],
+  );
 });
 
 // D-325: the demand reads whole hours, and in minutes where the streak is not a whole number of
@@ -295,10 +227,11 @@ test("a streak that is no whole number of hours reads in minutes, and a step tha
 });
 
 // D-325, D-327: a resource that does not renew reads „nie wraca” as a warning, in place of the
-// renewal; the tiles that hold it are the density times the tiles, rounded. Catches a „+1 co” given
-// to such a resource, and a count that is floored.
-test("„Co daje” gives the tiles that hold a resource, its stock, and „nie wraca” as a warning where it does not renew", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+// renewal; the tiles that hold it are the density times the tiles, rounded. A row of „Co daje” holds, besides,
+// the facts of its map, which are the ones of the row of that map in „Postęp”. Catches a „+1 co” given to such
+// a resource, a count that is floored, and a row that lacks the facts line or the attackers' icons.
+test("„Co daje” gives the tiles that hold a resource, its stock, and „nie wraca” as a warning where it does not renew, with the facts of the map", () => {
+  // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
   const data = {
     ...MAPS,
     forestEdge: {
@@ -315,10 +248,7 @@ test("„Co daje” gives the tiles that hold a resource, its stock, and „nie 
       count: "1 mapa",
       rows: [
         {
-          id: "forestEdge",
-          name: "Skraj lasu",
-          solved: false,
-          selected: false,
+          ...edgeRow,
           spread: "≈ 11 z 16 · po 12",
           renewal: { text: "nie wraca", warning: true },
         },
@@ -327,12 +257,15 @@ test("„Co daje” gives the tiles that hold a resource, its stock, and „nie 
   ]);
 });
 
-// D-325: the groups of „Co daje” go by the fewest open maps first, and within a group the solved maps
-// come first; the counter counts the resources in reach. Solved Skraj lasu, open Las: moss and fiber
-// (one map each) come before stick and berry (two each). Catches a sort by the most maps, a group
-// with its open map above the solved one, and a count of the wrong resources.
+// The groups of „Co daje” go by the fewest open maps first, and within a group the solved maps come first;
+// the counter counts the resources in reach. Solved Skraj lasu, open Las: moss and fiber (one map each)
+// come before stick and berry (two each). The order is the styleguide rule "The screen Mapy", which no
+// decision carries; of D-325 the case holds the row of Las under moss, with the line of its facts and the
+// numbers of moss on it. Catches a sort
+// by the most maps, a group with its open map above the solved one, a count of the wrong resources, and a
+// row of „Co daje” without the facts of its map or the numbers of the resource of its group.
 test("„Co daje” lists the resource the fewest open maps give first, the solved map first within a group", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+  // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
   const result = catalogLines(
     input({ view: "coDaje", solvedMaps: ["forestEdge"] }),
   );
@@ -351,7 +284,8 @@ test("„Co daje” lists the resource the fewest open maps give first, the solv
       id: "forest",
       name: "Las",
       solved: false,
-      selected: false,
+      icons: [],
+      facts: [plain("8 h"), plain("bez ognia 83 min")],
       spread: "≈ 6 z 16 · po 6",
       renewal: { text: "+1 co 60 min", warning: false },
     },
@@ -365,12 +299,45 @@ test("„Co daje” lists the resource the fewest open maps give first, the solv
   );
 });
 
+// D-325: a row of „Co daje” holds the line of the facts of its map, the same as the row of that map in
+// „Postęp” — the demand, the attacks to beat, what the map takes, the terrain and the record of D-440 where
+// the map's data name a creature for it — and the attackers' icons of that row. The relation is the
+// requirement; the lair, with its record, is written out. Catches a facts line of „Co daje” that differs from
+// the one of „Postęp”, the record left out of „Co daje”, and the icons left out.
+test("every row of „Co daje” holds the facts and the icons of the row of its map in „Postęp”, the record of the lair included", () => {
+  // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
+  // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
+  const open = input({
+    solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"],
+    recordOf: () => 24,
+  });
+  const postep = catalogLines(open).regions.flatMap((region) => region.rows);
+  const rows = catalogLines({ ...open, view: "coDaje" }).groups.flatMap(
+    (group) => group.rows,
+  );
+  assert.ok(rows.length > 5, "a map stands under each resource it holds");
+  for (const row of rows) {
+    const same = rowOf(postep, row.id);
+    assert.deepEqual(row.facts, same.facts, row.id);
+    assert.deepEqual(row.icons, same.icons, row.id);
+    assert.equal(row.name, same.name, row.id);
+    assert.equal(row.solved, same.solved, row.id);
+  }
+  const lairs = rows.filter((row) => row.id === "forestLair");
+  assert.ok(lairs.length > 0, "the lair holds a resource");
+  for (const lair of lairs)
+    assert.deepEqual(lair.facts, [
+      ...lairRow.facts,
+      { text: "niedźwiedź: 24 z 70", warning: false, role: "text" },
+    ]);
+});
+
 // D-325: the search finds the open maps whose name or whose resource's name holds the text, ignoring
 // case, trimmed, and folds no Polish letter: „glebiej” does not find „głębiej”, „GŁĘBIEJ” does. An empty
 // text finds all. Catches a search that folds Polish letters, one that does not trim, and one that
 // finds a closed map.
 test("the search finds open maps by name or resource, ignoring case, trimmed, folding no Polish letter", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   const solved = ["forestEdge", "forest"];
   const none = catalogLines(input({ solvedMaps: solved, query: "glebiej" }));
   assert.deepEqual(none.regions, []);
@@ -380,8 +347,9 @@ test("the search finds open maps by name or resource, ignoring case, trimmed, fo
   );
   assert.equal(found.none, null);
   assert.deepEqual(
-    found.regions[0].rows.map((row) => row.id),
-    ["forestDeep"],
+    found.regions.map((region) => region.rows.map((row) => row.id)),
+    [["forestDeep"]],
+    "a region the search finds no map in does not stand, Zbocze and Pustkowie with their empty places too",
   );
   const all = catalogLines(input({ solvedMaps: [], query: "   " }));
   assert.deepEqual(all.regions[0].rows, [edgeRow]);
@@ -389,10 +357,12 @@ test("the search finds open maps by name or resource, ignoring case, trimmed, fo
 });
 
 // D-325: the search finds a map by the name of its resource, and „Co daje” keeps only a group whose
-// resource's name holds the text. Catches a group that lists maps whose name does not hold the text
-// and whose resource name is another.
-test("the search by a resource's name keeps that resource's group and no other", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+// resource's name holds the text, with every map of that group; a map found by its own name stands in each
+// group of its resources, and a group left with no row does not stand. Catches a group that lists maps whose
+// name does not hold the text and whose resource name is another, a map found by its name that stands in one
+// group alone, and a group left standing with no row.
+test("the search by a resource's name keeps that resource's group and no other, and the search by a map's name keeps the map in each of its groups", () => {
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   const result = catalogLines(
     input({ view: "coDaje", solvedMaps: [], query: "jagoda" }),
   );
@@ -400,31 +370,29 @@ test("the search by a resource's name keeps that resource's group and no other",
     result.groups.map((group) => [group.name, group.rows.map((row) => row.id)]),
     [["jagoda", ["forestEdge"]]],
   );
+  const byName = catalogLines(
+    input({ view: "coDaje", solvedMaps: [], query: "skraj" }),
+  );
+  assert.deepEqual(
+    byName.groups.map((group) => [group.name, group.rows.map((row) => row.id)]),
+    [
+      ["patyk", ["forestEdge"]],
+      ["jagoda", ["forestEdge"]],
+    ],
+  );
   const none = catalogLines(input({ view: "coDaje", query: "xyz" }));
   assert.deepEqual(none.groups, []);
   assert.equal(none.none, "Nic nie pasuje do „xyz”.");
 });
 
 // D-325: „Postęp” gives per region the open maps and one empty place with no name for each map not
-// yet opened, none while a search is typed. Catches empty places counted from the open maps, or shown
-// during a search.
+// yet opened, none while a search is typed, and while a search is typed a region it finds no map in does
+// not stand. Catches empty places counted from the open maps, or shown during a search, and a region
+// with no found map left standing.
 test("„Postęp” gives an empty place for each map not yet opened, and none while a search is typed", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy"
-  const result = catalogLines(input({ view: "postep", solvedMaps: [] }));
-  assert.equal(result.counter, "0 rozwiązanych z 1 poznanej");
-  assert.deepEqual(result.regions, [
-    {
-      region: "Las",
-      header: "Las · 0 z 15",
-      count: "· 0 z 15",
-      rows: [edgeRow],
-      empty: 14,
-    },
-  ]);
-  const searched = catalogLines(
-    input({ view: "postep", solvedMaps: [], query: "skraj" }),
-  );
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
+  // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
+  const searched = catalogLines(input({ solvedMaps: [], query: "skraj" }));
   assert.deepEqual(searched.regions, [
     {
       region: "Las",
@@ -567,22 +535,19 @@ test("„Postęp” shows the three walls in their regions, each right after its
   );
 });
 
-// D-325: a region with no map shown stands nowhere, and the picked map's row alone is marked as picked.
-// Catches a region with nothing open drawn as a header, and the mark given to every row.
-test("a region with no shown map stands nowhere, and only the picked row is marked", () => {
-  // decision: D-325 "The catalog groups the maps by their region, each region with a header and a counter of its solved maps over all its maps in the game's data"
+// D-325: a region of the list given that holds no map in the data stands nowhere, with no heading over
+// nothing, while the regions that hold maps stand whether they hold an open map or not. Catches a heading
+// drawn over a region that has no map at all.
+test("a region that holds no map in the data stands nowhere", () => {
+  // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   const result = catalogLinesOf(
     MAPS,
     ["Las", "Inne"],
-    input({ view: "postep", solvedMaps: ["forestEdge"], selected: "forest" }),
+    input({ solvedMaps: ["forestEdge"] }),
   );
-  assert.equal(result.regions.length, 1);
   assert.deepEqual(
-    result.regions[0].rows.map((row) => [row.id, row.selected]),
-    [
-      ["forestEdge", false],
-      ["forest", true],
-    ],
+    result.regions.map((region) => region.region),
+    ["Las"],
   );
 });
 
@@ -640,7 +605,7 @@ test("the record is asked for only the map whose data name a creature for it, an
     return 24;
   };
   const result = catalogLines({ ...open, recordOf: everywhere });
-  const rows = [...result.regions[0].rows, ...result.regions[0].solved.rows];
+  const rows = result.regions[0].rows;
   assert.deepEqual(asked, ["forestLair"]);
   assert.deepEqual(
     rows
@@ -662,37 +627,23 @@ test("the record is asked for only the map whose data name a creature for it, an
   );
 });
 
-// D-325: the counters decline by their number, as the counters of the screen Wiedza do (D-416): the open
-// maps are „1 poznana”, „2 poznane”, „5 poznanych”, and after „z” the genitive, „z 1 poznanej”. The cases
-// give one to ten open maps; the rule for 12 and 22 is the shared one, tested in counted-name.test.mjs.
-// Catches a „1 poznanych” and a „z 1 poznanych”.
-test("the counters of „Dokąd” and „Postęp” decline the open maps and the solved ones by their number", () => {
+// D-325: the counter of „Postęp” declines by its number, as the counters of the screen Wiedza do (D-416): the
+// open maps are „z 1 poznanej”, „z 2 poznanych”, and the solved ones „1 rozwiązana”, „2 rozwiązane”,
+// „5 rozwiązanych”. The cases give one to ten open maps; the rule for 12 and 22 is the shared one, tested in
+// counted-name.test.mjs. Catches a „z 1 poznanych” and a „1 rozwiązanych”.
+test("the counter of „Postęp” declines the open maps and the solved ones by their number", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
+  // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
   const cases = [
-    [[], "1 poznana · 0 rozwiązanych", "0 rozwiązanych z 1 poznanej"],
-    [["forestEdge"], "2 poznane · 1 rozwiązana", "1 rozwiązana z 2 poznanych"],
-    [
-      ["forestEdge", "forest"],
-      "4 poznane · 2 rozwiązane",
-      "2 rozwiązane z 4 poznanych",
-    ],
-    [
-      ["forestEdge", "forest", "forestDeep"],
-      "7 poznanych · 3 rozwiązane",
-      "3 rozwiązane z 7 poznanych",
-    ],
+    [[], "0 rozwiązanych z 1 poznanej"],
+    [["forestEdge"], "1 rozwiązana z 2 poznanych"],
+    [["forestEdge", "forest"], "2 rozwiązane z 4 poznanych"],
+    [["forestEdge", "forest", "forestDeep"], "3 rozwiązane z 7 poznanych"],
     [
       ["forestEdge", "forest", "forestDeep", "forestPack"],
-      "10 poznanych · 4 rozwiązane",
       "4 rozwiązane z 10 poznanych",
     ],
   ];
-  for (const [solvedMaps, dokad, postep] of cases) {
-    assert.equal(catalogLines(input({ solvedMaps })).counter, dokad);
-    assert.equal(
-      catalogLines(input({ solvedMaps, view: "postep" })).counter,
-      postep,
-    );
-  }
+  for (const [solvedMaps, postep] of cases)
+    assert.equal(catalogLines(input({ solvedMaps })).counter, postep);
 });

@@ -1582,7 +1582,7 @@ test("the explanation of the plaque closes at a change of tab and at a leaving o
 // D-245).
 test("a running earning loop shows its line with „Zatrzymaj”, which asks the page to stop that character; a stopped earning loop shows „W obozie” with its line under it", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-244 "A running earning loop shows on the card and the screen of its character, and at that character in the section „Kto idzie” of the card of a map, as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
+  // decision: D-244 "A running earning loop shows on the card and the screen of its character as one line in the role `text`, „Pętla: {mapa} · przejście {n} · minuta {m} · domknięte {k}”, with the button „Zatrzymaj”"
   // decision: D-245 "„Zatrzymaj” is a destructive button that acts at once on the click: the items carried in the map run going on are lost, its loot stays out of the chest, the practice D-189 gives enters the character skills, and the character returns to its ordinary state"
   // decision: D-245 "On the character's card and screen, until the next send or start of that character and after a load of the saved game state too, stands in the role `text-secondary` „Pętla zatrzymana · wprawa: {umiejętność} +{n}, …”, or „Pętla zatrzymana” where the earning loop gathered no practice"
   await withPage(async (page) => {
@@ -2696,13 +2696,13 @@ test("the picture band follows the manual map run and the earning loops, and „
 
 // --- what the screen does not do -------------------------------------------------------------
 
-// Catches a control of sending left on Siedziba (D-330): the list „Program:”, „Wejdź”, „Puść w pętlę”,
+// Catches a control of sending left on Siedziba (D-330): the list „Program”, „Wejdź”, „Puść w pętlę”,
 // a way to the maps that is not the main link „Wybierz mapę →” of the card of a character in the camp
 // (which opens the screen Mapy with no map and no character picked), and a link other than the names of
 // the cards and the foot of the cards of the characters in the camp.
 test("the way to the maps on the screen is „Wybierz mapę →” on the card of a character in the camp, and nothing on it sends a character", async () => {
-  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the row of the map and „Wejdź” follow it."
-  // decision: D-53 "The player sends a character to a game map from the card of the map on the screen Mapy, and „Zakończ” returns to the screen Postać of that character"
+  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the circle of the map on the screen Mapy and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map follow it."
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character"
   await withPage(async (page) => {
     const state = { ...reported(), loops: { 2: LOOP } };
     await mount(page, propsOf(state));

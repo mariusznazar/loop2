@@ -27,15 +27,15 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
   };
 }
 
-/** One row's „Program:” list (D-170): the positions and the value shown. */
+/** The list „Program” of the card „Wyślij na wyprawę” (D-170): the positions and the value shown. */
 export type ProgramPositions = {
   options: (readonly [value: string, text: string])[];
   value: string;
 };
 
 /**
- * The positions of a row's program list, the names of `programs` in list order with the program's
- * number as the value, and the value of the program the row shows. Pure.
+ * The positions of the card's list „Program”, the names of `programs` in list order with the program's
+ * number as the value, and the value of the program the list shows. Pure.
  */
 export function programPositions(
   programs: readonly SavedProgram[],
@@ -66,33 +66,6 @@ function nextReturnPhrase(minutes: number): string {
 /** The label of a character's generation number: „pokolenie {n}” from 2 up, nothing at 1. Pure. */
 export function generationLabel(generation: number): string | null {
   return generation >= 2 ? `pokolenie ${generation}` : null;
-}
-
-/** The resurrection line of the team: its text, and whether it stands in `danger`. */
-export type ResurrectionLine = {
-  text: string;
-  danger: boolean;
-};
-
-/**
- * The resurrection line that stands at each character, from the team's one resurrection at the real
- * moment `nowMs` (D-217): „Wskrzeszenie drużyny: użycia {u} z {c}” with the count from the balance
- * data, and once a use is spent „, następne za {g} godz. {m} min czasu realnego” (below an hour
- * „, następne za {m} min czasu realnego”). At zero uses the line stands in `danger` and ends with the
- * warning about the practice and the bought ranks. The time left is rounded up to whole minutes
- * first, then divided into hours and minutes, so the line never promises sooner than the real time.
- * A clock set back gives more time left. Pure.
- */
-export function resurrectionLine(team: Team, nowMs: number): ResurrectionLine {
-  const { usesLeft, nextReturnMs } = resurrectionAt(team, nowMs);
-  const stock = `Wskrzeszenie drużyny: użycia ${usesLeft} z ${BALANCE.resurrectionUses}`;
-  if (nextReturnMs === null) return { text: stock, danger: false };
-  const next = nextReturnPhrase(minutesToNextReturn(nextReturnMs, nowMs));
-  if (usesLeft > 0) return { text: `${stock}, ${next}`, danger: false };
-  return {
-    text: `${stock}, ${next} — śmierć zabierze wprawę i wykupione stopnie`,
-    danger: true,
-  };
 }
 
 /** The line of a character in an earning loop (D-244): the map, the run, its minute, runs completed. Pure. */
@@ -130,8 +103,9 @@ export type ResurrectionPlaque = {
 /**
  * The plaque of the resurrection at the real moment `nowMs` (D-217): „♥ Wskrzeszenia {u} z {c}” with the
  * count from the balance data, in `danger` at zero uses alone. Its explanation is the sentence on what a
- * character's death keeps, then the time to the next return while the stock is not full (the same minutes
- * as in `resurrectionLine`, capitalised), then the sentence of what a death takes at zero uses alone. Pure.
+ * character's death keeps, then the time to the next return while the stock is not full, rounded up to a
+ * whole minute before the split into hours and minutes, then the sentence of what a death takes at zero
+ * uses alone. Pure.
  */
 export function resurrectionPlaque(
   team: Team,

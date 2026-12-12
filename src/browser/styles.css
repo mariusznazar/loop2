@@ -6,14 +6,14 @@
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
- * part with a stylesheet of its own: the columns of the screens Programy, Mapy and Wiedza with their
- * @media, one selector list of three screens; the sentence `trip-warning`, which the screens
+ * part with a stylesheet of its own: the columns of the screens Programy and Wiedza with their
+ * @media, one selector list of two screens; the sentence `trip-warning`, which the screens
  * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the scene and of
  * the picture band of Siedziba, with the keyframes `scene-frames`. The rules of the credits that name the
  * login card and Siedziba belong to the part credits.css.
  * The rules of each other screen and part stand in the stylesheet of that screen or part, which the
  * page links after this one; Programy, Mapy and Wiedza have a stylesheet of their own too, and the
- * rules they share that stand here are named above. It reads each value of appearance from the design
+ * rules Programy and Wiedza share that stand here are named above. It reads each value of appearance from the design
  * tokens of tokens.css by var(--…) (guidelines/styleguide-browser-view.md).
  * Layout values D-43 leaves out stand here: line-height, the @media threshold, widths and heights, and
  * the sizes of the columns of the layout grid. The rules of the phone layout stand in blocks
@@ -232,9 +232,9 @@ header .failure-line {
 /*
  * A screen of the game (D-280, D-282): a grid whose columns are areas of their own, each a block on
  * `panel` with text in `text`, so a narrower layout places them one under the other. Programy has
- * two, the list of programs and the program panel, with the list the narrower, and Mapy and Wiedza have two
- * of the same widths, the list of maps and the card of the map picked, and the Understanding and the
- * skill trees; Siedziba holds the
+ * two, the list of programs and the program panel, with the list the narrower, and Wiedza has two of the
+ * same widths, the Understanding and the skill trees; Mapy stands in one column of its own
+ * (maps-screen.css); Siedziba holds the
  * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
  * map run holds its header over a grid of three areas of its own, below. The screens that do not show
  * are hidden with `[hidden]`.
@@ -248,21 +248,19 @@ header .failure-line {
   isolation: isolate;
 }
 
-/* The columns of Programy, Mapy and Wiedza, one selector list of three screens, stand here by the exception of D-421. */
+/* The columns of Programy and Wiedza, one selector list of two screens, stand here by the exception of D-421. */
 .screen.programs-screen,
-.screen.maps-screen,
 .screen.knowledge-areas {
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
 }
 
 /*
- * The phone layout of Programy, Mapy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
- * areas of the three screens stand in one column, one under the other in the order of the document, the
+ * The phone layout of Programy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
+ * areas of the two screens stand in one column, one under the other in the order of the document, the
  * order of the computer layout from the left to the right.
  */
 @media (width < 1280px) {
   .screen.programs-screen,
-  .screen.maps-screen,
   .screen.knowledge-areas {
     grid-template-columns: 1fr;
   }
@@ -458,8 +456,8 @@ header .failure-line {
 
 /*
  * The main look, of the button that sends its form, recognised by its type, one on a form, and of
- * the button of the kind `main`, which sends no form (D-274, „Wejdź” at a character in the card of a
- * map): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
+ * the button of the kind `main`, which sends no form (D-274, „Wejdź jako {imię} →” of the card „Wyślij
+ * na wyprawę”): filled with `accent`, its text in `on-accent` at the emphasis weight. Under the pointer its
  * fill stays, since `on-accent` on `highlight` would hardly be read, and its text is underlined;
  * pressed, it draws besides a frame inside the fill in the colour of its text (D-279), with no
  * `outline`, which is the ring of focus alone. While it waits or is disabled it looks as every
@@ -1052,6 +1050,118 @@ a.button {
 }
 
 /*
+ * The pick cell in the look of a tile (D-44, D-329), which a screen asks for with the prop `tile` and
+ * gives the picture and the line as parts of its own (D-395): a row of the picture, a column of the name
+ * over the line, and at the right the round mark of the pick. It stands on the background `highlight`
+ * always, as a thing set apart on its card, framed in `control-border` as a thing that is clicked, and
+ * under the pointer keeps both (D-40): the background is the fill the place gives a cell
+ * (`--pick-cell-fill`), here `highlight`, so the pointer's rule and the rule of a greyed cell, which
+ * both give a cell its fill, give the tile the same. The row is as wide as its column and does not wrap;
+ * the column shrinks below its longest word (`min-width: 0`) and the name, with the break of the cell
+ * (`overflow-wrap: break-word`), and the line break in their row and are never cut (styleguide rule "A
+ * name typed by the player breaks in its row"). The name is in `text-strong` at the emphasis weight, the
+ * line in `text-secondary` at the size of a detail. The phone layout holds the touch target by the rule
+ * every `.button` and `.button.pick-cell` hold in the block `@media (width < 1280px)` below, the tile
+ * being higher than it by its padding and its picture. Its corners are those of the card of a
+ * character, 8 px as the mockup draws them.
+ */
+.button.pick-cell.pick-tile {
+  --pick-cell-fill: var(--highlight);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-m);
+  width: 100%;
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-character-card);
+  color: var(--text-strong);
+}
+
+.pick-cell-picture {
+  flex: none;
+}
+
+.pick-cell-tile-text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.button.pick-cell.pick-tile .pick-cell-name {
+  display: block;
+  font-weight: var(--font-weight-emphasis);
+}
+
+.pick-cell-line {
+  display: block;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+/*
+ * The round mark of the pick (D-329): a ring in `control-border`, the mark of a thing that is clicked,
+ * and in it, while the tile is chosen, the dot of the chosen option in `accent` (D-499). The size and
+ * the frame are the mockup's, from the file of tokens; the dot fills about two thirds of the ring's
+ * inside, as the mockup's gradient does.
+ */
+.pick-cell-mark {
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--character-mark-size);
+  height: var(--character-mark-size);
+  border-width: var(--character-mark-frame-width);
+  border-style: solid;
+  border-color: var(--control-border);
+  border-radius: 50%;
+}
+
+.pick-cell-mark-dot {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/*
+ * The picked tile (D-329): its frame in `selected` drawn twice as wide by a second line inside it, as the
+ * mockup of the screen Mapy draws the picked tile (`.whoc.sel`), so the content of the tile does not move.
+ */
+.button.pick-cell.pick-tile.selected:not(.greyed) {
+  box-shadow: inset 0 0 0 var(--frame-width) var(--selected);
+}
+
+/*
+ * A tile that takes no pick (D-505) is dimmed by its roles, with no opacity, which would take its line
+ * in `text-secondary` below 4.5:1 (D-42): its name, its line — every part of the line the screen
+ * colours too, `danger` at no resurrection among them — and its frame, the ring of its mark with it, in
+ * `text-disabled`, and its picture darkened to the brightness of the token. It keeps the background
+ * `highlight` every tile has, and a solid frame, which it takes in place of the dashed frame of a
+ * greyed cell of the rule panel, in `text-disabled` also where it is chosen, so that it never reads as
+ * the one picked.
+ */
+.button.pick-cell.pick-tile.greyed,
+.button.pick-cell.pick-tile.greyed.selected {
+  color: var(--text-disabled);
+  border-style: solid;
+  border-color: var(--text-disabled);
+}
+
+.button.pick-cell.pick-tile.greyed .pick-cell-line,
+.button.pick-cell.pick-tile.greyed .pick-cell-line * {
+  color: var(--text-disabled);
+}
+
+.button.pick-cell.pick-tile.greyed .pick-cell-picture {
+  filter: brightness(var(--character-tile-picture-dim));
+}
+
+.button.pick-cell.pick-tile.greyed .pick-cell-mark {
+  border-color: var(--text-disabled);
+}
+
+/*
  * The variants of size a place gives a button or a select list, as classes the screen asks the shared
  * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
  * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
@@ -1457,6 +1567,7 @@ a.button {
 
   /* The things set apart on their card keep their standing `highlight` under a sticky hover (D-40). */
   .button.tile:hover:not(:disabled),
+  .button.pick-cell.pick-tile:hover:not(:disabled),
   .button.item-tile:hover:not(:disabled),
   .button.explain:hover:not(:disabled) {
     background: var(--highlight);

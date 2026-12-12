@@ -160,9 +160,9 @@ test("a hint counts as shown once it stands on the screen, once for each, and no
 });
 
 // Breaks: a control under the frame's box left in reach, one before the frame in the page included,
-// as the lines above the list „Program:” stand before hint 1 laid upward over them; a control in
-// another area where no screen holds both taken out of reach; the frame's own close button out of
-// reach, which the player could not press; reach not given back when the frame goes.
+// as the tiles above the list „Program” of the card stand before hint 1 laid upward over them; a
+// control in another area where no screen holds both taken out of reach; the frame's own close button
+// out of reach, which the player could not press; reach not given back when the frame goes.
 test("while the frame stands, only the controls of its area under its box, one before it in the page included, are out of reach, its own close button is not, and reach comes back when it goes", async () => {
   // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
   await withPage(async ({ document, window }) => {

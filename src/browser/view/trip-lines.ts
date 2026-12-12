@@ -16,8 +16,8 @@ export function tripWarning(
 }
 
 /**
- * The line above „Wejdź” at a character (D-329): what the send takes from the team's chest, from the
- * function the send takes through, „Wejdzie: patyk 6, jagoda 4”, or „Wejdzie: nic” when it takes
+ * The line „Wejdzie: …” above „Wejdź jako {imię} →” in the card (D-329): what the send takes from the
+ * team's chest, from the function the send takes through, „Wejdzie: patyk 6, jagoda 4”, or „Wejdzie: nic” when it takes
  * none. Every map takes from the chest, a solved one included (D-189). Pure.
  */
 export function entersLine(
@@ -31,8 +31,9 @@ export function entersLine(
 }
 
 /**
- * The line above „Wejdź” at a character (D-329): whether its completion of the map of the card would
- * still pay it practice, by whether it has completed that map itself (D-489). Pure.
+ * The line of the practice under „Wejdź jako {imię} →” in the card (D-329): whether the completion of
+ * the map of the page would still pay the picked character practice, by whether it has completed that
+ * map itself (D-489). Pure.
  */
 export function mapPracticeLine(completed: boolean): string {
   return completed

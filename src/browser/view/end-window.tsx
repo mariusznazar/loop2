@@ -44,7 +44,7 @@ export type EndWindowControls = {
   restart(): void;
   /** „Zakończ”: the map run ends and the screen goes where the „Zakończ” of the header goes. */
   end(): void;
-  /** „Otwarte: {mapa} →”: ends the map run as „Zakończ” does and opens the card of the map named. */
+  /** „Otwarte: {mapa} →”: ends the map run as „Zakończ” does and opens the page of the map named. */
   openMap(mapId: MapId): void;
 };
 

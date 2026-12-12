@@ -128,7 +128,7 @@ const keysOf = (storage) => [...storage.held.keys()].sort();
 // Catches a count that is not stored, one stored for another character, and one taken from the state the
 // cache was opened with where the judging read another.
 test("a judging is stored with the count of its character in the game state it read, and with 0 for a character that state lacks", () => {
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage, game({ ala: 0, bob: 0 }));
   cache.remember(ALA, record(), game({ ala: 3, bob: 9 }));
@@ -154,7 +154,7 @@ test("a judging is stored with the count of its character in the game state it r
 // Catches a judging that stands after a change of the gear, one that stands for a count below as well as
 // above the stored one, and a read that removes the value.
 test("a judging stands only while the character's count in the state at hand equals the stored one, and the value stays in the storage", () => {
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage);
   cache.remember(ALA, record(7), game({ ala: 2 }));
@@ -173,7 +173,7 @@ test("a judging stands only while the character's count in the state at hand equ
 // Catches an erasure of the judgings of one map alone, and one that reaches another character.
 test("a change of the gear of a character takes its judgings on every map and no other character's", () => {
   // decision: D-440 "A change of a character's gear that the player makes on the screen Postać erases every judging remembered for that character, on every map;"
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   const cache = open(storage);
   const triples = [
@@ -196,7 +196,7 @@ test("a change of the gear of a character takes its judgings on every map and no
 });
 
 test("a cache opened anew on the same storage reads a judging at the same count, and none at another", () => {
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const storage = mapStorage();
   open(storage, game({ ala: 5 })).remember(ALA, record(9));
   assert.deepEqual(open(storage, game({ ala: 5 })).read(ALA), record(9));
@@ -216,7 +216,7 @@ test("a judging of a character the state at hand does not hold reads as none", (
 
 // Catches a count the page keeps for a refused write that is not compared.
 test("a judging kept for the open page after a refused write is read against the count too", () => {
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   const cache = open(refusingStorage());
   cache.remember(ALA, record(6), game({ ala: 2 }));
   assert.deepEqual(cache.read(ALA, game({ ala: 2 })), record(6));
@@ -352,13 +352,13 @@ function gameOfEntry() {
 }
 
 const markOfWho = (root) =>
-  root.querySelector(".maps-who-program .maps-who-mark")?.textContent ?? null;
+  root.querySelector(".send-card-program .maps-who-mark")?.textContent ?? null;
 
 // Catches an entry that stores the judging with the count of the state the cache was opened with, one that
 // reads the mark against that state, and one whose mark stands after the player took the stick off.
 test("the entry stores a judging with the count of the state it read, and the mark of it goes out with a change of the gear the player makes and stands again at the next judging", async () => {
   // decision: D-440 "A change of a character's gear that the player makes on the screen Postać erases every judging remembered for that character, on every map;"
-  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program:” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
+  // decision: D-463 "The value of a remembered judging holds this one count of its character in the game state the judging read (D-441), and the judging stands beside the list „Program” only while that count equals the count the game state gives its character, so that each such act of the player erases every judging remembered for that character, on every map (D-440)."
   await withPage(async (page) => {
     const opened = gameOfEntry();
     const storage = mapStorage();
@@ -383,7 +383,7 @@ test("the entry stores a judging with the count of the state it read, and the ma
     assert.equal(markOfWho(page.root), null, "no judging yet");
     const judge = async () => {
       const before = store.acts.length;
-      await press(page.root.querySelector(".maps-who-judge button"));
+      await press(page.root.querySelector(".send-card-judge button"));
       await inAct(async () => {
         for (let r = 0; r < 800 && store.acts.length === before; r += 1)
           await new Promise((resolve) => setTimeout(resolve, 5));

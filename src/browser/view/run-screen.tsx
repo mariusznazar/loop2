@@ -72,7 +72,7 @@ const NO_WINDOW: RunScreenReading = {
  * „Zapisać, odrzucić, wrócić?” and the acts of the end-of-run window the screen does not carry out
  * itself. `openWindow` and `closeWindow` change the state of the screen Przejście, which the screen
  * reads to show or take away the window; `openMap` ends the map run
- * as `end` does and opens the card of the map named, asking the question where the copy holds
+ * as `end` does and opens the page of the map named, asking the question where the copy holds
  * unsaved changes (D-173, D-53).
  */
 export type RunScreenControls = RunHeaderControls &

@@ -5,14 +5,14 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   attackerLines,
-  cardHeading,
   capLines,
-  demandRows,
+  goalBars,
   goalSentence,
   holdRow,
   resourceLines,
   sendMaps,
   solvingSentence,
+  stateTag,
   terrainRows,
 } from "../../dist/browser/view/map-lines.js";
 
@@ -27,27 +27,22 @@ const {
   slope,
 } = MAPS;
 
-/** A row of a table of the card, with no note and no icon unless given. */
-const row = (label, value, note = null, icons = []) => ({
-  label,
-  value,
-  note,
-  icons,
-});
+/** A row of the table „Teren”, with no note unless given. */
+const row = (label, value, note = null) => ({ label, value, note });
 
 test("importing the map lines touches no DOM: Node has no document and the import succeeded", () => {
   assert.equal(typeof globalThis.document, "undefined");
   assert.equal(typeof sendMaps, "function");
 });
 
-// D-327: the short sentence under the heading of the card is written by hand in each map's data, and it
+// D-327: the short sentence of „Cel” is written by hand in each map's data, and it
 // gives the hours of the streak and the attacks to beat of the map's own solving condition: 480 minutes are
 // eight hours, 540 nine and 600 ten; Las — głębiej asks two beaten attacks of the wolf, Las — wataha six and
 // Las — matecznik one of the bear. The beaten attacks of Las — jar are a free number of its data (D-449), so
 // its sentence is read from its data. Catches a sentence taken from another map, and the long solving text
 // in its place.
 test("the short sentence of each map's demand comes from its data and gives the hours and the attacks of its condition", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data"
   assert.deepEqual(
     [
       "forestEdge",
@@ -70,8 +65,8 @@ test("the short sentence of each map's demand comes from its data and gives the 
   );
 });
 
-test("the condition sentence is the solving text of the map's data alone, since the heading of the card names the map", () => {
-  // decision: D-133 "The card of each open map shows the sentence of its solving condition from the map's data"
+test("the condition sentence is the solving text of the map's data alone, since the page names the map at its top", () => {
+  // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”, under the bars of its requirements (D-327), as „480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu”."
   assert.equal(
     solvingSentence("forest"),
     "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
@@ -81,7 +76,7 @@ test("the condition sentence is the solving text of the map's data alone, since 
 test("the list of maps hides maps until their prerequisites are solved; the editor keeps its full map list", () => {
   // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
-  // decision: D-149 "A map whose opening map is still unsolved is absent from the screen Mapy, and from the opening map’s first completion it stands there with its card for every character"
+  // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   // The data's order of D-466 for all 29 maps of the data, the rungs of D-464 and D-465 included.
   assert.deepEqual(sendMaps(), [
@@ -223,57 +218,67 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   );
 });
 
-// D-327: the heading names the map, gives the tag of its state — „rozwiązana” once it is solved,
-// „otwarta” before — and says „odsłania ją” with the opener's name from the data at a map another map
-// opens. Catches a heading that drops the tag or the opener, a tag the wrong way round, or the opener's
-// name taken from the wrong map.
-test("the heading names the map, with the tag of its state and the opener's name from the data", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  const open = { text: "otwarta", solved: false };
-  const done = { text: "rozwiązana", solved: true };
-  assert.deepEqual(cardHeading(forestEdge, false), {
-    name: "Skraj lasu",
-    state: open,
-    openedBy: null,
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forest, false), {
-    name: "Las",
-    state: open,
-    openedBy: "odsłania ją Skraj lasu",
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forest, true), {
-    name: "Las",
-    state: done,
-    openedBy: "odsłania ją Skraj lasu",
-    icons: [],
-  });
-  assert.deepEqual(cardHeading(forestDeep, true), {
-    name: "Las — głębiej",
-    state: done,
-    openedBy: "odsłania ją Las",
-    icons: ["wolf-head"],
-  });
+// D-327: beside the name of the map stands the tag of its state, „✓ rozwiązana” in `positive` once the map is
+// solved and „● czeka” in `accent` before. Catches the two tags swapped, a tag in the other role (the
+// violation the entry names is „czeka” in `positive`), and the tick or the dot left out.
+test("the tag of the page is „✓ rozwiązana” in positive once the map is solved and „● czeka” in accent before", () => {
+  // decision: D-327 "The page of a map opens with the picture of the map's region (D-272), on which stand the name of the map at the size of the title of a screen, beside it the tag of its state, „✓ rozwiązana” in `positive` once solved and „● czeka” in `accent` before, and under it the name of the region."
+  assert.deepEqual(stateTag(true), { text: "✓ rozwiązana", role: "positive" });
+  assert.deepEqual(stateTag(false), { text: "● czeka", role: "accent" });
 });
 
-// D-327: beside the name and the tag of the state the heading holds the small icon of each creature that
-// attacks on the map, and a map without an attacker has none there. Catches an icon left out of the
-// heading, the icon of the wrong creature, and an icon given to a map without an attacker.
-test("the heading gives the icon of each creature that attacks on the map, and none on a map without an attacker", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  assert.deepEqual(cardHeading(forestDeep, false).icons, ["wolf-head"]);
-  assert.deepEqual(cardHeading(forestLair, true).icons, ["bear-head"]);
-  assert.deepEqual(cardHeading(forest, false).icons, []);
-  assert.deepEqual(cardHeading(forestEdge, false).icons, []);
+// The bars of „Cel” (D-327, D-133): one for each requirement of the solving condition, in the order and with
+// the names of the bar in the header of a map run — „Passa”, „Pokonane napaści” and „{Przedmiot} w
+// plecaku” — with „0 / {required}”, the streak in hours, or in minutes where it is not a whole number of
+// hours (480 minutes are 8 h, 540 are 9 h, and 90 stay 90 min). Zbocze asks a streak and 10 stones, Las —
+// głębiej a streak and two beaten attacks; the club and the stick are made-up here as the items of a
+// condition. Catches a streak in the wrong unit, a bar for a requirement the condition lacks or a missing
+// one, the bars out of the order of the header, and a name that differs from the header's.
+test("the bars of „Cel” give each requirement of the condition with its name and „0 / {required}”, in the order of the header", () => {
+  // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
+  const bar = (name, numbers) => ({ name, numbers });
+  assert.deepEqual(goalBars(forest), [bar("Passa", "0 / 8 h")]);
+  assert.deepEqual(goalBars(forestDeep), [
+    bar("Passa", "0 / 9 h"),
+    bar("Pokonane napaści", "0 / 2"),
+  ]);
+  assert.deepEqual(goalBars(slope), [
+    bar("Passa", "0 / 8 h"),
+    bar("Kamień w plecaku", "0 / 10"),
+  ]);
+  assert.deepEqual(goalBars({ ...forest, solving: { streak: 90 } }), [
+    bar("Passa", "0 / 90 min"),
+  ]);
+  const all = {
+    ...forest,
+    solving: {
+      streak: 540,
+      defeatedAttacks: 4,
+      backpackItem: { item: "club", count: 3 },
+    },
+  };
+  assert.deepEqual(goalBars(all), [
+    bar("Passa", "0 / 9 h"),
+    bar("Pokonane napaści", "0 / 4"),
+    bar("Tłuk w plecaku", "0 / 3"),
+  ]);
+  assert.deepEqual(
+    goalBars({
+      ...forest,
+      solving: { backpackItem: { item: "stick", count: 12 } },
+    }),
+    [bar("Patyk w plecaku", "0 / 12")],
+  );
+  assert.deepEqual(goalBars({ ...forest, solving: {} }), []);
 });
 
-// D-327: where the solving condition asks pieces of an item in the backpack, „Żąda” holds a row of them
-// with the item's icon, „{n} × {przedmiot} w plecaku”, and the sentence of the same minute under it; the
-// item's name and icon come from its data. Zbocze asks 10 stones. Catches the count given alone, with no
-// item, the sentence of the minute left out, and an icon or a name taken from another item.
-test("the card of Zbocze holds the row „10 × kamień w plecaku” with the stone's icon, and under it the sentence of the minute of the streak", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+// D-327: where the solving condition asks pieces of an item in the backpack, „Cel” holds under the bars a
+// row of them with the item's icon, „{n} × {przedmiot} w plecaku” as the styleguide writes it, and the
+// sentence of the same minute under it; the item's name and icon come from its data. Zbocze asks 10
+// stones. Catches the count given alone, with no item, the sentence of the minute left out, and an icon or a
+// name taken from another item.
+test("the page of Zbocze holds the row „10 × kamień w plecaku” with the stone's icon, and under it the sentence of the minute of the streak", () => {
+  // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
   assert.deepEqual(holdRow(slope), {
     icon: "rock",
     text: "10 × kamień w plecaku",
@@ -283,11 +288,11 @@ test("the card of Zbocze holds the row „10 × kamień w plecaku” with the st
 });
 
 // D-327: the row takes the item and the count from the map's own condition, so another item and another
-// count give another row, and a map whose condition asks no pieces has none. The club is made-up here
-// as the item of a condition: the pieces alone, with no streak, still give the row. Catches an item or a
+// count give another row, and a map whose condition asks no pieces has none. The club is made-up here as
+// the item of a condition: the pieces alone, with no streak, still give the row. Catches an item or a
 // count fixed in the code, and a row for a condition that asks none.
 test("the row of the pieces in the backpack follows the item and the count of the condition, and a condition that asks none gives no row", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data, under it a bar for each requirement of the solving condition, its track in `highlight`, with its name and „0 / {required}”, in the order and with the names of the bar in the header of a map run (D-133), the streak in hours, or in minutes where it is not a whole number of hours, the pieces of an item with the item's icon and „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”"
   const asking = (solving) => ({ ...slope, solving });
   assert.deepEqual(
     holdRow(asking({ streak: 90, backpackItem: { item: "club", count: 3 } })),
@@ -306,45 +311,11 @@ test("the row of the pieces in the backpack follows the item and the count of th
     assert.equal(holdRow(map), null, map.name);
 });
 
-// D-327: „Żąda” is a table of what the solving condition asks: the streak in hours, or in minutes where it
-// is not a whole number of hours (480 minutes are 8 h, 540 are 9 h, and 90 stay 90 min), and the attacks to beat with the icon of the creature
-// that attacks. Catches a streak in the wrong unit, a row for a requirement the condition lacks, and
-// the attacks without the creature's icon.
-test("the table „Żąda” gives the streak in hours, or in minutes where it is no whole hour, and the attacks to beat with the creature's icon", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  assert.deepEqual(demandRows(forest), [row("passa", "8 h")]);
-  assert.deepEqual(demandRows(forestDeep), [
-    row("passa", "9 h"),
-    row("do pokonania", "2", null, ["wolf-head"]),
-  ]);
-  assert.deepEqual(demandRows(forestLair), [
-    row("passa", "10 h"),
-    row("do pokonania", "1", null, ["bear-head"]),
-  ]);
-  assert.deepEqual(demandRows({ ...forest, solving: { streak: 90 } }), [
-    row("passa", "90 min"),
-  ]);
-  assert.deepEqual(demandRows(forestRavine), [
-    row("passa", "9 h"),
-    row("do pokonania", String(forestRavine.solving.defeatedAttacks), null, [
-      "fox-head",
-    ]),
-  ]);
-});
-
-// D-327: the pieces of an item in the backpack are no row of the table: Zbocze asks no attack to beat,
-// so its table holds the streak alone, and the stones stand in the row under the table. Catches the pieces
-// given a row of the table too, and an attacks row for a map that asks no beaten attack.
-test("the table „Żąda” of Zbocze holds the streak alone, the stones standing in the row under it", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  assert.deepEqual(demandRows(slope), [row("passa", "8 h")]);
-});
-
 // D-327: the grid, the entrance, the step and the minutes without fire with the temperature as their
 // note. Catches a grid with its sides swapped, the entrance word the wrong way round, a note on the step
 // the data gives, and wrong minutes without fire.
 test("the table „Teren” gives the grid, the entrance, the step and the minutes without fire", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333)."
   assert.deepEqual(terrainRows(forest), [
     row("siatka", "4 × 4"),
     row("wejście", "stałe"),
@@ -366,7 +337,7 @@ test("the table „Teren” gives the grid, the entrance, the step and the minut
 // standing apart, and a minutes row for a map that does not cool the body.
 test("a step above the usual costs more, one below costs less, the note standing apart, and a map that does not cool leaves the minutes out", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Teren” holds the grid, the entry, the step, with „— drożej niż zwykle” or „— taniej niż zwykle” beside a step other than the usual one, and the minutes without fire with the temperature of the surroundings (D-333)."
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below the body's starting temperature"
   assert.deepEqual(
@@ -384,13 +355,14 @@ test("a step above the usual costs more, one below costs less, the note standing
   ]);
 });
 
-// D-327: each resource with its name, the tiles that hold it (density times the tiles, rounded to the
-// nearest whole: 0.7 × 16 = 11.2, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, and 1 × 16 = 16 on every tile), its
-// stock and its renewal.
-// Catches a floored count, a renewal given the wrong minutes, and a resource whose line is missing.
-test("each resource gives its name, the tiles that hold it, its stock and its renewal", () => {
+// D-327: each resource with its icon from the data, its name, the tiles that hold it (density times the
+// tiles, rounded to the nearest whole: 0.7 × 16 = 11.2, 0.4 × 16 = 6.4, 0.7 × 25 = 17.5, and 1 × 16 = 16 on
+// every tile), its stock and its renewal.
+// Catches a floored count, a renewal given the wrong minutes, the icon of another resource or none, and a
+// resource whose line is missing.
+test("each resource gives its icon, name, the tiles that hold it, its stock and its renewal", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`"
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   const renews = (minutes) => ({
     text: `+1 co ${minutes} min`,
@@ -399,24 +371,28 @@ test("each resource gives its name, the tiles that hold it, its stock and its re
   assert.deepEqual(resourceLines(forest), [
     {
       id: "stick",
+      icon: "wood-stick",
       name: "patyk",
       spread: "≈ 11 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
+      icon: "berry-bush",
       name: "jagoda",
       spread: "≈ 8 z 16 kafelków · po 8",
       renewal: renews(40),
     },
     {
       id: "moss",
+      icon: "fern",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
     },
     {
       id: "fiber",
+      icon: "flax",
       name: "włókno",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: renews(60),
@@ -425,12 +401,14 @@ test("each resource gives its name, the tiles that hold it, its stock and its re
   assert.deepEqual(resourceLines(forestEdge), [
     {
       id: "stick",
+      icon: "wood-stick",
       name: "patyk",
       spread: "≈ 16 z 16 kafelków · po 12",
       renewal: renews(30),
     },
     {
       id: "berry",
+      icon: "berry-bush",
       name: "jagoda",
       spread: "≈ 16 z 16 kafelków · po 8",
       renewal: renews(40),
@@ -438,6 +416,7 @@ test("each resource gives its name, the tiles that hold it, its stock and its re
   ]);
   assert.deepEqual(resourceLines(forestDeep)[0], {
     id: "stick",
+    icon: "wood-stick",
     name: "patyk",
     spread: "≈ 18 z 25 kafelków · po 12",
     renewal: renews(30),
@@ -450,7 +429,7 @@ test("each resource gives its name, the tiles that hold it, its stock and its re
 // standing apart.
 test("a resource that does not renew says so apart, in warning, in place of its renewal", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`"
   const map = {
     ...forest,
     resources: [{ id: "moss", density: 0.4, stock: 6 }],
@@ -458,6 +437,7 @@ test("a resource that does not renew says so apart, in warning, in place of its 
   assert.deepEqual(resourceLines(map), [
     {
       id: "moss",
+      icon: "fern",
       name: "mech",
       spread: "≈ 6 z 16 kafelków · po 6",
       renewal: { text: "nie odnawia się", warning: true },
@@ -465,21 +445,52 @@ test("a resource that does not renew says so apart, in warning, in place of its 
   ]);
 });
 
-// D-327, D-142: the wolf's name, health and blow; its chance per minute, its cooldown and its mean
-// gap: 180 + 1 / 0.01 = 280 minutes. Catches a wrong creature field, a cooldown or gap left out,
-// and a mean gap that counts the chance alone.
+// D-327, D-142: the wolf's name, which the page draws in `danger` apart from the rest, its health and blow;
+// its chance per minute, its cooldown and its mean gap: 180 + 1 / 0.01 = 280 minutes. Catches a wrong creature field, a name left in the line of
+// health and blow, a cooldown or gap left out, and a mean gap that counts the chance alone.
 test("an attacker gives its icon, name, health and blow, and its chance, quiet time and mean gap", () => {
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   assert.deepEqual(attackerLines(forestDeep), [
     {
       icon: "wolf-head",
-      head: "wilk · 24 zdrowia · cios 7",
+      name: "wilk",
+      strength: "24 zdrowia · cios 7",
       odds: "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
     },
   ]);
   assert.deepEqual(attackerLines(forest), []);
+});
+
+// D-327, D-440: at the creature the map's data name for the record the line of the record stands, with its
+// number of the most health a judging took, once a judging has made one; the bear of Las — matecznik is
+// that creature, the wolf of Las — głębiej is not, and no number given means no line, before the first
+// judging. Catches the record on every attacker, a record before any judging, and the record of a map
+// that names no creature for it.
+test("the record stands at the creature the map's data name for it alone, and only once a judging made one", () => {
+  // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
+  assert.equal(attackerLines(forestLair, 24)[0].record, "niedźwiedź: 24 z 70");
+  assert.equal(attackerLines(forestLair, null)[0].record, undefined);
+  assert.equal(attackerLines(forestLair)[0].record, undefined);
+  assert.equal(attackerLines(forestDeep, 24)[0].record, undefined);
+});
+
+// D-327: a part the map lacks gives nothing: a map with no requirement gives no bar, with no attacker no
+// creature line, with no resource no resource line and with no cap and no suppressed skill no line of
+// „Odbiera”. Catches a part drawn empty, such as „Odbiera” standing with no line on a map with no cap.
+test("a part the map lacks gives nothing: no bar, no resource, no creature and no line of „Odbiera”", () => {
+  // decision: D-327 "Each number of the page comes from the map's data through the functions of D-333, and a part the map lacks stands nowhere."
+  const bare = {
+    ...forest,
+    solving: {},
+    resources: [],
+    attackers: [],
+    suppresses: [],
+  };
+  assert.deepEqual(goalBars(bare), []);
+  assert.deepEqual(resourceLines(bare), []);
+  assert.deepEqual(attackerLines(bare, 24), []);
+  assert.deepEqual(capLines(bare), []);
 });
 
 // D-327: the chance in Polish notation with at most one decimal (1.5 % with a comma, 0.0123 becomes
@@ -508,8 +519,7 @@ test("the chance is written with a decimal comma and at most one decimal, and th
 // warning role, and such a map getting a line.
 test("the entry and exit caps stand apart, each in warning; a zero cap counts; no cap and no suppressed skill give no line", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-327 "The card of a map follows the card of the predecessor game"
-  // decision: D-327 "It departs from the card of the predecessor game, beyond its words and the roles of its parts, in five things only"
+  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   assert.deepEqual(capLines(forest), []);
   assert.deepEqual(capLines({ ...forest, carryIn: 0, carryOut: 12 }), [
     { text: "wnosisz najwyżej 0", warning: true },

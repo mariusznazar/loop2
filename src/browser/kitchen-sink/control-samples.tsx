@@ -351,6 +351,45 @@ function pickCellSample(chosen: boolean, description: string | null = null) {
   };
 }
 
+/** The name and the line of the made-up tile of a character (D-329, D-217). */
+const CHARACTER_TILE_NAME = "Ala";
+const CHARACTER_TILE_LINE = "W obozie · wskrzeszenia 3 z 3";
+
+/**
+ * The pick cell in the look of a tile of a character in each state, chosen or not (D-329, D-505): the
+ * state disabled is the tile that takes no pick, dimmed by its roles with its picture darkened, and a
+ * tile that takes no pick is never the one chosen. The picture is the part a screen gives the tile, made
+ * up here as a field of the tile's size in a role, since the page takes no sprite (D-273); its name and its
+ * line are made up.
+ */
+function characterTileSample(chosen: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.pickError);
+    if (state === "empty") return reason(NOT_APPLYING.pickEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.pickLoading);
+    const greyed = state === "disabled";
+    if (greyed && chosen)
+      return reason(
+        "Nie dotyczy: postać, której nie da się wybrać, nie stoi wybrana (D-329).",
+      );
+    return (
+      <Forced state={state}>
+        <span className="sample-tile-place">
+          <ReactPickCell
+            text={CHARACTER_TILE_NAME}
+            chosen={chosen}
+            greyed={greyed}
+            tile={{
+              picture: <span className="sample-character-picture" />,
+              line: CHARACTER_TILE_LINE,
+            }}
+          />
+        </span>
+      </Forced>
+    );
+  };
+}
+
 /** Why a state does not apply to a tile of the gear, in the words of the styleguide's rule. */
 const TILE_NOT_APPLYING = {
   error: "Nie dotyczy: kafelek nie ma wpisu, który mógłby być błędny.",
@@ -573,14 +612,15 @@ function NumberFieldSample({ state }: { state: State }) {
 }
 
 /**
- * The shared controls of D-44 and the pick cell of D-288, each with the maker of its samples, and
+ * The shared controls of D-44 and the pick cell of D-288, also in the look of a tile of a character (D-329), each with the maker of its samples, and
  * beside the button the looks other kinds of it have: the main button of D-274, the one that sends
  * a form and, as the kind `main`, the one that sends none, the action of a section of D-274, and the
  * tab of D-276, which is the button selected in its group drawn as a tab, with or without its
  * counter, and the bar of tabs that scrolls sideways; after them the variants of size of the button and the select list, and the larger main
  * button on a link too; then the collapser of D-500, folded, open and with its own touch field, and
  * the switch of a setting of D-501, off and on, each disabled in its column of that state. The button of a judging, „Oceń na 12 ziarnach”
- * (D-329, D-439), an action of a section (D-274) as on the card of a map, has a row of its own: it waits for no server and still shows the loading state,
+ * (D-329, D-439), an action of a section (D-274) as in the card „Wyślij na wyprawę”, has a row of its own: it
+ * waits for no server and still shows the loading state,
  * disabled and reading „Oceniam…”; its two texts come from `judging-lines.ts`, as the screen's do.
  * The password field is the text field with its entry hidden.
  */
@@ -743,6 +783,11 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
   ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],
+  [
+    "Kafelek postaci (wyłączony: nie da się go wybrać)",
+    characterTileSample(false),
+  ],
+  ["Kafelek postaci wybrany", characterTileSample(true)],
   [
     "Kafelek z przedmiotem",
     tileSample(ITEM_TILE, false, TILE_NOT_APPLYING.emptyItem),

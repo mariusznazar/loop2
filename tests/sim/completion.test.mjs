@@ -205,7 +205,7 @@ test("the completion in the minute of a discovery leaves the state holding the d
 });
 
 test("a map solved stays solved, once, through restart, end, send and a later death", () => {
-  // decision: D-134 "From the first completion of a map by any of the player's characters, the list and the card on the screen Mapy show that map as „rozwiązana”"
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved"
   const solved = advanceMinutes(oneShort(), 1).state;
   assert.deepEqual(restart(solved).state.solvedMaps, ["forestEdge", mapId]);
   const ended = end(solved).state;

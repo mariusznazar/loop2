@@ -1,7 +1,7 @@
 // What the page does with the judgings the browser remembers (D-441, D-04, D-206, D-402, D-209): the
 // moment of the clock that each new game of the page is made at, the one reach of the browser's storage,
 // the cache that the game view opens for the game it is built with and the mark beside the list
-// „Program:” that the screen Mapy draws from it. The page is run through `startApp` on jsdom through
+// „Program” that the card „Wyślij na wyprawę” of the page of a map draws from it. The page is run through `startApp` on jsdom through
 // tests/view/page-document.mjs (D-264) with a client whose answers the case gives; the storage is the
 // window's own, which the cases seed and read through the cache module, never by its stored form. The
 // cache's own refusals are the cache test's (tests/view/judging-cache.test.mjs). Real events and the
@@ -73,9 +73,12 @@ function shown(element) {
   }
   return false;
 }
-/** What stands beside the list „Program:” of the first character, or null where nothing does. */
+/**
+ * What stands beside the list „Program” of the card „Wyślij na wyprawę”, of the picked character, or null where
+ * nothing does: the card holds the list and the mark beside it (D-329, D-440).
+ */
 const markOf = () =>
-  pageDocument().body.querySelector(".maps-who-program .maps-who-mark")
+  pageDocument().body.querySelector(".send-card-program .maps-who-mark")
     ?.textContent ?? null;
 
 /** The address of the page with a history of its own, as the page's tests build it. */

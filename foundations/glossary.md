@@ -371,3 +371,9 @@ An action of a section is a button of the middle of the three levels of a button
 A switch of a setting is a shared control of the browser view whose track fills with `accent` while the setting it turns is on, such as „Opisy”.
 
 - **Not:** the switch of a character to another program (D-174) — „switch of the program” · the switch of the login card between signing in and creating an account (D-96) — „switch of the login card” · the switch of the pace of a map run (D-130) — „switch of the pace”
+
+## page of a map
+
+The page of a map is the screen Mapy under the address of one map, standing in place of the catalog of maps, with the picture of the map's region, its name and state, the sections „Cel”, „Teren” and „Co tu jest”, and the card „Wyślij na wyprawę” (D-325, D-327, D-329).
+
+- **Not:** the document of the browser the game runs in — „page”

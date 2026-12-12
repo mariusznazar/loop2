@@ -11,6 +11,16 @@ export const REGIONS = ["Las", "Zbocze", "Pustkowie"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
+/**
+ * The picture of each region, a file of `assets/sprites/` (D-271): it stands on the strip of the region
+ * and at the top of the page of each of its maps, and the view reads it from here.
+ */
+export const REGION_PICTURES = {
+  Las: "region-las.png",
+  Zbocze: "region-zbocze.png",
+  Pustkowie: "region-pustkowie.png",
+} as const satisfies Record<RegionName, string>;
+
 export type MapResourceDef = {
   id: ResourceId;
   /** Chance that a tile holds the resource. */
@@ -67,7 +77,7 @@ export type MapDef = {
   attackers?: MapAttackerDef[];
   /** The solving condition of the map. */
   solving: SolvingDef;
-  /** The condition as a sentence without the map's name; the card of the map shows it in its part „Żąda” (D-133). */
+  /** The condition as a sentence without the map's name; the page of the map shows it in „Cel” (D-133). */
   solvingText: string;
   /**
    * The one short sentence of what the map demands, written by hand as the predecessor game writes it, with

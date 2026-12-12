@@ -340,3 +340,23 @@
 .card-sample p {
   margin: var(--space-xs) 0 0;
 }
+
+/*
+ * The samples of the pick cell in the look of a tile of a character (D-329): the box that gives the tile
+ * the width of a column of the card (a layout dimension), and the picture a screen would give it, made up
+ * here as a field of the size of the tile's picture in a role, since the page takes no sprite (D-273);
+ * the stylesheet of the tile darkens it, where the tile takes no pick, as it would darken a drawing.
+ */
+.sample-tile-place {
+  display: block;
+  width: 340px;
+  max-width: 100%;
+}
+
+.sample-character-picture {
+  display: block;
+  width: var(--character-tile-picture-size);
+  height: var(--character-tile-picture-size);
+  border-radius: var(--radius-control);
+  background-color: var(--text-label);
+}

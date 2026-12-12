@@ -1,0 +1,1379 @@
+// The strips of the regions in the tab „Krainy” of the screen Mapy (D-325, D-331, D-149, D-134, D-272)
+// on jsdom through tests/view/page-document.mjs (D-264): each region with its heading, counter and
+// bar, its strip with the picture, the dashed path and the circles of its maps, the padlock with its
+// condition, the link of a circle, the strip of padlocks and the circle the search does not find, and the
+// scrolling of a strip (D-331, D-396): where it opens, the arrows, the fades and the counter beyond the right
+// edge, which jsdom lays out by tests/view/strip-layout.mjs. The places the screen keeps are in maps-scroll.test.mjs. The
+// lines the strips draw are tested apart in strip-lines.test.mjs; this file holds what the component
+// adds. The expected values are written out by hand from the data of Las, Zbocze and Pustkowie and
+// from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
+// jsdom draws nothing; the real drawing is the browser check's (D-88).
+import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { layOutStrips } from "./strip-layout.mjs";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { RegionStrips } from "../../dist/browser/view/region-strips.js";
+
+// The first three maps of Las, which the cases solve; the rest of the data stands unsolved.
+const LAS_START = ["forestEdge", "forest", "forestDeep"];
+
+// The role of a circle's frame and icon, as the stylesheet gives it, and the dimming of the circle the
+// search does not find, as the mix of that role with `panel` at the share of the token file.
+const dimmed = (role) =>
+  `color-mix(in srgb, var(--${role}) calc(var(--dimmed-circle-share) * 100%), var(--panel))`;
+
+const all = (root, selector) => [...root.querySelectorAll(selector)];
+
+/** The page's stylesheets, as the game's page links them; jsdom reads the rules, and the look is read from them. */
+function withStylesheets({ document }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+}
+
+/** Mounts the strips in the page's body with `props`; `draw` draws them again with other props. */
+async function mount({ root }, props) {
+  const host = root.ownerDocument.createElement("div");
+  root.append(host);
+  const reactRoot = createRoot(host);
+  const draw = (next) =>
+    inAct(() =>
+      flushSync(() => reactRoot.render(createElement(RegionStrips, next))),
+    );
+  await draw(props);
+  return { host, draw };
+}
+
+/** The region of the strips whose heading is `name`. */
+function regionOf(root, name) {
+  const found = all(root, ".region").find(
+    (region) => region.querySelector(".region-name").textContent === name,
+  );
+  assert.ok(found, `no region ${name}`);
+  return found;
+}
+
+const circlesOf = (region) => all(region, ".region-circle");
+
+/** How specific a selector is, as a number the cascade compares: ids, then classes, then elements. */
+function specificity(selector) {
+  const count = (pattern) => (selector.match(pattern) ?? []).length;
+  const classes = count(/\.[\w-]+|\[[^\]]*\]|(?<!:):(?!:|not\b)[\w-]+/g);
+  const elements = count(/(^|[\s>+~(])[a-z][\w-]*/g);
+  return count(/#[\w-]+/g) * 10000 + classes * 100 + elements;
+}
+
+/** A declared value with the line breaks and the spaces a formatter puts inside brackets taken out. */
+const unbroken = (value) =>
+  value.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+
+/** The blocks of `@media` of the phone layout: a narrow window, and a narrow window of a touch screen. */
+const PHONE = ["(width < 1280px)", "(width < 1280px) and (hover: none)"];
+
+/**
+ * The value the game's stylesheets give `element` as the first of `properties` a rule holds, by the
+ * order of the cascade and the specificity of the selectors, or null. The rules are read from the
+ * sheet, since jsdom drops a declaration that holds `var()` in a shorthand from its computed style.
+ */
+function resolved(document, element, ...properties) {
+  return resolvedIn(document, [], element, ...properties);
+}
+
+/**
+ * As `resolved`, over the plain rules and the rules of the blocks of `@media` whose condition stands in
+ * `medias`, which jsdom applies to no element, so that a rule of such a block counts as the browser
+ * counts it in a window that meets the condition.
+ */
+function resolvedIn(document, medias, element, ...properties) {
+  const rules = [...document.styleSheets[0].cssRules].flatMap((rule) => {
+    if (rule.media === undefined) return [rule];
+    return medias.includes(rule.media.mediaText) ? [...rule.cssRules] : [];
+  });
+  let best = null;
+  for (const rule of rules) {
+    if (rule.selectorText === undefined) continue;
+    const matching = rule.selectorText
+      .split(/,(?![^()]*\))/)
+      .map((part) => part.trim())
+      .filter((part) => element.matches(part));
+    if (matching.length === 0) continue;
+    const weight = Math.max(...matching.map(specificity));
+    const property = properties.find(
+      (each) => rule.style.getPropertyValue(each) !== "",
+    );
+    if (property === undefined || (best !== null && weight < best.weight))
+      continue;
+    best = { weight, value: rule.style.getPropertyValue(property) };
+  }
+  return best === null ? null : unbroken(best.value);
+}
+
+/** Clicks `element` as a browser does, so that a link navigates the page's fragment. */
+function click(window, element) {
+  return inAct(() =>
+    element.dispatchEvent(
+      new window.MouseEvent("click", { bubbles: true, cancelable: true }),
+    ),
+  );
+}
+
+/** The element and every element under it. */
+const withDescendants = (element) => [
+  element,
+  ...element.querySelectorAll("*"),
+];
+
+// Breaks: a region that is left out, drawn in another order than the data's, or a name that is no
+// heading of a section; a region with no open map left out of the tab.
+test("each region of the data stands in the order of the data with its name as the heading of a section", async () => {
+  // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    await mount(page, { solvedMaps: LAS_START, layout: "computer", query: "" });
+    assert.deepEqual(
+      all(page.root, ".region-name").map((heading) => heading.textContent),
+      ["Las", "Zbocze", "Pustkowie"],
+    );
+    for (const heading of all(page.root, ".region-name")) {
+      assert.equal(heading.tagName, "H3");
+      assert.ok(heading.classList.contains("section-heading"));
+    }
+    const noMapOpen = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    assert.deepEqual(
+      all(noMapOpen.host, ".region-name").map((heading) => heading.textContent),
+      ["Las", "Zbocze", "Pustkowie"],
+      "a region none of whose maps is open stands too",
+    );
+  });
+});
+
+// Breaks: a counter that counts only the maps the player opened, or says „rozwiązanych” in the phone
+// layout, or leaves the words out in the computer layout.
+test("the counter of a region is its solved maps over all its maps of the data, with „rozwiązanych” in the computer layout alone", async () => {
+  // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const computer = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    assert.deepEqual(
+      all(computer.host, ".region-count").map((count) => count.textContent),
+      ["3 z 15 rozwiązanych", "0 z 6 rozwiązanych", "0 z 8 rozwiązanych"],
+      "Las holds twelve maps the player has not opened, and they count",
+    );
+    const phone = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "phone",
+      query: "",
+    });
+    assert.deepEqual(
+      all(phone.host, ".region-count").map((count) => count.textContent),
+      ["3 z 15", "0 z 6", "0 z 8"],
+    );
+    const count = phone.host.querySelector(".region-count");
+    assert.equal(
+      resolved(page.document, count, "color"),
+      "var(--text-secondary)",
+    );
+  });
+});
+
+// Breaks: a bar that stands only in the computer layout, one that a block of `@media` of the phone layout
+// hides, as the mockup hides it, a fill in another role than `positive`, a track in another role than
+// `highlight`, or a share that is not the solved part of all the maps.
+test("the bar of a region is the solved share in positive on a track in highlight, in both layouts", async () => {
+  // decision: D-325 "The tab „Krainy” shows each region of the game's data in the order of the data, with its name as a section heading, a counter of its solved maps over all its maps in the game's data, those not yet opened included, a bar of that share, its fill in `positive` on a track in `highlight`"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    for (const layout of ["computer", "phone"]) {
+      const { host } = await mount(page, {
+        solvedMaps: LAS_START,
+        layout,
+        query: "",
+      });
+      const bars = all(host, ".region-bar");
+      assert.equal(bars.length, 3, `a bar in each region, ${layout}`);
+      assert.deepEqual(
+        all(host, ".region-bar-fill").map((fill) => fill.style.width),
+        ["20%", "0%", "0%"],
+        "three of fifteen is a fifth of the bar; a region with nothing solved has an empty one",
+      );
+      // The phone layout is a narrow window, so the rules of its blocks of `@media` count there too.
+      const read = (element, ...properties) =>
+        resolvedIn(
+          page.document,
+          layout === "phone" ? PHONE : [],
+          element,
+          ...properties,
+        );
+      assert.equal(
+        read(bars[0], "background-color", "background"),
+        "var(--highlight)",
+      );
+      assert.equal(
+        read(
+          bars[0].querySelector(".region-bar-fill"),
+          "background-color",
+          "background",
+        ),
+        "var(--positive)",
+      );
+      assert.equal(
+        read(bars[0], "display"),
+        null,
+        `the bar is not hidden in the ${layout} layout`,
+      );
+    }
+  });
+});
+
+// Breaks: a picture that is not the file the data names, one drawn at another scale than twice its
+// pixels or stretched over the strip, one that does not repeat sideways, or one in the phone layout
+// at another size than in the computer one.
+test("the picture of a strip is the file the data names at twice its pixels, 1344 by 200, repeated sideways and centred in height, in both layouts", async () => {
+  await withPage(async (page) => {
+    withStylesheets(page);
+    for (const layout of ["computer", "phone"]) {
+      const { host } = await mount(page, {
+        solvedMaps: LAS_START,
+        layout,
+        query: "",
+      });
+      const pictures = all(host, ".region-picture");
+      assert.deepEqual(
+        pictures.map(
+          (picture) =>
+            /\/sprites\/region-[a-z]+\.png/.exec(
+              picture.style.backgroundImage,
+            )?.[0],
+        ),
+        [
+          "/sprites/region-las.png",
+          "/sprites/region-zbocze.png",
+          "/sprites/region-pustkowie.png",
+        ],
+        `the file the data names for each region, ${layout}`,
+      );
+      for (const picture of pictures) {
+        assert.equal(picture.style.backgroundSize, "1344px 200px");
+        assert.equal(
+          resolved(page.document, picture, "background-repeat"),
+          "repeat-x",
+        );
+        assert.equal(
+          resolved(page.document, picture, "background-position"),
+          "left center",
+        );
+        assert.equal(
+          resolved(page.document, picture, "image-rendering"),
+          "pixelated",
+        );
+      }
+    }
+  });
+});
+
+// Breaks: a size of the picture written for a file that has another size, so that the drawing is not
+// whole pixels twice.
+test("each picture of a region is 672 by 100 pixels, which twice is the 1344 by 200 of the strip", () => {
+  for (const name of ["las", "zbocze", "pustkowie"]) {
+    const header = readFileSync(
+      new URL(`../../assets/sprites/region-${name}.png`, import.meta.url),
+    );
+    assert.equal(header.readUInt32BE(16), 672, `the width of region-${name}`);
+    assert.equal(header.readUInt32BE(20), 100, `the height of region-${name}`);
+  }
+});
+
+// Breaks: a picture lit as much as the dark layer of an open strip leaves it or darkened more, a
+// filter that is not the token, or a path that is not dashed.
+test("the picture lies under the dark layer of its token and the path is dashed in the colour and width of its tokens", async () => {
+  // decision: D-331 "On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272)"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.equal(
+      resolved(page.document, las.querySelector(".region-picture"), "filter"),
+      "brightness(var(--realm-picture-brightness))",
+    );
+    const path = las.querySelector(".region-path");
+    assert.equal(path.tagName.toLowerCase(), "polyline");
+    assert.equal(
+      resolved(page.document, path, "stroke-dasharray"),
+      "var(--map-path-dash)",
+    );
+    assert.equal(
+      resolved(page.document, path, "stroke"),
+      "var(--map-path-colour)",
+    );
+    assert.equal(
+      resolved(page.document, path, "stroke-width"),
+      "var(--map-path-width)",
+    );
+    assert.equal(resolved(page.document, path, "fill"), "none");
+  });
+});
+
+// Breaks: circles in another order than the data's, a path that does not pass through their centres,
+// a zigzag that stays level or starts low, positions that are not those of the layout.
+test("the circles stand in the order of the data on a path through their centres, one higher and the next lower, at the positions of the layout", async () => {
+  // decision: D-331 "On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272), in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const computer = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(computer.host, "Las");
+    const circles = circlesOf(las);
+    assert.equal(circles.length, 15);
+    assert.deepEqual(
+      circles
+        .slice(0, 4)
+        .map((circle) => [circle.style.left, circle.style.top]),
+      [
+        ["80px", "72px"],
+        ["220px", "124px"],
+        ["360px", "72px"],
+        ["500px", "124px"],
+      ],
+    );
+    const svg = las.querySelector("svg");
+    assert.equal(svg.getAttribute("width"), "2120");
+    assert.equal(
+      las.querySelector(".region-path").getAttribute("points"),
+      "80,72 220,124 360,72 500,124 640,72 780,124 920,72 1060,124 1200,72 1340,124 1480,72 1620,124 1760,72 1900,124 2040,72",
+    );
+    assert.equal(las.querySelector(".region-track").style.minWidth, "2120px");
+    assert.equal(
+      regionOf(computer.host, "Zbocze")
+        .querySelector("svg")
+        .getAttribute("width"),
+      "860",
+    );
+
+    const phone = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "phone",
+      query: "",
+    });
+    const phoneLas = regionOf(phone.host, "Las");
+    assert.deepEqual(
+      circlesOf(phoneLas)
+        .slice(0, 3)
+        .map((circle) => [circle.style.left, circle.style.top]),
+      [
+        ["56px", "64.8px"],
+        ["152px", "111.6px"],
+        ["248px", "64.8px"],
+      ],
+    );
+    assert.equal(phoneLas.querySelector("svg").getAttribute("width"), "1456");
+    assert.equal(
+      phoneLas
+        .querySelector(".region-path")
+        .getAttribute("points")
+        .slice(0, 41),
+      "56,64.8 152,111.6 248,64.8 344,111.6 440,",
+    );
+  });
+});
+
+// Breaks: a solved circle that is not a link to its map, that lacks „✓”, whose frame or mark is not
+// `positive`, whose background is not `panel`, or whose name is not under it.
+test("a solved circle is a link to its map on panel with „✓” and its frame in positive and the name of the map under it", async () => {
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
+  // decision: D-134 "From the first completion of a map by any of the player's characters, the screen Mapy shows that map as solved: its circle on the strip of its region by „✓” and its frame in `positive` (D-331)"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const [edge, forest] = circlesOf(regionOf(host, "Las"));
+    assert.equal(edge.tagName, "A");
+    assert.equal(edge.getAttribute("href"), "#/mapy/forestEdge");
+    assert.equal(forest.getAttribute("href"), "#/mapy/forest");
+    assert.ok(edge.classList.contains("solved"));
+    const disc = edge.querySelector(".region-disc");
+    assert.equal(disc.textContent, "✓");
+    assert.equal(disc.getAttribute("aria-label"), "Rozwiązana");
+    assert.equal(edge.querySelector(".region-label").textContent, "Skraj lasu");
+    assert.equal(forest.querySelector(".region-label").textContent, "Las");
+    assert.equal(edge.querySelector(".region-condition"), null);
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    assert.equal(read(disc, "border-color"), "var(--positive)");
+    assert.equal(read(disc, "color"), "var(--positive)");
+    assert.equal(read(disc, "background-color", "background"), "var(--panel)");
+    assert.equal(read(disc, "border-style"), "solid");
+    assert.equal(read(disc, "border-radius"), "50%");
+    assert.equal(read(disc, "width"), "var(--map-node-size)");
+    assert.equal(read(disc, "border-width"), "var(--map-node-frame-width)");
+  });
+});
+
+// Breaks: a waiting circle that takes the frame of a solved one, one whose icon is not that of the
+// creature its data names or is a picture and no mask, one with no „●” where no creature attacks.
+test("a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks", async () => {
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const pack = circlesOf(regionOf(host, "Las"))[3];
+    assert.equal(pack.tagName, "A");
+    assert.equal(pack.getAttribute("href"), "#/mapy/forestPack");
+    assert.ok(pack.classList.contains("waiting"));
+    assert.equal(
+      pack.querySelector(".region-label").textContent,
+      "Las — wataha",
+    );
+    const disc = pack.querySelector(".region-disc");
+    assert.equal(disc.getAttribute("aria-label"), "Czeka");
+    const icons = all(disc, ".icon-mask");
+    assert.deepEqual(
+      icons.map((icon) => icon.style.getPropertyValue("--icon")),
+      ['url("/icons/wolf-head.svg")'],
+      "the icon of the wolf, as a mask",
+    );
+    assert.equal(disc.querySelector("img"), null, "no icon is a picture");
+    assert.equal(disc.textContent, "", "no „●” beside an icon");
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    assert.equal(read(disc, "border-color"), "var(--accent)");
+    assert.equal(read(disc, "color"), "var(--accent)");
+    assert.equal(read(disc, "background-color", "background"), "var(--panel)");
+
+    const none = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const edge = circlesOf(regionOf(none.host, "Las"))[0];
+    assert.ok(edge.classList.contains("waiting"));
+    const edgeDisc = edge.querySelector(".region-disc");
+    assert.equal(
+      edgeDisc.textContent,
+      "●",
+      "no creature attacks on Skraj lasu",
+    );
+    assert.equal(all(edgeDisc, ".icon-mask").length, 0);
+    assert.equal(read(edgeDisc, "color"), "var(--accent)");
+  });
+});
+
+// Breaks: a name under the circle in another role than light text, with no shadow, or standing on no
+// layer a circle lies over; the label of a circle outside the circle's own link.
+test("the name under a circle is light text with a dark shadow, inside the link of the circle", async () => {
+  // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149) and every other label in light text."
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const label = circlesOf(regionOf(host, "Las"))[0].querySelector(
+      ".region-label",
+    );
+    assert.equal(
+      resolved(page.document, label, "color"),
+      "var(--map-node-label-colour)",
+      "the light colour the mockup draws the name in",
+    );
+    assert.equal(
+      resolved(page.document, label, "text-shadow"),
+      "var(--map-node-label-shadow)",
+      "the dark shadow the mockup draws under the name",
+    );
+    assert.equal(
+      resolved(page.document, label, "font-size"),
+      "var(--map-node-label-size)",
+    );
+  });
+});
+
+// Breaks: a circle with no drop shadow, a waiting circle with no glow ring round it, a ring on a circle
+// that does not wait, a ring that takes the shadow away, and a rule that reads a token the token file
+// does not hold (a custom property that is missing makes its whole declaration void, so the circle would
+// stand with no shadow at all and no test of the rule would show it).
+test("each circle casts the drop shadow of its token, a waiting circle adds the glow ring of its token round it, and the tokens the circles read stand in the token file", async () => {
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const circles = circlesOf(regionOf(host, "Las"));
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const disc = (circle) => circle.querySelector(".region-disc");
+    assert.equal(
+      read(disc(circles[0]), "box-shadow"),
+      "var(--map-node-shadow)",
+    );
+    assert.equal(
+      read(disc(circles[3]), "box-shadow"),
+      "var(--map-node-ring), var(--map-node-shadow)",
+      "the circle that waits has the ring and, under it, the same shadow",
+    );
+    assert.equal(
+      read(disc(circles[5]), "box-shadow"),
+      "var(--map-node-shadow)",
+      "a padlock casts the shadow of a circle and has no ring",
+    );
+    const tokens = readFileSync(
+      new URL("../../src/browser/tokens.css", import.meta.url),
+      "utf8",
+    );
+    for (const name of [
+      "map-node-shadow",
+      "map-node-ring",
+      "map-node-label-colour",
+      "map-node-label-shadow",
+      "map-node-glyph-size",
+      "map-node-glyph-size-phone",
+    ])
+      assert.match(tokens, new RegExp(`^\\s+--${name}:`, "m"), name);
+  });
+});
+
+// Breaks: a padlock that is a link or a button, takes a place in the keyboard's order, shows the name
+// of its map, or whose condition is not under it in text-label; a padlock that opens a page.
+test("a padlock is a circle on panel framed in divider with the padlock icon in text-label and its condition under it, with no name and no link", async () => {
+  // decision: D-272 "Each of the others stands with a dark shadow on a part of the picture that a dark layer darkens, the state tag in its own colour, the opening condition under a padlock in `text-label` (D-149)"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name, and under it its opening condition in `text-label`, „? · po: {mapa}”, which names the opening map where that map is open, and „?” alone where it is not opened either; the padlock opens no page, an address that names the map draws none, and a region whose every map stands so shows its strip dimmed"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const circles = circlesOf(regionOf(host, "Las"));
+    const [open, closed] = [circles[4], circles[5]];
+    assert.ok(open.classList.contains("waiting"), "Las — głębiej II waits");
+    assert.ok(closed.classList.contains("padlock"));
+    const second = circles[6];
+    assert.ok(second.classList.contains("padlock"));
+    for (const padlock of [closed, second]) {
+      assert.equal(padlock.tagName, "DIV", "no link");
+      assert.equal(padlock.getAttribute("href"), null);
+      assert.equal(
+        padlock.getAttribute("tabindex"),
+        null,
+        "not in the keys' order",
+      );
+      assert.equal(padlock.querySelector("a, button"), null);
+      assert.equal(padlock.querySelector(".region-label"), null, "no name");
+    }
+    assert.equal(
+      closed.querySelector(".region-condition").textContent,
+      "? · po: Las — głębiej II",
+      "the opening map is open, so the condition names it",
+    );
+    assert.equal(
+      second.querySelector(".region-condition").textContent,
+      "?",
+      "its opening map is not open either",
+    );
+    const disc = closed.querySelector(".region-disc");
+    assert.deepEqual(
+      all(disc, ".icon-mask").map((icon) =>
+        icon.style.getPropertyValue("--icon"),
+      ),
+      ['url("/icons/padlock.svg")'],
+    );
+    assert.equal(disc.querySelector("img"), null, "no icon is a picture");
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    assert.equal(read(disc, "border-color"), "var(--divider)");
+    assert.equal(read(disc, "color"), "var(--text-label)");
+    assert.equal(read(disc, "background-color", "background"), "var(--panel)");
+    const condition = closed.querySelector(".region-condition");
+    assert.equal(read(condition, "color"), "var(--text-label)");
+    assert.equal(
+      read(condition, "text-shadow"),
+      "var(--map-node-label-shadow)",
+      "the same dark shadow as the name under a circle",
+    );
+    assert.ok(
+      !closed.textContent.includes("Las — głębiej III"),
+      "the name of a map not opened stands nowhere",
+    );
+  });
+});
+
+// Breaks: a click on a circle that opens no page, a click on a padlock that opens one, a dimmed circle
+// whose click does nothing.
+test("a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing", async () => {
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const circles = circlesOf(regionOf(host, "Las"));
+    page.window.location.hash = "#/mapy";
+    await click(page.window, circles[5]);
+    assert.equal(
+      page.window.location.hash,
+      "#/mapy",
+      "a padlock opens nothing",
+    );
+    await click(page.window, circles[3]);
+    assert.equal(
+      page.window.location.hash,
+      "#/mapy/forestPack",
+      "a waiting circle",
+    );
+    await click(page.window, circles[0]);
+    assert.equal(
+      page.window.location.hash,
+      "#/mapy/forestEdge",
+      "a solved circle",
+    );
+  });
+});
+
+// Breaks: a strip of padlocks dimmed by the opacity of the strip, a layer that is not the darker one
+// of its token, circles or conditions that lose their colour, or a strip with a map that waits dimmed.
+test("the strip of a region whose every map is a padlock stands under a darker layer on its picture, its padlocks and conditions in full colour, and takes no opacity", async () => {
+  // decision: D-149 "Such a strip is dimmed by a darker layer on the picture of its region alone: the circles of its padlocks and their conditions stand in their full colours, and the strip takes no opacity."
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    const zbocze = regionOf(host, "Zbocze");
+    assert.ok(!las.classList.contains("locked-all"), "a map of Las waits");
+    assert.ok(zbocze.classList.contains("locked-all"));
+    assert.ok(regionOf(host, "Pustkowie").classList.contains("locked-all"));
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    assert.equal(
+      read(zbocze.querySelector(".region-picture"), "filter"),
+      "brightness(var(--realm-picture-brightness-locked))",
+    );
+    assert.equal(
+      read(las.querySelector(".region-picture"), "filter"),
+      "brightness(var(--realm-picture-brightness))",
+    );
+    for (const element of withDescendants(zbocze))
+      assert.equal(
+        read(element, "opacity"),
+        null,
+        `no opacity on ${element.getAttribute("class") ?? element.tagName}`,
+      );
+    for (const circle of circlesOf(zbocze)) {
+      assert.ok(circle.classList.contains("padlock"));
+      assert.equal(
+        read(circle.querySelector(".region-disc"), "color"),
+        "var(--text-label)",
+        "the padlock in full colour",
+      );
+      assert.equal(
+        read(circle.querySelector(".region-condition"), "color"),
+        "var(--text-label)",
+        "its condition in full colour",
+      );
+    }
+    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 6);
+
+    const opened = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    assert.ok(
+      !regionOf(opened.host, "Zbocze").classList.contains("locked-all"),
+      "once a map of Zbocze waits its strip is no strip of padlocks",
+    );
+  });
+});
+
+// Breaks: a circle the search does not find that is gone, unclickable, dimmed by an opacity, or in a
+// colour that is not its own mixed with `panel` at the share of the token file; a circle the search
+// finds, or a padlock, that stands dimmed.
+test("a circle the search does not find stands dimmed in its colour mixed with panel at the share of the token file, with no opacity, and still opens its map", async () => {
+  // decision: D-325 "Standing dimmed, such a circle still opens the page of its map on a click or tap and keeps the colours D-331 gives it, darkened only so far that its frame and its icon keep a contrast ratio of at least 4.5:1 against the background of the circle, while the label under it may fade further."
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "wataha",
+    });
+    const circles = circlesOf(regionOf(host, "Las"));
+    assert.deepEqual(
+      circles.map((circle) => circle.classList.contains("dimmed")),
+      [
+        true, // Skraj lasu, solved
+        true, // Las, solved
+        true, // Las — głębiej, solved
+        false, // Las — wataha, found by its name
+        true, // Las — głębiej II, waiting
+        false, // padlocks stand outside the search
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+      ],
+    );
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const solved = circles[0];
+    const solvedDisc = solved.querySelector(".region-disc");
+    assert.equal(read(solvedDisc, "border-color"), dimmed("positive"));
+    assert.equal(read(solvedDisc, "color"), dimmed("positive"));
+    assert.equal(
+      read(solvedDisc, "background-color", "background"),
+      "var(--panel)",
+      "the circle keeps its background",
+    );
+    const waiting = circles[4];
+    const waitingDisc = waiting.querySelector(".region-disc");
+    assert.equal(read(waitingDisc, "border-color"), dimmed("accent"));
+    assert.equal(read(waitingDisc, "color"), dimmed("accent"));
+    assert.equal(
+      read(solved.querySelector(".region-label"), "color"),
+      dimmed("map-node-label-colour"),
+      "its label at the same share",
+    );
+    const found = circles[3].querySelector(".region-disc");
+    assert.equal(read(found, "border-color"), "var(--accent)");
+    assert.equal(
+      read(circles[3].querySelector(".region-label"), "color"),
+      "var(--map-node-label-colour)",
+    );
+    const padlock = circles[5].querySelector(".region-disc");
+    assert.equal(read(padlock, "border-color"), "var(--divider)");
+    for (const circle of [solved, waiting])
+      for (const element of withDescendants(circle))
+        assert.equal(
+          read(element, "opacity"),
+          null,
+          `no opacity on ${element.getAttribute("class") ?? element.tagName}`,
+        );
+    assert.equal(solved.tagName, "A", "a dimmed circle is still a link");
+    page.window.location.hash = "#/mapy";
+    await click(page.window, solved);
+    assert.equal(
+      page.window.location.hash,
+      "#/mapy/forestEdge",
+      "it still opens the page of its map",
+    );
+  });
+});
+
+// Breaks: a search that finds by anything but a fragment of the map's name or of one of its resources,
+// that is case-sensitive, does not trim the text, folds the Polish letters, or dims at no text.
+test("the search finds an open map by a fragment of its name or of the name of a resource, whatever the case, and folds no Polish letter", async () => {
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const states = async (query) => {
+      const { host } = await mount(page, {
+        solvedMaps: LAS_START,
+        layout: "computer",
+        query,
+      });
+      return circlesOf(regionOf(host, "Las"))
+        .slice(0, 5)
+        .map((circle) => (circle.classList.contains("dimmed") ? "-" : "+"))
+        .join("");
+    };
+    assert.equal(await states(""), "+++++", "no text dims nothing");
+    assert.equal(await states("   "), "+++++", "only spaces dim nothing");
+    assert.equal(await states("wataha"), "---+-");
+    assert.equal(
+      await states("  WaTaHa "),
+      "---+-",
+      "the case and the spaces at the ends count for nothing",
+    );
+    assert.equal(
+      await states("grzyb"),
+      "---+-",
+      "of the first five maps only Las — wataha holds the resource „grzyb”",
+    );
+    assert.equal(
+      await states("patyk"),
+      "+++++",
+      "every one of them holds the resource „patyk”",
+    );
+    assert.equal(await states("głębiej"), "--+-+", "by the name of the map");
+    assert.equal(
+      await states("glebiej"),
+      "-----",
+      "„ł” and „ę” are not folded into „l” and „e”",
+    );
+  });
+});
+
+// Breaks: a circle that stands too small to take a finger in the phone layout, a layout that does not
+// change the circle's size and the label's width, or a phone circle left in the computer's.
+test("the phone layout takes the circle and the label of its tokens and keeps the touch target", async () => {
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const computer = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const phone = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "phone",
+      query: "",
+    });
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const phoneRoot = phone.host.querySelector(".region-strips");
+    const computerRoot = computer.host.querySelector(".region-strips");
+    assert.ok(phoneRoot.classList.contains("phone"));
+    assert.ok(!computerRoot.classList.contains("phone"));
+    const pick = (host) => circlesOf(regionOf(host, "Las"))[0];
+    assert.equal(
+      read(pick(phone.host).querySelector(".region-disc"), "width"),
+      "var(--map-node-size-phone)",
+    );
+    assert.equal(
+      read(pick(phone.host).querySelector(".region-label"), "font-size"),
+      "var(--map-node-label-size-phone)",
+    );
+    assert.equal(
+      read(pick(phone.host).querySelector(".region-disc"), "font-size"),
+      "var(--map-node-glyph-size-phone)",
+      "the glyph in the circle of the phone layout",
+    );
+    assert.equal(
+      read(pick(computer.host).querySelector(".region-disc"), "font-size"),
+      "var(--map-node-glyph-size)",
+      "the glyph in the circle of the computer layout",
+    );
+    assert.equal(
+      read(pick(computer.host), "width"),
+      "var(--map-node-label-width)",
+    );
+    assert.equal(
+      read(pick(phone.host), "width"),
+      "var(--map-node-label-width-phone)",
+    );
+    assert.equal(
+      read(pick(phone.host), "min-height"),
+      "var(--touch-target-min)",
+    );
+    assert.equal(read(pick(computer.host), "min-height"), null);
+    assert.equal(
+      read(
+        regionOf(phone.host, "Las").querySelector(".region-track"),
+        "height",
+      ),
+      "var(--realm-strip-height-phone)",
+    );
+    assert.equal(
+      read(
+        regionOf(computer.host, "Las").querySelector(".region-track"),
+        "height",
+      ),
+      "var(--realm-strip-height)",
+    );
+  });
+});
+
+// Breaks: a strip wider than its area that widens the area, so that the page scrolls to the side (the
+// walk found it in the browser), or one that does not scroll inside its own thin frame in divider.
+test("a strip longer than its area scrolls inside its own frame in divider and takes no width from its content", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    const read = (element, ...properties) =>
+      resolved(page.document, element, ...properties);
+    const frame = las.querySelector(".region-frame");
+    assert.equal(read(frame, "border-color"), "var(--divider)");
+    assert.equal(read(frame, "overflow"), "hidden");
+    assert.equal(
+      read(frame, "contain"),
+      "inline-size",
+      "the frame is no part of the width its area asks for",
+    );
+    const scroll = las.querySelector(".region-scroll");
+    assert.equal(read(scroll, "overflow-x"), "auto");
+    assert.equal(read(scroll, "overflow-y"), "hidden");
+    assert.equal(
+      las.querySelector(".region-track").style.minWidth,
+      "2120px",
+      "the track is as wide as the path, so that it is the scroll that holds it",
+    );
+  });
+});
+
+// --- the scrolling of a strip (D-331, D-396) ------------------------------------------------------
+
+// The width of the scroll box the cases give each strip: narrower than the path of Las (2120 px in the
+// computer layout, 1456 px in the phone layout), so that it scrolls, and wider than the path of Zbocze
+// in neither layout.
+const VIEW = 300;
+
+const scrollOf = (region) => region.querySelector(".region-scroll");
+const arrowsOf = (region) =>
+  all(region.querySelector(".region-head"), "button");
+const arrowNamed = (region, name) =>
+  arrowsOf(region).find((arrow) => arrow.getAttribute("aria-label") === name);
+const fadesOf = (region) =>
+  all(region, ".region-fade").map((fade) =>
+    fade.classList.contains("left") ? "left" : "right",
+  );
+const counterOf = (region) =>
+  region.querySelector(".region-more")?.textContent ?? null;
+
+/** Puts the strip at `left` and tells the page it scrolled, as a browser does. */
+async function scrolledTo(region, left) {
+  const box = scrollOf(region);
+  box.scrollLeft = left;
+  await inAct(() => fire(box, "scroll"));
+  return box.scrollLeft;
+}
+
+/** Whether the circle whose centre stands `x` px from the start of the path is in the window of a strip scrolled to `left`. */
+const inSight = (left, x) => left <= x && x <= left + VIEW;
+
+// Breaks: a strip that opens at its start whatever it holds, one that opens at the last solved map where
+// a map waits (or at the first where none is solved), one that puts the circle it opens at at the very
+// edge with nothing before it in sight, and a strip of padlocks that opens somewhere but its start.
+test("a strip opens at the first map of its region that waits, else at its last solved map, else at its start, with the circle before it in sight", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
+  // decision: D-331 "It opens so when the player enters the screen Mapy from another screen, and while the screen Mapy stands it stays where the player left it, a return by „← Mapy” included; the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    // Skraj lasu, Las and Las — głębiej solved: in Las the first map that waits is Las — wataha, the
+    // fourth, whose centre stands 500 px from the start with the circle of Las — głębiej, 360 px,
+    // before it; in Zbocze and Pustkowie the first map waits.
+    const first = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = scrollOf(regionOf(first.host, "Las")).scrollLeft;
+    assert.ok(
+      inSight(las, 500),
+      `Las opens at ${las}: its first map that waits is in sight`,
+    );
+    assert.ok(
+      inSight(las, 360),
+      `Las opens at ${las}: the circle before it is in sight`,
+    );
+    assert.equal(scrollOf(regionOf(first.host, "Zbocze")).scrollLeft, 0);
+    assert.equal(scrollOf(regionOf(first.host, "Pustkowie")).scrollLeft, 0);
+
+    // Pustkowie solved as far as it opens (its five first maps), the rest of it behind padlocks that
+    // Las — wąwóz would open: no map of it waits, and its last solved map is the fifth, 640 px from
+    // the start, with the fourth, 500 px, before it. Zbocze has no solved map and none that waits.
+    const none = await mount(page, {
+      solvedMaps: [
+        "forestEdge",
+        "forest",
+        "wasteland",
+        "wastelandDen",
+        "wastelandDen2",
+        "wasteland2",
+        "wasteland3",
+      ],
+      layout: "computer",
+      query: "",
+    });
+    const pustkowie = scrollOf(regionOf(none.host, "Pustkowie")).scrollLeft;
+    assert.ok(
+      inSight(pustkowie, 640),
+      `Pustkowie opens at ${pustkowie}: its last solved map is in sight`,
+    );
+    assert.ok(
+      inSight(pustkowie, 500),
+      `Pustkowie opens at ${pustkowie}: the circle before it is in sight`,
+    );
+    assert.equal(
+      scrollOf(regionOf(none.host, "Zbocze")).scrollLeft,
+      0,
+      "a strip of padlocks, none solved, opens at its start",
+    );
+    const lasThen = scrollOf(regionOf(none.host, "Las")).scrollLeft;
+    assert.ok(
+      inSight(lasThen, 360),
+      `Las opens at ${lasThen}: Las — głębiej waits and is in sight`,
+    );
+  });
+});
+
+// Breaks: a strip drawn anew, as the screen draws it when the clock reads, that jumps back to the map
+// it opens at, which takes the strip out of the player's hands while the screen stands.
+test("a strip stays where the player left it when it is drawn again", async () => {
+  // decision: D-331 "It opens so when the player enters the screen Mapy from another screen, and while the screen Mapy stands it stays where the player left it, a return by „← Mapy” included; the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const { host, draw } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.equal(await scrolledTo(las, 1000), 1000);
+    await draw({
+      solvedMaps: [...LAS_START, "forestPack"],
+      layout: "computer",
+      query: "typed",
+    });
+    assert.equal(
+      scrollOf(regionOf(host, "Las")).scrollLeft,
+      1000,
+      "another map solved and another text typed move nothing",
+    );
+  });
+});
+
+// Breaks: arrows in the phone layout, where the strip scrolls by a drag; arrows that are no shared
+// button of the square variant or carry no name; an arrow that stays active at its end; a step that is
+// no more than half the strip, or the whole of it, which leaves no circle in sight to go by.
+test("the computer layout holds the arrows „W lewo” and „W prawo” at the heading, inactive at the end their strip stands at, each moving it by most of its width, and the phone layout holds none", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const computer = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(computer.host, "Las");
+    assert.deepEqual(
+      arrowsOf(las).map((arrow) => [
+        arrow.getAttribute("class"),
+        arrow.getAttribute("aria-label"),
+        arrow.textContent,
+      ]),
+      [
+        ["button square", "W lewo", "‹"],
+        ["button square", "W prawo", "›"],
+      ],
+    );
+    const stateOf = () =>
+      ["W lewo", "W prawo"].map((name) => arrowNamed(las, name).disabled);
+    assert.deepEqual(
+      stateOf(),
+      [true, false],
+      "at the start only „W prawo” moves it",
+    );
+
+    await press(arrowNamed(las, "W prawo"));
+    const stepped = scrollOf(las).scrollLeft;
+    assert.ok(
+      stepped > VIEW / 2 && stepped < VIEW,
+      `a step of ${stepped} px is most of the ${VIEW} px of the strip, and not the whole of it`,
+    );
+    await scrolledTo(las, stepped);
+    assert.deepEqual(
+      stateOf(),
+      [false, false],
+      "between its ends both move it",
+    );
+
+    await press(arrowNamed(las, "W lewo"));
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      0,
+      "a step to the left from one step",
+    );
+    await scrolledTo(las, 5000);
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      1820,
+      "the box keeps the end its content has",
+    );
+    assert.deepEqual(
+      stateOf(),
+      [false, true],
+      "at the end only „W lewo” moves it",
+    );
+
+    const phone = await mount(page, {
+      solvedMaps: [],
+      layout: "phone",
+      query: "",
+    });
+    assert.deepEqual(
+      all(phone.host, ".region-head button"),
+      [],
+      "no arrow in the phone layout",
+    );
+  });
+});
+
+// Breaks: arrows that stay active on a strip that fits its area, which scrolls nothing.
+test("a strip that fits its area has both arrows inactive, no fade and no counter", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways"
+  await withPage(async (page) => {
+    layOutStrips(page.window, 2000);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const zbocze = regionOf(host, "Zbocze");
+    assert.deepEqual(
+      arrowsOf(zbocze).map((arrow) => arrow.disabled),
+      [true, true],
+    );
+    assert.deepEqual(fadesOf(zbocze), []);
+    assert.equal(counterOf(zbocze), null);
+    assert.ok(
+      fadesOf(regionOf(host, "Las")).includes("right"),
+      "Las, 2120 px of path, does not fit 2000 px",
+    );
+  });
+});
+
+// Breaks: a fade at an edge with no circle beyond it, none where circles remain, a fade that takes the
+// click of the circle under it, and one that scrolls away with the content instead of staying at the
+// edge of the strip.
+test("a strip shows a fade at each edge beyond which circles stand, over the strip's own frame, taking no click", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    layOutStrips(page.window, VIEW);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.deepEqual(
+      fadesOf(las),
+      ["right"],
+      "at the start only the right edge",
+    );
+    await scrolledTo(las, 600);
+    assert.deepEqual(fadesOf(las), ["left", "right"], "between its ends both");
+    for (const fade of all(las, ".region-fade")) {
+      assert.equal(fade.getAttribute("aria-hidden"), "true");
+      assert.equal(
+        fade.closest(".region-frame"),
+        las.querySelector(".region-frame"),
+      );
+      assert.equal(
+        fade.closest(".region-scroll"),
+        null,
+        "the fade stands at the frame's edge, not in the content",
+      );
+      assert.equal(resolved(page.document, fade, "pointer-events"), "none");
+      assert.equal(
+        resolved(page.document, fade, "width"),
+        "var(--realm-fade-width)",
+      );
+    }
+    assert.match(
+      resolved(
+        page.document,
+        las.querySelector(".region-fade.left"),
+        "background-image",
+      ),
+      /^linear-gradient\(90deg, var\(--page\), transparent\)$/,
+    );
+    assert.match(
+      resolved(
+        page.document,
+        las.querySelector(".region-fade.right"),
+        "background-image",
+      ),
+      /^linear-gradient\(270deg, var\(--page\), transparent\)$/,
+    );
+    await scrolledTo(las, 5000);
+    assert.deepEqual(fadesOf(las), ["left"], "at the end only the left edge");
+  });
+});
+
+// Breaks: a counter that leaves the padlocks out, one that counts a circle standing exactly at the
+// edge, one that stays at none, one that does not follow the scroll, one that scrolls away with the
+// content, and the colours of its pill.
+test("the counter „jeszcze {n} →” counts every circle whose centre stands beyond the right edge, padlocks included, follows the scroll and is gone at none", async () => {
+  // decision: D-272 "The counter stands in light text on a dark pill of its own."
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
+  await withPage(async (page) => {
+    withStylesheets(page);
+    layOutStrips(page.window, VIEW);
+    const computer = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(computer.host, "Las");
+    // Fifteen circles at 80 + 140 i px; the first waits and the other fourteen are padlocks. In a
+    // window of 300 px from the start the centres at 360 px and beyond are out: thirteen.
+    assert.equal(counterOf(las), "jeszcze 13 →");
+    await scrolledTo(las, 140);
+    assert.equal(
+      counterOf(las),
+      "jeszcze 12 →",
+      "beyond 440 px: from 500 px on",
+    );
+    await scrolledTo(las, 60);
+    assert.equal(
+      counterOf(las),
+      "jeszcze 12 →",
+      "the centre at 360 px stands at the edge of a window 60 to 360 px, not beyond it",
+    );
+    await scrolledTo(las, 5000);
+    assert.equal(counterOf(las), null, "the last circle in sight: no counter");
+    assert.equal(las.querySelector(".region-more"), null);
+
+    await scrolledTo(las, 1700);
+    const pill = las.querySelector(".region-more");
+    assert.equal(
+      pill.textContent,
+      "jeszcze 1 →",
+      "beyond 2000 px: the last, at 2040 px",
+    );
+    assert.equal(
+      pill.closest(".region-frame"),
+      las.querySelector(".region-frame"),
+    );
+    assert.equal(
+      pill.closest(".region-scroll"),
+      null,
+      "the counter stands at the edge of the frame",
+    );
+    assert.equal(resolved(page.document, pill, "pointer-events"), "none");
+    assert.equal(
+      resolved(page.document, pill, "background-color", "background"),
+      "var(--realm-count-background)",
+    );
+    assert.equal(
+      resolved(page.document, pill, "color"),
+      "var(--realm-count-text)",
+    );
+
+    const phone = await mount(page, {
+      solvedMaps: [],
+      layout: "phone",
+      query: "",
+    });
+    // Circles at 56 + 96 i px, fifteen of them: from 344 px on beyond 300 px, twelve.
+    assert.equal(counterOf(regionOf(phone.host, "Las")), "jeszcze 12 →");
+  });
+});
+
+// Breaks: a strip drawn before the page gave it a width, as the screen is, that never opens where it
+// should once it has one, that shows its counter at a width of nothing, or that goes back to its
+// opening place at each change of width.
+test("a strip drawn before it has a width opens at its map when the width comes, and keeps the player's place after", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits"
+  await withPage(async (page) => {
+    const resized = [];
+    page.window.ResizeObserver = class {
+      constructor(callback) {
+        resized.push(callback);
+      }
+      observe() {}
+      disconnect() {}
+    };
+    const { host } = await mount(page, {
+      solvedMaps: LAS_START,
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    assert.equal(counterOf(las), null, "no width, no circle beyond it");
+    assert.deepEqual(fadesOf(las), []);
+    layOutStrips(page.window, VIEW);
+    await inAct(() => resized.forEach((callback) => callback([])));
+    const opened = scrollOf(las).scrollLeft;
+    assert.ok(
+      inSight(opened, 500),
+      `opens at ${opened}: the first map that waits in sight`,
+    );
+    assert.ok(
+      inSight(opened, 360),
+      `opens at ${opened}: the circle before it in sight`,
+    );
+    assert.deepEqual(fadesOf(las), ["left", "right"]);
+
+    await scrolledTo(las, 1100);
+    await inAct(() => resized.forEach((callback) => callback([])));
+    assert.equal(
+      scrollOf(las).scrollLeft,
+      1100,
+      "a new reading of the width moves nothing",
+    );
+  });
+});
+
+// Breaks: an arrow that goes inactive under the player's focus at the end of its strip, which hands the
+// focus to the page, so that a player of the keyboard starts the screen again from the top.
+test("an arrow that turns inactive while it holds the focus gives the focus to the other arrow", async () => {
+  // decision: D-331 "A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout"
+  await withPage(async (page) => {
+    layOutStrips(page.window, VIEW);
+    const { host } = await mount(page, {
+      solvedMaps: [],
+      layout: "computer",
+      query: "",
+    });
+    const las = regionOf(host, "Las");
+    const active = () => page.document.activeElement.getAttribute("aria-label");
+    arrowNamed(las, "W prawo").focus();
+    assert.equal(active(), "W prawo");
+    await scrolledTo(las, 5000);
+    assert.equal(
+      active(),
+      "W lewo",
+      "the right arrow stands inactive at the end, and the focus goes to the left one",
+    );
+    await scrolledTo(las, 0);
+    assert.equal(
+      active(),
+      "W prawo",
+      "the left arrow stands inactive at the start, and the focus goes to the right one",
+    );
+    page.document.activeElement.blur();
+    await scrolledTo(las, 5000);
+    assert.equal(
+      page.document.activeElement,
+      page.document.body,
+      "a focus that stood elsewhere is not taken",
+    );
+  });
+});

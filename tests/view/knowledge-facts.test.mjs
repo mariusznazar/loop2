@@ -100,7 +100,7 @@ test("a recipe changed in the data changes the line of where its item comes from
 // Catches a line that hides the name of an action, an item or a creature the player has not discovered,
 // or a screen that brings them into the Understanding by naming them.
 test("the line of where a thing comes from names an action, an item and a creature the player has not discovered, and changes no Understanding", () => {
-  // decision: D-487 "The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the card of a map does not change it (D-328)."
+  // decision: D-487 "The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328)."
   const held = understanding({ items: ["driedBerry", "wolfHide", "club"] });
   const before = structuredClone(held);
   assert.deepEqual(thingOf(held, "driedBerry").origins, [

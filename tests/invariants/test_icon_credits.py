@@ -93,6 +93,7 @@ AUTHORS = {
     "first-aid-kit.svg": "Delapouite",
     "cultist.svg": "Lorc",
     "magnifying-glass.svg": "Lorc",
+    "padlock.svg": "Lorc",
     "gloves.svg": "Delapouite",
     "rock.svg": "Lorc",
     "rope-coil.svg": "Delapouite",
@@ -146,7 +147,8 @@ AUTHORS = {
 # game-icons-stone-spear-title, game-icons-bone-knife-title, game-icons-paw-title,
 # game-icons-winter-hat-title, game-icons-poncho-title, game-icons-trousers-title,
 # game-icons-leather-vest-title, game-icons-fur-shirt-title, game-icons-tribal-shield-title,
-# game-icons-hatchet-title, game-icons-trash-can-title and game-icons-knapsack-title).
+# game-icons-hatchet-title, game-icons-trash-can-title, game-icons-knapsack-title and
+# game-icons-padlock-title).
 TITLES = {
     "wood-stick.svg": "Wood stick icon",
     "berry-bush.svg": "Berry bush icon",
@@ -171,6 +173,7 @@ TITLES = {
     "first-aid-kit.svg": "First aid kit icon",
     "cultist.svg": "Cultist icon",
     "magnifying-glass.svg": "Magnifying glass icon",
+    "padlock.svg": "Padlock icon",
     "gloves.svg": "Gloves icon",
     "rock.svg": "Rock icon",
     "rope-coil.svg": "Rope coil icon",

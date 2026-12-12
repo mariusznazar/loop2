@@ -37,7 +37,7 @@ function holdsInRun(
   run: GameMapRun,
 ): boolean {
   switch (moment.kind) {
-    // The card of a map is a matter of the screen, not of the game state.
+    // The page of a map is a matter of the screen, not of the game state.
     case "mapCard":
       return false;
     case "mapRun":
@@ -64,7 +64,7 @@ function holdsInRun(
 
 /**
  * Whether the moment of the hint `id` holds in `state`; for a moment that outlasts the state it
- * starts at, whether `state` is one it starts at. False for the moment at the card of a map.
+ * starts at, whether `state` is one it starts at. False for the moment at the page of a map.
  */
 export function momentHolds(id: HintId, state: GameState): boolean {
   const run = runGoingOn(state);

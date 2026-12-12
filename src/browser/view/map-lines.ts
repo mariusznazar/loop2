@@ -10,8 +10,10 @@ import {
   minutesWithoutFire,
   usualStep,
 } from "../sim/map-card.js";
+import type { SolvingRequirement } from "../sim/run.js";
 import type { MapId } from "../sim/types.js";
 import { withPreposition } from "./counted-name.js";
+import { requirementText } from "./status-row.js";
 
 /** The maps a character can be sent to, in the data's order. Pure. */
 export function sendMaps(solvedMaps?: readonly MapId[]): MapId[] {
@@ -22,86 +24,120 @@ export function sendMaps(solvedMaps?: readonly MapId[]): MapId[] {
 }
 
 /**
- * The map's solving condition as a sentence, the solving text of the map's data alone, which the card
- * writes in its part „Żąda” under the table, since the heading of the card names the map (D-133). Pure.
+ * The map's solving condition as a sentence, the solving text of the map's data alone, which the page
+ * writes in its part „Cel” under the bars of the requirements (D-327, D-133). Pure.
  */
 export function solvingSentence(mapId: MapId): string {
   return MAPS[mapId].solvingText;
 }
 
 /**
- * The one short sentence of what the map demands, written by hand in the map's data, which the card
- * shows under its heading (D-327). Pure.
+ * The one short sentence of what the map demands, written by hand in the map's data, which the page
+ * shows at the top of „Cel” (D-327). Pure.
  */
 export function goalSentence(mapId: MapId): string {
   return MAPS[mapId].goalText;
 }
 
-/** A line of a card's part that stands in a role of its own, `warning` where `warning` is true (D-327). */
-export type CardLine = { text: string; warning: boolean };
+/** A line of a part of the page that stands in a role of its own, `warning` where `warning` is true (D-327). */
+export type PageLine = { text: string; warning: boolean };
 
 /**
- * The heading of a card: the map's name, the tag of its state — „rozwiązana” once it is solved, „otwarta”
- * before — and the opener's words where another map opens it.
- */
-export type CardHeading = {
-  name: string;
-  state: { text: string; solved: boolean };
-  openedBy: string | null;
-  /** The icon of each creature that attacks on the map, by the name the data give it; none where no creature attacks. */
-  icons: string[];
-};
-
-/**
- * A row of a table of the card, „Żąda” or „Teren”: its label and its value, the note that stands apart
- * after the value where the row has one, and the icons of the creatures the row names, from the data.
+ * A row of the table „Teren”: its label and its value, and the note that stands apart after the value
+ * where the row has one.
  */
 export type TableRow = {
   label: string;
   value: string;
   note: string | null;
-  icons: string[];
 };
 
 /**
- * A resource of „Leży tu”: its identifier for the icon, its name, the tiles that hold it with its
- * stock, and its renewal, which stands apart.
+ * A resource of „Co tu jest”: its identifier, the icon file of its data, its name, the
+ * tiles that hold it with its stock, and its renewal, which stands apart.
  */
 export type ResourceLine = {
   id: ResourceId;
+  icon: string;
   name: string;
   spread: string;
-  renewal: CardLine;
+  renewal: PageLine;
 };
 
 /**
- * An attacker of „Czyha”: its icon file from the data, its name, health and blow, and its chance,
- * quiet time and mean gap.
+ * An attacker of „Co tu jest”: its icon file from the data, its name, which the page draws in `danger`
+ * (D-327), its health and blow, and its chance, quiet time and mean gap.
  */
 export type AttackerLines = {
   icon: string;
-  head: string;
+  name: string;
+  /** „{n} zdrowia · cios {m}”, the creature's health and blow from its data. */
+  strength: string;
   odds: string;
   /** The record of D-440 as a line, set at the creature the map's data name for it where a record stands. */
   record?: string;
 };
 
+/** The tag of the state of a map beside its name on the page, and the role it stands in. */
+export type StateTag = { text: string; role: "positive" | "accent" };
+
 /**
- * The heading of a card (D-327): the map's name, the tag of its state — „rozwiązana” once the map is
- * solved, „otwarta” before — and „odsłania ją {mapa}” with the opener's name from the data where
- * another map opens this one, and the icon of each creature that attacks on the map. Pure.
+ * The tag of the state of the page of a map (D-327): „✓ rozwiązana” in `positive` once the map is solved,
+ * „● czeka” in `accent` before. Pure.
  */
-export function cardHeading(map: MapDef, solved: boolean): CardHeading {
-  const opener =
-    map.opensAfter === undefined
-      ? null
-      : `odsłania ją ${MAPS[map.opensAfter as MapId].name}`;
-  return {
-    name: map.name,
-    state: { text: solved ? "rozwiązana" : "otwarta", solved },
-    openedBy: opener,
-    icons: (map.attackers ?? []).map((attacker) => CREATURES[attacker.id].icon),
+export function stateTag(solved: boolean): StateTag {
+  return solved
+    ? { text: "✓ rozwiązana", role: "positive" }
+    : { text: "● czeka", role: "accent" };
+}
+
+/** A bar of „Cel”: the name of the requirement as the header of a map run writes it, and its numbers at zero. */
+export type GoalBar = { name: string; numbers: string };
+
+/**
+ * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in
+ * the order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the
+ * backpack — with the name the header gives it, and „0 / {required}”, the streak in hours or in minutes
+ * where it is not a whole number of hours; a condition that lacks a requirement gives no bar for it. The
+ * page knows no map run, so every bar stands at zero. Pure.
+ */
+export function goalBars(map: MapDef): GoalBar[] {
+  const { streak, defeatedAttacks, backpackItem } = map.solving;
+  const bars: GoalBar[] = [];
+  const add = (requirement: SolvingRequirement, required: string) => {
+    const header = requirementText(requirement);
+    bars.push({
+      name: header.slice(0, header.lastIndexOf(" ")),
+      numbers: `0 / ${required}`,
+    });
   };
+  if (streak !== undefined)
+    add(
+      { kind: "streak", count: 0, required: streak, met: false },
+      streakText(streak),
+    );
+  if (defeatedAttacks !== undefined)
+    add(
+      {
+        kind: "defeatedAttacks",
+        count: 0,
+        required: defeatedAttacks,
+        met: false,
+      },
+      `${defeatedAttacks}`,
+    );
+  if (backpackItem !== undefined)
+    add(
+      {
+        kind: "backpackItem",
+        item: backpackItem.item,
+        count: 0,
+        required: backpackItem.count,
+        met: false,
+      },
+      `${backpackItem.count}`,
+    );
+  return bars;
 }
 
 /** The streak as whole hours, or in minutes where it is not a whole number of hours (D-325, D-327). Pure. */
@@ -109,38 +145,11 @@ export function streakText(minutes: number): string {
   return minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`;
 }
 
-/**
- * The rows of the table „Żąda” (D-327): the streak the map's solving condition asks for, in hours, or in
- * minutes where it is not a whole number of hours, as in the row of the catalog, and the attacks to beat,
- * with the icons of the creatures that attack there; a requirement the condition lacks gives no row. Pure.
- */
-export function demandRows(map: MapDef): TableRow[] {
-  const { streak, defeatedAttacks } = map.solving;
-  const rows: TableRow[] = [];
-  if (streak !== undefined)
-    rows.push({
-      label: "passa",
-      value: streakText(streak),
-      note: null,
-      icons: [],
-    });
-  if (defeatedAttacks !== undefined)
-    rows.push({
-      label: "do pokonania",
-      value: `${defeatedAttacks}`,
-      note: null,
-      icons: (map.attackers ?? []).map(
-        (attacker) => CREATURES[attacker.id].icon,
-      ),
-    });
-  return rows;
-}
-
 /** The sentence under the row of the pieces to hold: the stock counts in the minute the streak closes (D-327). */
 const HOLD_SENTENCE =
   "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz";
 
-/** The row of the pieces to hold in the backpack under the table „Żąda”: the item's icon, its words and the sentence under them. */
+/** The row of the pieces to hold in the backpack under the bars of „Cel”: the item's icon, its words and the sentence under them. */
 export type HoldRow = { icon: string; text: string; sentence: string };
 
 /**
@@ -173,7 +182,7 @@ export function terrainRows(map: MapDef): TableRow[] {
   else if (map.stepMinutes < usual) note = " — taniej niż zwykle";
   const minutes = minutesWithoutFire(map);
   const row = (label: string, value: string, rowNote: string | null = null) =>
-    ({ label, value, note: rowNote, icons: [] }) satisfies TableRow;
+    ({ label, value, note: rowNote }) satisfies TableRow;
   return [
     row("siatka", `${map.width} × ${map.height}`),
     row("wejście", map.entrance === null ? "losowe" : "stałe"),
@@ -191,7 +200,7 @@ export function terrainRows(map: MapDef): TableRow[] {
 }
 
 /**
- * The lines of „Leży tu” (D-327): each resource of the map with its identifier for its icon, its name,
+ * The lines of „Co tu jest” (D-327): each resource of the map with its identifier for its icon, its name,
  * the tiles that hold it and its stock, and its renewal, which reads „nie odnawia się” in `warning`
  * where the resource does not renew. The view writes the renewal after the tiles, with " · " between.
  * Pure.
@@ -201,6 +210,7 @@ export function resourceLines(map: MapDef): ResourceLine[] {
     const { holding, tiles } = expectedTiles(map, resource);
     return {
       id: resource.id,
+      icon: RESOURCES[resource.id].icon,
       name: RESOURCES[resource.id].name,
       spread: `≈ ${holding} z ${tiles} kafelków · po ${resource.stock}`,
       renewal:
@@ -242,7 +252,7 @@ export function recordLine(map: MapDef, record: number | null): string | null {
 }
 
 /**
- * The lines of „Czyha” (D-327, D-142): for each attacker, its creature's icon, name, health and blow,
+ * The lines of „Co tu jest” (D-327, D-142) for the creatures: for each attacker, its creature's icon, name, health and blow,
  * and its chance per minute, its quiet time and its mean gap in one number; at the creature the map's data
  * name for the record, the line of the record where one stands (D-440). Pure.
  */
@@ -253,9 +263,11 @@ export function attackerLines(
   const line = recordLine(map, record);
   return (map.attackers ?? []).map((attacker) => {
     const creature = CREATURES[attacker.id];
+    const strength = `${creature.health} zdrowia · cios ${creature.strikeDamage}`;
     return {
       icon: creature.icon,
-      head: `${creature.name} · ${creature.health} zdrowia · cios ${creature.strikeDamage}`,
+      name: creature.name,
+      strength,
       odds: `${percentText(attacker.chancePerMinute)} % szansy na minutę, ${attacker.cooldownMinutes} min spokoju od wejścia i po każdej walce — średnio co ≈ ${meanAttackGap(attacker)} min`,
       ...(line !== null && attacker.id === map.recordCreature
         ? { record: line }
@@ -269,8 +281,8 @@ export function attackerLines(
  * for each skill the map suppresses, in the order of the map's data, with the skill's name from the data;
  * each on its own line in `warning`. A cap the map does not set gives no line, and a zero cap counts. Pure.
  */
-export function capLines(map: MapDef): CardLine[] {
-  const lines: CardLine[] = [];
+export function capLines(map: MapDef): PageLine[] {
+  const lines: PageLine[] = [];
   if (map.carryIn !== undefined)
     lines.push({ text: `wnosisz najwyżej ${map.carryIn}`, warning: true });
   if (map.carryOut !== undefined)

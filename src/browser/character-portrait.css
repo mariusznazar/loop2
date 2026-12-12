@@ -1,6 +1,7 @@
 /*
- * The picture of a character (D-446): one still frame of its idle sheet in a field, at the two sizes the
- * screens take, the card of a character on Siedziba and the header card of the screen Postać. The field,
+ * The picture of a character (D-446): one still frame of its idle sheet in a field, at the three sizes the
+ * screens take, the card of a character on Siedziba, the header card of the screen Postać and the tile of a
+ * character in the card „Wyślij na wyprawę” of the page of a map (D-272). The field,
  * the drawn size of the sheet and its shift are tokens read from `tokens.css`; the file of the sheet is set
  * in the element's style. The picture is no control and draws no text.
  */
@@ -30,4 +31,22 @@
   background-size: var(--portrait-head-sheet-width)
     var(--portrait-head-sheet-height);
   background-position: var(--portrait-head-shift-x) var(--portrait-head-shift-y);
+}
+
+/*
+ * The picture on the tile of the card „Wyślij na wyprawę” (D-272): the first frame of the idle sheet in a
+ * field of 40 px, the sheet drawn at 240 × 60 px and shifted by −10 px and −20 px, on `panel` as the mockup
+ * draws it (`mapy.html` line 117), with no frame of its own: the tile is the frame. The darkening of a tile
+ * that takes no pick is the stylesheet's rule of the tile, which dims its picture.
+ */
+.character-portrait-tile {
+  width: var(--character-tile-picture-size);
+  height: var(--character-tile-picture-size);
+  border: 0;
+  border-radius: var(--radius-item-tile);
+  background-color: var(--panel);
+  background-size: var(--character-tile-sheet-width)
+    var(--character-tile-sheet-height);
+  background-position: var(--character-tile-shift-x)
+    var(--character-tile-shift-y);
 }

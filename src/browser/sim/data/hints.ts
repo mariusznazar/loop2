@@ -2,7 +2,12 @@ import type { ActionId } from "./actions.js";
 import { CAMPFIRE } from "./campfire.js";
 import type { ItemId } from "./items.js";
 
-/** The part of a screen where a hint stands, at the element it speaks of. */
+/**
+ * The part of a screen where a hint stands, at the element it speaks of: `whoGoesProgram` is the list „Program”
+ * of the picked character in the card „Wyślij na wyprawę” of the page of an open map, where the frame lies
+ * down from the list's top edge over the list, „Wejdzie: …” and the warning of a clipped plan; `runHeader` is
+ * the header of the screen of a map run; `nowRow`, `bodyCells` and `programColumn` are places of that screen.
+ */
 export type HintPlace = {
   kind:
     "whoGoesProgram" | "runHeader" | "nowRow" | "bodyCells" | "programColumn";
@@ -15,7 +20,8 @@ export type HintSecondPlace = {
 };
 
 /**
- * The moment a hint stands in: the card of a map, the manual map run, the character waiting with a
+ * The moment a hint stands in: the page of an open map (`mapCard`, which hint 1 stands in at the list
+ * „Program” of the card „Wyślij na wyprawę”), the manual map run, the character waiting with a
  * copy that holds no program rule, the band of a discovery, the copy holding two program rules, the
  * character chilled, the band of a discovery that names the item, or the copy changed.
  */
@@ -43,6 +49,9 @@ export type HintDef = {
 
 /** The hints of the tutorial (D-482). */
 export const HINTS = {
+  // Hint 1: at the list „Program” of the card „Wyślij na wyprawę”, from the page of an open map with a character
+  // to the next „Wejdź jako {imię} →” of any character; the identifiers `whoGoes` and `whoGoesProgram` and the
+  // moment `mapCard` stay as they were.
   whoGoes: {
     text: "Nie sterujesz postacią bezpośrednio. Piszesz jej program z reguł, wysyłasz ją na mapę i patrzysz, jak sobie radzi.",
     place: { kind: "whoGoesProgram" },

@@ -1,4 +1,4 @@
-// What the browser remembers of a judging of a program, and what stands of it beside the list „Program:”
+// What the browser remembers of a judging of a program, and what stands of it beside the list „Program”
 // (D-441, D-440, D-442): the record of a judging, the mark read from a record against the game state at hand,
 // and when a record stands no more. The expectations come from D-441 (what a record holds and where it
 // stands), D-440 (the mark and the note on the stock), D-442 (the content revision), D-190 (which deaths
@@ -278,7 +278,7 @@ test("the record of a judging holds the kind of each of the twelve results, the 
 });
 
 test("the record of a judging is refused for a character the team lacks and for a program the list lacks", () => {
-  // decision: D-441 "A remembered judging stands beside the list „Program:” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
+  // decision: D-441 "A remembered judging stands beside the list „Program” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
   const judging = { results: [], equipment: [] };
   const state = frozen(plainGame());
   for (const asked of [ids(99, 1, "forest"), ids(1, 99, "forest")])
@@ -290,7 +290,7 @@ test("the record of a judging is refused for a character the team lacks and for 
 });
 
 test("the mark is none where no record is given, and a record of the state at hand gives the count, the all twelve and the badge as before", () => {
-  // decision: D-440 "Beside the list „Program:” of a character in „Kto idzie” stands the judging remembered for that character, the program the list shows and the map of the card: the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
   const state = frozen(plainGame());
   assert.equal(markOf(state, null), null);
   assert.equal(markOf(state, undefined), null);
@@ -311,7 +311,7 @@ test("the mark is none where no record is given, and a record of the state at ha
 });
 
 test("a record stands only where its character is on the team, its program is on the list and its results number the twelve seeds", () => {
-  // decision: D-441 "A remembered judging stands beside the list „Program:” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
+  // decision: D-441 "A remembered judging stands beside the list „Program” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
   const state = frozen(plainGame());
   const record = recordAt(state, 12);
   assert.deepEqual(markOf(state, record), standing(12), "precondition");
@@ -833,7 +833,7 @@ test("the rule the game writes at the first chill into the listed program takes 
 
 test("a record whose character died with its practice and ranks taken stands no more, in a manual map run, in an earning loop and in the catch-up, and another character's record stands", () => {
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice, the practice gathered at its earning loop included, and every rank of branch it bought, and the character's generation number grows by one"
-  // decision: D-441 "A remembered judging stands beside the list „Program:” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
+  // decision: D-441 "A remembered judging stands beside the list „Program” only while its character is on the team at its generation number and its program is on the player's list at its content revision."
   const base = usedUp(practised(plainGame()));
   const record = recordAt(base, 12);
   assert.deepEqual(markOf(base, record), standing(12), "precondition");

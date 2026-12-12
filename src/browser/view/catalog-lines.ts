@@ -1,5 +1,5 @@
-// The lines of the catalog of the screen Mapy, as pure functions: the regions with their counters,
-// the rows of the maps with their facts, the search and the three views of one list (D-325, D-331,
+// The lines of the catalog of the screen Mapy, as pure functions: the regions with their counters, the
+// rows of the maps with their facts, the search and the two lists „Co daje” and „Postęp” (D-325, D-331,
 // D-149, D-327). Importing the module touches no DOM, and it names no map, resource or creature:
 // every identifier comes from the data it reads.
 import { CREATURES } from "../sim/data/creatures.js";
@@ -27,14 +27,8 @@ import {
   streakText,
 } from "./map-lines.js";
 
-/** The three views of one list, in the order the screen shows them (D-325). */
-export type CatalogView = "dokad" | "coDaje" | "postep";
-
-export const CATALOG_VIEWS: readonly { id: CatalogView; label: string }[] = [
-  { id: "dokad", label: "Dokąd" },
-  { id: "coDaje", label: "Co daje" },
-  { id: "postep", label: "Postęp" },
-];
+/** The two lists of the catalog (D-325). */
+export type CatalogView = "coDaje" | "postep";
 
 /**
  * A fact of a row: its text, and whether it is a warning (the role `warning`). The other facts stand in
@@ -47,44 +41,25 @@ export type CatalogMapRow = {
   id: MapId;
   name: string;
   solved: boolean;
-  selected: boolean;
   /** Icon names of the creatures that attack on the map, in the data's order; empty where none does. */
   icons: string[];
   facts: CatalogFact[];
 };
 
-/** A row of „Co daje”: the tiles that hold the resource, its stock, and its renewal (D-325). */
-export type CatalogResourceRow = {
-  id: MapId;
-  name: string;
-  solved: boolean;
-  selected: boolean;
+/**
+ * A row of „Co daje”: the row of the map, whose facts are the ones of the row of that map in „Postęp”, and
+ * the numbers of the resource of its group — the tiles that hold it, its stock, and its renewal (D-325).
+ */
+export type CatalogResourceRow = CatalogMapRow & {
   /** „≈ 8 z 25 · po 15”, without the renewal, which stands apart. */
   spread: string;
   renewal: CatalogFact;
 };
 
 /**
- * A region of „Dokąd”: the region, its header, the counter that ends the header, the rows above the row
- * that folds the solved maps, and the solved maps under that row. The rows above it are the open maps and, while the solved maps stand
- * folded, the picked map where it is one of them, so that its row is seen (D-331); `expanded` is the
- * state to draw, which the player sets (D-325).
- */
-export type DokadRegion = {
-  region: RegionName;
-  header: string;
-  count: string;
-  rows: CatalogMapRow[];
-  solved: {
-    text: string;
-    expanded: boolean;
-    rows: CatalogMapRow[];
-  } | null;
-};
-
-/**
- * A region of „Postęp”: the region, its header, the counter that ends the header, its maps, and one empty
- * place without a name per map not yet opened.
+ * A region of „Postęp”: the region, its header, the counter that ends the header, its open maps, and one
+ * empty place without a name per map not yet opened; a region with no open map has no rows and its empty
+ * places alone.
  */
 export type PostepRegion = {
   region: RegionName;
@@ -108,12 +83,6 @@ export type CatalogInput = {
   /** The text typed in the search, as the player typed it. */
   query: string;
   view: CatalogView;
-  /** The regions whose solved maps the player unfolded in „Dokąd” while no search is typed. */
-  unfolded: readonly RegionName[];
-  /** The regions whose solved maps that match the search the player folded in „Dokąd” while a search is typed. */
-  foldedInSearch: readonly RegionName[];
-  /** The picked map, or null before a pick; where it stands among folded solved maps, its row stands above them. */
-  selected: MapId | null;
   /**
    * The record of D-440 the browser remembers for a map, or null where none stands; asked only for a map
    * whose data name a creature for the record, and each time the lines are made.
@@ -121,14 +90,8 @@ export type CatalogInput = {
   recordOf: (mapId: MapId) => number | null;
 };
 
-/** The lines of the catalog for one view; `none` is the sentence where nothing fits the search. */
+/** The lines of the catalog for one list; `none` is the sentence where nothing fits the search. */
 export type CatalogLines =
-  | {
-      view: "dokad";
-      counter: string;
-      regions: DokadRegion[];
-      none: string | null;
-    }
   | {
       view: "coDaje";
       counter: string;
@@ -154,11 +117,6 @@ const SOLVED_FORMS: Forms = {
 };
 const RESOURCE_FORMS: Forms = { one: "zasób", few: "zasoby", many: "zasobów" };
 const MAP_FORMS: Forms = { one: "mapa", few: "mapy", many: "map" };
-const KNOWN_FORMS: Forms = {
-  one: "poznana",
-  few: "poznane",
-  many: "poznanych",
-};
 /** „poznanych” after „z”, which takes the genitive: „z 1 poznanej”, „z 2 poznanych”. */
 const KNOWN_AFTER_Z_FORMS: Forms = {
   one: "poznanej",
@@ -166,7 +124,7 @@ const KNOWN_AFTER_Z_FORMS: Forms = {
   many: "poznanych",
 };
 
-/** Everything one drawing of the catalog reads: the data, the open and solved maps, the search, the pick. */
+/** Everything one drawing of the catalog reads: the data, the open and solved maps, the search. */
 type Context = {
   maps: CatalogData;
   /** Every map of the data, in the data's order. */
@@ -179,7 +137,6 @@ type Context = {
   query: string;
   /** The search as trimmed, for the sentence where nothing fits. */
   typed: string;
-  selected: MapId | null;
   recordOf: (mapId: MapId) => number | null;
 };
 
@@ -241,7 +198,6 @@ function mapRow(context: Context, id: MapId): CatalogMapRow {
     id,
     name: map.name,
     solved: context.solved.has(id),
-    selected: context.selected === id,
     icons: (map.attackers ?? []).map((attacker) => CREATURES[attacker.id].icon),
     facts: rowFacts(map, context.usual, record),
   };
@@ -266,63 +222,15 @@ function regionCount(context: Context, region: RegionName): string {
   return `· ${solved} z ${all.length}`;
 }
 
-/** The shown maps of each region that has any, in the order of the regions given. */
-function shownByRegion(
-  context: Context,
-  regions: readonly RegionName[],
-  shown: readonly MapId[],
-): [RegionName, MapId[]][] {
-  return regions
-    .map((region): [RegionName, MapId[]] => [
-      region,
-      shown.filter((id) => context.maps[id].region === region),
-    ])
-    .filter(([, maps]) => maps.length > 0);
-}
-
-function dokadRegion(
-  context: Context,
-  region: RegionName,
-  maps: readonly MapId[],
-  folding: Pick<CatalogInput, "unfolded" | "foldedInSearch">,
-): DokadRegion {
-  const open = maps
-    .filter((id) => !context.solved.has(id))
-    .map((id) => mapRow(context, id));
-  const solved = maps
-    .filter((id) => context.solved.has(id))
-    .map((id) => mapRow(context, id));
-  // The player folds and unfolds the solved maps: with no search they stand folded until unfolded, and
-  // with a search the matches stand unfolded until folded (D-325). A picked solved map under the folded
-  // row stands above it, so that its row with the bar is seen (D-331).
-  const expanded =
-    context.query === ""
-      ? folding.unfolded.includes(region)
-      : !folding.foldedInSearch.includes(region);
-  const pinned = expanded ? [] : solved.filter((row) => row.selected);
-  const count = regionCount(context, region);
-  return {
-    region,
-    header: `${region} ${count}`,
-    count,
-    rows: [...open, ...pinned],
-    solved:
-      solved.length === 0
-        ? null
-        : {
-            text: countText(solved.length, SOLVED_FORMS),
-            expanded,
-            rows: solved,
-          },
-  };
-}
-
+/**
+ * A region of „Postęp” (D-325): the rows of the shown maps of the region in the data's order, solved and
+ * unsolved together, and an empty place for each of its maps not yet opened, none while a search is typed.
+ */
 function postepRegion(
   context: Context,
   region: RegionName,
-  maps: readonly MapId[],
+  shown: readonly MapId[],
 ): PostepRegion {
-  // Empty places stand for the maps not yet opened, and none stands while a search is typed.
   const notOpened = context.all.filter(
     (id) => context.maps[id].region === region && !context.open.has(id),
   ).length;
@@ -331,7 +239,9 @@ function postepRegion(
     region,
     header: `${region} ${count}`,
     count,
-    rows: maps.map((id) => mapRow(context, id)),
+    rows: shown
+      .filter((id) => context.maps[id].region === region)
+      .map((id) => mapRow(context, id)),
     empty: context.query === "" ? notOpened : 0,
   };
 }
@@ -352,13 +262,9 @@ function resourceRow(
   context: Context,
   { id, def }: Holding,
 ): CatalogResourceRow {
-  const map = context.maps[id];
-  const { holding, tiles } = expectedTiles(map, def);
+  const { holding, tiles } = expectedTiles(context.maps[id], def);
   return {
-    id,
-    name: map.name,
-    solved: context.solved.has(id),
-    selected: context.selected === id,
+    ...mapRow(context, id),
     spread: `≈ ${holding} z ${tiles} · po ${def.stock}`,
     renewal:
       def.renewMinutes === undefined
@@ -413,8 +319,6 @@ function counterText(
   view: CatalogView,
 ): string {
   const solved = open.filter((id) => context.solved.has(id)).length;
-  if (view === "dokad")
-    return `${countText(open.length, KNOWN_FORMS)} · ${countText(solved, SOLVED_FORMS)}`;
   if (view === "coDaje") {
     const reach = holdingsByResource(context, open).size;
     return `${countText(reach, RESOURCE_FORMS)} w zasięgu`;
@@ -422,16 +326,18 @@ function counterText(
   return `${countText(solved, SOLVED_FORMS)} z ${open.length} ${countedName(open.length, KNOWN_AFTER_Z_FORMS)}`;
 }
 
-/** The catalog's lines for one view, of the game's maps and regions (D-325). Pure. */
+/** The catalog's lines for one list, of the game's maps and regions (D-325). Pure. */
 export function catalogLines(input: CatalogInput): CatalogLines {
   return catalogLinesOf(MAPS, REGIONS, input);
 }
 
 /**
- * The catalog's lines for one view of the maps `data` and the regions `regions` (D-325). The maps are
+ * The catalog's lines for one list of the maps `data` and the regions `regions` (D-325). The maps are
  * open where the simulation admits them (D-149); the search finds the open ones; the regions are those
- * given, in their order, and a region with no shown map stands nowhere. It is the lines of the game
- * where it is given the game's data; a test gives it numbers or a region the five maps do not have. Pure.
+ * given, in their order. „Postęp” shows each of them that holds a map in the data, a region with no open
+ * map included, and while a search is typed only the regions in which it finds a map. It is the lines of
+ * the game where it is given the game's data; a test gives it numbers or a region the maps do not have.
+ * Pure.
  */
 export function catalogLinesOf(
   data: CatalogData,
@@ -448,12 +354,10 @@ export function catalogLinesOf(
     solved: new Set(input.solvedMaps),
     query: typed.toLowerCase(),
     typed,
-    selected: input.selected,
     recordOf: input.recordOf,
   };
-  const shown = open.filter((id) => matches(context, id));
-  const byRegion = shownByRegion(context, regions, shown);
   const counter = counterText(context, open, input.view);
+  const nothing = `Nic nie pasuje do „${typed}”.`;
 
   if (input.view === "coDaje") {
     const groups = resourceGroups(context, open);
@@ -461,27 +365,17 @@ export function catalogLinesOf(
       view: "coDaje",
       counter,
       groups,
-      none: groups.length === 0 ? `Nic nie pasuje do „${typed}”.` : null,
+      none: groups.length === 0 ? nothing : null,
     };
   }
-  if (input.view === "postep") {
-    const out = byRegion.map(([region, maps]) =>
-      postepRegion(context, region, maps),
-    );
-    return {
-      view: "postep",
-      counter,
-      regions: out,
-      none: out.length === 0 ? `Nic nie pasuje do „${typed}”.` : null,
-    };
-  }
-  const out = byRegion.map(([region, maps]) =>
-    dokadRegion(context, region, maps, input),
-  );
+  const shown = open.filter((id) => matches(context, id));
+  const out = regions
+    .map((region) => postepRegion(context, region, shown))
+    .filter((region) => region.rows.length + region.empty > 0);
   return {
-    view: "dokad",
+    view: "postep",
     counter,
     regions: out,
-    none: out.length === 0 ? `Nic nie pasuje do „${typed}”.` : null,
+    none: out.length === 0 ? nothing : null,
   };
 }

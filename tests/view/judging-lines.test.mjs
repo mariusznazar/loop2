@@ -1,5 +1,5 @@
-// The texts of the judging of a program in „Kto idzie” (D-329, D-439, D-440), tested without a
-// browser: the heading of a result, the row of each seed, the mark beside the list „Program:”, and what
+// The texts of the judging of a program in the card „Wyślij na wyprawę” (D-329, D-439, D-440), tested without a
+// browser: the heading of a result, the row of each seed, the mark beside the list „Program”, and what
 // „Puść w pętlę” reads of a judging (D-243): the seeds solved, the sentence over the second click and
 // the comparison of two results.
 // Importing the module must not touch the DOM.
@@ -36,7 +36,7 @@ test("importing the judging lines touches no DOM: Node has no document and the i
 });
 
 test("the button, its waiting text and the sentence under a result read as the decisions give them", () => {
-  // decision: D-329 "The button of a judging, „Oceń na 12 ziarnach”, judges the program of the character's list „Program:” on the map of the card (D-439) and reads „Oceniam…” while the judging counts"
+  // decision: D-329 "„Oceń na 12 ziarnach” judges the program of the list on the map of the page for the picked character (D-439) and reads „Oceniam…” while the judging counts."
   assert.equal(JUDGE_BUTTON_TEXT, "Oceń na 12 ziarnach");
   assert.equal(JUDGING_WAITING_TEXT, "Oceniam…");
   assert.equal(
@@ -46,7 +46,7 @@ test("the button, its waiting text and the sentence under a result read as the d
 });
 
 test("the heading counts the seeds solved of the twelve, and a seed left undecided or ended in a death is not one of them", () => {
-  // decision: D-329 "Its result unfolds under the character as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program on that list, judges again or leaves the card."
+  // decision: D-329 "Its result unfolds under the buttons of the card as „Ocena na 12 ziarnach: {n} z 12 rozwiązanych”, twelve lines „Ziarno {i}: …” and „Ocena nic nie kosztuje: nie bierze ze skrzynki, nic nie płaci, a śmierć w niej nie zabiera wprawy ani wskrzeszenia.”, and stands until the player picks another program or another character, judges again or leaves the page."
   assert.equal(
     judgingHeading(judgingOf()),
     "Ocena na 12 ziarnach: 12 z 12 rozwiązanych",
@@ -114,7 +114,7 @@ test("the cap of an undecided row is the cap of the game's data, declined by its
 });
 
 test("the mark of a judging that solved all twelve with the stock held is the badge „szczelny: 12 z 12” in positive and no note", () => {
-  // decision: D-440 "Beside the list „Program:” of a character in „Kto idzie” stands the judging remembered for that character, the program the list shows and the map of the card: the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
   assert.deepEqual(
     markLine({ solved: 12, allSolved: true, stockShort: false, badge: true }),
     { text: "szczelny: 12 z 12", role: "positive", note: null },
@@ -122,7 +122,7 @@ test("the mark of a judging that solved all twelve with the stock held is the ba
 });
 
 test("the mark of a lower result is „{n} z 12” in text, with no note while the chest holds what the judging took", () => {
-  // decision: D-440 "Beside the list „Program:” of a character in „Kto idzie” stands the judging remembered for that character, the program the list shows and the map of the card: the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
+  // decision: D-440 "Beside the list „Program” in the card „Wyślij na wyprawę” stands the judging remembered for the picked character, the program the list shows and the map of the page (D-329): the badge „szczelny: 12 z 12” in `positive` where it solved all twelve seeds, and „{n} z 12” in `text` otherwise."
   assert.deepEqual(
     markLine({ solved: 9, allSolved: false, stockShort: false, badge: false }),
     { text: "9 z 12", role: "text", note: null },
@@ -160,7 +160,7 @@ test("the seeds solved of a judging are counted, and a seed left undecided or en
 });
 
 test("the button after the first click that found a seed unsolved reads „Puść mimo to”, and the sentence over it counts the seeds the program does not solve", () => {
-  // decision: D-243 "Otherwise the new result stands under the character in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
+  // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   assert.equal(LOOP_ANYWAY_TEXT, "Puść mimo to");
   assert.equal(
     unsolvedSentence(judgingOf(death("cold", 30), UNDECIDED)),
@@ -180,7 +180,7 @@ test("the button after the first click that found a seed unsolved reads „Puś�
 });
 
 test("two results are the same where each of the twelve seeds has the same row: the kind, the cause and the minute", () => {
-  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands under the character."
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
   const base = judgingOf(death("cold", 37), UNDECIDED);
   assert.equal(sameLines(base, judgingOf(death("cold", 37), UNDECIDED)), true);
   assert.equal(
@@ -210,7 +210,7 @@ test("two results are the same where each of the twelve seeds has the same row: 
 });
 
 test("the equipment a judging took does not make two results differ, for the screen shows none of it", () => {
-  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands under the character."
+  // decision: D-243 "The judging of „Puść w pętlę” takes what the earning loop would take from the chest at that moment, and the earning loop starts at once where it solves all twelve seeds, or where it gives each seed the same line as the result of the button of a judging (D-329) that stands in the card."
   const withStick = {
     ...judgingOf(death("cold", 37)),
     equipment: [{ item: "stick", count: 2 }],

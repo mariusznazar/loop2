@@ -11,6 +11,7 @@ import {
   ICON_SOURCE_COMMIT,
   SEARCH_ICON,
 } from "../../dist/browser/view/credits.js";
+import * as maps from "../../dist/browser/sim/data/maps.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -186,6 +187,7 @@ const TITLES = {
   "first-aid-kit": "First aid kit icon",
   cultist: "Cultist icon",
   "magnifying-glass": "Magnifying glass icon",
+  padlock: "Padlock icon",
   gloves: "Gloves icon",
   rock: "Rock icon",
   "rope-coil": "Rope coil icon",
@@ -304,10 +306,12 @@ const ARCHETYPE_ICONS = [{ name: "Mag żywiołów", icon: "cultist" }];
 
 /**
  * The icons of the interface, which stand for no thing of the game's data, one line each after the
- * archetypes': the magnifying glass of the search field of the catalog of maps.
+ * archetypes': the magnifying glass of the search field of the catalog of maps, then the padlock of a
+ * map not open yet on the strip of its region (D-149).
  */
 const INTERFACE_ICONS = [
   { name: "szukanie mapy albo zasobu", icon: "magnifying-glass" },
+  { name: "kłódka mapy", icon: "padlock" },
 ];
 
 /**
@@ -511,7 +515,37 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
   );
-  assert.match(textOfMarkup(items[at + 1]), /^Kurz i obłok walki: /);
+  assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
+  assert.match(textOfMarkup(items[at + 2]), /^Kurz i obłok walki: /);
+});
+
+test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the packs", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
+  const items = itemsOf(sectionMarkup());
+  const at =
+    ACTIONS_AT +
+    ACTION_ICONS.length +
+    CREATURE_ICONS.length +
+    ARCHETYPE_ICONS.length +
+    1;
+  assert.equal(
+    textOfMarkup(items[at]),
+    "kłódka mapy: „Padlock icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[at])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/padlock\.html"/,
+  );
+});
+
+test("the padlock's credit names the file padlock.svg and its title on game-icons.net, and the file exists", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-149 "A map whose opening map is still unsolved stands on the strip of its region in the tab „Krainy” as a circle on `panel` framed in `divider`, with a padlock in `text-label` and no name"
+  assert.equal(ICON_CREDITS.padlock?.author, "Lorc");
+  assert.equal(TITLES.padlock, "Padlock icon");
+  assert.ok(INTERFACE_ICONS.some((named) => named.icon === "padlock"));
+  assert.ok(existsSync(`${ICONS}padlock.svg`));
 });
 
 test("the search field's icon names the file magnifying-glass.svg and its title on game-icons.net, and the file exists", () => {
@@ -691,6 +725,9 @@ const PACK_OF_SPRITE = {
   "mage-idle.png": "Pixel Crawler",
   "mage-run.png": "Pixel Crawler",
   "moss.png": "Pixel Crawler",
+  "region-las.png": "Pixel Crawler",
+  "region-pustkowie.png": "Pixel Crawler",
+  "region-zbocze.png": "Pixel Crawler",
   "sticks.png": "Pixel Crawler",
   "wolf-bite.png": "[LPC] Wolf Animation",
   "wolf-death.png": "[LPC] Wolf Animation",
@@ -750,6 +787,26 @@ test("each PNG file directly in assets/sprites is assigned to one of the four pa
     PACK_OF_SPRITE,
     "the pack each sprite file has in the list of README.md, against PACK_OF_SPRITE",
   );
+});
+
+// invariant: sprite-credits
+test("each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler", () => {
+  // decision: D-271 "The picture of each region, which stands on the strip of the region on the screen Mapy and at the top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack Pixel Crawler, every pixel of them unchanged"
+  // Precondition: the regions of the data are the three of the task; the names of their files are the sample's, as the Choices of the task give them.
+  assert.deepEqual(maps.REGIONS, ["Las", "Zbocze", "Pustkowie"]);
+  assert.deepEqual(maps.REGION_PICTURES, {
+    Las: "region-las.png",
+    Zbocze: "region-zbocze.png",
+    Pustkowie: "region-pustkowie.png",
+  });
+  for (const region of maps.REGIONS) {
+    const file = maps.REGION_PICTURES[region];
+    assert.ok(
+      existsSync(`${SPRITES}${file}`),
+      `${region}: ${file} in assets/sprites`,
+    );
+    assert.equal(PACK_OF_SPRITE[file], "Pixel Crawler", file);
+  }
 });
 
 // invariant: sprite-credits

@@ -184,9 +184,9 @@ function prefersReducedMotion(): boolean {
  * in a death or a completion and every result in which an earning loop's map run ended is a moment of saving
  * (D-207); so is each hint that comes to count as shown (D-482), and the bringing back of the hints
  * from the menu „Konto” (D-280). Each reading of the clock rewrites the time to the next resurrection on the screen
- * that shows: the open explanation of the plaque on Siedziba and Postać, the line of each character in „Kto idzie”
- * on Mapy (D-217). The clock catches up the earning loops of a loaded state as the last step of building
- * (D-247). After `halt()` the store replaces the state no more (D-323). Nothing here runs when the
+ * that shows: the open explanation of the plaque on Siedziba and Postać, the line of each tile of the card
+ * „Wyślij na wyprawę” on Mapy (D-217). The clock catches up the earning loops of a loaded state as the last
+ * step of building (D-247). After `halt()` the store replaces the state no more (D-323). Nothing here runs when the
  * module is imported.
  */
 export function createGameView(options: GameViewOptions): GameView {
