@@ -9,13 +9,15 @@
  */
 
 /*
- * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245, D-276; styleguide rule "The
- * screen Postać"): as wide as the content under the menu bar, at most 1344 px (D-280), the header card
+ * The screen Postać (D-445, D-446, D-447, D-199, D-217, D-218, D-244, D-245, D-276; styleguide rules "The
+ * screen Postać" and "Menu bar, the menu „Konto” and the list of programs"): as wide as the content under
+ * the menu bar, at most 1344 px (D-280), the header card
  * across it and under the card the bar of tabs and the content of the tab chosen. The bar stays at the top
  * of the window while the content scrolls (styles.css), so it stands in a box of its own that holds the
  * content, the gap of the cards apart from it (`card-stack` of styles.css; `postac.html` line 129, the pane
  * under the tabs). The content of a tab stands directly on the page, in no card and with no heading of a
- * section, since the name of the tab is that heading (D-287); the tab that is not chosen is hidden.
+ * section, since the name of the tab is that heading (D-287; styleguide rule "Section headings, group
+ * headings and cards"); the tab that is not chosen is hidden.
  */
 .character-screen {
   box-sizing: border-box;

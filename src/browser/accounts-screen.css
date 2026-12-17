@@ -10,7 +10,8 @@
  * title over one card, which is the one area under the bar, at the content width of the screens, with the
  * classes the screen draws (its header comment names them); the card and the gap between the title and
  * the card are the shared ones of styles.css. The title is in `text-strong`, 24 px, with no belt, as the
- * title of Siedziba is, since the screen is no item of the bar. The line while the list is read and the
+ * title of Siedziba is (styleguide rule "Section headings, group headings and cards"), since the screen
+ * is no item of the bar. The line while the list is read and the
  * sentence of an empty list are in `text-secondary`; the sentence of a failed read is the shared
  * `form-warning`.
  */
