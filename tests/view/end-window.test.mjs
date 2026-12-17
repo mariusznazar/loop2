@@ -417,6 +417,7 @@ test("the window shows the line of a death with no practice, and the renewal lin
 test("after a death the sections of „why” stand in order: the last minutes, the paragraph of the last encounter, the rules that never fired, the time, the trip", async () => {
   // decision: D-147 "At the end of the map run the same paragraph stands in the end-of-run window (D-368), in a section of its own outside „Ostatnie minuty”, and after a load of the saved game state too"
   // decision: D-368 "Each section of why stands only where it has content"
+  // decision: D-368 "The bar „Na co poszedł czas” has its track in `highlight` and its pieces in `text`, a role of the kind text, though they are no text."
   await withPage(async ({ document }) => {
     const state = {
       ...sent([
@@ -610,7 +611,7 @@ test("the last minutes come from the entries the screen gives and stand only wit
 test("the buttons stand after the scrolling part, outside it: „Restart” plain, „Zakończ” destructive and „Otwarte: …” plain, each of a dense place, only after a completion of a map that opens another", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
   // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
+  // decision: D-132 "„Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-368 "The window scrolls in itself while its buttons"
   // decision: D-370 "While the end-of-run window (D-368) stands, the header and the three areas of the screen of a map run are not shown"
   await withPage(async ({ document }) => {
@@ -744,7 +745,7 @@ test("the warning of a cut trip plan reads the height of the backpack, raised by
 // Catches a button that asks for the wrong act, for two, or for none, and „Otwarte: …” that does
 // not name its map (D-368).
 test("„✕”, „Restart”, „Zakończ” and „Otwarte: …” ask for their own control and nothing else", async () => {
-  // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
+  // decision: D-132 "„Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-368 "The window scrolls in itself while its buttons"
   await withPage(async ({ document }) => {
     const { container, asked } = await draw(document, SOLVED);

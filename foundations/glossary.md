@@ -377,3 +377,9 @@ A switch of a setting is a shared control of the browser view whose track fills 
 The page of a map is the screen Mapy under the address of one map, standing in place of the catalog of maps, with the picture of the map's region, its name and state, the sections „Cel”, „Teren” and „Co tu jest”, and the card „Wyślij na wyprawę” (D-325, D-327, D-329).
 
 - **Not:** the document of the browser the game runs in — „page”
+
+## badge of an item
+
+A badge of an item is a shared control of the browser view that carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear of a map run (D-311).
+
+- **Not:** the block of the scene over the mage's head that shows the current action and its progress (D-320) — „badge over the mage's head”

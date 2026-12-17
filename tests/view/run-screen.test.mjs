@@ -240,8 +240,8 @@ function withTiles() {
 // panel standing in the screen, which the panel opening in the program no longer has.
 test("the header stands above three areas of their own in the order world, program and tabs, holding the world, the program panel and the tabs with the chronicle, and no host for the rule panel", async () => {
   // decision: D-282 "Each column of a screen is an area of its own"
-  // decision: D-311 "The screen of a map run has two columns under one header"
-  // decision: D-311 "The header holds the character's name, the map's name, the clock"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
+  // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock"
   // decision: D-338 "The player filters it by these kinds in the area with the tabs under the world"
   await withPage(async (page) => {
     const { screen } = await wiredScreen(page, pausedRun());
@@ -423,7 +423,7 @@ test("the screen draws the map run it was given, the copy of that map run in its
 // the header it changes, the tabs and their content leaving while it is open, the drawing leaving
 // with them, and „✕” changing the tab picked, whichever it was.
 test("an open rule panel stands in the program under its header, the tabs and their content and the drawing stay where they were, and „✕” leaves the tab picked as it was", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   await withPage(async (page) => {

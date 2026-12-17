@@ -217,7 +217,7 @@ test("the mage stands where the activity leads it: the sticks, the fire, the rig
 // Catches a badge that is missing, has another icon or a bar of another length than the progress,
 // or whose icon is not the mask of the stylesheet's action icon.
 test("the badge over the mage holds the icon of the action as a mask and a fill as long as the progress", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-320 "Over the mage's head stands a badge"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
@@ -254,7 +254,7 @@ test("the badge over the mage holds the icon of the action as a mask and a fill 
 
 // Catches a sign over the head while waiting, in combat or after an end of the map run.
 test("no badge while waiting, in combat, after a death and after a completion", async () => {
-  // decision: D-320 "While the character waits no icon and no bar stand there"
+  // decision: D-320 "While the character waits no icon, no words and no bar stand there"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   await withPage(async (page) => {
     const none = async (state, name) =>
@@ -984,7 +984,7 @@ test("a mage that walked left to the sticks bends facing right, toward them", as
 // D-365, D-04. Catches an end of gathering that shows no flight, a flight of another icon than
 // the resource's, or one that comes without the backpack having gained a piece.
 test("a gathering that ends with a piece more in the backpack sends the icon of the resource flying, on a plaque", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
   // decision: D-365 "The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, as the icon in the badge over the mage's head does (D-320)."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"

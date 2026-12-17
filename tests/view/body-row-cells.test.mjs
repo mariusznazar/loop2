@@ -276,7 +276,7 @@ test("each cell holds its name and number on one line, the bar or the scale unde
   // decision: D-509 "The cells of temperature, satiety, health and nature energy are buttons of the kind of a cell of the body row (D-44)."
   // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row"
   // decision: D-178 "Its cell stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the number at its right, under them a white bar"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const cells = cellsOf(container);

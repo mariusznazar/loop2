@@ -445,7 +445,7 @@ test("the progress is 0 at the start of the action, 0.45 midway with a carry, an
 });
 
 test("no badge while waiting, in combat, after a death and after a completion", () => {
-  // decision: D-320 "While the character waits no icon and no bar stand there"
+  // decision: D-320 "While the character waits no icon, no words and no bar stand there"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const waiting = withRun(sent(), {
     current: {

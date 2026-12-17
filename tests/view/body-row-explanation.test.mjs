@@ -90,7 +90,7 @@ const HEALTH_EXPLANATION =
 
 test("a click on the satiety cell opens its explanation under the four cells, and a second click closes it", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values and the minutes each need lasts, the explanation of a value right under its cells while the player has one open (D-450), the backpack and the lines below them"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack"
   // Breaks: the cell is no button, or its click opens nothing, or the explanation stands under the backpack.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());

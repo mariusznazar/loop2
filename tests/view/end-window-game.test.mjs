@@ -449,7 +449,7 @@ test("the window opens once the scene's effect of the death has ended, while the
 // that stands with no way to the map the completion opened.
 test("the window opens at a completion too, titled by the completion text, with the way to the map it opened", async () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`, the clock in the header standing at that game minute, such as „Minuta 480”, and the end-of-run window (D-368) opens of itself over the screen, its header included and the menu bar not, under the same completion text as its title, in the role `positive`"
-  // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
+  // decision: D-132 "„Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   // decision: D-368 "When a manual map run ends in a character's death or a completion, the end-of-run window opens of itself over the screen of the map run"
   // decision: D-368 "The window scrolls in itself while its buttons"
@@ -727,7 +727,7 @@ test("„Ostatnie minuty” are the last entries of the chronicle up to the entr
 // a header without „Koniec przejścia” before „Restart”, a focus left behind, and a „Koniec
 // przejścia” that does not open the window again.
 test("„✕” and Escape close the window and uncover the screen, the header holds „Koniec przejścia” before „Restart” with the focus on it, and it opens the window again", async () => {
-  // decision: D-311 "The header holds the character's name, the map's name, the clock"
+  // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   // decision: D-368 "The window scrolls in itself while its buttons"
   // decision: D-370 "The window takes the focus when it opens"
@@ -763,7 +763,7 @@ test("„✕” and Escape close the window and uncover the screen, the header h
 
 // D-371. Catches a „Koniec przejścia” drawn while the map run goes on or paused.
 test("the header has no „Koniec przejścia” while the map run goes on or is paused", async () => {
-  // decision: D-311 "The header holds the character's name, the map's name, the clock"
+  // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock"
   // decision: D-371 "„Koniec przejścia” stands in the header before „Restart”"
   await onPage(async ({ root }) => {
     const { view } = await viewOf(going());
@@ -937,7 +937,7 @@ const MAP_ADDRESS = "#/mapy/forestDeep";
 // D-53, D-173. Catches an „Otwarte” that leads to Postać, one that leaves the map run
 // standing, and one that opens the screen Mapy without the page of the map it opened.
 test("„Otwarte: Las — głębiej →” with no unsaved changes ends the map run and opens the screen Mapy at the page of the opened map in place of Postać", async () => {
-  // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
+  // decision: D-132 "„Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death, and, after a completion of a map that opens another, „Otwarte: {mapa} →” in the window, the way to the map it opened (D-53, D-173)"
   // decision: D-173 "„Zakończ” and „Otwarte: {mapa} →”, a button of the end-of-run window (D-368), with no unsaved changes of the copy end the map run at once, and with unsaved changes — „Zakończ” at any moment of a map run — they ask „Zapisać, odrzucić, wrócić?” in a band of the program panel just above the heading of the copy"
   // decision: D-173 "„Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and leaves the map run as it was"
   // decision: D-53 "„Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the page of the map it opened on the screen Mapy"

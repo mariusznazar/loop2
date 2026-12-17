@@ -3551,7 +3551,7 @@ const settingSwitch = (props = {}) =>
 // Breaks: a switch drawn as a button selected in its group, one that says nothing of its state, one
 // whose text holds more than its label, or a track a reader of the screen hears.
 test("a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader", async () => {
-  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)."
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)"
   await withPage(async ({ document }) => {
     for (const on of [false, true]) {
       const button = drawnElement(await drawn(document, settingSwitch({ on })));

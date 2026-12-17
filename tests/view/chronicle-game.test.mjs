@@ -230,8 +230,8 @@ test("„Restart” starts the chronicle anew and keeps the tab and the filter p
 // D-343, D-346, D-383. Catches the entries of an ended map run carried over to the next one, and
 // the tab and the filter of the ended one kept after a send.
 test("„Zakończ” clears the chronicle and a new send starts with Kronika and Wszystko picked", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   await onPage(async (page) => {
     const { root } = page;

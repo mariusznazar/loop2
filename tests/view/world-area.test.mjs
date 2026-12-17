@@ -228,9 +228,9 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
   // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
   // decision: D-201 "Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”"
   // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row"
+  // decision: D-334 "Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335)"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   await withPage(async ({ document }) => {
     // Going on, on a solved map: the solved line, the practice and the preview of the bring plan.
@@ -335,8 +335,8 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
 // the backpack's, or naming the pockets before the main hand, the line left off a map run, and the blows left
 // of the weapon in the main hand missing from it or read from other counts than the map run's (D-311, D-455, D-467).
 test("the line of gear stands right under the backpack line, in its class and text, naming the main hand first", async () => {
-  // decision: D-311 "Under the line of the backpack stands the line of the gear, in the same text as the line of the backpack, naming the main hand first and the pockets after it"
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand"
+  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it"
+  // decision: D-467 "On the screen of a map run it stands in the badge of the piece of the main hand in the gear (D-311)"
   await withPage(async ({ document }) => {
     const base = sent();
     const held = withRun(base, {
@@ -419,8 +419,8 @@ const textsOf = (row) => ({
 // wrong file, minutes that do not follow the game minute, a label of Potem other than its word, or a
 // Teraz that grows a progress bar (D-334: none).
 test("Teraz and Potem name the action under way with its rule and minutes and the rule the pick takes when it ends, and follow the game minute", async () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   await withPage(async ({ document }) => {
     const rules = [
       { condition: ALWAYS, action: { kind: "explore" } },
@@ -462,7 +462,7 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
 // Catches a wait that names a rule or minutes, or Potem that keeps the rule of a condition that does
 // not hold; and the line of no winner in a role other than `warning` (D-335).
 test("Teraz says the wait alone, and Potem with no winning rule says the character will stand in the role warning", async () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   await withPage(async ({ document }) => {
     const never = { kind: "hereBelow", resource: r[0], value: 0 };
@@ -491,8 +491,8 @@ test("Teraz says the wait alone, and Potem with no winning rule says the charact
 test("after a death Teraz says its cause in the role text, after a completion the text of the map in positive, and Potem stays", async () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
-  // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
+  // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
   await withPage(async ({ document }) => {
     const rules = [{ condition: ALWAYS, action: { kind: "explore" } }];
@@ -527,7 +527,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
 // rule for the minutes of an attack when a combat rule would be chosen (D-335, D-309).
 test("in the minutes of an attack Teraz says the fight alone and Potem names the combat rule the turn would choose", async () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   await withPage(async ({ document }) => {
     const state = withRun(
@@ -749,7 +749,7 @@ test("a manual run of a map another character completed shows the plain line of 
 test("the icons of the drawing take the colour text-strong, the icon of a stock of 0 dimmed by depleted", async () => {
   // decision: D-512 "The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them"
   // decision: D-41 "`link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
     const frames = [...container.querySelectorAll(".terrain-drawing .icon")];
@@ -773,7 +773,7 @@ test("the icons of the drawing take the colour text-strong, the icon of a stock 
 // number. Dimmed icons are those of the stock 0 (D-41).
 test("the drawing has a tile per tile of the map run, the icons of the resources a revealed tile holds dimmed at a stock of 0, and no text", async () => {
   // decision: D-41 "In the browser view `character` means that here is the character and here it is going, the target of its current move told from its place by shape, a thin dashed line in place of a thick solid one, never by colour; `tile-hidden` means a place not yet known, `tile-revealed` a place known, whose icons say what lies there"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
@@ -1142,7 +1142,7 @@ test("the fire cell of a tile with a campfire and a burning stick gives each tex
 
 // Catches a table that loses a column, a heading or the campfire's cell.
 test("the table has a column per resource of the map, a row per revealed tile with the stock, and the fire cell", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-19 "The drawing of the game map is a picture, not a control: its only interactions are hovering a tile and tapping it, each of which marks the tile's row in the list of revealed tiles, and the numbers of stock stand in that list"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {

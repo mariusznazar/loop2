@@ -122,7 +122,7 @@ test("a chronicle built from a game with no map run holds nothing, with Kronika 
 // Catches a send that keeps the entries of the map run before it, or keeps the tab and filter picked
 // in it: a send starts the chronicle anew with „Kronika” and „Wszystko” (D-343, D-346, D-383).
 test("a send starts the chronicle anew from the start of the first activity at minute 0, with Kronika and Wszystko picked", () => {
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   const { chronicle, state } = sentChronicle();
   assert.deepEqual(rowsOf(chronicle), [waitAt(0)]);
@@ -271,7 +271,7 @@ test("an attack places the paragraph at its minute among the entries, and the ne
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // decision: D-338 "A manual map run keeps a chronicle of what happened in it"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [started(3, { kind: "explore" })]);
   recordEvents(chronicle, state, [attacked(5)]);
@@ -822,7 +822,7 @@ test("an edit of the copy after a death stands at the game minute of the death",
 // Catches a window that draws every entry, one that drops the newest, a filter that shows another
 // kind, or a window that hides that more entries stand beyond it (D-382).
 test("a filter's window holds its newest entries up to its size, newest first, and says whether more stand beyond it", () => {
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-382 "The list of the chronicle draws the entries of the filter picked"
   const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [

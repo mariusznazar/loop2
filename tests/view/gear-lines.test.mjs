@@ -69,7 +69,7 @@ test("a new stick in the main hand reads „Wyposażenie: patyk w ręku (Patyk �
 // Catches a count that is not the limit less the blows lost, a limit written into the view, and the count
 // of the other kind of weapon taken for the one in the hand.
 test("a club worn by 6 blows reads „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece, the stick's blows lost not counted", () => {
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand"
+  // decision: D-467 "On the screen of a map run it stands in the badge of the piece of the main hand in the gear (D-311)"
   assert.equal(
     gearLine(
       holding(
@@ -231,7 +231,7 @@ test("a toporek in a pocket stands in the line of the gear with the uses it has 
 // Catches two toporeks counted together as „2 × toporek pod ręką”, which hides that they differ in wear,
 // and an order of the line that is not that of the pockets.
 test("each toporek of the pockets stands on its own in the order of the pockets, the counted items staying grouped", () => {
-  // decision: D-467 "On the screen of a map run each such hatchet stands on its own in the line of the gear, in the order of the pockets, as „{rzecz} pod ręką ({Przedmiot} — {n}/{limit} użyć)”, such as „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes."
+  // decision: D-467 "On the screen of a map run each such hatchet stands in a badge of its own in the gear, in the order of the pockets, as „{rzecz} pod ręką ({Przedmiot} — {n}/{limit} użyć)”, such as „toporek pod ręką (Toporek — 24/30 użyć)”, with no minutes."
   assert.equal(
     gearLine(
       holding(

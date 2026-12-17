@@ -180,7 +180,7 @@ test("the area under the drawing gives its tabs the side padding of the mockup o
 // bring the other content.
 test("the area under the drawing holds the tabs Kronika and Teren with Kronika picked first, and a click on a tab tells the chronicle and shows its content alone", async () => {
   // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
-  // decision: D-311 "The screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   await withPage(async ({ document }) => {
     const { chronicle, state } = sentChronicle();
@@ -301,7 +301,7 @@ test("the link between a hovered tile and its row of the table stands only while
 // memory.
 test("the filter row holds the seven buttons with Wszystko picked first, one picked at a time, in the look of the pace buttons", async () => {
   // decision: D-338 "The player filters it by these kinds in the area with the tabs under the world"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   await withPage(async ({ document }) => {
     const { chronicle, state } = sentChronicle();
@@ -346,7 +346,7 @@ test("the filter row holds the seven buttons with Wszystko picked first, one pic
 // following the entries recorded under it.
 test("the list holds the entries newest first, each the minute alone beside the text in the role of its kind, and a filter shows its kind alone", async () => {
   // decision: D-338 "The player filters it by these kinds in the area with the tabs under the world"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-343 "The entries stand newest at the top"
   // decision: D-344 "Besides the kinds D-338 gives, the chronicle holds the kind „Świat”, with a filter of its own"
   // decision: D-344 "The entry of a completion stands in the role `positive`"
@@ -477,7 +477,7 @@ test("an empty chronicle and a filter that shows nothing say „Nic tu jeszcze n
 test("the paragraph of the last encounter stands at its minute among the entries, under Walka alone, and grows when the turns are resolved", async () => {
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
   // decision: D-382 "The text of an entry is composed once"
   await withPage(async ({ document }) => {

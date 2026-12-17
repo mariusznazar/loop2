@@ -51,7 +51,7 @@ const holding = (gear, gearPieces = NO_PIECES, wear = NEW) => ({
 // Catches a line that reads the blows of the character's count instead of the piece's own wear, a limit
 // written from the data instead of the piece's, and a damage left out of the words.
 test("a club of 14 damage worn by 6 of its 22 blows in the hand reads its blows left, its limit and its damage", () => {
-  // decision: D-311 "The line gives the damage of a piece kept piece by piece beside its wear"
+  // decision: D-311 "The badge of a piece kept piece by piece gives its damage beside its wear (D-467)"
   assert.equal(
     pieceWords(piece("club", 14, 22, 6)),
     "Tłuk — 16/22 ciosów, 14 obrażeń",
@@ -133,7 +133,7 @@ test("a club in the hand with no piece of it is a fault, not read from the count
 // Catches a backpack line that names two clubs apart, or one that counts the pieces of a kind by their
 // damage instead of by the kind. The backpack counts by kind, as today (D-185, D-455).
 test("two clubs in the backpack read „tłuk 2” in the backpack line", () => {
-  // decision: D-311 "The line gives the damage of a piece kept piece by piece beside its wear; the backpack counts by kind"
+  // decision: D-311 "The badge of a piece kept piece by piece gives its damage beside its wear (D-467), while the backpack counts by kind"
   assert.equal(backpackText(character({ club: 2 })), "Plecak 2/15: tłuk 2");
 });
 
