@@ -2,13 +2,13 @@
  * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the four values of
  * the body, each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
- * satiety — and the line of the backpack under them. Each cell is the shared button of a cell. The
+ * satiety. Each cell is the shared button of a cell. The
  * cells stand in two pairs, so that a row too narrow for four breaks into two rows of two
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
- * above the backpack, and at most one stands open (D-450); that one state is the component's own
+ * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
  * (D-407). What the screen gives it for the place under the cells, its hints (D-482), stands right
  * under them, or under the explanation while one stands open. It draws from the map run it is given, the map's data included. The world area draws it
- * between „Potem” and the lines below the backpack.
+ * between „Potem” and the cards of the backpack and the drawing.
  *
  * The row moves by CSS alone (run-screen.css): a value below its threshold pulses, which goes on while
  * game time stands, and a creature's blow shakes the health cell and shows the fading „−{n} · {creature}”
@@ -27,7 +27,6 @@ import { skillsOn } from "../sim/understanding.js";
 import { blowMarker } from "./body-blow.js";
 import type { SceneStanding } from "./scene-picture.js";
 import {
-  backpackText,
   bodyExplanation,
   bodyRowCells,
   temperatureZones,
@@ -222,7 +221,7 @@ function BodyCell({
 
 /**
  * The body row: its cells in two pairs, the explanation of the value whose cell is open right under
- * them, then the line of the backpack. The one open cell is the row's state (D-450, D-407): a click on
+ * them. The one open cell is the row's state (D-450, D-407): a click on
  * the open cell closes it, a click on another cell opens that one instead.
  */
 export function BodyRowCells({
@@ -286,7 +285,6 @@ export function BodyRowCells({
         </p>
       )}
       {underCells}
-      <p className="backpack-text">{backpackText(run.character)}</p>
     </div>
   );
 }

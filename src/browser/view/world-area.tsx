@@ -3,9 +3,12 @@
  * D-215, D-216, D-272, D-314, D-316, D-320 to D-322, D-334, D-335, D-337, D-349): from the top the
  * frame „Teraz / Potem”, one card with no title that holds the scene and the rows „Teraz” and „Potem”
  * (D-334), the body row, each value in a
- * cell of its own with the minutes its need lasts under temperature and satiety (D-337), with the
- * backpack, the line of the gear under it (D-311, D-455), the lines of a solved map, of the practice and of the preview of the bring plan between the
- * backpack and the drawing, the drawing of the game map and the line of a tile under it. Each part
+ * cell of its own with the minutes its need lasts under temperature and satiety (D-337), and
+ * under it one element of two parts (D-311, D-455), which carry no `card` class, since the world is a
+ * card already and no card stands in another (styleguide, Section headings, group headings and cards): the first with the backpack and the gear as the
+ * badges of their items, each under its heading, and under them the lines of a solved map, of the
+ * practice and of the preview of the bring plan (D-186); the second with the drawing of the game map
+ * and the line of a tile under it, each under the name of its part (D-499). Each part
  * shows and hides as its DOM module does. It draws from props: the screen gives the game state with
  * its map run in place, the events of the simulation call that returned it, which it hands to the
  * scene and to the body row, which reads a creature's blow from them (D-04, D-450), and, for the marked
@@ -20,9 +23,11 @@ import type { ReactNode } from "react";
 import { PICTURE_PIXEL, SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/game.js";
 import type { GameState, RuleId } from "../sim/types.js";
+import { backpackBadges } from "./body-row.js";
 import { BodyRowCells } from "./body-row-cells.js";
 import { practiceText } from "./character-skills.js";
-import { gearLine } from "./gear-lines.js";
+import { ReactItemBadge } from "./controls/react-item-badge.js";
+import { gearBadges, type ItemBadge } from "./gear-lines.js";
 import { NowRows } from "./now-rows.js";
 import { Scene } from "./scene.js";
 import { standingOf } from "./scene-picture.js";
@@ -38,6 +43,18 @@ import { solvedRunText, tripTexts } from "./trip-lines.js";
  */
 const SCENE_WIDTH = SCENE.background.width * PICTURE_PIXEL;
 const SCENE_HEIGHT = SCENE.background.height * PICTURE_PIXEL;
+
+/** The badges of items in a box of their own, one badge each; nothing where there are none. */
+function ItemBadges({ badges }: { badges: readonly ItemBadge[] }) {
+  if (badges.length === 0) return null;
+  return (
+    <div className="item-badges">
+      {badges.map(({ icon, text }, index) => (
+        <ReactItemBadge key={index} icon={icon} text={text} />
+      ))}
+    </div>
+  );
+}
 
 /** What the screen gives the world area; every render gives it whole. */
 export type WorldAreaProps = {
@@ -90,6 +107,8 @@ export function WorldArea({
   const solved = solvedRunText(state);
   const practice = practiceText(run.practice, !run.characterCompletedMap);
   const line = tileLine(state, hovered);
+  const backpack = backpackBadges(run.character);
+  const gear = gearBadges(run.character);
   return (
     <div className="world-area">
       <div className="now-frame">
@@ -111,29 +130,45 @@ export function WorldArea({
         standing={standingOf(state, run)}
         underCells={underCells}
       />
-      <p className="backpack-text">{gearLine(run.character)}</p>
-      {solved === null ? null : <p className="trip-result">{solved}</p>}
-      {practice === "" ? null : (
-        <p
-          className={
-            run.characterCompletedMap ? "run-practice unpaid" : "run-practice"
-          }
-        >
-          {practice}
-        </p>
-      )}
-      {trip.preview === null ? null : (
-        <p className="trip-result">{trip.preview}</p>
-      )}
-      <div className="world-drawing">
-        <TerrainDrawing
-          state={state}
-          hovered={hovered}
-          onHover={onHover}
-          onTap={onTap}
-        />
+      <div className="world-goods">
+        <section className="world-pack">
+          <h3 className="part-name">{backpack.heading}</h3>
+          <ItemBadges badges={backpack.badges} />
+          <h3 className="part-name">Wyposażenie</h3>
+          {gear.length === 0 ? (
+            <p className="gear-nothing">nic</p>
+          ) : (
+            <ItemBadges badges={gear} />
+          )}
+          {solved === null ? null : <p className="trip-result">{solved}</p>}
+          {practice === "" ? null : (
+            <p
+              className={
+                run.characterCompletedMap
+                  ? "run-practice unpaid"
+                  : "run-practice"
+              }
+            >
+              {practice}
+            </p>
+          )}
+          {trip.preview === null ? null : (
+            <p className="trip-result">{trip.preview}</p>
+          )}
+        </section>
+        <section className="world-map">
+          <h3 className="part-name">Rysunek mapy</h3>
+          <div className="world-drawing">
+            <TerrainDrawing
+              state={state}
+              hovered={hovered}
+              onHover={onHover}
+              onTap={onTap}
+            />
+          </div>
+          {line === null ? null : <p className="tile-line">{line}</p>}
+        </section>
       </div>
-      {line === null ? null : <p className="tile-line">{line}</p>}
     </div>
   );
 }
