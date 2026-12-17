@@ -848,10 +848,12 @@ test("on a device whose pointer cannot hover a closed cell under the pointer kee
   });
 });
 
-// Breaks: a bar whose track is not `highlight` or is not twice `--bar-width` thick, a fill that does not
+// Breaks: a bar whose track is not `highlight` or is not three times `--bar-width` thick, a fill that does not
 // follow the share the screen gives or takes another role than the one it is given, and a disabled cell
-// whose name stays grey beside the disabled text of every other control.
-test("the stylesheets draw the bar of a cell on a track in highlight twice --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled", async () => {
+// whose name stays grey beside the disabled text of every other control. The thickness was twice
+// `--bar-width` until Settlements to record, row 14 (styleguide, written by Slice 27) made it three
+// times; this case changes with it (rule "Changing an existing test").
+test("the stylesheets draw the bar of a cell on a track in highlight three times --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled", async () => {
   // decision: D-40 "The bar of the button of a cell of the body row (D-44) has its track in `highlight`, and its fill in `text-strong` stands white, though it is no text."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
@@ -887,7 +889,7 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
     );
     const bar = cell.querySelector(".value-cell-bar");
     assert.equal(computed(bar, "background-color"), "var(--highlight)");
-    assert.equal(computed(bar, "height"), "calc(var(--bar-width) * 2)");
+    assert.equal(computed(bar, "height"), "calc(var(--bar-width) * 3)");
     const locked = drawnElement(
       await drawn(
         document,
@@ -905,6 +907,45 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
         part,
       );
     }
+  });
+});
+
+// Breaks: a card whose number is not `text-strong` at the size of the body, whose frame is not
+// `control-border`, whose padding or gap is the old one, whose bar is square. The card is To do 8 of the
+// task, with its look in Settlements to record, row 14 and the styleguide rules Slice 27 writes; the
+// frame is D-44's.
+test("the button of a cell of the body row is a card: its number in text-strong at the size of the body, its name in text-label, its frame in control-border with no background of its own, its padding and gap those of the card, and its bar's track rounded by half its thickness", async () => {
+  // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does."
+  await withStyledPage(async ({ document, button }) => {
+    const card = await button({ kind: "value-cell", cell: CELL });
+    const look = lookOf(document, card);
+    assert.equal(look.frame, BASE_FRAME, "the frame in control-border");
+    assert.equal(look.fill, "transparent", "no background of its own");
+    assert.equal(
+      resolved(document, card, ["padding-top", "padding-block", "padding"]),
+      "var(--space-s)",
+      "the padding at the top and the bottom",
+    );
+    assert.equal(
+      resolved(document, card, ["padding-left", "padding-inline", "padding"]),
+      "var(--body-card-padding-inline)",
+      "the padding at the sides",
+    );
+    assert.equal(resolved(document, card, ["gap"]), "var(--body-card-gap)");
+    const number = card.querySelector(".value-cell-number");
+    assert.equal(resolved(document, number, ["color"]), "var(--text-strong)");
+    assert.equal(
+      resolved(document, number, ["font-size"]),
+      "var(--font-size-body)",
+    );
+    const name = card.querySelector(".value-cell-name");
+    assert.equal(resolved(document, name, ["color"]), "var(--text-label)");
+    const bar = card.querySelector(".value-cell-bar");
+    assert.equal(
+      resolved(document, bar, ["border-radius"]),
+      "calc(var(--bar-width) * 1.5)",
+      "the ends of the track, rounded by half its thickness",
+    );
   });
 });
 
@@ -1590,6 +1631,40 @@ test("a tab holds its counter under its name, in text-label, in accent while it 
       "var(--text-disabled)",
     );
     assert.equal((await tab({})).querySelector(".tab-counter"), null);
+  });
+});
+
+// Breaks: a picked filter pill whose text stays in `text-strong`, as a picked button of a group has it,
+// or whose frame is not `selected`; an unpicked one whose frame or text takes another role than
+// `control-border` and `text`. The pill is To do 11 of the task (D-343), its look Settlements to record
+// has no row for.
+test("a picked filter pill has its frame and its text in selected, and each other its frame in control-border and its text in text", async () => {
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time, the picked one with its frame and its text in `selected`"
+  await withStyledPage(async ({ document, button }) => {
+    const picked = lookOf(
+      document,
+      await button({
+        text: "Odkrycia",
+        variant: "filter-pill",
+        selected: true,
+      }),
+    );
+    assert.equal(
+      picked.colour,
+      "var(--selected)",
+      "the text of the picked one",
+    );
+    assert.equal(
+      picked.frame,
+      "var(--selected)",
+      "the frame of the picked one",
+    );
+    const other = lookOf(
+      document,
+      await button({ text: "Walka", variant: "filter-pill", selected: false }),
+    );
+    assert.equal(other.colour, "var(--text)", "the text of another one");
+    assert.equal(other.frame, "var(--control-border)", "its frame");
   });
 });
 
@@ -4597,6 +4672,52 @@ test("a tab's description stands under its name in a span of its own, read apart
       "Kronika +2 nowe dziennik wyprawy",
       "the counter comes before the description",
     );
+  });
+});
+
+// Breaks: a description with no colour of its own, which takes the colour of its tab's state, so that a
+// chosen tab's description stands in `text-strong`.
+test("a tab's description stands in text-secondary, on the chosen tab and on the others", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  await withStyledPage(async ({ document, button }) => {
+    for (const selected of [false, true]) {
+      const tab = await button({
+        text: "Teren",
+        kind: "tab",
+        selected,
+        counter: { description: "tabela odkrytych kafelków" },
+      });
+      assert.equal(
+        resolved(document, tab.querySelector(".tab-description"), ["color"]),
+        "var(--text-secondary)",
+        `selected ${selected}`,
+      );
+    }
+  });
+});
+
+// Breaks: a tab of the phone layout whose height is its minimum alone, so a tab with a counter under its
+// name grows beside one without it, and the bar of tabs jumps when the counter goes at zero. The height
+// is Settlements to record, row 2 (styleguide, written by Slice 26); no recorded decision holds it yet.
+test("a tab of the dense bar keeps one height in the phone layout, with a counter under its name and without", async () => {
+  await withStyledPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactTabBar, {
+        tabs: [
+          { key: "chronicle", text: "Kronika", counter: { text: "+2 nowe" } },
+          { key: "map", text: "Teren" },
+        ],
+        chosen: "map",
+        onPick: () => {},
+        dense: true,
+      }),
+    );
+    const [withCounter, without] = container.querySelectorAll(".button.tab");
+    const height = (tab) => resolved(document, tab, ["height"], [PHONE]);
+    assert.notEqual(height(withCounter), null, "the height with a counter");
+    assert.notEqual(height(withCounter), "auto", "a height, not the content's");
+    assert.equal(height(without), height(withCounter), "one height");
   });
 });
 
