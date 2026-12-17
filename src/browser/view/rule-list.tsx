@@ -22,7 +22,9 @@
  * Where the page gives it the signs of the copy of a map run (`signs`, from `ruleSigns` of the
  * simulation; D-308, D-309, D-310) a row stands on the background `rule-winning` when it wins now
  * and on `rule-running` when its action is being carried out and another rule wins, and every row
- * and header carries the bar of its condition and, in a row, the reason it cannot start.
+ * and header carries the bar of its condition and, in a row, the reason it cannot start. On that copy
+ * alone the row of the rule the row „Teraz” names carries the plaque „teraz”, and the row of the rule
+ * the row „Potem” names the plaque „potem”, both read from `nowAndNext` (D-334, D-335).
  */
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type {
@@ -33,6 +35,7 @@ import type {
 } from "react";
 import { createPortal } from "react-dom";
 import { ACTIONS } from "../sim/data/actions.js";
+import { nowAndNext } from "../sim/game.js";
 import type { RuleSigns } from "../sim/game.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
@@ -41,6 +44,7 @@ import type {
   JoinedCondition,
   Program,
   RuleGroup,
+  RuleId,
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -229,6 +233,22 @@ function Gap({
   );
 }
 
+/** The rules the rows „Teraz” and „Potem” name, whose rows carry the plaques; null where none. */
+type PlaqueRules = { now: RuleId | null; next: RuleId | null };
+
+/**
+ * The rules the plaques stand at, worked out once for the list: only on the copy of a map run (where
+ * `signs` is given), and „teraz” only while „Teraz” names a rule, so none after a death or a
+ * completion, in a wait or in a fight (D-334, D-335, `rule-state-from-pick`).
+ */
+function plaqueRules(state: GameState, signs: RuleSigns | null): PlaqueRules {
+  const lines = signs === null ? null : nowAndNext(state);
+  return {
+    now: lines?.now.kind === "action" ? lines.now.ruleId : null,
+    next: lines?.next.kind === "rule" ? lines.next.ruleId : null,
+  };
+}
+
 /** The edits a row, a header or a group's actions ask of the list. */
 type ListEdits = {
   move: (group: RuleGroup, index: number, offset: -1 | 1) => void;
@@ -252,6 +272,7 @@ type ListParts = {
   open: RuleListProps["open"];
   panel: ReactNode;
   signs: RuleSigns | null;
+  plaques: PlaqueRules;
   drag: RuleDrag;
   /** The ref of a control the focus may need to reach, kept under its key while it stands. */
   track: (key: string) => (element: HTMLElement | null) => void;
@@ -353,6 +374,10 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
   const { state, program, counts, open, signs, drag, track, onOpen, edits } =
     parts;
   const each = group.rules[index];
+  const plaqueWords = [
+    parts.plaques.now === each.id ? "teraz" : null,
+    parts.plaques.next === each.id ? "potem" : null,
+  ].filter((word) => word !== null);
   const sentence = ruleSentence(each);
   // The time of an action whose target gives it is that of the target, and no price stands in the row.
   const time = actionTime(state, each.action.kind, actionTarget(each.action));
@@ -426,8 +451,19 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
                 {judged?.reason == null ? null : (
                   <span className="rule-reason">{judged.reason}</span>
                 )}
-                {time === null && counts === null ? null : (
+                {time === null &&
+                counts === null &&
+                plaqueWords.length === 0 ? null : (
                   <span className="rule-meta">
+                    {plaqueWords.length === 0 ? null : (
+                      <span className="rule-plaques">
+                        {plaqueWords.map((word) => (
+                          <span className="rule-plaque" key={word}>
+                            {word}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     {time === null ? null : (
                       <span className="rule-time">{time}</span>
                     )}
@@ -852,6 +888,7 @@ export function RuleListView({
     open,
     panel,
     signs,
+    plaques: plaqueRules(state, signs),
     drag,
     track,
     seatPanel,
