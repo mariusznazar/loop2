@@ -1,8 +1,9 @@
 """Invariant design-token-contrast: In `src/browser/tokens.css`, each of `text-strong`, `text`,
-`text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery` and `player-change` has
-a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`, `rule-winning` and
-`rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and `highlight`,
-`on-accent` has at least 4.5:1 against `accent`, `control-border` and `focus` have at least 3:1
+`text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery`, `player-change` and
+`running` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`,
+`rule-winning` and `rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and
+`highlight`, `on-accent` has at least 4.5:1 against `accent` and against `selected`,
+`control-border` and `focus` have at least 3:1
 against each of those five backgrounds,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
@@ -73,6 +74,7 @@ TEXT_ROLES = (
     "danger",
     "discovery",
     "player-change",
+    "running",
 )
 TEXT_THRESHOLD = 4.5
 NON_TEXT_THRESHOLD = 3.0
@@ -101,7 +103,7 @@ PAIRS = tuple(
         for role in ("accent",)
         for background in ACCENT_BACKGROUNDS
     ]
-    + [("on-accent", "accent", TEXT_THRESHOLD)]
+    + [("on-accent", "accent", TEXT_THRESHOLD), ("on-accent", "selected", TEXT_THRESHOLD)]
     + [
         (role, background, NON_TEXT_THRESHOLD)
         for role in ("control-border", "focus")
@@ -246,6 +248,8 @@ PASSING = {
     **dict.fromkeys(TEXT_ROLES, "#808080"),
     "accent": "#808080",
     "on-accent": "#000000",
+    # #808080 is 5.317:1 under black, the text on `selected` among the pairs of on-accent.
+    "selected": "#808080",
     # 2.817:1 on black: above the track's floor, below the thresholds of the text roles and of 3:1.
     "text-disabled": "#555555",
     "control-border": "#808080",
@@ -334,6 +338,15 @@ FLAGGED = {
         "--rule-winning is declared 0 times",
     ),
     "the role accent missing": (without("accent"), "--accent is declared 0 times"),
+    "the role running missing": (without("running"), "--running is declared 0 times"),
+    "running at 1:1 on panel": (
+        changed({"running": "#808080", "panel": "#808080"}),
+        "--running #808080 on --panel #808080",
+    ),
+    "on-accent at 1:1 on selected": (
+        changed({"selected": "#000000", "on-accent": "#000000"}),
+        "--on-accent #000000 on --selected #000000",
+    ),
     "a signal colour at 1:1 on panel": (
         changed({"player-change": "#000000"}),
         "--player-change #000000 on --panel",
