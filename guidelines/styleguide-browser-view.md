@@ -1421,6 +1421,15 @@ postaci, a treść wybranej zakładki stoi wprost pod paskiem zakładek, na tle
 strony, bez karty; żaden blok nie obejmuje jej razem z paskiem zakładek. Karty obramowują części ekranu i ich nie przestawiają. Przegląd zmiany
 ekranu czyta jego nagłówki i bloki wobec tej reguły.
 
+### A picture of a character and the dot before its line name no one
+
+- **Decision:** D-446 · D-447 · D-445 · D-280
+- **Invariant:** none
+- **Good:** Obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać oraz kropka „●” przed linią tego, co postać robi są ukryte przed czytnikiem ekranu, a kartę nazywa imię.
+- **Bad:** Obrazek postaci z tekstem alternatywnym, który czytnik ekranu czyta przed imieniem; kropka „●” czytana przed wierszem tego, co postać robi.
+
+Obrazek postaci na jej karcie w Siedzibie i w karcie nagłówka ekranu Postać, ten sam wspólny `src/browser/view/character-portrait.tsx`, i kropka „●” przed linią tego, co postać robi są ukryte przed czytnikiem ekranu. Powód: kartę nazywa imię (D-280), a stan nazywa sam wiersz (D-447).
+
 ### The screen Siedziba
 
 - **Decision:** D-502 · D-389 · D-503 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
@@ -1438,7 +1447,6 @@ Reguły tego ekranu, których nie mówi żadna decyzja ani reguła ogólna:
 - Karta postaci nie ma własnego tła, więc prześwituje `panel` karty zakładki, i ma ramkę w `control-border`; pod kursorem stoi na tle `highlight`, z ramką bez zmiany, a na urządzeniu, które nie najeżdża, nie dostaje tła pod kursorem. Powód: makieta rysuje kartę na tle innym niż `panel` i z ramką w `divider`, a ramkę w `control-border` wymaga znaczenie ramki w D-40, kartę bez własnego tła — próg kontrastu zielonej ramki w D-42.
 - Karty stoją w siatce w kolumnach od 260 do 320 px szerokości, tyle w rzędzie, ile się mieści, w układzie telefonu jedna karta w rzędzie; odstęp między kartami jest ten sam co między kartami sekcji, a karty jednego rzędu mają wysokość najwyższej. Powód: szerokość kolumny jest wymiarem układu, którego D-43 nie liczy, a równa wysokość kart ustawia ich przyciski z dołu w jednej linii.
 - Przycisk z dołu karty jest przyciśnięty do dołu także w karcie niższej od sąsiadek w rzędzie, a w układzie telefonu stoi na całą szerokość karty. Powód: karty jednego rzędu stoją wtedy z przyciskami na jednej linii.
-- Obrazek postaci na karcie i kropka „●” przed wierszem tego, co postać robi są ukryte przed czytnikiem ekranu. Powód: kartę nazywa imię (D-280), a stan nazywa sam wiersz.
 - Imię jest jedynym odnośnikiem karty do ekranu Postać; arkusz rozciąga jego pole kliknięcia na całą kartę, a „Wybierz mapę →”, „Podejrzyj wyprawę”, „Zatrzymaj” i „Odbierz” stoją nad tym polem jako osobne kontrolki i ekranu Postać nie otwierają. Obwódkę fokusu rysuje reguła Visible focus na imieniu, nie na karcie. Powód: czytnik ekranu czyta odnośnik imieniem postaci (D-280).
 - Wiersze raportu z nieobecności stoją w karcie swojej postaci pod linią tego, co postać robi, pod cienką linią w `divider`, nad przyciskiem z dołu karty. Powód: tu kończy się jedna część karty, a zaczyna następna (D-40).
 - Objaśnienie plakietki wskrzeszeń ma 300 px szerokości w obu układach, w układzie telefonu też jako blok przy plakietce, nie arkusz; jego tekst stoi jednym akapitem w `text-secondary` w rozmiarze szczegółu, jak objaśnienie komórki wiersza ciała (reguła The body row of a map run), a czas do następnego wskrzeszenia przepisuje się przy każdym odczycie zegara także wtedy, gdy objaśnienie stoi otwarte. Powód: gracz ma czytać czas, który jest aktualny.
@@ -1456,6 +1464,42 @@ Reguły tego ekranu, których nie mówi żadna decyzja ani reguła ogólna:
 - Każda linia, którą ekran Wiedza pisze dla przedmiotu, dzieli się w szczegółach przy pierwszym dwukropku na parę nazwa–wartość: „Skąd” i reszta przy każdym pochodzeniu, „Bazowo, bez wprawy i umiejętności” i części złączone „ · ” przy wartościach bazowych; przedmiot bez pochodzenia i wartości bazowych nie ma par. Powód: żadne słowo Wiedzy (reguła The screen Wiedza) nie może zginąć.
 - Przy egzemplarzu jego liczby słowami jego rodzaju stoją jedną linią w `text` między opisem a parami, bez nazwy pola i bez początku „{Przedmiot} — ”, słowami linii, którą ekran Postać pokazuje nad wyborem miejsca (`pieceWords` w `src/browser/view/gear-lines.ts`, D-461, D-467): „16/22 ciosów, 14 obrażeń”, nie „Tłuk — 16/22 ciosów, 14 obrażeń”. Powód: nazwa przedmiotu stoi tuż wyżej.
 - Okno „Autorzy grafiki” nazywa nagłówek „Autorzy grafiki”, a lista stoi w nim rozwinięta, bez drugiego zwijania. Przy otwarciu fokus przechodzi na samo okno, także na arkusz, jak w oknie końca przejścia (reguła The end-of-run window); zamknięte „✕”, klawiszem Escape albo dotknięciem warstwy daje fokus odnośnikowi „Autorzy grafiki”. Powód: okno pokazuje całą sekcję autorów (D-27), a nie jej zwijak.
+
+### The screen Postać
+
+- **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
+- **Invariant:** none
+- **Good:** Pod „← Siedziba” w `text-secondary`, bez podkreślenia, karta nagłówka na całą szerokość treści: po lewej obrazek postaci w polu 96 px na `highlight` w ramce w `divider`, obok imię „Ala” jako tytuł ekranu w `text-strong`, pod nim „pokolenie 2 · ”, znaczek maga i „Mag żywiołów” w `text-secondary`, „ · ” i „● W obozie” w `text` z kropką w `text-secondary`, pod tym plakietka „♥ Wskrzeszenia 3 z 3 ⓘ”, a po prawej przycisk główny „Wybierz mapę →” wypełniony `accent`, 52 px wysoki z tekstem 17 px; pod kartą zakładki „Wyposażenie” z „3 z 9 miejsc” i „Umiejętności” z „3 pkt do wydania” w `accent`, bez nagłówka sekcji w zakładce i bez karty wokół jej treści; w „Wyposażeniu” po lewej ludzik dwa razy większy niż na pasie obozu pośrodku dziewięciu kwadratowych kafelków na `highlight` w ramce w `control-border` — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` i z bladymi nazwami miejsc w `text-label` na pustych, a obok, w drugiej kolumnie, zdanie „Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.” w `text-secondary`, pod nim wiersze zużycia z ikoną, nazwą miejsca w `text-secondary` i słowami w `text` — „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej” — oddzielone liniami w `divider`; po dotknięciu kafelka ręki jego ramka w `selected`, a pod wierszami „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` w bloku na `highlight` bez ramki i komórki wyboru na `panel`: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami, w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli na górze zakładki „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w „Umiejętnościach” wiersz drzewa w kolumnach ze zwijakiem na początku i „Eksploracja”, „poziom 4”, paskiem grubym na 6 px o torze w `text-disabled` i wypełnieniu w `text`, „100 / 200” i „3 pkt”, całym na `highlight` pod kursorem, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`; pod rozwiniętym drzewem nagłówek grupy „od poziomu 4” w `text-strong` i pod nim obok siebie dwa kafelki w ramkach, każdy z „Kup” z tekstem i ramką w `accent`, a przy rzędzie, do którego postać nie doszła, nagłówek „od poziomu 6” w `text-secondary` i kafelek w przerywanej ramce z wyszarzoną nazwą, opisem do przeczytania i nieczynnymi „Kup” i „Cofnij”.
+- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na tle strony prawie nie widać, albo pasek cieńszy niż 6 px; „+1 pkt czeka w pętli” na zielono; „Wybierz mapę →” w ramce stanu, jako element `button` zamiast odnośnika, bez wyglądu przycisku głównego, w karcie nagłówka postaci w przejściu albo w pętli albo pod linią zatrzymanej pętli zamiast pod „W obozie”; w karcie nagłówka przycisk inny niż „Wybierz mapę →” i „Zatrzymaj”; linia tego, co postać robi, bez kropki „●” przed nią w karcie nagłówka; kropka obok samego imienia; obrazek postaci w karcie nagłówka ruchomy albo w innej części klatki niż na karcie w Siedzibie; nagłówek „Wyposażenie” albo „Umiejętności” wewnątrz zakładki, z belką, nad zdaniem o przejściu; karta wokół treści zakładki ekranu Postać; „Kup” wypełniony `accent` albo zwykłym przyciskiem; ludzik w wielkości ludzika z pasa obozu albo na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; kafelek miejsca bez własnego tła, który `highlight` bierze dopiero pod kursorem, albo zmieniający ramkę pod kursorem; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; wiersze zużycia pod kafelkami w układzie komputera; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; ekran w dwóch kolumnach obok siebie jako gałąź zakładek albo zakładka „Wyposażenie” w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte, kafelek wybrany i zakładka „Umiejętności” otwarta przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie; gałęzie drzewa jako jedna lista bez nagłówków rzędów albo jako rysowane drzewo z węzłami i liniami; „−” i „+” zamiast „Cofnij” i „Kup”; „Cofnij” tylko przy gałęzi z kupionym stopniem; rząd, do którego postać nie doszła, ukryty albo wyszarzony razem ze swoim nagłówkiem; w układzie telefonu wiersz drzewa z poziomem, liczbami wprawy albo paskiem obok nazwy.
+
+Pliki ekranu: `src/browser/view/character-screen.tsx` z arkuszem `src/browser/character-screen.css` — kolejność obszarów, karta nagłówka, zakładki; wejście na ekran w rejestrze ekranów: `src/browser/view/character-entry.ts`; linia tego, co postać robi: `src/browser/view/character-status.ts`; zakładka „Wyposażenie”: `src/browser/view/character-gear.tsx` (kafelki i wybór), `src/browser/view/character-figure.tsx` (ludzik) i `src/browser/view/gear-lines.ts` (słowa zużycia, `wearWords` i `pieceWords`); zakładka „Umiejętności”: `src/browser/view/character-trees.tsx` z `src/browser/view/character-skills.ts`. Części wspólne: obrazek postaci `src/browser/view/character-portrait.tsx` z `src/browser/character-portrait.css` i plakietka wskrzeszeń `src/browser/view/resurrection-plaque.tsx` (obie stoją też na Siedzibie), kafelek miejsca, komórka wyboru, zwijak i przyciski — wspólne kontrolki z `src/browser/view/controls/react-button.tsx` i ich wygląd w `src/browser/styles.css`.
+
+Reguły tego ekranu, których nie mówi żadna decyzja ani reguła ogólna:
+
+- „← Siedziba” stoi nad kartą nagłówka w obu układach w `text-secondary`, bez podkreślenia, a pod kursorem na `highlight` z rolą tekstu bez zmiany. W układzie telefonu trzyma cel dotyku `--touch-target-min` w bloku `@media (width < 1280px)` arkusza ekranu, z tekstem pośrodku wysokości celu, a na urządzeniu, które nie najeżdża, nie dostaje tła pod kursorem. Powód: nie znaczy miejsca gracza, jak pozycja paska menu, która go nie znaczy (reguła Menu bar, the menu „Konto” and the list of programs); pasek znaczy tu Siedzibę (D-280).
+- Obrazek postaci w karcie nagłówka stoi w polu o promieniu 8 px, a jego skala 2,25 jest ułamkowa. Powód: obrazek jest nieruchomy, więc skala ułamkowa nie drga (D-446).
+- Nazwa archetypu stoi w `text-secondary`, a plakietka wskrzeszeń pod linią tego, co postać robi, po zatrzymaniu pętli pod linią zatrzymania „Pętla zatrzymana …”. Powód: plakietka jest jedna dla całej drużyny (D-217), więc nie wchodzi w linię postaci.
+- W układzie telefonu przycisk karty — „Wybierz mapę →” albo „Zatrzymaj” — stoi pod faktami na całą szerokość karty, a jego wysokość mieści cel dotyku `--touch-target-min`. Powód: karta służy wysłaniu gracza dalej, a jej przycisk jest jej jedyną kontrolką (D-447).
+- Wejściem na ekran jest zmiana adresu na ekran postaci, także z `#/postac/1` na `#/postac/2`; przejście między zakładkami wejściem nie jest, więc otwarty wybór miejsca i rozwinięte drzewa trwają przy nim. Powód: ekran buduje się od nowa dla każdej postaci.
+- Liczba poznanych drzew pod nazwą zakładki „Umiejętności” jest odmieniona przez liczbę: „1 drzewo”, „4 drzewa”, „5 drzew”, w `text-label`. Powód: polska liczba bierze po liczbie trzy formy rzeczownika.
+- Zakładka „Wyposażenie” ma w układzie komputera dwie kolumny: ludzik z kafelkami miejsc w kolumnie szerokiej na 360 px i obok niej, 32 px dalej, resztę; w układzie telefonu jedną kolumnę z odstępem 8 px między częściami. Powód: wymiary układu, których D-43 nie liczy.
+- Ludzik stoi w dwukrotności obrazka, nie w trzykrotności, którą rysuje makieta. Powód: D-445 mówi „dwa razy większy”, a D-389 rysuje pas w dwukrotności pikseli obrazka.
+- Kafelki miejsc stoją w siatce trzech kolumn — 64 px, reszta, 64 px — i czterech rzędów po 64 px, z odstępem 8 px, najwyżej 340 px szerokiej i wyśrodkowanej: po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, ludzik pośrodku przez trzy rzędy, a w czwartym rzędzie trzy kieszenie. Powód: wymiar układu, którego D-43 nie liczy.
+- Kafelek miejsca, które coś trzyma, niesie samą ikonę przedmiotu, 34 × 34 px, bez nazwy i bez liczby; czytnik ekranu czyta miejsce i przedmiot razem, „{miejsce}: {rzecz}”, z kieszeniami po numerach: „Kieszeń 1: opatrunek”, a dla broni w ręce głównej i dla egzemplarza w innym miejscu {rzecz} to słowa wiersza zużycia: „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń”. Powód: obok ikony nie ma tekstu, a trzy opatrunki w trzech kieszeniach nie mają brzmieć jednakowo (D-467).
+- Kafelek miejsca, które nic nie trzyma, niesie nazwę miejsca w `text-label` w rozmiarze 12 px, którego skala tekstu nie ma, nie w `text-disabled` i nie przezroczystością. Powód: `text-disabled` mówi, że tego nie da się teraz użyć (D-40), a puste miejsce da się wybrać; bladość daje rola.
+- W drugiej kolumnie zakładki „Wyposażenie” stoją od góry: zdanie „Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.” w `text-secondary`, wiersze zużycia, a pod nimi wybór miejsca. Powód: gracz czyta liczby miejsca, zanim zmieni to, co miejsce trzyma (D-461).
+- Wiersze zużycia stoją po jednym dla ręki głównej, gdy trzyma broń, i dla każdego innego miejsca, które trzyma egzemplarz, w kolejności „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, a po nich kieszenie w ich kolejności. „Plecy” wiersza nie mają nigdy; nie ma go miejsce, które nic nie trzyma, ręka z rzeczą, która nie jest bronią, choćby inna broń leżała w plecaku, ani kieszeń z rzeczą liczoną w sztukach. Wiersz ma ikonę przedmiotu 18 × 18 px, nazwę miejsca w `text-secondary` w rozmiarze drobnym w kolumnie szerokiej na co najmniej 88 px i słowa przedmiotu w `text`; wiersze oddziela linia w `divider` z odstępem 5 px nad i pod, a słowa łamią się między słowami. Powód: przedmiot na „Plecach” jest liczony w sztukach i się nie zużywa (D-481); słowa są wartościami do przeczytania, nie wyjaśnieniem.
+- Słowa wiersza idą za rodzajem: broń liczona w sztukach „Patyk — 8/8 ciosów”; egzemplarz broni „Tłuk — 16/22 ciosów, 14 obrażeń”; odzież „Czapka z włókna — 480/500 min, −9 % chłodu”; tarcza „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”; narzędzie „Toporek — 24/30 użyć, 4 min szybciej”. {n} to {limit} bez zużycia, a rangi kupione przez postać niczego do słów egzemplarza nie dokładają; {d}, {r} i {p} stoją jedną liczbą z rzeczownikiem odmienionym przez nią. Liczby podaje symulacja, kod widoku żadnej nie wpisuje (`wearWords` i `pieceWords`). Powód: te same słowa stoją w wierszu wyposażenia ekranu przejścia i w kaflach skrzynki Siedziby (D-467, D-471).
+- Liczby zużycia stoją tylko w wierszach zużycia, w nagłówku wyboru miejsca, w nazwie kafelka dla czytnika ekranu i w komórkach wyboru, a na Siedzibie w nazwie i szczegółach kafla egzemplarza; nigdy na kafelku miejsca ani na kaflu przedmiotu. Zużycie noszonej odzieży i tarczy gracz widzi tylko na ekranie Postać: wiersz wyposażenia ekranu przejścia wymienia rękę i kieszenie (reguła The body row of a map run). Powód: kafelek miejsca zostaje przy samej ikonie (D-467).
+- Dotknięcie kafelka wybiera go i otwiera wybór pod wierszami zużycia, w układzie telefonu pod kafelkami; dotknięcie innego kafelka przenosi wybór na niego, drugie dotknięcie wybranego go zamyka, a wybór przedmiotu albo „Zdejmij” też zamyka wybór. Każde wejście na ekran zaczyna bez wybranego kafelka, jak drzewa zaczynają zwinięte. Wybór stoi w bloku z promieniem 6 px i odstępem 12 px, na `highlight`, bez ramki. Powód: blok wyboru jest rzeczą wyodrębnioną, której `highlight` nie otacza ramką (D-40).
+- Nad komórkami wyboru stoi nagłówek „{miejsce}: {rzecz}”, przy pustym miejscu „{miejsce}: nic”, z kieszeniami po numerach, w `text-strong`; przy broni w ręce głównej i przy egzemplarzu w innym miejscu {rzecz} to słowa wiersza zużycia. Powód: to nazwa, na którą patrzy się najpierw (D-40).
+- Komórek wyboru jest tyle, ile przedmiotów liczonych w sztukach w skrzynce, które pasują do miejsca — z ikoną maską w kolorze nazwy, nazwą i liczbą sztuk, „4 × patyk” — i tyle, ile pasujących egzemplarzy, każdy z tą samą ikoną i słowami swojego rodzaju w roli nazwy, „Tłuk — 19/19 ciosów, 11 obrażeń”; dwa tłuki to dwie komórki, nie „2 × tłuk”. Kolejność: rodzaje z danych gry, egzemplarze jednego rodzaju w kolejności przybycia do skrzynki, nie obrażeń ani zużycia; komórka egzemplarza przenosi do miejsca ten egzemplarz. Przedmiotu ani egzemplarza, którego nie ma w skrzynce, wybór nie pokazuje. Gdy miejsce coś trzyma, stoi też komórka „Zdejmij” bez ikony. Powód: ikonę ma każda czynność programu (D-291), a „Zdejmij” czynnością programu nie jest; kolejność daje D-474.
+- Komórka, której nie da się wybrać, jest wyszarzona z powodem w `text-secondary`: „Zdejmij” z powodem „skrzynka pełna”. Gdy do miejsca nic ze skrzynki nie pasuje, stoi zdanie „W skrzynce nie ma nic, co tu pasuje.” w `text-secondary`, jak puste listy ekranu Mapy, a przy zajętym miejscu obok niego „Zdejmij”. Powód: wyszarzona komórka bez powodu nie mówi, czemu jej nie wybrać (D-289).
+- Wiersz drzewa stoi w kolumnach `36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto` z odstępem 14 px, z 12 px nad i pod treścią i z linią w `divider` pod wierszem; w kolejności: zwijak, nazwa w `text-strong`, „+{n} pkt czeka w pętli” w `text` w rozmiarze drobnym, nie w `positive`, „poziom {p}” w `text-secondary`, pasek, „{wprawa} / {próg}” albo „najwyższy” w `text-secondary` w rozmiarze drobnym i „{k} pkt” w `text-strong`, tylko gdy są punkty. W układzie telefonu wiersz stoi w kolumnach `36px 1fr auto`, z paskiem pod nazwą na szerokość dwóch ostatnich kolumn. Powód: „+{n} pkt czeka w pętli” jest treścią do przeczytania, a nie stanem, który działa (D-39).
+- Pasek wprawy ma 6 px grubości, `calc(var(--bar-width) * 3)`, z promieniem 3 px; wypełnienie bez zieleni. Powód: trzykrotność `--bar-width`, dwa razy tyle co pasek wymagania w nagłówku ekranu przejścia, tak jak pasek nad głową maga; tor w `text-disabled` i wypełnienie w `text` daje D-513.
+- Gałęzie rozwiniętego drzewa stoją pod jego wierszem 38 px od lewej krawędzi zakładki w układzie komputera i bez wcięcia w układzie telefonu; w rzędzie kafelki stoją w kolumnach równej szerokości, wspólnych dla rzędów, i w jednym rzędzie są równej wysokości. Kafelek jest blokiem obrysowanym linią w `divider`, nie kontrolką: nazwa gałęzi w `text-strong`, obok niej kropki stopni w `text`, kupione „●” i niekupione „○”, które czytnik ekranu czyta jako „stopnie {r} z {m}”; opis z danych w `text-secondary`; „teraz {wartość} → po kupnie {wartość}” w `text`, a przy gałęzi kupionej w pełni sama „teraz {wartość}”; „cena {c}” w `text-secondary`, póki jest następny stopień; na dole „Kup” i „Cofnij”; słowa łamią się w kafelku, a nic nie wychodzi poza jego ramkę. Powód: kafelek gałęzi niesie dwa przyciski i nie jest sam klikany.
+- Rząd, do którego poziom drzewa nie sięga, ma nagłówek „od poziomu {n}” w `text-secondary`, ramki kafelków przerywane i w `text-disabled`, nazwę i kropki w `text-disabled`, a opis, „teraz → po kupnie” i cenę w `text-secondary`. Powód: `text-disabled` nie ma kontrastu, przy którym da się je przeczytać (D-42), a gracz ma widzieć, co otworzy dalszy poziom (D-494).
+- Gdy „Kup” albo „Cofnij” z fokusem klawiatury po naciśnięciu samo się wyłącza, fokus przechodzi na drugi przycisk tego kafelka. Powód: fokus nie ma spaść na stronę (reguła Focus does not fall to the page).
 
 ### The screen Mapy
 
@@ -1615,245 +1659,6 @@ between them).
   a jego reguł układu telefonu nie sprawdza test, tylko agent w przeglądarce (reguła A change is
   checked in both layouts).
 - Ekran nie wnosi nowej roli, wartości tokenu ani znaczenia roli.
-
-### The screen Postać
-
-- **Decision:** D-445 · D-446 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-43 · D-44 · D-396 · D-274 · D-499 · D-500
-- **Invariant:** none
-- **Good:** Pod „← Siedziba” w `text-secondary`, bez podkreślenia, karta nagłówka na całą szerokość treści: po lewej obrazek postaci w polu 96 px na `highlight` w ramce w `divider`, obok imię „Ala” jako tytuł ekranu w `text-strong`, pod nim „pokolenie 2 · ”, znaczek maga i „Mag żywiołów” w `text-secondary`, „ · ” i „● W obozie” w `text` z kropką w `text-secondary`, pod tym plakietka „♥ Wskrzeszenia 3 z 3 ⓘ”, a po prawej przycisk główny „Wybierz mapę →” wypełniony `accent`, 52 px wysoki z tekstem 17 px; pod kartą zakładki „Wyposażenie” z „3 z 9 miejsc” i „Umiejętności” z „3 pkt do wydania” w `accent`, bez nagłówka sekcji w zakładce i bez karty wokół jej treści; w „Wyposażeniu” po lewej ludzik dwa razy większy niż na pasie obozu pośrodku dziewięciu kwadratowych kafelków na `highlight` w ramce w `control-border` — po lewej „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i „Plecy”, pod nim trzy kieszenie — z samymi ikonami w `text-strong` i z bladymi nazwami miejsc w `text-label` na pustych, a obok, w drugiej kolumnie, zdanie „Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.” w `text-secondary`, pod nim wiersze zużycia z ikoną, nazwą miejsca w `text-secondary` i słowami w `text` — „Tłuk — 16/22 ciosów, 14 obrażeń”, „Tarcza ze skóry — 14/20 ciosów, zdejmuje 2 obrażenia”, „Czapka z włókna — 480/500 min, −9 % chłodu” i „Toporek — 24/30 użyć, 4 min szybciej” — oddzielone liniami w `divider`; po dotknięciu kafelka ręki jego ramka w `selected`, a pod wierszami „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” w `text-strong` w bloku na `highlight` bez ramki i komórki wyboru na `panel`: „4 × patyk” jako jedna komórka z liczbą sztuk, dwa tłuki ze skrzynki jako dwie komórki, każda z ikoną i swoimi liczbami, w kolejności, w jakiej przybyły do skrzynki, i „Zdejmij” bez ikony, a gdy skrzynka jest pełna, wyszarzone z powodem „skrzynka pełna” w `text-secondary`; przy postaci w pętli na górze zakładki „Postać jest w pętli. Zmiana działa od następnego przejścia.” w `text-secondary`; w „Umiejętnościach” wiersz drzewa w kolumnach ze zwijakiem na początku i „Eksploracja”, „poziom 4”, paskiem grubym na 6 px o torze w `text-disabled` i wypełnieniu w `text`, „100 / 200” i „3 pkt”, całym na `highlight` pod kursorem, a zaraz po nazwie „+1 pkt czeka w pętli” w `text`; pod rozwiniętym drzewem nagłówek grupy „od poziomu 4” w `text-strong` i pod nim obok siebie dwa kafelki w ramkach, każdy z „Kup” z tekstem i ramką w `accent`, a przy rzędzie, do którego postać nie doszła, nagłówek „od poziomu 6” w `text-secondary` i kafelek w przerywanej ramce z wyszarzoną nazwą, opisem do przeczytania i nieczynnymi „Kup” i „Cofnij”.
-- **Bad:** Pasek wprawy w `positive` albo jego tor w `highlight`, którego na tle strony prawie nie widać, albo pasek cieńszy niż 6 px; „+1 pkt czeka w pętli” na zielono; „Wybierz mapę →” w ramce stanu, jako element `button` zamiast odnośnika, bez wyglądu przycisku głównego, w karcie nagłówka postaci w przejściu albo w pętli albo pod linią zatrzymanej pętli zamiast pod „W obozie”; w karcie nagłówka przycisk inny niż „Wybierz mapę →” i „Zatrzymaj”; linia tego, co postać robi, bez kropki „●” przed nią w karcie nagłówka; kropka obok samego imienia; obrazek postaci w karcie nagłówka ruchomy albo w innej części klatki niż na karcie w Siedzibie; nagłówek „Wyposażenie” albo „Umiejętności” wewnątrz zakładki, z belką, nad zdaniem o przejściu; karta wokół treści zakładki ekranu Postać; „Kup” wypełniony `accent` albo zwykłym przyciskiem; ludzik w wielkości ludzika z pasa obozu albo na kawałku polany albo z tekstem na nim; nazwa przedmiotu albo liczba napisana na kafelku z ikoną, także liczba ciosów broni na kafelku ręki głównej, minuty czapki na kafelku „Głowa” albo użycia toporka na kafelku kieszeni; kafelek miejsca bez własnego tła, który `highlight` bierze dopiero pod kursorem, albo zmieniający ramkę pod kursorem; wiersz zużycia ręki głównej bez wierszy noszonej odzieży i tarczy albo wiersze w innej kolejności niż „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi” i po nich kieszenie w ich kolejności; wiersze zużycia pod kafelkami w układzie komputera; kieszeń z toporkiem bez swojego wiersza; odzież, tarcza albo toporek ze słowami broni; liczba ciosów pokazana przy broni, której ręka główna nie trzyma, albo liczba ciosów wpisana w kodzie widoku zamiast czytana z danych; dwa tłuki ze skrzynki jako jedna komórka „2 × tłuk”, tak że gracz nie wybiera egzemplarza; komórki tłuków w kolejności ich obrażeń albo zużycia zamiast kolejności przybycia do skrzynki; tłuk w ręce głównej z ciosami i obrażeniami z danych rodzaju zamiast z egzemplarza; kafelek z ikoną, który czytnik ekranu czyta samą nazwą przedmiotu, bez miejsca; wybrany kafelek zaznaczony tłem `highlight` zamiast ramki w `selected`; blada nazwa miejsca w `text-disabled`, jakby miejsca nie dało się użyć; wiersz zużycia przy przedmiocie na kafelku „Plecy”; kafelek miejsca, do którego nic nie pasuje, ukryty do chwili, gdy gracz ma pasujący przedmiot; kafelek jako `<button>` ekranu z klasą własną albo kafelek niższy albo węższy niż `--touch-target-min` w układzie telefonu; „Zdejmij” z ikoną; wyszarzona komórka wyboru bez powodu; ekran w dwóch kolumnach obok siebie jako gałąź zakładek albo zakładka „Wyposażenie” w jednej kolumnie w układzie komputera albo w dwóch kolumnach w układzie telefonu; drzewa rozwinięte, kafelek wybrany i zakładka „Umiejętności” otwarta przy wejściu na ekran; zwijak drzewa jako osobna kontrolka zamiast wspólnego przycisku; „← Siedziba” jako przycisk albo w układzie telefonu niższe niż `--touch-target-min`; zdanie o tym, od kiedy kupiony stopień działa, przy postaci, której przejście nie dotyczy, albo „Kup” wyłączone przy przejściu, które czeka w pauzie; gałęzie drzewa jako jedna lista bez nagłówków rzędów albo jako rysowane drzewo z węzłami i liniami; „−” i „+” zamiast „Cofnij” i „Kup”; „Cofnij” tylko przy gałęzi z kupionym stopniem; rząd, do którego postać nie doszła, ukryty albo wyszarzony razem ze swoim nagłówkiem; w układzie telefonu wiersz drzewa z poziomem, liczbami wprawy albo paskiem obok nazwy.
-
-Ekran Postać (`#/postac/{n}`, D-281) stoi od góry w jednej kolumnie na całą szerokość treści: „← Siedziba”, karta
-nagłówka postaci, zakładki „Wyposażenie” i „Umiejętności” i treść wybranej zakładki, która stoi wprost pod paskiem
-zakładek, na tle strony, bez karty wokół siebie, w odstępie, jaki dzieli karty (reguła Section headings, group
-headings and cards; na Siedzibie treść zakładki stoi w karcie sekcji). Obszary jednej zakładki (D-282) stoją obok siebie w układzie
-komputera, a w układzie telefonu jeden pod drugim (D-396). Wygląd ekranu stoi w
-`src/browser/character-screen.css`.
-
-- Na górze ekranu, nad kartą nagłówka, w obu układach, stoi „← Siedziba”, odnośnik do Siedziby (D-280, D-281),
-  jak w starym Loopie. Jest odnośnikiem, nie przyciskiem, bo ma adres, i stoi sam jako kontrolka: tekst w
-  `text-secondary`, bez podkreślenia, jak pozycja paska menu, która nie znaczy miejsca gracza (reguła Menu
-  bar, the menu „Konto” and the list of programs), w wysokości 36 px w układzie komputera; pod kursorem tło
-  `highlight`, a rola tekstu zostaje; fokus rysuje reguła Visible focus bez dodatku (D-47). W układzie
-  telefonu trzyma cel dotyku `--touch-target-min`, 48 px, w bloku `@media (width < 1280px)` arkusza ekranu,
-  z tekstem pośrodku wysokości celu, a na urządzeniu, które nie najeżdża, nie dostaje tła pod kursorem
-  (reguły Everything is done by touch, and every control holds the touch target i Two layouts and one
-  threshold between them). Pasek menu znaczy na tym ekranie Siedzibę, więc do Siedziby prowadzą dwie drogi,
-  strzałka i pozycja paska (D-280).
-- Karta nagłówka postaci (D-446, D-447) stoi pod „← Siedziba” na całą szerokość treści, na `panel`, jak karta
-  sekcji, i nie ma nagłówka sekcji. Po lewej stoi obrazek postaci: ta sama część klatki arkusza stania co na
-  karcie postaci w Siedzibie, w polu 96 × 96 px w skali 2,25, z promieniem 8 px, na tle `highlight` w ramce w
-  `divider` (D-40); skala jest ułamkowa, jak na makiecie, bo obrazek się nie rusza i nie drga, i jest
-  nieruchomy, bo ruchomy ludzik nie stoi w karcie nagłówka obok imienia (D-445, D-446). Obrazek jest ukryty
-  przed czytnikiem ekranu, bo nazywa postać imię; to wspólna część z kartą postaci w Siedzibie,
-  `src/browser/view/character-portrait.tsx` z `src/browser/character-portrait.css`. Obok stoi imię jako
-  nagłówek ekranu, w rozmiarze tytułu ekranu, w `text-strong`, łamane w swoim wierszu (reguła A name typed by
-  the player breaks in its row), a pod nim jedna linia: „pokolenie {n} · ” od drugiego pokolenia (D-218),
-  ikona archetypu rysowana maską w kolorze nazwy archetypu (D-43), nazwa archetypu w `text-secondary`, „ · ”
-  i linia tego, co postać robi, w `text` (D-447), z kropką „●” przed nią, jak na karcie w Siedzibie: w
-  `positive`, dopóki postać jest na mapie, w pętli zarobkowej albo w przejściu ręcznym, a w obozie w
-  `text-secondary` (D-39). Linia mówi „W obozie”, „Przejście: …” albo wiersz pętli (D-244); po zatrzymaniu
-  pętli linia czyta „W obozie”, a linia zatrzymania „Pętla zatrzymana …” w `text-secondary` stoi zaraz pod nią
-  (D-245). Pod linią, a po zatrzymaniu pętli pod linią zatrzymania, stoi plakietka wskrzeszeń, ta sama co na
-  Siedzibie, ze znakiem „ⓘ” i objaśnieniem, jedna dla całej drużyny (D-217; reguły States of shared controls, The screen Siedziba i A block over the screen closes where the click lands); jej kod to
-  `src/browser/view/resurrection-plaque.tsx`, wspólny z Siedzibą.
-- Po prawej stronie karty stoi przycisk postaci. Przy postaci w obozie, także po zatrzymaniu pętli, jest nim
-  przycisk główny „Wybierz mapę →” do `#/mapy` (D-447, D-280, D-274): odnośnik, nie przycisk, bo ma adres, ale
-  w wyglądzie przycisku głównego, 52 px wysoki z tekstem 17 px w obu układach (reguła Main button, secondary
-  action and tab), wypełniony `accent`, tekst w `on-accent`, bez podkreślenia; pod kursorem i wciśnięty
-  wygląda jak przycisk główny, bez tła `highlight`; fokus rysuje reguła Visible focus bez dodatku (D-47). W
-  pętli zarobkowej stoi w jego miejscu „Zatrzymaj” (D-244, D-44), w przejściu ręcznym nie stoi żaden przycisk, bo z
-  tych stanów postaci nie da się wysłać, a innego przycisku karta nie ma (D-447). W układzie telefonu
-  przycisk — „Wybierz mapę →” albo „Zatrzymaj” — stoi pod faktami na całą szerokość karty, a jego wysokość
-  mieści cel dotyku `--touch-target-min`. Po „Zatrzymaj” w karcie nagłówka fokus stoi na „Wybierz mapę →”,
-  które staje w jego miejscu.
-- Pod kartą stoją zakładki „Wyposażenie” z licznikiem „{n} z {m} miejsc”, {n} to miejsca wyposażenia, które
-  coś trzymają, a {m} wszystkie (D-461), i — od pierwszego poznanego drzewa — „Umiejętności” z licznikiem
-  „{k} pkt do wydania” w `accent`, dopóki są punkty do wydania, a poza tym z liczbą poznanych drzew odmienioną
-  przez liczbę — „1 drzewo”, „4 drzewa”, „5 drzew” — w `text-label` (D-446, D-199, D-276). Zakładki stoją
-  w obu układach, jedna sekcja naraz; ich wygląd podaje reguła Main button, secondary action and tab. Każde
-  wejście na ekran otwiera „Wyposażenie”, a drzewa stoją zwinięte. Wejściem jest zmiana adresu na ekran
-  postaci, także z `#/postac/1` na `#/postac/2`, bo ekran buduje się od nowa dla każdej postaci; przejście
-  między zakładkami ekranu wejściem nie jest, więc otwarty wybór miejsca i rozwinięte drzewa trwają przy nim.
-  W zakładce nie stoi nagłówek sekcji „Wyposażenie” ani „Umiejętności”: nagłówkiem sekcji, która stoi w
-  zakładce, jest nazwa zakładki, więc zdanie D-287 stoi na górze zakładki, tuż pod jej nazwą (D-287).
-- Zakładka „Wyposażenie” (D-445, D-461, D-467, D-287, D-462). Na jej górze, nad obiema kolumnami, stoi w
-  `text-secondary`, jako wyjaśnienie (D-40), jedno z dwóch zdań, gdy zachodzi jego przypadek:
-  - przy postaci w pętli zarobkowej „Postać jest w pętli. Zmiana działa od następnego przejścia.”; kafelki
-    pokazują wtedy wyposażenie ustawione na jej następne przejście, a ekran nie dokłada drugiego rzędu z tym,
-    co postać trzyma w trwającym przejściu (D-462);
-  - przy postaci, której przejście ręczne stoi w grze niezakończone — idzie, czeka w pauzie albo skończyło
-    się i czeka na „Restart” albo „Zakończ” — „Przejście na mapie {mapa} jest niezakończone. Wyposażenie
-    zmienisz po jego zakończeniu.” (D-287); kafelki tej postaci są wtedy wyłączone, a kafelki innych postaci
-    zostają do wyboru.
-
-  W układzie komputera zakładka ma dwie kolumny: ludzik z kafelkami miejsc w kolumnie szerokiej na 360 px i
-  obok niej, 32 px dalej, reszta. W układzie telefonu jest jedna kolumna, z odstępem 8 px między częściami:
-  ludzik z kafelkami stoi pierwszy, a pod nim to, co stoi w drugiej kolumnie.
-- Ludzik postaci (D-445) stoi w zakładce pośrodku kafelków miejsc: ten sam obrazek i w tym samym takcie
-  klatek co ta postać na pasie obozu Siedziby, ale dwa razy większy, nieruchomy pod ustawieniem
-  ograniczenia ruchu, bez polany, wprost na płaskim tle zakładki (D-272). Makieta rysuje go w
-  trzykrotności, a od niej odchodzi się tu, bo D-445 mówi „dwa razy większy”, a D-389 rysuje pas w
-  dwukrotności pikseli obrazka. Stoi tak samo, cokolwiek postać robi. Jest obrazkiem: bez tekstu na nim i
-  nad nim, bez reakcji na kliknięcie i klawiaturę, ukryty przed czytnikami ekranu, jak pas obozu (D-389).
-  Postać stoi więc na ekranie dwa razy: jako nieruchomy obrazek w karcie nagłówka i jako ruchomy ludzik
-  pośrodku kafelków.
-- Kafelki miejsc (D-461, D-454, D-456) stoją w siatce trzech kolumn — 64 px, reszta, 64 px — i czterech
-  rzędów po 64 px, z odstępem 8 px, najwyżej 340 px szerokiej i wyśrodkowanej; to wymiar układu, którego D-43
-  nie liczy. Po lewej stronie ludzika stoją „Głowa”, „Tułów” i „Nogi”, po prawej „Ręka główna”, „Druga ręka” i
-  „Plecy”, ludzik pośrodku przez trzy rzędy, a w czwartym rzędzie trzy kieszenie. Stoi każde miejsce, także to,
-  do którego nic z danych gry jeszcze nie pasuje: jest wtedy puste (D-454). Kafelek miejsca ma 64 × 64 px,
-  stoi stale na tle `highlight` w ramce w `control-border` i pod kursorem tła ani ramki nie zmienia (D-40).
-  - Kafelek miejsca, które coś trzyma, pokazuje samą ikonę przedmiotu z danych gry, 34 × 34 px, tę samą co
-    przy rzeczy w obszarze Zrozumienie ekranu Wiedza, rysowaną maską w `text-strong`, bo obok niej nie
-    ma tekstu (D-43, jak ikona nad głową maga); nazwy przedmiotu ani liczby na nim nie ma, a czytnik
-    ekranu czyta miejsce i przedmiot razem, „{miejsce}: {rzecz}” („Kieszeń 1: opatrunek”), tak jak
-    brzmi nagłówek wyboru, z kieszeniami po numerach, więc trzy opatrunki w trzech kieszeniach nie
-    brzmią jednakowo; dla broni w ręce głównej i dla egzemplarza w innym miejscu {rzecz} to słowa z
-    wierszy zużycia: „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń” dla egzemplarza broni, „Ręka
-    główna: Patyk — 8/8 ciosów” dla broni liczonej w sztukach, „Głowa: Czapka z włókna — 480/500
-    min, −9 % chłodu” dla odzieży, „Druga ręka: Tarcza ze skóry — 14/20 ciosów, zdejmuje 2
-    obrażenia” dla tarczy i „Kieszeń 1: Toporek — 24/30 użyć, 4 min szybciej” dla toporka (D-461,
-    D-467).
-  - Kafelek miejsca, które nic nie trzyma, pokazuje bladą nazwę miejsca w `text-label` w rozmiarze 12 px,
-    którego skala tekstu nie ma: bladość daje rola, nie przezroczystość ani nowy kolor. Nie jest w
-    `text-disabled`, bo `text-disabled` mówi, że tego nie da się teraz użyć, a puste miejsce da się wybrać.
-  - Kafelek wybrany ma ramkę w `selected`, jak wybrana komórka wyboru (D-40), i `aria-pressed`;
-    jego treść zostaje w swojej roli, więc wybrane puste miejsce dalej ma bladą nazwę. Wybrany jest
-    najwyżej jeden z dziewięciu. Kafelek wyłączony, przy niezakończonym przejściu ręcznym, ma treść
-    w `text-disabled`.
-- W drugiej kolumnie, od góry (D-461, D-467): zdanie „Kliknij miejsce, żeby coś założyć ze skrzynki albo zdjąć.”
-  w `text-secondary`; pod nim zużycie broni, odzieży, tarczy i narzędzia (D-467, D-471, D-481): po jednym
-  wierszu dla ręki głównej, gdy trzyma broń, i dla każdego innego miejsca, które trzyma egzemplarz, w
-  kolejności „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, a po nich kieszenie w ich kolejności.
-  „Plecy” wiersza nie ma nigdy: przedmiot na nich jest liczony w sztukach i się nie zużywa. Każdy wiersz ma
-  ikonę przedmiotu 18 × 18 px, nazwę miejsca w `text-secondary` w rozmiarze drobnym w kolumnie szerokiej na
-  co najmniej 88 px i słowa przedmiotu w `text`, bo to wartości do przeczytania, nie wyjaśnienia; wiersze
-  oddziela linia w `divider` z odstępem 5 px nad i pod, a słowa każdego łamią się między słowami, gdy
-  obszar jest wąski. W układzie komputera wiersze stoją obok kafelków, w układzie telefonu pod nimi (D-467).
-  Słowa wiersza idą za rodzajem:
-  - broń liczona w sztukach, patyk: „{Przedmiot} — {n}/{limit} ciosów”, „Patyk — 8/8 ciosów”:
-    {limit} to ciosy broni z danych, a {n} to {limit} bez ciosów, które postać straciła tym rodzajem
-    broni (`wearWords`); rangi „Mocne wiązanie” niczego do tego nie dokładają;
-  - egzemplarz broni: „{Przedmiot} — {n}/{limit} ciosów, {d} obrażeń”, „Tłuk — 16/22 ciosów, 14
-    obrażeń”: {limit} to ciosy tego egzemplarza, a {d} to jego obrażenia;
-  - egzemplarz odzieży: „{Przedmiot} — {n}/{limit} min, −{p} % chłodu”, „Czapka z włókna —
-    480/500 min, −9 % chłodu”: {limit} to minuty noszenia tego egzemplarza, a {p} to jego izolacja,
-    procent chłodu, który odejmuje (D-58);
-  - egzemplarz tarczy: „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, „Tarcza ze skóry
-    — 14/20 ciosów, zdejmuje 2 obrażenia”: {limit} to ciosy tego egzemplarza, a {r} to obrażenia,
-    które zdejmuje z ciosu stworzenia (D-144);
-  - egzemplarz narzędzia: „{Przedmiot} — {n}/{limit} użyć, {m} min szybciej”, „Toporek — 24/30
-    użyć, 4 min szybciej”: {limit} to użycia tego egzemplarza, a {m} to minuty, o które skraca;
-    słowa nie nazywają czynności, którą skraca (D-467).
-
-  W słowach egzemplarza {n} to {limit} bez jego zużycia, {d} i {r} stoją jedną liczbą, z
-  rzeczownikiem odmienionym przez tę liczbę, a „użyć” po kresce i „min” stoją tak samo przy każdej
-  liczbie (`pieceWords`). Egzemplarz niesie swoje liczby od wytworzenia albo zdobycia, więc rangi
-  kupione przez postać niczego do nich nie dokładają. Liczby podaje symulacja; kod widoku żadnej z
-  nich nie wpisuje (`wearWords` i `pieceWords` w `src/browser/view/gear-lines.ts`, te same słowa co
-  wiersz wyposażenia ekranu przejścia, który przy narzędziu pomija minuty skrócenia, i kafle skrzynki w
-  Siedzibie). Miejsce, które nic nie trzyma, wiersza nie ma; nie ma go też ręka z
-  rzeczą, która nie jest bronią, choćby inna broń leżała w plecaku, ani kieszeń z rzeczą liczoną w
-  sztukach, ani „Plecy” z taką rzeczą. Wiersz mówi o tym, co pokazuje kafelek miejsca, także przy postaci w pętli i przy postaci z przejściem ręcznym, i czyta
-  liczby, które gra trzyma przy postaci poza przejściem, a dla egzemplarza liczby egzemplarza, który
-  miejsce trzyma. Te liczby stoją tylko tu, w nagłówku wyboru miejsca, w nazwie jego kafelka dla
-  czytnika ekranu i w komórkach wyboru, a w Siedzibie w nazwie i w szczegółach kafla egzemplarza w
-  skrzynce, nigdy na kafelku miejsca ani na kaflu przedmiotu. Zużycie noszonej odzieży i tarczy gracz
-  widzi tylko na ekranie Postać: wiersz wyposażenia ekranu przejścia wymienia rękę i kieszenie (reguła The
-  body row of a map run). Wiersze nie wnoszą nowej roli.
-- Wybór pod wierszami (D-461): dotknięcie kafelka wybiera go i otwiera wybór pod wierszami zużycia, w drugiej
-  kolumnie, a w układzie telefonu pod kafelkami; dotknięcie innego kafelka przenosi wybór na niego, a drugie
-  dotknięcie wybranego go zamyka; wybór przedmiotu albo „Zdejmij” też zamyka wybór. Każde wejście na ekran
-  zaczyna bez wybranego kafelka, jak drzewa zaczynają zwinięte. Wybór stoi w bloku z promieniem 6 px i
-  odstępem 12 px, na tle `highlight`, bez ramki (D-40).
-  - Nad komórkami stoi nagłówek „{miejsce}: {rzecz}”, a przy pustym miejscu „{miejsce}: nic”,
-    z kieszeniami po numerach — „Kieszeń 1: opatrunek”, „Kieszeń 2: nic” — w `text-strong`, bo to
-    nazwa, na którą patrzy się najpierw (D-40); przy broni w ręce głównej i przy egzemplarzu w innym
-    miejscu {rzecz} to słowa z wierszy zużycia, „Ręka główna: Tłuk — 16/22 ciosów, 14 obrażeń”,
-    „Tułów: Kaftan z włókna — 610/610 min, −17 % chłodu” (D-461, D-467). Nad wyborem zajętego
-    miejsca stoją więc liczby egzemplarza, który miejsce trzyma, i gracz czyta je, zanim zmieni to,
-    co miejsce trzyma (D-461).
-  - Komórki to komórki wyboru wspólnej kontrolki, te same, których używa wybór czynności w edytorze
-    programu (reguła States of shared controls, D-288), tu na tle `panel` w bloku wyboru na `highlight`: jedna na każdy przedmiot liczony w sztukach,
-    który jest w skrzynce i pasuje do miejsca, z ikoną przedmiotu rysowaną maską w kolorze nazwy obok
-    (D-291, D-43), nazwą i liczbą sztuk w skrzynce — „4 × patyk” — obie w roli nazwy, oraz jedna na
-    każdy egzemplarz rodzaju trzymanego egzemplarzami, który jest w skrzynce i pasuje do miejsca, z
-    tą samą ikoną i ze słowami jego rodzaju, jak w wierszach zużycia, czyli z nazwą i liczbami
-    egzemplarza — „Tłuk — 19/19 ciosów, 11 obrażeń” — w roli nazwy; komórek jest tyle, ile egzemplarzy, więc dwa tłuki to dwie komórki, a
-    nie „2 × tłuk”. Komórki stoją w kolejności rodzajów z danych gry, a komórki egzemplarzy jednego
-    rodzaju w kolejności, w jakiej egzemplarze przybyły do skrzynki, nie w kolejności ich obrażeń ani
-    zużycia (D-474). Wybór komórki egzemplarza przenosi do miejsca ten egzemplarz, nie pierwszy z jego
-    rodzaju. Gdy miejsce coś trzyma, stoi też komórka „Zdejmij” bez ikony, bo ikonę ma każda czynność
-    programu (D-291), a „Zdejmij” czynnością programu nie jest. Przedmiotu ani egzemplarza, którego nie
-    ma w skrzynce, wybór nie pokazuje.
-  - Komórka, której nie da się wybrać, jest wyszarzona z powodem w `text-secondary`, jak wyszarzona
-    komórka wyboru w oknie reguły (D-289): „Zdejmij” z powodem „skrzynka pełna”.
-  - Gdy do miejsca nic ze skrzynki nie pasuje, stoi jedno zdanie „W skrzynce nie ma nic, co tu
-    pasuje.” w `text-secondary`, jak puste listy ekranu Mapy, a przy zajętym miejscu obok niego
-    komórka „Zdejmij”.
-- Kafelek jest wspólną kontrolką (D-44, D-461): rodzajem wspólnego przycisku z
-  `src/browser/view/controls/react-button.tsx`, nigdy `<button>` ekranu z klasą własną; jego
-  wygląd stoi we wspólnym arkuszu `src/browser/styles.css`, a stany pokazuje strona wszystkich stanów
-  (reguła States of shared controls). Ekran daje mu tylko miejsce w układzie zakładki. W układzie
-  telefonu kafelek i komórka wyboru trzymają cel dotyku `--touch-target-min` (reguła Everything is
-  done by touch, and every control holds the touch target), a kafelek, który jest kwadratem, ma
-  oba boki co najmniej tej wielkości; słowa komórki egzemplarza są dłuższe niż nazwa przedmiotu
-  liczonego w sztukach, więc łamią się między słowami w jej ramce, a komórka nie jest przez to
-  niższa niż ten cel; ludzik z kafelkami po obu jego stronach mieści się przy obszarze strony 360 px w
-  szerokości zakładki i nic się nie przewija w bok (reguła Nothing scrolls to the side in the phone
-  layout, and no text crosses its frame). Reguły układu telefonu zakładki sprawdza agent w
-  przeglądarce, nie test (reguła Two layouts and one threshold between them).
-- Zakładka „Umiejętności” stoi, dopiero gdy gracz zna drzewo (D-199). Tylko przy postaci przejścia ręcznego,
-  które stoi w grze niezakończone, na jej górze, tuż pod jej nazwą, stoi w `text-secondary`, jako
-  wyjaśnienie (D-40), zdanie D-287 o tym, od kiedy kupiony stopień działa, a cofnięty przestaje działać
-  (D-200, D-492). Przy innej postaci zdania nie ma: „Restart” jej nie dotyczy.
-- Wiersz drzewa (D-199) stoi w kolumnach `36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto`, z
-  odstępem 14 px, z 12 px nad i pod treścią wiersza i z linią w `divider` pod wierszem, a cały wiersz stoi na
-  `highlight` pod kursorem (D-40): zwijak (D-500), z nazwą drzewa jako nazwą dostępną, który mówi
-  `aria-expanded` (D-44); nazwa w `text-strong`, zaraz po niej „+{n} pkt czeka w pętli” w `text` w rozmiarze
-  drobnym, nie w `positive` (D-39); „poziom {p}” w `text-secondary`; pasek wprawy; „{wprawa} / {próg}” albo
-  „najwyższy” w `text-secondary` w rozmiarze drobnym; „{k} pkt” w `text-strong`, tylko gdy są punkty. Pasek
-  wprawy ma 6 px grubości, `calc(var(--bar-width) * 3)`, z promieniem 3 px: trzykrotność `--bar-width`, dwa
-  razy tyle co pasek wymagania w nagłówku ekranu przejścia (3 px), tak jak pasek nad głową maga (6 px);
-  ciemniejszy tor i jasne wypełnienie, bez zieleni, jak pasek niespełnionego wymagania w nagłówku przejścia,
-  ale tor w `text-disabled`, bo tor w `highlight` ledwo widać na tle strony, na którym drzewo stoi, bez karty — z
-  co najmniej 2:1 wobec `page`, `panel` i `highlight`, teł, na których stoi, co pilnuje test kontrastu (D-42), a
-  wypełnienie w `text` (D-40). Kliknięcie w dowolne miejsce
-  wiersza rozwija albo zwija drzewo, a klawiatura dochodzi do zwijaka, który robi to samo Enterem albo
-  Spacją, jak każdy przycisk. Stany zwijaka podaje reguła States of shared controls: error, empty i loading
-  go nie dotyczą, bo nie ma wpisu, listy i nie czeka na serwer. Każde wejście na ekran zaczyna ze zwiniętymi
-  drzewami. W układzie telefonu wiersz stoi w kolumnach `36px 1fr auto`, z paskiem pod nazwą na szerokość
-  dwóch ostatnich kolumn, bez poziomu i bez liczb wprawy, a zwijak ma 40 px.
-- Gałęzie rozwiniętego drzewa stoją pod jego wierszem jako kafelki w rzędach (D-199, D-496), 38 px od lewej
-  krawędzi zakładki w układzie komputera i bez wcięcia w układzie telefonu: rząd za
-  rzędem od najniższego poziomu, każdy pod nagłówkiem grupy „od poziomu {n}” w `text-strong`
-  w rozmiarze treści, bez belki (reguła Section headings, group headings and cards). W rzędzie kafelki stoją obok siebie, tyle, ile zmieści obszar, w kolumnach równej
-  szerokości, wspólnych dla rzędów, i są w jednym rzędzie równej wysokości; w układzie telefonu stoją
-  jeden pod drugim. Kafelek to blok obrysowany cienką linią w `divider`, nie kontrolka: nazwa gałęzi
-  w `text-strong`, obok niej kropki stopni w `text`, kupione „●” i niekupione „○”, które czytnik
-  ekranu czyta jako „stopnie {r} z {m}”; opis z danych w `text-secondary`; przy gałęzi-liczbie
-  „teraz {wartość} → po kupnie {wartość}” w `text`, a przy kupionej w pełni sama „teraz {wartość}”;
-  „cena {c}” w `text-secondary`, póki jest następny stopień; na dole dwa wspólne przyciski,
-  „Kup” jako akcja sekcji (D-274) i „Cofnij” jako zwykły przycisk (D-199, D-492); wyłączone „Kup”
-  traci akcent. Słowa łamią się w kafelku, a nic nie wychodzi poza jego ramkę.
-- Rząd, do którego poziom drzewa nie sięga (D-494), jest wyszarzony, a jego nagłówek jest powodem:
-  nagłówek w `text-secondary`, jak powód wyszarzonej komórki wyboru, ramki kafelków przerywane
-  i w `text-disabled`, nazwa i kropki w `text-disabled`, a opis, „teraz → po kupnie” i cena
-  w `text-secondary`, bo `text-disabled` nie ma kontrastu, przy którym da się je przeczytać (D-42),
-  a gracz ma widzieć, co otworzy dalszy poziom.
-- „Kup” jest wyłączone, gdy brak punktów, gałąź jest pełna, poziom drzewa nie sięga jej poziomu
-  (D-494) albo przejście ręczne trwa, ani nie czekając w pauzie, ani się nie skończywszy (D-199,
-  D-200); przy przejściu, które czeka albo się skończyło, „Kup” działa (D-287). „Cofnij” stoi przy
-  każdej gałęzi, także przy takiej, której stopnia nie kupiono, i jest wyłączone przy gałęzi bez
-  kupionego stopnia oraz wszędzie tam, gdzie gra odmawia kupna (D-200): zdejmuje ostatni kupiony
-  stopień i zwraca punkty, których ten stopień kosztował, bez innego kosztu. Gdy „Kup” albo
-  „Cofnij” z fokusem klawiatury po naciśnięciu samo się wyłącza, fokus przechodzi na drugi przycisk
-  tego kafelka. W układzie telefonu „Kup” i „Cofnij” trzymają cel dotyku `--touch-target-min`, a nic
-  nie przewija się w bok.
-- Ekran nie wnosi nowej roli ani znaczenia roli; `highlight`, `control-border` i `accent` stoją na nim w
-  użyciach, które podają D-40 i D-499. Długości, które nie są wymiarem układu, stoją w pliku tokenów (reguła
-  No value in place of a design token).
 
 ### Program editor
 
