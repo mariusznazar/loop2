@@ -80,7 +80,7 @@
 }
 
 /*
- * The scale of temperature of the sample, drawn as the screen draws it (run-screen.css, D-337, D-40,
+ * The scale of temperature of the sample, drawn as the screen draws it (run-screen.css, D-337, D-509,
  * D-42), which this page may not link: three zones in their roles, as wide as 5 : 4 : 2, with a gap of
  * `--frame-width` between two, through which the `panel` under the button shows, and the marker of the
  * value as high as the scale and no higher — a light core in `text-strong` between two dark sides in

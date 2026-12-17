@@ -12,7 +12,7 @@
  * controls of the row: „↑” and „↓” as squares, which move it one place within its list, „W nawias”,
  * which puts it alone into a new bracket, and the destructive „Usuń warunek”, the last two small. Under the switch of each list of two
  * parts or more stands its „W nawias”, which puts the list into a new list holding it alone, and at the
- * head of each bracket the destructive „Usuń nawias” (D-288, D-44). These controls stand in every
+ * head of each bracket the destructive „Usuń nawias” (D-288, D-507). These controls stand in every
  * layout, under names other than „W górę”, „W dół” and „Usuń” of the rule; an arrow at an end of its
  * list and „Usuń warunek” of the only row stand off, and „Usuń nawias” of a bracket that holds the
  * whole condition takes off its parentheses alone, keeping its rows. A row or a list is named by its

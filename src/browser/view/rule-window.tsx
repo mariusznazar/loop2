@@ -367,7 +367,7 @@ function focusAfterDeletion(
  * The bar at the bottom of the window, which the stylesheet shows in the phone layout alone, apart
  * from „✕” in the window's heading by a line: „↑” and „↓”, which move the rule or the group one place
  * as the arrows of its row or header do (D-297, D-288), and the destructive „Usuń” of a rule or
- * „Usuń z regułami” of a group, which deletes it at once (D-303, D-44). An arrow keeps the focus, or
+ * „Usuń z regułami” of a group, which deletes it at once (D-303, D-507). An arrow keeps the focus, or
  * gives it to the other arrow where it is off now; a deletion closes the window and gives the focus to
  * the list (`focusAfterDeletion`), or to the „✕” of a frame of a hint lying over that element.
  */

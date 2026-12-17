@@ -251,7 +251,7 @@
 }
 
 /*
- * The card of a character (D-280, D-39, D-42): a thin frame in `control-border`, since the card can be
+ * The card of a character (D-280, D-447, D-42): a thin frame in `control-border`, since the card can be
  * clicked, with no background of its own, so the `panel` of its section's card shows (D-40); while the
  * character is on a map run, in an earning loop or in a manual map run (`active`), the frame in `positive`.
  * The card has the corners of its own, the padding of the card of a section and 8 px between its rows
@@ -327,7 +327,7 @@
 /*
  * What the character does: the dot „●” and the line in `text`, with „Zatrzymaj” under the line of an earning
  * loop, and the line of a stop in `text-secondary` under „W obozie” (D-447, D-244, D-245). The dot stands
- * in `text-secondary` at the camp and in `positive` while the character is not in it (D-39).
+ * in `text-secondary` at the camp and in `positive` while the character is not in it (D-447).
  */
 .team-member-status {
   display: flex;

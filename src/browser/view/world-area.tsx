@@ -68,7 +68,7 @@ export type WorldAreaProps = {
  * pixels narrower than the picture (D-349). The paragraph of the last encounter
  * stands in the chronicle in the area with the tabs, not here (D-311, D-147); the deposit and the
  * settlement of a death stand in the end-of-run window, not here (D-185, D-216). A value of the body
- * row below its threshold stands in `danger`, as do „marznie” and „głoduje” under it (D-39); the other
+ * row below its threshold stands in `danger`, as do „marznie” and „głoduje” under it (D-509); the other
  * notes stand in `text-secondary`. The line under the drawing gives the marked tile's numbers, hovered
  * or tapped, else the character's tile's.
  */

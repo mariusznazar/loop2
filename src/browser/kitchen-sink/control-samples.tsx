@@ -277,7 +277,7 @@ function switchSample(on: boolean) {
 
 /**
  * The scale of temperature of a cell, made up: three zones and the marker of the value on them, as
- * the screen draws the scale (D-337, D-40, D-42): the zones as wide as 5 : 4 : 2 with gaps between
+ * the screen draws the scale (D-337, D-509, D-42): the zones as wide as 5 : 4 : 2 with gaps between
  * them, the marker with its light core at about 37 °C. Its rules are the page's own
  * (`kitchen-sink.css`), since the page links no stylesheet of a screen.
  */

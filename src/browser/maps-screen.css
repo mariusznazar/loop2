@@ -951,7 +951,7 @@
   font-size: var(--font-size-label);
 }
 
-/* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-39). */
+/* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-331). */
 .region-bar {
   flex: none;
   width: var(--region-bar-width);
