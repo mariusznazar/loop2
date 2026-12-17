@@ -141,7 +141,8 @@ export type RunScreen = {
   focusQuestion(): void;
   /**
    * Moves keyboard focus to the header's button named `name` where it stands and is shown: after
-   * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”.
+   * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”, or to „⋯” in the phone
+   * layout, where „Restart” stands in its menu.
    */
   focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
@@ -460,6 +461,15 @@ export function createRunScreen(
   };
 
   function focusHeaderButton(name: string): void {
+    // In the phone layout „Restart” is no header button but an action of the menu „⋯”, which has
+    // closed; the focus goes to the button that opens it (D-515, D-501).
+    const more = element.querySelector<HTMLButtonElement>(
+      ".run-header .more-menu > button",
+    );
+    if (name === "Restart" && more !== null) {
+      more.focus();
+      return;
+    }
     [...element.querySelectorAll<HTMLButtonElement>(".run-header button")]
       .find((button) => button.textContent === name)
       ?.focus();
