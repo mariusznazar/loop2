@@ -426,10 +426,20 @@
 
 .rule-plaque {
   padding: var(--rule-plaque-padding-block) var(--rule-plaque-padding-inline);
-  border: var(--frame-width) solid currentColor;
+  border-width: var(--frame-width);
+  border-style: solid;
+  border-color: currentColor;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-rule-plaque);
   font-weight: var(--font-weight-emphasis);
+}
+
+.rule-plaque-now {
+  color: var(--running);
+}
+
+.rule-plaque-next {
+  color: var(--positive);
 }
 
 /*

@@ -458,7 +458,10 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
                     {plaqueWords.length === 0 ? null : (
                       <span className="rule-plaques">
                         {plaqueWords.map((word) => (
-                          <span className="rule-plaque" key={word}>
+                          <span
+                            className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
+                            key={word}
+                          >
                             {word}
                           </span>
                         ))}
