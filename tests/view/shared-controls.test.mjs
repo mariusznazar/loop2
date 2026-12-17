@@ -28,6 +28,7 @@ import { ReactNumberField } from "../../dist/browser/view/controls/react-number-
 import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
 import { ReactJoinedSwitch } from "../../dist/browser/view/controls/react-joined-switch.js";
 import { ReactItemBadge } from "../../dist/browser/view/controls/react-item-badge.js";
+import { ReactMoreMenu } from "../../dist/browser/view/controls/react-more-menu.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
 import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
@@ -4596,5 +4597,273 @@ test("a tab's description stands under its name in a span of its own, read apart
       "Kronika +2 nowe dziennik wyprawy",
       "the counter comes before the description",
     );
+  });
+});
+
+// --- the button „⋯” and its menu (D-501, D-285) ------------------------------------------------
+
+/** Presses a key on the document, as a browser sends it to the page. */
+function pressKey(document, key) {
+  const { KeyboardEvent } = document.defaultView;
+  return inAct(() => {
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  });
+}
+
+/** The items a case gives the menu: two actions and a warning line between them. */
+function moreItems(picks, onEnd = () => {}) {
+  return [
+    {
+      kind: "action",
+      key: "restart",
+      text: "Restart",
+      onPick: () => picks.push("restart"),
+    },
+    {
+      kind: "line",
+      key: "cut",
+      text: "Plan wyprawy jest przycięty.",
+      warning: true,
+    },
+    {
+      kind: "action",
+      key: "end",
+      text: "Zakończ",
+      destructive: true,
+      takesFocus: true,
+      onPick: () => {
+        picks.push("end");
+        onEnd();
+      },
+    },
+  ];
+}
+
+const moreButtonOf = (container) => container.querySelector("button");
+const moreBlockOf = (container) => container.querySelector(".more-menu-block");
+
+test("the button ⋯ is a plain shared button named for a reader, saying by aria-expanded that its menu stands closed", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    assert.equal(
+      button.nodeName,
+      "BUTTON",
+      "a native button, so the keyboard reaches it",
+    );
+    assert.equal(button.textContent, "⋯");
+    assert.deepEqual(attributesOf(button), {
+      type: "button",
+      class: "button",
+      "aria-label": "Więcej",
+      "aria-expanded": "false",
+    });
+    assert.equal(moreBlockOf(container), null, "the menu stands closed");
+  });
+});
+
+test("a click on ⋯ opens the menu, which holds its actions as buttons and its lines as text, in their order", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    await press(moreButtonOf(container));
+    assert.equal(moreButtonOf(container).getAttribute("aria-expanded"), "true");
+    const block = moreBlockOf(container);
+    assert.deepEqual(
+      [...block.children].map((child) => child.nodeName),
+      ["BUTTON", "P", "BUTTON"],
+    );
+    assert.deepEqual(
+      [...block.children].map((child) => child.textContent),
+      ["Restart", "Plan wyprawy jest przycięty.", "Zakończ"],
+    );
+    assert.equal(block.children[0].getAttribute("class"), "button");
+    assert.equal(
+      block.children[1].getAttribute("class"),
+      "more-menu-line warning",
+      "the warning line stands in warning and holds no button",
+    );
+    assert.equal(block.children[2].getAttribute("class"), "button destructive");
+  });
+});
+
+test("a click on a line of the menu leaves the menu open", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    await press(moreButtonOf(container));
+    await press(moreBlockOf(container).children[1]);
+    assert.equal(
+      moreButtonOf(container).getAttribute("aria-expanded"),
+      "true",
+      "a line is no action, so the click closes nothing",
+    );
+  });
+});
+
+test("Escape closes the open menu, and the focus goes back to ⋯", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    moreBlockOf(container).children[0].focus();
+    await pressKey(document, "Escape");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
+test("a click outside the menu closes it: focus stays where the player clicked, and on a bare background it goes to ⋯", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const outside = document.createElement("input");
+    document.body.append(outside);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    outside.focus();
+    await press(outside);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, outside, "focus stays on the field");
+
+    await press(button);
+    moreBlockOf(container).children[0].focus();
+    await press(document.body);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      button,
+      "a bare background takes no focus, so it goes to ⋯",
+    );
+  });
+});
+
+test("a second click on ⋯ closes the menu, and the focus goes to ⋯", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await press(button);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.equal(document.activeElement, button, "focus is on ⋯");
+  });
+});
+
+test("a pick of an action that leaves the player on the screen closes the menu, calls its handler once and gives the focus back to ⋯", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await press(moreBlockOf(container).children[0]);
+    assert.deepEqual(picks, ["restart"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
+test("a pick of an action whose result takes the focus closes the menu and leaves the focus where the result put it", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const question = document.createElement("button");
+    question.textContent = "Odrzuć";
+    document.body.append(question);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, {
+        items: moreItems(picks, () => question.focus()),
+      }),
+    );
+    await press(moreButtonOf(container));
+    await press(moreBlockOf(container).children[2]);
+    assert.deepEqual(picks, ["end"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      question,
+      "the result of Zakończ takes the focus, so ⋯ does not",
+    );
+  });
+});
+
+test("the screen closes the open menu from outside, and the menu stays closed until the player opens it again", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container, root } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await inAct(() =>
+      root.render(
+        createElement(ReactMoreMenu, { items: moreItems(picks), shut: true }),
+      ),
+    );
+    assert.equal(moreBlockOf(container), null, "the screen shut the menu");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    await inAct(() =>
+      root.render(
+        createElement(ReactMoreMenu, { items: moreItems(picks), shut: false }),
+      ),
+    );
+    assert.equal(
+      moreBlockOf(container),
+      null,
+      "the menu does not stand open again by itself",
+    );
+    await press(button);
+    assert.notEqual(moreBlockOf(container), null, "a click opens it again");
+  });
+});
+
+test("a closed menu takes no focus: Escape and a click outside leave focus where it is", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  await withPage(async ({ document }) => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    field.focus();
+    await pressKey(document, "Escape");
+    assert.equal(document.activeElement, field, "Escape");
+    await press(field);
+    assert.equal(document.activeElement, field, "a click outside");
+    assert.equal(moreBlockOf(container), null);
   });
 });
