@@ -1,8 +1,8 @@
 // The header of the screen of a map run in React (D-311, D-130, D-132, D-133, D-122, D-62, D-188,
 // D-44, D-46) on jsdom through tests/view/page-document.mjs (D-264): the character's name and the map's name before the
-// clock, „Pauza” and the rest in their order with no action of the character, the pace buttons, the
-// ends of a map run with the clock at the minute of the end, the warning of a cut trip plan and the
-// focus of a pace button across updates. Real events, focus rings and the look are checked in the browser (D-88), so a focus case
+// clock, „Pauza” and the rest in their order with no action of the character, the sign of „Pauza”
+// and of „Wznów” as text, the switch of the pace, the ends of a map run with the clock at the minute
+// of the end, the warning of a cut trip plan and the focus of a button of the switch across updates. Real events, focus rings and the look are checked in the browser (D-88), so a focus case
 // here holds only what jsdom shows. Every comparison is of plain data or of a handful of words
 // (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
@@ -97,6 +97,12 @@ const buttons = (container) => [...container.querySelectorAll("button")];
 const labels = (container) => buttons(container).map((b) => b.textContent);
 const buttonNamed = (container, name) =>
   buttons(container).find((b) => b.textContent === name);
+/** The signs the main button carries before its word, as text (To do 1): „❚❚” and „▶” with U+FE0E. */
+const PAUSE_TEXT = "\u275a\u275a Pauza";
+const RESUME_TEXT = "\u25b6\ufe0e Wznów";
+/** „Pauza” or „Wznów”: the main button of the header, whichever word it carries. */
+const mainButton = (container) => container.querySelector("button.main");
+const paceSwitch = (container) => container.querySelector(".joined-switch");
 const paceButtons = (container) =>
   buttons(container).filter((b) => /^\d+×$/.test(b.textContent));
 const clockOf = (container) => container.querySelector(".run-header-clock");
@@ -108,7 +114,7 @@ const click = (element) =>
 // D-311, D-133. Catches the character's action left in the header, the
 // clock standing anywhere but after the map's name and the bar of the solving condition standing
 // anywhere but right after the clock.
-test("the header reads the character's name, the map's name, the clock, the bar of the solving condition, „Pauza”, the paces, „Restart” and „Zakończ”, in that order, with no action of the character", async () => {
+test("the header reads the character's name, the map's name, the clock, the bar of the solving condition, „Pauza”, the switch of the pace, „Restart” and „Zakończ”, in that order, with no action of the character", async () => {
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run"
   // decision: D-133 "During a map run the header shows a bar with numbers for the requirements present in the map's solving condition: „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten attacks"
@@ -124,16 +130,21 @@ test("the header reads the character's name, the map's name, the clock, the bar 
         "Las",
         "Minuta 0",
         "Passa 0/480",
-        "Pauza",
-        "1×",
-        "2×",
-        "4×",
-        "8×",
-        "16×",
+        PAUSE_TEXT,
+        "1×2×4×8×16×",
         "Restart",
         "Zakończ",
       ],
     );
+    const group = paceSwitch(container);
+    assert.equal(
+      group.parentElement,
+      header,
+      "the switch is one item of the header",
+    );
+    assert.equal(group.previousElementSibling, mainButton(container));
+    assert.equal(group.getAttribute("role"), "group");
+    assert.equal(group.getAttribute("aria-label"), "Tempo");
   });
 });
 
@@ -176,17 +187,48 @@ test("the header begins with „← {name}”, a link to the screen Postać of t
 
 // D-122: „ (pauza)” after the clock at every pause. Catches a clock that does not follow the pause or
 // keeps the action of the character.
-test("the clock reads the game minute, „ (pauza)” after it while paused, and „Wznów” takes the place of „Pauza”", async () => {
+test("the clock reads the game minute, „ (pauza)” after it while paused, and „▶︎ Wznów” takes the place of „❚❚ Pauza”", async () => {
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock"
   await withPage(async ({ document }) => {
     const running = advanceMinutes(sent(), 3).state;
     const { container, show } = await draw(document, running);
     assert.equal(clockOf(container).textContent, "Minuta 3");
-    assert.equal(buttons(container)[0].textContent, "Pauza");
+    assert.equal(buttons(container)[0].textContent, PAUSE_TEXT);
     await show(setPaused(running, true).state);
     assert.equal(clockOf(container).textContent, "Minuta 3 (pauza)");
-    assert.equal(buttons(container)[0].textContent, "Wznów");
+    assert.equal(buttons(container)[0].textContent, RESUME_TEXT);
+  });
+});
+
+// To do 1: the signs stand in the text of the button, as „✕”, „↑” and „↓” do, not as a file of
+// `assets/icons/`, and the sign of „Wznów” is followed by the selector of the text look, so that a
+// phone's browser draws no coloured emoji. Catches a sign drawn by an icon mask, an image or an
+// `svg`, a „▶” with no U+FE0E, and a button that a reader of the screen names by its sign.
+test("the sign of „Pauza” and of „Wznów” is text before its word, „▶” followed by U+FE0E, and a reader of the screen reads the word alone", async () => {
+  await withPage(async ({ document }) => {
+    const running = sent();
+    const { container, show } = await draw(document, running);
+    for (const [state, text, name] of [
+      [running, "\u275a\u275a Pauza", "Pauza"],
+      [setPaused(running, true).state, "\u25b6\ufe0e Wznów", "Wznów"],
+    ]) {
+      await show(state);
+      const button = mainButton(container);
+      assert.equal(button.textContent, text);
+      assert.equal(button.querySelector("img, svg, .icon-mask"), null);
+      assert.equal(button.getAttribute("aria-label"), name);
+    }
+    assert.equal(
+      mainButton(container).textContent.codePointAt(0),
+      0x25b6,
+      "„Wznów” begins with the triangle",
+    );
+    assert.equal(
+      mainButton(container).textContent.codePointAt(1),
+      0xfe0e,
+      "followed by the selector of the text look",
+    );
   });
 });
 
@@ -194,7 +236,7 @@ test("the buttons ask for what they say: the pause, the restart and the end", as
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   await withPage(async ({ document }) => {
     const { container, asked } = await draw(document, sent());
-    await click(buttonNamed(container, "Pauza"));
+    await click(mainButton(container));
     await click(buttonNamed(container, "Restart"));
     await click(buttonNamed(container, "Zakończ"));
     assert.deepEqual(asked, [["togglePause"], ["restart"], ["end"]]);
@@ -204,27 +246,34 @@ test("the buttons ask for what they say: the pause, the restart and the end", as
 // D-274, D-311, D-44. Catches „Pauza” or „Wznów” left plain, „Restart” left destructive or
 // „Zakończ” plain, a button of the header with the wider side padding of another screen, and a pace
 // button at the height of a plain one.
-test("„Pauza” and „Wznów” are the main button, „Zakończ” destructive and the rest plain, each of a dense place, the paces at their own size", async () => {
+test("„Pauza” and „Wznów” are the main button, „Zakończ” destructive and the rest plain, each of a dense place, the paces at their own size in their switch", async () => {
   // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons (D-44)."
   // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock, the bar of the solving condition with its numbers (D-133), „Pauza” or „Wznów” as the main button of the screen (D-274), the switch of the pace (D-130), and after the end of the map run „Koniec przejścia”, which opens the end-of-run window, then „Restart” as a plain button, the warning of a cut trip plan and „Zakończ” with its text and its frame in `danger`."
   await withPage(async ({ document }) => {
     const running = sent();
     const { container, show } = await draw(document, running);
     const classOf = (name) => buttonNamed(container, name).className;
-    assert.equal(classOf("Pauza"), "button main dense");
+    assert.equal(mainButton(container).className, "button main dense");
     assert.equal(classOf("1×"), "button pace selected");
     assert.equal(classOf("2×"), "button pace");
+    assert.equal(
+      paceButtons(container).every(
+        (b) => b.parentElement === paceSwitch(container),
+      ),
+      true,
+      "the pace buttons stand in the switch of joined buttons",
+    );
     assert.equal(classOf("Restart"), "button dense");
     assert.equal(classOf("Zakończ"), "button destructive dense");
     await show(setPaused(running, true).state);
-    assert.equal(classOf("Wznów"), "button main dense");
+    assert.equal(mainButton(container).className, "button main dense");
     await show(dead(running, 312, "cold"));
     assert.equal(classOf("Koniec przejścia"), "button dense");
     assert.equal(classOf("Restart"), "button dense");
   });
 });
 
-test("the header shows five pace buttons, 1× to 16×, with the one of the state's pace selected", async () => {
+test("the header shows the pace as one switch of five joined buttons, 1× to 16×, with the one of the state's pace selected alone", async () => {
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run, in the computer layout and in the phone layout, and the button of the pace in force stands in `selected`, as the value chosen in a setting (D-40)."
   await withPage(async ({ document }) => {
@@ -246,10 +295,15 @@ test("the header shows five pace buttons, 1× to 16×, with the one of the state
       true,
       "the pace in force has the look of the button selected in its group",
     );
+    assert.equal(
+      container.querySelectorAll(".joined-switch .button.selected").length,
+      1,
+      "one button of the switch is selected",
+    );
   });
 });
 
-test("a click on a pace button asks for that pace; the buttons stay while paused and go with death", async () => {
+test("a click on a button of the switch asks for that pace, also in a pause; the switch stays while paused and goes with „Pauza” after a death", async () => {
   // decision: D-21 "A map run the player starts passes at one game minute per real second times the pace the player picks of 1×, 2×, 4×, 8× and 16×, and the player can pause and resume it"
   // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run"
   await withPage(async ({ document }) => {
@@ -263,8 +317,20 @@ test("a click on a pace button asks for that pace; the buttons stay while paused
     ]);
     await show(setPaused(running, true).state);
     assert.equal(paceButtons(container).length, 5);
+    assert.equal(
+      paceButtons(container).some((b) => b.disabled),
+      false,
+    );
+    asked.length = 0;
+    await click(paceButtons(container)[3]);
+    assert.deepEqual(
+      asked,
+      [["setPace", 8]],
+      "a click in a pause asks for its pace alone",
+    );
     await show(dead(running, 312, "cold"));
     assert.equal(paceButtons(container).length, 0);
+    assert.equal(paceSwitch(container), null);
   });
 });
 
@@ -278,9 +344,11 @@ test("after a death the clock stands at the minute of the death with no cause an
   await withPage(async ({ document }) => {
     const running = sent();
     const { container, show } = await draw(document, running);
-    assert.equal(buttonNamed(container, "Pauza") !== undefined, true);
+    assert.equal(mainButton(container) !== null, true);
     await show(dead(running, 312, "cold"));
     assert.equal(clockOf(container).textContent, "Minuta 312");
+    assert.equal(mainButton(container), null, "„Pauza” is gone");
+    assert.equal(paceSwitch(container), null, "and the switch with it");
     assert.deepEqual(labels(container), [
       "Koniec przejścia",
       "Restart",
@@ -302,6 +370,8 @@ test("after a completion the clock stands at the minute of the completion with n
     const { container, show } = await draw(document, running);
     await show(completed(running, 480));
     assert.equal(clockOf(container).textContent, "Minuta 480");
+    assert.equal(mainButton(container), null, "„Pauza” is gone");
+    assert.equal(paceSwitch(container), null, "and the switch with it");
     assert.deepEqual(labels(container), [
       "Koniec przejścia",
       "Restart",
@@ -310,7 +380,7 @@ test("after a completion the clock stands at the minute of the completion with n
     await show(completed(setPaused(running, true).state, 480));
     assert.equal(clockOf(container).textContent, "Minuta 480");
     await show(running);
-    assert.equal(buttonNamed(container, "Pauza") !== undefined, true);
+    assert.equal(mainButton(container).textContent, PAUSE_TEXT);
   });
 });
 
@@ -459,16 +529,20 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
   });
 });
 
-test("a focused pace button keeps the focus across updates, also while the clock moves and the map run is paused", async () => {
+// A button of the switch holds the focus where the screen redraws the header at each tick, at a pause
+// and at a pace picked. Catches a switch rebuilt at an update, or its buttons keyed by what changes.
+test("a focused button of the switch of the pace keeps the focus across updates, also while the clock moves and the map run is paused", async () => {
   await withPage(async ({ document }) => {
     const running = sent();
     const { container, show } = await draw(document, running);
+    const group = paceSwitch(container);
     const button = paceButtons(container)[2];
     button.focus();
     assert.equal(document.activeElement, button, "the button took the focus");
     await show(advanceMinutes(running, 5).state);
     assert.equal(document.activeElement, button, "after a tick");
     assert.equal(paceButtons(container)[2], button, "the same element stands");
+    assert.equal(paceSwitch(container), group, "in the same switch");
     await show(setPaused(advanceMinutes(running, 5).state, true).state);
     assert.equal(document.activeElement, button, "after a pause");
     await show(setPace(running, 4).state);
