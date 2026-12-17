@@ -440,7 +440,7 @@ header .failure-line {
 
 /*
  * The button in `positive`: „Odbierz” in the report on earning loops, which pays the practice
- * waiting (D-44, D-39). The plain button with its text in `positive` at rest and under the
+ * waiting (D-44, D-246). The plain button with its text in `positive` at rest and under the
  * pointer, which adds only the background `highlight` from the rule below; disabled, it looks as
  * every disabled button does, which the disabled rule below draws.
  */
@@ -919,7 +919,7 @@ a.button {
 }
 
 /*
- * The dashed button (D-44): the closed „+ nowa postać” that ends the cards of the team on Siedziba, as the
+ * The dashed button (D-44, D-502): the closed „+ nowa postać” that ends the cards of the team on Siedziba, as the
  * dashed tile that ends the tiles of loop's team. Its frame is the plain button's, in `control-border`,
  * drawn dashed by the keyword, with no value of its own, and its text stands in the middle of the box
  * the screen gives it; at rest, under the pointer — the background `highlight` from the rule above,
@@ -1629,7 +1629,7 @@ a.button {
 
 /*
  * An icon of the drawing is a mask in `text-strong`, as the icon over the mage's head is: no text
- * stands beside it (D-40, D-43). It fills the square the foreign object of the drawing gives it.
+ * stands beside it (D-512, D-43). It fills the square the foreign object of the drawing gives it.
  */
 .terrain-drawing .icon {
   color: var(--text-strong);

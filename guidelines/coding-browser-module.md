@@ -343,9 +343,9 @@ coś kończy, kasuje albo odrzuca, z tekstem i ramką w `danger`), `secondary`
 (akcja poboczna), `tab` (zakładka w pasku zakładek), `main` (główny wygląd poza
 formularzem, jak „Wejdź jako {imię} →” w karcie „Wyślij na wyprawę” i „Wybierz mapę →” na Postaci), `action` (akcja sekcji z tekstem
 i ramką w `accent`, bez tła, D-274), `positive` (zwykły przycisk z tekstem
-w `positive`, jak „Odbierz” w raporcie Siedziby, D-44), `value-cell` (przycisk
+w `positive`, jak „Odbierz” w raporcie, D-44, D-246), `value-cell` (przycisk
 komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
-`dashed` (przerywany przycisk „+ nowa postać” na Siedzibie, D-44), `collapser` (zwijak:
+`dashed` (przerywany przycisk „+ nowa postać”, D-44, D-502), `collapser` (zwijak:
 kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
 przy którym stoi, D-500), `item-tile` (kafel przedmiotu: kwadrat z ikoną przedmiotu
 i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka tekstu, która

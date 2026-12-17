@@ -330,7 +330,7 @@ stanów:
 - error — w polach przyjmujących wpis ramka i komunikat pod polem w `warning`;
 - empty — w listach i polach: lista bez pozycji, puste pole z podpowiedzią
   w `text-label`;
-- loading — dotyczy kontrolki, która czeka na odpowiedź serwera (D-44):
+- loading — dotyczy kontrolki, która czeka na odpowiedź serwera (D-44, D-514):
   przycisk jest wyłączony, a jego tekst stoi w `text-disabled`; przycisk
   wysyłający formularz zmienia napis na „Logowanie…”, „Zakładanie
   konta…”, „Wysyłanie…” (przycisk „Wyślij odnośnik” formularza „Nie pamiętam
@@ -341,7 +341,7 @@ stanów:
   „Wyloguj” w tym menu czekający na zapis i na koniec sesji — na
   „Wylogowywanie…” (D-97); menu stoi wtedy otwarte (D-285); przycisk „Wciągnij
   programy z poprzedniego zapisu” na ekranie Programy, czekający na odpowiedź
-  serwera, zmienia napis na „Wciąganie…” (D-514, D-401), a przycisk niszczący
+  serwera, zmienia napis na „Wciąganie…” (D-401), a przycisk niszczący
   „Zacznij od zera”, czekający na odpowiedź na reset, jest wyłączony i zachowuje
   napis (D-44, D-402); tak samo przycisk „Zablokuj” z listy kont, czekający na odpowiedź serwera (D-411).
   Dostaje go też przycisk oceny „Oceń na 12 ziarnach” w karcie „Wyślij na wyprawę”,

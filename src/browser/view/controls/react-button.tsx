@@ -14,7 +14,7 @@ import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
  * plain button with its text in `positive`, the look of „Odbierz”; „value-cell” — the button of a
  * cell of the body row, which carries a `cell` where the others carry a `text`; „tile” — the square
  * button of a slot of the gear, which carries a `tile` where the others carry a `text` (D-44, D-461);
- * „dashed” — the dashed button with its text in the middle, the closed „+ nowa postać” of Siedziba (D-44);
+ * „dashed” — the dashed button with its text in the middle, the closed „+ nowa postać” of Siedziba (D-44, D-502);
  * „collapser” — the square button that folds and unfolds what its row names, with a chevron in place
  * of a text (D-500); „item-tile” — the square button of an item of the chest, with its icon and its
  * count in a corner (D-44, D-503); „explain” — the pill of text that opens an explanation, such as the
@@ -64,7 +64,7 @@ export type TabCounter = { text: string; invites?: boolean };
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
- * health in `positive`, satiety in its own role and nature energy in `text-strong` (D-39, D-40).
+ * health in `positive`, satiety in its own role and nature energy in `text-strong` (D-509).
  */
 export type CellFillRole = "positive" | "satiety-fill" | "text-strong";
 

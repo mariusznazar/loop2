@@ -1295,7 +1295,7 @@
  * side of 24 px, a layout dimension chosen by viewing the scene at its larger size and kept at either
  * size, a size of its own that does not follow the scale of the scene (D-349), the icon
  * the mask of `.icon-mask` in `text-strong`, as the icon over the head is, though no text stands
- * beside it (D-40, D-43). The flight is laid over the whole frame in two layers, so that the
+ * beside it (D-365, D-43). The flight is laid over the whole frame in two layers, so that the
  * percentages of `translate` are parts of the frame: the outer one carries the icon across, the
  * inner one up and down.
  */

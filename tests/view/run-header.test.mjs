@@ -595,7 +595,7 @@ test("Las has no part for beaten attacks, as it asks for none", async () => {
   });
 });
 
-// D-40, D-133: the fill is as long as the share of the count in the number required, never
+// D-133: the fill is as long as the share of the count in the number required, never
 // more than whole. Catches a fill drawn from the wrong share, a percentage and one above whole.
 test("the fill of each bar is as long as the share of its count, never more than whole", async () => {
   await withPage(async ({ document }) => {
@@ -618,7 +618,7 @@ test("the fill of each bar is as long as the share of its count, never more than
   });
 });
 
-// D-40, D-39, D-133: the roles of the bar through the real stylesheet. A requirement
+// D-133: the roles of the bar through the real stylesheet. A requirement
 // not met has its track in `highlight`, its fill and its words in `text`; once met, its fill, its
 // name and its numbers are in `positive`, and the requirement beside it, unmet, stays as it was.
 // Catches a fill always green, a met requirement that turns only its fill and a track in another role.

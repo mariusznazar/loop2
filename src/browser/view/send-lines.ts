@@ -61,7 +61,7 @@ export function pickAfter(
  * its resurrection part in `text-secondary` and in `danger` at zero uses. A character that takes none reads
  * its state cut down to the map, „Pętla: {mapa}” or „Przejście: {mapa}” with „ · postać zginęła” or
  * „ · mapa rozwiązana” after the map run has ended, and the whole line stands in `text-disabled`, at zero
- * uses too. The line has no dot before it, since it is no line of what the character does (D-39). Pure.
+ * uses too. The line has no dot before it, since it is no line of what the character does (D-447). Pure.
  */
 export function tileLine(
   state: GameState,

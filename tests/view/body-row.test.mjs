@@ -108,7 +108,7 @@ test("the words of the note under satiety, one for each state", () => {
 test("each note at its threshold: 35,0 °C and 30 % still read minutes, 34,99 °C and 29,99 % read chilled and starving", () => {
   // decision: D-337 "The note under temperature reads the first of these that holds"
   // decision: D-337 "{n} is the whole game minutes, rounded down, left until the character starts to be chilled or to starve"
-  // Thresholds of the body: chilled below 35.0 °C, starving below 30 (D-337, D-39).
+  // Thresholds of the body: chilled below 35.0 °C, starving below 30 (D-337).
   const notesAt = (temperature, satiety) => {
     const [t, s] = bodyRowCells(
       runOf({ temperature, satiety, health: 50 }),
