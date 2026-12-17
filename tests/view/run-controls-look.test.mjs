@@ -1,16 +1,18 @@
-// The look of the switch of joined buttons and of the badge of an item (D-501, D-130, D-40) as the
+// The look of the switch of joined buttons, of the button ⋯ with its menu and of the badge of an item
+// (D-501, D-130, D-40) as the
 // game's stylesheets give it, on jsdom through tests/view/page-document.mjs (D-264). jsdom applies
 // no block of a media feature and drops a shorthand that holds `var()` from its computed style, so
 // each case reads the declarations the rules of the sheet hold, by the cascade's order and the
 // specificity of the selectors, as the roles and tokens they name; `:hover` is written as the class
 // `is-hovered`, which jsdom can match. Every expected value is written out below. The look in a real
 // browser, the phone layout included, is checked in the browser (D-88, D-396).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { ReactItemBadge } from "../../dist/browser/view/controls/react-item-badge.js";
 import { ReactJoinedSwitch } from "../../dist/browser/view/controls/react-joined-switch.js";
+import { ReactMoreMenu } from "../../dist/browser/view/controls/react-more-menu.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 /** The blocks of the phone layout (D-396). */
@@ -326,6 +328,141 @@ test("a text longer than the line breaks inside the badge, which grows down, wit
         height: null,
         width: "100%",
       },
+    );
+  });
+});
+
+/** The menu's items: an action, a warning line and the destructive action, as a map run gives them. */
+function moreMenu(withWarning) {
+  const items = [
+    { kind: "action", key: "restart", text: "Restart", onPick: () => {} },
+    ...(withWarning
+      ? [
+          {
+            kind: "line",
+            key: "cut",
+            text: "Plan wyprawy jest przycięty.",
+            warning: true,
+          },
+        ]
+      : []),
+    {
+      kind: "action",
+      key: "end",
+      text: "Zakończ",
+      destructive: true,
+      onPick: () => {},
+    },
+  ];
+  return createElement(ReactMoreMenu, { items });
+}
+
+/** Draws the menu and clicks ⋯, so that the menu stands open; returns its block. */
+async function openMenu(draw, withWarning) {
+  const root = await draw(moreMenu(withWarning));
+  await press(root.querySelector("button"));
+  const block = root.querySelector(".more-menu-block");
+  assert.ok(block, "the menu stands open after the click");
+  return { root, block };
+}
+
+// Breaks: a menu drawn in the flow, which pushes the content under it down; one hung under another
+// edge of ⋯ or wider than its longest item and the window; a block on `page` or on `highlight`, in
+// a frame of `divider` or none, with square corners, or with a shadow, which would darken the text
+// under it below the threshold of D-42.
+test("the open menu hangs under ⋯ level with its right edge, as wide as its longest item and no wider than the window, on panel with its text in text, framed in accent with --radius-block corners and no shadow", async () => {
+  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
+  await withStyledPage(async ({ document, draw }) => {
+    const { root, block } = await openMenu(draw, true);
+    const read = (target, ...properties) =>
+      resolved(document, target, properties);
+    assert.equal(read(root, "position"), "relative", "the menu hangs from ⋯");
+    assert.deepEqual(
+      {
+        position: read(block, "position"),
+        top: read(block, "top"),
+        right: read(block, "right"),
+        width: read(block, "width"),
+        maxWidth: read(block, "max-width"),
+        fill: read(block, "background-color", "background"),
+        colour: read(block, "color"),
+        frame: read(block, "border"),
+        radius: read(block, "border-radius"),
+        shadow: read(block, "box-shadow"),
+      },
+      {
+        position: "absolute",
+        top: "100%",
+        right: "0px",
+        width: "max-content",
+        maxWidth: "calc(100vw - 2 * var(--space-l))",
+        fill: "var(--panel)",
+        colour: "var(--text)",
+        frame: "var(--frame-width) solid var(--accent)",
+        radius: "var(--radius-block)",
+        shadow: null,
+      },
+    );
+  });
+});
+
+// Breaks: a warning line in `danger`, in `text-secondary` or in `text`; a sentence that does not
+// break inside the menu, which a long warning would push out of the window; a plain line in the
+// colour of a warning.
+test("the warning of the menu is a line of text in warning that breaks inside the menu, and its actions are plain buttons with Zakończ the destructive one", async () => {
+  await withStyledPage(async ({ document, draw }) => {
+    const { block } = await openMenu(draw, true);
+    const line = block.querySelector("p");
+    const [restart, end] = block.querySelectorAll("button");
+    assert.equal(line.nodeName, "P", "text, not a button");
+    assert.equal(resolved(document, line, ["color"]), "var(--warning)");
+    assert.equal(resolved(document, line, ["overflow-wrap"]), "anywhere");
+    assert.equal(resolved(document, line, ["min-width"]), "0px");
+    assert.equal(resolved(document, restart, ["color"]), "var(--text)");
+    assert.equal(resolved(document, end, ["color"]), "var(--danger)");
+    assert.equal(resolved(document, end, ["border-color"]), "currentcolor");
+  });
+});
+
+// Breaks: a ⋯ of a size of its own, lower than the touch target in the phone layout; a menu action
+// that is not a shared button and holds no minimum there.
+test("⋯ and each action of the menu are plain shared buttons, at least --touch-target-min high and wide in the phone layout", async () => {
+  // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide, a value taken from Android's accessibility guidance, and a control drawn smaller holds it by the area that takes its touch."
+  await withStyledPage(async ({ document, draw }) => {
+    const { root, block } = await openMenu(draw, true);
+    const buttons = [
+      root.querySelector("button"),
+      ...block.querySelectorAll("button"),
+    ];
+    assert.equal(buttons.length, 3);
+    for (const button of buttons) {
+      assert.equal(button.className.split(" ")[0], "button");
+      assert.deepEqual(
+        {
+          height: resolved(document, button, ["min-height"], [PHONE]),
+          width: resolved(document, button, ["min-width"], [PHONE]),
+        },
+        { height: "var(--touch-target-min)", width: "var(--touch-target-min)" },
+      );
+    }
+    assert.equal(
+      resolved(document, root.querySelector("button"), ["background"]),
+      "transparent",
+      "⋯ has no fill of its own",
+    );
+  });
+});
+
+// Breaks: a closed ⋯ that shows by a class, a mark or a colour that a warning waits in the menu
+// (Q12, the way a).
+test("a closed ⋯ looks the same with the warning in its menu and without it", async () => {
+  await withStyledPage(async ({ document, draw }) => {
+    const withWarning = await draw(moreMenu(true));
+    const without = await draw(moreMenu(false));
+    assert.equal(withWarning.outerHTML, without.outerHTML);
+    assert.deepEqual(
+      lookOf(document, withWarning.querySelector("button")),
+      lookOf(document, without.querySelector("button")),
     );
   });
 });
