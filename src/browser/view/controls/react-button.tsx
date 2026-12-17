@@ -57,10 +57,15 @@ export type ReactButtonVariant =
   | "tall";
 
 /**
- * What a tab holds under its name, such as a count of what its section holds; `invites` marks one
- * that invites the player to act (D-276).
+ * What a tab holds under its name: a counter, such as a count of what its section holds, which
+ * `invites` marks as inviting the player to act, and a description, a line of text that counts nothing
+ * (D-276). Either may be left out.
  */
-export type TabCounter = { text: string; invites?: boolean };
+export type TabCounter = {
+  text?: string;
+  invites?: boolean;
+  description?: string;
+};
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
@@ -150,7 +155,7 @@ function TileFaceParts({ face }: { face: TileFace }) {
  * `text-strong` where none stands (D-43); hidden from a reader of the screen, which the button's name
  * serves.
  */
-function IconMask({ icon }: { icon: string }) {
+export function IconMask({ icon }: { icon: string }) {
   return (
     <span
       className="icon-mask"
@@ -374,15 +379,31 @@ export type ReactButtonProps =
   | ReactItemTileButtonProps
   | ReactExplainButtonProps;
 
-/** The text of a button and, under it, the counter of a tab, read apart from the name by a space. */
+/**
+ * The text of a button and, under it, the counter and the description of a tab, each read apart from
+ * the name by a space; the counter comes before the description.
+ */
 function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
   if (counter === undefined) return text;
   return (
     <>
-      {text}{" "}
-      <span className={counter.invites ? "tab-counter invites" : "tab-counter"}>
-        {counter.text}
-      </span>
+      {text}
+      {counter.text === undefined ? null : (
+        <>
+          {" "}
+          <span
+            className={counter.invites ? "tab-counter invites" : "tab-counter"}
+          >
+            {counter.text}
+          </span>
+        </>
+      )}
+      {counter.description === undefined ? null : (
+        <>
+          {" "}
+          <span className="tab-description">{counter.description}</span>
+        </>
+      )}
     </>
   );
 }

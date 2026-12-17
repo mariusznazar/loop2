@@ -26,6 +26,8 @@ import { ReactPickCell } from "../../dist/browser/view/controls/react-pick-cell.
 import { ReactSelectList } from "../../dist/browser/view/controls/react-select-list.js";
 import { ReactNumberField } from "../../dist/browser/view/controls/react-number-field.js";
 import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
+import { ReactJoinedSwitch } from "../../dist/browser/view/controls/react-joined-switch.js";
+import { ReactItemBadge } from "../../dist/browser/view/controls/react-item-badge.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
 import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
@@ -4415,3 +4417,184 @@ for (const [name, props] of [
     });
   });
 }
+
+// --- the switch of joined buttons (D-501, D-130) -----------------------------------------------
+
+const PACE_OPTIONS = [
+  { value: 1, text: "1×" },
+  { value: 2, text: "2×" },
+  { value: 4, text: "4×" },
+  { value: 8, text: "8×" },
+  { value: 16, text: "16×" },
+];
+
+test("the switch of joined buttons is one group named for its reader, of buttons of the variant pace, the one in force selected alone", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  await withPage(async ({ document }) => {
+    const group = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactJoinedSwitch, {
+          label: "Tempo",
+          options: PACE_OPTIONS,
+          value: 4,
+          onChoose: () => {},
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(group), {
+      role: "group",
+      "aria-label": "Tempo",
+      class: "joined-switch",
+    });
+    const buttons = [...group.querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => button.textContent),
+      ["1×", "2×", "4×", "8×", "16×"],
+    );
+    assert.deepEqual(
+      buttons.map((button) => button.getAttribute("aria-pressed")),
+      ["false", "false", "true", "false", "false"],
+    );
+    assert.deepEqual(attributesOf(buttons[2]), {
+      type: "button",
+      class: "button pace selected",
+      "aria-pressed": "true",
+    });
+    assert.deepEqual(attributesOf(buttons[0]), {
+      type: "button",
+      class: "button pace",
+      "aria-pressed": "false",
+    });
+  });
+});
+
+// Breaks: a click that asks for nothing, asks for the wrong value, or a selection that does not
+// follow the value the screen gives back.
+test("a click on a button of the switch asks the screen for its value, and the value the screen gives back moves the selection", async () => {
+  // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run, in the computer layout and in the phone layout, and the button of the pace in force stands in `selected`, as the value chosen in a setting (D-40)."
+  await withPage(async ({ document }) => {
+    let value = 4;
+    const asked = [];
+    const render = () =>
+      createElement(ReactJoinedSwitch, {
+        label: "Tempo",
+        options: PACE_OPTIONS,
+        value,
+        onChoose: (chosen) => {
+          asked.push(chosen);
+          value = chosen;
+        },
+      });
+    const drawing = await drawn(document, render());
+    const buttons = [...drawing.container.querySelectorAll("button")];
+    await press(buttons[3]);
+    assert.deepEqual(asked, [8]);
+    await inAct(() => drawing.root.render(render()));
+    assert.deepEqual(
+      buttons.map((button) => button.getAttribute("aria-pressed")),
+      ["false", "false", "false", "true", "false"],
+    );
+  });
+});
+
+// Breaks: a locked switch whose buttons still answer a click, or one that loses its text when locked.
+test("a locked switch locks each of its buttons with its text kept, and a click on one asks for nothing", async () => {
+  await withPage(async ({ document }) => {
+    let clicks = 0;
+    const drawing = await drawn(
+      document,
+      createElement(ReactJoinedSwitch, {
+        label: "Tempo",
+        options: PACE_OPTIONS,
+        value: 4,
+        disabled: true,
+        onChoose: () => {
+          clicks += 1;
+        },
+      }),
+    );
+    const buttons = [...drawing.container.querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => button.disabled),
+      [true, true, true, true, true],
+    );
+    assert.equal(buttons[2].textContent, "4×");
+    await press(buttons[0]);
+    assert.equal(clicks, 0);
+  });
+});
+
+// --- the badge of an item (D-501) --------------------------------------------------------------
+
+test("the badge of an item is a span with no button and no stop of the keyboard, holding its icon as a mask hidden from a reader and the text the screen gives", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  await withPage(async ({ document }) => {
+    const badge = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactItemBadge, {
+          icon: "stick",
+          text: "Patyk — 8/8 ciosów",
+        }),
+      ),
+    );
+    assert.equal(badge.nodeName, "SPAN");
+    assert.deepEqual(attributesOf(badge), { class: "item-badge" });
+    assert.equal(badge.querySelector("button"), null);
+    assert.equal(badge.children.length, 1, "the icon is the one element");
+    const icon = badge.firstElementChild;
+    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("aria-hidden"), "true");
+    assert.equal(
+      icon.style.getPropertyValue("--icon"),
+      'url("/icons/stick.svg")',
+    );
+    assert.equal(badge.textContent, "Patyk — 8/8 ciosów", "the text alone");
+  });
+});
+
+// --- the description under the name of a tab (D-276) -------------------------------------------
+
+test("a tab's description stands under its name in a span of its own, read apart from the name and from the counter by a space", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  await withPage(async ({ document }) => {
+    const alone = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Teren",
+          kind: "tab",
+          selected: false,
+          counter: { description: "tabela odkrytych kafelków" },
+        }),
+      ),
+    );
+    assert.equal(
+      alone.textContent,
+      "Teren tabela odkrytych kafelków",
+      "the description reads apart",
+    );
+    assert.equal(alone.querySelector(".tab-counter"), null);
+    assert.equal(
+      alone.querySelector(".tab-description").textContent,
+      "tabela odkrytych kafelków",
+    );
+    const both = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Kronika",
+          kind: "tab",
+          selected: false,
+          counter: { text: "+2 nowe", description: "dziennik wyprawy" },
+        }),
+      ),
+    );
+    assert.equal(
+      both.textContent,
+      "Kronika +2 nowe dziennik wyprawy",
+      "the counter comes before the description",
+    );
+  });
+});
