@@ -63,31 +63,37 @@ function withCutPlan(state) {
 }
 
 /** The controls of the header, each noting in `asked` what it was asked for. */
-function controlsNoting(asked) {
+function controlsNoting(asked, onEnd) {
   return {
     togglePause: () => asked.push(["togglePause"]),
     setPace: (pace) => asked.push(["setPace", pace]),
     restart: () => asked.push(["restart"]),
-    end: () => asked.push(["end"]),
+    end: () => {
+      asked.push(["end"]);
+      onEnd();
+    },
     openWindow: () => asked.push(["openWindow"]),
   };
 }
 
 /**
- * Draws the header in a root of its own, told it stands in the phone layout where `phone` is true;
- * `show(state, windowOpen)` draws it anew, as the screen does at each tick, and `asked` collects what
- * the buttons asked for.
+ * Draws the header in a root of its own, told it stands in the phone layout unless `given.phone` says
+ * otherwise, even by being left undefined; `show(state, windowOpen)` draws it anew, as the screen
+ * does at each tick, `asked` collects what the buttons asked for, and `given.onEnd` is what the
+ * result of „Zakończ” does, such as the question of D-173 taking the focus.
  */
-async function draw(
-  document,
-  state,
-  { phone = true, windowOpen = false } = {},
-) {
+async function draw(document, state, given = {}) {
+  const { phone, windowOpen, onEnd } = {
+    phone: true,
+    windowOpen: false,
+    onEnd: () => {},
+    ...given,
+  };
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   const asked = [];
-  const controls = controlsNoting(asked);
+  const controls = controlsNoting(asked, onEnd);
   const show = (next, open = windowOpen) =>
     inAct(() =>
       root.render(
@@ -255,7 +261,12 @@ test("the closed „⋯” looks the same with the warning of a cut trip plan an
 test("a pick of „Restart” asks for the restart, closes the menu and returns the focus to „⋯”; a pick of „Zakończ” asks for the end, closes the menu and leaves the focus to the question", async () => {
   // decision: D-515 "the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
-    const { container, asked } = await draw(document, sent());
+    const question = document.createElement("button");
+    question.textContent = "Odrzuć";
+    document.body.append(question);
+    const { container, asked } = await draw(document, sent(), {
+      onEnd: () => question.focus(),
+    });
     const more = moreButton(container);
     await press(more);
     await press(menuItems(container)[0]);
@@ -266,10 +277,10 @@ test("a pick of „Restart” asks for the restart, closes the menu and returns 
     await press(menuItems(container)[1]);
     assert.deepEqual(asked, [["restart"], ["end"]]);
     assert.equal(moreBlock(container), null, "the menu closed");
-    assert.notEqual(
+    assert.equal(
       document.activeElement,
-      more,
-      "the result of „Zakończ” takes the focus, so „⋯” does not",
+      question,
+      "the result of „Zakończ” takes the focus, so „⋯” does not take it back",
     );
   });
 });
