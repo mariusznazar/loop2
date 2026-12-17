@@ -1,31 +1,22 @@
 /**
- * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of the maps
- * (`map-catalog.tsx`), the title, the search and the tabs „Krainy”, „Co daje” and „Postęp”, one area with no
- * card; under `#/mapy/{map}` the link „← Mapy” and, under it, the page of the map the address names
- * (`map-page.tsx`), in place of the catalog. The tab picked, the text typed and the character picked in the
- * card live here, in the screen, so they stand under both addresses and end with the screen; so do the place
- * of the strip of each region, which the screen gives the strips (`region-strips.tsx`), and the vertical place
- * of the catalog, which „← Mapy” brings back while the page of a map opens at the top of the window (D-325,
- * D-331). A map the list does not hold draws no page, and the catalog stands in its place. With a page, the
- * bar of the phone (`maps-phone-bar.tsx`, D-329) stands after the screen, in the element that holds it, so the
- * stylesheet can pin it to the bottom of the window in the phone layout. The page is drawn from the map's data by
- * `map-page.tsx` (D-327, D-328) and holds in its right column the card „Wyślij na wyprawę” (`send-card.tsx`,
- * D-329): a tile for each character of the team, the pick, the program and what enters for the character
- * picked, the main button that sends it, the button of a judging of its program and „Puść w pętlę”. The pick
- * passes to the first character that takes one where the character picked stops taking it, as after „Puść w
- * pętlę”, and stays where the character that took it comes back (D-329). The result of a judging lives here
- * too, with the buttons that wait for it and the second click of „Puść w pętlę” that a result with a seed
- * unsolved asks for: it stands while the character, the program and the map it was judged for stand in the
- * card, and goes where any of them changes or the page is left (D-329, D-243). Once the earning loop starts
- * the focus goes to the tile of the character the pick passed to, or to the heading of the card where none
- * takes it (the rule "Focus does not fall to the page" of the styleguide).
+ * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of
+ * the maps (`map-catalog.tsx`), under `#/mapy/{map}` the page of the map the address names
+ * (`map-page.tsx`) with the card „Wyślij na wyprawę” (`send-card.tsx`, D-329), in place of the
+ * catalog. A map the list does not hold draws no page, and the catalog stands in its place. With a
+ * page, the bar of the phone (`maps-phone-bar.tsx`, D-329) stands after the screen, so the
+ * stylesheet can pin it to the bottom of the window.
+ *
+ * What the player picked lives here, in the screen, so that it stands under both addresses and ends
+ * with the screen: the tab, the typed text, the character picked in the card, the place of each
+ * region's strip (`region-strips.tsx`), the vertical place of the catalog and the result of a
+ * judging (D-325, D-331, D-329, D-243).
  *
  * The page holds the screen behind one boundary, `createMapsScreen` (D-36), as it holds the screen
  * Postać: an element of its own for the page to place, a first render that is synchronous,
  * `update(props)`, `focus()` and `dispose()`. The page calls them from an event handler or the
  * continuation of an answer, never from render or an effect. The screen performs nothing itself:
- * the acts of the card go to the page through `controls`, which turns them into the simulation's calls.
- * Nothing runs when the module is imported.
+ * the acts of the card go to the page through `controls`, which turns them into the simulation's
+ * calls. Nothing runs when the module is imported.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -121,12 +112,11 @@ export type MapsScreen = {
 };
 
 /**
- * Hint 1 of the tutorial (D-482), drawn at the list „Program” of the picked character in the card „Wyślij na
- * wyprawę”, at the moment of the page of an open map: the hints of `hints` with their words from the data;
- * nothing without a tracker. Its place takes no height, and the frame lies down from the top edge of the list
- * over the list, „Wejdzie: …” and the warning of a clipped plan, so the tiles, the heading of the card and
- * „Wejdź jako {imię} →” stay uncovered (D-482; the frame is the shared control of styleguide rule "States of shared
- * controls", and the styleguide does not write out this place; task 6 replaces the hint).
+ * Hint 1 of the tutorial (D-482), drawn at the list „Program” of the picked character in the card
+ * „Wyślij na wyprawę” when the page of an open map is on show; nothing without a tracker. Its place
+ * takes no height, and the frame lies over the top of the list, „Wejdzie: …” and the warning of a
+ * clipped plan, so the tiles, the heading of the card and „Wejdź jako {imię} →” stay uncovered (the
+ * frame is the shared control of styleguide rule "States of shared controls").
  */
 function WhoHint({
   tracker,
@@ -175,17 +165,15 @@ type Standing = JudgingIds & { judging: Judging; from: Act; asking: boolean };
 type Owed = Act | "afterLoop";
 
 /**
- * The judging of the card and the earning loop that follows it (D-329, D-439, D-243). `current` is the triple
- * the card stands for, the picked character, the program its list shows and the map of the page, or null where
- * the card has none. A click draws the button waiting first, and the page is asked after the browser has
- * painted it, in the task after the next frame; a click on a map or a character the player has left asks the
- * page for nothing. The result stands while `current` is the triple it was made for, so it goes where another
- * program or character is picked, where the pick passes on and where the player leaves the page, and a new
- * judging replaces it. „Puść w pętlę” starts the earning loop on that judging at once where it solves all
- * twelve seeds, or gives each seed the row of the result of the button of a judging that stands, and otherwise
- * leaves the result and waits for the second click, which starts it with no judging. The button that held the
- * focus at the click, and lost it by turning disabled, gets it back with the result; once the loop starts,
- * `moveAfterLoop` gives it to the place the card names then, in the commit that draws the pick passed on.
+ * The judging of the card and the earning loop that follows it (D-329, D-439, D-243). `current` is
+ * the triple the card stands for, or null where the card has none. A click draws the button waiting
+ * first, and the page is asked after the browser has painted it; a click on a map or a character
+ * the player has left asks the page for nothing. The result stands while `current` is the triple it
+ * was made for. „Puść w pętlę” starts the earning loop at once where the judging solves all twelve
+ * seeds or gives the rows of the result of the button that stands, and otherwise leaves the result
+ * and waits for the second click, which starts it with no judging. The button that held the focus
+ * at the click, and lost it by turning disabled, gets it back with the result; once the loop
+ * starts, `moveAfterLoop` gives it to the place the card names then.
  */
 function useJudging(
   controls: Pick<MapsScreenControls, "judge" | "startLoop">,
@@ -321,12 +309,12 @@ function useJudging(
 }
 
 /**
- * The vertical place of the page while the screen stands (D-325): the page of a map opens at the top of the
- * window, the catalog keeps one place whatever tab stands and gets it back at „← Mapy”, and the screen
- * entered from another screen opens at the top, since it begins with no place kept. The place is the
- * page's own, `scrollTop` of the document element, and the catalog keeps it by the page's scroll events
- * while it stands: the page of a map is shorter, and the browser moves the place when it stands in
- * its place, so the place is read before.
+ * The vertical place of the page while the screen stands (D-325): the page of a map opens at the
+ * top of the window, and the catalog keeps one place whatever tab stands and gets it back at
+ * „← Mapy”. The screen entered from another screen opens at the top, since it begins with no place
+ * kept. The place is `scrollTop` of the document element, kept by scroll events while the catalog
+ * stands; the page of a map is shorter and the browser moves the place when it stands in its place,
+ * so the place is read before.
  */
 function useVerticalPlace(page: MapId | null): void {
   const kept = useRef(0);
@@ -370,9 +358,8 @@ function MapsView({
   // The place of the strip of each region lives here too, so the catalog under both addresses, and
   // each tab, finds the strips where the player left them (D-331).
   const stripPlaces = useStripPlaces();
-  // So does the pick of the card: the character picked, while the screen stands, under both addresses. Where
-  // it stops taking a pick the pick passes to the first character that takes one, and the pick kept is that
-  // one, so it does not go back to the character that takes a pick again (D-329).
+  // So does the pick of the card, under both addresses: where its character stops taking a pick,
+  // the pick passes to the first character that takes one and stays there (D-329).
   const [pick, setPick] = useState<CharacterId | null>(null);
   const picked = pickAfter(state, pick);
   if (picked !== pick) setPick(picked);
@@ -381,9 +368,8 @@ function MapsView({
   const open =
     mapId !== null && sendMaps(state.solvedMaps).includes(mapId) ? mapId : null;
   useVerticalPlace(open);
-  // The judging of the card and the earning loop after it: the triple of the character picked, the program its
-  // list shows and the map of the page, where the page and a pick stand (D-329, D-243). Once the loop starts
-  // the focus goes to the tile of the character the pick passed to, and where none takes a pick, to the
+  // The judging of the card and the earning loop after it (D-329, D-243). Once the loop starts the
+  // focus goes to the tile of the character the pick passed to, and where none takes a pick, to the
   // heading of the card, which stands in no order of the keyboard otherwise.
   const judging = useJudging(
     controls,

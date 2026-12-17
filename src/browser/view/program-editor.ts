@@ -227,9 +227,8 @@ export function removeRule(
 
 /**
  * „↑” or „↓” on the rule at `index` of the named group: a swap with its neighbour in the group, and
- * at the group's edge the move across it — „↓” on the last rule to the start of the next group, „↑”
- * on the first to the end of the previous one (D-297). Null only where there is no group to move
- * to: „↑” at the group's edge with no group before the rule's group, „↓” with none after it.
+ * at the group's edge the move across it, to the start of the next group or the end of the
+ * previous one (D-297). Null only where there is no group to move to.
  */
 export function moveRule(
   program: Program,
@@ -336,10 +335,10 @@ export function dropGroup(
 }
 
 /**
- * The rule's action switched to `kind`; an action that names a resource — „Idź”, „Zbierz” — takes
- * the first of `resources`, and one that names an item — „Wytwórz”, „Opatrz” — the first of the
- * action's targets that `items` holds, in the data's order. Null when the kind is already chosen,
- * and where an action that names a target has none offered.
+ * The rule's action switched to `kind`; an action that names a resource takes the first of
+ * `resources`, and one that names an item the first of the action's targets that `items` holds, in
+ * the data's order. Null when the kind is already chosen, and where an action that names a target
+ * has none offered.
  */
 export function withActionKind(
   program: Program,
@@ -531,11 +530,10 @@ export function conditionPick(
 
 /**
  * The pick of the action field, in the groups of the data: the actions the Understanding holds and
- * the archetype teaches, and the held action's kind where they do not hold it. A branch action
- * stands greyed — „gałąź niewykupiona” during a map run, „wybierzesz w przejściu postaci, która ją
- * kupiła” with none; „Idź”, „Zbierz”, „Obchód” and „Wyczuj” with no target to name, „nie znasz
- * jeszcze celu”; and last, an action of a skill the map of the map run suppresses, „wygaszone na
- * tej mapie” (D-289). The actions of combat stand picked outside combat too. Pure.
+ * the archetype teaches, and the held action's kind where they do not hold it. An action that
+ * cannot be picked stands greyed with its reason (D-289): a branch action not bought, an action
+ * with no target to name, or an action of a skill the map of the map run suppresses. The actions
+ * of combat stand picked outside combat too. Pure.
  */
 export function actionPick(
   state: GameState,
@@ -697,9 +695,9 @@ export function fieldAfter<Field>(
  * The time one carrying out of an action takes, as the editor shows it: its minutes from the data,
  * during a map run as the simulation gives them for the character of the map run, without the
  * branches the map suppresses (D-120); „tura” for an action of combat; for a movement the step of
- * the map of the map run, and nothing outside one. An action whose time its target gives has it from
- * `target`, the item, and none of the bare action. A gathering takes its resource as `target`, and the
- * toporek of the map run's character shortens it (D-387); the bare verb has no target, so none.
+ * the map of the map run, and nothing outside one. An action whose time its target gives has it
+ * from `target`, and none of the bare verb; the toporek of the map run's character shortens a
+ * gathering (D-387).
  */
 export function actionTime(
   state: GameState,
@@ -726,14 +724,13 @@ export function actionTime(
 }
 
 /**
- * What one carrying out of an action costs, as the rule panel shows it after the action's name (D-363): the
- * pieces it uses up, then the nature energy, each with its name in the form the count takes — „6
- * patyków”, „2 patyki, 10 energii natury”. The price follows the character of the map run as the
- * simulation gives it (the character with the branch „Czysty płomień” lights a campfire for 10 energii
- * natury alone, save on a map that suppresses its skill, D-120), and outside a map run it is the price
- * from the data. Null for an action that costs nothing, a strike with a stick among them, which
- * leaves the stick in the backpack (D-145). An action with a target is priced by it, given as `item`:
- * the bare verb costs nothing. Pure.
+ * What one carrying out of an action costs, as the rule panel shows it after the action's name
+ * (D-363): the pieces it uses up, then the nature energy, each with its name in the form the count
+ * takes — „6 patyków”, „2 patyki, 10 energii natury”. The price follows the character of the map
+ * run as the simulation gives it, branches of a skill the map suppresses left out (D-120), and
+ * outside a map run it is the price from the data. Null for an action that costs nothing, a strike
+ * with a stick among them, which leaves the stick in the backpack (D-145). An action with a target
+ * is priced by it, given as `item`: the bare verb costs nothing. Pure.
  */
 export function actionPriceText(
   state: GameState,

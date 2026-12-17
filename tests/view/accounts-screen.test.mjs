@@ -348,6 +348,7 @@ test("of each pair of buttons the one that makes no sense for the state of the r
 
 test("„Zablokuj” is a destructive button, and the confirmation's two buttons are a destructive one and a plain one, as in the confirmation of „Zacznij od zera”", async () => {
   // decision: D-507 "„Zablokuj” of the list of accounts (D-411), which opens a confirmation, is a destructive button as well."
+  // decision: D-411 "„Zablokuj” is a destructive button and opens a confirmation"
   await withPage(async (page) => {
     await mountList(page, [account(ONE)]);
     const block = buttonOf(page.root, "Zablokuj", ONE);

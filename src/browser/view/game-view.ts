@@ -43,9 +43,8 @@ export type GameEntry = "sign-in" | "link" | "address";
 export type GameViewOptions = {
   /**
    * The account client the game's saver saves through, and the pull of the previous save fetches
-   * through; only a privileged account's game ever calls `loadPreviousSavedGame`. The screen of the
-   * list of accounts (D-411) takes its five requests from the same client, and is built only for an
-   * account with the owner role, so the other accounts' games never call them.
+   * through. The screen of the list of accounts (D-411) takes its five requests from the same
+   * client and is built only for an account with the owner role.
    */
   readonly client: Pick<
     AccountClient,
@@ -157,36 +156,18 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Builds the game from the state it starts from and starts its clock and its saver, as the
- * composition of three modules and the entries of the screens. The store (`state-store.ts`) holds
- * the one current game state, replaces it only with the state a simulation function returned, makes
- * the reading of the clock before an act of the player that depends on time, and saves; the state of
- * the screen Przejście (`run-screen-state.ts`) holds the question „Zapisać, odrzucić, wrócić?”, the
- * end-of-run window and the focus owed to it; the registry (`screen-registry.ts`) shows the screens
- * and draws them from the state and from the real moment of the clock's latest reading, which the
- * times to the next resurrection need and the state never holds. The screens are the entries of the table
- * below: Siedziba, Programy and Przejście built once and hidden while another shows, Postać, Mapy,
- * Wiedza and the list of accounts built on entering and taken down on leaving. A new screen is one
- * more line of the table.
+ * Builds the game from the state it starts from and starts its clock and its saver, composing the
+ * store (`state-store.ts`), the state of the screen Przejście (`run-screen-state.ts`) and the
+ * registry (`screen-registry.ts`), which draws the screens from the state and from the real moment
+ * of the clock's latest reading, which the times to the next resurrection need and the state never
+ * holds. The screens are the entries of the table below; a new screen is one more line of it.
  *
- * The view shows one screen at a time, the one the address names (D-280, D-281). The two program
- * panels are two, so the program each shows stays its own. The first screen is the entry's (D-96,
- * D-212, D-225): after the sign-in form and at a reload with no fragment Siedziba or the map run's
- * screen where the state holds one, at a reload at an address the screen it names, and after an
- * emailed link Siedziba; the view writes that screen's fragment into the address with no new entry
- * of the history. A fragment that names no existing screen opens the nearest one and is replaced
- * the same way. The browser's back and forward and the bar's links reach the view through the
- * address's listener, which reloads the page where the fragment of an emailed link appears in the
- * address (D-352). The view tells the page its place through `onScreen`, at the first screen and at
- * each change, with the bar's „Wróć do przejścia” where a map run waits outside its screen.
- *
- * Every act of the player whose result changed the state, every game minute that ends the map run
- * in a death or a completion and every result in which an earning loop's map run ended is a moment of saving
- * (D-207); so is each hint that comes to count as shown (D-482), and the bringing back of the hints
- * from the menu „Konto” (D-280). Each reading of the clock rewrites the time to the next resurrection on the screen
- * that shows: the open explanation of the plaque on Siedziba and Postać, the line of each tile of the card
- * „Wyślij na wyprawę” on Mapy (D-217). The clock catches up the earning loops of a loaded state as the last
- * step of building (D-247). After `halt()` the store replaces the state no more (D-323). Nothing here runs when the
+ * The view shows one screen at a time, the one the address names (D-280, D-281). The first screen
+ * is the entry's (D-96, D-212, D-225); the view writes its fragment into the address with no new
+ * entry of the history, and replaces a fragment that names no existing screen the same way. The
+ * address's listener reloads the page where the fragment of an emailed link appears (D-352). The
+ * two program panels are two, so the program each shows stays its own. The clock catches up the
+ * earning loops of a loaded state as the last step of building (D-247). Nothing here runs when the
  * module is imported.
  */
 export function createGameView(options: GameViewOptions): GameView {

@@ -153,9 +153,9 @@ export type Program = {
 export type ProgramId = number;
 
 /**
- * A program of the player's list: its number, its name, its content and its content revision (D-442),
- * which is 0 when the program is made and one higher at each save after which its rules, rule groups
- * with their order or trip plan differ; the content revision is no part of the content.
+ * A program of the player's list (D-442). Its content revision is 0 when the program is made and
+ * one higher at each save after which its rules, rule groups with their order or trip plan differ;
+ * it is no part of the content.
  */
 export type SavedProgram = {
   id: ProgramId;
@@ -253,11 +253,10 @@ export type CombatExchange = {
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
- * the gear, the backpack, their pieces of the kinds kept piece by piece, the blows lost by each kind
- * of weapon counted in pieces, the nature energy and the Otulina of the character as its turns left
- * them, which the map run takes when the turns resolve (D-141). It holds too whether the character
- * acted first in every turn, as „Rozbłysk” gives it for the whole encounter, the creature that attacked
- * acting first otherwise (D-140), so the exchanges are read in the order they took place (D-147).
+ * the gear, backpack, pieces, blows lost, nature energy and Otulina of the character as its turns
+ * left them, which the map run takes when the turns resolve (D-141). Whether the character acted
+ * first in every turn, as „Rozbłysk” gives it, or the creature that attacked did (D-140) says how
+ * the exchanges are read in the order they took place (D-147).
  */
 export type CombatResult = {
   practice: Practice;
@@ -289,9 +288,8 @@ export type LastCombat = ActiveCombat & { result: CombatResult | null };
 export type CampfireId = typeof CAMPFIRE.id;
 
 /**
- * What the player has discovered, by data identifiers: actions and conditions by their kinds, and
- * items, the campfire included, and creatures by their ids. One for the whole game and every
- * character. A repertoire, the subset of it that a character can use, holds the same lists and the
+ * What the player has discovered, by data identifiers; one for the whole game and every character.
+ * A repertoire, the subset of it that a character can use, holds the same lists and the
  * predispositions it was computed through (`Repertoire`).
  */
 export type Understanding = {
@@ -346,27 +344,23 @@ export type Backpack = Record<ItemId, number>;
 export type Gear = Record<GearSlot, ItemId | null>;
 
 /**
- * The pieces a gear holds beside the items its slots name (D-451, D-469): for each slot of the data,
- * the piece it holds of a kind kept piece by piece, or none, which a slot holding a counted item or no
- * item holds.
+ * The pieces a gear holds beside the items its slots name (D-451, D-469): for each slot, the piece
+ * of a kind kept piece by piece, or none.
  */
 export type GearPieces = Record<GearSlot, Piece | null>;
 
 /**
- * The blows of wear lost by each kind of weapon counted in pieces (D-145, D-471): one count for every
- * item whose row carries a weapon and does not mark it as kept piece by piece, every such item present
- * and no other, each from 0 and below the blows the weapon's data give (`blowLimit`),
- * since the blow that reaches the limit breaks the weapon and sets its count to 0. A weapon kept piece
- * by piece has no count: the wear it has borne stands at its piece.
+ * The blows of wear lost by each kind of weapon counted in pieces (D-145, D-471), each below the
+ * weapon's `blowLimit`, since the blow that reaches the limit breaks the weapon and sets its count
+ * to 0. A weapon kept piece by piece has no count: the wear it has borne stands at its piece.
  */
 export type Wear = Record<CountedWeaponId, number>;
 
 /**
  * The character of a map run: the team's character it is, by its id, where it stands, its own copy
- * of the character's traits for the map run, what it carries, the gear of the map run, the pieces of
- * the kinds kept piece by piece in both, and the blows lost by each kind of weapon counted in pieces in
- * it. The backpack keeps its counts of every item, and beside them the pieces of the kinds kept piece
- * by piece in the order they came into it (D-469).
+ * of the traits for the map run, what it carries, the gear of the map run, the pieces of the kinds
+ * kept piece by piece and the blows lost by each kind of weapon counted in pieces. The backpack
+ * keeps its counts of every item, and beside them the pieces in the order they came into it (D-469).
  */
 export type RunCharacter = {
   skills: CharacterSkills;
@@ -463,13 +457,12 @@ export type MapRun = {
 };
 
 /**
- * How a death was settled: the use of the resurrection it spent, with the uses spent after it (from 1
- * up to the data's count; the uses left are the count less these), which stay the uses of that death
- * however the team goes on;
- * everything it took, with the generation number the death gave the character, which stays the number
- * of that death however the character goes on; or nothing besides what the character carried, the
- * character having no practice yet, so that the team's resurrection and the character stay as the
- * death found them.
+ * How a death was settled: the use of the resurrection it spent, with the uses spent after it (from
+ * 1 up to the data's count), which stay the uses of that death however the team goes on;
+ * everything it took, with the generation number the death gave the character, which stays the
+ * number of that death however the character goes on; or nothing besides what the character
+ * carried, the character having no practice yet, so that the team's resurrection and the character
+ * stay as the death found them.
  */
 export type DeathSettlement =
   | { kind: "resurrectionUsed"; usesSpent: number }
@@ -557,12 +550,11 @@ export type SeedResult =
   | { kind: "undecided" };
 
 /**
- * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of the
- * data's seeds, and the equipment every one of the twelve runs entered with: the take list cut by the
- * chest, the height of the character's backpack (D-64) and the map's entry cap, none of which leaves
- * the chest. Also, for each seed in the same order, the most health its runs took from the map's
- * creature in one fight (D-440): the creature's health before the fight less what it has after, 0
- * where no fight resolved.
+ * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of
+ * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
+ * height of the character's backpack (D-64) and the map's entry cap, none of which leaves the
+ * chest), and for each seed the most health its runs took from the map's creature in one fight
+ * (D-440), 0 where no fight resolved.
  */
 export type Judging = {
   results: SeedResult[];
@@ -575,12 +567,11 @@ export type Judging = {
  * map run, which always goes on, since the function that reaches its end deals with that end at
  * once, the number of that map run from 1, the map runs completed, and the practice gathered from
  * them since the player last took it with „Odbierz” (D-189), which empties it together with the
- * practice of the map run going on, so what the earning loop and that map run hold is exactly what waits to
- * be paid. Each map run binds its lists anew from `program`, so the earning loop keeps no copy of a manual
- * map run and no link to the player's programs. It also counts, from its start, the map runs completed in a
- * row with no death between them (`inARow`), which a death that does not stop the earning loop sets back
- * to 0, and the largest such number, its loop record (`loopRecord`); both are 0 at the start, `inARow`
- * is never above `loopRecord`, and both go with the earning loop.
+ * practice of the map run going on, so what the loop and that run hold is exactly what waits to be
+ * paid. Each map run binds its lists anew from `program`, so the loop keeps no copy of a manual map
+ * run and no link to the player's programs. It also counts the map runs completed in a row with no
+ * death between them (`inARow`), which a death that does not stop the loop sets back to 0, and the
+ * largest such number (`loopRecord`); `inARow` is never above `loopRecord`.
  */
 export type EarningLoop = {
   program: Program;
@@ -600,8 +591,9 @@ export type LoopStop = { generation: number; away: boolean };
 
 /**
  * A line of the report on earning loops (D-246): what one earning loop of one character did. It
- * closes at its stop, so a later earning loop of that character opens a line of its own. The practice
- * waiting at the earning loop is no part of the line: the view reads it from the earning loop whenever it draws.
+ * closes at its stop, so a later earning loop of that character opens a line of its own. The
+ * practice waiting at the loop is no part of the line: the view reads it from the loop whenever it
+ * draws.
  */
 export type AwayReportLine = {
   characterId: CharacterId;
@@ -644,11 +636,10 @@ export type Character = {
   /** The acts of the player on the screen Postać that erase the character's judgings, from 0; it never goes down (D-463). */
   judgingResets: number;
   /**
-   * The maps this character has completed itself, by identifier, in the order of its first
-   * completion of each, each once; `[]` at creation. Only the game minute of a completion of its
-   * manual map run adds to it, and nothing removes, no death included. A manual map run of such a
-   * map pays the character no practice (D-489), and its earning loop goes only on such a map
-   * (D-490). Every map here is among the solved maps of the game.
+   * The maps this character has completed itself, in the order of its first completion of each;
+   * nothing removes one, no death included. A manual map run of such a map pays the character no
+   * practice (D-489), and its earning loop goes only on such a map (D-490). Every map here is among
+   * the solved maps of the game.
    */
   completedMaps: MapId[];
   /**
@@ -664,11 +655,10 @@ export type Chest = { pieces: Partial<Record<ItemId, number>> };
 /**
  * The player's one team: its characters in the order they were created, its chest and its one
  * resurrection, shared by all the characters: the uses of it spent and not yet returned, and the
- * real moment the next one returns, which stands exactly while that count is above zero. A new game
- * starts with the count at 0 and no moment. The state holds the uses as they stood when a death or a
- * first solving last settled; a use whose moment has passed since still counts as returned, and
- * `resurrectionAt` gives the uses as they stand at a real moment. A saved document holds them as they
- * stand at its save time (`withSaveTime`), so its count is the one not yet returned at that moment.
+ * real moment the next one returns, which stands exactly while that count is above zero. The state
+ * holds the uses as they stood when a death or a first solving last settled; `resurrectionAt` gives
+ * them as they stand at a real moment. A saved document holds them as they stand at its save time
+ * (`withSaveTime`).
  */
 export type Team = {
   characters: Character[];
