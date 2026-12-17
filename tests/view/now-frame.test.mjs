@@ -97,10 +97,17 @@ test("the scene, Teraz and Potem stand in one card with no title, as the first p
       null,
       "no title in the card",
     );
+    // The words of the badge over the mage's head are the scene's own text (D-320), not a row's.
+    const badgeWords = card.querySelector(".scene-badge-words")?.textContent;
     assert.equal(
-      card.textContent,
+      badgeWords,
+      "Eksploruj",
+      "the badge over the mage names the action",
+    );
+    assert.equal(
+      card.textContent.replace(badgeWords, ""),
       "TerazEksplorujreguła 1.1 · zostało 20 z 20 minPotemWędrujreguła 1.2",
-      "the card holds the words of the two rows and nothing else",
+      "the card holds the words of the two rows and the badge's, nothing else",
     );
   });
 });
