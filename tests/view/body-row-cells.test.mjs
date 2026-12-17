@@ -198,12 +198,12 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "90",
     ]);
     const DANGER = "var(--danger)";
-    const TEXT = "var(--text)";
+    const STRONG = "var(--text-strong)";
     assert.deepEqual(numberColours(container, window), [
       DANGER,
-      TEXT,
-      TEXT,
-      TEXT,
+      STRONG,
+      STRONG,
+      STRONG,
     ]);
     assert.equal(
       container.querySelector(".backpack-text").textContent,
@@ -234,17 +234,17 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "0",
     ]);
     assert.deepEqual(numberColours(container, window), [
-      TEXT,
+      STRONG,
       DANGER,
       DANGER,
-      TEXT,
+      STRONG,
     ]);
     assert.equal(
       container.querySelector(".backpack-text").textContent,
       "Plecak 0/15",
     );
 
-    // Nature energy full, at its cap of 100: its number still in `text`, as at 0 and 90 (D-178).
+    // Nature energy full, at its cap of 100: its number still in `text-strong`, as at 0 and 90 (D-178).
     await show(
       withRun(base, {
         body: { temperature: 37, satiety: 100, health: 100 },
@@ -258,10 +258,10 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "100",
     ]);
     assert.deepEqual(numberColours(container, window), [
-      TEXT,
-      TEXT,
-      TEXT,
-      TEXT,
+      STRONG,
+      STRONG,
+      STRONG,
+      STRONG,
     ]);
   });
 });

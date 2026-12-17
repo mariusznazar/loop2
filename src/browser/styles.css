@@ -350,7 +350,9 @@ header .failure-line {
 /*
  * The headings (D-499): that of a section in the size of a section's heading in `text-strong` with a
  * belt of `accent` at its left; that of a group within a section in `text-strong` in the size of the
- * content, with no belt and no card, its count in `text-secondary`. A screen gives the margins its
+ * content, with no belt and no card, its count in `text-secondary`; and the name of a part of a
+ * screen, the third kind of heading over a part, in `text-label` in the size of a label, with no belt
+ * (the pack, the gear and the drawing of the map of a map run). A screen gives the margins its
  * layout asks beyond these.
  */
 .section-heading {
@@ -372,6 +374,13 @@ header .failure-line {
 .group-heading-count {
   font-weight: var(--font-weight-body);
   color: var(--text-secondary);
+}
+
+.part-name {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-label);
 }
 
 /*
@@ -529,8 +538,9 @@ a.button {
  * of the bar's width, the others by text in `text-secondary`; the line's place is kept in the others
  * by a transparent line. Under the pointer it gets the background `highlight`, while the form waits
  * its text is in `text-disabled` and the line of the choice stays. Under its name a tab may hold a
- * counter in `text-label`, or in `accent` while the counter invites the player to act (D-276). The
- * tabs stand in the bar of tabs, below.
+ * counter in `text-label`, or in `accent` while the counter invites the player to act, and a
+ * description in `text-secondary`, on the tab chosen and on the others alike (D-276). The tabs stand
+ * in the bar of tabs, below.
  */
 .button.tab {
   color: var(--text-secondary);
@@ -556,7 +566,15 @@ a.button {
   color: var(--accent);
 }
 
-.button.tab:disabled .tab-counter {
+.tab-description {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
+}
+
+.button.tab:disabled .tab-counter,
+.button.tab:disabled .tab-description {
   color: var(--text-disabled);
 }
 
@@ -691,22 +709,25 @@ a.button {
  * no background `highlight`, which every other button takes, since the track of its bar stands in that
  * colour and an empty bar would vanish into it; its name lightens to `text-strong` instead, under the
  * pointer and while the explanation of its value stands open, so the cell under the pointer and the
- * open cell look alike (D-40). The bar is twice `--bar-width` thick, as the bar of practice of a
- * tree, on a track in `highlight`, its fill as long as the share the screen gives in `--share` and in
- * the role it names; the length of a track is a layout dimension, which D-43 leaves out. A value that
- * stands on a scale of its own, temperature, has the scale the screen draws in place of the track.
+ * open cell look alike (D-40). The button is a card: its padding and the gap between its parts are
+ * those of a card of the body row, and its number stands in `text-strong` at the size of the body,
+ * since the number is the value looked at first (D-40). The bar is three times `--bar-width` thick, as
+ * the bar of practice of a tree, with its ends rounded by half that thickness, on a track in
+ * `highlight`, its fill as long as the share the screen gives in `--share` and in the role it names;
+ * the length of a track is a layout dimension, which D-43 leaves out. A value that stands on a scale
+ * of its own, temperature, has the scale the screen draws in place of the track.
  */
 .button.value-cell {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--body-card-gap);
   border-style: solid;
   border-width: var(--frame-width);
-  padding-top: var(--space-2xs);
-  padding-bottom: var(--space-2xs);
-  padding-left: var(--space-s);
-  padding-right: var(--space-s);
+  padding-top: var(--space-s);
+  padding-bottom: var(--space-s);
+  padding-left: var(--body-card-padding-inline);
+  padding-right: var(--body-card-padding-inline);
   text-align: left;
 }
 
@@ -726,17 +747,19 @@ a.button {
 .value-cell-number {
   font-size: var(--font-size-body);
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  color: var(--text-strong);
 }
 
 .value-cell-bar,
 .value-cell-scale {
   display: block;
-  height: calc(var(--bar-width) * 2);
+  height: calc(var(--bar-width) * 3);
 }
 
 .value-cell-bar {
   background-color: var(--highlight);
+  border-radius: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
 }
 
 .value-cell-fill {
@@ -1279,6 +1302,24 @@ a.button {
   padding: var(--space-2xs) var(--pill-padding-inline);
 }
 
+/*
+ * The pill: its frame in `control-border` and its text in `text`, as the plain button's, and the one
+ * picked, one at a time, with its frame and its text in `selected`, not in the look of the switch of
+ * joined buttons (D-343, D-40). The frame is named here so that the pill that is picked names its own
+ * beside it.
+ */
+.button.filter-pill {
+  border-color: var(--control-border);
+}
+
+.button.filter-pill.selected {
+  border-color: var(--selected);
+}
+
+.button.filter-pill.selected:not(:disabled) {
+  color: var(--selected);
+}
+
 .button.large {
   min-height: var(--control-height-large);
   font-size: var(--font-size-button-large);
@@ -1585,6 +1626,16 @@ a.button {
   .tabs > .button.tab {
     flex: 1 0 0%;
     min-width: max-content;
+  }
+
+  /*
+   * A tab keeps one height with a counter under its name and without it, so the bar does not jump when
+   * the counter of „Kronika” goes at zero: the height is the touch target's, which a name with a
+   * counter under it fits.
+   */
+  .tabs > .button.tab,
+  .tab-bar.dense .button.tab {
+    height: var(--touch-target-min);
   }
 
   /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */

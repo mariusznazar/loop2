@@ -1,8 +1,9 @@
 /**
- * The group of the kitchen-sink page that shows the three shared controls of the screen of a map run
- * that stand in no table of `control-samples.tsx` (D-45, D-501): the switch of joined buttons, with
+ * The group of the kitchen-sink page that shows the shared controls of the screen of a map run
+ * that stand in no table of `control-samples.tsx` (D-45, D-501, D-276): the switch of joined buttons, with
  * each of its buttons in force in turn, the button „⋯” with its menu, closed and open, with the
- * warning in the menu and without it, and the badge of an item, with a name alone, with a count,
+ * warning in the menu and without it, the tab with a description under its name, chosen and not, and
+ * the badge of an item, with a name alone, with a count,
  * with the words of wear and with a text longer than its line in a box 360 px wide, each in the
  * seven states of the styleguide's rule "States of shared controls" or with the reason the state does
  * not apply. Each is drawn from its React form (D-269), with made-up values. Like every module of the
@@ -16,6 +17,7 @@ import { ReactItemBadge } from "../view/controls/react-item-badge.js";
 import { ReactButton } from "../view/controls/react-button.js";
 import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
 import { ReactMoreMenu } from "../view/controls/react-more-menu.js";
+import { ReactTabBar } from "../view/controls/react-tab-bar.js";
 import type { MoreMenuItem } from "../view/controls/react-more-menu.js";
 import { Forced, reason, Section } from "./sample-parts.js";
 import type { State } from "./sample-parts.js";
@@ -46,6 +48,9 @@ const NOT_APPLYING = {
   moreLoading: "Nie dotyczy: „⋯” nie czeka na serwer.",
   moreOpenState:
     "Nie dotyczy osobno: otwarta lista stoi w kolumnie zwykłego stanu, a stany „⋯” stoją w wierszach zamkniętych; stany czynności na liście to stany wspólnego przycisku.",
+  tabLoading: "Nie dotyczy: zakładka nie czeka na serwer.",
+  tabError: "Nie dotyczy: zakładka nie ma wpisu.",
+  tabEmpty: "Nie dotyczy: zakładka nie ma listy ani wpisu.",
   badgeFocus:
     "Nie dotyczy: plakietki się nie klika, więc klawiatura jej nie zatrzymuje.",
   badgeDisabled:
@@ -196,6 +201,37 @@ function moreOpenSample(warned: boolean) {
   };
 }
 
+/**
+ * A tab with a description under its name (D-276), chosen or not, in a bar of its own, which alone
+ * holds tabs; a counter stands before the description on the chosen one.
+ */
+function tabDescriptionSample(chosen: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(NOT_APPLYING.tabError);
+    if (state === "empty") return reason(NOT_APPLYING.tabEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.tabLoading);
+    return (
+      <Forced state={state}>
+        <ReactTabBar
+          onPanel
+          tabs={[
+            {
+              key: "sample",
+              text: chosen ? "Kronika" : "Teren",
+              counter: chosen
+                ? { text: "+2 nowe", description: "dziennik wyprawy" }
+                : { description: "tabela odkrytych kafelków" },
+            },
+          ]}
+          chosen={chosen ? "sample" : ""}
+          disabled={state === "disabled"}
+          onPick={() => {}}
+        />
+      </Forced>
+    );
+  };
+}
+
 /** The file name of the icon a badge sample draws, the first resource's, never named here (D-18). */
 const BADGE_ICON = Object.values(RESOURCES)[0].icon;
 
@@ -241,6 +277,8 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     "Przycisk „⋯” z listą czynności otwartą, bez ostrzeżenia",
     moreOpenSample(false),
   ],
+  ["Zakładka niewybrana z opisem pod nazwą", tabDescriptionSample(false)],
+  ["Zakładka wybrana z licznikiem i opisem", tabDescriptionSample(true)],
   ["Plakietka przedmiotu z samą nazwą", badgeSample("Patyk", false)],
   ["Plakietka przedmiotu z liczbą", badgeSample("Patyk 3", false)],
   [
@@ -258,7 +296,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
 
 export function RunControlsSection() {
   return (
-    <Section title="Przełącznik złączonych przycisków, przycisk „⋯” z listą czynności i plakietka przedmiotu w stanach">
+    <Section title="Przełącznik złączonych przycisków, przycisk „⋯” z listą czynności, zakładka z opisem i plakietka przedmiotu w stanach">
       <div className="sample-panel">
         <table className="sample-table">
           <thead>

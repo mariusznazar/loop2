@@ -996,8 +996,8 @@ test("the health cell is a button of the kind of a cell of the body row, framed 
     for (const [property, expected] of [
       ["border-width", "var(--frame-width)"],
       ["border-style", "solid"],
-      ["padding-top", "var(--space-2xs)"],
-      ["padding-left", "var(--space-s)"],
+      ["padding-top", "var(--space-s)"],
+      ["padding-left", "var(--body-card-padding-inline)"],
       ["display", "flex"],
       ["flex-direction", "column"],
     ]) {
