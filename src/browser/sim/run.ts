@@ -259,25 +259,11 @@ type Landing = Pick<
 
 /**
  * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
- * pieces it uses leave the backpack, together. Crafting puts an unlit campfire on the character's
- * tile; lighting gives the campfire there its minutes of burning; „Zapal” puts one piece of its
- * target burning on the tile; „Zasil” adds the minutes of its target's fuel to the campfire there,
- * whatever its minutes left, 0 included (D-69, D-71); „Zjedz” adds the satiety of its target's food,
- * raised by the bought ranks of „Pożywny posiłek” (D-379), not above the starting satiety (D-59);
- * „Wytwórz” takes the recipe's pieces of its target and puts one piece of the target in as the last of
- * the backpack, needing no room, as the recipe uses at least one piece, and where the target is kept
- * piece by piece draws its numbers from the generator of pieces with the skills the map run started
- * with (D-470, D-473); „Opatrz” takes one piece of its target and raises
- * health by the target's healing, not above full health (D-145); „Załóż” moves one piece of its
- * target, the first of its kind, from the backpack into the slot it fits and the piece the slot held
- * into the backpack as the last (D-458, D-474); „Wyrzuć” takes one piece of its target out of the
- * backpack, as `dropped` gives (D-484); „Napraw” takes the piece the mark of repair of its target's row names and lowers the count
- * of blows of the target's kind by the blows the mark gives back (D-145); „Otul” gives the Otulina
- * `castWrap` gives, a new one (D-58); „Odnów” gives back blows of wear to the piece of its target in
- * the main hand, as `renewed` gives (D-145, D-451). Where what the action needs is
- * no longer there, nothing changes — health full at the end of „Opatrz” included. The health „Opatrz” gives back is the target's healing with the bought
- * ranks of its tree (`healingOf`, D-145). Every bought rank and every level read here comes from
- * `skills`, those of the map run's start that its map lets act (D-120).
+ * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
+ * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
+ * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
+ * included. Every bought rank and every level read here comes from `skills`, those of the map
+ * run's start that its map lets act (D-120).
  */
 function landUse(
   state: Landing,
@@ -445,12 +431,10 @@ function finishUse(
 }
 
 /**
- * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the generator
- * of pieces started from the seed (D-22), and no Otulina (D-58). The character carries the given traits, or those
- * of a new character, the entry equipment and a copy of the given pieces of its backpack, none where
- * none are given, and holds a copy of the given gear, the empty gear where none is given, a copy of the
- * pieces the gear holds, none where none are given (D-469), and a copy of the given counts of blows
- * its weapons have lost, a new character's where none are given (D-145).
+ * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
+ * generator of pieces started from the seed (D-22), and no Otulina (D-58). The character carries
+ * the given traits, entry equipment, backpack pieces, gear, gear pieces and counts of blows,
+ * copied, and a new character's where none are given (D-469, D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -571,21 +555,16 @@ function extinguishedEvents(
 }
 
 /**
- * One game minute, in the order of D-71, up to the pick. First the body, warmed by what burns on
- * its tile and by Otulina, which passes its minute there (`wrapMinute`), its cooling slowed by the
- * clothing worn, which bears the minute in that step (`wornMinute`, D-58, D-481), and the nature
- * energy regained after satiety has fallen; where the character dies, the step stops there: what
- * burns and the tiles stay as they stood, the current activity too, giving no finish, and no program
- * rule is picked. Otherwise what burns loses a minute and the tiles renew their stock; then, when the
- * current activity ends in this minute, its finish applies. Combat minutes skip the body, the nature
- * energy, Otulina and the wear of the clothing included, and the ordinary action, advancing only the
- * world and streak here. `finishMinute` must follow to resolve combat, completion, attacks and the
- * ordinary pick. Where the step takes a streak above zero to zero, its events begin
- * with the loss of the streak, in the minute of a death too, ahead of the death. A campfire whose
- * minutes of burning run out in the world's step gives its event after the loss, ahead of the
- * finished activity; the minute of a death passes no world, so it gives none. A map run that
- * has ended passes no minute. The body and the finish read the character's skills as the map of the
- * map run lets them act (D-120). Inputs stay unchanged.
+ * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
+ * Otulina, its cooling slowed by the clothing worn, D-58, D-481), then the world, then the finish
+ * of the current activity where it ends in this minute. Where the character dies the step stops
+ * there: nothing else moves and no rule is picked. Combat minutes skip the body and the ordinary
+ * action, advancing only the world and the streak. `finishMinute` must follow to resolve combat,
+ * completion, attacks and the ordinary pick. The event of a lost streak comes first, in the minute
+ * of a death too, ahead of the death; those of a campfire that went out follow, ahead of the
+ * finished activity; the minute of a death passes no world, so it gives none. A map run that has
+ * ended passes no minute. The body and the finish read the character's skills as the map lets them
+ * act (D-120). Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
