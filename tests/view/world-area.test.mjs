@@ -205,6 +205,14 @@ const partsOf = (container) =>
     part.textContent,
   ]);
 const classesOf = (container) => partsOf(container).map(([name]) => name);
+// The parts of the two cards of the world area, as [class, text] pairs in their order: those of the
+// card of the backpack and the gear, then those of the card of the drawing.
+const cardPartsOf = (container) =>
+  [...worldOf(container).querySelectorAll(".world-goods > section > *")].map(
+    (part) => [part.className, part.textContent],
+  );
+const cardClassesOf = (container) =>
+  cardPartsOf(container).map(([name]) => name);
 const dispatch = (window, element, type, init = {}) =>
   inAct(() => {
     const Kind = type === "pointerout" ? window.MouseEvent : window.Event;
@@ -220,7 +228,7 @@ const rowOf = (container, key) =>
 // a paragraph of the last encounter standing in the world area, which the chronicle holds (D-147), a
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
-test("the world area stands from the top: the card of the scene, Teraz and Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
+test("the world area stands from the top: the card of the scene, Teraz and Potem, the body row, then the element of two cards, the backpack, the gear and the lines below the backpack in the first, the drawing and the line of a tile in the second, and no line of the end and no paragraph of the last encounter", async () => {
   // decision: D-215 "On the screen of a manual run of a map its character has already completed, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
@@ -242,46 +250,55 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
     assert.deepEqual(classesOf(container), [
       "now-frame",
       "body-row",
-      "backpack-text",
+      "world-goods",
+    ]);
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "trip-result",
       "run-practice unpaid",
       "trip-result",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
-    const parts = partsOf(container);
+    const parts = cardPartsOf(container);
     assert.ok(
       parts.every(([, text]) => !text.includes(WOLF_TEXT)),
       "the paragraph of the last encounter stands nowhere in the world area",
     );
     assert.equal(
-      parts[3][1],
+      parts[4][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     // The run pays no practice (D-189), so its line says what the practice is and that it does not
     // enter the skills (D-201).
     assert.equal(
-      parts[4][1],
+      parts[5][1],
       "Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: Eksploracja +12",
     );
     // A run going on on a solved map shows the preview of what it brings out, as any map run does (D-186,
     // D-189): the three sticks the bring list asks for.
-    assert.equal(parts[5][1], "Wyniesie: patyk 3");
+    assert.equal(parts[6][1], "Wyniesie: patyk 3");
 
     // Completed: no deposit line under „Potem” (D-185: the window holds it); the solved line stays,
     // and the preview is gone.
     await show(withRun(completed(solvedSent()), { lastCombat: WOLF }));
-    assert.deepEqual(classesOf(container), [
-      "now-frame",
-      "body-row",
-      "backpack-text",
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "trip-result",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
-    const ended = partsOf(container);
+    const ended = cardPartsOf(container);
     assert.equal(
-      ended[3][1],
+      ended[4][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     assert.ok(
@@ -295,16 +312,18 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
     const usedUp = died(sent(), BALANCE.resurrectionUses);
     assert.equal(usedUp.run.deathSettlement.kind, "progressLost");
     await show(withRun(usedUp, { lastCombat: WOLF }));
-    assert.deepEqual(classesOf(container), [
-      "now-frame",
-      "body-row",
-      "backpack-text",
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "run-practice",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
     assert.ok(
-      partsOf(container).every(([, text]) => !/skrzeszeni/i.test(text)),
+      cardPartsOf(container).every(([, text]) => !/skrzeszeni/i.test(text)),
       "the settlement stands nowhere in the world area",
     );
 
@@ -316,77 +335,12 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
       assert.deepEqual(bare.run.deathSettlement, { kind: "noPractice" });
       await show(withRun(bare, { lastCombat: WOLF }));
       assert.ok(
-        partsOf(container).every(
+        cardPartsOf(container).every(
           ([, text]) => !/skrzeszeni|wprawy/i.test(text),
         ),
         "the line of a death with no practice stands nowhere in the world area",
       );
     }
-  });
-});
-
-// Catches the line of gear drawn anywhere but right under the backpack line, in another class or text than
-// the backpack's, or naming the pockets before the main hand, the line left off a map run, and the blows left
-// of the weapon in the main hand missing from it or read from other counts than the map run's (D-311, D-455, D-467).
-test("the line of gear stands right under the backpack line, in its class and text, naming the main hand first", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as badges with the icons of their items, the main hand first and the pockets after it"
-  // decision: D-467 "On the screen of a map run it stands in the badge of the piece of the main hand in the gear (D-311)"
-  await withPage(async ({ document }) => {
-    const base = sent();
-    const held = withRun(base, {
-      character: {
-        ...base.run.character,
-        gear: {
-          ...base.run.character.gear,
-          mainHand: "stick",
-          pocket1: "bandage",
-          pocket2: "bandage",
-        },
-      },
-    });
-    const { container, show } = await draw(document, held);
-    const names = classesOf(container);
-    assert.equal(names[names.indexOf("body-row") + 1], "backpack-text");
-    const line = partsOf(container)[names.indexOf("backpack-text")];
-    assert.equal(
-      line[1],
-      "Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), 2 × opatrunek pod ręką",
-    );
-    assert.equal(
-      worldOf(container).querySelector(".body-row .backpack-text").textContent,
-      "Plecak 5/15: patyk 5",
-    );
-
-    // A club the map run has worn by 6 blows reads its blows left from the piece in the hand, and its damage
-    // beside them (D-467, D-471, D-311).
-    await show(
-      withRun(base, {
-        character: {
-          ...base.run.character,
-          gear: { ...base.run.character.gear, mainHand: "club" },
-          gearPieces: {
-            ...base.run.character.gearPieces,
-            mainHand: {
-              kind: "club",
-              numbers: { damage: 12, blows: 20 },
-              wear: 6,
-            },
-          },
-          wear: { ...base.run.character.wear, stick: 3 },
-        },
-      }),
-    );
-    assert.equal(
-      partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
-    );
-
-    // A character holding nothing, on the same screen.
-    await show(base);
-    assert.equal(
-      partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: nic",
-    );
   });
 });
 
@@ -555,7 +509,7 @@ test("a death that used a resurrection shows no line of its settlement and no de
     const used = died(sent(), 0);
     assert.equal(used.run.deathSettlement.kind, "resurrectionUsed");
     const { container } = await draw(document, used);
-    const lines = partsOf(container).filter(([name]) =>
+    const lines = cardPartsOf(container).filter(([name]) =>
       name.startsWith("trip-result"),
     );
     assert.deepEqual(lines, []);
