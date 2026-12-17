@@ -216,11 +216,11 @@ const tileOf = (container, key) =>
 const rowOf = (container, key) =>
   container.querySelector(`.tile-list tbody tr[data-tile="${key}"]`);
 
-// Catches a scene whose place is not the first part, „Teraz” and „Potem” anywhere but right under it,
+// Catches a card of the scene and the two rows that is not the first part, „Teraz” and „Potem” anywhere but right under the scene,
 // a paragraph of the last encounter standing in the world area, which the chronicle holds (D-147), a
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
-test("the world area stands from the top: the scene, Teraz, Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
+test("the world area stands from the top: the card of the scene, Teraz and Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
   // decision: D-215 "On the screen of a manual run of a map its character has already completed, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
@@ -240,9 +240,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     });
     const { container, show } = await draw(document, going);
     assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
+      "now-frame",
       "body-row",
       "backpack-text",
       "trip-result",
@@ -257,26 +255,24 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
       "the paragraph of the last encounter stands nowhere in the world area",
     );
     assert.equal(
-      parts[5][1],
+      parts[3][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     // The run pays no practice (D-189), so its line says what the practice is and that it does not
     // enter the skills (D-201).
     assert.equal(
-      parts[6][1],
+      parts[4][1],
       "Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: Eksploracja +12",
     );
     // A run going on on a solved map shows the preview of what it brings out, as any map run does (D-186,
     // D-189): the three sticks the bring list asks for.
-    assert.equal(parts[7][1], "Wyniesie: patyk 3");
+    assert.equal(parts[5][1], "Wyniesie: patyk 3");
 
     // Completed: no deposit line under „Potem” (D-185: the window holds it); the solved line stays,
     // and the preview is gone.
     await show(withRun(completed(solvedSent()), { lastCombat: WOLF }));
     assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
+      "now-frame",
       "body-row",
       "backpack-text",
       "trip-result",
@@ -285,7 +281,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     ]);
     const ended = partsOf(container);
     assert.equal(
-      ended[5][1],
+      ended[3][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     assert.ok(
@@ -300,9 +296,7 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     assert.equal(usedUp.run.deathSettlement.kind, "progressLost");
     await show(withRun(usedUp, { lastCombat: WOLF }));
     assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
+      "now-frame",
       "body-row",
       "backpack-text",
       "run-practice",
@@ -406,8 +400,8 @@ function sentUnder(...rules) {
 }
 
 const rowsOf = (container) => ({
-  now: container.querySelector(".world-area > .now-row"),
-  next: container.querySelector(".world-area > .next-row"),
+  now: container.querySelector(".world-area > .now-frame > .now-row"),
+  next: container.querySelector(".world-area > .now-frame > .next-row"),
 });
 const textsOf = (row) => ({
   text: row.querySelector(".now-text").textContent,
@@ -416,8 +410,8 @@ const textsOf = (row) => ({
 });
 
 // Catches rows that name a rule other than the one under way and the one the pick takes when it ends, an icon of the
-// wrong file, minutes that do not follow the game minute, a label of Potem other than its word, or a
-// Teraz that grows a progress bar (D-334: none).
+// wrong file, minutes that do not follow the game minute, or a label of Potem other than its word; the
+// bar of Teraz has its cases in now-frame.test.mjs.
 test("Teraz and Potem name the action under way with its rule and minutes and the rule the pick takes when it ends, and follow the game minute", async () => {
   // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
@@ -441,21 +435,17 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
       right: "reguła 1.2",
       icon: 'url("/icons/hiking.svg")',
     });
-    assert.equal(
-      now.querySelector("progress, [role='progressbar'], .bar"),
-      null,
-      "no progress bar in Teraz",
-    );
 
     // Five game minutes on: the minutes left fall, the rows stay the same elements in the same place.
     await show(advanceMinutes(started, 5).state);
     assert.equal(rowsOf(container).now, now);
     assert.equal(textsOf(now).right, "reguła 1.1 · zostało 15 z 20 min");
-    assert.deepEqual(classesOf(container).slice(0, 3), [
-      "scene-place",
-      "now-row",
-      "next-row",
-    ]);
+    assert.deepEqual(
+      [...container.querySelector(".now-frame").children].map(
+        (part) => part.className,
+      ),
+      ["scene-place", "now-row", "next-row"],
+    );
   });
 });
 
@@ -605,10 +595,11 @@ test("the scene is the picture of the forest at 672 × 304 px, with no text insi
         "the frame is sized by its picture alone",
       );
     }
-    // The scene stands alone in its place, the first part of the world area, which clips and centres
-    // it and gives it no size: the frame keeps its picture's (D-349).
-    const world = worldOf(container);
-    const place = world.firstElementChild;
+    // The scene stands alone in its place, the first part of the card „Teraz / Potem”, which clips and
+    // centres it and gives it no size: the frame keeps its picture's (D-349).
+    const card = worldOf(container).firstElementChild;
+    assert.equal(card.className, "now-frame");
+    const place = card.firstElementChild;
     assert.equal(place.className, "scene-place");
     assert.equal(place.children.length, 1);
     assert.equal(place.getAttribute("style"), null);

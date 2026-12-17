@@ -131,3 +131,8 @@ export function nowRows(lines: NowAndNext, program: Program): NowRows {
         : { icon: null, text: NO_WINNER_TEXT, role: "warning", right: null },
   };
 }
+
+/** The share the progress bar of „Teraz” fills; null for now, which is no bar (D-334). */
+export function nowProgress(_line: NowLine): number | null {
+  return null;
+}
