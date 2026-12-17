@@ -141,7 +141,10 @@ function shown(element) {
 
 const buttonNamed = (root, text) =>
   all(root).find(
-    (element) => element.localName === "button" && element.textContent === text,
+    (element) =>
+      element.localName === "button" &&
+      (element.textContent === text ||
+        element.getAttribute("aria-label") === text),
   );
 
 /** Every key of the window's lasting storage with its value, in the order of the keys. */

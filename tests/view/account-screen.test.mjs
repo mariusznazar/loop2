@@ -181,7 +181,10 @@ function buttonNamed(root, text) {
   // Under the end-of-run window the header's buttons are hidden and the window has buttons of the
   // same names (D-368), so the one a player sees comes first.
   const named = all(root).filter(
-    (element) => element.localName === "button" && element.textContent === text,
+    (element) =>
+      element.localName === "button" &&
+      (element.textContent === text ||
+        element.getAttribute("aria-label") === text),
   );
   return named.find(shown) ?? named[0];
 }

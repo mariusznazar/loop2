@@ -98,7 +98,10 @@ function shown(element) {
 
 const buttonIn = (root, text) =>
   all(root).find(
-    (element) => element.localName === "button" && element.textContent === text,
+    (element) =>
+      element.localName === "button" &&
+      (element.textContent === text ||
+        element.getAttribute("aria-label") === text),
   );
 
 /** The address of the page with a history of its own, as the page's tests build it. */

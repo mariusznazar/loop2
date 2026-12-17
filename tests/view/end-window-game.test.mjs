@@ -89,7 +89,10 @@ function shown(element) {
 
 const buttonIn = (root, text) =>
   all(root).find(
-    (element) => element.localName === "button" && element.textContent === text,
+    (element) =>
+      element.localName === "button" &&
+      (element.textContent === text ||
+        element.getAttribute("aria-label") === text),
   );
 
 /** Presses Escape on `target` inside act. */
