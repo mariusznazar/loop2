@@ -236,7 +236,7 @@
 }
 
 /*
- * The cards of the team in a grid (styleguide rule "The section „Drużyna” of Siedziba"): in the computer
+ * The cards of the team in a grid (styleguide rule "The screen Siedziba"): in the computer
  * layout columns from 260 px to 320 px wide, as many in a row as fit, and in the phone layout one card
  * in a row (`siedziba.html` lines 187–188); the cards of one row take the height of the highest, and the
  * gap between them is the gap of the cards of a section (`card-stack`, styles.css). The width of a column
