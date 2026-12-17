@@ -275,10 +275,9 @@ export class AccountPolicy {
     };
   }
 
-  // After a successful password reset (D-102): empties the failures and the
-  // lock of a normalized address, keeps its reservations and changes no
-  // client-address entry. The entry object stays, because the ticket of a
-  // login in progress settles on it; an address with no entry gets none.
+  // After a successful password reset (D-102): empties the failures and the lock of a normalized
+  // address, keeps its reservations. The entry object stays, because the ticket of a login in
+  // progress settles on it.
   clearEmailAttempts(email: string): void {
     const emailKey = createHash("sha256").update(email).digest("base64url");
     const entry = this.emails.get(emailKey);

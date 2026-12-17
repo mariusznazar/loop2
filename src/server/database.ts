@@ -542,9 +542,8 @@ export class AccountDatabase {
       .run(expiresAt, id, accountId, this.now());
   }
 
-  // Marks the account of a normalized address blocked, deletes every session
-  // of it and stops every emailed link of it in the same transaction; already
-  // blocked, it does so again.
+  // Marks the account of a normalized address blocked, deletes every session of it and stops every
+  // emailed link of it in the same transaction; already blocked, it does so again.
   blockAccount(email: string): BlockOutcome {
     return this.transaction((): BlockOutcome => {
       const account = this.findAccountByEmail(email);
@@ -717,14 +716,12 @@ export class AccountDatabase {
     return this.workingResetLinkAccount(tokenDigest) !== null;
   }
 
-  // Sets a password by a reset link in one transaction, which holds the write
-  // lock from its start: the link is read again there, so a block through
-  // another connection, a later link or an expiry during the hashing either
-  // comes first and is seen, or waits and finds the password changed. Without
-  // a working link nothing changes. Otherwise the password hash is replaced,
-  // every session of the account is deleted, every unspent reset link of the
-  // account is stopped, the one used included, and the account's address is
-  // returned. Confirmation links are left as they are.
+  // Sets a password by a reset link in one transaction, which holds the write lock from its start:
+  // the link is read again there, so a block through another connection, a later link or an expiry
+  // during the hashing either comes first and is seen, or waits and finds the password changed.
+  // Without a working link nothing changes; otherwise it replaces the hash, deletes every session
+  // of the account and stops every unspent reset link, the used one included. Confirmation links
+  // are left as they are.
   resetPassword(tokenDigest: string, passwordHash: string): ResetOutcome {
     return this.transaction((): ResetOutcome => {
       const accountId = this.workingResetLinkAccount(tokenDigest);
@@ -780,14 +777,12 @@ export class AccountDatabase {
     return { version: row.version, revision: row.revision, game: row.game };
   }
 
-  // The block, the stored version and the stored revision are read in the
-  // transaction that writes, which holds the write lock from its start, so a
-  // block or another browser's save committed through another connection
-  // either comes first and is seen here or waits until this save is
-  // committed. A blocked account comes first, then a stored version greater
-  // than the save's (D-210), then a stored revision other than its basis, no
-  // saved game state counting as revision 0 (D-209); each writes nothing.
-  // Blocking leaves the saved game state where it is.
+  // The block, the stored version and the stored revision are read in the transaction that writes,
+  // which holds the write lock from its start, so a block or another browser's save committed
+  // through another connection either comes first and is seen here or waits until this save is
+  // committed. The refusals come in the order of block, stored version greater than the save's
+  // (D-210), stored revision other than its basis (D-209), no saved game state counting as revision
+  // 0; each writes nothing. Blocking leaves the saved game state where it is.
   writeSavedGame(accountId: string, save: SaveRequest): SaveOutcome {
     if (
       !Number.isSafeInteger(save.version) ||
@@ -980,10 +975,9 @@ export class AccountDatabase {
       .run(this.now());
   }
 
-  // Writes one consistent backup of the whole database to a new file at `path`,
-  // the rows held only in the write-ahead log included, through SQLite's online
-  // backup, and returns the steps it took, which D-236 holds at one. The file
-  // stands alone: no -wal file belongs to it.
+  // Writes one consistent backup of the whole database to a new file at `path`, the rows held only
+  // in the write-ahead log included, and returns the steps it took, which D-236 holds at one. The
+  // file stands alone: no -wal file belongs to it.
   async backupTo(path: string): Promise<number> {
     let steps = 1;
     await backup(this.connection, path, {

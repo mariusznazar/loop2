@@ -1,16 +1,13 @@
 /**
- * The login card (D-96), the exemplar of a screen in React (D-36): one card (styles.css, `.card`) with the game's name,
- * one sentence about it, the page's one sentence (D-261), the form of the state it stands in and
- * the folded credits. Its four states (D-259) are „Zaloguj się” and „Załóż konto”, between which
- * a switch moves, „Nie pamiętam hasła” and „Ustaw nowe hasło”, the form of a password-reset link
- * (D-225).
+ * The login card (D-96), the exemplar of a screen in React (D-36): one card (`.card`) holding the
+ * form of the state it stands in. Its four states (D-259) are „Zaloguj się” and „Załóż konto”,
+ * between which a switch moves, „Nie pamiętam hasła” and „Ustaw nowe hasło” (D-225).
  *
- * The page holds the card as it holds the game: `createAccountCard` is the one boundary between
- * the DOM page and this screen. Below it each form is a component that holds what is typed as its
- * own state, so a change of state unmounts the form and with it everything typed and every message
- * (D-260). The page is called from an event handler or the continuation of an answer, never from
- * render or an effect, since it may dispose the card from there. Nothing runs when the module is
- * imported.
+ * `createAccountCard` is the one boundary between the DOM page and this screen. Below it each form
+ * holds what is typed as its own state, so a change of state unmounts the form and with it
+ * everything typed and every message (D-260). The page is called from an event handler or the
+ * continuation of an answer, never from render or an effect, since it may dispose the card from
+ * there. Nothing runs when the module is imported.
  */
 import {
   createContext,
@@ -100,8 +97,7 @@ export type AccountCard = {
   /**
    * An error that no code of the game handled came: the sentence of the failure stands in the card
    * under the button of its form, where the sentence of a refusal stands, until the card goes
-   * (D-323). Nothing happens to a card React took down, which
-   * already holds it.
+   * (D-323). Nothing happens to a card React took down, which already holds it.
    */
   fail(): void;
   /** Unmounts the card and takes it out of the page; an answer still awaited is then ignored. */
@@ -681,9 +677,9 @@ function createFailureCard(): HTMLElement {
 /**
  * Builds the card in an element of its own, for the page to place. The render is synchronous, so
  * the card stands in the element when this returns and the page has no frame with an empty screen.
- * Each opening is a new root: nothing typed outlives `dispose()`. The root has the handling of its
- * own for an error nothing handled: React then takes the card down, and the sentence of the
- * failure stands alone in its place, outside React, while the page is told (D-323).
+ * Each opening is a new root: nothing typed outlives `dispose()`. The root handles an error nothing
+ * handled itself: React takes the card down, and the sentence of the failure stands alone in its
+ * place, outside React, while the page is told (D-323).
  */
 export function createAccountCard(options: AccountCardOptions): AccountCard {
   const element = document.createElement("div");

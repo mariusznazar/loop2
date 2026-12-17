@@ -115,10 +115,8 @@ function usesAt(team: Uses, nowMs: number): UsesAt {
 }
 
 /**
- * Whether the team's resurrection, the one all its characters share, has at least one use left at the
- * real moment `nowMs`: the uses whose moment has come count as returned, that moment included. It
- * does not say the stock is full: the settlement kind `resurrectionReady` of a completion names a
- * stock found full, while this holds for a stock with a use spent as well.
+ * Whether the team's resurrection has a use left at `nowMs`. A stock with a use spent still has one;
+ * it is not "full", which the settlement kind `resurrectionReady` of a completion names.
  */
 export function resurrectionHasUse(team: Uses, nowMs: number): boolean {
   return usesAt(team, nowMs).spent < BALANCE.resurrectionUses;
@@ -219,14 +217,10 @@ export type RuleSigns = {
 };
 
 /**
- * The signs of the copy of the map run as it stands now, from the function that picks the rule
- * (`judgeProgram`) over the whole copy, the repertoire checked before the condition. Outside combat
- * they are what the pick of this game minute would judge. In the minutes of an attack, from the
- * minute of the attack to the resolving of its turns, they are what the first turn would judge at the
- * health of the character and of the creature as they stand, so no action is being carried out.
- * After an end of the map run they are counted on the stopped minute: an action is being carried out
- * after a death of cold or hunger, the activity of that moment, and after a completion while it has
- * not ended; after a death in combat none is. Null without a map run. Inputs are not changed.
+ * The signs of the copy of the map run as it stands now, from `judgeProgram` over the whole copy.
+ * In the minutes of an attack they are what the first turn would judge at the health as it stands,
+ * so no action is being carried out; after the map run ended they are counted on the stopped
+ * minute. Null without a map run.
  */
 export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
@@ -257,20 +251,12 @@ export function ruleSigns(state: GameState): RuleSigns | null {
 }
 
 /**
- * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run. „Teraz”,
- * in this precedence: after a death its cause; after a completion the completion with the text of the
- * map; from the minute of an attack through the minute of its resolution, also where an ordinary
- * action starts in the latter, the creature fought; otherwise the action under way, as the pick that
- * started it left it in `current` (D-147). The game minutes left to an action run from the game minute
- * of the map run to its end, so a paused map run reads as a running one at the same minute, and its
- * minutes in all from its start to its end; a wait names no rule and no minutes. „Potem” (D-335) names
- * the rule the game picks in the minute the action under way ends: the forecast runs the game's own
- * minutes on the state, up to and including that minute, with the generators the state holds, and
- * reads the pick there; the state is not changed. Where an attack, a discovery, a death or the
- * completion falls in those minutes, or the map run has ended, „Potem” is the winner of the judgement
- * `ruleSigns` gives for the state now, the combat rule the turn would choose in the minutes of an
- * attack (D-308, D-309). In the minute an attack resolves, it is the rule of the action that started in
- * that minute.
+ * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run (D-147).
+ * „Potem” (D-335) is forecast by running the game's own minutes on the state, with the generators it
+ * holds, up to the minute the action under way ends, and reading the pick there; the state is not
+ * changed. Where an attack, a discovery, a death or the completion falls in those minutes, or the
+ * map run has ended, the forecast would be wrong, so „Potem” is the winner of `ruleSigns` for the
+ * state now (D-308, D-309).
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const run = state.run;
@@ -325,14 +311,9 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
 }
 
 /**
- * A new map run at minute 0 carrying out `copy`, every count of the copy's rules starting from
- * zero; its equipment leaves the chest as it stands, as every start does (D-179, D-189), the pieces
- * of the kinds kept piece by piece that came first to the chest going into its backpack (D-474), and the
- * state at the start marks a run of a solved map, whose completion returns no use of the resurrection,
- * and a run of a map the character has completed, which pays no practice (D-214, D-489); its
- * character holds the gear of the team's character whole, the pieces it holds included, whatever the
- * map's entry cap, outside the trip plan and the chest (D-452, D-187), and the blows its weapons have
- * lost (D-145); events mapRunStarted, activityStarted.
+ * Starts a new map run at minute 0 carrying out `copy`, taking its equipment out of the chest
+ * (D-179, D-189) and recording at the start whether its completion will pay (D-214, D-489): the
+ * state at that moment, not at the completion, settles it.
  */
 function startRun(
   state: GameState,
@@ -399,11 +380,9 @@ function startRun(
 }
 
 /**
- * The game as it stands before anything is done: program 1, „Program”, with the empty rule group
- * „Program” under „Zawsze” and the next program number 2, a team with no character, an empty chest
- * holding no piece and its resurrection with every use left, no map run. `madeAtMs` is the real moment the page made
- * the game, kept as it is and read by nothing in the simulation (D-04, D-441); 0 where none is given.
- * A `madeAtMs` that is no safe integer is a RangeError, since the load would refuse such a game (D-386).
+ * The game as it stands before anything is done. `madeAtMs` is the real moment the page made the
+ * game, kept as it is and read by nothing in the simulation (D-04, D-441); one that is no safe
+ * integer is a RangeError, since the load would refuse such a game (D-386).
  */
 export function newGame(madeAtMs = 0): GameState {
   if (!Number.isSafeInteger(madeAtMs)) {
@@ -452,17 +431,13 @@ export function newGame(madeAtMs = 0): GameState {
 }
 
 /**
- * Within a map run, replaces the copy the map run carries out, checked against the run's map; the
- * copy's program and base stay. The running activity is left as it is, and the copy takes effect
- * when the character next picks a program rule. Where the copy checked differs from the copy before
- * it — groups and rules in order with their identities, conditions and actions, and the identity
- * counters — the streak and count of beaten attacks of a map run not ended, in death or a completion,
- * become 0, paused or not, a streak that stood above zero being returned as one event of its loss; a
- * copy handed back as it stands leaves both.
+ * Within a map run, replaces the copy the map run carries out, checked against the run's map. The
+ * running activity is left as it is, and the copy takes effect when the character next picks a
+ * rule. A copy that differs from the one before it resets the streak and the count of beaten
+ * attacks of a map run not ended, a streak above zero being returned as one event of its loss.
  *
- * Without a map run, replaces the content of the program a character with no pick and no program
- * used last goes with, `teamProgram`, checked against the resources of every map; the counts are
- * reconciled where they stand beside that program.
+ * Without a map run, replaces the content of the program `teamProgram` gives, checked against the
+ * resources of every map, and reconciles the counts that stand beside it.
  */
 export function setProgram(state: GameState, program: Program): GameResult {
   const run = state.run;
@@ -493,11 +468,9 @@ export function characterName(text: string): string | null {
 }
 
 /**
- * Creates a character named `name`, trimmed as `characterName` gives it, in the archetype of created
- * characters and with the traits of a new character, at the end of the team's list, bringing no
- * resurrection of its own (the team's is shared), with an empty gear holding no piece, no changed
- * slot, no judging reset counted and no blow lost by any kind of weapon; throws on a name that is empty
- * once trimmed.
+ * Creates a character named `name`, trimmed as `characterName` gives it, at the end of the team's
+ * list, with an empty gear. It brings no resurrection of its own: the team's is shared. Throws on a
+ * name that is empty once trimmed.
  */
 export function createCharacter(state: GameState, name: string): GameResult {
   const trimmed = typeof name === "string" ? characterName(name) : null;
@@ -530,16 +503,12 @@ export function createCharacter(state: GameState, name: string): GameResult {
 }
 
 /**
- * Sends a character of the team to a map with the program numbered `programId`, or without one with
- * the program `rowProgram` gives that character (D-170): the one picked for it in the card „Wyślij na
- * wyprawę” of the page of a map, else the one it used last, else the one with which a character last
- * entered a map, else the first of the list. A new map run at minute 0, seeded from the last seed and real time,
- * its character carrying its own copy of the traits of the team's character
- * sent, carrying out a copy of that program whose base is the program's content. That program
- * becomes the character's program used last and the one a character last entered a map with, and
- * the character's pick is cleared and its entry of `stoppedLoops` goes. Throws while a map run is in
- * progress, so one map run goes on at a time, for a character in an earning loop, and on a program
- * number not on the list.
+ * Sends a character of the team to a map with the program `programId`, or without one with the
+ * program `rowProgram` gives that character (D-170). The new map run starts at minute 0, seeded from
+ * the last seed and real time. That program becomes the character's last used and the last entered
+ * one, and the character's pick and its entry of `stoppedLoops` are cleared. Throws while a map run
+ * is in progress, so one map run goes on at a time, for a character in an earning loop, and on a
+ * program number not on the list.
  */
 export function send(
   state: GameState,
@@ -595,12 +564,10 @@ export function send(
 }
 
 /**
- * Ends the map run in progress, or one ended in death or a completion, and starts a new one of the
- * same map, character, traits and seed, carrying out the copy record of the map run it replaces as
- * it is, unsaved changes included; every count starts from zero. The new map run takes the skills
- * of the one it replaces, its repertoire with them; after a death that took everything, the skills
- * the team's character was left with. A map run ended before its completion and a death gives its
- * gear to the character first, and the new map run starts with the character's gear (D-183).
+ * Ends the map run and starts a new one of the same map, character, traits and seed, carrying out
+ * the copy record of the run it replaces as it is, unsaved changes included, with every count from
+ * zero. The run's gear goes to the character first, and the new run starts with the character's gear
+ * (D-183); after a death that took everything it takes the skills the team's character was left with.
  */
 export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
@@ -622,12 +589,10 @@ export function restart(state: GameState): GameResult {
 }
 
 /**
- * Ends the map run in progress, or one ended in death or a completion, and drops its copy; the
- * programs, the last seed and the solved maps, the game's and each character's, stay. The counts are reconciled against the copy's
- * program, which they then stand beside: a rule of that program keeps the count of the copy's rule
- * of the same identity where the two have the same condition and action, and stands at 0 otherwise.
- * Where the copy's program is gone, the counts are cleared. A map run ended before its completion and
- * a death gives its gear to the character, and its carried items are lost (D-183).
+ * Ends the map run and drops its copy. The counts are reconciled against the copy's program, which
+ * they then stand beside: a rule keeps its count where its condition and action are the same, else
+ * it stands at 0; where the program is gone the counts are cleared. The run's gear goes to the
+ * character and its carried items are lost (D-183).
  */
 export function end(state: GameState): GameResult {
   const run = requireRun(state, "end");
@@ -672,22 +637,16 @@ export function setPace(state: GameState, pace: Pace): GameResult {
 }
 
 /**
- * What a death of the character `died` at the real moment `nowMs` does to the team, the one rule both
- * a manual map run and an earning loop settle by; `gathered` is the practice gathered at the
- * character's earning loop, `{}` where it has none. A character with no practice yet — none in any
- * skill, no rank bought, none in `gathered` — loses nothing the resurrection would have guarded, so
- * its death leaves the team as it is, the uses and their moment as they stood. Otherwise the uses that
- * returned up to `nowMs`, that moment included, count first. With one left it is spent and the
- * character stays as it is: a death with every use left starts the clock, the next use returning the
- * renewal after `nowMs`, and a death with the clock running leaves its moment as it runs, which a
- * death settled at an earlier real moment after another never moves back (D-240); the settlement
- * holds the uses spent after it. With none left the character loses all its practice and ranks and its
- * generation number grows by one, the uses and their moment unchanged. The gear and the counts of
- * blows go as `teamAtRunEnd` gives them from `runCharacter`, the map run's character as it was left:
- * taken, every count set to 0, where no use is left at `nowMs`, a character with no practice included,
- * and given back otherwise, the death that spends the last use included (D-190, D-145). `nowMs` is taken as a safe
- * integer; the caller checks it. A safe `nowMs` that carries a moment of the clock beyond the safe
- * integers is still a RangeError (D-386).
+ * What a death of `died` at the real moment `nowMs` does to the team; the one rule a manual map run
+ * and an earning loop both settle by. `gathered` is the practice gathered at the character's
+ * earning loop, `{}` where it has none. A character with no practice loses nothing the
+ * resurrection would have guarded, so the team stays as it is. Otherwise a use that is left is
+ * spent and the character stays; the clock starts with the first spent use, and a death settled at
+ * an earlier real moment after another never moves it back (D-240). With none left the character
+ * loses all its practice and ranks and its generation grows by one. The gear and the counts of
+ * blows are taken where no use is left at `nowMs` and given back otherwise, as `teamAtRunEnd`
+ * gives them (D-190, D-145). `nowMs` is taken as a safe integer, which the caller checks; a moment
+ * of the clock beyond the safe integers is a RangeError (D-386).
  */
 export function teamAfterDeath(
   team: Team,
@@ -730,18 +689,12 @@ export function teamAfterDeath(
 }
 
 /**
- * Settles the death of the map run at the real moment `nowMs`, once. Called by whoever knows real
- * time, never by the functions that pass game time. It settles as `teamAfterDeath` does, a manual map
- * run's character having no earning loop and so no practice gathered at one: a character with no
- * practice leaves the team and itself as they were; otherwise, with a use of the team's resurrection
- * left it is spent, and with none left the character loses all its practice and ranks and its
- * generation number grows by one; the gear and the counts of blows the map run left become the
- * character's, or are taken, every count set to 0, where no use is left, a character with no practice
- * included (D-190, D-145). The map run holds how it went; its own
- * skills, the chest, the programs, the Understanding and the solved maps are out of reach, and the
- * mark of a solved map plays no part. With no map run, no death or a death settled, returns the very
- * state it got, without reading `nowMs`; otherwise a `nowMs` that is no safe integer, or whose
- * moment of the clock is beyond the safe integers, is a RangeError.
+ * Settles the death of the map run at the real moment `nowMs`, once, as `teamAfterDeath` does for a
+ * manual map run, which has no earning loop and so no practice gathered at one (D-190, D-145).
+ * Called by whoever knows real time, never by the functions that pass game time. With no map run,
+ * no death or a death settled, returns the very state it got, without reading `nowMs`; otherwise a
+ * `nowMs` that is no safe integer, or whose moment of the clock is beyond the safe integers, is a
+ * RangeError.
  */
 export function settleDeath(state: GameState, nowMs: number): GameResult {
   const run = state.run;
@@ -766,14 +719,12 @@ export function settleDeath(state: GameState, nowMs: number): GameResult {
 }
 
 /**
- * Settles the completion of the map run at the real moment `nowMs`, once, as `settleDeath` settles a
- * death: called by whoever knows real time, never by the functions that pass game time. A completion
- * of a map the account had not solved when the run started (the run is not marked, D-189) returns one
- * use of the team's resurrection where one is spent at `nowMs`, the uses that returned up to `nowMs`
- * counting first, the clock running on as it was and stopping when the stock is then full, and leaves
- * a full stock as it is; the run holds which it was. With no map run, no completion, a completion of a solved map or a
- * completion settled, returns the very state it got, without reading `nowMs`; otherwise a `nowMs`
- * that is no safe integer, or whose moment of the clock is beyond the safe integers, is a RangeError.
+ * Settles the completion of the map run at the real moment `nowMs`, once, as `settleDeath` settles
+ * a death. A completion of a map the account had not solved when the run started (D-189) returns
+ * one spent use of the team's resurrection; the run holds which it was. With no map run, no
+ * completion, a completion of a solved map or a completion settled, returns the very state it got,
+ * without reading `nowMs`; otherwise an unsafe `nowMs`, or a moment of the clock beyond the safe
+ * integers, is a RangeError.
  */
 export function settleCompletion(state: GameState, nowMs: number): GameResult {
   const run = state.run;
@@ -808,16 +759,13 @@ export function settleCompletion(state: GameState, nowMs: number): GameResult {
 }
 
 /**
- * A copy of the state holding the real moment `nowMs` as its save time (D-248), with the uses of the
- * team's resurrection brought up to date at that moment: each spent use whose moment has come, that
- * moment included, is stored as returned and the moment of the next recomputed, none stored when none
- * is spent (D-386). The document then holds the count the game reckons at the saved moment, not the
- * one the last settled death or first solving left, so a count lowered in the data later refuses only
- * a save with more uses spent at its own moment than the new count; from `nowMs` on the game reckons
- * the same uses from the copy as from the state (`resurrectionAt`), by the one clock of D-190. Whoever
- * saves applies it on the way to the saved document only, so the state the view holds stays the very
- * value it was and a comparison by identity sees no change in a save. A `nowMs` that is no safe
- * integer, or whose moment of the clock is beyond the safe integers, is a RangeError.
+ * A copy of the state holding `nowMs` as its save time (D-248), with the uses of the team's
+ * resurrection brought up to date at that moment (D-386). The document then holds the count the
+ * game reckons at the saved moment, not the one the last settled death left, so a count lowered in
+ * the data later refuses only a save with more uses spent at its own moment. Whoever saves applies
+ * it on the way to the saved document only, so the state the view holds stays the very value it
+ * was and a comparison by identity sees no change in a save. An unsafe `nowMs`, or a moment of the
+ * clock beyond the safe integers, is a RangeError.
  */
 export function withSaveTime(state: GameState, nowMs: number): GameState {
   if (!Number.isSafeInteger(nowMs)) {
@@ -838,12 +786,10 @@ export function withSaveTime(state: GameState, nowMs: number): GameState {
 }
 
 /**
- * Passes real time to the map run in progress. Ignored without a map run, with one ended in
- * death or a completion, while paused, or when realMs is not a finite number above zero; otherwise
- * every whole scaled second becomes a game minute, real time scaled by the pace in force, and the
- * rest carries over to the next call at the pace it was passed at. Where the character dies or the
- * map run completes, time stops there and nothing carries over; the same where the span ends at a
- * discovery, which leaves the game paused.
+ * Passes real time to the map run in progress. Ignored without a map run, with one ended, while
+ * paused, or when `realMs` is not a finite number above zero. Every whole scaled second becomes a
+ * game minute and the rest carries over at the pace it was passed at; where the character dies, the
+ * map run completes or a discovery pauses the game, time stops there and nothing carries over.
  */
 export function passRealTime(state: GameState, realMs: number): GameResult {
   if (
@@ -871,26 +817,17 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
 
 /**
  * A span of game minutes: the minute of D-71 repeated, also while paused. A discovery takes hold
- * between the minute's last effect and the pick: what the minute revealed enters the Understanding,
- * at the first chill, where the copy holds no rule with the action "Eksploruj", the rule "Zawsze →
- * Eksploruj" enters the copy, its base and the copy's program while that program is on the list,
- * each by `withFirstChillRule` on its own content, and no other program, and the pick that ends the minute is made from the copy and the Understanding as they
- * then stand. A span that reaches
- * the character's death, or the whole minute of a discovery, stops there; a stop at a discovery
- * leaves the game paused, holding what the minute revealed. A map run that meets the solving
- * condition of its map in a minute completes there, once the minute's discovery has taken hold: the
- * rest of the minute has taken effect, the event `mapRunCompleted` follows the minute's other
- * events, no program rule is picked and the map is added to the solved maps of the game and to those
- * of the character; the completion deposits the bring list clipped as every completion does, for every
- * run (D-189), gives the character the gear the map run left, whatever the bring list and the exit cap
- * (D-183), and pays practice only for a run not marked `characterCompletedMap` (D-489), and a death
- * pays nothing; where the minute of a completion or of
- * a death is
- * also a discovery's, the game holds the discovery and is not paused (D-122). A map run that has ended
- * changes nothing. A death stays unsettled here: this function knows no real time, and whoever
- * passes it game time then calls `settleDeath`, as a saved document holding a death unsettled is
- * refused at the load; the renewal of the team's resurrection at the first completion of a map is
- * settled by `settleCompletion` in the same way.
+ * between the minute's last effect and the pick, so the pick that ends the minute is made from the
+ * copy and the Understanding as they then stand; at the first chill the rule "Zawsze → Eksploruj"
+ * enters the copy, its base and the copy's program while it is on the list (`withFirstChillRule`).
+ * The span stops at the character's death or at the whole minute of a discovery, which leaves the
+ * game paused; where the minute of a completion or a death is also a discovery's, the game holds
+ * the discovery and is not paused (D-122). A map run that meets the solving condition completes
+ * once the minute's discovery has taken hold: the completion deposits the bring list (D-189),
+ * gives the character the gear the run left (D-183) and pays practice only for a run not marked
+ * `characterCompletedMap` (D-489); a death pays nothing. A death and the renewal of the resurrection
+ * at a first completion stay unsettled here, since this function knows no real time: whoever
+ * passes game time calls `settleDeath` and `settleCompletion`.
  */
 export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (

@@ -110,34 +110,8 @@ import type {
  * whose kinds are the keys of `minutesByAction` in the record of a manual map run: a new action or a
  * removed one changes those keys. It rises too where the keys stay and an old document still describes
  * a game the rules no longer make: a skill's tree enters the Understanding only with a pair discovered
- * in a minute (D-195), so a game of version 11 in which „Wytwórz” is already discovered would never
- * get the tree of „Opatrywanie małych ran”. Version 13 holds the stone, the rope and the club, the
- * strike as „Uderz — {rzecz}” with a weapon as its target, the blows lost by each kind of weapon, the
- * mark of a broken weapon in a turn of combat and „Napraw” among the kinds of `minutesByAction` (D-144,
- * D-145, D-443). Version 14 holds the pieces of the kinds kept piece by piece beside the counts of the
- * chest and of the backpack of a map run, beside the gear of a character and of a map run and in the
- * result of a combat, and the generator state of the stream of pieces of a map run, and the blows
- * lost by each kind of weapon counted in pieces alone, a kind kept piece by piece wearing at its pieces
- * (D-469, D-471, D-22). Version 15 holds the Otulina of a map run and of the result of an encounter,
- * the nature energy of that result, the flight by „Podmuch” among the results, the turn of the creature
- * lost to „Zawierucha” among the turns, whether the character acted first in the turns of an encounter,
- * with „Rozbłysk”, and the last turn with no action of the creature that this order gives, and „Otul”,
- * „Wyczuj” and „Odnów” among the kinds of `minutesByAction` (D-58, D-141, D-146, D-140, D-379); a game
- * of version 14 in which the first chill is already past would never get „Otul” and its tree (D-121,
- * D-195). Version 16 holds the three verbs that took a target, „Zjedz”, „Zasil” and „Zapal”, each with
- * its item in every program and every action where it stands (D-443, D-401). Version 17 holds the toporek,
- * the item of the first tool, in the backpacks and the chest and as a piece with its shortening and uses
- * (D-469, D-471, D-206). Version 18 holds the hints of the tutorial: those counted as shown and whether
- * the player has brought the hints back (D-482, D-206). Version 19 holds the ninth slot of the gear,
- * „Plecy”, the item „nosidło ze skóry” among the items of the backpacks and the chest, and „Wyrzuć”
- * among the kinds of `minutesByAction` (D-456, D-479, D-484, D-206). Version 20 holds the maps each
- * character has completed itself and, in a manual map run, whether its character had completed the map
- * when it started (D-489, D-490, D-214, D-206). Version 21 holds the conditions of a program rule and of
- * a rule group as one condition or a list of conditions with one connective, brackets among them, and
- * „Mam co najmniej” among the conditions (D-491, D-376, D-206). Version 22 holds the count of the acts
- * that erase a character's judgings, `judgingResets`: the shape of the character holds it (D-463). It
- * rises too because the tiers and the numbers of the dodge branches change what the rules make, so an
- * old document describes a game the rules no longer make (D-206).
+ * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
+ * tree of „Opatrywanie małych ran”.
  */
 export const SAVED_GAME_VERSION = 22;
 
@@ -312,9 +286,8 @@ function matches(value: unknown, canonical: unknown): void {
 }
 
 /**
- * A program the existing program check admits as it stands: its closed lists, its numbers on their
- * steps, its identities and its trip counts, safe integers from 1 up (D-181), with no key besides
- * those the check builds.
+ * A program the existing program check admits as it stands, with its trip counts safe integers from
+ * 1 up (D-181) and no key besides those the check builds.
  */
 function program(value: unknown): Program {
   try {
@@ -451,9 +424,9 @@ function chest(value: unknown): Chest {
 }
 
 /**
- * Practice by character skill, each skill named holding some, as the effects add it (D-193).
- * Practice gathered on the map `mapId` holds none in a skill that map suppresses, which only the
- * actions of that skill give (D-120); without a map, any skill may be named.
+ * Practice by character skill, each skill named holding some (D-193). Practice gathered on the map
+ * `mapId` holds none in a skill that map suppresses, which only the actions of that skill give
+ * (D-120); without a map, any skill may be named.
  */
 function practice(value: unknown, mapId?: MapId): Practice {
   const suppressed = suppressedOn(mapId);
@@ -467,10 +440,9 @@ function practice(value: unknown, mapId?: MapId): Practice {
 }
 
 /**
- * A character's skills (D-191): only skills its archetype predisposes it to, each its practice and
- * the ranks bought of branches of its own tree, each rank from 1 up to the branch's prices, bought
- * only in a tree the Understanding holds, no more points spent than the practice's levels gave, and
- * only at the level of its branch's tier, which the practice of the same record reaches (D-494).
+ * A character's skills (D-191): only skills its archetype predisposes it to, no more points spent
+ * than the practice's levels gave, and a rank only in a tree the Understanding holds and only at
+ * the level of its branch's tier, which the practice of the same record reaches (D-494).
  */
 function characterSkills(
   value: unknown,
@@ -519,9 +491,8 @@ function hex(value: unknown): Hex {
 }
 
 /**
- * What the game state names a program or a character by, and what it holds of them: the
- * characters of the team, already read, by their numbers, and the skill trees the Understanding
- * holds.
+ * What the game state names a program or a character by: the characters of the team, already read,
+ * by their numbers, and the skill trees the Understanding holds.
  */
 type Records = {
   nextProgramId: ProgramId;
@@ -585,9 +556,9 @@ function programList(value: unknown, nextProgramId: ProgramId): SavedProgram[] {
 
 /**
  * The uses of the team's one resurrection that are spent, at most the data's count, and the moment
- * the next one returns: no moment with none spent, and a moment with some spent. The game writes the
- * count as it stands at the save time (`withSaveTime`), so the check against the data's count refuses
- * a document only for the uses it has spent at its own moment (D-386); the load itself repairs nothing.
+ * the next one returns. The game writes the count as it stands at the save time (`withSaveTime`), so
+ * the check against the data's count refuses a document only for the uses it has spent at its own
+ * moment (D-386); the load itself repairs nothing.
  */
 function resurrectionUses(
   spentValue: unknown,
@@ -604,15 +575,9 @@ function resurrectionUses(
 }
 
 /**
- * The team: its characters, numbers each once and below the next one, its chest with the pieces it
- * keeps, within its capacity, and the uses of its one resurrection that are spent, with the moment the
- * next returns. The chest's counts of the kinds kept piece by piece are the pieces it keeps of them.
- * Each character holds its gear and the pieces of it, which agree with the gear's slots, the slots of
- * the data the player changed, each once, which the game reads against the earning loops once it has
- * read them, the count of its judging resets, a safe integer from 0 (D-463), and the blows lost by each
- * kind of weapon counted in pieces, below the limit of blows its data give (D-145). The maps a
- * character completed are maps of the data, each once, which the game reads against its solved maps
- * once it has read them.
+ * The team: its characters, its chest and the uses of its one resurrection that are spent. A
+ * character's slots of the data the player changed, and the maps it completed, are read against the
+ * earning loops and the solved maps once the game has read those.
  */
 function team(
   value: unknown,
@@ -722,8 +687,8 @@ function backpack(value: unknown): Backpack {
 const SLOTS = gearSlots();
 
 /**
- * A gear (D-456): each slot of the data present and no other, each holding none or one item of the
- * data that fits the slot's place.
+ * A gear (D-456): each slot of the data present and no other, each holding none or one item that
+ * fits the slot's place.
  */
 function gear(value: unknown): Gear {
   const read = fields(value, SLOTS);
@@ -741,11 +706,10 @@ function gear(value: unknown): Gear {
 }
 
 /**
- * The least and the most of each number of a piece (D-471): the damage of a blow and the reduction of
- * a shield from 0, the blows and the minutes a piece withstands from 1, since a piece breaks at the
- * blow or the minute that reaches them, the insulation of clothing, a whole percent (D-58), from 0 to
- * 100, and the shortening and the uses of a tool from 1, since a tool shortens by a whole minute at
- * least and breaks at the use that reaches its uses (D-469, D-471).
+ * The least and the most of each number of a piece (D-471). The blows, the minutes and the uses
+ * start from 1, since a piece breaks at the blow, the minute or the use that reaches them; the
+ * insulation, a whole percent (D-58), goes from 0 to 100; the shortening of a tool starts from 1,
+ * since a tool shortens by a whole minute at least (D-469).
  */
 const PIECE_NUMBER_BOUNDS: Record<
   PieceNumberName,
@@ -761,9 +725,8 @@ const PIECE_NUMBER_BOUNDS: Record<
 };
 
 /**
- * A piece (D-469, D-471): of a kind the data mark as kept piece by piece, with exactly the numbers its
- * kind names, each a safe integer within the bounds of that number, and its wear, the blows, the
- * minutes or the uses it has borne, from 0 and below the number it breaks at (`wearLimit`).
+ * A piece (D-469, D-471) of a kind the data mark as kept piece by piece, with exactly the numbers
+ * its kind names, each within its bounds, and its wear below the number it breaks at (`wearLimit`).
  */
 function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);
@@ -784,9 +747,9 @@ function piece(value: unknown): Piece {
 }
 
 /**
- * The pieces of a chest or a backpack, in the order they came into it: a list of pieces, no more of
- * them than `limit`, the chest's capacity or the backpack's height, as each piece counts as one
- * (D-50, D-64). Whether the counts beside them hold them is not compared here.
+ * The pieces of a chest or a backpack, in the order they came into it, no more than `limit`, as
+ * each piece counts as one (D-50, D-64). Whether the counts beside them hold them is not compared
+ * here.
  */
 function pieceList(value: unknown, limit: number): Piece[] {
   const pieces = list(value).map(piece);
@@ -795,8 +758,8 @@ function pieceList(value: unknown, limit: number): Piece[] {
 }
 
 /**
- * The pieces a gear holds (D-469): each slot of the data present and no other, each holding none or a
- * piece of a kind that fits the slot's place.
+ * The pieces a gear holds (D-469): each slot of the data present and no other, each holding none or
+ * a piece of a kind that fits the slot's place.
  */
 function gearPieces(value: unknown): GearPieces {
   const read = fields(value, SLOTS);
@@ -814,10 +777,8 @@ function gearPieces(value: unknown): GearPieces {
 }
 
 /**
- * Refuses a holder whose counts and pieces part (D-469): for each kind kept piece by piece the count
- * the holder keeps of it, a key absent holding none, is the number of its pieces of that kind. The
- * count of a kind counted in pieces has no pieces beside it, and a piece of such a kind is refused
- * where the pieces are read.
+ * Refuses a holder whose counts and pieces part (D-469). The count of a kind counted in pieces has
+ * no pieces beside it, and a piece of such a kind is refused where the pieces are read.
  */
 function agreeCountsWithPieces(
   counts: Partial<Record<ItemId, number>>,
@@ -832,9 +793,7 @@ function agreeCountsWithPieces(
 }
 
 /**
- * Refuses a gear whose slots and pieces part (D-469): a slot that names a kind kept piece by piece
- * holds a piece of that very kind, and a slot that names a kind counted in pieces, or none, holds
- * none.
+ * Refuses a gear whose slots and pieces part (D-469).
  */
 function agreeGearWithPieces(items: Gear, held: GearPieces): void {
   for (const slot of SLOTS) {
@@ -847,11 +806,10 @@ function agreeGearWithPieces(items: Gear, held: GearPieces): void {
 }
 
 /**
- * The blows lost by each kind of weapon counted in pieces (D-145, D-471): every such weapon of the data
- * present and no other item, a weapon kept piece by piece included in the no other, each a safe integer
- * from 0 up to one less than the blows the weapon's data give (`blowLimit`), since the blow that reaches
- * the limit breaks the weapon and sets its count to 0. A kind kept piece by piece wears at its pieces,
- * so a count of it is a key the document may not hold.
+ * The blows lost by each kind of weapon counted in pieces (D-145, D-471), each from 0 up to one less
+ * than the weapon's `blowLimit`: the blow that reaches the limit breaks the weapon and sets its
+ * count to 0. A kind kept piece by piece wears at its pieces, so a count of it is a key the
+ * document may not hold.
  */
 function wear(value: unknown): Wear {
   const weapons = countedWeaponItems();
@@ -889,12 +847,11 @@ const WRAPS: {
 };
 
 /**
- * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to those a landing „Otul”
- * gives the map run's character, `skills` being its skills, the minutes of the spell's data and of
- * each rank of „Dłuższa otulina” and „Trwała otulina” it bought; or its whole blows left, from 1 up to those of „Druga
- * skóra”, which a character that did not buy it has none of; each form with its own key alone. A map
- * run keeps the skills of its start (D-200), so every Otulina the game casts in it stands within them.
- * On a map `mapId` that suppresses „Otul” there is none, since only „Otul” gives one (D-120).
+ * The Otulina that lasts, or none (D-58): its whole minutes left, up to those a landing „Otul” gives
+ * the map run's character, or its whole blows left, up to those of „Druga skóra”; each form with its
+ * own key alone. A map run keeps the skills of its start (D-200), so every Otulina the game casts in
+ * it stands within `skills`. On a map `mapId` that suppresses „Otul” there is none, since only
+ * „Otul” gives one (D-120).
  */
 function wrap(
   value: unknown,
@@ -946,7 +903,7 @@ function activity(value: unknown): Activity {
 
 /**
  * Where the map run stands: its map, its game minute, its tiles, its character's tile and the minute
- * of its completion, null where it has not completed.
+ * of its completion.
  */
 type Place = {
   mapId: MapId;
@@ -959,8 +916,7 @@ type Place = {
 /**
  * Whether no pick on the map `mapId` starts the action: one whose pair the map suppresses (D-120),
  * and „Dorzuć” where it suppresses lighting a campfire, since „Dorzuć” starts only over a burning
- * one and its end adds to the campfire there, one that burns no more included (D-69, D-71), so it
- * would light there what nothing else could.
+ * one (D-69, D-71) and would otherwise light there what nothing else could.
  */
 function neverPicked(acted: Action, mapId: MapId): boolean {
   return (
@@ -970,10 +926,9 @@ function neverPicked(acted: Action, mapId: MapId): boolean {
 }
 
 /**
- * The activity going on: started by the map run's minute, one a pick on its map can start, a move
- * heading for a neighbouring tile. A map run completed in the minute in which its activity ended
- * keeps that activity as it finished, so the character of such a move stands on the tile it headed
- * for (D-71, D-386).
+ * The activity going on: one a pick on its map can start. A map run completed in the minute in which
+ * its activity ended keeps that activity as it finished, so the character of a move stands on the
+ * tile it headed for (D-71, D-386).
  */
 function currentActivity(value: unknown, place: Place): CurrentActivity {
   const read = fields(value, [
@@ -1048,14 +1003,12 @@ function takesTurns(acted: Action): boolean {
 }
 
 /**
- * A character's action of a combat record: an action of combat or „Załóż”, with the mark of a refill,
- * which only an action that uses an item makes (D-457), the strike and „Ucisk”, the damage of an
- * action that deals none: „Załóż”, „Ucisk” and the spells of combat whose data give no damage,
- * „Podmuch” and „Zawierucha” (D-144), deal 0, and the mark of a broken weapon, which only a strike
- * makes (D-145). An action a branch opens was carried out by a character that bought the branch,
- * `skills` being the skills of the map run's character, and no action whose pair the map `mapId` of
- * the map run suppresses was carried out there (D-120). A turn of „Odskocz” deals damage above 0 only
- * where the map run's character bought a rank of „Kontra” (D-144); the amount is not compared with the ranks.
+ * A character's action of a combat record. An action a branch opens was carried out by a character
+ * that bought the branch, `skills` being the skills of the map run's character, and no action whose
+ * pair the map `mapId` suppresses was carried out there (D-120). The damage of an action that deals
+ * none is 0 (D-144); a turn of „Odskocz” deals damage above 0 only where the character bought a rank
+ * of „Kontra” (D-144), and the amount is not compared with the ranks. The mark of a refill belongs
+ * to an action that uses an item (D-457), the mark of a broken weapon to a strike (D-145).
  */
 function characterAction(
   value: unknown,
@@ -1130,9 +1083,8 @@ function exchange(
 }
 
 /**
- * Whether the character acted first in every turn of an encounter: a truth value, true only for a
- * character that bought „Rozbłysk”, `skills` being the skills of the map run's character as its map
- * lets them act (D-140, D-120).
+ * Whether the character acted first in every turn of an encounter: true only for a character that
+ * bought „Rozbłysk”, `skills` being its skills as its map lets them act (D-140, D-120).
  */
 function characterFirst(value: unknown, skills: CharacterSkills): boolean {
   const first = flag(value);
@@ -1141,11 +1093,10 @@ function characterFirst(value: unknown, skills: CharacterSkills): boolean {
 }
 
 /**
- * The turns of an encounter: a turn holds no action of the creature only where the character acted
- * first and its own action ended the encounter before the creature's response, beating the creature
- * or fleeing by „Podmuch” (D-140, D-146), so only as the last turn, of a result `creatureDefeated` or
- * `characterFled`, and with an action of the character; and a turn the creature lost stands only in an
- * encounter in which the character cast „Zawierucha”, which takes the creature's next turns (D-140).
+ * The turns of an encounter. A turn holds no action of the creature only where the character acted
+ * first and its own action ended the encounter, beating the creature or fleeing by „Podmuch”
+ * (D-140, D-146), so only as the last turn; a turn the creature lost stands only in an encounter in
+ * which the character cast „Zawierucha”, which takes the creature's next turns (D-140).
  */
 function exchanges(
   value: unknown,
@@ -1185,8 +1136,8 @@ const FLIGHTS = (Object.keys(ACTIONS) as Action["kind"][]).filter((kind) => {
 });
 
 /**
- * The outcome of an encounter on the map `mapId`: one of the closed list, and no flight where the map
- * suppresses every action that ends an encounter in flight (D-146, D-120).
+ * The outcome of an encounter on the map `mapId`: no flight where the map suppresses every action
+ * that ends an encounter in flight (D-146, D-120).
  */
 function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
   const outcome = oneOf(value, COMBAT_OUTCOMES);
@@ -1199,14 +1150,11 @@ function combatOutcome(value: unknown, mapId: MapId): CombatOutcome {
 }
 
 /**
- * The result of an encounter of a map run on the map `mapId`, with the gear, the backpack, their
- * pieces, the blows lost, the nature energy and the Otulina its turns left: a gear and its pieces as
- * any gear is read, a backpack and its pieces each within the height of the backpack of the character
- * with the `traits` of the map run's character and the gear the result holds (D-64), and agreeing with
- * its counts, blows below the limits of the data, the practice, the energy and the Otulina as a map
- * run's are read, turns of actions that character may carry out there, by its `skills`, the order of
- * the turns, the character first only with „Rozbłysk” (D-140), and nothing that only a skill the map
- * suppresses gives (D-120).
+ * The result of an encounter of a map run on the map `mapId`. Its gear, backpack, practice, energy
+ * and Otulina are read as a map run's are, the backpack within the height of the backpack of the
+ * character with the `traits` of the map run's character and the gear the result holds (D-64). Its
+ * turns are actions that character may carry out there by its `skills`, with the character first
+ * only with „Rozbłysk” (D-140), and nothing in it comes only from a skill the map suppresses (D-120).
  */
 function combatResult(
   value: unknown,
@@ -1276,9 +1224,9 @@ function lastCombat(
 }
 
 /**
- * Refuses the fires that only a skill the map `mapId` suppresses gives (D-120): a campfire that burns
- * where it suppresses lighting a campfire, which an unlit one may stand there without, and a burning
- * item where it suppresses lighting an item.
+ * Refuses the fires that only a skill the map `mapId` suppresses gives (D-120): a campfire that
+ * burns where it suppresses lighting a campfire, which an unlit one may stand there without, and a
+ * burning item where it suppresses lighting an item.
  */
 function agreeFiresWithMap(
   mapId: MapId,
@@ -1330,7 +1278,7 @@ function copy(value: unknown, records: Records): ProgramCopy {
 /**
  * What completion put in the chest: none before a completion, and at one the frozen bring plan's
  * entries in its order, each at most the count it plans (D-179, D-189). A manual run of a solved map
- * completes by the same rule: it brings its loot out as every other map run does (D-189).
+ * brings its loot out too (D-189).
  */
 function deposited(
   value: unknown,
@@ -1355,8 +1303,8 @@ function deposited(
 }
 
 /**
- * The generation a death that took everything gave: a number from 2 up, as such a death leaves, and
- * later deaths only raise it, so at most the character's current one.
+ * The generation a death that took everything gave: from 2 up, and at most the character's current
+ * one, since later deaths only raise it.
  */
 function lostGeneration(value: unknown, currentGeneration: number): number {
   const generation = integer(value, 2);
@@ -1372,9 +1320,8 @@ const SETTLEMENTS: {
 } = {
   resurrectionUsed: (value) => {
     const read = fields(value, ["kind", "usesSpent"]);
-    // From one, as the death spent one, up to the data's count: a count lowered later refuses only a
-    // save with more spent than the new count, the settlement of a death with fewer spent loading as
-    // it stands.
+    // Up to the data's count: a count lowered later refuses only a save with more spent than the new
+    // count, the settlement of a death with fewer spent loading as it stands.
     const usesSpent = integer(read.usesSpent, 1);
     if (usesSpent > BALANCE.resurrectionUses) refuse();
     return { kind: "resurrectionUsed", usesSpent };
@@ -1394,8 +1341,7 @@ const SETTLEMENTS: {
 
 /**
  * How a death was settled: none without a death, and at a death one of the closed list, so a death
- * unsettled does not load; a number of a death that took everything up to the current generation of
- * the map run's character.
+ * unsettled does not load.
  */
 function deathSettlement(
   value: unknown,
@@ -1422,8 +1368,8 @@ const COMPLETION_SETTLEMENTS: {
 
 /**
  * How the first completion of a map was settled: none on a run that has no such completion, and on
- * one that has it either none yet, which the next reading of the clock settles, or one of the closed
- * list.
+ * one that has it either none yet, which the next reading of the clock settles, or one of the
+ * closed list.
  */
 function completionSettlement(
   value: unknown,
@@ -1480,12 +1426,11 @@ const GAME_MAP_RUN_KEYS = [
 ] as const;
 
 /**
- * A `MapRun`, with what the simulation follows in it: its character in the team, with skills its
- * archetype allows and a backpack that holds, all its items together, no more than its height (D-64),
- * every place on its tiles, one campfire a tile, an attack going on only with no activity and before
- * an end, an activity going on until it ends, and an end in its own game minute.
- * It holds nothing that only the actions or the branches of a skill its map suppresses give there
- * (D-120), while its character keeps the skills of its start, those suppressed included.
+ * A `MapRun` with what the simulation follows in it: its character in the team with skills its
+ * archetype allows, a backpack no higher than its height (D-64), one campfire a tile, an attack
+ * going on only with no activity and before an end, and an end in its own game minute. It holds
+ * nothing that only a skill its map suppresses gives there (D-120), while its character keeps the
+ * skills of its start, those suppressed included.
  */
 function plainMapRun(
   read: Record<(typeof MAP_RUN_KEYS)[number], unknown>,
@@ -1624,11 +1569,10 @@ function plainMapRun(
 }
 
 /**
- * What a manual map run keeps for its end: the longest streak, from the streak going on up to the
- * game minute; a count of game minutes for each kind of the closed list and for no other, summing to
- * the game minute, none counted to an action the run's map suppresses (D-120); and the items the
- * character entered with, read as a trip list is, in the order of the data's items and no more pieces
- * together than the height of the backpack of the run's character (D-64).
+ * What a manual map run keeps for its end: the longest streak, up to the game minute; a count of
+ * game minutes for each kind of the closed list, summing to the game minute and none counted to an
+ * action the map suppresses (D-120); and the items the character entered with, read as a trip list
+ * is and within the height of the character's backpack (D-64).
  */
 function record(
   read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,
@@ -1664,14 +1608,13 @@ function record(
 }
 
 /**
- * The manual map run: a `MapRun`, and a deposit only at a completion, out of the frozen bring plan.
- * Its marks say whether the map was solved and whether its character had completed it when the run
- * started: a run that has not completed holds each mark exactly when the solved maps, or the maps its
- * character completed, hold its map, which one manual map run at a time keeps true (D-55); a run that
- * completed has its map among both, whatever its marks. A character completes only a map the game
- * solves, so the character's mark stands only beside the other. A death is
- * settled, so no load settles one; the first completion of a map is settled or not yet, and the next
- * reading of the clock settles one that is not (D-386).
+ * The manual map run: a `MapRun`, and a deposit only at a completion. A run that has not completed
+ * holds each mark, whether the map was solved and whether its character had completed it, exactly
+ * when the solved maps, or the maps its character completed, hold its map, which one manual map run
+ * at a time keeps true (D-55); a run that completed has its map among both, whatever its marks. A
+ * character completes only a map the game solves, so the character's mark stands only beside the
+ * other. A death is settled, so no load settles one; the first completion of a map is settled or
+ * not yet, and the next reading of the clock settles one that is not (D-386).
  */
 function mapRun(value: unknown, records: Records): GameMapRun {
   const read = fields(value, GAME_MAP_RUN_KEYS);
@@ -1724,11 +1667,9 @@ function characterKey(
 }
 
 /**
- * The earning loop of `characterId`: its program by the program check, and a `MapRun` that is that
- * character's, goes on (D-241) and stands on a map the character has completed (D-490), since no earning
- * loop's map run adds to those. Completions stand below the number of the map run going on, and the map runs completed
- * in a row with no death between them are whole numbers from 0, not above the loop record, which is not
- * above the completions. All its map runs stand on one map, so the practice it gathered holds none in a
+ * The earning loop of `characterId`: its program by the program check, and a `MapRun` of that
+ * character that stands on a map it has completed (D-241, D-490), since no earning loop's map run
+ * adds to those. All its map runs stand on one map, so the practice it gathered holds none in a
  * skill that map suppresses (D-120).
  */
 function earningLoop(
@@ -1880,9 +1821,8 @@ const GAME_KEYS = [
 ] as const;
 
 /**
- * The hints of the tutorial of a game (D-482): those counted as shown, identifiers of the data's
- * hints, each at most once, in the order they were counted, and whether the player has brought the
- * hints back.
+ * The hints of the tutorial of a game (D-482): those counted as shown, each at most once, and
+ * whether the player has brought the hints back.
  */
 function hints(value: unknown): GameState["hints"] {
   const read = fields(value, ["shown", "restored"]);
@@ -1890,11 +1830,9 @@ function hints(value: unknown): GameState["hints"] {
 }
 
 /**
- * The game state of a document, every key read and checked. The counts stand beside the rules of
- * the copy during a map run and beside the rules of the program they name after „Zakończ”, and are
- * none otherwise; without a map run nothing is paused, held as a discovery or carried. The save time
- * is a safe integer of any sign, as the moment the next use returns is: every document is stamped, and a device
- * clock set before 1970 is the player's own, so a save the game wrote is never refused for it. The
+ * The game state of a document, every key read and checked. The save time is a safe integer of any
+ * sign, as the moment the next use returns is: every document is stamped, and a device clock set
+ * before 1970 is the player's own, so a save the game wrote is never refused for it. The
  * Understanding holds at least what a new game's holds (D-118): a document whose Understanding lacks
  * the condition „Zawsze” or the action „Eksploruj” is of a shape the game does not admit.
  */
@@ -2057,13 +1995,11 @@ function savedDocument(value: unknown): Record<"version" | "game", unknown> {
 
 /**
  * The game state of a saved document, the `save` the server hands back with its revision or a
- * document kept in page memory, or the reason it gives none, in this order: no object with a whole `version` is `shape`;
- * another version than the current one is `version`; a readable team naming an archetype the data
- * lacks is `archetype`; anything else the game state's types, closed lists and data do not admit
- * is `shape`. A map run that goes on comes back paused at its game minute, pace and carried real
- * time, and one that ended as it ended; no real time enters the load. No value a document can hold
- * makes it throw; an error of this code is no refusal and leaves it as the error it is (D-213). It
- * changes nothing passed to it and shares nothing with it.
+ * document kept in page memory, or the reason it gives none, in the order `version`, `archetype`,
+ * `shape` (D-213). A map run that goes on comes back paused, and one that ended as it ended; no real
+ * time enters the load. No value a document can hold makes it throw, while an error of this code is
+ * no refusal and leaves as the error it is. It changes nothing passed to it and shares nothing with
+ * it.
  */
 export function loadSavedGame(value: unknown): LoadedGame {
   const version = versionOf(value);
