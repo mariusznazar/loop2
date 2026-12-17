@@ -2,10 +2,10 @@
  * The header of the screen of a map run in React (D-311, D-280, D-130, D-132, D-62, D-188, D-122,
  * D-44, D-46, D-133, D-274, D-368): the character's name as the link „← {imię postaci}” to its screen
  * Postać, the map's name and after them the clock, the bar of
- * the solving condition, „Pauza” or „Wznów”, the five pace buttons, after the end of the map run
- * „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in this order.
- * „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of a dense
- * place, the pace buttons in their own size.
+ * the solving condition, „Pauza” or „Wznów” with its sign before it, the switch of the pace, after the end
+ * of the map run „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in
+ * this order. „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
+ * a dense place, the pace buttons of the switch in their own size.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
@@ -20,6 +20,7 @@ import { solvingRequirements } from "../sim/run.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { screenAddress } from "./screen-address.js";
 import {
   clockText,
@@ -29,6 +30,20 @@ import {
   type StatusRowControls,
 } from "./status-row.js";
 import { tripWarning } from "./trip-lines.js";
+
+/**
+ * The signs before the word of the main button, as text like „✕”, „↑” and „↓” (D-311). „▶” is followed
+ * by U+FE0E, the selector of the text look, so that a phone's browser does not draw it as a coloured
+ * emoji.
+ */
+const PAUSE_SIGN = "\u275a\u275a";
+const RESUME_SIGN = "\u25b6\ufe0e";
+
+/** The five buttons of the switch of the pace, in the order of the data (D-130). */
+const PACE_OPTIONS = BALANCE.paces.map((pace) => ({
+  value: pace,
+  text: `${pace}×`,
+}));
 
 /** What the header's buttons ask for: the status row's, and the opening of the end-of-run window. */
 export type RunHeaderControls = StatusRowControls & {
@@ -58,7 +73,7 @@ export type RunHeaderProps = {
  * nothing of the character's action (that is „Teraz”'s, D-334), the bar of the solving condition
  * and the buttons. After the end of the map run, in death or a completion, the clock stands at the
  * game minute of the end in the role `text`, the bar stands too, at the stopped minute and with
- * the streak as it stands then (D-133, D-135), „Pauza” and the pace buttons are not drawn, and
+ * the streak as it stands then (D-133, D-135), „Pauza” and the switch of the pace are not drawn, and
  * „Restart” and „Zakończ” stay; „Koniec przejścia” stands before „Restart” while the window of the
  * end is closed, and while it stands the header is `hidden`, so that the window covers the screen
  * (D-311, D-368).
@@ -125,23 +140,21 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
       )}
       {pause === null ? null : (
         <ReactButton
-          text={pause}
+          text={`${state.paused ? RESUME_SIGN : PAUSE_SIGN} ${pause}`}
+          label={pause}
           kind="main"
           variant="dense"
           onClick={() => controls.togglePause()}
         />
       )}
-      {pause === null
-        ? null
-        : BALANCE.paces.map((pace) => (
-            <ReactButton
-              key={pace}
-              text={`${pace}×`}
-              variant="pace"
-              selected={pace === state.pace}
-              onClick={() => controls.setPace(pace)}
-            />
-          ))}
+      {pause === null ? null : (
+        <ReactJoinedSwitch
+          label="Tempo"
+          options={PACE_OPTIONS}
+          value={state.pace}
+          onChoose={(pace) => controls.setPace(pace)}
+        />
+      )}
       {ended && !windowOpen ? (
         <ReactButton
           text="Koniec przejścia"
