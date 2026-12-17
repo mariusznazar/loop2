@@ -214,7 +214,7 @@ test("at rest the pull is a plain enabled button, among the list's acts, and a p
 
 // Catches a waiting button that stays pressable, keeps its resting text or hands the page a second pull.
 test("while the pull waits the button reads „Wciąganie…”, is disabled and busy, and a press hands nothing", async () => {
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`, and the fields of the form whose button waits are disabled"
+  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`"
   // decision: D-514 "The button „Wyślij ponownie” reads „Wysyłanie…” while it waits, and the button „Wciągnij programy z poprzedniego zapisu” reads „Wciąganie…” while its pull waits (D-401)"
   await withPage(async (page) => {
     const { calls } = await mount(

@@ -743,7 +743,7 @@ test("a manual run of a map another character completed shows the plain line of 
   });
 });
 
-// Catches an icon of the drawing that does not stand in `text-strong` (D-40, D-43) — it would take
+// Catches an icon of the drawing that does not stand in `text-strong` (D-512, D-43) — it would take
 // the `text` of the panel around the drawing — and a stock of 0 that does not dim it by `depleted`
 // (D-41). The values are those of the stylesheet's rules, read as the tokens they name.
 test("the icons of the drawing take the colour text-strong, the icon of a stock of 0 dimmed by depleted", async () => {
