@@ -501,7 +501,7 @@ In `src/browser/tokens.css`, each of `text-strong`, `text`, `text-secondary`, `t
 
 - **Method:** test
 - **Rests on:** wcag-text-contrast · wcag-non-text-contrast · wcag-contrast-ratio
-- **Derives from:** D-39 · D-40 · D-41 · D-42 · D-499 · D-325
+- **Derives from:** D-39 · D-40 · D-41 · D-42 · D-499 · D-325 · D-509
 - **Part:** browser-view
 - **Violated:** no
 
