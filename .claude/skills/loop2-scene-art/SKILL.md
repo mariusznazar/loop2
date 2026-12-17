@@ -16,7 +16,7 @@ stands on), D-317 (how long effects last, and that the scene shows no flash of i
 (the scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the human judges the colour of
 an effect against its prop and whether another element covers it, and no threshold decides) and the
-section "The scene of a map run" of `guidelines/styleguide-browser-view.md`.
+section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
 
 The options of a script stand in the comment at its head. A file that is no sound PNG (or, for the
 frames of `loop2-play` that `flashes.mjs` and `contrast.mjs` read, no baseline JPEG) ends a script with `error: <file>: <what is wrong>` and
@@ -135,8 +135,8 @@ into a decision, a test or a rule of style.
    before you count.
 
 3. **Whether the effect is covered by another element of the scene.** Lay the effect and every
-   element that may cover it over the forest, in the order the section "The scene of a map run" of
-   the style guide gives the layers, the last `--put` on top, and look at the preview:
+   element that may cover it over the forest, in the order of the layers of the scene that the section
+   "The screen of a map run" of the style guide gives, the last `--put` on top, and look at the preview:
 
    ```sh
    node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put assets/sprites/mage-idle.png@<x>,<y>#0/64
