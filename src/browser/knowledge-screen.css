@@ -58,12 +58,11 @@
 }
 
 /*
- * The things of a group stand in columns, as many as the width of the area holds and at least two
- * (styleguide rule "The screen Wiedza"): a column is at least 12em wide, a width in which an icon and a
- * name such as „Wytwórz — ognisko” stand on one line, but at most half the area less the gap, so the
- * narrowest area still holds two. The things run along a row and then down, so the newest thing
- * stands last. A longer name breaks between its words in its column. The widths are layout
- * dimensions (D-43).
+ * The things of a group stand in columns, as many as the width of the area holds and at least two:
+ * a column is at least 12em wide, a width in which an icon and a name such as „Wytwórz — ognisko”
+ * stand on one line, but at most half the area less the gap, so the narrowest area still holds two.
+ * The things run along a row and then down, so the newest thing stands last. A longer name breaks
+ * between its words in its column. The widths are layout dimensions (D-43).
  */
 .knowledge-things {
   display: grid;
@@ -83,7 +82,7 @@
 }
 
 /*
- * The words of a thing beside its icon (D-416, D-487; styleguide rule "The screen Wiedza"): the name in
+ * The words of a thing beside its icon (D-416, D-487): the name in
  * `text`, under it always its description in `text-secondary`, as the description of a branch on the
  * right, and under the description of an item and of the campfire the lines of where it comes from and
  * of its base values in `text-secondary` in the size of a detail, as the details of a row of „Co tu

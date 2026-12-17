@@ -352,7 +352,7 @@ test("the words after a death of cold show the streak at zero", () => {
   );
 });
 
-// D-39, D-40: the fill is as long as the share of the count in the number required, never more
+// D-133: the fill is as long as the share of the count in the number required, never more
 // than whole. Catches a share that exceeds 1, one that is a percentage and one that is inverted.
 test("the share of a requirement is the count over the number required, never above 1", () => {
   const share = (mapId, counts, index = 0) =>

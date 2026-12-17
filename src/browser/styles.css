@@ -427,7 +427,7 @@ header .failure-line {
 
 /*
  * The destructive button: „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten
- * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-44). Its text in `danger` at rest and
+ * program”, „Zatrzymaj”, „Usuń warunek” and „Usuń nawias” (D-507, D-44). Its text in `danger` at rest and
  * its frame in the colour of that text (D-279), in every layout, so a player of a phone sees it
  * before a tap; under the pointer it adds only the background `highlight` from the rule below, and
  * disabled it looks as every disabled button does, which the disabled rules below draw (D-39). The
@@ -440,7 +440,7 @@ header .failure-line {
 
 /*
  * The button in `positive`: „Odbierz” in the report on earning loops, which pays the practice
- * waiting (D-44, D-39). The plain button with its text in `positive` at rest and under the
+ * waiting (D-44, D-246). The plain button with its text in `positive` at rest and under the
  * pointer, which adds only the background `highlight` from the rule below; disabled, it looks as
  * every disabled button does, which the disabled rule below draws.
  */
@@ -919,7 +919,7 @@ a.button {
 }
 
 /*
- * The dashed button (D-44): the closed „+ nowa postać” that ends the cards of the team on Siedziba, as the
+ * The dashed button (D-44, D-502): the closed „+ nowa postać” that ends the cards of the team on Siedziba, as the
  * dashed tile that ends the tiles of loop's team. Its frame is the plain button's, in `control-border`,
  * drawn dashed by the keyword, with no value of its own, and its text stands in the middle of the box
  * the screen gives it; at rest, under the pointer — the background `highlight` from the rule above,
@@ -1629,7 +1629,7 @@ a.button {
 
 /*
  * An icon of the drawing is a mask in `text-strong`, as the icon over the mage's head is: no text
- * stands beside it (D-40, D-43). It fills the square the foreign object of the drawing gives it.
+ * stands beside it (D-512, D-43). It fills the square the foreign object of the drawing gives it.
  */
 .terrain-drawing .icon {
   color: var(--text-strong);
@@ -1831,7 +1831,7 @@ a.button {
 }
 
 /*
- * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
+ * The frame of a hint of the tutorial (D-482; its accent frame D-40 and D-499, its shared control D-44; styleguide rule "Hints of the tutorial"): the stack of
  * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
  * block on `panel` laid over the screen as a layer, with its frame in `accent`, its corners of `--radius-block`,
  * its text in `text` and its „✕” at the right end of its first line, and no shadow outside a step that dims the

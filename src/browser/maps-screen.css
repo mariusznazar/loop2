@@ -7,9 +7,11 @@
  */
 
 /*
- * The screen Mapy (D-325, D-331, D-327, D-329; styleguide rule "The screen Mapy"): one column, in every layout
- * and window; the shared rule of the screens (styles.css, `.screen`) gives one column too, and the two columns of
- * the screens that stand in two areas are those screens' own. Under `#/mapy`
+ * The screen Mapy (D-325, D-331, D-327, D-329): one column, in every layout and window (D-282; the phone layout
+ * stands the areas of a screen one under the other, styleguide rule "Two layouts and one threshold between them");
+ * the shared rule of the screens (styles.css, `.screen`) gives one column too, and the two columns of the screens
+ * that stand in two areas are those screens' own (styleguide rule "A stylesheet of its own for each screen and each
+ * shared part"). Under `#/mapy`
  * the catalog stands on the page with no card round it (a region has its heading and its strip in a thin frame
  * of its own, and the lists have their headings, D-499); under `#/mapy/{map}` the link „← Mapy” stands over
  * the page of the map, whose parts are cards of the stack (styles.css, `.card-stack`). The headings of the
@@ -269,7 +271,9 @@
 }
 
 /*
- * The page of a map (D-327, D-328; styleguide rule "The screen Mapy"). At its top the picture of the region,
+ * The page of a map (D-327, D-328; styleguide rule "The screen Mapy" for the picture of the region, the rule
+ * "A stylesheet of its own for each screen and each shared part" for its two columns, and the rule "Section headings,
+ * group headings and cards" for the name of the map at 24 px). At its top the picture of the region,
  * its size written into its style at twice its pixels (D-272, D-389), repeated sideways, centred in height and
  * cut off by the area, with the labels on its lower edge: the name of the map at the size of the title of a
  * screen, 24 px in both layouts, the tag of its state in its own colour beside it and the name of the region
@@ -623,7 +627,8 @@
   color: var(--text-label);
 }
 
-/* Hint 1 of the tutorial (D-482; styleguide rule "Hints of the tutorial"): its place sits in the block of the list
+/* Hint 1 of the tutorial (D-482; the frame of a hint is the shared control of styleguide rule "States of shared controls",
+ * and the styleguide no longer writes out this place, which the stylesheet holds): its place sits in the block of the list
  * „Program”, takes no height there, and the frame lies down from the list's top edge over the list, „Wejdzie: …”
  * and the warning of a clipped plan, so the tiles and the heading of the card above it and the main button below
  * stay uncovered. The place is out of the flow of the block, as a frame in a stack is (styles.css `.hint-place`). */
@@ -772,9 +777,10 @@
 }
 
 /*
- * The bar of the phone (D-329, D-499; styleguide rule "The screen Mapy", paragraph "Pasek telefonu"): a block on
- * `panel` with its text in `text` and a thin line in `accent` over it, which is the line of a block over the
- * screen, no line at a text (D-499). The computer layout draws no bar: the block of `@media` below shows it.
+ * The bar of the phone (D-329, D-499; styleguide rule "The screen Mapy", its bullets on the bar of the phone): a block
+ * on `panel` with its text in `text` and a thin line in `accent` over it, which is the line of a block over the
+ * screen, no line at a text (D-499; styleguide rule "A line at a text takes the colour of that text", and the role
+ * `accent`). The computer layout draws no bar: the block of `@media` below shows it.
  * The name of the picked character stands in `text-strong` over the name of its program in `text-secondary`
  * at the size of a detail, each breaking in its row, with no cutting, so a long name wraps and the bar grows;
  * „Wejdź →” of the main look stands at the right at the height of a plain button.
@@ -945,7 +951,7 @@
   font-size: var(--font-size-label);
 }
 
-/* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-39). */
+/* The bar of the solved share of the region: the fill in `positive` on a track in `highlight`, in both layouts (D-331). */
 .region-bar {
   flex: none;
   width: var(--region-bar-width);

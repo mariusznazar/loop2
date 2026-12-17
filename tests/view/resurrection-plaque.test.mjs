@@ -24,7 +24,7 @@ function ruleOf(selector) {
 // Catches the explanation in another role than text-secondary or at another size than a detail, the
 // sentence of what a death takes not in danger, and the rules left out of the part's own stylesheet.
 test("the explanation of the plaque is text-secondary at the size of a detail, its sentence of what a death takes in danger, in the stylesheet of the plaque", () => {
-  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and the lines of a bracket of a condition, and `text-disabled` that this cannot be used now"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and `text-disabled` that this cannot be used now"
   assert.match(ruleOf(".resurrection-explanation"), /margin: 0/);
   assert.match(
     ruleOf(".resurrection-explanation"),

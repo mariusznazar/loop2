@@ -251,7 +251,7 @@ type CardFormProps = {
   /** The heading of a state without the switch (D-259). */
   heading?: string;
   submitText: string;
-  /** The text of the submit button while the form waits for the server (D-44). */
+  /** The text of the submit button while the form waits for the server (D-514). */
   waitingText: string;
   /** The sentence of a refusal or a lost connection, under the form. */
   warning: string | null;

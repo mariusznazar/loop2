@@ -117,7 +117,8 @@ function closeOver(target: Element): HTMLElement | null {
 /**
  * Gives the focus to `target`, or, where a frame of a hint lies over it and holds it out of reach, to
  * the „✕” of that frame, since a control out of reach takes no focus and the focus would fall to the
- * page (styleguide rules „Hints of the tutorial” and „Focus does not fall to the page”). Called after
+ * page (styleguide rule „Focus does not fall to the page”, and D-482 for the „✕” of a hint, which stays in
+ * reach). Called after
  * the stack has read the boxes of the drawing that put `target` where it stands.
  */
 export function focusClearOfHints(target: HTMLElement): void {

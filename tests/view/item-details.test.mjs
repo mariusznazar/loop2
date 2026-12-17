@@ -99,7 +99,7 @@ test("the name stands in text-strong at the size of a name, the count in the che
 // Catches the names of the pairs and their values swapped in their roles, the name in text where it is a
 // field's name, and the value in text-label.
 test("the pairs take the name in text-label and the value in text", () => {
-  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and the lines of a bracket of a condition, and `text-disabled` that this cannot be used now"
+  // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first, `text` content to read, `text-secondary` a description, explanation or note, `text-label` the name of a field, a date, or a word joining conditions, or a condition to an action, „i”, „lub” or „→”, and `text-disabled` that this cannot be used now"
   assert.match(ruleOf(".item-details-facts dt"), /color: var\(--text-label\)/);
   assert.match(ruleOf(".item-details-facts dd"), /color: var\(--text\)/);
 });

@@ -225,7 +225,7 @@ test("a piece in the gear is not in the numbers of the bar", async () => {
   );
 });
 
-// D-40, D-133: the fill is as long as the share of the count in the number required, never more
+// D-133: the fill is as long as the share of the count in the number required, never more
 // than whole.
 test("the fill of the bar of the pieces is as long as the share of the pieces in the number required, and whole above it", async () => {
   await onMapAsking("forest", STREAK_AND_STONES, () =>
@@ -245,7 +245,7 @@ test("the fill of the bar of the pieces is as long as the share of the pieces in
   );
 });
 
-// D-40, D-39, D-133: through the real stylesheet. Met, the requirement of pieces has its name,
+// D-133: through the real stylesheet. Met, the requirement of pieces has its name,
 // numbers and fill in `positive` while the streak beside it, unmet, stays in `text`; unmet, it is as
 // the streak is. Catches the role set for the streak alone and one set for the pieces never.
 test("a requirement of pieces not met stands in text on a track in highlight, a met one in positive, the streak beside it as its own count has it", async () => {

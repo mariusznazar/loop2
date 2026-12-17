@@ -593,7 +593,7 @@ function RunHead({
               buttonRef={renameButton}
               onClick={onRename}
             />
-            {/* „Usuń” deletes the program: a destructive button (D-44). */}
+            {/* „Usuń” deletes the program: a destructive button (D-507). */}
             <ReactButton
               text="Usuń"
               kind="destructive"

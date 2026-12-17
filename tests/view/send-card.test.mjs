@@ -298,7 +298,7 @@ test("where no character takes a pick the card holds no list and no lines, the t
 // the line, and a picture drawn from a file the data do not give the archetype.
 test("the card holds a tile for each character in the order of creation: its picture, its name, its line of where it is and its resurrection with no dot, and the round mark of the pick", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick"
-  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-39)."
+  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-447)."
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
   // decision: D-217 "The tile of a character in the card „Wyślij na wyprawę” of the page of a map (D-329) shows, from the character's creation, „wskrzeszenia {u} z {c}” after its state, as „W obozie · wskrzeszenia 3 z 3”, in `text-secondary` while a use is left and in `danger` at zero uses."
   await withPage(async (page) => {
@@ -421,7 +421,7 @@ test("a tile that takes no pick stands dimmed by its roles with its picture dark
 // dot before the line of a tile that takes no pick.
 test("a tile that takes no pick says where its character is: „Pętla: Las”, „Przejście: Las” and „Przejście: Las · postać zginęła”, then „ · wskrzeszenia 3 z 3”, with no dot", async () => {
   // decision: D-505 "Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop: „Przejście: {mapa}” while the manual map run of its character goes on or waits in a pause, „Przejście: {mapa} · postać zginęła” or „Przejście: {mapa} · mapa rozwiązana” once that map run has ended and waits for „Restart” or „Zakończ”,"
-  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-39)."
+  // decision: D-329 "The line of a tile, with the words of D-447 a tile that takes no pick shows (D-505), is no line of what the character does (D-447), so no dot „●” stands before it (D-447)."
   await withPage(async (page) => {
     const base = solved(teamOf("Ala", "Bob"));
     const { screen } = await mount(page, propsOf(looping(base, 1), "forest"));
@@ -2543,9 +2543,10 @@ test("a screen taken down while „Puść w pętlę” judges never asks the pag
   });
 });
 
-// D-243 and the styleguide's rule „The screen Mapy”: the sentence over „Puść mimo to” is warning and the
-// button keeps the look of the action of a section. jsdom resolves no custom property, so the case reads the
-// token each rule lands on. Catches a sentence in text-secondary and a button of another look.
+// D-243 (the sentence over „Puść mimo to” is warning) and the styleguide's rule „Main button, secondary
+// action and tab” (the button keeps the look of the action of a section). jsdom resolves no custom
+// property, so the case reads the token each rule lands on. Catches a sentence in text-secondary and a
+// button of another look.
 test("the sentence over „Puść mimo to” takes the role warning from the stylesheet, and the button keeps the look of the action of a section", async () => {
   // decision: D-243 "Otherwise the new result stands in the card in place of the one that stood there, „Na {k} z 12 ziaren program mapy nie rozwiązuje.” stands above the button in `warning`, the button reads „Puść mimo to”, and a second click starts the earning loop."
   await withPage(async (page) => {

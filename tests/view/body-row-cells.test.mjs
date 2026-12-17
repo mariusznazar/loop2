@@ -171,7 +171,7 @@ test("only the number below its threshold stands in danger, health below 35 incl
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered"
   // decision: D-337 "The body row holds each of its values in a cell of its own"
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red"
-  // decision: D-39 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included"
+  // decision: D-509 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included"
   await withPage(async ({ document, window }) => {
     const base = sent();
     const character = {
@@ -273,8 +273,8 @@ test("only the number below its threshold stands in danger, health below 35 incl
 test("each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; all four are buttons", async () => {
   // decision: D-337 "Each of the four values — temperature, satiety, health and nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar, while the backpack stays a line with no bar"
   // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
-  // decision: D-44 "The health cell is of that kind too (D-337)."
-  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337)"
+  // decision: D-509 "The cells of temperature, satiety, health and nature energy are buttons of the kind of a cell of the body row (D-44)."
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row"
   // decision: D-178 "Its cell stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the number at its right, under them a white bar"
   // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values"
   await withPage(async ({ document }) => {
@@ -316,8 +316,9 @@ test("each cell holds its name and number on one line, the bar or the scale unde
 // 100, from the game's data: 82 → 0.82, 40 → 0.4, 90 → 0.9, then 12 → 0.12, 30 → 0.3 and 0 → 0.
 test("the bars of satiety, health and nature energy fill to the share of their value in the colour of the value, on a track in highlight, also below a threshold", async () => {
   // decision: D-337 "The bar of satiety is empty at 0 and full at 100, that of health full at the starting health and that of nature energy full at its cap, both from the game's data, each of them empty at 0"
-  // decision: D-39 "`positive` also stands as the fill of the bar of health in the body row (D-337), on a track in `highlight`, with a contrast ratio of at least 3:1 against it at full opacity, and `warning` stands in no bar of the body row either: the orange fill of the bar of satiety takes the role `satiety-fill`"
-  // decision: D-40 "The bars of satiety, health and nature energy in the body row (D-337) have their track in `highlight`, as the bar of a requirement in the header has, and the fill of the bar of nature energy stands in `text-strong`, white, though it is no text"
+  // decision: D-39 "`positive` also stands as a fill of the bar of the button of a cell of the body row (D-44), on a track in `highlight`, with a contrast ratio of at least 3:1 against it at full opacity, and `warning` stands in no such bar"
+  // decision: D-40 "The bar of the button of a cell of the body row (D-44) has its track in `highlight`, and its fill in `text-strong` stands white, though it is no text"
+  // decision: D-509 "The fill of the bar of health stands in `positive`, that of satiety in `satiety-fill` and that of nature energy in `text-strong`"
   await withPage(async ({ document, window }) => {
     const base = sent();
     const fills = (container) =>
@@ -378,8 +379,8 @@ test("the bars of satiety, health and nature energy fill to the share of their v
 // marker's that is not the one the marker stands in.
 test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker at the temperature now and the zone it stands in named", async () => {
   // decision: D-337 "Temperature stands on a linear scale from 30 °C at its left end to 41 °C at its right, whose track is three zones — chill from 30 to 35 °C, safe from 35 to 39 °C, with 37.0 °C inside it, and overheating from 39 to 41 °C, drawn though the game knows no overheating — and on which a short upright marker the height of the bar stands at the temperature now, at the left end below 30 °C"
-  // decision: D-40 "On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`"
-  // decision: D-39 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included, and as the zone of overheating on the scale of temperature"
+  // decision: D-509 "On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`"
+  // decision: D-509 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included, and as the zone of overheating on the scale of temperature"
   await withPage(async ({ document, window }) => {
     const base = sent();
     const scaleOf = (container) =>
@@ -407,7 +408,7 @@ test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker a
     assert.equal(overheating, 1);
     // The marker: a light core between two dark sides, so that it tells from a gap between two zones,
     // which shows the dark `panel`; a marker dark through looks like one more gap.
-    // decision: D-40 "On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`"
+    // decision: D-509 "On the scale of temperature the chill zone stands in the role `chill-zone`, which means that the body is chilled at that temperature, the safe zone in the role `safe-zone`, a neutral grey, which means that the body is safe at that temperature, and the marker of the temperature now in the role `scale-marker`, dark, which means where the value stands on its scale, on both sides of a light core in `text-strong`"
     const marker = scaleOf(container).querySelector(".body-scale-marker");
     const markerStyle = window.getComputedStyle(marker);
     assert.deepEqual(
@@ -465,7 +466,7 @@ test("temperature stands on a scale of three zones, 5 : 4 : 2, with the marker a
 // colder than the body; and a frame of another cell taking either colour.
 test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body", async () => {
   // decision: D-337 "The frame of the button of the temperature cell says what acts on the character: amber while something burns on the character's tile or Otulina lasts, also at 37.0 °C, bluish while nothing warms the character and its map is colder than its body"
-  // decision: D-39 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` (D-40) while nothing warms the character and its map is colder than its body"
+  // decision: D-509 "The frame of the button of the temperature cell takes the role `warming-frame`, amber, which means that something warms the character, while something burns on the character's tile or Otulina lasts, and the role `chill-zone` while nothing warms the character and its map is colder than its body"
   await withPage(async ({ document }) => {
     const base = sent();
     assert.equal(base.run.body.temperature, 37, "precondition: 37,0 °C");

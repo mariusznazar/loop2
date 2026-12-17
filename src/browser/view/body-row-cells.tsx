@@ -1,5 +1,5 @@
 /**
- * The body row of the screen of a map run (D-337, D-311, D-178, D-39, D-40, D-44): the four values of
+ * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the four values of
  * the body, each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
  * satiety — and the line of the backpack under them. Each cell is the shared button of a cell. The
@@ -97,7 +97,7 @@ function watchCancel(over: () => void) {
   };
 }
 
-/** The role of the fill of each value that stands on a bar: the colour of the value (D-39, D-40). */
+/** The role of the fill of each value that stands on a bar: the colour of the value (D-509). */
 const FILL_ROLES: Record<Exclude<BodyCellId, "temperature">, CellFillRole> = {
   satiety: "satiety-fill",
   health: "positive",
@@ -105,7 +105,7 @@ const FILL_ROLES: Record<Exclude<BodyCellId, "temperature">, CellFillRole> = {
 };
 
 /**
- * The scale of temperature (D-337, D-40): its three zones, each as wide as its share of the scale,
+ * The scale of temperature (D-337, D-509): its three zones, each as wide as its share of the scale,
  * and the marker at the temperature now, `--share` of the way from the left end. The zone the marker
  * stands in is named `holds-marker`, for the alarm that goes with the marker.
  */
@@ -142,7 +142,7 @@ function cellBar(id: BodyCellId, meter: BodyMeter): CellBar {
 /**
  * The parts of a cell as the shared control draws them, with its states as marks for run-screen.css:
  * `alarm` for a value below its threshold, `note-danger` for „marznie” and „głoduje”, and
- * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-337, D-39).
+ * `frame-warming` or `frame-cooling` for the frame of the temperature cell (D-337, D-509).
  */
 function cellParts(cell: BodyRowCell): CellParts {
   const marks = [

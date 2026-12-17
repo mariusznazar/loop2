@@ -537,7 +537,7 @@ test("„Usuń” of the window deletes its rule at once and closes it, the focu
 // reads „✕” like the button that closes the window, or drops the focus on the page.
 test("„Usuń z regułami” of the window of a group deletes it with its rules at once, the focus going to the header now in its place, else to „+ dodaj grupę”", async () => {
   // decision: D-296 "In the computer layout the group's „✕” stands in its header, and in the phone layout the button that deletes the group stands in the window of the group and reads „Usuń z regułami”."
-  // decision: D-44 "„Usuń z regułami”, which deletes a rule group with its rules from the window of the group in the phone layout (D-296), is a destructive button as well."
+  // decision: D-507 "„Usuń z regułami”, which deletes a rule group with its rules from the window of the group in the phone layout (D-296), is a destructive button as well."
   // decision: D-303 "A program rule and a rule group are deleted at once, at the click, with no question."
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWith(), "programs");

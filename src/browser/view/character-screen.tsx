@@ -3,7 +3,7 @@
  * top the link „← Siedziba” to Siedziba, and under it across the content the header card of the character
  * (D-446): its picture (`character-portrait.tsx`), the name as the title of the screen, one line with the
  * generation from 2 up, the archetype's icon and name and, after the dot „●”, what the character does
- * (D-447, D-39), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
+ * (D-447), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
  * camp, „Zatrzymaj” in an earning loop, none in a manual map run. Under the card stand the bar of tabs
  * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
@@ -98,7 +98,7 @@ type HeaderProps = {
  * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
  * at the camp, „Zatrzymaj” in an earning loop, none in a manual map run; under the facts, across the
  * card, in the phone layout. The dot stands in `positive` while the character is away from the camp
- * (D-39), and hides from a reader of the screen, since the line names the state.
+ * (D-447), and hides from a reader of the screen, since the line names the state.
  *
  * Once „Zatrzymaj” takes its button away, the focus moves on to „Wybierz mapę →”, which stands in its
  * place; a refused stop leaves the button, and its focus, where they stand (styleguide, "Focus does not

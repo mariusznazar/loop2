@@ -1,5 +1,5 @@
 /**
- * The content of the tab „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-40): the trees the
+ * The content of the tab „Umiejętności” of the screen Postać (D-199, D-200, D-287, D-513): the trees the
  * player knows that the character's archetype grows, in the order of the data, each a row in columns — the
  * collapser, the name with „+{n} pkt czeka w pętli” after it where the practice waiting in the earning
  * loop gives new points, „poziom {p}”, the bar of practice, „{wprawa} / {próg}” or „najwyższy”, and

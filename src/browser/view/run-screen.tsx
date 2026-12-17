@@ -131,7 +131,7 @@ export type RunScreenPanel = Pick<
  * The hints of `standing` that the screen of a map run draws, by the stack each lies in: under the
  * header, under „Teraz”, and under the cells of the body row or the open explanation. Hints of the
  * world area that stand at once lie in one stack at the place of the topmost, never one over another
- * (styleguide rule „Hints of the tutorial”): while one stands under „Teraz”, those of the body row
+ * (hints of the tutorial, D-482 and D-334): while one stands under „Teraz”, those of the body row
  * stand in its stack; the one under the header keeps its own place. A hint of another place is in
  * none. Pure.
  */

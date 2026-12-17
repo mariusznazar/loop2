@@ -1359,7 +1359,7 @@ test("the header card says always what the character does, with the dot before t
 // beside the name instead of before the line of what the character does, and a header card framed as the card on
 // Siedziba of a character not at the camp is.
 test("the dot before the line stands in positive while the character is in a map run or an earning loop and in text-secondary at the camp, and the card stays framed in divider", async () => {
-  // decision: D-39 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
+  // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
   await withPage(async (page) => {
     const camp = stateWith();
     const { screen } = await mount(page, propsOf(camp));
@@ -1405,7 +1405,8 @@ test("the dot before the line stands in positive while the character is in a map
 
 // Catches „Zatrzymaj” drawn in a size or kind of its own in the header card.
 test("„Zatrzymaj” in the header card is the destructive button of the shared controls at its ordinary size", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons (D-44)"
+  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the destructive buttons (D-507) have their text and their frame in `danger` at rest, in every layout, and the background `highlight` besides under the pointer, and the button in `positive` has its text in `positive` at rest and under the pointer (D-39)"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith({}, { loops: { [ID]: LOOP } })));
     const stop = buttonLabelled(page.root, "Zatrzymaj: Ala");
@@ -1561,7 +1562,7 @@ test("a tree's row stands in its columns, with „+{n} pkt czeka w pętli” aft
 // Catches a bar in green, a track in `highlight`, which can hardly be seen on the panel of the area,
 // points that are not the light text of names, and a mark of the waiting practice in green.
 test("the bar of a tree has its track in text-disabled and its fill in text, its points stand in text-strong and the mark of the waiting practice in text", async () => {
-  // decision: D-40 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at 2:1 or more against `page`, `panel` and `highlight` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
+  // decision: D-513 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at 2:1 or more against `page`, `panel` and `highlight` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli”"
   await withPage(async (page) => {
     const loop = {

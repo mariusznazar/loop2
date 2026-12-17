@@ -49,7 +49,7 @@ export function requirementText(requirement: SolvingRequirement): string {
 
 /**
  * The share of a requirement's count in the number required, from 0 to 1, the length of the fill
- * of its bar (D-40); a count above the number required fills the bar whole and no further. Pure.
+ * of its bar (D-133); a count above the number required fills the bar whole and no further. Pure.
  */
 export function requirementShare(requirement: SolvingRequirement): number {
   if (requirement.required <= 0) return 1;

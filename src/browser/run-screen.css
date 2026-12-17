@@ -103,7 +103,8 @@
 }
 
 /*
- * The stack of hints right under the header (D-482; styleguide rule "Hints of the tutorial"): its place
+ * The stack of hints right under the header (D-482; styleguide rules "The screen of a map run", which
+ * place the areas of the screen, and "Hints of the tutorial" for the hint itself): its place
  * has no height but takes a gap of the screen's grid, which the areas after it take back, so that nothing
  * moves and the frames start at the top of the world. It is as wide as the column of the world.
  */
@@ -314,8 +315,8 @@
 /*
  * The bar of the solving condition after the clock (D-133): one part for each requirement, its
  * name and numbers in `text`, then its bar, the track in `highlight` and the fill in `text` while
- * the requirement is not met, though the fill is no text (D-40); once met, the name, the numbers and
- * the fill are in `positive` (D-39). The bar's thickness is `--bar-width` and its length a layout
+ * the requirement is not met, though the fill is no text (D-133); once met, the name, the numbers and
+ * the fill are in `positive` (D-133). The bar's thickness is `--bar-width` and its length a layout
  * dimension (D-43); the fill is as long as the share the header gives in `--share`. The group
  * takes the space the clock gives up, so the buttons stay at the right edge.
  */
@@ -728,7 +729,7 @@
 }
 
 /*
- * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-39, D-40, D-42, D-44): the
+ * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44): the
  * four cells, then, while one stands open, the explanation of its value (D-450), then the line of the
  * backpack under them, with no bar. Each cell is the shared button of a cell, whose look stands in
  * styles.css: the name at the left and the number at the right on one line, the bar under them and the
@@ -797,7 +798,7 @@
 /*
  * A value below its threshold — temperature below 35 °C, satiety below 30 and health below 35 — has its
  * number in `danger`, and „marznie” and „głoduje” stand in `danger` too: the character may be lost
- * (D-337, D-39). The fill keeps the colour of its value.
+ * (D-337, D-509). The fill keeps the colour of its value.
  */
 .body-cells .alarm .value-cell-number,
 .body-cells .note-danger .value-cell-note {
@@ -805,7 +806,7 @@
 }
 
 /*
- * The frame of the button of the temperature cell says what acts on the character (D-337, D-39): in
+ * The frame of the button of the temperature cell says what acts on the character (D-337, D-509): in
  * `warming-frame` while something burns on the character's tile, in `chill-zone` while nothing warms
  * the character and the map is colder than its body, and otherwise the plain frame of the button in
  * `control-border`. It has the width of the button's frame, so it tells from the focus outline, which
@@ -820,13 +821,13 @@
 }
 
 /*
- * The scale of temperature in place of a bar (D-337, D-40, D-42): from 30 °C at its left end to 41 °C
+ * The scale of temperature in place of a bar (D-337, D-509, D-42): from 30 °C at its left end to 41 °C
  * at its right, its track three zones in `chill-zone`, `safe-zone` and `danger`, each as wide as its
  * share of the scale, which TypeScript gives in `--zone-share` from the zones of the body row, with a
  * gap of `--frame-width` between two, through which the `panel` of the area shows, so that a zone
  * touches only the background and the marker. The marker of the temperature now is as high as the
  * scale, which is the height of a bar: a light core in `text-strong`, `--bar-width` wide, between two
- * dark sides in `scale-marker`, each `--frame-width` wide (D-40). The gaps show the dark `panel`, so a
+ * dark sides in `scale-marker`, each `--frame-width` wide (D-509). The gaps show the dark `panel`, so a
  * marker dark through would look like one more gap; its light core tells it from a gap in the middle
  * of a zone and at its edge, and only its dark sides touch the zones (D-42). It stands `--share` of the
  * way along the scale less its own width, so at the right end it does not cross the scale.
@@ -1294,7 +1295,7 @@
  * side of 24 px, a layout dimension chosen by viewing the scene at its larger size and kept at either
  * size, a size of its own that does not follow the scale of the scene (D-349), the icon
  * the mask of `.icon-mask` in `text-strong`, as the icon over the head is, though no text stands
- * beside it (D-40, D-43). The flight is laid over the whole frame in two layers, so that the
+ * beside it (D-365, D-43). The flight is laid over the whole frame in two layers, so that the
  * percentages of `translate` are parts of the frame: the outer one carries the icon across, the
  * inner one up and down.
  */
@@ -1561,8 +1562,8 @@
  * the pixel the body leaves under the inner edge of each column. The crystals are single squares in two
  * lattices of different periods, in the body only. The frost lies over the tint, so its colours do not
  * change with the streak (D-315, D-372), and under the plaque and the badge, as the styleguide's rule
- * on the scene of a map run has it. It changes only with the state and runs no motion, so the
- * system's setting for reduced motion has nothing to take out of it.
+ * on the screen of a map run has it, in its order of the layers of the scene. It changes only with the
+ * state and runs no motion, so the system's setting for reduced motion has nothing to take out of it.
  */
 .scene-frost,
 .scene-frost-rim,
