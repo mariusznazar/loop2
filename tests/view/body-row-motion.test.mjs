@@ -527,7 +527,8 @@ test("a blow that comes while game time stands shows its marker held, and the sa
 // shake that is not one shake of a third of a second, a text that is not one fading of 1.3 s, and a text
 // that moves from its place under the bar as it fades. The text does not rise, as loop's does: rising in
 // the health cell it ran across the bar and its end, where the number of the blow read badly, so it stands
-// still under the bar and fades there, as the styleguide's rule "The body row of a map run" gives it.
+// still under the bar and fades there, as decision D-450 gives it; the styleguide's section "The screen
+// of a map run" holds that decision for the body row.
 test("under reduced motion the cell does not shake and the text stands still and goes; otherwise the cell shakes once in 0.34 s and the text stands still and fades smoothly once in 1.3 s", async () => {
   // decision: D-450 "While game time stands — in the player's pause, at the moments of a discovery, a death and a completion, and on the screen after the end of a map run — the shake and the text stand where they reached, a marker that comes while it stands, as that of a killing blow does, standing at its first frame, and they go on when time goes on; under the system's setting for reduced motion the cell does not shake and the text stands still and goes"
   // decision: D-42 "The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from that ratio in its dim phase, the full colour keeping it, and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1"
