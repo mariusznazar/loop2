@@ -1,0 +1,25 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/body-row-cells.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ only the number below its threshold stands in danger, health below 35 included, and the backpack reads its pieces of the cap (460.8136ms)
+✔ each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; all four are buttons (88.3971ms)
+✔ the bars of satiety, health and nature energy fill to the share of their value in the colour of the value, on a track in highlight, also below a threshold (122.7049ms)
+✔ temperature stands on a scale of three zones, 5 : 4 : 2, with the marker at the temperature now and the zone it stands in named (135.6422ms)
+✔ the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body (343.1515ms)
+✔ the body row stands in cells with the minutes of the needs under temperature and satiety from game minute zero, none under health and nature energy (124.9902ms)
+✔ a note under temperature and one under satiety read „marznie” and „głoduje” in danger below their thresholds and the minutes at them (107.9605ms)
+✔ by a fire the note under temperature reads „przy ogniu”, and the notes follow the game minute (92.3706ms)
+✔ the notes, the bars and the frame stand after the end of a map run, on the state at the stopped minute (252.9584ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3282.8433

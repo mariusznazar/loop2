@@ -1,0 +1,11 @@
+tests/view/condition-window.test.mjs:757: the quotation stands in no binding sentence of `D-44`
+tests/view/menu-bar.test.mjs:471: the quotation stands in no binding sentence of `D-44`
+tests/view/previous-save.test.mjs:1041: the quotation stands in no binding sentence of `D-44`
+tests/view/run-header.test.mjs:208: the quotation stands in no binding sentence of `D-44`
+tests/view/run-header.test.mjs:209: the quotation stands in no binding sentence of `D-311`
+tests/view/run-header.test.mjs:626: the quotation stands in no binding sentence of `D-40`
+tests/view/run-header.test.mjs:627: the quotation stands in no binding sentence of `D-39`
+tests/view/run-header.test.mjs:679: the quotation stands in no binding sentence of `D-39`
+tests/view/scene.test.mjs:987: the quotation stands in no binding sentence of `D-40`
+tests/view/world-area.test.mjs:750: the quotation stands in no binding sentence of `D-40`
+10 errors
