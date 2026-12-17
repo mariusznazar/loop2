@@ -145,7 +145,7 @@ const KIND_CASES = [
   },
   {
     name: "a dashed button",
-    // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+    // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
     kind: "dashed",
     text: "+ nowa postać",
     expectedClass: "button dashed",
@@ -504,7 +504,7 @@ function childClasses(element) {
 // Breaks: a button that leaves out a part, puts the note above the bar or the number before the name,
 // or does not pass the share to the fill, fails here.
 test("a button of a cell holds the name and the number on one line, a bar under them and a note under the bar, and says whether its explanation stands open", async () => {
-  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row: it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
   await withPage(async ({ document }) => {
     const closed = drawnElement(
       await drawn(
@@ -558,7 +558,7 @@ test("a button of a cell holds the name and the number on one line, a bar under 
 // reader of the screen — runs together as „Sytość14głoduje”; and a button that does not name the block
 // it opens by aria-controls, or names one where it is given none.
 test("the parts of a cell stand apart in its text, and a button given the id of the block it opens names it by aria-controls", async () => {
-  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row: it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
   await withPage(async ({ document }) => {
     const cell = drawnElement(
       await drawn(
@@ -596,7 +596,7 @@ test("the parts of a cell stand apart in its text, and a button given the id of 
 
 // Breaks: a button that draws an empty note under a value that has none, which takes a line of the cell.
 test("a button of a cell with no note draws none, and one given a scale draws it in place of the fill", async () => {
-  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337): it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row: it carries the name of a value at its left and its number at its right on one line, a bar under them and a note under the bar, and says whether the explanation of its value stands open (D-450)."
   await withPage(async ({ document }) => {
     const noNote = drawnElement(
       await drawn(
@@ -849,7 +849,7 @@ test("on a device whose pointer cannot hover a closed cell under the pointer kee
 // follow the share the screen gives or takes another role than the one it is given, and a disabled cell
 // whose name stays grey beside the disabled text of every other control.
 test("the stylesheets draw the bar of a cell on a track in highlight twice --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled", async () => {
-  // decision: D-40 "The bars of satiety, health and nature energy in the body row (D-337) have their track in `highlight`, as the bar of a requirement in the header has, and the fill of the bar of nature energy stands in `text-strong`, white, though it is no text."
+  // decision: D-40 "The bar of the button of a cell of the body row (D-44) has its track in `highlight`, and its fill in `text-strong` stands white, though it is no text."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -910,7 +910,7 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
 // differ from theirs, so the four cells of a row stand uneven.
 test("the health cell is a button of the kind of a cell of the body row, framed in control-border like the others, and says whether its explanation stands open", async () => {
   // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
-  // decision: D-44 "The health cell is of that kind too (D-337)."
+  // decision: D-509 "The cells of temperature, satiety, health and nature energy are buttons of the kind of a cell of the body row (D-44)."
   // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does"
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
@@ -997,7 +997,7 @@ test("the health cell is a button of the kind of a cell of the body row, framed 
 // lays over it, so the health cell neither shakes nor shows its blow, or that draws what is laid over it
 // before its own parts.
 test("the button of a cell carries the data attributes its screen marks it with and holds what the screen lays over it after its parts", async () => {
-  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row, of which the cells of temperature, satiety and nature energy are built (D-337)"
+  // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row"
   await withPage(async ({ document }) => {
     const cell = drawnElement(
       await drawn(
@@ -1251,7 +1251,7 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
 // text not in the middle or in another role than `text`, or one that takes no `highlight` under the
 // pointer, or takes a lighter frame or text there as loop's tile does (D-44).
 test("the stylesheets draw a dashed button with a dashed frame in control-border, its text in text in the middle, and the background highlight under the pointer with frame and text unchanged", async () => {
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
@@ -1522,7 +1522,7 @@ for (const [name, props] of DISABLED_CASES) {
 
 // Breaks: a destructive button framed in `control-border`, so only its words are red.
 test("a destructive button has its frame in the colour of its text, danger, at rest and under the pointer", async () => {
-  // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-44), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
+  // decision: D-279 "A frame or a bar drawn at a text to set it apart — the frame of an action of a section (D-274), the frame of a destructive button (D-44), the bar of the answer to a request for a password-reset link (D-222), the frame of a field in the colour of its message — takes the colour of that text and is part of it"
   await withStyledPage(async ({ document, button }) => {
     const destructive = await button({ text: "Usuń", kind: "destructive" });
     for (const pointer of [false, true]) {
@@ -4048,7 +4048,7 @@ const ITEM_TILE_PROPS = { icon: "stick", title: "Patyk", label: "Patyk: 3" };
 // Breaks: an item tile whose icon is not a mask of its file, whose count is not in an element of its
 // own, whose title or accessible name is not the screen's, or that says nothing of its open details.
 test("an item tile draws its icon as a mask of its file, its count in an element of its own, its title and its name, and says whether its details stand open", async () => {
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withPage(async ({ document }) => {
     const tile = drawnElement(
       await drawn(
@@ -4104,7 +4104,7 @@ test("an item tile draws its icon as a mask of its file, its count in an element
 test("the stylesheets draw an item tile 56 px square on highlight with its frame in control-border, unchanged under the pointer, framed 2 px in accent while its details stand open, its count in text-strong at 11 px", async () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list"
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const tile = await button({
       kind: "item-tile",
@@ -4200,7 +4200,7 @@ test("the stylesheets draw an item tile 56 px square on highlight with its frame
 // square ends; a text not at the small size; a background or frame that changes under the pointer or
 // while the explanation stands open; a danger text in another colour, or a plain text in danger.
 test("an explanation button is a pill of text with its sign after the text hidden from the reader, named by its text alone, with the frame of a plain button, and says whether its explanation stands open", async () => {
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withPage(async ({ document }) => {
     const plaque = drawnElement(
       await drawn(
@@ -4249,7 +4249,7 @@ test("an explanation button is a pill of text with its sign after the text hidde
 // colour; a danger text not in `danger`; a height in the phone layout under 48 px.
 test("the stylesheets draw the explanation button as a pill of padding 2 px and 10 px, at the small size, on highlight, unchanged under the pointer and while open, with its text in text or danger, 48 px high in the phone layout", async () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const plaque = await button({
       kind: "explain",
@@ -4325,7 +4325,7 @@ test("the stylesheets draw the explanation button as a pill of padding 2 px and 
 // Breaks: a dashed button of the variant tall that is shorter than 150 px in the computer layout or than
 // 56 px in the phone layout, or a variant that the rule does not draw for the dashed button.
 test("a dashed button of the variant tall is at least 150 px high, and 56 px high in the phone layout", async () => {
-  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the closed „+ nowa postać” after the cards of the team on Siedziba, the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the tile of an item in the chest of Siedziba (D-503), the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the plaque of the resurrection (D-217), the explanation button, a pill of text that opens an explanation."
+  // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const tall = await button({
       text: "+ nowa postać",
