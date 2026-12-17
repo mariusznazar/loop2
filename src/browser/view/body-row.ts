@@ -333,18 +333,6 @@ function heldItems(character: RunCharacter): ItemId[] {
   );
 }
 
-/**
- * The backpack's text: „Plecak {pieces}/{cap}”, then each item held with its pieces, in the
- * items' order in the data, names from the data. Pure.
- */
-export function backpackText(character: RunCharacter): string {
-  const head = backpackHeading(character);
-  const held = heldItems(character).map(
-    (id) => `${ITEMS[id].name} ${character.backpack[id]}`,
-  );
-  return held.length > 0 ? `${head}: ${held.join(", ")}` : head;
-}
-
 /** The heading of the backpack and its badges, one for each kind held (D-311). */
 export type BackpackBadges = { heading: string; badges: ItemBadge[] };
 

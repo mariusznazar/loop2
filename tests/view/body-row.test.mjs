@@ -1,16 +1,14 @@
-// The row of the body and the backpack under the scene: the temperature in tenths with a decimal
-// comma (D-57), cut down, never rounded; a value below its threshold in alarm; the backpack's pieces
-// of its cap (D-64). The row ends with nature energy, cut down to a whole number like satiety and
-// health, never in alarm (D-178). Under temperature and satiety stands a note of the minutes the need
-// lasts (D-337); health and nature energy stand with none.
+// The row of the body under the scene: the temperature in tenths with a decimal comma (D-57), cut
+// down, never rounded; a value below its threshold in alarm. The row ends with nature energy, cut
+// down to a whole number like satiety and health, never in alarm (D-178). Under temperature and
+// satiety stands a note of the minutes the need lasts (D-337); health and nature energy stand with
+// none. The backpack has left the row for its card; its badges are tested in item-badges.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { newGear } from "../../dist/browser/sim/character.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
-  backpackText,
   bodyExplanation,
   bodyRowCells,
   satietyNoteText,
@@ -30,38 +28,6 @@ function runOf(body, natureEnergy = 100, fields = {}) {
   ).state;
   return { ...state.run, body, natureEnergy, ...fields };
 }
-
-/** The character of a map run with the given backpack and carrying capacity, and the empty gear of the data. */
-function character(backpack, carryingCapacity = 15) {
-  return {
-    id: 1,
-    at: { q: 0, r: 0 },
-    traits: { carryingCapacity },
-    gear: newGear(),
-    backpack: { stick: 0, berry: 0, moss: 0, fiber: 0, ...backpack },
-  };
-}
-
-test("an empty backpack reads „Plecak 0/15”", () => {
-  assert.equal(backpackText(character({})), "Plecak 0/15");
-});
-
-test("a backpack holding items reads its count, its cap and each held item in the data's order", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together"
-  assert.equal(
-    backpackText(character({ berry: 2, stick: 5 })),
-    "Plecak 7/15: patyk 5, jagoda 2",
-  );
-  assert.equal(
-    backpackText(character({ fiber: 1, berry: 3 })),
-    "Plecak 4/15: jagoda 3, włókno 1",
-  );
-});
-
-test("the cap is the character's carrying capacity", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
-  assert.equal(backpackText(character({ moss: 2 }, 20)), "Plecak 2/20: mech 2");
-});
 
 test("the words of the note under temperature, one for each state", () => {
   // decision: D-337 "The note under temperature reads the first of these that holds"

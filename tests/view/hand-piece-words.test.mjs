@@ -1,11 +1,9 @@
 // The words of a piece kept piece by piece in the main hand on the screen of a map run (D-311, D-467,
-// D-471): its blows left out of its own blows, and its damage as one number; and the backpack line, which
-// counts pieces by kind as before (D-185, D-455). The expected values are written out here, not read back
-// from the data or the simulation. The badges of the gear are tested in item-badges.test.mjs.
+// D-471): its blows left out of its own blows, and its damage as one number. The expected values are
+// written out here, not read back from the data or the simulation. The badges of the gear and of the
+// backpack are tested in item-badges.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { newGear } from "../../dist/browser/sim/character.js";
-import { backpackText } from "../../dist/browser/view/body-row.js";
 import { pieceWords } from "../../dist/browser/view/gear-lines.js";
 
 /** A piece of a kind with the given damage, blows and wear, as the simulation holds it. */
@@ -49,21 +47,3 @@ test("the damage takes the noun its count asks for", () => {
     "Tłuk — 20/20 ciosów, 5 obrażeń",
   );
 });
-
-// Catches a backpack line that names two clubs apart, or one that counts the pieces of a kind by their
-// damage instead of by the kind. The backpack counts by kind, as today (D-185, D-455).
-test("two clubs in the backpack read „tłuk 2” in the backpack line", () => {
-  // decision: D-311 "The badge of a piece kept piece by piece gives its damage beside its wear (D-467), while the backpack counts by kind"
-  assert.equal(backpackText(character({ club: 2 })), "Plecak 2/15: tłuk 2");
-});
-
-/** The character of a map run with the given backpack counts and carrying capacity. */
-function character(backpack, carryingCapacity = 15) {
-  return {
-    id: 1,
-    at: { q: 0, r: 0 },
-    traits: { carryingCapacity },
-    gear: newGear(),
-    backpack: { stick: 0, berry: 0, moss: 0, fiber: 0, ...backpack },
-  };
-}
