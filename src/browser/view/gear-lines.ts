@@ -1,8 +1,8 @@
-// The line of the gear under the backpack line on the screen of a map run (D-311, D-455): the main
-// hand first, with the blows its weapon has left (D-467), then the pockets, each named with the words
-// of its place and of its item, and a tool of a pocket with the uses it has left (D-467). The same
-// words of the wear of the weapon serve the screen Postać (D-467), and the words of a piece, which
-// follow its kind, serve its other slots and the tiles of the chest of Siedziba (D-461, D-475).
+// The badges of the gear on the screen of a map run (D-311, D-455): the main hand first, with the blows
+// its weapon has left (D-467), then the pockets, each named with the words of its place and of its item,
+// and a tool of a pocket with the uses it has left (D-467). The same words of the wear of the weapon
+// serve the screen Postać (D-467), and the words of a piece, which follow its kind, serve its other
+// slots and the tiles of the chest of Siedziba (D-461, D-475).
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
@@ -147,22 +147,6 @@ function gearEntries(character: {
   }
   entries.push(...pocketEntries(gear, gearPieces));
   return entries;
-}
-
-/**
- * The line of the gear of a character of a map run: „Wyposażenie: ” and the text of each entry of the
- * gear, joined by commas; „nic” where the character holds nothing. Pure: it reads the character and
- * changes nothing.
- */
-export function gearLine(character: {
-  gear: Gear;
-  gearPieces: GearPieces;
-  wear: Wear;
-}): string {
-  const parts = gearEntries(character).map((entry) => entry.text);
-  return parts.length === 0
-    ? "Wyposażenie: nic"
-    : `Wyposażenie: ${parts.join(", ")}`;
 }
 
 /** The icon and the words of one badge of an item on the screen of a map run, in the backpack and in the gear (D-311). */

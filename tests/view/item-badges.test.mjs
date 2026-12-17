@@ -322,3 +322,105 @@ test("the badges of the gear change neither the gear, the pieces nor the counts 
   gearBadges(character);
   assert.deepEqual(character, before);
 });
+
+// Catches a limit of a club taken from the character's bought ranks: a piece's blows are its own, given at
+// its making (D-473), so a rank bought after the making does not raise the piece in the hand. The stick,
+// which carries no mark of binding, keeps its 8 whatever the ranks.
+test("a club's limit is its piece's own blows, whatever ranks of binding the character bought; a stick of the same skills reads „5/8”", () => {
+  // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece"
+  const skills = { toolmaking: { practice: 35, ranks: { strongBinding: 1 } } };
+  assert.deepEqual(
+    gearBadges({
+      ...holding({ mainHand: "club" }, NEW, {
+        ...NO_PIECES,
+        mainHand: clubPiece(6),
+      }),
+      skills,
+    }),
+    [
+      {
+        icon: "wood-club",
+        text: "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
+      },
+    ],
+  );
+  assert.deepEqual(
+    gearBadges({ ...holding({ mainHand: "stick" }, { stick: 3 }), skills }),
+    [{ icon: "wood-stick", text: "patyk w ręku (Patyk — 5/8 ciosów)" }],
+  );
+});
+
+// Catches the blows of a club in the hand read from the counts of the character, so that the wear of the
+// stick or of another club changes the words of this one.
+test("the blows of a club in the hand are its piece's, whatever counts the character holds", () => {
+  // decision: D-467 "Where the weapon is kept piece by piece, the blows left and the limit read are those of the piece in the main hand"
+  const strongClub = {
+    kind: "club",
+    numbers: { damage: 14, blows: 22 },
+    wear: 6,
+  };
+  assert.deepEqual(
+    gearBadges(
+      holding(
+        { mainHand: "club" },
+        { stick: 3, club: 19 },
+        { ...NO_PIECES, mainHand: strongClub },
+      ),
+    ),
+    [
+      {
+        icon: "wood-club",
+        text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
+      },
+    ],
+  );
+});
+
+// Catches a club in the hand with no piece of it read from the count, as if the piece were there: a hand
+// that holds a kind kept piece by piece with no piece is a fault, not a count of blows.
+test("a club in the hand with no piece of it is a fault, not read from the count", () => {
+  assert.throws(
+    () =>
+      gearBadges(
+        holding({ mainHand: "club" }, { stick: 0, club: 6 }, NO_PIECES),
+      ),
+    /no piece of club/,
+  );
+});
+
+// Catches a worn clothing or shield added to the badges of the gear of a map run, which hold the main hand
+// and the pockets alone.
+test("the badges of the gear of a map run name the main hand and the pockets, and none of what the character wears", () => {
+  const club = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 6 };
+  const cap = {
+    kind: "fiberCap",
+    numbers: { insulation: 9, minutes: 500 },
+    wear: 20,
+  };
+  const shield = {
+    kind: "hideShield",
+    numbers: { reduction: 2, blows: 20 },
+    wear: 6,
+  };
+  assert.deepEqual(
+    gearBadges(
+      holding(
+        {
+          mainHand: "club",
+          secondHand: "hideShield",
+          head: "fiberCap",
+          pocket1: "bandage",
+        },
+        { stick: 0 },
+        { ...NO_PIECES, mainHand: club, secondHand: shield, head: cap },
+      ),
+    ),
+    [
+      {
+        icon: "wood-club",
+        text: "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń)",
+      },
+      { icon: "first-aid-kit", text: "opatrunek pod ręką" },
+    ],
+  );
+});
