@@ -238,8 +238,8 @@
 }
 
 /*
- * The rule list of the program editor (styleguide rule "Program editor", D-292, D-293, D-295, D-297,
- * D-93, D-279): the heading „sprawdzane od góry” and „zwiń wszystkie” above the groups. In a row the
+ * The rule list of the program editor (D-292, D-293, D-295, D-297, D-93, D-279; the styleguide rules
+ * "Program editor" and "The screen Programy" name them, all but D-297): the heading „sprawdzane od góry” and „zwiń wszystkie” above the groups. In a row the
  * condition, content to read, stands in `text`, the words of its connectives and „→” in `text-label`,
  * the action in `text-strong` at the weight of emphasis, and the number in `text-label`, the time and
  * the count after the action in `text-label` at the size of a label, parted by „·”; so the connective,
@@ -576,7 +576,8 @@
 }
 
 /*
- * The rule panel (styleguide rule "Program editor", D-288, D-290, D-293, D-302, D-306): a block on
+ * The rule panel (D-288, D-290, D-293, D-302, D-306; the styleguide rules "The window of a rule and
+ * of a rule group" and "Program editor"): a block on
  * `panel` with its text in `text` and a frame of `--frame-width`, in `divider` here and in
  * `accent` where it stands as the window, by the rule below; the heading, a name, in `text-strong`; the
  * labels of its fields and the time beside an action in `text-label`; the names of the sections of a
