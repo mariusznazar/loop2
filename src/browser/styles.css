@@ -1831,7 +1831,7 @@ a.button {
 }
 
 /*
- * The frame of a hint of the tutorial (D-482, D-40; styleguide rule "Hints of the tutorial"): the stack of
+ * The frame of a hint of the tutorial (D-482; its accent frame D-40 and D-499, its shared control D-44; styleguide rule "Hints of the tutorial"): the stack of
  * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
  * block on `panel` laid over the screen as a layer, with its frame in `accent`, its corners of `--radius-block`,
  * its text in `text` and its „✕” at the right end of its first line, and no shadow outside a step that dims the
