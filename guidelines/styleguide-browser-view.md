@@ -14,8 +14,8 @@ bez odstępstw zgodnie z D-38.
 | Role              | Kind       | Meaning for the user                                                                                                                                                                                                                                                                                                                                                         | Text on it | Decision |
 | ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `page` | background | Tu jest gra. | `text` | D-40 · D-513 |
-| `panel` | background | To osobny, wydzielony blok, także taki, który leży nad ekranem. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 |
-| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 |
+| `panel` | background | To osobny, wydzielony blok, także taki, który leży nad ekranem. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 · D-509 |
+| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 |
 | `rule-winning`    | background | Ta reguła programu wygrywa teraz.                                                                                                                                                                                                                                                                                                                                            | `text`     | D-40     |
 | `rule-running`    | background | Czynność tej reguły programu trwa teraz.                                                                                                                                                                                                                                                                                                                                     | `text`     | D-40     |
 | `divider`         | other      | Tu kończy się jedna sekcja, a zaczyna następna; stoi też jako ramka pasa krainy i kółka kłódki, mapy jeszcze nieotwartej, na ekranie Mapy.                                                                                                                                                                                                                                  | —          | D-40 · D-149 |
@@ -26,7 +26,7 @@ bez odstępstw zgodnie z D-38.
 | `condition-unmet` | other      | Warunek tej reguły programu albo grupy reguł nie jest spełniony; jest to pasek stanu, bez progu kontrastu.                                                                                                                                                                                                                                                                   | —          | D-40     |
 | `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
-| `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 |
+| `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 · D-447 |
 | `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-511 · D-276 · D-149 |
 | `text-disabled` | text | Tego teraz nie da się użyć. | — | D-40 · D-513 |
 | `positive` | text | To działa, jest w porządku albo jest teraz aktywne. | — | D-39 · D-510 · D-320 · D-133 · D-331 · D-447 · D-509 · D-246 |
@@ -91,10 +91,10 @@ zmiany tabeli Roles czyta każde tło z jego tekstem. Tor paska postępu nad gł
 postaci (`highlight`)
 nie ma tekstu i kod nie ustawia na nim żadnej roli tekstu. Tor paska wymagania
 warunku mapy w nagłówku (`highlight`) też nie ma tekstu: jego wypełnienie
-w `text` nie jest tekstem, a nazwa i liczby wymagania stoją obok paska (D-40,
-D-133). Tor paska wprawy drzewa na ekranie Postać nie jest tłem: stoi
+w `text` nie jest tekstem, a nazwa i liczby wymagania stoją obok paska
+(D-133). Tor paska wprawy drzewa na ekranie Postać nie jest tłem: stoi
 w `text-disabled`, a jego wypełnienie w `text`, i żadne z nich nie jest tekstem;
-poziom, liczby i punkty drzewa stoją obok paska (D-40, D-199). Ta reguła nie mówi, czy któryś z tych torów potrzebuje
+poziom, liczby i punkty drzewa stoją obok paska (D-513, D-199). Ta reguła nie mówi, czy któryś z tych torów potrzebuje
 roli tekstu.
 
 ### No value in place of a design token
@@ -237,7 +237,7 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   zarobkowej albo w przejściu ręcznym, `positive`, nie dokłada pary
   ani progu: D-42 wymaga dla niej co najmniej 3:1 wobec barw, których dotyka —
   `panel` karty zakładki, bo karta postaci nie ma własnego tła, i `highlight`
-  pod kursorem — a `positive` ma już 4,5:1 na obu z pierwszego punktu (D-39,
+  pod kursorem — a `positive` ma już 4,5:1 na obu z pierwszego punktu (D-447,
   D-42);
 - `text-disabled` nie ma progu jako tekst; jako tor paska wprawy drzewa na
   ekranie Postać ma co najmniej 2:1 wobec `page`, `panel` i `highlight` — pary
@@ -245,7 +245,7 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   na którym stoi: z `page`, bo treść zakładki nie ma karty, z `highlight` pod
   kursorem i z `panel`; `text-disabled` ma 2,54:1 na `page`, 2,36:1 na `panel`
   i 2,09:1 na `highlight`, liczone z `src/browser/tokens.css`; tekstu w `text-disabled` ten
-  próg nie dotyczy (D-42, D-40);
+  próg nie dotyczy (D-42, D-513);
 - `control-border` i `focus` mają co najmniej 3:1 na `page`, `panel`,
   `highlight`, `rule-winning` i `rule-running`;
 - ramka bloku, który leży nad ekranem, w `accent` — ramki podpowiedzi
@@ -281,9 +281,9 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
 - strefy skali temperatury — `chill-zone`, `safe-zone` i `danger` — mają
   co najmniej 3:1 wobec `panel`, tła bloku, na którym stoją, i tak samo ramka
   przycisku komórki temperatury w obu barwach, `warming-frame` i `chill-zone`
-  (D-39, D-40, D-42);
+  (D-509, D-42);
 - `scale-marker`, ciemne boki kreski temperatury teraz, ma co najmniej 3:1
-  wobec każdej z trzech stref (D-40, D-42); jasny środek kreski w `text-strong`
+  wobec każdej z trzech stref (D-509, D-42); jasny środek kreski w `text-strong`
   styka się tylko z jej bokami i nie dokłada pary: od przerw między strefami,
   które pokazują `panel`, odróżnia go próg `text-strong` na `panel` z pierwszego
   punktu, a od ciemnych boków — to, że boki przy 3:1 wobec stref są ciemne;
@@ -303,7 +303,7 @@ z jego testem.
 
 ### States of shared controls
 
-- **Decision:** D-38 · D-44 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42 · D-499 · D-500 · D-501 · D-296 · D-396 · D-217 · D-503 · D-505 · D-287
+- **Decision:** D-38 · D-44 · D-507 · D-514 · D-509 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42 · D-499 · D-500 · D-501 · D-296 · D-396 · D-217 · D-503 · D-505 · D-287
 - **Invariant:** none
 - **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; „✕” ramki podpowiedzi pod kursorem dostaje tło `highlight`, a ramka się nie zmienia; główny przycisk pod kursorem zachowuje wypełnienie i podkreśla tekst.
 - **Bad:** Lista wyboru bez pozycji, która na stronie wszystkich stanów nie ma ani próbki stanu pustego, ani powodu, że stan nie dotyczy; główny przycisk, który pod kursorem dostaje tło `highlight`.
@@ -341,7 +341,7 @@ stanów:
   „Wyloguj” w tym menu czekający na zapis i na koniec sesji — na
   „Wylogowywanie…” (D-97); menu stoi wtedy otwarte (D-285); przycisk „Wciągnij
   programy z poprzedniego zapisu” na ekranie Programy, czekający na odpowiedź
-  serwera, zmienia napis na „Wciąganie…” (D-44, D-401), a przycisk niszczący
+  serwera, zmienia napis na „Wciąganie…” (D-514, D-401), a przycisk niszczący
   „Zacznij od zera”, czekający na odpowiedź na reset, jest wyłączony i zachowuje
   napis (D-44, D-402); tak samo przycisk „Zablokuj” z listy kont, czekający na odpowiedź serwera (D-411).
   Dostaje go też przycisk oceny „Oceń na 12 ziarnach” w karcie „Wyślij na wyprawę”,
@@ -384,9 +384,9 @@ Kontrolki odstępujące od tej listy stanów:
   osobnego wyglądu tego przycisku w układzie telefonu. Są nim „Zakończ”, „Usuń”,
   „Usuń z regułami” (D-296), „Usuń warunek” i „Usuń nawias” pola „Warunek”
   (D-288), „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj”,
-  „Zacznij od zera” (D-44, D-402) i „Zablokuj” na liście kont (D-411), oraz
-  „Odrzuć” pytania „Zapisać, odrzucić, wrócić?” (D-173, D-44). „Restart” nim nie
-  jest: to zwykły przycisk (D-44, D-311). Przycisk wybrany w grupie ma ramkę
+  „Zacznij od zera” (D-507, D-402) i „Zablokuj” na liście kont (D-411), oraz
+  „Odrzuć” pytania „Zapisać, odrzucić, wrócić?” (D-173, D-507). „Restart” nim nie
+  jest: to zwykły przycisk (D-507, D-311). Przycisk wybrany w grupie ma ramkę
   w `selected` i tekst w `text-strong` (D-40); ten wygląd zachowują przyciski
   tempa (D-276). Loading dotyczy zwykłego przycisku, który czeka na odpowiedź
   serwera, i przycisku niszczącego „Zacznij od zera”, który czeka na odpowiedź na
@@ -733,7 +733,7 @@ prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
 
-- **Decision:** D-38 · D-44 · D-45 · D-157 · D-269 · D-274 · D-276 · D-482 · D-486 · D-499 · D-500 · D-501 · D-503 · D-217
+- **Decision:** D-38 · D-44 · D-45 · D-222 · D-157 · D-269 · D-274 · D-276 · D-482 · D-486 · D-499 · D-500 · D-501 · D-503 · D-217
 - **Invariant:** application-build-kitchen-sink
 - **Good:** Strona zbudowana komendą `npm run kitchen-sink` i podawana tylko na komputerze dewelopera.
 - **Bad:** Strona składa ręcznie stan gry i rysuje z niego mapę gry albo trafia do wyniku `npm run build`.
@@ -760,7 +760,7 @@ wewnątrz niej (`text-strong`, rozmiar treści, bez belki, licznik
 w `text-secondary`) — formularze
 logowania i zakładania konta, „Nie pamiętam hasła” i „Ustaw nowe hasło”
 czekające na serwer i ze zdaniem odmowy pod nimi oraz formularz „Nie pamiętam
-hasła” ze zdaniem odpowiedzi na prośbę w `text` z belką (D-44),
+hasła” ze zdaniem odpowiedzi na prośbę w `text` z belką (D-45, D-222),
 część menu „Konto” dla niepotwierdzonego adresu (D-157) z przyciskiem „Wyślij
 ponownie” czekającym na serwer („Wysyłanie…”) i ze zdaniem odmowy obok
 przycisku, zbudowaną na stronie z postaci React wspólnych kontrolek (D-269)
@@ -1187,7 +1187,7 @@ Zakładka, pasek menu i odnośnik w nagłówku:
 
 ### A line at a text takes the colour of that text
 
-- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149
+- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149 · D-510 · D-511 · D-331
 - **Invariant:** none
 - **Good:** Ramka akcji sekcji w `currentColor` obok jej tekstu w `accent`; belka zdania po prośbie o odnośnik w kolorze tego zdania.
 - **Bad:** Belka zdania po prośbie o odnośnik w `text-secondary` obok zdania w `text` albo ramka akcji sekcji w `control-border` obok tekstu w `accent`; linia wybranej zakładki w `selected`.
@@ -1206,16 +1206,16 @@ gdzie jest gracz, i przy tym, co stoi otwarte, stoi w `accent`: linia wybranej
 zakładki i bieżącej pozycji paska menu oraz belka wybranej pozycji listy
 programów (D-40, D-279). Pasek stanu reguły programu i grupy
 reguł (reguła Program editor) nie jest taką ramką ani belką: mówi o stanie reguły
-i nie bierze koloru tekstu obok (D-39). Nie są nią linie nawiasu warunku w wierszu
+i nie bierze koloru tekstu obok (D-510). Nie są nią linie nawiasu warunku w wierszu
 reguły, w nagłówku grupy i w oknie: rysują kształt warunku i stoją w
 `text-label`, jak słowa łączników obok, bo w `text`, o wartości `selected`, linia
-nawiasu wyglądała jak linia otwartego w nim wiersza (D-40). Nie są nią też belka
+nawiasu wyglądała jak linia otwartego w nim wiersza (D-511). Nie są nią też belka
 po lewej nagłówka sekcji ani ramka bloku, który leży nad ekranem, jak ramka
 podpowiedzi samouczka: obejmuje blok, a nie tekst w nim, i stoi w `accent`
 (D-499, D-40). Nie są nią też, na ekranie Mapy, ramka kółka mapy — w `positive`
 przy rozwiązanej, w `accent` przy tej, która czeka, w `divider` przy kłódce — i ramka
 karty „Wyślij na wyprawę” w `accent`: każda obejmuje kółko albo kartę, nie tekst obok
-(D-499, D-39, D-149). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
+(D-499, D-331, D-149). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
 tekstu, przy którym stoi.
 
 ### A name typed by the player breaks in its row
@@ -1601,6 +1601,8 @@ Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 - **Bad:** Przy gałęzi poziom postaci albo „Kup”.
 
 Plik: `src/browser/view/knowledge-screen.tsx` z `src/browser/knowledge-screen.css` — obszary, grupy rzeczy, drzewa, linia stopni.
+
+Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 
 ### The screen of a map run
 
