@@ -5138,7 +5138,7 @@ Loop2 adopts the styleguide template of its pinned the-way, with no departure, f
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: design-token-sources. An agent compares a change with the decision:
-  - complies: `guidelines/styleguide-browser-view.md` holding the nine required rules in the template's order, each with its decision, its invariant or `none`, and the examples *Mockups* and *Plan of a user-interface change*;
+  - complies: `guidelines/styleguide-browser-view.md` holding the ten required rules in the template's order, each with its decision, its invariant or `none`, and the examples *Mockups* and *Plan of a user-interface change*;
   - violates: a required rule dropped from the styleguide, or another departure from the template's form, without a decision of the log that gives its reason.
 - **Origin:** none
 

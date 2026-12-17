@@ -13,9 +13,9 @@ bez odstępstw zgodnie z D-38.
 
 | Role              | Kind       | Meaning for the user                                                                                                                                                                                                                                                                                                                                                         | Text on it | Decision |
 | ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
-| `page`            | background | Tu jest gra.                                                                                                                                                                                                                                                                                                                                                                 | `text`     | D-40     |
-| `panel`           | background | To osobny, wydzielony blok, także plakietka nad głową postaci, plakietka lecącej ikony zasobu i plakietka odkrycia w scenie, oraz blok, który leży nad ekranem, jak ramka podpowiedzi samouczka, okno reguły, rozwinięte menu „Konto”, okienko i arkusz szczegółów przedmiotu, objaśnienie plakietki wskrzeszeń i okno „Autorzy grafiki”. | `text` | D-40 |
-| `highlight`       | background | Ten wiersz albo tor, także tor paska nad głową postaci, tor paska wymagania warunku mapy w nagłówku, tor paska rozwiązanych map krainy na ekranie Mapy i tor pasków sytości, zdrowia i energii natury w wierszu ciała, jest zaznaczony albo ta kontrolka, także cały wiersz zwijaka, jest pod kursorem; pod kursorem nie dostają go główny przycisk, którego tekst by na nim zniknął, ani przycisk komórki wiersza ciała, bo w tym kolorze stoi tor jego paska; stoi też stale, bez żadnego kursora, jako tło rzeczy wyodrębnionej na swojej karcie albo w swoim bloku, jaśniejsze niż ta karta albo ten blok: kafla skrzynki, kafelka miejsca wyposażenia, plakietki wskrzeszeń, bloku wyboru miejsca, pola obrazka w karcie nagłówka ekranu Postać, kwadratu ikony w szczegółach przedmiotu i kafelka postaci w karcie „Wyślij na wyprawę”, a także innych rzeczy tego rodzaju, które nazywa D-40; kontrolka na takim tle ma ramkę w `control-border` i pod kursorem nie zmienia ani tła, ani ramki, a rzecz, której się nie klika, ma ramkę w `divider` albo żadnej. | `text` | D-40 · D-500 |
+| `page` | background | Tu jest gra. | `text` | D-40 · D-513 |
+| `panel` | background | To osobny, wydzielony blok, także taki, który leży nad ekranem. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 |
+| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 |
 | `rule-winning`    | background | Ta reguła programu wygrywa teraz.                                                                                                                                                                                                                                                                                                                                            | `text`     | D-40     |
 | `rule-running`    | background | Czynność tej reguły programu trwa teraz.                                                                                                                                                                                                                                                                                                                                     | `text`     | D-40     |
 | `divider`         | other      | Tu kończy się jedna sekcja, a zaczyna następna; stoi też jako ramka pasa krainy i kółka kłódki, mapy jeszcze nieotwartej, na ekranie Mapy.                                                                                                                                                                                                                                  | —          | D-40 · D-149 |
@@ -24,28 +24,28 @@ bez odstępstw zgodnie z D-38.
 | `on-accent`       | other      | Tekst głównego przycisku na jego wypełnieniu w `accent`; stoi też jako gałka włączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `accent`. | — | D-499 · D-40 · D-42 |
 | `selected`        | other      | To jest wartość wybrana w ustawieniu; w oknie reguły i oknie grupy także otwarty warunek, jego wybór i wybrana komórka; stoi też jako ramka włączonego przełącznika ustawienia i jako ramka wybranego kafelka postaci w karcie „Wyślij na wyprawę”. Zakładka, bieżąca pozycja paska menu i to, co stoi otwarte, biorą `accent`, nie tę rolę. | — | D-40 · D-499 |
 | `condition-unmet` | other      | Warunek tej reguły programu albo grupy reguł nie jest spełniony; jest to pasek stanu, bez progu kontrastu.                                                                                                                                                                                                                                                                   | —          | D-40     |
-| `text-strong`     | text       | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw; stoi też jako napis włączonego przełącznika ustawienia; stoi też na ikonie czynności nad głową postaci, na ikonie zasobu lecącej do maga, na ikonie na każdej plakietce odkrycia w scenie i na ikonach rysunku mapy, choć obok nich nie ma tekstu; stoi też jako wypełnienie paska energii natury w wierszu ciała, choć wypełnienie nie jest tekstem, z co najmniej 3:1 wobec toru w `highlight` przy pełnym kryciu, i jako nazwa wartości w przycisku komórki wiersza ciała pod kursorem i wtedy, gdy jej objaśnienie stoi otwarte; stoi też jako jasny środek kreski temperatury teraz na skali temperatury w wierszu ciała, między jej ciemnymi bokami, choć nie jest tekstem. | — | D-40 · D-43 |
-| `text`            | text       | Treść do przeczytania; stoi też jako wypełnienie paska wymagania warunku mapy w nagłówku, póki wymaganie nie jest spełnione, i jako wypełnienie paska wprawy drzewa na ekranie Postać, choć wypełnienie nie jest tekstem.                                                                                                                                                                                                              | —          | D-40     |
+| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 |
+| `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
 | `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 |
-| `text-label`      | text       | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością: „i”, „lub” i „→”; stoi też jako licznik pod nazwą zakładki i jako linie nawiasu warunku, choć linie nie są tekstem, oraz, na ekranie Mapy, jako ikona kłódki, mapy jeszcze nieotwartej, i jej warunek otwarcia pod kółkiem, „? · po: {mapa}” albo „?”. | — | D-40 · D-276 · D-149 |
-| `text-disabled`   | text       | Tego teraz nie da się użyć; stoi też jako tor wyłączonego przełącznika ustawienia, choć tego przełącznika da się użyć, a tor nie jest tekstem; stoi też jako tor paska wprawy drzewa na ekranie Postać, choć tor nie jest tekstem, z progiem 2:1 wobec `page`, `panel` i `highlight`, teł, na których stoi (D-42). | — | D-40 |
-| `positive`        | text       | To działa, jest w porządku albo jest teraz aktywne; stoi też jako pasek stanu reguły programu, której warunek jest spełniony i która może ruszyć, jako wypełnienie paska postępu nad głową postaci oraz jako tekst przycisku „Odbierz”, który wypłaca czekającą wprawę, i jako ramka kółka rozwiązanej mapy na pasie krainy, z „✓”, oraz jako wypełnienie paska rozwiązanych map krainy, na torze w `highlight`, z co najmniej 3:1 wobec toru przy pełnym kryciu; spełnione wymaganie warunku mapy w nagłówku ma w tej roli nazwę, liczby i wypełnienie swojego paska; stoi też jako wypełnienie paska zdrowia w wierszu ciała, na torze w `highlight`, z co najmniej 3:1 wobec toru przy pełnym kryciu; stoi też jako ramka karty postaci w Siedzibie i kropka „●” przed linią tego, co postać robi, na tej karcie i w karcie nagłówka ekranu Postać, dopóki postać jest na mapie, w pętli zarobkowej albo w przejściu ręcznym — kropka postaci w obozie stoi w `text-secondary`, a karta takiej postaci nie ma zielonej ramki; ramka mówi o stanie postaci, nie o tekście na karcie. | —          | D-39     |
-| `warning`         | text       | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu i „żadna reguła nie pasuje — postać stanie” w wierszu „Potem”; stoi też jako pasek stanu reguły programu, której warunek jest spełniony, ale która nie może ruszyć.                                                                                                                               | —          | D-39     |
-| `danger`          | text       | Grozi utrata postaci, postępu albo danych, także „marznie” i „głoduje” pod temperaturą i pod sytością w wierszu ciała i liczba wartości wiersza ciała poniżej jej progu, zdrowia poniżej 35 też; stoi też jako strefa przegrzania na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec `panel`.                                                                                                                                                                                                                                                       | —          | D-39     |
-| `discovery`       | text       | Odkryto coś nowego; stoi też jako ramka plakietki odkrycia w scenie.                                                                                                                                                                                                                                                                                                         | —          | D-39     |
+| `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-511 · D-276 · D-149 |
+| `text-disabled` | text | Tego teraz nie da się użyć. | — | D-40 · D-513 |
+| `positive` | text | To działa, jest w porządku albo jest teraz aktywne. | — | D-39 · D-510 · D-320 · D-133 · D-331 · D-447 · D-509 · D-246 |
+| `warning` | text | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu. | — | D-39 · D-510 |
+| `danger` | text | Grozi utrata postaci, postępu albo danych. | — | D-39 · D-509 |
+| `discovery` | text | Odkryto coś nowego. | — | D-39 · D-322 |
 | `player-change`   | text       | To zrobił gracz.                                                                                                                                                                                                                                                                                                                                                             | —          | D-39     |
 | `character`       | other      | Tu jest postać i tu właśnie idzie; cel kroku odróżnia kształt — cienka linia przerywana zamiast grubej ciągłej — nigdy kolor.                                                                                                                                                                                                                                                | —          | D-41     |
 | `tile-hidden`     | other      | Tego miejsca jeszcze nie znasz.                                                                                                                                                                                                                                                                                                                                              | —          | D-41     |
-| `tile-revealed`   | other      | To miejsce znasz; ikony mówią, co tu leży.                                                                                                                                                                                                                                                                                                                                   | —          | D-41     |
+| `tile-revealed` | other | To miejsce znasz; ikony mówią, co tu leży. | — | D-41 · D-512 |
 | `tile-edge`       | other      | Granica między kafelkami, nieodsłoniętymi i odsłoniętymi.                                                                                                                                                                                                                                                                                                                    | —          | D-41     |
 | `link-highlight`  | other      | Ten kafelek i ten wiersz listy odsłoniętych kafelków to to samo miejsce.                                                                                                                                                                                                                                                                                                     | —          | D-41     |
 | `depleted`        | other      | Tego, co tu było, już nie ma.                                                                                                                                                                                                                                                                                                                                                | —          | D-41     |
 | `focus`           | other      | Tu jesteś, obsługując grę klawiaturą.                                                                                                                                                                                                                                                                                                                                        | —          | D-41     |
-| `satiety-fill`    | other      | Tyle sytości ma postać: wypełnienie paska sytości w wierszu ciała, na torze w `highlight`, z co najmniej 3:1 wobec toru przy pełnym kryciu; pomarańcz własny, bo `warning` nie stoi w żadnym pasku wiersza ciała.                                                                                                                                                            | —          | D-39     |
-| `chill-zone`      | other      | Przy tej temperaturze ciało jest wychłodzone: strefa wychłodzenia na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec `panel`; stoi też jako ramka przycisku komórki temperatury, dopóki nic postaci nie grzeje, a jej mapa jest zimniejsza od jej ciała — ramka mówi wtedy o tym, co działa na postać, nie o tekście w komórce.                                                                                   | —          | D-40 · D-39 |
-| `safe-zone`       | other      | Przy tej temperaturze ciało jest bezpieczne: strefa bezpieczna na skali temperatury w wierszu ciała, neutralna szarość, z co najmniej 3:1 wobec `panel`.                                                                                                                                                                                                                     | —          | D-40     |
-| `scale-marker`    | other      | Tu stoi wartość na swojej skali: ciemne boki kreski temperatury teraz na skali temperatury w wierszu ciała, z co najmniej 3:1 wobec każdej strefy; między nimi stoi jasny środek kreski w `text-strong`.                                                                                                                                                                                                                                  | —          | D-40     |
-| `warming-frame`   | other      | Coś grzeje postać: bursztynowa ramka przycisku komórki temperatury w wierszu ciała, dopóki na polu postaci coś się pali albo trwa Otulina, z co najmniej 3:1 wobec `panel`; ramka mówi o tym, co działa na postać, nie o tekście w komórce, i nie bierze jego koloru.                                                                                                                              | —          | D-39     |
+| `satiety-fill` | other | Tyle sytości ma postać, a pomarańcz nie jest ostrzeżeniem. | — | D-39 · D-509 |
+| `chill-zone` | other | Przy tej temperaturze ciało jest wychłodzone. | — | D-509 |
+| `safe-zone` | other | Przy tej temperaturze ciało jest bezpieczne. | — | D-509 |
+| `scale-marker` | other | Tu stoi wartość na swojej skali. | — | D-509 |
+| `warming-frame` | other | Coś grzeje postać. | — | D-509 |
 
 Tabela nie trzyma wartości: wartości ról stoją w pliku tokenów, który wskazuje
 Where in code.
@@ -54,7 +54,7 @@ Where in code.
 
 ### Each role in its meaning
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-499
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513
 - **Invariant:** none
 - **Good:** Komunikat o błędnym wpisie pod polem liczby napisany w `warning`.
 - **Bad:** Komunikat o błędnym wpisie w polu napisany w `danger`, bo wygląda groźniej.
@@ -205,7 +205,7 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 
 ### Contrast of every pair
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-499 · D-325
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513
 - **Invariant:** design-token-contrast
 - **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
@@ -646,52 +646,6 @@ nigdy przez zmianę wartości globalnego tokenu ze względu na ten jeden ekran.
 Przegląd zmiany pliku tokenów ocenia, czy zmienia ona znaczenie roli albo
 zmienia wartość globalną dla jednego ekranu.
 
-### A stylesheet of its own for each screen and each shared part
-
-- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396
-- **Invariant:** none
-- **Good:** Nowy ekran z plikiem `.css` leżącym wprost w `src/browser/` i z własnym `<link>` w `src/browser/index.html`; reguły części, której używają dwa ekrany, w pliku tej części, a nie w arkuszu jednego z nich.
-- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/`; strona wszystkich stanów z `<link>` do arkusza ekranu.
-
-Każdy ekran i każda część, której używa kilka ekranów, ma własny arkusz: plik
-`.css` leżący wprost w `src/browser/`, nie w podkatalogu, i własny znacznik
-`<link>` w `src/browser/index.html`, po `/styles.css`. Nowy ekran dodaje oba
-w tej samej zmianie, w której dodaje sam ekran (D-408); budowanie kopiuje plik
-tak jak inne pliki tego rodzaju, więc nie dokładasz żadnego kroku budowania.
-Plik zaczyna się komentarzem, który mówi, co zawiera, a wartości wyglądu czyta
-z tokenów przez `var(--…)` (reguła No value in place of a design token).
-Reguły ekranu piszesz w arkuszu tego ekranu, nigdy w `src/browser/styles.css`
-ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, część
-wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Arkusz
-ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
-Visible focus).
-
-`src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
-regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
-sekcji z jej stosem i nagłówki sekcji i grup (reguła Section headings, group
-headings and cards), wspólny układ ekranów (miejsce ekranów, czyli `.app-main`, `.screen` i `.screen-area`,
-oraz kolumny ekranów Programy i Wiedza z ich `@media`) i reguły tego, co
-strona wszystkich stanów rysuje poza kontrolkami. Trzyma też regułę, której
-potrzebują elementy kilku ekranów, której nie da się podzielić bez zmiany jej
-tekstu i która nie należy do żadnej części z własnym arkuszem — tak jak reguły
-treści autorów grafiki, które nazywają złożoną sekcję na karcie logowania i okno
-„Autorzy grafiki” na Siedzibie, należą do `src/browser/credits.css`: regułę, której lista selektorów nazywa klasy więcej
-niż jednego ekranu, i regułę zdania, które rysuje kilka ekranów. Dziś to, poza
-wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek obrazków sceny
-i obozu z jej `@keyframes`. Taka reguła stoi
-w całości w `src/browser/styles.css`, nie w pliku własnym, a komentarz przy niej
-mówi, że stoi tam z tego powodu. Reguły jednego ekranu tam nie stoją; wygląd
-wspólnej kontrolki stoi tylko tam (D-265). Strona
-wszystkich stanów linkuje poza plikiem tokenów `src/browser/styles.css` i własny
-arkusz, `src/browser/kitchen-sink/kitchen-sink.css`, i nic więcej: żadnego
-arkusza ekranu.
-
-Ekran Mapy zostawia we wspólnym arkuszu tylko to, co dzieli z innymi ekranami: miejsce
-ekranu (`.screen` i `.screen-area`). Kolumn ekranu Mapy `src/browser/styles.css` nie ma:
-dwie kolumny strony mapy, lewa z „Cel”, „Teren”, „Co tu jest” i „Odbiera” i prawa z kartą
-„Wyślij na wyprawę”, wraz z ich układem telefonu stoją w arkuszu ekranu,
-`src/browser/maps-screen.css` (reguła The screen Mapy, D-282, D-396).
-
 ### Every value with its source
 
 - **Decision:** D-38
@@ -819,6 +773,61 @@ albo nowa rola trafia na stronę w tej samej zmianie.
 importuje tylko moduły, których używa gra; kod potrzebny tylko jej zostaje
 w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 `src/browser/view/`, gdzie trafiłby do wyniku `npm run build`.
+
+### Sections of screens
+
+- **Decision:** D-38
+- **Invariant:** none
+- **Good:** Sekcja Siedziby mówi, co na niej stoi, z czego jest zbudowana i jakie ma stany z komunikatami, a zmiana Siedziby zmienia tę sekcję w tej samej zmianie.
+- **Bad:** Siedziba przebudowana w kodzie, a jej sekcja w przewodniku dalej opisuje stary układ.
+
+Sekcja ekranu opisuje jeden ekran: co na nim widać, z czego jest zbudowany, jakie ma stany z komunikatami, w którym pliku leży i które decyzje realizuje. Zmienia się razem z ekranem: każda zmiana, która zmienia to, co ekran pokazuje albo z czego jest zbudowany, zmienia też jego sekcję w tej samej zmianie, a przegląd porównuje ekran z jego sekcją i z regułami ogólnymi tego przewodnika.
+
+### A stylesheet of its own for each screen and each shared part
+
+- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396
+- **Invariant:** none
+- **Good:** Nowy ekran z plikiem `.css` leżącym wprost w `src/browser/` i z własnym `<link>` w `src/browser/index.html`; reguły części, której używają dwa ekrany, w pliku tej części, a nie w arkuszu jednego z nich.
+- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/`; strona wszystkich stanów z `<link>` do arkusza ekranu.
+
+Każdy ekran i każda część, której używa kilka ekranów, ma własny arkusz: plik
+`.css` leżący wprost w `src/browser/`, nie w podkatalogu, i własny znacznik
+`<link>` w `src/browser/index.html`, po `/styles.css`. Nowy ekran dodaje oba
+w tej samej zmianie, w której dodaje sam ekran (D-408); budowanie kopiuje plik
+tak jak inne pliki tego rodzaju, więc nie dokładasz żadnego kroku budowania.
+Plik zaczyna się komentarzem, który mówi, co zawiera, a wartości wyglądu czyta
+z tokenów przez `var(--…)` (reguła No value in place of a design token).
+Reguły ekranu piszesz w arkuszu tego ekranu, nigdy w `src/browser/styles.css`
+ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, część
+wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Arkusz
+ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
+Visible focus).
+
+`src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
+regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
+sekcji z jej stosem i nagłówki sekcji i grup (reguła Section headings, group
+headings and cards), wspólny układ ekranów (miejsce ekranów, czyli `.app-main`, `.screen` i `.screen-area`,
+oraz kolumny ekranów Programy i Wiedza z ich `@media`) i reguły tego, co
+strona wszystkich stanów rysuje poza kontrolkami. Trzyma też regułę, której
+potrzebują elementy kilku ekranów, której nie da się podzielić bez zmiany jej
+tekstu i która nie należy do żadnej części z własnym arkuszem — tak jak reguły
+treści autorów grafiki, które nazywają złożoną sekcję na karcie logowania i okno
+„Autorzy grafiki” na Siedzibie, należą do `src/browser/credits.css`: regułę, której lista selektorów nazywa klasy więcej
+niż jednego ekranu, i regułę zdania, które rysuje kilka ekranów. Dziś to, poza
+wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek obrazków sceny
+i obozu z jej `@keyframes`. Taka reguła stoi
+w całości w `src/browser/styles.css`, nie w pliku własnym, a komentarz przy niej
+mówi, że stoi tam z tego powodu. Reguły jednego ekranu tam nie stoją; wygląd
+wspólnej kontrolki stoi tylko tam (D-265). Strona
+wszystkich stanów linkuje poza plikiem tokenów `src/browser/styles.css` i własny
+arkusz, `src/browser/kitchen-sink/kitchen-sink.css`, i nic więcej: żadnego
+arkusza ekranu.
+
+Ekran Mapy zostawia we wspólnym arkuszu tylko to, co dzieli z innymi ekranami: miejsce
+ekranu (`.screen` i `.screen-area`). Kolumn ekranu Mapy `src/browser/styles.css` nie ma:
+dwie kolumny strony mapy, lewa z „Cel”, „Teren”, „Co tu jest” i „Odbiera” i prawa z kartą
+„Wyślij na wyprawę”, wraz z ich układem telefonu stoją w arkuszu ekranu,
+`src/browser/maps-screen.css` (reguła The screen Mapy, D-282, D-396).
 
 ### Two layouts and one threshold between them
 
