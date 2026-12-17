@@ -1446,6 +1446,52 @@ a.button {
   height: var(--item-badge-icon-size);
 }
 
+/*
+ * The button „⋯” with its menu (D-501): ⋯ is a plain shared button, so its own rules are the ones of
+ * `.button`, and the container only holds the place the open menu hangs from. The open menu is a block
+ * over the screen as the menu „Konto” is (`.account-menu-block`): under „⋯” and level with its right edge,
+ * as wide as its longest item and no wider than the window, on `panel` with its text in `text`, framed
+ * in `accent`, corners `--radius-block`, no shadow (D-40), since a click outside it closes it and acts
+ * where it lands, so the text under it stays in reach and a shadow would darken it below the threshold
+ * of D-42. Its actions are shared buttons, so each holds the touch target of the phone layout by the
+ * `.button` rule there.
+ */
+.more-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.more-menu-block {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-l));
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-block);
+  background: var(--panel);
+  color: var(--text);
+  border: var(--frame-width) solid var(--accent);
+}
+
+/* A line of text of the menu breaks inside it, even a word longer than the menu is wide. */
+.more-menu-line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+/* The warning of a cut trip plan, the sentence `trip-warning` draws on the screens (D-39). */
+.more-menu-line.warning {
+  color: var(--warning);
+}
+
 .select-list option {
   color: var(--text);
   background: var(--panel);

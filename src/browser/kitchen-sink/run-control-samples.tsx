@@ -1,7 +1,8 @@
 /**
- * The group of the kitchen-sink page that shows the two shared controls of the screen of a map run
+ * The group of the kitchen-sink page that shows the three shared controls of the screen of a map run
  * that stand in no table of `control-samples.tsx` (D-45, D-501): the switch of joined buttons, with
- * each of its buttons in force in turn, and the badge of an item, with a name alone, with a count,
+ * each of its buttons in force in turn, the button „⋯” with its menu, closed and open, with the
+ * warning in the menu and without it, and the badge of an item, with a name alone, with a count,
  * with the words of wear and with a text longer than its line in a box 360 px wide, each in the
  * seven states of the styleguide's rule "States of shared controls" or with the reason the state does
  * not apply. Each is drawn from its React form (D-269), with made-up values. Like every module of the
@@ -12,7 +13,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { RESOURCES } from "../sim/data/resources.js";
 import { ReactItemBadge } from "../view/controls/react-item-badge.js";
+import { ReactButton } from "../view/controls/react-button.js";
 import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
+import { ReactMoreMenu } from "../view/controls/react-more-menu.js";
+import type { MoreMenuItem } from "../view/controls/react-more-menu.js";
 import { Forced, reason, Section } from "./sample-parts.js";
 import type { State } from "./sample-parts.js";
 
@@ -34,6 +38,14 @@ const NOT_APPLYING = {
   switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
   switchEach:
     "Nie dotyczy: ten wiersz pokazuje tylko, który przycisk stoi w mocy; pozostałe stany stoją w wierszu wyżej.",
+  moreDisabled:
+    "Nie dotyczy: ekran nie wyłącza „⋯”; lista czynności, którą ekran trzyma zamkniętą, zostawia przycisk w zwykłym wyglądzie.",
+  moreError: "Nie dotyczy: „⋯” nie ma niepoprawnej wartości.",
+  moreEmpty:
+    "Nie dotyczy: „⋯” nie ma pozycji ani wpisu, czynności na liście daje ekran.",
+  moreLoading: "Nie dotyczy: „⋯” nie czeka na serwer.",
+  moreOpenState:
+    "Nie dotyczy osobno: otwarta lista stoi w kolumnie zwykłego stanu, a stany „⋯” stoją w wierszach zamkniętych; stany czynności na liście to stany wspólnego przycisku.",
   badgeFocus:
     "Nie dotyczy: plakietki się nie klika, więc klawiatura jej nie zatrzymuje.",
   badgeDisabled:
@@ -103,6 +115,87 @@ function switchEachSample(state: State): ReactNode {
   );
 }
 
+/** What the sample menu holds: „Restart”, the warning of a cut plan when `warned`, and „Zakończ”. */
+function moreItems(warned: boolean): readonly MoreMenuItem[] {
+  const restart: MoreMenuItem = {
+    kind: "action",
+    key: "restart",
+    text: "Restart",
+    onPick: () => {},
+  };
+  const warning: MoreMenuItem = {
+    kind: "line",
+    key: "cut",
+    text: "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 12 sztuk.",
+    warning: true,
+  };
+  const end: MoreMenuItem = {
+    kind: "action",
+    key: "end",
+    text: "Zakończ",
+    destructive: true,
+    onPick: () => {},
+  };
+  return warned ? [restart, warning, end] : [restart, end];
+}
+
+/** The closed button „⋯” in a state, from its React form; the warning in its menu shows nothing on it. */
+function moreClosedSample(warned: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "disabled") return reason(NOT_APPLYING.moreDisabled);
+    if (state === "error") return reason(NOT_APPLYING.moreError);
+    if (state === "empty") return reason(NOT_APPLYING.moreEmpty);
+    if (state === "loading") return reason(NOT_APPLYING.moreLoading);
+    return (
+      <Forced state={state}>
+        <ReactMoreMenu items={moreItems(warned)} />
+      </Forced>
+    );
+  };
+}
+
+/**
+ * The menu „⋯” open. Its React form opens on a click and closes on a click outside it, so a second
+ * open menu on the page would close the first at the click that opens it, and a sample that stood
+ * open only until the next click would show nothing; the sample draws what the form draws when it
+ * stands open, from the shared button, with the classes the stylesheet reads, as the part of the menu
+ * „Konto” is drawn on this page (`account-samples.tsx`). The buttons do nothing.
+ */
+function moreOpenSample(warned: boolean) {
+  return (state: State): ReactNode => {
+    if (state !== "default") return reason(NOT_APPLYING.moreOpenState);
+    return (
+      <div className="sample-more-open">
+        <div className="more-menu">
+          <ReactButton text="⋯" label="Więcej" expanded={true} />
+          <div className="more-menu-block">
+            {moreItems(warned).map((item) =>
+              item.kind === "line" ? (
+                <p
+                  key={item.key}
+                  className={
+                    item.warning === true
+                      ? "more-menu-line warning"
+                      : "more-menu-line"
+                  }
+                >
+                  {item.text}
+                </p>
+              ) : (
+                <ReactButton
+                  key={item.key}
+                  text={item.text}
+                  kind={item.destructive === true ? "destructive" : undefined}
+                />
+              ),
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+}
+
 /** The file name of the icon a badge sample draws, the first resource's, never named here (D-18). */
 const BADGE_ICON = Object.values(RESOURCES)[0].icon;
 
@@ -132,6 +225,22 @@ function badgeSample(text: string, wide: boolean) {
 const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ["Przełącznik złączonych przycisków", switchSample],
   ["Przełącznik z każdym przyciskiem w mocy", switchEachSample],
+  [
+    "Przycisk „⋯” zamknięty, z ostrzeżeniem na liście czynności",
+    moreClosedSample(true),
+  ],
+  [
+    "Przycisk „⋯” zamknięty, bez ostrzeżenia na liście czynności",
+    moreClosedSample(false),
+  ],
+  [
+    "Przycisk „⋯” z listą czynności otwartą, z ostrzeżeniem",
+    moreOpenSample(true),
+  ],
+  [
+    "Przycisk „⋯” z listą czynności otwartą, bez ostrzeżenia",
+    moreOpenSample(false),
+  ],
   ["Plakietka przedmiotu z samą nazwą", badgeSample("Patyk", false)],
   ["Plakietka przedmiotu z liczbą", badgeSample("Patyk 3", false)],
   [
@@ -149,7 +258,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
 
 export function RunControlsSection() {
   return (
-    <Section title="Przełącznik złączonych przycisków i plakietka przedmiotu w stanach">
+    <Section title="Przełącznik złączonych przycisków, przycisk „⋯” z listą czynności i plakietka przedmiotu w stanach">
       <div className="sample-panel">
         <table className="sample-table">
           <thead>

@@ -71,6 +71,19 @@
   gap: var(--space-s);
 }
 
+/*
+ * The sample of the open menu „⋯”: styles.css hangs the menu under the button out of the flow, so the
+ * sample keeps room under the button for it, and the button stands at the right of that room, where
+ * the game puts it, so the menu hangs level with its right edge.
+ */
+.sample-more-open {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 280px;
+  min-height: 200px;
+}
+
 /* The box a badge stands in, as wide as the page area of the phone layout, 360 px. */
 .sample-badge-box {
   width: 360px;
