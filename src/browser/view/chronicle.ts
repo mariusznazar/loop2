@@ -2,8 +2,9 @@
  * The chronicle memory of a manual map run (D-338, D-339, D-346, D-147, D-382, D-383): the entries
  * in the memory of the page, never in the game state or the save, the place of the paragraph of the
  * last encounter, whether the last start of an activity recorded was a wait, the tab and the filter
- * picked, the number of the map run, and a number that changes at every change of these, which a
- * screen compares to draw nothing again where nothing changed. The game view creates it from the
+ * picked in each layout, the count of entries gained while the chronicle was not shown, the number
+ * of the map run, and a number that changes at every change of these, which a screen compares to
+ * draw nothing again where nothing changed. The game view creates it from the
  * game state it is built from and records into it every result, with the state before it and, for an
  * act on the copy, what the act was. It holds no React and no DOM; nothing runs when the module is
  * imported.
@@ -21,6 +22,12 @@ import {
 
 /** The tab picked in the area with the tabs of the screen of a map run: „Kronika” or „Teren” (D-346). */
 export type ChronicleTab = "chronicle" | "terrain";
+
+/** The tab picked in the area with the tabs in the phone layout: „Program”, „Kronika” or „Plecak” (D-515). */
+export type PhoneTab = "program" | "chronicle" | "backpack";
+
+/** The layout in force, which the screen tells the memory (D-396). */
+export type ChronicleLayout = "computer" | "phone";
 
 /** The filter picked: „Wszystko”, or one kind of entry (D-343). */
 export type ChronicleFilter = "all" | ChronicleKind;
@@ -48,6 +55,9 @@ export type ChronicleSnapshot = {
   /** How many map runs the memory has seen start, by a send or by „Restart”; a load counts none. */
   readonly runNumber: number;
   readonly tab: ChronicleTab;
+  readonly phoneTab: PhoneTab;
+  /** The entries gained while the chronicle was not shown in the layout in force (D-515). */
+  readonly newEntries: number;
   readonly filter: ChronicleFilter;
   readonly paragraph: ParagraphPlace | null;
 };
@@ -61,6 +71,10 @@ export type Chronicle = {
   record(result: GameResult, before: GameState, act?: CopyAct): void;
   /** The player picks a tab. */
   pickTab(tab: ChronicleTab): void;
+  /** The player picks a tab of the phone layout. */
+  pickPhoneTab(tab: PhoneTab): void;
+  /** The screen tells the layout in force; neither pick changes (D-346). */
+  setLayout(layout: ChronicleLayout): void;
   /** The player picks a filter. */
   pickFilter(filter: ChronicleFilter): void;
   snapshot: () => ChronicleSnapshot;
@@ -102,13 +116,15 @@ function emptyIndex(): KindIndex {
  * The chronicle of the game state the game view is built from: no entry; after a load of a map run
  * whose last encounter the state holds, the paragraph of that encounter as its first place, at the
  * game minute of the attack (D-339); the wait marked where the map run's current activity is a wait,
- * so a wait that goes on gives no second entry; „Kronika” and „Wszystko” picked.
+ * so a wait that goes on gives no second entry; „Kronika” and „Wszystko” picked on the computer,
+ * „Program” on the phone, and no new entry counted.
  *
  * Recording follows the events of each result in order: a map run ended — by „Zakończ”, or by
  * „Restart” before its new start — clears the entries, the paragraph and the wait; a map run started
  * clears them too, counts one more map run in the snapshot and, with no map run ended in the same
- * result, as at a send, picks „Kronika” and „Wszystko” again, while „Restart” keeps the tab and the
- * filter (D-343, D-346). The start of a wait gives its entry only where the last start recorded was
+ * result, as at a send, picks „Kronika”, „Program” and „Wszystko” again, while „Restart” keeps the
+ * picks (D-343, D-346, D-515); each entry gained while the layout in force does not show the chronicle
+ * adds one to the count of new entries, which showing it, a send and „Restart” zero (D-515). The start of a wait gives its entry only where the last start recorded was
  * not a wait; an attack moves the paragraph to the end of the order at its minute and ends the wait;
  * every other event gives the entries `eventEntries` gives it, in their order, or none.
  */
@@ -123,6 +139,10 @@ export function createChronicle(state: GameState): Chronicle {
   // The place of the death's entry among the entries, null while no death is recorded.
   let deathAt: number | null = null;
   let tab: ChronicleTab = "chronicle";
+  let phoneTab: PhoneTab = "program";
+  let layout: ChronicleLayout = "computer";
+  // The entries gained while the chronicle was not shown; zeroed with the entries and when shown.
+  let newEntries = 0;
   let filter: ChronicleFilter = "all";
   let version = 0;
   let runNumber = 0;
@@ -138,14 +158,28 @@ export function createChronicle(state: GameState): Chronicle {
     snapshot = null;
   }
 
+  /** Whether the layout in force shows the chronicle: each layout reads its own pick (D-346). */
+  function shown(): boolean {
+    return layout === "phone" ? phoneTab === "chronicle" : tab === "chronicle";
+  }
+
+  /** Showing the chronicle clears the count of the entries gained meanwhile. */
+  function seen(): void {
+    if (newEntries === 0 || !shown()) return;
+    newEntries = 0;
+    changed();
+  }
+
   function add(entry: ChronicleEntry): void {
     byKind[entry.kind].push(entries.length);
     entries.push(entry);
+    if (!shown()) newEntries += 1;
     changed();
   }
 
   function clear(): void {
     if (entries.length > 0 || paragraph !== null || waiting) changed();
+    newEntries = 0;
     entries = [];
     byKind = emptyIndex();
     paragraph = null;
@@ -153,17 +187,36 @@ export function createChronicle(state: GameState): Chronicle {
     deathAt = null;
   }
 
-  function pick(nextTab: ChronicleTab, nextFilter: ChronicleFilter): void {
-    if (nextTab === tab && nextFilter === filter) return;
+  function pick(
+    nextTab: ChronicleTab,
+    nextFilter: ChronicleFilter,
+    nextPhone: PhoneTab = phoneTab,
+  ): void {
+    if (nextTab === tab && nextFilter === filter && nextPhone === phoneTab)
+      return;
     tab = nextTab;
     filter = nextFilter;
+    phoneTab = nextPhone;
     changed();
+    seen();
   }
 
   /** A pick the player makes: the listeners hear of it where it changed anything. */
-  function picked(nextTab: ChronicleTab, nextFilter: ChronicleFilter): void {
+  function picked(
+    nextTab: ChronicleTab,
+    nextFilter: ChronicleFilter,
+    nextPhone: PhoneTab = phoneTab,
+  ): void {
     const from = version;
-    pick(nextTab, nextFilter);
+    pick(nextTab, nextFilter, nextPhone);
+    if (version !== from) notify();
+  }
+
+  function setLayout(next: ChronicleLayout): void {
+    if (next === layout) return;
+    layout = next;
+    const from = version;
+    seen();
     if (version !== from) notify();
   }
 
@@ -182,7 +235,7 @@ export function createChronicle(state: GameState): Chronicle {
           clear();
           runNumber += 1;
           changed();
-          if (!ended) pick("chronicle", "all");
+          if (!ended) pick("chronicle", "all", "program");
           break;
         case "attacked":
           paragraph = { seq: entries.length, minute: event.minute };
@@ -246,6 +299,8 @@ export function createChronicle(state: GameState): Chronicle {
     record,
     pickTab: (next) => picked(next, filter),
     pickFilter: (next) => picked(tab, next),
+    pickPhoneTab: (next) => picked(tab, filter, next),
+    setLayout,
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -253,7 +308,15 @@ export function createChronicle(state: GameState): Chronicle {
       };
     },
     snapshot() {
-      snapshot ??= { version, runNumber, tab, filter, paragraph };
+      snapshot ??= {
+        version,
+        runNumber,
+        tab,
+        phoneTab,
+        newEntries,
+        filter,
+        paragraph,
+      };
       return snapshot;
     },
     window,
