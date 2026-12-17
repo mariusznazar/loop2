@@ -1,0 +1,24 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/hints-run-screen.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ in the first minute of a manual map run, with the copy holding no rule and the character waiting, hint 2 stands right under the header and hint 3 right under the row Teraz, and no other hint stands (178.0546ms)
+✔ hint 3 goes at the copy's first rule, whether the player writes it or the game does at the first chill (281.0944ms)
+✔ while the character is chilled, hint 6 stands right under the four cells of the body row, and right under the explanation of a value while one stands open (73.283ms)
+✔ after the end of the map run no frame of the three hints stands, and while the end-of-run window stands no frame is reported as stood (132.2309ms)
+✔ the close button of a frame tells the tracker the hint is closed (56.7951ms)
+✔ the screen draws a change of the tracker made with no drawing by the page (67.8746ms)
+✔ a hidden screen draws no frame and tells the tracker nothing that ends a moment, and its frames come back when it is shown (86.6607ms)
+✔ a screen built with controls that carry no hints draws no hint (43.4867ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2213.6637
