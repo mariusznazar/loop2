@@ -13,8 +13,14 @@
  *
  * The picked tab and filter are the chronicle memory's, not the area's: a click tells the memory, and
  * the area reads the memory as an external store, so the pick outlives the area (D-346, D-383). A
- * rule panel opened in the program leaves the area as it is. Nothing runs when the module is
- * imported.
+ * rule panel opened in the program leaves the area as it is.
+ *
+ * In the phone layout the screen draws the bar of the tabs „Program”, „Kronika” and „Plecak” itself
+ * and gives the area the tab picked there (D-515): the area then draws no bar of its own, and holds
+ * the chronicle, the content of „Kronika”, and the table, the last of „Plecak”, both in the page, each
+ * `hidden` while its tab is not picked, so that the window of the list and its scroll stand at the
+ * return (D-382). The chronicle keeps its place in the tree in both layouts, so a change of the width
+ * does not build it anew. Nothing runs when the module is imported.
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import type { GameState, LastCombat } from "../sim/types.js";
@@ -23,6 +29,7 @@ import type {
   ChronicleFilter,
   ChronicleSnapshot,
   ChronicleTab,
+  PhoneTab,
 } from "./chronicle.js";
 import type { ChronicleRole } from "./chronicle-entries.js";
 import { combatText } from "./combat-line.js";
@@ -67,6 +74,11 @@ export type TabsAreaProps = {
   hovered: string | null;
   /** Called with the key of the row under the pointer, or null when none is under it. */
   onHover: (key: string | null) => void;
+  /**
+   * The tab picked in the bar of the phone layout, which the screen draws; left out, the area stands
+   * in the computer layout with its own tabs „Kronika” and „Teren” (D-515, D-346).
+   */
+  phoneTab?: PhoneTab;
 };
 
 type RowProps = {
@@ -153,16 +165,18 @@ function ChronicleList({ chronicle, snapshot, combat }: ListProps) {
 }
 
 /**
- * The chronicle: the filter row and the list under it. It is drawn again only when the memory, the
- * tab or filter picked or the encounter changed, not at each reading of the clock.
+ * The chronicle: the filter row and the list under it, `hidden` where its tab is not shown. It is
+ * drawn again only when the memory, the tab or filter picked or the encounter changed, not at each
+ * reading of the clock.
  */
 const ChronicleView = memo(function ChronicleView({
   chronicle,
   snapshot,
   combat,
-}: ListProps) {
+  hidden,
+}: ListProps & { hidden: boolean }) {
   return (
-    <div className="chronicle">
+    <div className="chronicle" hidden={hidden}>
       <div className="chronicle-filters">
         {FILTERS.map(([filter, text]) => (
           <ReactButton
@@ -184,43 +198,58 @@ const ChronicleView = memo(function ChronicleView({
   );
 });
 
-/** The area under the drawing: the tabs, and under the one picked the chronicle or the table of revealed tiles. */
+/**
+ * The area under the drawing. In the computer layout: the tabs, and under the one picked the
+ * chronicle or the table of revealed tiles, the other left out. In the phone layout: no tabs, and the
+ * chronicle and the table both, each hidden while its tab of the phone is not picked. Each part
+ * stands at one place in both layouts.
+ */
 export function TabsArea({
   state,
   chronicle,
   hovered,
   onHover,
+  phoneTab,
 }: TabsAreaProps) {
   const snapshot = useSyncExternalStore(
     chronicle.subscribe,
     chronicle.snapshot,
   );
+  const phone = phoneTab !== undefined;
+  const chronicleShown = phone
+    ? phoneTab === "chronicle"
+    : snapshot.tab === "chronicle";
+  const tableShown = phone ? phoneTab === "backpack" : !chronicleShown;
   return (
     <>
-      <ReactTabBar
-        className="run-tabs-row"
-        dense
-        onPanel
-        tabs={TABS}
-        chosen={snapshot.tab}
-        onPick={(tab) => {
-          if (tab === snapshot.tab) return;
-          // The table leaves, so the tile its row marked is no longer hovered.
-          onHover(null);
-          chronicle.pickTab(tab);
-        }}
-      />
-      {snapshot.tab === "chronicle" ? (
+      {phone ? null : (
+        <ReactTabBar
+          className="run-tabs-row"
+          dense
+          onPanel
+          tabs={TABS}
+          chosen={snapshot.tab}
+          onPick={(tab) => {
+            if (tab === snapshot.tab) return;
+            // The table leaves, so the tile its row marked is no longer hovered.
+            onHover(null);
+            chronicle.pickTab(tab);
+          }}
+        />
+      )}
+      {phone || chronicleShown ? (
         <ChronicleView
           chronicle={chronicle}
           snapshot={snapshot}
           combat={state.run?.lastCombat ?? null}
+          hidden={!chronicleShown}
         />
-      ) : (
-        <div className="run-tabs-table">
+      ) : null}
+      {phone || tableShown ? (
+        <div className="run-tabs-table" hidden={!tableShown}>
           <TileTable state={state} hovered={hovered} onHover={onHover} />
         </div>
-      )}
+      ) : null}
     </>
   );
 }

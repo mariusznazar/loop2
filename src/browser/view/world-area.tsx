@@ -9,7 +9,9 @@
  * badges of their items, each under its heading, and under them the lines of a solved map, of the
  * practice and of the preview of the bring plan (D-186); the second with the drawing of the game map
  * and the line of a tile under it, each under the name of its part (D-499). Each part
- * shows and hides as its DOM module does. It draws from props: the screen gives the game state with
+ * shows and hides as its DOM module does. In the phone layout that element is the content of the
+ * tab „Plecak”, which the screen hides, and does not leave out, while another tab is picked (D-515),
+ * so it stays at its place in the tree in both layouts. It draws from props: the screen gives the game state with
  * its map run in place, the events of the simulation call that returned it, which it hands to the
  * scene and to the body row, which reads a creature's blow from them (D-04, D-450), and, for the marked
  * tile, hovered or tapped, the key and its two setters, which it
@@ -76,6 +78,11 @@ export type WorldAreaProps = {
   underNow?: ReactNode;
   /** What stands right under the four cells of the body row, or under the open explanation. */
   underCells?: ReactNode;
+  /**
+   * Whether the element of the two parts, the goods and the map, is `hidden`: in the phone layout it is
+   * the content of the tab „Plecak”, hidden, not left out, while another tab is picked (D-515).
+   */
+  goodsHidden?: boolean;
 };
 
 /**
@@ -100,6 +107,7 @@ export function WorldArea({
   onEffectEnd,
   underNow,
   underCells,
+  goodsHidden = false,
 }: WorldAreaProps) {
   const run = state.run;
   if (run === null) return null;
@@ -130,7 +138,7 @@ export function WorldArea({
         standing={standingOf(state, run)}
         underCells={underCells}
       />
-      <div className="world-goods">
+      <div className="world-goods" hidden={goodsHidden}>
         <section className="world-pack">
           <h3 className="part-name">{backpack.heading}</h3>
           <ItemBadges badges={backpack.badges} />
