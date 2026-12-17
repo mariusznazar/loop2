@@ -205,8 +205,8 @@ test("the buttons ask for what they say: the pause, the restart and the end", as
 // „Zakończ” plain, a button of the header with the wider side padding of another screen, and a pace
 // button at the height of a plain one.
 test("„Pauza” and „Wznów” are the main button, „Zakończ” destructive and the rest plain, each of a dense place, the paces at their own size", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell — and the buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-311 "In the header „Pauza” or „Wznów” is the main button (D-274), „Restart” a plain and „Zakończ” a destructive one (D-44)."
+  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons (D-44)."
+  // decision: D-311 "In the header „Pauza” or „Wznów” is the main button (D-274), „Restart” a plain and „Zakończ” a destructive one (D-507)."
   await withPage(async ({ document }) => {
     const running = sent();
     const { container, show } = await draw(document, running);
@@ -623,8 +623,7 @@ test("the fill of each bar is as long as the share of its count, never more than
 // name and its numbers are in `positive`, and the requirement beside it, unmet, stays as it was.
 // Catches a fill always green, a met requirement that turns only its fill and a track in another role.
 test("a requirement not met has its fill in text on a track in highlight, a met one its fill, name and numbers in positive", async () => {
-  // decision: D-40 "The bar of a requirement of the solving condition in the header has its track in `highlight` and, while the requirement is not met, its fill in `text`, though it is no text"
-  // decision: D-39 "`positive` also stands as the fill of the bar of a met requirement of the solving condition in the header, on a track in `highlight`, with a contrast ratio of at least 3:1 against what it stands on"
+  // decision: D-133 "The bar of a requirement has its track in `highlight`; the fill of a met requirement stands in `positive`, a role of the kind text, with a contrast ratio of at least 3:1 against what it stands on, and while the requirement is not met its fill stands in `text`, though it is no text."
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`"
   await withPage(async ({ document, window }) => {
     addStylesheet(document);
@@ -676,7 +675,7 @@ test("after a death of cold the bar stands and reads „Passa 0/480”", async (
 });
 
 test("after a completion the bar stands, met, at the minute of the completion", async () => {
-  // decision: D-39 "`positive` also stands as the fill of the bar of a met requirement of the solving condition in the header, on a track in `highlight`, with a contrast ratio of at least 3:1 against what it stands on"
+  // decision: D-133 "The bar of a requirement has its track in `highlight`; the fill of a met requirement stands in `positive`, a role of the kind text, with a contrast ratio of at least 3:1 against what it stands on, and while the requirement is not met its fill stands in `text`, though it is no text."
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`, and the bar stands on the screen after the end of the map run too, on the state of its stopped game minute and with the streak as it stands then, such as „Passa 0/480” after a death of cold"
   await withPage(async ({ document }) => {
     const done = completed(counted(sent(), "forest", { streak: 480 }), 480);
