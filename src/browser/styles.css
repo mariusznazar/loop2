@@ -1193,6 +1193,56 @@ a.button {
   font-size: var(--font-size-detail);
 }
 
+/*
+ * The switch of joined buttons (D-501, D-130, D-40), the buttons of the variant `pace` in a group: the
+ * frame and the lines between the buttons are the buttons' own, each button keeping its frame inside
+ * its box, so that a button holds its touch target with its frame in the phone layout. Each carries
+ * its left line, which is the line between two or the left side of the switch, the first and the last
+ * round the corners of the switch, and the last closes its right side. Every line stands in
+ * `control-border`, the button in force too. The button not in force has its text in `text` and takes
+ * `highlight` under the pointer; the button in force is filled with `selected` under its text in
+ * `on-accent`, and under the pointer keeps both, since the rule of the pointer is the weaker one and
+ * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
+ * so that the value in force is still read. The height is that of the variant `pace`, and the phone
+ * layout's block below gives each button the touch target. A button holding the focus stands over its
+ * neighbours, so that its ring is not covered by the next one.
+ */
+.joined-switch {
+  display: inline-flex;
+}
+
+.joined-switch > .button.pace {
+  padding-inline: var(--joined-button-padding-inline);
+  font-size: var(--font-size-label);
+  border-radius: 0;
+  border-right-width: 0;
+}
+
+.joined-switch > .button.pace:first-child {
+  border-top-left-radius: var(--radius-control);
+  border-bottom-left-radius: var(--radius-control);
+}
+
+.joined-switch > .button.pace:last-child {
+  border-right-width: var(--frame-width);
+  border-top-right-radius: var(--radius-control);
+  border-bottom-right-radius: var(--radius-control);
+}
+
+.joined-switch > .button.pace.selected {
+  color: var(--on-accent);
+  background: var(--selected);
+  border-color: var(--control-border);
+}
+
+.joined-switch > .button.pace.selected:disabled {
+  color: var(--text-disabled);
+}
+
+.joined-switch > .button.pace:focus-visible {
+  position: relative;
+}
+
 .button.square {
   width: var(--control-height-small);
   height: var(--control-height-small);
@@ -1365,6 +1415,34 @@ a.button {
   background-color: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
+}
+
+/*
+ * The badge of an item (D-501, D-40): its icon and a text of the screen beside it, always on
+ * `highlight`, lighter than the card it stands on, framed in `divider`, with its text in
+ * `text-strong` and its icon drawn in the colour of that text. Nothing clicks it, so nothing of it
+ * changes under the pointer, and no rule of the pointer is written for it. A text longer than the
+ * line breaks inside the badge, even a word that is longer, and the badge grows down: it is no wider
+ * than the box it stands in, and no ellipsis, clip or fixed height cuts the wear a player reads.
+ */
+.item-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--item-badge-gap);
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-s);
+  font-size: var(--font-size-label);
+  color: var(--text-strong);
+  background: var(--highlight);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-item-badge);
+  overflow-wrap: anywhere;
+}
+
+.item-badge .icon-mask {
+  width: var(--item-badge-icon-size);
+  height: var(--item-badge-icon-size);
 }
 
 .select-list option {

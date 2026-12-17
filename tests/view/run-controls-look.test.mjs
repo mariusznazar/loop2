@@ -213,14 +213,14 @@ test("the frame of the switch is the buttons' own, its corners --radius-control 
         "border-bottom-left-radius",
       ].map((corner) => resolved(document, button, [corner, "border-radius"]));
     const round = "var(--radius-control)";
-    assert.deepEqual(corners(buttons[0]), [round, "0", "0", round]);
-    assert.deepEqual(corners(buttons[2]), ["0", "0", "0", "0"]);
-    assert.deepEqual(corners(buttons[4]), ["0", round, round, "0"]);
+    assert.deepEqual(corners(buttons[0]), [round, "0px", "0px", round]);
+    assert.deepEqual(corners(buttons[2]), ["0px", "0px", "0px", "0px"]);
+    assert.deepEqual(corners(buttons[4]), ["0px", round, round, "0px"]);
     assert.deepEqual(
       buttons.map((button) =>
         resolved(document, button, ["border-right-width"]),
       ),
-      ["0", "0", "0", "0", "var(--frame-width)"],
+      ["0px", "0px", "0px", "0px", "var(--frame-width)"],
     );
     assert.equal(
       group.querySelectorAll("button").length,
@@ -278,7 +278,7 @@ test("the badge of an item stands on highlight with a frame in divider, in --rad
       {
         width: "var(--item-badge-icon-size)",
         height: "var(--item-badge-icon-size)",
-        fill: "currentColor",
+        fill: "currentcolor",
       },
     );
   });
