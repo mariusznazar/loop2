@@ -623,7 +623,7 @@ test("the fill of each bar is as long as the share of its count, never more than
 // name and its numbers are in `positive`, and the requirement beside it, unmet, stays as it was.
 // Catches a fill always green, a met requirement that turns only its fill and a track in another role.
 test("a requirement not met has its fill in text on a track in highlight, a met one its fill, name and numbers in positive", async () => {
-  // decision: D-133 "The bar of a requirement has its track in `highlight`; the fill of a met requirement stands in `positive`, a role of the kind text, with a contrast ratio of at least 3:1 against what it stands on, and while the requirement is not met its fill stands in `text`, though it is no text."
+  // decision: D-133 "The bar of a requirement in the header has its track in `highlight`; the fill of a met requirement stands in `positive`, a role of the kind text, with a contrast ratio of at least 3:1 against what it stands on, and while the requirement is not met its fill stands in `text`, though it is no text."
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`"
   await withPage(async ({ document, window }) => {
     addStylesheet(document);
@@ -675,7 +675,6 @@ test("after a death of cold the bar stands and reads „Passa 0/480”", async (
 });
 
 test("after a completion the bar stands, met, at the minute of the completion", async () => {
-  // decision: D-133 "The bar of a requirement has its track in `highlight`; the fill of a met requirement stands in `positive`, a role of the kind text, with a contrast ratio of at least 3:1 against what it stands on, and while the requirement is not met its fill stands in `text`, though it is no text."
   // decision: D-133 "A requirement that is met shows its name, its numbers and the fill of its bar in the role `positive`, and the bar stands on the screen after the end of the map run too, on the state of its stopped game minute and with the streak as it stands then, such as „Passa 0/480” after a death of cold"
   await withPage(async ({ document }) => {
     const done = completed(counted(sent(), "forest", { streak: 480 }), 480);

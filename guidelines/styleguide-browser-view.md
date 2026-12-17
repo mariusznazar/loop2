@@ -228,11 +228,10 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   (D-42);
 - wypełnienie paska postępu nad głową postaci, `positive` na torze w `highlight`,
   nie dokłada pary ani progu: D-320 wymaga dla niego co najmniej 3:1
-  wobec toru (D-39), a `positive` ma już 4,5:1 na `highlight` z pierwszego
+  wobec toru, a `positive` ma już 4,5:1 na `highlight` z pierwszego
   punktu;
 - ramka plakietki odkrycia w scenie, `discovery` na `panel`, nie dokłada pary
-  ani progu: D-322 wymaga dla niej co najmniej 3:1 wobec `panel` (D-39,
-  D-42), a `discovery` ma już 4,5:1 na `panel` z pierwszego punktu;
+  ani progu: D-322 wymaga dla niej co najmniej 3:1 wobec `panel` (D-42), a `discovery` ma już 4,5:1 na `panel` z pierwszego punktu;
 - zielona ramka karty postaci w Siedzibie, której postać jest na mapie, w pętli
   zarobkowej albo w przejściu ręcznym, `positive`, nie dokłada pary
   ani progu: D-42 wymaga dla niej co najmniej 3:1 wobec barw, których dotyka —
@@ -341,7 +340,7 @@ stanów:
   „Wyloguj” w tym menu czekający na zapis i na koniec sesji — na
   „Wylogowywanie…” (D-97); menu stoi wtedy otwarte (D-285); przycisk „Wciągnij
   programy z poprzedniego zapisu” na ekranie Programy, czekający na odpowiedź
-  serwera, zmienia napis na „Wciąganie…” (D-401), a przycisk niszczący
+  serwera, zmienia napis na „Wciąganie…” (D-514), a przycisk niszczący
   „Zacznij od zera”, czekający na odpowiedź na reset, jest wyłączony i zachowuje
   napis (D-44, D-402); tak samo przycisk „Zablokuj” z listy kont, czekający na odpowiedź serwera (D-411).
   Dostaje go też przycisk oceny „Oceń na 12 ziarnach” w karcie „Wyślij na wyprawę”,
@@ -424,7 +423,7 @@ Kontrolki odstępujące od tej listy stanów:
   `highlight`, a ramka i tekst bez zmiany; wyłączony — tekst w `text-disabled`, jak każdy
   wyłączony przycisk. Fokus rysuje reguła Visible focus.
 - `src/browser/view/controls/react-button.tsx`
-  — przycisk przerywany (D-44), dziś zamknięte „+ nowa postać” po kartach zakładki „Drużyna” Siedziby: error
+  — przycisk przerywany (D-44, D-502), dziś zamknięte „+ nowa postać” po kartach zakładki „Drużyna” Siedziby: error
   i empty nie dotyczą, jak przycisku; loading nie dotyczy, bo na serwer czeka tylko przycisk,
   który wysyła formularz. Spoczynek: ramka w `control-border` przerywana — słowo kluczowe
   `dashed`, bez nowej wartości — tekst w `text` na środku pudełka, które daje mu ekran, bez
