@@ -1,7 +1,8 @@
 /**
  * The world area of the screen of a map run in React (D-311, D-19, D-70, D-147, D-185, D-186, D-201,
  * D-215, D-216, D-272, D-314, D-316, D-320 to D-322, D-334, D-335, D-337, D-349): from the top the
- * scene, the rows „Teraz” and „Potem”, the body row, each value in a
+ * frame „Teraz / Potem”, one card with no title that holds the scene and the rows „Teraz” and „Potem”
+ * (D-334), the body row, each value in a
  * cell of its own with the minutes its need lasts under temperature and satiety (D-337), with the
  * backpack, the line of the gear under it (D-311, D-455), the lines of a solved map, of the practice and of the preview of the bring plan between the
  * backpack and the drawing, the drawing of the game map and the line of a tile under it. Each part
@@ -91,16 +92,18 @@ export function WorldArea({
   const line = tileLine(state, hovered);
   return (
     <div className="world-area">
-      <div className="scene-place">
-        <Scene
-          state={state}
-          width={SCENE_WIDTH}
-          height={SCENE_HEIGHT}
-          events={events}
-          onEffectEnd={onEffectEnd}
-        />
+      <div className="now-frame">
+        <div className="scene-place">
+          <Scene
+            state={state}
+            width={SCENE_WIDTH}
+            height={SCENE_HEIGHT}
+            events={events}
+            onEffectEnd={onEffectEnd}
+          />
+        </div>
+        <NowRows state={state} onShowRule={onShowRule} underNow={underNow} />
       </div>
-      <NowRows state={state} onShowRule={onShowRule} underNow={underNow} />
       <BodyRowCells
         run={run}
         events={events}

@@ -108,7 +108,7 @@ test("the scene, Teraz and Potem stand in one card with no title, as the first p
 // Catches the word „Teraz” missing from a state of the row, written in capitals in the page (the
 // capitals are the stylesheet's), standing in no element of its own, or „Potem” changed.
 test("every state of Teraz opens with the word Teraz written plainly in an element of its own, as Potem opens with its own", async () => {
-  // decision: D-334 "the row „Teraz” begins with the word „Teraz”"
+  // decision: D-334 "Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335), and the row „Teraz” begins with the word „Teraz”"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(document, exploring());
     const never = { kind: "hereBelow", resource: "stick", value: 0 };
@@ -155,7 +155,7 @@ test("every state of Teraz opens with the word Teraz written plainly in an eleme
 // passed of the minutes in all, one that stands beside the text and not under it, or one that grows the
 // row into a second row (D-334).
 test("while an action goes on Teraz draws a bar under the action and its minutes, filled by the minutes passed of those in all", async () => {
-  // decision: D-334 "and under them a progress bar of the action"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action, such as „reguła 2.1 · zostało 3 z 5 min”, and under them a progress bar of the action"
   await withPage(async ({ document }) => {
     const started = exploring();
     const { container, show } = await draw(document, started);
@@ -188,7 +188,7 @@ test("while an action goes on Teraz draws a bar under the action and its minutes
 // Catches a bar under a wait, in the minutes of an attack or after the end, where D-334 gives none.
 test("Teraz draws no bar while the character waits, in the minutes of an attack and after a death", async () => {
   // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”, with no rule, no minutes and no bar."
-  // decision: D-334 "with no icon, no number of a rule, no minutes and no bar"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone, or „Walczy z” and the name of another creature, as D-147 gives, with no icon, no number of a rule, no minutes and no bar."
   // decision: D-334 "After the end of the map run it holds no bar either"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(document, exploring());
@@ -233,7 +233,7 @@ test("Teraz draws no bar while the character waits, in the minutes of an attack 
 // Catches the share taken from anything but the minutes passed of the minutes in all, and a share of
 // a line that holds no action under way, or one out of the range of 0 to 1.
 test("the share of the bar is the minutes passed of the minutes in all of an action, and no line but an action has one", () => {
-  // decision: D-334 "and under them a progress bar of the action"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action, such as „reguła 2.1 · zostało 3 z 5 min”, and under them a progress bar of the action"
   const action = (minutesLeft, minutes) => ({
     kind: "action",
     ruleId: 1,

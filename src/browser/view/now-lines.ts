@@ -5,6 +5,9 @@ import type { NowAndNext, NowLine } from "../sim/game.js";
 import type { Action, DeathCause, Program, RuleId } from "../sim/types.js";
 import { actionSentence, ruleNumber } from "./program-editor.js";
 
+/** The word that opens the row „Teraz” (D-334). */
+export const NOW_LABEL = "Teraz";
+
 /** The word that opens the row „Potem”. */
 export const NEXT_LABEL = "Potem";
 
@@ -132,7 +135,13 @@ export function nowRows(lines: NowAndNext, program: Program): NowRows {
   };
 }
 
-/** The share the progress bar of „Teraz” fills; null for now, which is no bar (D-334). */
-export function nowProgress(_line: NowLine): number | null {
-  return null;
+/**
+ * The share the progress bar of „Teraz” fills, from 0 to 1: the game minutes of the action under way
+ * that have passed of its minutes in all (D-334). Null for every line but an action, so a wait, a
+ * fight, a death and a completion carry no bar. Pure.
+ */
+export function nowProgress(line: NowLine): number | null {
+  if (line.kind !== "action") return null;
+  const passed = line.minutes - line.minutesLeft;
+  return Math.min(1, Math.max(0, passed / line.minutes));
 }
