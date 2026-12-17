@@ -13,6 +13,7 @@ import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
+import type { ItemBadge } from "./gear-lines.js";
 import {
   insulatedCooling,
   nothingWorn,
@@ -320,14 +321,45 @@ export function bodyExplanation(
   }
 }
 
+/** The heading of the backpack, „Plecak {pieces}/{cap}”, the cap being its height (D-64). */
+function backpackHeading(character: RunCharacter): string {
+  return `Plecak ${backpackCount(character.backpack)}/${backpackCap(character)}`;
+}
+
+/** The items the backpack holds a piece of, in the items' order in the data. */
+function heldItems(character: RunCharacter): ItemId[] {
+  return (Object.keys(ITEMS) as ItemId[]).filter(
+    (id) => character.backpack[id] > 0,
+  );
+}
+
 /**
  * The backpack's text: „Plecak {pieces}/{cap}”, then each item held with its pieces, in the
  * items' order in the data, names from the data. Pure.
  */
 export function backpackText(character: RunCharacter): string {
-  const head = `Plecak ${backpackCount(character.backpack)}/${backpackCap(character)}`;
-  const held = (Object.keys(ITEMS) as ItemId[])
-    .filter((id) => character.backpack[id] > 0)
-    .map((id) => `${ITEMS[id].name} ${character.backpack[id]}`);
+  const head = backpackHeading(character);
+  const held = heldItems(character).map(
+    (id) => `${ITEMS[id].name} ${character.backpack[id]}`,
+  );
   return held.length > 0 ? `${head}: ${held.join(", ")}` : head;
+}
+
+/** The heading of the backpack and its badges, one for each kind held (D-311). */
+export type BackpackBadges = { heading: string; badges: ItemBadge[] };
+
+/**
+ * The backpack as the screen of a map run shows it (D-311): the heading „Plecak {pieces}/{cap}” and
+ * a badge for each kind it holds a piece of, in the items' order in the data, „{n} × {nazwa}” with
+ * the icon of the item, „1 × patyk” too. The pieces of a kind kept piece by piece count as one kind.
+ * The gear is no part of it (D-455). Pure.
+ */
+export function backpackBadges(character: RunCharacter): BackpackBadges {
+  return {
+    heading: backpackHeading(character),
+    badges: heldItems(character).map((id) => ({
+      icon: ITEMS[id].icon,
+      text: `${character.backpack[id]} × ${ITEMS[id].name}`,
+    })),
+  };
 }

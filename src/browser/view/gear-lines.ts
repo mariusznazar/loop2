@@ -95,14 +95,16 @@ export function mainHandWords(
   return pieceWords(piece);
 }
 
+/** What one badge of the gear says and which item's icon it carries: the part of the line of the gear of one piece or kind. */
+type GearEntry = { item: ItemId; text: string };
+
 /**
- * The parts of the line of the gear for the pockets, in the order of the pockets (D-467): each tool on
- * its own with the uses it has left, as in „toporek pod ręką (Toporek — 24/30 użyć)”, and each item
- * counted in pieces once, with its count, where a pocket first holds it, as in „2 × opatrunek pod
- * ręką”, the count left out for one. Of the kinds kept piece by piece the data fit tools alone into a
- * pocket.
+ * The entries of the gear for the pockets, in the order of the pockets (D-467): each tool on its own
+ * with the uses it has left, as in „toporek pod ręką (Toporek — 24/30 użyć)”, and each item counted
+ * in pieces once, with its count, where a pocket first holds it, as in „2 × opatrunek pod ręką”, the
+ * count left out for one. Of the kinds kept piece by piece the data fit tools alone into a pocket.
  */
-function pocketParts(gear: Gear, gearPieces: GearPieces): string[] {
+function pocketEntries(gear: Gear, gearPieces: GearPieces): GearEntry[] {
   const held: { item: ItemId; piece: Piece | null; count: number }[] = [];
   for (const slot of Object.keys(GEAR_SLOTS) as GearSlot[]) {
     const item = gear[slot];
@@ -116,32 +118,68 @@ function pocketParts(gear: Gear, gearPieces: GearPieces): string[] {
   return held.map(({ item, piece, count }) => {
     const many = count === 1 ? "" : `${count} × `;
     const worn = piece === null ? "" : ` (${usesWords(piece)})`;
-    return `${many}${ITEMS[item].name} ${GEAR_PLACES.pocket.line}${worn}`;
+    return {
+      item,
+      text: `${many}${ITEMS[item].name} ${GEAR_PLACES.pocket.line}${worn}`,
+    };
   });
 }
 
 /**
- * The line of the gear of a character of a map run: „Wyposażenie: ” and the main hand's piece with the
- * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
- * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then what the
- * pockets hold (`pocketParts`); „nic” where the character holds nothing. Pure: it reads the character
- * and changes nothing.
+ * The entries of the gear of a character of a map run: the main hand's piece with the words of its
+ * place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in brackets right
+ * after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then what the pockets hold
+ * (`pocketEntries`); none where the character holds nothing.
+ */
+function gearEntries(character: {
+  gear: Gear;
+  gearPieces: GearPieces;
+  wear: Wear;
+}): GearEntry[] {
+  const { gear, gearPieces, wear } = character;
+  const entries: GearEntry[] = [];
+  if (gear.mainHand !== null) {
+    const worn = mainHandWords(gear.mainHand, gearPieces.mainHand, wear);
+    entries.push({
+      item: gear.mainHand,
+      text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${worn === null ? "" : ` (${worn})`}`,
+    });
+  }
+  entries.push(...pocketEntries(gear, gearPieces));
+  return entries;
+}
+
+/**
+ * The line of the gear of a character of a map run: „Wyposażenie: ” and the text of each entry of the
+ * gear, joined by commas; „nic” where the character holds nothing. Pure: it reads the character and
+ * changes nothing.
  */
 export function gearLine(character: {
   gear: Gear;
   gearPieces: GearPieces;
   wear: Wear;
 }): string {
-  const { gear, gearPieces, wear } = character;
-  const parts: string[] = [];
-  if (gear.mainHand !== null) {
-    const worn = mainHandWords(gear.mainHand, gearPieces.mainHand, wear);
-    parts.push(
-      `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${worn === null ? "" : ` (${worn})`}`,
-    );
-  }
-  parts.push(...pocketParts(gear, gearPieces));
+  const parts = gearEntries(character).map((entry) => entry.text);
   return parts.length === 0
     ? "Wyposażenie: nic"
     : `Wyposażenie: ${parts.join(", ")}`;
+}
+
+/** The icon and the words of one badge of an item on the screen of a map run, in the backpack and in the gear (D-311). */
+export type ItemBadge = { icon: string; text: string };
+
+/**
+ * The badges of the gear of a character of a map run (D-311, D-467): one for each entry of the line of
+ * the gear, in its order, with the icon of its item; none where the character holds nothing, the „nic”
+ * under the heading being the screen's. Pure: it reads the character and changes nothing.
+ */
+export function gearBadges(character: {
+  gear: Gear;
+  gearPieces: GearPieces;
+  wear: Wear;
+}): ItemBadge[] {
+  return gearEntries(character).map(({ item, text }) => ({
+    icon: ITEMS[item].icon,
+    text,
+  }));
 }
