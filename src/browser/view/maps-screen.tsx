@@ -125,7 +125,8 @@ export type MapsScreen = {
  * wyprawę”, at the moment of the page of an open map: the hints of `hints` with their words from the data;
  * nothing without a tracker. Its place takes no height, and the frame lies down from the top edge of the list
  * over the list, „Wejdzie: …” and the warning of a clipped plan, so the tiles, the heading of the card and
- * „Wejdź jako {imię} →” stay uncovered (styleguide rule "Hints of the tutorial"; task 6 replaces the hint).
+ * „Wejdź jako {imię} →” stay uncovered (D-482; the frame is the shared control of styleguide rule "States of shared
+ * controls", and the styleguide does not write out this place; task 6 replaces the hint).
  */
 function WhoHint({
   tracker,

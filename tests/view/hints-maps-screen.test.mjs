@@ -196,8 +196,9 @@ test("on the page of an open map with a character, hint 1 stands at the list Pro
   });
 });
 
-// D-482: the frame stands where the rule of the styleguide puts it, its top edge on the top edge of the list
-// „Program”, and takes no height there. Catches the earlier rule, which lays the frame upward over the tiles and
+// D-482: the frame lies over the screen at the element it speaks of, here with its top edge on the top edge of the list
+// „Program”, and takes no height there; the styleguide does not write this place out, the stylesheet holds it.
+// Catches the earlier rule, which lays the frame upward over the tiles and
 // the heading of the card (its bottom edge on the list's top edge), and a place that takes height and moves the
 // list. jsdom lays nothing out, so the case reads the rules the real stylesheet gives the place; where the frame
 // really lies is the browser check's (D-88).
