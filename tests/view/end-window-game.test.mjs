@@ -49,6 +49,11 @@ const handClock = (now) => ({
  */
 async function onPage(body) {
   await withPage(async ({ root }) => {
+    // The window of jsdom is 1024 px wide, the phone layout; these cases drive the computer layout.
+    Object.defineProperty(globalThis.window, "innerWidth", {
+      value: 1280,
+      configurable: true,
+    });
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
     const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");

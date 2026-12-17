@@ -74,6 +74,11 @@ const CLOCK_MS = 1_760_000_000_000;
  */
 async function onPage(body) {
   await withPage(async ({ root }) => {
+    // The window of jsdom is 1024 px wide, the phone layout; these cases drive the computer layout.
+    Object.defineProperty(globalThis.window, "innerWidth", {
+      value: 1280,
+      configurable: true,
+    });
     // The saver's retries wait on setTimeout; mocked, they run only when a case moves time on.
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
