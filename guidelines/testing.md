@@ -99,10 +99,8 @@ wymagania (D-73).
 Szablon każe komentarzowi nazwać źródło wartości, gdy nazwa testu go nie pokazuje;
 w loop2 żaden komentarz nie musi tego robić (D-82). Wymaganie, którego test
 potrzebuje, a którego fundament jeszcze nie niesie, trafia najpierw do fundamentu,
-dopiero potem test z niego korzysta. Komentarz, który niesie informację ważną dla
-kodu, przenosi ją do fundamentu; komentarz bez takiej informacji się nie pisze —
-kod ma być zrozumiały sam, a 2 + 2 = 4 nie potrzebuje źródła. Komentarz testu nie
-wskazuje dokumentu spoza fundamentu. Recenzent pyta przy każdym sprawdzeniu:
+dopiero potem test z niego korzysta. Oczekiwanie takie jak 2 + 2 = 4 nie
+potrzebuje źródła. Komentarz testu nie wskazuje dokumentu spoza fundamentu. Recenzent pyta przy każdym sprawdzeniu:
 „skąd ta wartość?”; gdy wartość potrzebuje źródła, odpowiedzią jest wpis
 fundamentu, a relacja, której kod pod testem nie liczy, i awaria liczona jako
 niepowodzenie źródła we wpisie nie potrzebują.

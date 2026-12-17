@@ -309,6 +309,22 @@ testach, które to zachowanie pokrywają; dopiero potem dopisuje własny kod.
 Przegląd każdej zmiany plików części z niezmiennika pilnuje, by oczyszczony plik
 ani nowy plik nie przekroczył progu ponownie.
 
+### Comments
+
+- **Decision:** D-28
+- **Invariant:** none
+- **Good:** Komentarz nad funkcją rozpoczynającą wyprawę w dwóch zdaniach: co zaczyna i dlaczego już na starcie zapisuje, czy ukończenie zapłaci (D-214).
+- **Bad:** Komentarz prywatnej funkcji opisuje w jednym zdaniu na dziewięć linii każdą gałąź kodu pod nim, z siedmioma numerami decyzji zamiast powodów; komentarz stałej wersji wylicza, co dodała każda wersja.
+
+Komentarz mówi, dlaczego kod jest taki, jaki jest, a nie co robi. Nie opowiada
+historii zmian, którą trzymają git i dziennik decyzji. Numer decyzji stoi obok
+wyjaśnienia, nigdy zamiast niego. Komentarz dokumentujący funkcję stoi tylko tam,
+gdzie jej kontrakt nie wynika z nazwy i typów, a nie przy każdej funkcji.
+Wzorzec rodzaju kodu spełnia tę regułę, bo jego komentarze są kopiowane razem
+z nim. Wymaganie gry, które kod wykonuje, stoi w fundamencie, a komentarz najwyżej
+podaje jego numer obok powodu. Reguła obejmuje cały kod, także testy i skrypty.
+Przegląd każdej zmiany porównuje z nią komentarze, które zmiana wnosi.
+
 ### Reformatting commits
 
 - **Decision:** none
