@@ -251,12 +251,21 @@ export function ruleSigns(state: GameState): RuleSigns | null {
 }
 
 /**
- * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run (D-147).
- * „Potem” (D-335) is forecast by running the game's own minutes on the state, with the generators it
- * holds, up to the minute the action under way ends, and reading the pick there; the state is not
- * changed. Where an attack, a discovery, a death or the completion falls in those minutes, or the
- * map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row does
- * not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309).
+ * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run.
+ * „Teraz”, in this precedence: after a death its cause; after a completion the completion with the
+ * text of the map; from the minute of an attack through the minute of its resolution, also where an
+ * ordinary action starts in the latter, the creature fought; otherwise the action under way, as the
+ * pick that started it left it in `current` (D-147). The game minutes left to an action run from
+ * the game minute of the map run to its end, so a paused map run reads as a running one at the same
+ * minute; a wait names no rule and no minutes.
+ *
+ * „Potem” (D-335) is forecast by running the game's own minutes on the state, with the generators
+ * it holds, up to the minute the action under way ends, and reading the pick there; the state is
+ * not changed. Where an attack, a discovery, a death or the completion falls in those minutes, or
+ * the map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row
+ * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309). In the
+ * minute an attack resolves, where „Teraz” still reads the fight, it is the rule of the action that
+ * started in that minute.
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const run = state.run;
@@ -766,11 +775,13 @@ export function settleCompletion(state: GameState, nowMs: number): GameResult {
 /**
  * A copy of the state holding `nowMs` as its save time (D-248), with the uses of the team's
  * resurrection brought up to date at that moment (D-386). The document then holds the count the
- * game reckons at the saved moment, not the one the last settled death left, so a count lowered in
- * the data later refuses only a save with more uses spent at its own moment. Whoever saves applies
- * it on the way to the saved document only, so the state the view holds stays the very value it
- * was and a comparison by identity sees no change in a save. An unsafe `nowMs`, or a moment of the
- * clock beyond the safe integers, is a RangeError.
+ * game reckons at the saved moment, not the one the last settled death or first solving left, so a
+ * count lowered in the data later refuses only a save with more uses spent at its own moment than
+ * the new count; from `nowMs` on the game reckons the same uses from the copy as from the state
+ * (`resurrectionAt`), by the one clock of D-190. Whoever saves applies it on the way to the saved
+ * document only, so the state the view holds stays the very value it was and a comparison by
+ * identity sees no change in a save. An unsafe `nowMs`, or a moment of the clock beyond the safe
+ * integers, is a RangeError.
  */
 export function withSaveTime(state: GameState, nowMs: number): GameState {
   if (!Number.isSafeInteger(nowMs)) {
