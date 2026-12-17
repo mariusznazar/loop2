@@ -4,7 +4,8 @@
  * Postać, the map's name and after them the clock, the bar of
  * the solving condition, „Pauza” or „Wznów” with its sign before it, the switch of the pace, after the end
  * of the map run „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in
- * this order. „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
+ * this order; in the phone layout the sign alone, and „Restart”, the warning and „Zakończ” in the
+ * menu „⋯” after „Koniec przejścia” (D-515, D-370). „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
  * a dense place, the pace buttons of the switch in their own size.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
@@ -21,6 +22,10 @@ import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
+import {
+  ReactMoreMenu,
+  type MoreMenuItem,
+} from "./controls/react-more-menu.js";
 import { screenAddress } from "./screen-address.js";
 import {
   clockText,
@@ -63,7 +68,51 @@ export type RunHeaderProps = {
    * the button. A map run that goes on has neither (D-311, D-368).
    */
   windowOpen: boolean;
+  /**
+   * Whether the screen stands in the phone layout (D-515): „Pauza” and „Wznów” are drawn by their
+   * sign alone, and „Restart”, the warning of a cut trip plan and „Zakończ” stand in the menu „⋯”.
+   * Left out, the header is the one of the computer layout.
+   */
+  phone?: boolean;
 };
+
+/**
+ * What the menu „⋯” holds in the phone layout, in this order: „Restart”, the warning of a cut trip
+ * plan as a line of text where there is one, and „Zakończ”. „Restart” leaves the player on the
+ * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself, as the question of
+ * D-173 does (D-515).
+ */
+function menuItems(
+  controls: RunHeaderControls,
+  warning: string | null,
+): MoreMenuItem[] {
+  return [
+    {
+      kind: "action",
+      key: "restart",
+      text: "Restart",
+      onPick: () => controls.restart(),
+    },
+    ...(warning === null
+      ? []
+      : [
+          {
+            kind: "line" as const,
+            key: "trip-warning",
+            text: warning,
+            warning: true,
+          },
+        ]),
+    {
+      kind: "action",
+      key: "end",
+      text: "Zakończ",
+      destructive: true,
+      takesFocus: true,
+      onPick: () => controls.end(),
+    },
+  ];
+}
 
 /**
  * The header: the name of the character of the map run, found in the team by the map run's
@@ -78,7 +127,12 @@ export type RunHeaderProps = {
  * end is closed, and while it stands the header is `hidden`, so that the window covers the screen
  * (D-311, D-368).
  */
-export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
+export function RunHeader({
+  state,
+  controls,
+  windowOpen,
+  phone = false,
+}: RunHeaderProps) {
   const run = state.run;
   if (run === null) return null;
   const ended = mapRunEnded(run);
@@ -87,6 +141,7 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
   );
   const map = MAPS[run.mapId];
   const pause = pauseLabel(state);
+  const sign = state.paused ? RESUME_SIGN : PAUSE_SIGN;
   const requirements = solvingRequirements(run, map);
   const warning = tripWarning(
     run.copy.program.tripPlan,
@@ -140,7 +195,7 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
       )}
       {pause === null ? null : (
         <ReactButton
-          text={`${state.paused ? RESUME_SIGN : PAUSE_SIGN} ${pause}`}
+          text={phone ? sign : `${sign} ${pause}`}
           label={pause}
           kind="main"
           variant="dense"
@@ -162,18 +217,27 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
           onClick={() => controls.openWindow()}
         />
       ) : null}
-      <ReactButton
-        text="Restart"
-        variant="dense"
-        onClick={() => controls.restart()}
-      />
-      {warning === null ? null : <p className="trip-warning">{warning}</p>}
-      <ReactButton
-        text="Zakończ"
-        kind="destructive"
-        variant="dense"
-        onClick={() => controls.end()}
-      />
+      {phone ? (
+        <ReactMoreMenu
+          items={menuItems(controls, warning)}
+          shut={ended && windowOpen}
+        />
+      ) : (
+        <>
+          <ReactButton
+            text="Restart"
+            variant="dense"
+            onClick={() => controls.restart()}
+          />
+          {warning === null ? null : <p className="trip-warning">{warning}</p>}
+          <ReactButton
+            text="Zakończ"
+            kind="destructive"
+            variant="dense"
+            onClick={() => controls.end()}
+          />
+        </>
+      )}
     </div>
   );
 }
