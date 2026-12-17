@@ -103,7 +103,8 @@
 }
 
 /*
- * The stack of hints right under the header (D-482; styleguide rule "Hints of the tutorial"): its place
+ * The stack of hints right under the header (D-482; styleguide rules "The screen of a map run", which
+ * place the areas of the screen, and "Hints of the tutorial" for the hint itself): its place
  * has no height but takes a gap of the screen's grid, which the areas after it take back, so that nothing
  * moves and the frames start at the top of the world. It is as wide as the column of the world.
  */
@@ -1561,8 +1562,8 @@
  * the pixel the body leaves under the inner edge of each column. The crystals are single squares in two
  * lattices of different periods, in the body only. The frost lies over the tint, so its colours do not
  * change with the streak (D-315, D-372), and under the plaque and the badge, as the styleguide's rule
- * on the scene of a map run has it. It changes only with the state and runs no motion, so the
- * system's setting for reduced motion has nothing to take out of it.
+ * on the screen of a map run has it, in its order of the layers of the scene. It changes only with the
+ * state and runs no motion, so the system's setting for reduced motion has nothing to take out of it.
  */
 .scene-frost,
 .scene-frost-rim,
