@@ -778,10 +778,12 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 
 - **Decision:** D-38
 - **Invariant:** none
-- **Good:** Sekcja Siedziby mówi, co na niej stoi, z czego jest zbudowana i jakie ma stany z komunikatami, a zmiana Siedziby zmienia tę sekcję w tej samej zmianie.
-- **Bad:** Siedziba przebudowana w kodzie, a jej sekcja w przewodniku dalej opisuje stary układ.
+- **Good:** Sekcja ekranu, który kod trzyma w całości, ma w *Decision* decyzje, które ekran realizuje, jeden wiersz z plikiem ekranu i tym, czego w nim szukać, i krótką listę reguł tego ekranu, których nie mówi żadna decyzja ani reguła ogólna, każdą z powodem; reguła, którą dostaje drugi ekran, przechodzi do reguł ogólnych.
+- **Bad:** Sekcja ukończonego ekranu, która dalej opisuje, co na nim widać, z czego jest zbudowany i jakie ma stany; reguła z listy ekranu, którą dostał drugi ekran, a która zostaje na liście obu.
 
-Sekcja ekranu opisuje jeden ekran: co na nim widać, z czego jest zbudowany, jakie ma stany z komunikatami, w którym pliku leży i które decyzje realizuje. Zmienia się razem z ekranem: każda zmiana, która zmienia to, co ekran pokazuje albo z czego jest zbudowany, zmienia też jego sekcję w tej samej zmianie, a przegląd porównuje ekran z jego sekcją i z regułami ogólnymi tego przewodnika.
+Każdy ekran ma w tym przewodniku własną sekcję pod `## Rules`, po regułach dalszych produktu, z nagłówkiem z nazwą ekranu i z polami reguły. Dopóki kod nie trzyma ekranu w całości — także gdy powstaje w kilku zmianach — sekcja jest jego opisem: co użytkownik widzi, z jakich składników ekran jest zbudowany i jakie ma stany z komunikatami, które użytkownik czyta. Zmiana, która kończy ekran, zamienia w tej samej zmianie sekcję w kilka wierszy: w *Decision* decyzje, które ekran realizuje; jeden wiersz z plikiem ekranu i tym, czego w nim szukać, na przykład układem jego obszarów i kart; krótką listę reguł tego ekranu, których nie mówi żadna decyzja ani reguła ogólna — zakazów w postaci „nie X, lecz Y” i poleceń — każdą z krótkim powodem, na przykład kolumna co najmniej 12em szeroka, żeby najwęższy obszar mieścił dwie kolumny.
+
+Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w tej samej zmianie do reguł ogólnych przewodnika, żeby każda reguła stała w jednym miejscu. Kod ukończonego ekranu jest wzorem do porównania, nie jego specyfikacją, tak jak makieta: agent zmieniający ekran albo budujący podobny czyta kod, i recenzent też, a wiążą decyzje, reguły ogólne i lista ekranu. Opis trzymany obok kodu, który pokazuje to samo, rozrasta plik z każdym ekranem i się starzeje, a każdy agent czyta plik w całości. Przegląd zmiany ekranu porównuje ekran z regułą i z jego sekcją.
 
 ### A stylesheet of its own for each screen and each shared part
 
