@@ -379,17 +379,23 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   const ordinary = Object.keys(ACTIONS).filter(
     (kind) => !COMBAT_KINDS.includes(kind),
   );
-  // The verbs with a target get one of their own: the stick for „Zapal” and „Zasil”, the berry for „Zjedz”,
-  // the bandage for „Wytwórz” and „Opatrz”.
+  // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil” and „Wyrzuć”, the berry for
+  // „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”; the words
+  // of the badge read the target of every action that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
     feedCampfire: "stick",
+    drop: "stick",
     eat: "berry",
     craft: "bandage",
     tend: "bandage",
+    pressure: "bandage",
+    equip: "club",
+    repair: "club",
+    renew: "club",
   };
   for (const kind of ordinary) {
-    const action = ["walkTo", "gather", "patrol"].includes(kind)
+    const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)
       ? { kind, resource: "stick" }
       : TARGETS[kind]
         ? { kind, item: TARGETS[kind] }
@@ -626,8 +632,13 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     assert.equal(bending(doing({ kind: "gather", resource })), true, resource);
     assert.equal(bending(doing({ kind: "patrol", resource })), true, resource);
   }
-  for (const kind of ["explore", "eat", "kick", "craftCampfire"])
-    assert.equal(bending(doing({ kind })), false, kind);
+  for (const action of [
+    { kind: "explore" },
+    { kind: "eat", item: "berry" },
+    { kind: "kick" },
+    { kind: "craftCampfire" },
+  ])
+    assert.equal(bending(doing(action)), false, action.kind);
   assert.equal(bending(withRun(sent(), { current: null })), false, "combat");
   assert.equal(
     bending(

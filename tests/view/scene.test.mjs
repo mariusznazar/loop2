@@ -400,6 +400,7 @@ test("the greys: the whole scene at the player's pause, the mage after a death, 
 test("the scene is a picture: hidden from assistive technology, no text, nothing the keyboard reaches", async () => {
   // decision: D-321 "The scene is a picture, not a control"
   // decision: D-272 "A picture of the game stands behind the login card"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   await withPage(async (page) => {
     const states = [
       doing(GATHER_STICK),
@@ -409,7 +410,10 @@ test("the scene is a picture: hidden from assistive technology, no text, nothing
     for (const state of states) {
       const scene = await drawn(page, state);
       assert.equal(scene.getAttribute("aria-hidden"), "true");
-      assert.equal(scene.textContent, "", "no text on it");
+      // The words of the badge over the mage's head are the one text the scene holds (D-320).
+      const words =
+        scene.querySelector(".scene-badge-words")?.textContent ?? "";
+      assert.equal(scene.textContent, words, "no text on it but the badge's");
       for (const element of [scene, ...scene.querySelectorAll("*")]) {
         assert.equal(element.getAttribute("tabindex"), null, element.className);
         assert.equal(element.getAttribute("title"), null, element.className);

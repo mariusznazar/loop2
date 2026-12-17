@@ -32,7 +32,14 @@ import type {
 } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/game.js";
 import { sameHex } from "../sim/hex.js";
-import type { GameMapRun, GameState, Understanding } from "../sim/types.js";
+import type {
+  Action,
+  GameMapRun,
+  GameState,
+  Understanding,
+} from "../sim/types.js";
+import { namesItem } from "./item-target-pick.js";
+import { namesResource } from "./rule-sentence.js";
 
 /** How the scene stands: going, stopped by the player's pause, at a discovery, after a death or after a completion. */
 export type SceneStanding =
@@ -126,8 +133,11 @@ export type SceneDrawing = {
    * none stands (D-316).
    */
   creature: SceneCreature | null;
-  /** The badge over the mage: its icon and the progress of the action from 0 to 1; null without one. */
-  badge: { href: string; progress: number } | null;
+  /**
+   * The badge over the mage: its icon, the words of the action beside it and the progress of the action
+   * from 0 to 1; null without one.
+   */
+  badge: SceneBadge | null;
   /**
    * How far the tint of the scene's light has gone from its cool end to its warm one, from 0 to 1:
    * the streak over the one the map's condition asks for up to `SCENE_TINT.requiredShare`, and 1 only
@@ -307,6 +317,9 @@ export function scuffleCloud(
   };
 }
 
+/** What the badge over the mage's head draws: the icon, the words beside it and the progress bar. */
+export type SceneBadge = { href: string; words: string; progress: number };
+
 /** The url of an icon of the game, as the badge over the mage's head takes it. */
 function iconHref(icon: string): string {
   return `/icons/${icon}.svg`;
@@ -399,13 +412,24 @@ export function endEffectBegins(events: readonly GameEvent[]): boolean {
 }
 
 /**
- * The badge of the current action: its icon as the rule's row shows it, and its progress, the game
- * minutes since its start with the fraction of a minute the carry holds, over its length.
+ * The words of an action over the mage's head: its name and, after „ · ”, its target in small letters,
+ * from the parts the sentence of a rule's row joins as „Zbierz — Patyk”; the name alone where the action
+ * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it.
  */
-function badgeOf(
-  state: GameState,
-  run: GameMapRun,
-): { href: string; progress: number } | null {
+function badgeWords(action: Action): string {
+  const label = ACTIONS[action.kind].label;
+  if (namesResource(action))
+    return `${label} · ${RESOURCES[action.resource].name.toLocaleLowerCase("pl")}`;
+  if (namesItem(action))
+    return `${label} · ${ITEMS[action.item].name.toLocaleLowerCase("pl")}`;
+  return label;
+}
+
+/**
+ * The badge of the current action: its icon as the rule's row shows it, its words, and its progress, the
+ * game minutes since its start with the fraction of a minute the carry holds, over its length.
+ */
+function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
   const { current } = run;
   if (
     current === null ||
@@ -418,6 +442,7 @@ function badgeOf(
   const passed = run.minute - current.startMinute + state.realMsCarry / 1000;
   return {
     href: iconHref(ACTIONS[current.activity.action.kind].icon),
+    words: badgeWords(current.activity.action),
     progress: Math.min(1, Math.max(0, passed / length)),
   };
 }

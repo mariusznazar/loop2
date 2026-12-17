@@ -72,7 +72,7 @@ const wordsOf = (scene) =>
 // target in small letters, or the target on an action that has none. The expected words are written
 // out from the names of the data (decision D-320: „Zbierz · patyk”, „Eksploruj”).
 test("the badge holds the name of the action and its target in small letters, the name alone where there is none, and the three whose name carries the target by that name", async () => {
-  // decision: D-320 "holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   const cases = [
     [{ kind: "gather", resource: "stick" }, "Zbierz · patyk"],
     [{ kind: "gather", resource: "berry" }, "Zbierz · jagoda"],
@@ -103,7 +103,7 @@ test("the badge holds the name of the action and its target in small letters, th
 // Catches the words standing apart from the icon and the bar, or after the bar, or the bar of another
 // shape: icon, words and bar are the three parts of one badge, in that order.
 test("the badge draws the icon, the words and the bar of the action as three parts of one element, in that order", async () => {
-  // decision: D-320 "holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`, and beside them the progress bar of that action"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   await withPage(async (page) => {
     const scene = await drawn(
       page,
@@ -192,8 +192,6 @@ const shiftOf = (scene) => {
 // carrier's plus its own, so 0 + (−11) at the left edge, 544 + (−11) + 150 = 683 > 672 at the right,
 // and 272 + (−11) inside.
 test("a badge that would overhang the frame at its left or right edge is moved inward by what it overhangs, and one inside is left where it is", async () => {
-  // decision: D-320 "so that a new player reads what the character does where the player looks"
-  // decision: D-349 "its small elements, such as the icon on the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a size of their own, independent of the scale of the scene"
   await withPage(async (page) => {
     const measures = {
       frameWidth: 672,
@@ -222,7 +220,6 @@ test("a badge that would overhang the frame at its left or right edge is moved i
 // Catches a badge that is moved once and left where a changed window puts it: a window resized while
 // the clock stands, as at the player's pause, changes the frame and the badge must follow.
 test("a badge moved inward is placed again where the window is resized", async () => {
-  // decision: D-320 "so that a new player reads what the character does where the player looks"
   await withPage(async (page) => {
     const measures = {
       frameWidth: 672,
