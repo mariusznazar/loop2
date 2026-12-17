@@ -1,15 +1,16 @@
 // The look of the rows of the program of a map run that the cascade of the game's stylesheets gives
-// (D-308): the bar of the row whose action runs while another rule wins. The stylesheets are the
+// (D-308, D-334, D-335): the bar of the row whose action runs while another rule wins, and the
+// colours of the plaques „teraz” and „potem”. The stylesheets are the
 // real ones, read in the order the page links them (D-421); jsdom drops a `var()` that stands in a
-// shorthand, so the colour of a bar is read from the rules themselves, as `body-row-cells.test.mjs`
+// shorthand, so a colour is read from the rules themselves, as `body-row-cells.test.mjs`
 // reads a frame: of the rules that match an element the last that declares the property wins,
 // since rules of equal weight go by their order. Every comparison is of plain data (D-268).
 import { assert, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 
-/** The colour the game's rules last declare for the left bar of an element of these classes. */
-async function declaredBar(tag, classes) {
+/** The value the game's rules last declare for `property` of an element of these classes. */
+async function declared(tag, classes, property) {
   let last = null;
   await withPage(({ document }) => {
     const style = document.createElement("style");
@@ -24,12 +25,15 @@ async function declaredBar(tag, classes) {
         !element.matches(rule.selectorText)
       )
         continue;
-      const colour = rule.style.getPropertyValue("border-left-color");
+      const colour = rule.style.getPropertyValue(property);
       if (colour !== "") last = colour;
     }
   });
   return last;
 }
+
+const declaredBar = (tag, classes) =>
+  declared(tag, classes, "border-left-color");
 
 const CONDITION_BARS = [
   ["bar-go", "var(--positive)"],
@@ -66,3 +70,21 @@ test("a row that does not run and the header of a group keep the bar of their co
     );
   }
 });
+
+// Catches a plaque in the colour of the other word, or a frame that does not follow its word: the
+// plaque „teraz” stands in `running` and „potem” in `positive`, word and frame alike (D-334, D-335).
+for (const [word, role] of [
+  ["now", "var(--running)"],
+  ["next", "var(--positive)"],
+]) {
+  test(`the plaque ${word} has its word in ${role} and its frame in the colour of its word`, async () => {
+    // decision: D-334 "In the program of the screen of a map run, while the row „Teraz” names a rule, the row of that rule carries the plaque „teraz”, its word and its frame in `running`, and no other row carries it"
+    // decision: D-335 "In the program of the screen of a map run, while the row „Potem” names a rule, the row of that rule carries the plaque „potem”, its word and its frame in `positive`, and no other row carries it"
+    const classes = `rule-plaque rule-plaque-${word}`;
+    assert.equal(await declared("span", classes, "color"), role);
+    assert.equal(
+      await declared("span", classes, "border-color"),
+      "currentcolor",
+    );
+  });
+}

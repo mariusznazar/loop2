@@ -253,3 +253,25 @@ test("a wait names no rule, so no plaque stands", async () => {
     assert.deepEqual(plaques(game.root), []);
   });
 });
+
+// Catches a plaque that carries no class of its word, which leaves the stylesheet no way to give
+// „teraz” and „potem” their own colours, or the two classes given to the wrong words (D-334, D-335).
+test("each plaque carries the class of its own word, which the stylesheet colours by", async () => {
+  await withPage(async (page) => {
+    const game = await wired(
+      page,
+      sentWith(group(1, ALWAYS, [EAT, EXPLORE, WANDER])),
+    );
+    const classes = [...game.root.querySelectorAll(".rule-plaque")].map(
+      (each) => [
+        each.textContent,
+        each.classList.contains("rule-plaque-now"),
+        each.classList.contains("rule-plaque-next"),
+      ],
+    );
+    assert.deepEqual(classes, [
+      ["teraz", true, false],
+      ["potem", false, true],
+    ]);
+  });
+});
