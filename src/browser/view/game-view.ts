@@ -159,8 +159,8 @@ function prefersReducedMotion(): boolean {
  * Builds the game from the state it starts from and starts its clock and its saver, composing the
  * store (`state-store.ts`), the state of the screen Przejście (`run-screen-state.ts`) and the
  * registry (`screen-registry.ts`), which draws the screens from the state and from the real moment
- * of the clock's latest reading. The screens are the entries of the table below; a new screen is
- * one more line of it.
+ * of the clock's latest reading, which the times to the next resurrection need and the state never
+ * holds. The screens are the entries of the table below; a new screen is one more line of it.
  *
  * The view shows one screen at a time, the one the address names (D-280, D-281). The first screen
  * is the entry's (D-96, D-212, D-225); the view writes its fragment into the address with no new

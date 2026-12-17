@@ -311,9 +311,10 @@ function useJudging(
 /**
  * The vertical place of the page while the screen stands (D-325): the page of a map opens at the
  * top of the window, and the catalog keeps one place whatever tab stands and gets it back at
- * „← Mapy”. The place is `scrollTop` of the document element, kept by scroll events while the
- * catalog stands; the page of a map is shorter and the browser moves the place when it stands in its
- * place, so the place is read before.
+ * „← Mapy”. The screen entered from another screen opens at the top, since it begins with no place
+ * kept. The place is `scrollTop` of the document element, kept by scroll events while the catalog
+ * stands; the page of a map is shorter and the browser moves the place when it stands in its place,
+ * so the place is read before.
  */
 function useVerticalPlace(page: MapId | null): void {
   const kept = useRef(0);

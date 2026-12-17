@@ -255,8 +255,8 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * „Potem” (D-335) is forecast by running the game's own minutes on the state, with the generators it
  * holds, up to the minute the action under way ends, and reading the pick there; the state is not
  * changed. Where an attack, a discovery, a death or the completion falls in those minutes, or the
- * map run has ended, the forecast would be wrong, so „Potem” is the winner of `ruleSigns` for the
- * state now (D-308, D-309).
+ * map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row does
+ * not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309).
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
   const run = state.run;
@@ -312,8 +312,10 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
 
 /**
  * Starts a new map run at minute 0 carrying out `copy`, taking its equipment out of the chest
- * (D-179, D-189) and recording at the start whether its completion will pay (D-214, D-489): the
- * state at that moment, not at the completion, settles it.
+ * (D-179, D-189). It records at the start whether the completion will pay practice (D-489) and
+ * return a use of the resurrection (D-190), so that the run stays judged so to its end, on the
+ * screen after it and after a load, and a restart after the first completion pays no practice
+ * (D-214).
  */
 function startRun(
   state: GameState,
@@ -566,8 +568,9 @@ export function send(
 /**
  * Ends the map run and starts a new one of the same map, character, traits and seed, carrying out
  * the copy record of the run it replaces as it is, unsaved changes included, with every count from
- * zero. The run's gear goes to the character first, and the new run starts with the character's gear
- * (D-183); after a death that took everything it takes the skills the team's character was left with.
+ * zero. A run ended before its completion and a death gives its gear to the character first, and
+ * the new run starts with the character's gear (D-183); after a death that took everything it takes
+ * the skills the team's character was left with.
  */
 export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
@@ -591,8 +594,9 @@ export function restart(state: GameState): GameResult {
 /**
  * Ends the map run and drops its copy. The counts are reconciled against the copy's program, which
  * they then stand beside: a rule keeps its count where its condition and action are the same, else
- * it stands at 0; where the program is gone the counts are cleared. The run's gear goes to the
- * character and its carried items are lost (D-183).
+ * it stands at 0; where the program is gone the counts are cleared. A run ended before its
+ * completion and a death gives its gear to the character, and its carried items are lost (D-183);
+ * at a completion the gear and the bring list went already.
  */
 export function end(state: GameState): GameResult {
   const run = requireRun(state, "end");
@@ -640,13 +644,14 @@ export function setPace(state: GameState, pace: Pace): GameResult {
  * What a death of `died` at the real moment `nowMs` does to the team; the one rule a manual map run
  * and an earning loop both settle by. `gathered` is the practice gathered at the character's
  * earning loop, `{}` where it has none. A character with no practice loses nothing the
- * resurrection would have guarded, so the team stays as it is. Otherwise a use that is left is
- * spent and the character stays; the clock starts with the first spent use, and a death settled at
- * an earlier real moment after another never moves it back (D-240). With none left the character
- * loses all its practice and ranks and its generation grows by one. The gear and the counts of
- * blows are taken where no use is left at `nowMs` and given back otherwise, as `teamAtRunEnd`
- * gives them (D-190, D-145). `nowMs` is taken as a safe integer, which the caller checks; a moment
- * of the clock beyond the safe integers is a RangeError (D-386).
+ * resurrection would have guarded: the uses and the character stay as they are. Otherwise a use
+ * that is left is spent and the character stays; the clock starts with the first spent use, and a
+ * death settled at an earlier real moment after another never moves it back (D-240). With none left
+ * the character loses all its practice and ranks and its generation grows by one. The gear and the
+ * counts of blows are taken where no use is left at `nowMs`, a character with no practice
+ * included, and given back otherwise, as `teamAtRunEnd` gives them (D-190, D-145). `nowMs` is taken
+ * as a safe integer, which the caller checks; a moment of the clock beyond the safe integers is a
+ * RangeError (D-386).
  */
 export function teamAfterDeath(
   team: Team,
@@ -721,10 +726,10 @@ export function settleDeath(state: GameState, nowMs: number): GameResult {
 /**
  * Settles the completion of the map run at the real moment `nowMs`, once, as `settleDeath` settles
  * a death. A completion of a map the account had not solved when the run started (D-189) returns
- * one spent use of the team's resurrection; the run holds which it was. With no map run, no
- * completion, a completion of a solved map or a completion settled, returns the very state it got,
- * without reading `nowMs`; otherwise an unsafe `nowMs`, or a moment of the clock beyond the safe
- * integers, is a RangeError.
+ * one use of the team's resurrection where one is spent, and leaves a full stock as it is; the run
+ * holds which it was. With no map run, no completion, a completion of a solved map or a completion
+ * settled, returns the very state it got, without reading `nowMs`; otherwise an unsafe `nowMs`, or
+ * a moment of the clock beyond the safe integers, is a RangeError.
  */
 export function settleCompletion(state: GameState, nowMs: number): GameResult {
   const run = state.run;
@@ -818,16 +823,17 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
 /**
  * A span of game minutes: the minute of D-71 repeated, also while paused. A discovery takes hold
  * between the minute's last effect and the pick, so the pick that ends the minute is made from the
- * copy and the Understanding as they then stand; at the first chill the rule "Zawsze → Eksploruj"
- * enters the copy, its base and the copy's program while it is on the list (`withFirstChillRule`).
- * The span stops at the character's death or at the whole minute of a discovery, which leaves the
- * game paused; where the minute of a completion or a death is also a discovery's, the game holds
- * the discovery and is not paused (D-122). A map run that meets the solving condition completes
- * once the minute's discovery has taken hold: the completion deposits the bring list (D-189),
- * gives the character the gear the run left (D-183) and pays practice only for a run not marked
- * `characterCompletedMap` (D-489); a death pays nothing. A death and the renewal of the resurrection
- * at a first completion stay unsettled here, since this function knows no real time: whoever
- * passes game time calls `settleDeath` and `settleCompletion`.
+ * copy and the Understanding as they then stand; at the first chill, where the copy holds no rule
+ * with the action "Eksploruj", the rule "Zawsze → Eksploruj" enters the copy, its base and the
+ * copy's program while it is on the list (`withFirstChillRule`). The span stops at the character's
+ * death or at the whole minute of a discovery, which leaves the game paused; where the minute of a
+ * completion or a death is also a discovery's, the game holds the discovery and is not paused
+ * (D-122). A map run that meets the solving condition completes once the minute's discovery has
+ * taken hold: the completion deposits the bring list (D-189), gives the character the gear the run
+ * left (D-183) and pays practice only for a run not marked `characterCompletedMap` (D-489); a death
+ * pays nothing. A death and the renewal of the resurrection at a first completion stay unsettled
+ * here, since this function knows no real time: whoever passes game time calls `settleDeath` and
+ * `settleCompletion`, as a saved document holding a death unsettled is refused at the load (D-221).
  */
 export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (

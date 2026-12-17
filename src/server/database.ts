@@ -720,8 +720,8 @@ export class AccountDatabase {
   // the link is read again there, so a block through another connection, a later link or an expiry
   // during the hashing either comes first and is seen, or waits and finds the password changed.
   // Without a working link nothing changes; otherwise it replaces the hash, deletes every session
-  // of the account and stops every unspent reset link, the used one included. Confirmation links
-  // are left as they are.
+  // of the account, stops every unspent reset link, the used one included, and returns the
+  // account's address. Confirmation links are left as they are.
   resetPassword(tokenDigest: string, passwordHash: string): ResetOutcome {
     return this.transaction((): ResetOutcome => {
       const accountId = this.workingResetLinkAccount(tokenDigest);

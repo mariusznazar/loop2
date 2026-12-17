@@ -457,11 +457,12 @@ export type MapRun = {
 };
 
 /**
- * How a death was settled: the use of the resurrection it spent, with the uses spent after it,
- * which stay the uses of that death however the team goes on; everything it took, with the
- * generation number the death gave the character, which stays the number of that death however the
- * character goes on; or nothing besides what the character carried, the character having no
- * practice yet, so that the team's resurrection and the character stay as the death found them.
+ * How a death was settled: the use of the resurrection it spent, with the uses spent after it (from
+ * 1 up to the data's count), which stay the uses of that death however the team goes on;
+ * everything it took, with the generation number the death gave the character, which stays the
+ * number of that death however the character goes on; or nothing besides what the character
+ * carried, the character having no practice yet, so that the team's resurrection and the character
+ * stay as the death found them.
  */
 export type DeathSettlement =
   | { kind: "resurrectionUsed"; usesSpent: number }

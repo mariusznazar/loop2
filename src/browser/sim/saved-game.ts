@@ -556,9 +556,10 @@ function programList(value: unknown, nextProgramId: ProgramId): SavedProgram[] {
 
 /**
  * The uses of the team's one resurrection that are spent, at most the data's count, and the moment
- * the next one returns. The game writes the count as it stands at the save time (`withSaveTime`), so
- * the check against the data's count refuses a document only for the uses it has spent at its own
- * moment (D-386); the load itself repairs nothing.
+ * the next one returns: none with none spent, and one with some spent. The game writes the count as
+ * it stands at the save time (`withSaveTime`), so the check against the data's count refuses a
+ * document only for the uses it has spent at its own moment (D-386); the load itself repairs
+ * nothing.
  */
 function resurrectionUses(
   spentValue: unknown,
@@ -726,7 +727,8 @@ const PIECE_NUMBER_BOUNDS: Record<
 
 /**
  * A piece (D-469, D-471) of a kind the data mark as kept piece by piece, with exactly the numbers
- * its kind names, each within its bounds, and its wear below the number it breaks at (`wearLimit`).
+ * its kind names, each within its bounds, and its wear, from 0 and below the number it breaks at
+ * (`wearLimit`).
  */
 function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);
@@ -777,8 +779,9 @@ function gearPieces(value: unknown): GearPieces {
 }
 
 /**
- * Refuses a holder whose counts and pieces part (D-469). The count of a kind counted in pieces has
- * no pieces beside it, and a piece of such a kind is refused where the pieces are read.
+ * Refuses a holder whose counts and pieces part (D-469): the count of each kind kept piece by piece
+ * is the number of its pieces of that kind. The count of a kind counted in pieces has no pieces
+ * beside it, and a piece of such a kind is refused where the pieces are read.
  */
 function agreeCountsWithPieces(
   counts: Partial<Record<ItemId, number>>,
@@ -793,7 +796,8 @@ function agreeCountsWithPieces(
 }
 
 /**
- * Refuses a gear whose slots and pieces part (D-469).
+ * Refuses a gear whose slots and pieces part (D-469): a slot that names a kind kept piece by piece
+ * holds a piece of that very kind, and any other slot holds none.
  */
 function agreeGearWithPieces(items: Gear, held: GearPieces): void {
   for (const slot of SLOTS) {
@@ -806,10 +810,10 @@ function agreeGearWithPieces(items: Gear, held: GearPieces): void {
 }
 
 /**
- * The blows lost by each kind of weapon counted in pieces (D-145, D-471), each from 0 up to one less
- * than the weapon's `blowLimit`: the blow that reaches the limit breaks the weapon and sets its
- * count to 0. A kind kept piece by piece wears at its pieces, so a count of it is a key the
- * document may not hold.
+ * The blows lost by each kind of weapon counted in pieces (D-145, D-471): every such weapon present
+ * and no other item, each from 0 up to one less than the weapon's `blowLimit`, since the blow that
+ * reaches the limit breaks the weapon and sets its count to 0. A kind kept piece by piece wears at
+ * its pieces, so a count of it is a key the document may not hold.
  */
 function wear(value: unknown): Wear {
   const weapons = countedWeaponItems();
@@ -847,11 +851,12 @@ const WRAPS: {
 };
 
 /**
- * The Otulina that lasts, or none (D-58): its whole minutes left, up to those a landing „Otul” gives
- * the map run's character, or its whole blows left, up to those of „Druga skóra”; each form with its
- * own key alone. A map run keeps the skills of its start (D-200), so every Otulina the game casts in
- * it stands within `skills`. On a map `mapId` that suppresses „Otul” there is none, since only
- * „Otul” gives one (D-120).
+ * The Otulina that lasts, or none (D-58): its whole minutes left, from 1 up to those a landing
+ * „Otul” gives the map run's character, or its whole blows left, from 1 up to those of „Druga
+ * skóra”, which a character that did not buy it has none of; each form with its own key alone. A
+ * map run keeps the skills of its start (D-200), so every Otulina the game casts in it stands
+ * within `skills`. On a map `mapId` that suppresses „Otul” there is none, since only „Otul” gives
+ * one (D-120).
  */
 function wrap(
   value: unknown,
@@ -916,7 +921,8 @@ type Place = {
 /**
  * Whether no pick on the map `mapId` starts the action: one whose pair the map suppresses (D-120),
  * and „Dorzuć” where it suppresses lighting a campfire, since „Dorzuć” starts only over a burning
- * one (D-69, D-71) and would otherwise light there what nothing else could.
+ * one and its end adds to the campfire there, one that burns no more included (D-69, D-71), so it
+ * would light there what nothing else could.
  */
 function neverPicked(acted: Action, mapId: MapId): boolean {
   return (
@@ -1303,8 +1309,8 @@ function deposited(
 }
 
 /**
- * The generation a death that took everything gave: from 2 up, and at most the character's current
- * one, since later deaths only raise it.
+ * The generation a death that took everything gave: from 2 up, as such a death leaves, and at most
+ * the character's current one, since later deaths only raise it.
  */
 function lostGeneration(value: unknown, currentGeneration: number): number {
   const generation = integer(value, 2);
@@ -1320,8 +1326,9 @@ const SETTLEMENTS: {
 } = {
   resurrectionUsed: (value) => {
     const read = fields(value, ["kind", "usesSpent"]);
-    // Up to the data's count: a count lowered later refuses only a save with more spent than the new
-    // count, the settlement of a death with fewer spent loading as it stands.
+    // From one, as the death spent one, up to the data's count: a count lowered later refuses only a
+    // save with more spent than the new count, the settlement of a death with fewer spent loading as
+    // it stands.
     const usesSpent = integer(read.usesSpent, 1);
     if (usesSpent > BALANCE.resurrectionUses) refuse();
     return { kind: "resurrectionUsed", usesSpent };
@@ -1995,11 +2002,13 @@ function savedDocument(value: unknown): Record<"version" | "game", unknown> {
 
 /**
  * The game state of a saved document, the `save` the server hands back with its revision or a
- * document kept in page memory, or the reason it gives none, in the order `version`, `archetype`,
- * `shape` (D-213). A map run that goes on comes back paused, and one that ended as it ended; no real
- * time enters the load. No value a document can hold makes it throw, while an error of this code is
- * no refusal and leaves as the error it is. It changes nothing passed to it and shares nothing with
- * it.
+ * document kept in page memory, or the reason it gives none: a value with no whole `version` is
+ * `shape`, another version than the current one is `version`, a readable team naming an archetype
+ * the data lacks is `archetype`, and anything else the types, closed lists and data do not admit is
+ * `shape` (D-213). A map run that goes on comes back paused, and one that ended as it ended; no
+ * real time enters the load. No value a document can hold makes it throw, while an error of this
+ * code is no refusal and leaves as the error it is. It changes nothing passed to it and shares
+ * nothing with it.
  */
 export function loadSavedGame(value: unknown): LoadedGame {
   const version = versionOf(value);

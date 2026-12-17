@@ -13,16 +13,15 @@ const browserReportWindow = 60 * minute;
 const defaultKeyCapacity = 10_000;
 const defaultSendingDeadline = 10_000;
 
-// D-105: at most 30 account messages an hour in total and three for one
-// address, counted for the account, whose address never changes (D-159, D-161).
+// The limits of account messages (D-105), counted for the account, whose address never changes
+// (D-159, D-161).
 export const accountMessageLimits = {
   windowMs: 60 * minute,
   total: 30,
   perAccount: 3,
 } as const;
 
-// D-155: a confirmation link works for 24 hours and a password-reset link for
-// one hour, each from the moment it is recorded.
+// A link lives from the moment it is recorded (D-155).
 export const confirmationLinkLifetime = 24 * 60 * minute;
 export const passwordResetLinkLifetime = 60 * minute;
 

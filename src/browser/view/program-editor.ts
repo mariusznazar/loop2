@@ -727,10 +727,10 @@ export function actionTime(
  * What one carrying out of an action costs, as the rule panel shows it after the action's name
  * (D-363): the pieces it uses up, then the nature energy, each with its name in the form the count
  * takes — „6 patyków”, „2 patyki, 10 energii natury”. The price follows the character of the map
- * run as the simulation gives it, and outside a map run it is the price from the data. Null for an
- * action that costs nothing, a strike with a stick among them, which leaves the stick in the
- * backpack (D-145). An action with a target is priced by it, given as `item`: the bare verb costs
- * nothing. Pure.
+ * run as the simulation gives it, branches of a skill the map suppresses left out (D-120), and
+ * outside a map run it is the price from the data. Null for an action that costs nothing, a strike
+ * with a stick among them, which leaves the stick in the backpack (D-145). An action with a target
+ * is priced by it, given as `item`: the bare verb costs nothing. Pure.
  */
 export function actionPriceText(
   state: GameState,
