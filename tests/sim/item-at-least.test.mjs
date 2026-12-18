@@ -144,7 +144,6 @@ test("the data row of „Mam co najmniej” takes the place after „Zapas poni�
     label: "Mam co najmniej",
     group: "backpack",
     target: "item",
-    section: "world",
     place: 2,
     revealedBy: { kind: "ingredientCollected" },
     unit: "szt.",

@@ -18,14 +18,12 @@ import type { GameState, GroupId, RuleGroup, RuleId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   actionTime,
-  countText,
   groupNumber,
-  groupSummary,
   ruleNumber,
-  ruleSentence,
   type RuleField,
 } from "./program-editor.js";
 import type { RuleDrag } from "./rule-drag.js";
+import { countText, groupSummary, ruleSentence } from "./rule-sentence.js";
 
 /**
  * The row, or with a null rule the header of the group, a click or an addition asks to open. The

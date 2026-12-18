@@ -22,7 +22,6 @@ import {
   actionFieldValue,
   actionPriceText,
   actionTime,
-  conditionTargetPick,
   readNumberField,
   type RuleField,
 } from "./program-editor.js";
@@ -30,6 +29,7 @@ import {
   actionPickGroups,
   actionTargetStep,
   conditionPickGroups,
+  conditionTargetPick,
   type RulePickCell,
 } from "./rule-picks.js";
 import { actionSentence, namesResource } from "./rule-sentence.js";

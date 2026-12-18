@@ -3,7 +3,8 @@ import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { NowAndNext, NowLine } from "../sim/game.js";
 import type { Action, DeathCause, Program, RuleId } from "../sim/types.js";
-import { actionSentence, ruleNumber } from "./program-editor.js";
+import { ruleNumber } from "./program-editor.js";
+import { actionSentence } from "./rule-sentence.js";
 
 /** The word that opens the row „Teraz” (D-334). */
 export const NOW_LABEL = "Teraz";

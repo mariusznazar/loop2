@@ -51,7 +51,14 @@ import type {
   ProgramRule,
   ResourceId,
 } from "../sim/types.js";
-import type { ConditionPath } from "./condition-edits.js";
+import {
+  type ConditionPath,
+  withConditionItem,
+  withConditionKind,
+  withConditionPlace,
+  withConditionResource,
+  withConditionValue,
+} from "./condition-edits.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
@@ -63,11 +70,6 @@ import {
   withActionItem,
   withActionKind,
   withActionResource,
-  withConditionItem,
-  withConditionKind,
-  withConditionPlace,
-  withConditionResource,
-  withConditionValue,
   type RuleField,
 } from "./program-editor.js";
 import {

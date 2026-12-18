@@ -8,9 +8,10 @@ export type ConditionDef = {
    * data holds (D-487); the window of a rule shows it under the name of its cell (D-486).
    */
   description: string;
-  /** The section of the program editor's pick the condition stands in; a new condition names one. */
-  section: ConditionSectionId;
-  /** Its place in that section, counted up from 1; the pick sets the section's conditions by it. */
+  /**
+   * Its place among the conditions of its group, counted up from 1; the pick orders a group by it, and
+   * a tie keeps the order of the data.
+   */
   place: number;
   /** The group of the pick the condition stands in; a new condition names one. */
   group: ConditionGroupId;
@@ -36,21 +37,8 @@ export type ConditionDef = {
 };
 
 /**
- * The sections the program editor's pick sets the conditions in, in the order it shows them; they
- * bear no names and a line parts them.
- */
-export const CONDITION_SECTIONS = [
-  "start",
-  "body",
-  "world",
-  "opponent",
-] as const;
-
-export type ConditionSectionId = (typeof CONDITION_SECTIONS)[number];
-
-/**
  * The groups the program editor's pick sets the conditions in, in the order it shows them (D-290);
- * a line of the pick parts them by name, not by a section.
+ * a line of the pick parts them by name.
  */
 export const CONDITION_GROUPS = {
   body: { label: "Ciało" },
@@ -96,7 +84,6 @@ export const CONDITIONS = {
     group: "other",
     target: "none",
     description: "Spełniony zawsze.",
-    section: "start",
     place: 1,
   },
   hereBelow: {
@@ -105,7 +92,6 @@ export const CONDITIONS = {
     target: "resource",
     description:
       "Spełniony, gdy na kafelku postaci leży mniej sztuk zasobu, niż podano.",
-    section: "world",
     place: 3,
     revealedBy: { kind: "explored" },
     unit: "szt.",
@@ -119,7 +105,6 @@ export const CONDITIONS = {
     group: "body",
     target: "none",
     description: "Spełniony, gdy ciało postaci jest chłodniejsze, niż podano.",
-    section: "body",
     place: 1,
     revealedBy: { kind: "chilled" },
     unit: "°C",
@@ -133,7 +118,6 @@ export const CONDITIONS = {
     group: "body",
     target: "none",
     description: "Spełniony, gdy sytość postaci spadła poniżej podanej.",
-    section: "body",
     place: 2,
     revealedBy: { kind: "gathered", item: "berry" },
     unit: "%",
@@ -147,7 +131,6 @@ export const CONDITIONS = {
     group: "body",
     target: "none",
     description: "Spełniony, gdy postać ma mniej energii natury, niż podano.",
-    section: "body",
     place: 4,
     revealedBy: { kind: "lit" },
     unit: "pkt",
@@ -162,7 +145,6 @@ export const CONDITIONS = {
     target: "item",
     description:
       "Spełniony, gdy w plecaku jest mniej sztuk przedmiotu, niż podano.",
-    section: "world",
     place: 1,
     revealedBy: { kind: "explored" },
     unit: "szt.",
@@ -178,7 +160,6 @@ export const CONDITIONS = {
     target: "item",
     description:
       "Spełniony, gdy w plecaku jest co najmniej tyle sztuk przedmiotu, ile podano.",
-    section: "world",
     place: 2,
     revealedBy: { kind: "ingredientCollected" },
     unit: "szt.",
@@ -194,7 +175,6 @@ export const CONDITIONS = {
     target: "none",
     description:
       "Spełniony, gdy najbliższemu ognisku zostało mniej minut palenia, niż podano.",
-    section: "world",
     place: 4,
     revealedBy: { kind: "campfireCrafted" },
     unit: "min",
@@ -208,7 +188,6 @@ export const CONDITIONS = {
     group: "body",
     target: "none",
     description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
-    section: "body",
     place: 3,
     revealedBy: { kind: "attacked", creature: "wolf" },
     unit: "pkt",
@@ -223,7 +202,6 @@ export const CONDITIONS = {
     target: "none",
     description:
       "Spełniony w walce, gdy stworzenie ma mniej zdrowia, niż podano.",
-    section: "opponent",
     place: 1,
     revealedBy: { kind: "attacked", creature: "wolf" },
     unit: "pkt",
@@ -237,7 +215,6 @@ export const CONDITIONS = {
     group: "terrain",
     target: "none",
     description: "Spełniony, gdy na kafelku postaci nie stoi ognisko.",
-    section: "world",
     place: 5,
     revealedBy: { kind: "campfireCrafted" },
   },
@@ -246,7 +223,6 @@ export const CONDITIONS = {
     group: "body",
     target: "gear",
     description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
-    section: "body",
     place: 5,
     revealedBy: { kind: "attacked", creature: "wolf" },
   },

@@ -13,7 +13,8 @@ import type { GameMapRun, GameState, MinuteKind } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
 import { deathText } from "./now-lines.js";
-import { ruleNumber, ruleSentence } from "./program-editor.js";
+import { ruleNumber } from "./program-editor.js";
+import { ruleSentence } from "./rule-sentence.js";
 import { requirementShare, requirementText } from "./status-row.js";
 import { itemList, tripTexts } from "./trip-lines.js";
 
