@@ -15,7 +15,7 @@ import type { RunScreenSnapshot } from "./run-screen-state.js";
 
 /**
  * The row or header whose rule panel stands open, with the program shown it was opened under; the
- * field it opened on, where one other than the condition was asked for.
+ * pick it opened on, where one was asked for, as it is for a rule just added (D-124).
  */
 type OpenRule = { key: string; target: RulePanelOpen };
 

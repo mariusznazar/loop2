@@ -7,8 +7,9 @@
  * with a line at its left (`program-panel.css`), up to the fourth list; a deeper list stands at the
  * indent of the list it is in and writes its depth. Under each list, the whole condition and each
  * bracket, „+ warunek” and „+ nawias”, at its indent. A condition of one row is a list of that row, with no
- * switch. One row stands open at a time, selected in its group, and under it stands what the window
- * gives it to unfold — its pick of a condition, its number and its target — and, at its end, the
+ * switch. One row is the open row, the one the edits address; while its pick stands open (`pickOpen`) it
+ * is selected in its group, and under it stands what the window gives it to unfold — its pick of a
+ * condition, its number and its target — and, at its end, the
  * controls of the row: „↑” and „↓” as squares, which move it one place within its list, „W nawias”,
  * which puts it alone into a new bracket, and the destructive „Usuń warunek”, the last two small. Under the switch of each list of two
  * parts or more stands its „W nawias”, which puts the list into a new list holding it alone, and at the
@@ -37,7 +38,6 @@ import type {
   GroupId,
   JoinedCondition,
   Program,
-  ProgramRule,
 } from "../sim/types.js";
 import {
   type ConditionPath,
@@ -51,11 +51,6 @@ import {
   withoutConditionRow,
 } from "./condition-edits.js";
 import { ReactButton } from "./controls/react-button.js";
-import {
-  conditionFields,
-  ruleFields,
-  type RuleField,
-} from "./program-editor.js";
 import { FIELD_LABELS } from "./rule-pick.js";
 import { conditionSentence } from "./rule-sentence.js";
 
@@ -94,30 +89,6 @@ export function openRowOf(
   return wanted !== null && rowAt(condition, wanted) !== null
     ? wanted
     : firstRow(condition);
-}
-
-/** The fields of the row of the closed list itself: its pick, its number and its target. */
-export function inRow(field: RuleField): boolean {
-  return (
-    field === "condition" || field === "number" || field === "conditionTarget"
-  );
-}
-
-/**
- * The fields of the window in the order the player moves through them (D-306): those of the open row
- * `row` — its condition, its number and its target, each only where it has one — then, for a rule, its
- * action and the action's target.
- */
-export function windowFields(
-  row: Condition | null,
-  rule: ProgramRule | undefined,
-): RuleField[] {
-  return [
-    ...(row === null ? [] : conditionFields(row)),
-    ...(rule === undefined
-      ? []
-      : ruleFields(rule).filter((field) => !inRow(field))),
-  ];
 }
 
 /**
@@ -320,6 +291,11 @@ type ConditionFieldProps = {
   condition: JoinedCondition;
   /** The address of the open row. */
   open: ConditionPath;
+  /**
+   * Whether the open row stands unfolded: it is then pressed and holds what it unfolds under it. A
+   * window opens with no row unfolded (D-306), the open row being the one its edits address.
+   */
+  pickOpen: boolean;
   /** What the open row unfolds: its pick, its number and its target. */
   children: ReactNode;
   program: Program;
@@ -461,6 +437,7 @@ function fieldActs(
 /** What every list of the field reads: the row open, what it unfolds, and the edits of the field. */
 type ListShared = {
   open: ConditionPath;
+  pickOpen: boolean;
   unfolded: ReactNode;
   acts: FieldActs;
 };
@@ -606,10 +583,11 @@ function ConditionRow({
   row,
   path,
   open,
+  pickOpen,
   unfolded,
   acts,
 }: ListShared & { row: Condition; path: ConditionPath }) {
-  const isOpen = samePath(path, open);
+  const isOpen = pickOpen && samePath(path, open);
   return (
     <>
       <ReactButton
@@ -704,7 +682,7 @@ function ConditionList({
  * under it, and the focus an edit of the list asks for, given once the window draws what it made.
  */
 export function ConditionField(props: ConditionFieldProps) {
-  const { condition, open, children } = props;
+  const { condition, open, pickOpen, children } = props;
   const own = useRef<HTMLDivElement>(null);
   const wanted = useRef<WantedFocus | null>(null);
   useLayoutEffect(() => {
@@ -726,6 +704,7 @@ export function ConditionField(props: ConditionFieldProps) {
         list={condition}
         path={[]}
         open={open}
+        pickOpen={pickOpen}
         unfolded={children}
         acts={fieldActs(props, wanted)}
       />

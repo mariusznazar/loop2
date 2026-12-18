@@ -675,7 +675,7 @@ test("Enter or leaving the field confirms the number, Escape in it confirms it b
     const shown = await mountPanel(page, programWith(COLD, GATHER_STICK));
     await press(rowsOf(page.root)[0]);
     const number = () => numberIn(conditionOpen(page.root));
-    number().focus();
+    await inAct(() => number().focus());
     await typeInto(number(), "35");
     assert.equal(shown.commits.length, 0, "a typed number waits");
     await key(number(), "Enter");
@@ -690,7 +690,7 @@ test("Enter or leaving the field confirms the number, Escape in it confirms it b
       "no pick of the action opened",
     );
 
-    number().focus();
+    await inAct(() => number().focus());
     await typeInto(number(), "34");
     await inAct(() => number().blur());
     assert.deepEqual(conditionOf(shown), {
@@ -699,7 +699,7 @@ test("Enter or leaving the field confirms the number, Escape in it confirms it b
     });
     assert.ok(conditionOpen(page.root), "leaving the field changes no pick");
 
-    number().focus();
+    await inAct(() => number().focus());
     await typeInto(number(), "33");
     await key(number(), "Escape");
     assert.deepEqual(conditionOf(shown), {

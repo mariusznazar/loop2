@@ -2426,6 +2426,48 @@ test("a pick cell with a description draws it under its name and before the reas
   });
 });
 
+// Breaks: a note that stands before the description or after the reason, that is part of the button's
+// name, or that is drawn empty where the cell has none.
+test("a pick cell with a note draws it after the description and before the reason, outside its name, and none where it has none", async () => {
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactPickCell, {
+          text: PICK_TEXT,
+          description: PICK_DESCRIPTION,
+          note: "3 w plecaku",
+          greyed: true,
+          reason: PICK_REASON,
+        }),
+      ),
+    );
+    assert.deepEqual(
+      [...cell.children].map((child) => child.getAttribute("class")),
+      [
+        "pick-cell-name",
+        "pick-cell-description",
+        "pick-cell-note",
+        "pick-cell-reason",
+      ],
+    );
+    assert.equal(
+      cell.querySelector(".pick-cell-note").textContent,
+      "3 w plecaku",
+    );
+    for (const note of [undefined, null]) {
+      const plain = drawnElement(
+        await drawn(
+          document,
+          createElement(ReactPickCell, { text: PICK_TEXT, note }),
+        ),
+      );
+      assert.equal(plain.querySelector(".pick-cell-note"), null);
+      assert.equal(plain.textContent, PICK_TEXT);
+    }
+  });
+});
+
 // Breaks: a cell that draws an empty description or names one it has not.
 test("a pick cell with no description, or with null, draws none and names none", async () => {
   await withPage(async ({ document }) => {

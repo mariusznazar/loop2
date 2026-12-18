@@ -64,6 +64,7 @@ import {
   ruleArrows,
   ruleNumber,
   ruleSentence,
+  type RuleField,
 } from "./program-editor.js";
 import { useRuleDrag } from "./rule-drag.js";
 import type { RuleDrag } from "./rule-drag.js";
@@ -96,8 +97,16 @@ export type RuleListProps = {
   signs?: RuleSigns | null;
 };
 
-/** The row, or with a null rule the header of the group, a click or an addition asks to open. */
-export type RuleListTarget = { groupId: GroupId; ruleId: number | null };
+/**
+ * The row, or with a null rule the header of the group, a click or an addition asks to open. The
+ * editing opens with no pick open (D-306), except that of a rule just added, which asks for the pick
+ * of its condition with `field` (D-124).
+ */
+export type RuleListTarget = {
+  groupId: GroupId;
+  ruleId: number | null;
+  field?: RuleField;
+};
 
 export type RuleListHandlers = {
   /**
@@ -872,7 +881,7 @@ export function RuleListView({
     if (next === null) return;
     const id = program.nextRuleId;
     commit(next, [`rule:${id}:open`, `group:${group.id}:add`]);
-    onOpen({ groupId: group.id, ruleId: id });
+    onOpen({ groupId: group.id, ruleId: id, field: "condition" });
   }
 
   function removeWholeGroup(group: RuleGroup): void {

@@ -315,6 +315,16 @@ const withCampfireBand = (state) => ({
   },
 });
 
+/** The names of the six groups of the pick of an action. */
+const ACTION_GROUP_NAMES = [
+  "Ruch",
+  "Zbieranie",
+  "Ogień",
+  "Żywność i walka",
+  "Wytwarzanie",
+  "Czary",
+];
+
 /** The rule the window of a rule is open on: the row of the rule with that identifier, its condition. */
 const openRule = (game, id) =>
   click(rowOf(game.root, id).querySelector(".rule-condition"));
@@ -323,12 +333,24 @@ const openRule = (game, id) =>
 const windowOf = (root) => root.querySelector(".rule-panel");
 
 /**
- * Picks `label` as the action of the open window of a rule. The window shows the action's cells once
- * its condition is picked, so the condition „Zawsze” is picked first where they do not stand yet.
+ * Picks `label` as the action of the open window of a rule. The window opens with no pick open, so the
+ * pick of the action is opened by a click on its row where it does not stand open yet, and the name of
+ * the group of `label` is clicked until the cell stands.
  */
 async function pickAction(game, label) {
-  if (cellNamed(windowOf(game.root), label) === undefined)
-    await click(cellNamed(windowOf(game.root), "Zawsze"));
+  const row = windowOf(game.root).querySelector(
+    'button[aria-label^="Czynność"]',
+  );
+  if (row.getAttribute("aria-pressed") !== "true") await click(row);
+  const pills = [...windowOf(game.root).querySelectorAll("button")].filter(
+    (button) =>
+      !button.matches(".pick-cell") &&
+      ACTION_GROUP_NAMES.includes(button.textContent),
+  );
+  for (const pill of pills) {
+    if (cellNamed(windowOf(game.root), label) !== undefined) break;
+    await click(pill);
+  }
   await click(cellNamed(windowOf(game.root), label));
 }
 
@@ -692,7 +714,6 @@ test("once brought back, the pick of „Zapal — ognisko” in a window of the 
   });
 });
 
-// decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
 // decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
 // Catches, on Programy, the frame of hint 7 in the window standing under the window's heading with no
 // sentence of the copy in the way, and hint 7 not standing where the window is on Programy.

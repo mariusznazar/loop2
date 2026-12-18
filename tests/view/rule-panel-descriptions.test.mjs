@@ -5,7 +5,7 @@
 // header is the program panel as the game view builds it; the windows are the rule panel drawn over the
 // same setting. The look, the layout of a cell and the touch of the phone layout are the browser check's
 // (D-88).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -154,6 +154,16 @@ const cellsOf = (element) =>
     cell.querySelector(".pick-cell-description")?.textContent ?? null,
   ]);
 
+/** The button of the group `name` of the pick open in `element`, which is no cell. */
+const pillOf = (element, name) =>
+  [...element.querySelectorAll("button")].find(
+    (button) => !button.matches(".pick-cell") && button.textContent === name,
+  );
+
+/** The pick of the target of a condition in a window. */
+const conditionTargetsOf = (element) =>
+  element.querySelector('.rule-panel-pick[aria-label="Cel warunku"]');
+
 /** The description of the cell named `name` in a window. */
 const descriptionOf = (element, name) =>
   cellsOf(element).find(([cellName]) => cellName === name)?.[1];
@@ -222,6 +232,7 @@ test("while the switch is on, each cell of the pick of a condition, an action an
       descriptionOf(conditionWindow, "Zawsze"),
       CONDITIONS.always.description,
     );
+    await press(pillOf(conditionWindow, "Plecak"));
     assert.equal(
       descriptionOf(conditionWindow, "Zapas poniżej"),
       CONDITIONS.itemBelow.description,
@@ -289,9 +300,11 @@ test("while the switch is on, each cell of the pick of a condition, an action an
       [{ groupId: 1, ruleId: 1, field: "conditionTarget" }],
       setting,
     );
+    const placeCells = cellsOf(conditionTargetsOf(places.windows[0]));
+    assert.ok(placeCells.length > 0, "precondition: the places stand");
     assert.deepEqual(
-      cellsOf(places.windows[0]).map(([, description]) => description),
-      cellsOf(places.windows[0]).map(() => null),
+      placeCells.map(([, description]) => description),
+      placeCells.map(() => null),
     );
   });
 });

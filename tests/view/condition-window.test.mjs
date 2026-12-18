@@ -142,6 +142,13 @@ const cellNamed = (element, name) =>
   cellsIn(element).find((cell) => nameOf(cell) === name);
 const chosenCell = (element) =>
   cellsIn(element).find((cell) => cell.getAttribute("aria-pressed") === "true");
+/** Shows the cells of the group `name` in the open pick, by a click on its name, as the player does. */
+const showGroup = (root, name) =>
+  press(
+    [...openPart(root).querySelectorAll("button")].find(
+      (button) => !button.matches(".pick-cell") && button.textContent === name,
+    ),
+  );
 const labelsIn = (element) =>
   [...element.querySelectorAll(".rule-panel-label")].map(
     (label) => label.textContent,
@@ -386,6 +393,7 @@ test("a pick in a row changes that row alone and moves to no other field, and En
       { groupId: 1, ruleId: 1 },
     );
     await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await showGroup(page.root, "Ciało");
     await press(cellNamed(openPart(page.root), "Sytość poniżej"));
     assert.equal(shown.commits.length, 1);
     assert.deepEqual(shown.commits[0].groups[0].rules[0].condition, {
@@ -982,6 +990,7 @@ test("„W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i
     );
 
     await press(addButton(topList(page.root), "+ warunek"));
+    await showGroup(page.root, "Plecak");
     await press(cellNamed(openPart(page.root), "Mam co najmniej"));
     const number = numberIn(openPart(page.root));
     await typeInto(number, "1");
@@ -1419,6 +1428,7 @@ test("where the page draws the new program a moment later, „+ warunek” and �
     );
     assert.equal(openRows(page.root)[0], rowsOf(page.root)[1]);
     assert.equal(page.document.activeElement, chosenCell(openPart(page.root)));
+    await showGroup(page.root, "Ciało");
     await press(cellNamed(openPart(page.root), "Sytość poniżej"));
     await drawnLater();
     assert.deepEqual(shown.commits.at(-1).groups[0].rules[0].condition, {

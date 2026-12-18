@@ -1080,9 +1080,22 @@ a.button {
 }
 
 /*
+ * The note under the name of a cell of the rule panel (D-306), on a line of its own under the description
+ * and above the reason: what the map run holds of the thing the cell names, in `text-secondary` in the size
+ * of a detail, breaking between its words like the reason.
+ */
+.pick-cell-note {
+  flex: 0 0 100%;
+  min-width: 0;
+  overflow-wrap: normal;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+/*
  * The reason breaks only between its words (`overflow-wrap: normal`), not inside one as the name may:
  * a reason is the game's own words, none longer than a cell of the pick is wide in either layout
- * (in the phone layout the pick stands in two columns, program-panel.css).
+ * (in the phone layout the pick of the rule panel stands in one column, program-panel.css).
  */
 .pick-cell-reason {
   flex: 0 0 100%;
