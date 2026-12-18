@@ -1,19 +1,19 @@
 /**
- * The rule panel of the program editor in React, the window of a rule or of a rule group (D-288,
+ * The rule panel of the program editor in React, the editing of a rule or of a rule group (D-288,
  * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The rule list seats it directly under the
- * row or header it changes, and the stylesheet lays it over the rows below as a window
- * (`program-panel.css`); the parts that make it a window — its heading, the sentence of a group, the
- * bar of the phone layout, the reach of the rows it lies over and its hint of the tutorial — are those
- * of `rule-window.tsx`. Where the page gives it that hint (`hint`, D-482), the window draws its frame
- * right under the header and the sentence of D-302 and tells it each pick of an action. The panel
+ * row or header it changes, in the column, over no row (`program-panel.css`); the parts that frame it
+ * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
+ * sections, its bottom and its hint of the tutorial — are those of `rule-window.tsx`. Where the page
+ * gives it that hint (`hint`, D-482), the editing draws its frame right under the bar and tells it
+ * each pick of an action. The panel
  * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
  * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
  * row — the first in the order the sentence reads, into brackets, when the window opens, and the one
  * tapped or added by „+ warunek” or „+ nawias” after that; the field, which makes the edits of the list,
- * tells the window where the open row stands after „W nawias”, a move or a deletion, and where the
+ * tells the editing where the open row stands after „W nawias”, a move or a deletion, and where the
  * copy of a map run is edited it is given the marks beside the conditions (D-300).
  *
- * The window opens with no pick open (D-306), and one pick stands open at a time, under the row the
+ * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
  * on the row of a condition or of the action opens its pick, a second click on the same row or „Gotowe z
  * …” folds it, and a pick of another row folds the one open. The page may open the window on a pick
@@ -24,12 +24,19 @@
  * the description of its data. Each pick hands the page a whole new program through `onCommit`, never
  * the game state. In a grid the arrow keys move among the cells, a greyed one included so that its
  * reason can be read, Enter picks and does nothing on a greyed cell, and only one cell of the grid is
- * in the order of Tab, so Tab leaves the grid. „✕” and Escape, read in the window, ask the page to close
- * it through `onClose`, after the field that holds the focus has confirmed what was typed into it;
- * opening another rule is the page's, by `open`. The window takes no backdrop, marks itself as no modal
- * dialog and traps no focus (D-370 is its pattern). Nothing runs when the module is imported.
+ * in the order of Tab, so Tab leaves the grid. „← Program”, „Gotowe” and Escape, the last read in the
+ * editing and left to an open menu „⋯” while one stands, ask the page to close it through `onClose`, after
+ * the field that holds the focus has confirmed what was typed into it; opening another rule is the
+ * page's, by `open`. The focus goes to „← Program” when the editing opens. Nothing runs when the module
+ * is imported.
  */
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { MoveHint } from "./chronicle-entries.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { ruleSigns } from "../sim/game.js";
@@ -67,18 +74,18 @@ import {
   ActionPickView,
   ActionRow,
   ConditionPickView,
-  FIELD_LABELS,
   focusTarget,
   type PanelFocus,
 } from "./rule-pick.js";
 import {
   GROUP_CONDITION_SENTENCE,
-  RuleWindowBar,
-  ruleWindowHeading,
-  RuleWindowTop,
+  RuleEditingBar,
+  RuleEditingBottom,
+  RuleEditingSection,
   closeConfirmingTyped,
+  editingCrumb,
+  ruleAsSentence,
   useDescribed,
-  useCoverBelow,
   type WindowHint,
 } from "./rule-window.js";
 
@@ -114,9 +121,6 @@ export type RulePanelHandlers = {
   /** Called when the player asks to close the panel, by „✕” or Escape. */
   onClose: () => void;
 };
-
-/** „Zmiana zeruje passę tego przejścia.”: the panel of the copy says it, and nothing of the counts (D-302). */
-const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
 
 /**
  * The rule or group a change addresses: its group, its place in the group (null for the group's own
@@ -196,11 +200,14 @@ function GroupNameField({
   name,
   setName,
   commitName,
+  onEnter,
 }: {
   groupName: string;
   name: string | null;
   setName: (name: string | null) => void;
   commitName: () => void;
+  /** Called as Enter confirms the name: the focus moves on to the condition. */
+  onEnter: () => void;
 }) {
   return (
     <div className="rule-panel-field">
@@ -214,6 +221,9 @@ function GroupNameField({
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
           event.preventDefault();
+          // Asked first: the page may draw what the name changed inside `commitName`, and the focus is
+          // given as that drawing commits.
+          onEnter();
           commitName();
         }}
       >
@@ -225,6 +235,20 @@ function GroupNameField({
       </span>
     </div>
   );
+}
+
+/** Where the focus goes once it stands drawn: a place of `focusTarget`, or „← Program” of the bar. */
+type Wanted = PanelFocus | "back";
+
+/** The element `wanted` names in the editing `root`; null while it stands not. */
+function wantedTarget(
+  root: HTMLElement,
+  wanted: Wanted,
+  row: readonly number[],
+): HTMLElement | null {
+  return wanted === "back"
+    ? root.querySelector<HTMLElement>(".rule-panel-top > .button")
+    : focusTarget(root, wanted, row);
 }
 
 /** The pick that stands open under a row: that of the open row's condition, or that of the action. */
@@ -308,6 +332,39 @@ function useOpenField(
   };
 }
 
+/**
+ * Where the focus goes once it stands drawn: the pick or the row just opened or folded, which the
+ * panel sets in the Ref given back. The focus goes into the panel when it opens, onto the pick it
+ * opens on or else „← Program”, and to the pick or the row a click or „Gotowe z …” brings, once that
+ * stands: the page may draw the program an edit made a moment later.
+ */
+function usePendingFocus(
+  own: RefObject<HTMLElement | null>,
+  opened: ReturnType<typeof useOpenField>,
+): RefObject<Wanted | null> {
+  const { openKey, requested, row, active, settled } = opened;
+  const pending = useRef<Wanted | null>(null);
+  const focusedKey = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (focusedKey.current !== openKey) {
+      focusedKey.current = openKey;
+      pending.current = openKey === "" ? null : (requested ?? "back");
+    }
+    const wanted = pending.current;
+    const root = own.current;
+    if (wanted === null || root === null || !settled) return;
+    if ((wanted === "condition" || wanted === "action") && wanted !== active) {
+      pending.current = null;
+      return;
+    }
+    const target = wantedTarget(root, wanted, row);
+    if (target === null) return;
+    pending.current = null;
+    target.focus();
+  });
+  return pending;
+}
+
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
@@ -345,39 +402,14 @@ export function RulePanelView({
   const condition = rule?.condition ?? group?.condition;
   const action = rule?.action ?? null;
   const opened = useOpenField(open, condition, rule);
-  const { openKey, requested, row, single, active, show } = opened;
+  const { row, single, active, show } = opened;
   // The name typed into the group's name field while it has the focus; null while it has none.
   const [name, setName] = useState<string | null>(null);
 
   const own = useRef<HTMLElement>(null);
-  const headingId = useId();
-  useCoverBelow(own);
+  const crumbId = useId();
   const described = useDescribed(descriptions);
-  // Where the focus goes once it stands drawn: the pick or the row just opened or folded.
-  const pendingFocus = useRef<PanelFocus | null>(null);
-  const focusedKey = useRef<string | null>(null);
-
-  // The focus goes into the panel when it opens, onto the pick it opens on or else the open row, and to
-  // the pick or the row a click or „Gotowe z …” brings, once that stands: the page may draw the program
-  // an edit made a moment later.
-  useLayoutEffect(() => {
-    if (focusedKey.current !== openKey) {
-      focusedKey.current = openKey;
-      pendingFocus.current =
-        openKey === "" ? null : (requested ?? "conditionRow");
-    }
-    const wanted = pendingFocus.current;
-    const root = own.current;
-    if (wanted === null || root === null || !opened.settled) return;
-    if ((wanted === "condition" || wanted === "action") && wanted !== active) {
-      pendingFocus.current = null;
-      return;
-    }
-    const target = focusTarget(root, wanted, row);
-    if (target === null) return;
-    pendingFocus.current = null;
-    target.focus();
-  });
+  const pendingFocus = usePendingFocus(own, opened);
 
   if (open === null || group === undefined || condition === undefined)
     return null;
@@ -462,84 +494,101 @@ export function RulePanelView({
 
   const close = () => closeConfirmingTyped(own, onClose);
 
+  const conditionField = (
+    <ConditionField
+      condition={condition}
+      open={row}
+      pickOpen={active === "condition"}
+      program={program}
+      groupId={groupId}
+      index={index}
+      marks={marks}
+      onCommit={onCommit}
+      onOpenRow={openRow}
+      onPlaceRow={placeRow}
+    >
+      {active === "condition" && single !== null ? (
+        <ConditionPickView
+          {...edits}
+          state={state}
+          condition={single}
+          onCommitNumber={commitNumber}
+          onDone={() => fold("condition")}
+        />
+      ) : null}
+    </ConditionField>
+  );
+
   return (
     <section
       className="rule-panel"
       ref={own}
-      role="dialog"
-      aria-labelledby={headingId}
+      aria-labelledby={crumbId}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
+        // A menu „⋯” that stands open closes itself on this Escape, and the editing stays (D-501).
+        if (own.current?.querySelector(".more-menu-block") != null) return;
         event.preventDefault();
         close();
       }}
     >
-      <RuleWindowTop
-        headingId={headingId}
-        heading={ruleWindowHeading(groupIndex, group.name, index)}
-        onClose={close}
+      <RuleEditingBar
+        crumbId={crumbId}
+        crumb={editingCrumb(groupIndex, group.name, index)}
+        onBack={close}
       />
-      {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
       {hint?.frame}
-      {index === null ? (
-        <GroupNameField
-          groupName={group.name}
-          name={name}
-          setName={setName}
-          commitName={commitName}
-        />
-      ) : null}
-      <ConditionField
-        condition={condition}
-        open={row}
-        pickOpen={active === "condition"}
-        program={program}
-        groupId={groupId}
-        index={index}
-        marks={marks}
-        onCommit={onCommit}
-        onOpenRow={openRow}
-        onPlaceRow={placeRow}
-      >
-        {active === "condition" && single !== null ? (
-          <ConditionPickView
-            {...edits}
-            state={state}
-            condition={single}
-            onCommitNumber={commitNumber}
-            onDone={() => fold("condition")}
-          />
-        ) : null}
-      </ConditionField>
-      {action === null ? null : (
-        <div className="rule-panel-field">
-          <span className="rule-panel-label">{FIELD_LABELS.action}</span>
-          <ActionRow
-            state={state}
-            action={action}
-            open={active === "action"}
-            described={described}
-            onToggle={openAction}
-          />
-          {active === "action" ? (
-            <ActionPickView
-              {...edits}
-              state={state}
-              action={action}
-              onDone={() => fold("action")}
-            />
-          ) : null}
-        </div>
+      {rule === undefined ? null : (
+        <p className="rule-panel-sentence">{ruleAsSentence(rule)}</p>
       )}
       {index === null ? (
-        <p className="rule-panel-explain">{GROUP_CONDITION_SENTENCE}</p>
-      ) : null}
-      <RuleWindowBar
+        <>
+          <GroupNameField
+            groupName={group.name}
+            name={name}
+            setName={setName}
+            commitName={commitName}
+            onEnter={() => {
+              pendingFocus.current = "conditionRow";
+            }}
+          />
+          {conditionField}
+          <p className="rule-panel-explain">{GROUP_CONDITION_SENTENCE}</p>
+        </>
+      ) : (
+        <RuleEditingSection heading="Kiedy">
+          {conditionField}
+        </RuleEditingSection>
+      )}
+      {action === null ? null : (
+        <RuleEditingSection heading="Co robi">
+          <div className="rule-panel-field">
+            <ActionRow
+              state={state}
+              action={action}
+              open={active === "action"}
+              described={described}
+              onToggle={openAction}
+            />
+            {active === "action" ? (
+              <ActionPickView
+                {...edits}
+                state={state}
+                action={action}
+                onDone={() => fold("action")}
+              />
+            ) : null}
+          </div>
+        </RuleEditingSection>
+      )}
+      <RuleEditingBottom
         program={program}
         groupId={groupId}
         ruleId={open.ruleId}
+        copy={copy}
         own={own}
         onCommit={onCommit}
+        onDone={close}
       />
     </section>
   );

@@ -600,7 +600,7 @@ test("a window of a rule opened under a new first rule while hint 8 begins lies 
       "no control of the window is out of reach",
     );
 
-    await click(buttonNamed(panel, "✕"));
+    await click(buttonNamed(panel, "← Program"));
     assert.equal(windowOf(game.root), null, "precondition: the window closed");
     assert.equal(
       closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
@@ -631,8 +631,8 @@ test("a window of a rule group lies over the stack: the „✕” of a frame it 
     const panel = windowOf(game.root);
     assert.match(
       panel?.textContent ?? "",
-      /^Grupa 1 /,
-      "precondition: the window of the group stands",
+      /Grupa 1 /,
+      "precondition: the editing of the group stands",
     );
     assert.equal(
       close().hasAttribute("inert"),
@@ -645,7 +645,7 @@ test("a window of a rule group lies over the stack: the „✕” of a frame it 
       "no control of the window is out of reach",
     );
 
-    await click(panel.querySelector('[aria-label="Zamknij okno"]'));
+    await click(buttonNamed(panel, "← Program"));
     assert.equal(windowOf(game.root), null, "precondition: the window closed");
     assert.equal(
       close().hasAttribute("inert"),
@@ -684,9 +684,9 @@ test("hint 7 does not stand in a window of a rule before the hints are brought b
 
 // decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
 // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, and it says nothing of the firing counts"
-// Catches hint 7's frame in the window standing elsewhere than under the window's header and its sentence,
-// and the frame standing with no window.
-test("once brought back, the pick of „Zapal — ognisko” in a window of the copy shows hint 7 under the window's header and the sentence of D-302", async () => {
+// Catches hint 7's frame in the editing standing elsewhere than under its bar, and the frame standing
+// with no editing.
+test("once brought back, the pick of „Zapal — ognisko” in the editing of the copy shows hint 7 under the bar of the editing, and the sentence of D-302 stands at its bottom", async () => {
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
@@ -703,8 +703,8 @@ test("once brought back, the pick of „Zapal — ognisko” in a window of the 
     );
     assert.equal(
       frame.parentElement.previousElementSibling,
-      game.root.querySelector(".rule-panel-note"),
-      "right under the sentence of D-302",
+      game.root.querySelector(".rule-panel-top"),
+      "right under the bar of the editing",
     );
     assert.equal(game.root.querySelector(".rule-panel-note").textContent, NOTE);
     assert.ok(
@@ -825,10 +825,10 @@ for (const mode of ["run", "programs"]) {
 
         const from = game.calls.length;
         const panel = windowOf(game.root);
-        if (close === "✕") await click(buttonNamed(panel, "✕"));
+        if (close === "✕") await click(buttonNamed(panel, "← Program"));
         else if (close === "Escape")
           await key(panel.querySelector("button"), "Escape");
-        else await click(buttonNamed(panel, "Usuń"));
+        else await click(buttonNamed(panel, "Usuń regułę"));
         assert.equal(
           frameOf(game.root, "campfire"),
           null,
@@ -981,10 +981,10 @@ for (const close of ["✕", "Escape", "deletion"]) {
         "the row under the frames is out of reach while the window stands",
       );
       const panel = windowOf(game.root);
-      if (close === "✕") await click(buttonNamed(panel, "✕"));
+      if (close === "✕") await click(buttonNamed(panel, "← Program"));
       else if (close === "Escape")
         await key(panel.querySelector("button"), "Escape");
-      else await click(buttonNamed(panel, "Usuń"));
+      else await click(buttonNamed(panel, "Usuń regułę"));
       assert.equal(
         windowOf(game.root),
         null,
@@ -1020,7 +1020,7 @@ test("a frame that the window of „+ reguła” covers whole from the act that 
       false,
       "a frame covered whole has not stood",
     );
-    await click(buttonNamed(windowOf(game.root), "✕"));
+    await click(buttonNamed(windowOf(game.root), "← Program"));
     await framesDrawn(page.window);
     assert.equal(
       told(game, "stood", "copyChange"),
@@ -1083,7 +1083,7 @@ test("a window of the other screen neither shows hint 7 begun on the screen of a
       "no frame of hint 7 in the window of Programy",
     );
     const from = game.calls.length;
-    await click(buttonNamed(windowOf(game.onPrograms.root), "✕"));
+    await click(buttonNamed(windowOf(game.onPrograms.root), "← Program"));
     assert.equal(
       told(game, "ended", "campfire", from),
       false,

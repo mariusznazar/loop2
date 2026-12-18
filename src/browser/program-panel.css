@@ -91,10 +91,10 @@
 }
 
 /*
- * The place of the window of a rule or of a rule group in the rule list (D-288, styleguide rule "The
+ * The place of the editing of a rule or of a rule group in the rule list (D-288, styleguide rule "The
  * window of a rule and of a rule group"): directly under the row of the rule it changes, as an item of
- * the list of rules, or directly under the header of the group it changes. The place takes no height,
- * so the list under it does not change; the window in it lies over the rows below.
+ * the list of rules, or directly under the header of the group it changes. The editing in it stands in
+ * the flow of the column and moves the rows below it down.
  */
 .rule-list-panel {
   list-style: none;
@@ -639,15 +639,17 @@
 }
 
 /*
- * The rule panel (D-288, D-290, D-293, D-302, D-306; the styleguide rules "The window of a rule and
- * of a rule group" and "Program editor"): a block on
- * `panel` with its text in `text` and a frame of `--frame-width`, in `divider` here and in
- * `accent` where it stands as the window, by the rule below; the heading, a name, in `text-strong`; the
- * labels of its fields and the time beside an action in `text-label`; the sentence of the copy, an
- * explanation, in `text-secondary`. One pick at a time stands open under the row it was opened from,
- * the names of its groups as pills over the cells of the pick cell control in a grid of two columns,
- * and in one in the phone layout (the block `@media (width < 1280px)` below, D-290). Focus is the one
- * :focus-visible rule of styles.css.
+ * The rule panel, the editing of a rule or of a rule group (D-288, D-290, D-293, D-302, D-306; the
+ * styleguide rules "The window of a rule and of a rule group" and "Program editor"): a block on
+ * `panel` with its text in `text`, in a frame of `--frame-width` in `accent`, which sets it off from
+ * the column it stands in, and with its corners of `--radius-window`. It casts no shadow, since it lies
+ * over nothing: it stands in the flow of the column, under the row or the header that opened it, and
+ * the rows below it stand under it (D-288). From the top: the bar, the sentence of the rule, the
+ * sections, the bottom. The sentence of the copy, an explanation, is in `text-secondary`; the labels of
+ * its fields and the time beside an action in `text-label`. One pick at a time stands open under the row
+ * it was opened from, the names of its groups as pills over the cells of the pick cell control in a
+ * grid of two columns, and in one in the phone layout (the block `@media (width < 1280px)` below,
+ * D-290). Focus is the one :focus-visible rule of styles.css.
  */
 .rule-panel {
   display: flex;
@@ -656,86 +658,109 @@
   padding: var(--space-m);
   color: var(--text);
   background: var(--panel);
-  border: var(--frame-width) solid var(--divider);
-}
-
-/*
- * The rule panel is a window (D-288, D-311, styleguide rule "The window of a rule and of a rule
- * group"): it keeps the top of its place, directly under the row or the header that opened it, and
- * takes its width from the area of the program, the nearest positioned box around it (`run-screen.css`
- * on the screen of a map run, `programs-screen.css` on Programy) — the column of the program in the
- * computer layout and the width of the screen in the phone layout. It is as tall as its content and
- * lies over the rows below it; `rule-window.tsx` takes those rows out of the reach of the keyboard and
- * the mouse and makes the list as tall as the window where the window reaches below its end. No
- * backdrop stands behind it. Its frame in `accent` sets it off from the column it lies on, which
- * is on `panel` as it is (D-40); it casts no shadow, since a shadow would darken the rows under its
- * lower edge, which stay in reach, below the contrast their text keeps (D-42). Its corners are those of
- * `--radius-window`, and its frame is `accent` (D-40).
- */
-.rule-list-panel .rule-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  border-color: var(--accent);
+  border: var(--frame-width) solid var(--accent);
   border-radius: var(--radius-window);
 }
 
-/* The sentence of the window of a group, under its condition: an explanation, in `text-secondary` (D-40). */
+/* The sentence of the editing of a group, under its condition: an explanation, in `text-secondary` (D-40). */
 .rule-panel-explain {
   margin: 0;
   color: var(--text-secondary);
 }
 
-/*
- * The bar at the bottom of the window, „↑” and „↓” at its left and the deletion at its right, apart from
- * „✕” of the heading by a line in `divider`: drawn in the phone layout alone (the block below), since in
- * the computer layout the arrows and the deletion stand in the row and the header (D-288, D-296).
- */
-.rule-panel-bar {
-  display: none;
-}
-
-.rule-panel-arrows {
-  display: inline-flex;
-  gap: var(--space-xs);
-}
-
-/* The hint of the tutorial in the window takes no height, so the gap after its place is taken back. */
+/* The hint of the tutorial in the editing takes no height, so the gap after its place is taken back. */
 .rule-panel > .hint-place {
   margin-bottom: calc(-1 * var(--space-s));
 }
 
-.rule-panel-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-s);
-}
-
 /*
- * At the right end of the heading stands „✕” (D-288). The switch „Objaśnienia” (D-486) stands in the
- * header of the program, not here, so this group holds the close button alone.
+ * The bar at the top of the editing (D-288): „← Program” and, after it, the breadcrumb, which is text.
+ * It is held at the top of the column as the column scrolls, on `panel` so that what scrolls under it
+ * does not show through, and spans the editing's width by taking back its padding, with a line in
+ * `divider` under it. The bottom of the editing is not held: it scrolls with the content.
  */
-.rule-panel-top-controls {
+.rule-panel-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
-  flex: none;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-s);
+  margin: calc(-1 * var(--space-m)) calc(-1 * var(--space-m)) 0;
+  padding: var(--space-s) var(--space-m);
+  background: var(--panel);
+  border-bottom: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-window) var(--radius-window) 0 0;
 }
 
-/* The heading names the group, a name typed by the player: a name with no space breaks inside the window
- * (styleguide rule "A name typed by the player breaks in its row"). */
-.rule-panel-heading {
+.rule-panel-top > .button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The breadcrumb names the group, a name typed by the player: a name with no space breaks inside the
+ * editing (styleguide rule "A name typed by the player breaks in its row"). */
+.rule-panel-crumb {
   min-width: 0;
   overflow-wrap: anywhere;
-  margin: 0;
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
 }
 
+/* The rule as one sentence on `highlight`, as a part of a row of the list reads (D-288). */
+.rule-panel-sentence {
+  margin: 0;
+  padding: var(--space-s) var(--space-m);
+  color: var(--text-strong);
+  background: var(--highlight);
+  border-radius: var(--radius-block);
+}
+
+/*
+ * A section of the editing under its small heading: „Kiedy” over the condition and „Co robi” over the
+ * action. The heading is in `accent`, in capitals with the letter spacing of the words „Teraz” and
+ * „Potem” (`run-screen.css`), at their size and weight. The label „Warunek” of the field of the
+ * condition, which the heading says in its place, is not drawn there.
+ */
+.rule-panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.rule-panel-section-heading {
+  margin: 0;
+  font-size: var(--font-size-now-word);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: var(--now-word-letter-spacing);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rule-panel-section > .rule-panel-field > .rule-panel-label {
+  display: none;
+}
+
+/*
+ * The bottom of the editing, which scrolls with its content: the sentence of the copy over the line of
+ * buttons, the deletion at its left and „Gotowe” at its right (D-302, D-507, D-274).
+ */
+.rule-panel-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+  border-top: var(--frame-width) solid var(--divider);
+}
+
+.rule-panel-bottom > .main {
+  margin-left: auto;
+}
+
 .rule-panel-note {
+  flex-basis: 100%;
   margin: 0;
   color: var(--text-secondary);
 }
@@ -1152,17 +1177,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .rule-panel-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding-top: var(--space-s);
-    border-top: var(--frame-width) solid var(--divider);
-  }
-
-  .rule-panel-arrows {
-    gap: var(--space-s);
+  /*
+   * On the screen of a map run the bar of the tabs of the phone layout is held at the top of the page
+   * (`run-screen.css`, `.run-phone-tabs`) and is as high as a tab of the touch target and the room
+   * round its tabs, so the bar of the editing is held under it and not behind it.
+   */
+  .run-program-place .rule-panel-top {
+    top: calc(var(--touch-target-min) + var(--space-xs));
   }
 
   .condition-connective {

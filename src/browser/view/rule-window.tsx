@@ -1,12 +1,10 @@
 /**
- * What makes the rule panel a window of a rule or of a rule group (D-288, D-296, D-306, D-44): the
- * heading that names the rule or the group with the name of its group, with „✕” beside it, the sentence
- * of what the
- * condition of a group does, the bar of the phone layout with „↑”, „↓” and the deletion, the Hook
- * that keeps the rows the window lies over out of the reach of the keyboard and the mouse while it
- * stands, and the hint of the tutorial the window of a rule holds in its second place (D-482). The
- * window stands directly under the row or the header that opened it and lies over the rows below
- * (`program-panel.css`); the rows above it and below its lower edge stay as they are. The rule panel
+ * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
+ * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
+ * section under its small heading, the bottom with the sentence of the copy, the deletion and
+ * „Gotowe”, the confirmation of a field typed into before the editing closes, and the hint of the
+ * tutorial the editing holds in its second place. The editing stands in the column, directly under
+ * the row or the header that opened it, and lies over no row (`program-panel.css`). The rule panel
  * (`rule-panel.tsx`) draws these parts, and the program panel holds the Hook of the hint. Nothing
  * runs when the module is imported.
  */
@@ -14,59 +12,65 @@ import {
   type ReactNode,
   type RefObject,
   useEffect,
-  useLayoutEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { HINTS, type HintDef, type HintId } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/run.js";
-import type { GameState, GroupId, Program } from "../sim/types.js";
+import type { GameState, GroupId, Program, ProgramRule } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
-import {
-  focusClearOfHints,
-  liesUnder,
-  ReactHints,
-} from "./controls/react-hint.js";
+import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, HintWindow } from "./hint-tracker.js";
 import {
-  groupArrows,
   groupNumber,
-  moveGroup,
-  moveRule,
   removeGroup,
   removeRule,
-  ruleArrows,
   ruleNumber,
 } from "./program-editor.js";
+import { ruleSentence } from "./rule-sentence.js";
 
-/** The sentence the window of a group holds under the group's condition (D-23). */
+/** The sentence the editing of a group holds under the group's condition (D-23). */
 export const GROUP_CONDITION_SENTENCE =
   "Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.";
 
+/** „Zmiana zeruje passę tego przejścia.”: the editing of the copy says it, and nothing of the counts (D-302). */
+const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
+
 /**
- * The heading of the window: „Grupa {n} „{nazwa}”” for a group and „Reguła {n.m} w grupie
- * „{nazwa}”” for a rule, the place of a rule `ruleIndex` and null for the group's own window. The name
- * is the one the program holds; a name of spaces alone, or none, leaves the part with the name out.
- * Pure.
+ * The breadcrumb of the editing: „Grupa {n} „{nazwa}”” for a group and „Grupa {n} „{nazwa}” › Reguła
+ * {n.m}” for a rule, the place of a rule `ruleIndex` and null for the group's own editing. The name is
+ * the one the program holds; a name of spaces alone, or none, leaves the part with the name out. Pure.
  */
-export function ruleWindowHeading(
+export function editingCrumb(
   groupIndex: number,
   groupName: string,
   ruleIndex: number | null,
 ): string {
-  const named = groupName.trim() !== "";
-  if (ruleIndex === null)
-    return named
-      ? `Grupa ${groupNumber(groupIndex)} „${groupName}”`
-      : `Grupa ${groupNumber(groupIndex)}`;
-  const number = ruleNumber(groupIndex, ruleIndex);
-  return named
-    ? `Reguła ${number} w grupie „${groupName}”`
-    : `Reguła ${number}`;
+  const group =
+    groupName.trim() === ""
+      ? `Grupa ${groupNumber(groupIndex)}`
+      : `Grupa ${groupNumber(groupIndex)} „${groupName}”`;
+  return ruleIndex === null
+    ? group
+    : `${group} › Reguła ${ruleNumber(groupIndex, ruleIndex)}`;
+}
+
+/** `text` with its first letter small, so that a part of a row reads inside a sentence. */
+function inSentence(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/**
+ * The rule as one sentence, „Gdy {warunek}, postać robi: {czynność}.” (D-288): its condition in the
+ * form of the row of the rule, a condition of several with the word of its connective and a bracket in
+ * round brackets, and its action with its target. Pure.
+ */
+export function ruleAsSentence(rule: ProgramRule): string {
+  const { condition, action } = ruleSentence(rule);
+  return `Gdy ${inSentence(condition)}, postać robi: ${inSentence(action)}.`;
 }
 
 /** The subscription of a panel given no setting of the switch „Objaśnienia”, which never changes. */
@@ -76,7 +80,7 @@ function hearNothing(): () => void {
 
 /**
  * Whether the switch „Objaśnienia” stands on (D-486), read from the page's setting so that a
- * change in one window shows in every other; false for a window given no setting.
+ * change in one editing shows in every other; false for an editing given no setting.
  */
 export function useDescribed(
   descriptions: DescriptionsSetting | undefined,
@@ -88,9 +92,9 @@ export function useDescribed(
 }
 
 /**
- * „✕” and Escape: the field typed into that holds the focus in the window `own` — the number or the
- * group's name — first confirms what was typed into it, as leaving it does (D-306), and then
- * `onClose` asks the page to close the window.
+ * „← Program”, „Gotowe” and Escape: the field typed into that holds the focus in the editing `own` —
+ * the number or the group's name — first confirms what was typed into it, as leaving it does (D-306),
+ * and then `onClose` asks the page to close the editing.
  */
 export function closeConfirmingTyped(
   own: RefObject<HTMLElement | null>,
@@ -107,131 +111,154 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the window: its heading and, at its right end, „✕”, which asks the window to close. The
- * switch „Objaśnienia” (D-486) stands in the header of the program, not here (`program-head.tsx`).
+ * The top of the editing: „← Program”, which asks the editing to close, and the breadcrumb, which is
+ * text and no control. The stylesheet holds the bar at the top of the column as the column scrolls.
+ * The switch „Objaśnienia” (D-486) stands in the header of the program, not here (`program-head.tsx`).
  */
-export function RuleWindowTop({
-  headingId,
-  heading,
-  onClose,
+export function RuleEditingBar({
+  crumbId,
+  crumb,
+  onBack,
 }: {
-  headingId: string;
-  heading: string;
-  onClose: () => void;
+  crumbId: string;
+  crumb: string;
+  onBack: () => void;
 }) {
   return (
     <div className="rule-panel-top">
-      <h3 className="rule-panel-heading" id={headingId}>
-        {heading}
-      </h3>
-      <span className="rule-panel-top-controls">
-        <ReactButton
-          text="✕"
-          label="Zamknij okno"
-          variant="square"
-          onClick={onClose}
-        />
+      <ReactButton text="← Program" variant="small" onClick={onBack} />
+      <span className="rule-panel-crumb" id={crumbId}>
+        {crumb}
       </span>
     </div>
   );
 }
 
-/** The bit of `compareDocumentPosition` that says a node stands after the one asked (`Node.DOCUMENT_POSITION_FOLLOWING`). */
-const FOLLOWING = 4;
-
-/** The parts of the list a player reaches by the keyboard or the mouse, which the window may lie over. */
-const REACHABLE =
-  ".rule-list-row, .rule-list-header, .rule-list-actions, .rule-list-empty";
-
-/** Gives back the reach of the parts the window took out of it. */
-function reachAgain(taken: Set<Element>): void {
-  for (const part of taken) part.removeAttribute("inert");
-  taken.clear();
+/** A section of the editing under its small heading in `accent`: „Kiedy” or „Co robi”. */
+export function RuleEditingSection({
+  heading,
+  children,
+}: {
+  heading: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="rule-panel-section">
+      <h4 className="rule-panel-section-heading">{heading}</h4>
+      {children}
+    </div>
+  );
 }
 
-/** Gives the list back its own height. */
-function release(list: HTMLElement | null): void {
-  if (list !== null) list.style.minHeight = "";
+/** What the bottom of the editing changes: the program shown and the rule or group the editing is open on. */
+type BottomProps = {
+  program: Program;
+  groupId: GroupId;
+  /** The rule the editing is open on; null for the editing of the group. */
+  ruleId: number | null;
+  /** The program shown is the copy a map run carries out, whose change sets the streak to zero. */
+  copy: boolean;
+  /** The editing's element, which the bottom reads the rule list from to give the focus after a deletion. */
+  own: RefObject<HTMLElement | null>;
+  onCommit: (program: Program, move?: MoveHint) => void;
+  /** „Gotowe”: asks the editing to close. */
+  onDone: () => void;
+};
+
+/**
+ * The element of the list that takes the focus once the rule or the group the editing was open on is
+ * deleted (styleguide rule "Focus does not fall to the page"): the row now in the rule's place, else
+ * the row before it, else the header of its group; for a group, the header of the group now in its
+ * place, else of the group before it, else „+ dodaj grupę”.
+ */
+function focusAfterDeletion(
+  list: Element,
+  next: Program,
+  groupId: GroupId,
+  ruleAt: number,
+  groupAt: number,
+  rule: boolean,
+): HTMLElement | null {
+  const header = (id: GroupId | undefined) =>
+    id === undefined
+      ? null
+      : list.querySelector<HTMLElement>(
+          `[data-group="${id}"] .rule-list-header`,
+        );
+  if (rule) {
+    const rules = next.groups.find((each) => each.id === groupId)?.rules ?? [];
+    const near = rules[ruleAt] ?? rules[ruleAt - 1];
+    return (
+      (near === undefined
+        ? null
+        : list.querySelector<HTMLElement>(`[data-rule="${near.id}"]`)) ??
+      header(groupId)
+    );
+  }
+  const near = next.groups[groupAt] ?? next.groups[groupAt - 1];
+  return (
+    header(near?.id) ??
+    list.querySelector<HTMLElement>(":scope > .rule-list-actions button")
+  );
 }
 
 /**
- * Keeps the rows the window `own` lies over out of the reach of the keyboard and the mouse while it
- * stands (`inert`): each part of the rule list after the window in the document whose box lies under
- * the window's. Where the window reaches below the end of the list, the list grows to hold it, so
- * nothing outside the list stands under the window. Once grown, the list follows the lower edge of the
- * window and gets its own height back only when the window leaves it: a height taken away to measure
- * the list without it would shorten the page for that moment, and the browser would move a page
- * scrolled to its end up, taking a cell of the window from under the pointer that presses it. It reads
- * the boxes after every commit and, in the next frame, whenever the window changes its size, a change
- * of the page's width among the causes, and gives each part it took out of reach back its reach when
- * the window goes or leaves it; a part another holds out of reach, such as one under a frame of a hint,
- * stays so. A page laid out by no browser gives every box at zero, and then nothing lies under the
- * window.
+ * The bottom of the editing, which scrolls with its content: the sentence of the copy where the
+ * program shown is the copy (D-302), the destructive „Usuń regułę” or „Usuń z regułami”, which deletes
+ * the rule or the group at once (D-303, D-507) and gives the focus to the list (`focusAfterDeletion`),
+ * or to the „✕” of a frame of a hint lying over that element, and the main button „Gotowe” (D-274).
  */
-export function useCoverBelow(own: RefObject<HTMLElement | null>): void {
-  /** The list the window stands in, whose height it may hold grown. */
-  const held = useRef<HTMLElement | null>(null);
-  useLayoutEffect(() => () => release(held.current), []);
-  useLayoutEffect(() => {
-    const window = own.current;
-    const list = window?.closest<HTMLElement>(".rule-list") ?? null;
-    if (held.current !== list) release(held.current);
-    held.current = list;
-    if (window === null || list === null) return;
-    const taken = new Set<Element>();
-    const lay = (): void => {
-      const box = window.getBoundingClientRect();
-      const listBox = list.getBoundingClientRect();
-      // A minimum below the list's own height changes nothing, so a window that ends higher is
-      // followed with no need to know that height.
-      if (box.bottom > listBox.bottom || list.style.minHeight !== "")
-        list.style.minHeight = `${box.bottom - listBox.top}px`;
-      // Only the reach the window took is given back: a part a frame of a hint holds out of reach
-      // stays so.
-      for (const part of list.querySelectorAll<HTMLElement>(REACHABLE)) {
-        const after = (window.compareDocumentPosition(part) & FOLLOWING) !== 0;
-        if (after && liesUnder(box, part.getBoundingClientRect())) {
-          if (part.hasAttribute("inert")) continue;
-          part.setAttribute("inert", "");
-          taken.add(part);
-        } else if (taken.delete(part)) part.removeAttribute("inert");
-      }
-    };
-    lay();
-    const view = list.ownerDocument.defaultView;
-    // A change of the window's size is laid in the next frame, never in the watch's own callback: the
-    // height this sets may take the page's scrollbar away and so widen the window in the same frame,
-    // which the browser reports as an error of a loop, and the game takes it for a failure.
-    let frame: number | null = null;
-    const later = (): void => {
-      if (view == null || frame !== null) return;
-      frame = view.requestAnimationFrame(() => {
-        frame = null;
-        lay();
-      });
-    };
-    const observer =
-      view?.ResizeObserver === undefined
-        ? null
-        : new view.ResizeObserver(later);
-    // The window alone: the list changes its own size here, and watching it too would call the watch
-    // again for a size it made itself.
-    observer?.observe(window);
-    return () => {
-      observer?.disconnect();
-      if (frame !== null) view?.cancelAnimationFrame(frame);
-      reachAgain(taken);
-    };
-  });
+export function RuleEditingBottom({
+  program,
+  groupId,
+  ruleId,
+  copy,
+  own,
+  onCommit,
+  onDone,
+}: BottomProps) {
+  const groupAt = program.groups.findIndex((each) => each.id === groupId);
+  const group = program.groups[groupAt];
+  if (group === undefined) return null;
+  const ruleAt =
+    ruleId === null ? -1 : group.rules.findIndex((each) => each.id === ruleId);
+  if (ruleId !== null && ruleAt < 0) return null;
+  const isRule = ruleId !== null;
+
+  function remove(): void {
+    const list = own.current?.closest(".rule-list") ?? null;
+    const next = isRule
+      ? removeRule(program, groupId, ruleAt)
+      : removeGroup(program, groupId);
+    if (next === null) return;
+    onCommit(next);
+    if (list === null) return;
+    const to = focusAfterDeletion(list, next, groupId, ruleAt, groupAt, isRule);
+    // The row may have come to lie under a frame of a hint, which holds it out of reach.
+    if (to !== null) focusClearOfHints(to);
+  }
+
+  return (
+    <div className="rule-panel-bottom">
+      {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}
+      <ReactButton
+        text={isRule ? "Usuń regułę" : "Usuń z regułami"}
+        kind="destructive"
+        variant="small"
+        onClick={remove}
+      />
+      <ReactButton text="Gotowe" kind="main" onClick={onDone} />
+    </div>
+  );
 }
 
-/** What a window of a rule asks of the tracker of the hints. */
+/** What an editing of a rule asks of the tracker of the hints. */
 export type WindowHintTracker = Pick<
   HintTracker,
   "subscribe" | "standing" | "stood" | "closed" | "began" | "begunIn" | "ended"
 >;
 
-/** What a window of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
+/** What an editing of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
 export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
 
 /**
@@ -257,8 +284,8 @@ export function endRunWindowHints(tracker: WindowHintTracker): void {
 const IDS = Object.keys(HINTS) as HintId[];
 
 /**
- * The hint of the window of a rule of one panel (D-482): the pick of an action the data name begins
- * it, and it ends once no window of a rule stands in the panel. On the screen of a map run it
+ * The hint of the editing of a rule of one panel (D-482): the pick of an action the data name begins
+ * it, and it ends once no editing of a rule stands in the panel. On the screen of a map run it
  * neither begins nor stands once the map run has ended.
  */
 export function useWindowHint(
@@ -299,137 +326,4 @@ export function useWindowHint(
       }
     },
   };
-}
-
-/** What the bar of the window changes: the program shown and the rule or group the window is open on. */
-type BarProps = {
-  program: Program;
-  groupId: GroupId;
-  /** The rule the window is open on; null for the window of the group. */
-  ruleId: number | null;
-  /** The window's element, which the bar reads the rule list from to give the focus after a deletion. */
-  own: RefObject<HTMLElement | null>;
-  onCommit: (program: Program, move?: MoveHint) => void;
-};
-
-/**
- * The element of the list that takes the focus once the rule or the group the window was open on is
- * deleted (styleguide rule "Focus does not fall to the page"): the row now in the rule's place, else
- * the row before it, else the header of its group; for a group, the header of the group now in its
- * place, else of the group before it, else „+ dodaj grupę”.
- */
-function focusAfterDeletion(
-  list: Element,
-  next: Program,
-  groupId: GroupId,
-  ruleAt: number,
-  groupAt: number,
-  rule: boolean,
-): HTMLElement | null {
-  const header = (id: GroupId | undefined) =>
-    id === undefined
-      ? null
-      : list.querySelector<HTMLElement>(
-          `[data-group="${id}"] .rule-list-header`,
-        );
-  if (rule) {
-    const rules = next.groups.find((each) => each.id === groupId)?.rules ?? [];
-    const near = rules[ruleAt] ?? rules[ruleAt - 1];
-    return (
-      (near === undefined
-        ? null
-        : list.querySelector<HTMLElement>(`[data-rule="${near.id}"]`)) ??
-      header(groupId)
-    );
-  }
-  const near = next.groups[groupAt] ?? next.groups[groupAt - 1];
-  return (
-    header(near?.id) ??
-    list.querySelector<HTMLElement>(":scope > .rule-list-actions button")
-  );
-}
-
-/**
- * The bar at the bottom of the window, which the stylesheet shows in the phone layout alone, apart
- * from „✕” in the window's heading by a line: „↑” and „↓”, which move the rule or the group one place
- * as the arrows of its row or header do (D-297, D-288), and the destructive „Usuń” of a rule or
- * „Usuń z regułami” of a group, which deletes it at once (D-303, D-507). An arrow keeps the focus, or
- * gives it to the other arrow where it is off now; a deletion closes the window and gives the focus to
- * the list (`focusAfterDeletion`), or to the „✕” of a frame of a hint lying over that element.
- */
-export function RuleWindowBar({
-  program,
-  groupId,
-  ruleId,
-  own,
-  onCommit,
-}: BarProps) {
-  const up = useRef<HTMLButtonElement>(null);
-  const down = useRef<HTMLButtonElement>(null);
-  const groupAt = program.groups.findIndex((each) => each.id === groupId);
-  const group = program.groups[groupAt];
-  if (group === undefined) return null;
-  const ruleAt =
-    ruleId === null ? -1 : group.rules.findIndex((each) => each.id === ruleId);
-  if (ruleId !== null && ruleAt < 0) return null;
-  const isRule = ruleId !== null;
-  const arrows = isRule
-    ? ruleArrows(program, groupId, ruleAt)
-    : groupArrows(program, groupAt);
-
-  function move(offset: -1 | 1): void {
-    const next = isRule
-      ? moveRule(program, groupId, ruleAt, offset)
-      : moveGroup(program, groupAt, offset);
-    if (next === null) return;
-    onCommit(
-      next,
-      ruleId !== null ? { kind: "rule", ruleId } : { kind: "group", groupId },
-    );
-    // The window may stand in another place now; the arrow pressed keeps the focus where it acts.
-    const [pressed, other] = offset === -1 ? [up, down] : [down, up];
-    (pressed.current?.disabled === false ? pressed : other).current?.focus();
-  }
-
-  function remove(): void {
-    const list = own.current?.closest(".rule-list") ?? null;
-    const next = isRule
-      ? removeRule(program, groupId, ruleAt)
-      : removeGroup(program, groupId);
-    if (next === null) return;
-    onCommit(next);
-    if (list === null) return;
-    const to = focusAfterDeletion(list, next, groupId, ruleAt, groupAt, isRule);
-    // The row may have come to lie under a frame of a hint, which holds it out of reach.
-    if (to !== null) focusClearOfHints(to);
-  }
-
-  return (
-    <div className="rule-panel-bar">
-      <span className="rule-panel-arrows">
-        <ReactButton
-          text="↑"
-          label={isRule ? "W górę" : "Grupa w górę"}
-          variant="square"
-          disabled={!arrows.up}
-          buttonRef={up}
-          onClick={() => move(-1)}
-        />
-        <ReactButton
-          text="↓"
-          label={isRule ? "W dół" : "Grupa w dół"}
-          variant="square"
-          disabled={!arrows.down}
-          buttonRef={down}
-          onClick={() => move(1)}
-        />
-      </span>
-      <ReactButton
-        text={isRule ? "Usuń" : "Usuń z regułami"}
-        kind="destructive"
-        variant="small"
-        onClick={remove}
-      />
-    </div>
-  );
 }
