@@ -392,11 +392,12 @@ async function pickAction(game, label) {
 
 // decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
 // decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”"
 // Catches the stack of the copy's hints drawn anywhere else than under the copy's heading and its line,
-// or drawn after „sprawdzane od góry”, or the hints of the band drawn one by one, not as one stack, a
+// or drawn after the line over the list, or the hints of the band drawn one by one, not as one stack, a
 // hint whose words are not those of the data, the four hints standing or told as stood while the
 // editing of the new rule stands in place of the list, and one that does not come back with the list.
-test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list is back they stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data", async () => {
+test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list is back they stand in one stack right under the copy's section, before the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, each with its words from the data", async () => {
   await withPage(async (page) => {
     layOut(page.window);
     const game = await wiredPanel(
@@ -404,6 +405,9 @@ test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list
       withCampfireBand(send(gameWithRule(), SENT, REAL_MS).state),
       "run",
     );
+    // The first frame may tell the hints of the list as stood before the click; the count taken just
+    // before the click leaves those out, and what the editing tells is still counted.
+    const from = game.calls.length;
     await click(buttonNamed(game.root, "+ reguła"));
     assert.ok(
       editingOf(game.root),
@@ -415,7 +419,11 @@ test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list
       "no hint of the column stands while the editing does",
     );
     for (const id of ["campfire", "copyChange", "discovery", "ruleOrder"])
-      assert.equal(told(game, "stood", id), false, `${id} counts as shown`);
+      assert.equal(
+        told(game, "stood", id, from),
+        false,
+        `${id} counts as shown`,
+      );
 
     await closeEditing(game);
     assert.deepEqual(
@@ -443,11 +451,16 @@ test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list
       "Niezapisane zmiany.",
       "the hint of a change of the copy stands at that line",
     );
+    assert.equal(
+      game.root.querySelector(".rule-list-heading")?.textContent,
+      "sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony",
+      "the line over the list reads as D-93 words it",
+    );
     const order = inOrder(game.root);
     assert.ok(
       order.indexOf(stack) <
         order.indexOf(game.root.querySelector(".rule-list-heading")),
-      "before „sprawdzane od góry”",
+      "before the line over the list",
     );
     assert.deepEqual(
       frames.map(idOf),
