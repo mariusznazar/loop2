@@ -1,8 +1,8 @@
 // The field „Warunek” of the window of a rule and of a rule group as a list (D-288, D-306) on jsdom
 // through tests/view/page-document.mjs (D-264): the switch „wszystkie / którykolwiek”, the rows of the
-// conditions, the bracket, the one open row with its pick, and where the window goes after a row's
-// last field. jsdom lays nothing out, so the phone layout, the touch and the measure at a page area
-// 360 px wide are the browser check's (D-88).
+// conditions, the bracket, the one open row with its pick, which a click on a row opens and which no
+// pick moves on from by itself (D-306). jsdom lays nothing out, so the phone layout, the touch and the
+// measure at a page area 360 px wide are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -91,6 +91,24 @@ async function mountWindow({ root }, program, open, { later = false } = {}) {
   });
   await inAct(() => draw(open));
   return page;
+}
+
+/**
+ * `mountWindow`, and then the pick of the first row in the order the rows read opened by a click on
+ * it: the window opens with no pick open (D-306), so a case that reads the controls of an open row
+ * starts here.
+ */
+async function mountOpen(page, program, open, options) {
+  const shown = await mountWindow(page, program, open, options);
+  await showRow(page.root, rowsOf(page.root)[0].textContent);
+  return shown;
+}
+
+/** Opens the pick of the row reading `text` by a click on it, as the player does; a row already open stays open. */
+async function showRow(root, text) {
+  const row = rowNamed(root, text);
+  assert.ok(row, `the row „${text}” stands`);
+  if (row.getAttribute("aria-pressed") !== "true") await press(row);
 }
 
 const windowOf = (root) => root.querySelector(".rule-panel");
@@ -216,8 +234,7 @@ function declared(page, element, property) {
 // bracket drawn flat among the rows, with no indent and no line at its left; the fields of the action
 // gone from under the condition.
 test("the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it", async () => {
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins"
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
@@ -285,15 +302,18 @@ test("the field „Warunek” of a joined condition: the switch over each list o
     );
 
     const field = conditionField(page.root);
-    const after = [...windowOf(page.root).querySelectorAll(".rule-panel-field")]
-      .filter((each) => !field.contains(each) && each !== field)
-      .map((each) => each.querySelector(".rule-panel-label").textContent);
-    assert.deepEqual(after, ["Czynność", "Cel czynności"]);
+    const action = windowOf(page.root).querySelector(
+      'button[aria-label^="Czynność"]',
+    );
+    assert.ok(action, "the row of the action stands");
     assert.ok(
-      field.compareDocumentPosition(
-        windowOf(page.root).querySelector('button[aria-label^="Czynność"]'),
-      ) & 4,
+      field.compareDocumentPosition(action) & 4,
       "the action stands after the condition",
+    );
+    assert.equal(
+      windowOf(page.root).querySelector(".rule-panel-pick"),
+      null,
+      "no pick stands until a row is clicked",
     );
   });
   await withPage(async (page) => {
@@ -314,17 +334,20 @@ test("the field „Warunek” of a joined condition: the switch over each list o
   });
 });
 
-// Breaks: a window that opens with no row open and no pick standing, as a saved game holding a joined
-// condition opened it; one that opens on the first part at the top that is a row and so passes over
-// the bracket; the focus left on the page.
-test("the window of a joined condition opens on the first row in the order the row reads, into the bracket, on its pick of a condition with the focus on the chosen cell", async () => {
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition"
-  // decision: D-306 "Each row of a condition in the field „Warunek” opens the pick of condition, number and target"
+// Breaks: a window that opens with a row already unfolded or the pick of the action open, as the window
+// opened on its first row before; a click on a row that opens no pick, opens it away from its row, or
+// leaves the focus on the page; one that lets two rows stand open.
+test("the window of a joined condition opens with no row open, and a click on a row unfolds its pick under it, one row at a time, with the focus on the chosen cell", async () => {
+  // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
+  // decision: D-306 "A click on a row of a condition opens under it the pick of that condition"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
       ruleId: 1,
     });
+    assert.deepEqual(openRows(page.root), [], "no row stands open");
+    assert.equal(openPart(page.root), null, "no pick stands open");
+    await press(rowNamed(page.root, "Temperatura poniżej 36,5 °C"));
     assert.deepEqual(
       openRows(page.root).map((row) => row.textContent),
       ["Temperatura poniżej 36,5 °C"],
@@ -352,10 +375,10 @@ test("the window of a joined condition opens on the first row in the order the r
 });
 
 // Breaks: the pick of a second row changing the first row or the whole condition; a pick that leaves
-// the open row for the first one; the window going from the last field of a row to the next row of the
-// condition, which D-306 names as a violation, rather than to the action.
-test("a pick in a row changes that row alone, and after the last field of a row the window of a rule goes on to the action", async () => {
-  // decision: D-306 "Each row of a condition in the field „Warunek” opens the pick of condition, number and target, the number and the target only where the condition has them, and in the window of a rule the window goes on from the last of these fields to the action and its target."
+// the open row for the first one; a pick that moves on by itself to the number, to the action or to
+// another row, which D-306 names as a violation; a number that Enter drops.
+test("a pick in a row changes that row alone and moves to no other field, and Enter confirms the number there", async () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -381,50 +404,60 @@ test("a pick in a row changes that row alone, and after the last field of a row 
       "the changed row stays open",
     );
     const number = numberIn(openPart(page.root));
-    assert.equal(page.document.activeElement, number, "on to its number");
+    assert.ok(number, "its number stands in the pick");
+    assert.notEqual(page.document.activeElement, number, "not moved on to it");
     await typeInto(number, "35");
     await key(number, "Enter");
     assert.deepEqual(
       shown.commits[1].groups[0].rules[0].condition.parts[0].parts,
       [COLD, { kind: "satietyBelow", value: 35 }],
     );
-    const action = windowOf(page.root).querySelector(
-      '.rule-panel-pick[aria-label="Czynność"]',
+    assert.deepEqual(
+      openRows(page.root).map((row) => row.textContent),
+      ["Sytość poniżej 35 %"],
+      "the row stays open after the number",
     );
-    assert.ok(
-      action,
-      "after the number, the last field of this row, the action",
+    assert.equal(
+      windowOf(page.root).querySelector(
+        '.rule-panel-pick[aria-label="Czynność"]',
+      ),
+      null,
+      "the action's pick did not open by itself",
     );
-    assert.equal(page.document.activeElement, chosenCell(action));
-    assert.equal(nameOf(chosenCell(action)), "Zbierz");
+    assert.deepEqual(shown.program.groups[0].rules[0].action, GATHER_STICK);
 
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
     await press(cellNamed(openPart(page.root), "Mam co najmniej"));
     const second = numberIn(openPart(page.root));
-    assert.equal(page.document.activeElement, second);
+    assert.ok(second, "its number stands in the pick");
     await key(second, "Enter");
     const target = openPart(page.root).querySelector(
       '.rule-panel-pick[aria-label="Cel warunku"]',
     );
-    assert.ok(target, "then its target");
+    assert.ok(target, "and its target");
     await press(cellNamed(target, "Patyk"));
     assert.equal(shown.commits.length, 2, "values held change nothing");
+    assert.deepEqual(
+      shown.program.groups[0].rules[0].condition.parts[1],
+      ONE_STICK,
+      "the values held leave the row as it was",
+    );
+    assert.ok(openPart(page.root), "the pick stays open");
     assert.equal(
-      page.document.activeElement,
-      chosenCell(
-        windowOf(page.root).querySelector(
-          '.rule-panel-pick[aria-label="Czynność"]',
-        ),
+      windowOf(page.root).querySelector(
+        '.rule-panel-pick[aria-label="Czynność"]',
       ),
-      "after the target the window goes on to the action, not to another row",
+      null,
+      "after the target the window goes on to no other field",
     );
   });
 });
 
-// Breaks: the window of a group moving to another row, or closing the open row, after the row's last
-// field; the pick of a group's row changing the group's other row.
-test("in the window of a group the window stays on the row after its last field", async () => {
-  // decision: D-306 "Each row of a condition in the field „Warunek” opens the pick of condition, number and target, the number and the target only where the condition has them"
+// Breaks: the window of a group moving to another row, or closing the open row, after a pick or a
+// number; the pick of a group's row changing the group's other row; a group's window opening with a
+// row unfolded.
+test("in the window of a group a pick in a row changes that row alone and the window stays on it", async () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -434,14 +467,11 @@ test("in the window of a group the window stays on the row after its last field"
       }),
       { groupId: 1, ruleId: null },
     );
-    assert.deepEqual(
-      openRows(page.root).map((row) => row.textContent),
-      ["Sytość poniżej 40 %"],
-    );
+    assert.deepEqual(openRows(page.root), [], "no row stands open");
     await press(rowNamed(page.root, "Temperatura poniżej 36,5 °C"));
     await press(cellNamed(openPart(page.root), "Temperatura poniżej"));
     const number = numberIn(openPart(page.root));
-    assert.equal(page.document.activeElement, number);
+    assert.ok(number, "its number stands in the pick");
     await typeInto(number, "35");
     await key(number, "Enter");
     assert.deepEqual(shown.commits.at(-1).groups[0].condition, {
@@ -453,30 +483,25 @@ test("in the window of a group the window stays on the row after its last field"
       ["Temperatura poniżej 35 °C"],
       "the window stays on that row",
     );
-    assert.equal(
-      page.document.activeElement,
-      numberIn(openPart(page.root)),
-      "on its last field",
-    );
+    assert.ok(numberIn(openPart(page.root)), "its pick stays open");
     assert.equal(shown.closed, 0);
   });
 });
 
-// Breaks: a tap on another row that leaves the earlier row open beside it, opens the new one on the
-// field the earlier one stood on, or leaves the focus where it was.
-test("a tap on another row opens it on its pick of a condition and closes the row open before", async () => {
-  // decision: D-306 "Each row of a condition in the field „Warunek” opens the pick of condition, number and target"
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions"
+// Breaks: a tap on another row that leaves the earlier row open beside it, or leaves the focus where it
+// was.
+test("a tap on another row opens its pick of a condition and folds the pick open before", async () => {
+  // decision: D-306 "A click on a row of a condition opens under it the pick of that condition"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
       ruleId: 1,
-      field: "number",
     });
-    assert.equal(
-      page.document.activeElement,
+    await press(rowNamed(page.root, "Temperatura poniżej 36,5 °C"));
+    assert.ok(
       numberIn(openPart(page.root)),
-      "precondition: the first row open on its number",
+      "precondition: the first row open, its number standing",
     );
     await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
     assert.deepEqual(
@@ -502,7 +527,7 @@ test("a tap on another row opens it on its pick of a condition and closes the ro
 // Breaks: the switch whose other half changes nothing or the connective of another list; the chosen
 // half committing a program that is the same; the words before the rows left as they were.
 test("the other half of a switch joins its own list by the other connective, and the chosen half changes nothing", async () => {
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -546,7 +571,7 @@ test("the other half of a switch joins its own list by the other connective, and
 // of one row left with none; the two drawn in the dashed look of „+ nowa postać” or as a button of the
 // screen's own.
 test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the small shared button", async () => {
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
@@ -722,7 +747,7 @@ test("„+ warunek” and „+ nawias” under a bracket append at the end of th
 // Breaks: the pair of the window of a group changing a rule, or missing there; the window of a group
 // leaving the new row closed.
 test("in the window of a group „+ warunek” appends to the group's condition and opens the new row", async () => {
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -752,11 +777,11 @@ test("in the window of a group „+ warunek” appends to the group's condition 
 // on at an end of its list; the deletion of the only row of a condition left on, or „Usuń nawias” of
 // a bracket that holds the whole of it left off.
 test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warunek”, each list of two parts or more its „W nawias” and each bracket its „Usuń nawias”, under names of their own; an arrow at an end of its list and a deletion that would leave the condition empty stand off", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-507 "So are „Usuń warunek” and „Usuń nawias” (D-288)."
   await withPage(async (page) => {
-    await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
+    await mountOpen(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
       ruleId: 1,
     });
@@ -797,7 +822,7 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
     for (const ruleName of ["W górę", "W dół", "Usuń"])
       assert.ok(!names.includes(ruleName), `no control named „${ruleName}”`);
 
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
     assert.deepEqual(
       ["Warunek w górę", "Warunek w dół"].map(
         (name) => rowControl(page.root, name).disabled,
@@ -807,7 +832,7 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
     );
   });
   await withPage(async (page) => {
-    await mountWindow(page, programWith(COLD, EXPLORE), {
+    await mountOpen(page, programWith(COLD, EXPLORE), {
       groupId: 1,
       ruleId: 1,
     });
@@ -825,7 +850,7 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
     );
   });
   await withPage(async (page) => {
-    await mountWindow(
+    await mountOpen(
       page,
       programWith(ALWAYS, EXPLORE, {
         connective: "all",
@@ -859,15 +884,15 @@ test("the open row holds „↑”, „↓”, „W nawias” and „Usuń warun
 
 // Breaks: „W nawias” at a row that takes its list or the whole condition, gives the bracket the
 // connective of the list it stands in, or leaves a list „wszystkie” around a single row missing; the
-// open row closed, opened on another field or left at its old address; the focus dropped on the page.
-test("„W nawias” at a row puts it alone into a bracket of the other connective, and the row stays open on the same field with the focus on its „W nawias”", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket"
+// open row closed or left at its old address; the focus dropped on the page.
+test("„W nawias” at a row puts it alone into a bracket of the other connective, and the row stays open with the focus on its „W nawias”", async () => {
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   // decision: D-491 "A list within a list is a bracket, to any depth, and AND and OR do not mix at one level."
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
-      { groupId: 1, ruleId: 1, field: "number" },
+      { groupId: 1, ruleId: 1 },
     );
     await press(rowControl(page.root, "Warunek w nawias"));
     assert.deepEqual(changedCondition(shown), {
@@ -886,21 +911,14 @@ test("„W nawias” at a row puts it alone into a bracket of the other connecti
       "Temperatura poniżej 36,5 °C",
     ]);
     assert.ok(inner.contains(openRows(page.root)[0]), "the row in its bracket");
-    assert.ok(numberIn(openPart(page.root)), "still on its number");
-    assert.equal(
-      openPart(page.root).querySelector(
-        '.rule-panel-pick[aria-label="Warunek"]',
-      ),
-      null,
-      "not opened anew on its pick of a condition",
-    );
+    assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
       rowControl(page.root, "Warunek w nawias"),
     );
   });
   await withPage(async (page) => {
-    const shown = await mountWindow(page, programWith(COLD, EXPLORE), {
+    const shown = await mountOpen(page, programWith(COLD, EXPLORE), {
       groupId: 1,
       ruleId: 1,
     });
@@ -916,7 +934,7 @@ test("„W nawias” at a row puts it alone into a bracket of the other connecti
         .querySelector(".rule-panel-pick")
         ?.getAttribute("aria-label"),
       "Warunek",
-      "still on its pick of a condition",
+      "its pick of a condition still stands",
     );
     assert.equal(
       page.document.activeElement,
@@ -937,9 +955,9 @@ test("„W nawias” at a row puts it alone into a bracket of the other connecti
 // new list the connective of the list it takes in, or moves the open row elsewhere; „+ warunek” of
 // the new list that adds into the bracket and not beside it.
 test("„W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket"
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(
         { connective: "all", parts: [FIVE_STICKS, TWO_BERRIES] },
@@ -991,7 +1009,7 @@ test("„W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i
     );
   });
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
@@ -1015,15 +1033,15 @@ test("„W nawias” of the whole condition „Mam co najmniej 5 szt. · Patyk i
 });
 
 // Breaks: an arrow that moves the row into a bracket, past one row of it, out of its own list or by
-// more than one place; a move committed as no change; the open row left at its old address, opened on
-// another field, or the focus dropped when the row stands in another place.
-test("an arrow moves the open row one place within its list, past a bracket whole, the row staying open on the same field and the focus on the arrow, or on the other where it stands off now", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list"
+// more than one place; a move committed as no change; the open row left at its old address, or the
+// focus dropped when the row stands in another place.
+test("an arrow moves the open row one place within its list, past a bracket whole, the row staying open and the focus on the arrow, or on the other where it stands off now", async () => {
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(ROW_BRACKET_ROW, GATHER_STICK),
-      { groupId: 1, ruleId: 1, field: "number" },
+      { groupId: 1, ruleId: 1 },
     );
     const condition = () => changedCondition(shown);
     const bracket = ROW_BRACKET_ROW.parts[1];
@@ -1035,7 +1053,7 @@ test("an arrow moves the open row one place within its list, past a bracket whol
     assert.deepEqual(textsOf(openRows(page.root)), [
       "Temperatura poniżej 36,5 °C",
     ]);
-    assert.ok(numberIn(openPart(page.root)), "on the same field");
+    assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
       rowControl(page.root, "Warunek w dół"),
@@ -1050,7 +1068,7 @@ test("an arrow moves the open row one place within its list, past a bracket whol
     );
     assert.equal(shown.commits.length, 2, "each move is a change of the rule");
 
-    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await showRow(page.root, "Zostało mniej niż — ognisko 20 min");
     await press(rowControl(page.root, "Warunek w dół"));
     assert.deepEqual(condition().parts[0], {
       connective: "any",
@@ -1065,7 +1083,7 @@ test("an arrow moves the open row one place within its list, past a bracket whol
 // or a list at the top left holding one row; the focus dropped on the page, or given to a part other
 // than the row in the place of the one deleted, else the row before it, else „+ warunek” of its list.
 test("„Usuń warunek” deletes the open row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -1073,7 +1091,7 @@ test("„Usuń warunek” deletes the open row at once, a bracket whose last row
       { groupId: 1, ruleId: 1 },
     );
     const condition = () => changedCondition(shown);
-    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await showRow(page.root, "Zostało mniej niż — ognisko 20 min");
     await press(rowControl(page.root, "Usuń warunek"));
     assert.deepEqual(condition().parts[1], {
       connective: "any",
@@ -1096,7 +1114,7 @@ test("„Usuń warunek” deletes the open row at once, a bracket whose last row
       "the row now in the bracket's place",
     );
 
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
     await press(rowControl(page.root, "Usuń warunek"));
     assert.deepEqual(condition(), COLD, "one row left stands alone");
     assert.equal(
@@ -1108,7 +1126,7 @@ test("„Usuń warunek” deletes the open row at once, a bracket whose last row
     assert.equal(shown.commits.length, 3);
   });
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(ROW_BRACKET_ROW, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
@@ -1131,17 +1149,16 @@ test("„Usuń warunek” deletes the open row at once, a bracket whose last row
 
 // Breaks: „Usuń nawias” that keeps what the bracket holds, asks first, or leaves the focus on the
 // page; the row open outside the bracket closed or left at its old address.
-test("„Usuń nawias” deletes the bracket with what it holds at once, the row open outside it staying open on its field, and the focus going to the row now in its place", async () => {
-  // decision: D-288 "There the player takes a row, or a list of two parts or more, into a new bracket, moves a row one place within its list and deletes a row or a bracket, without picking a condition again."
+test("„Usuń nawias” deletes the bracket with what it holds at once, the row open outside it staying open, and the focus going to the row now in its place", async () => {
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
       programWith(ROW_BRACKET_ROW, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
     );
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
-    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
-    assert.ok(numberIn(openPart(page.root)), "precondition: on its number");
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
+    assert.ok(numberIn(openPart(page.root)), "precondition: its number stands");
     await press(named(listControls(bracketsOf(page.root)[0]), "Usuń nawias"));
     assert.deepEqual(changedCondition(shown), {
       connective: "all",
@@ -1151,7 +1168,7 @@ test("„Usuń nawias” deletes the bracket with what it holds at once, the row
     assert.deepEqual(textsOf(openRows(page.root)), [
       "Mam co najmniej 1 szt. · Patyk",
     ]);
-    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
       rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"),
@@ -1160,15 +1177,14 @@ test("„Usuń nawias” deletes the bracket with what it holds at once, the row
 });
 
 // Breaks: „Usuń nawias” of a bracket that holds the whole condition left off, deleting its rows,
-// asking first or giving them another connective; the open row closed, opened anew on its pick or
-// left at its old address; the focus left on the page.
-test("„Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open on its field and the focus going to the first row it held", async () => {
-  // decision: D-288 "„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
+// asking first or giving them another connective; the open row closed or left at its old address; the
+// focus left on the page.
+test("„Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open and the focus going to the first row it held", async () => {
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
   await withPage(async (page) => {
-    const shown = await mountWindow(page, programWith(COLD, EXPLORE), {
+    const shown = await mountOpen(page, programWith(COLD, EXPLORE), {
       groupId: 1,
       ruleId: 1,
-      field: "number",
     });
     await press(rowControl(page.root, "Warunek w nawias"));
     assert.equal(bracketsOf(page.root).length, 1, "precondition: one bracket");
@@ -1179,7 +1195,7 @@ test("„Usuń nawias” of a bracket holding the whole condition takes off its 
     assert.deepEqual(textsOf(openRows(page.root)), [
       "Temperatura poniżej 36,5 °C",
     ]);
-    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
       rowNamed(page.root, "Temperatura poniżej 36,5 °C"),
@@ -1194,16 +1210,15 @@ test("„Usuń nawias” of a bracket holding the whole condition takes off its 
       ),
       { groupId: 1, ruleId: 1 },
     );
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
-    await press(cellNamed(openPart(page.root), "Mam co najmniej"));
-    assert.ok(numberIn(openPart(page.root)), "precondition: on its number");
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
+    assert.ok(numberIn(openPart(page.root)), "precondition: its number stands");
     await press(named(listControls(bracketsOf(page.root)[0]), "Usuń nawias"));
     assert.deepEqual(changedCondition(shown), COLD_OR_FIRE_AND_STICK);
     assert.equal(shown.commits.length, 1);
     assert.deepEqual(textsOf(openRows(page.root)), [
       "Mam co najmniej 1 szt. · Patyk",
     ]);
-    assert.ok(numberIn(openPart(page.root)), "still on its number");
+    assert.ok(numberIn(openPart(page.root)), "its number still stands");
     assert.equal(
       page.document.activeElement,
       rowNamed(page.root, "Temperatura poniżej 36,5 °C"),
@@ -1217,7 +1232,7 @@ test("„Usuń nawias” of a bracket holding the whole condition takes off its 
 // to a control of the program before the change.
 test("where the page draws the new program a moment later, „W nawias”, an arrow and „Usuń warunek” keep the open row and give the focus where they do at once", async () => {
   await withPage(async (page) => {
-    const shown = await mountWindow(
+    const shown = await mountOpen(
       page,
       programWith(ROW_BRACKET_ROW, GATHER_STICK),
       { groupId: 1, ruleId: 1 },
@@ -1232,7 +1247,7 @@ test("where the page draws the new program a moment later, „W nawias”, an ar
       rowControl(page.root, "Warunek w nawias"),
     );
 
-    await press(rowNamed(page.root, "Mam co najmniej 1 szt. · Patyk"));
+    await showRow(page.root, "Mam co najmniej 1 szt. · Patyk");
     await press(rowControl(page.root, "Warunek w górę"));
     await drawnLater();
     assert.deepEqual(changedCondition(shown).parts[1], ONE_STICK);
@@ -1244,7 +1259,7 @@ test("where the page draws the new program a moment later, „W nawias”, an ar
       rowControl(page.root, "Warunek w górę"),
     );
 
-    await press(rowNamed(page.root, "Zostało mniej niż — ognisko 20 min"));
+    await showRow(page.root, "Zostało mniej niż — ognisko 20 min");
     await press(rowControl(page.root, "Usuń warunek"));
     await drawnLater();
     assert.deepEqual(changedCondition(shown).parts[2], {
@@ -1320,8 +1335,8 @@ function staircase(depth, level = 1) {
 // wider than its frame (measured, D-396); a deeper list that shows nothing of its depth; a list of the
 // fourth level or above drawn as a deeper one.
 test("the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its line on that list's line, with its depth written at its top", async () => {
-  // decision: D-288 "In the window of a rule and of a rule group the field „Warunek” is a list: the rows of conditions, with the switch „wszystkie / którykolwiek” over the rows it joins and „+ warunek” and „+ nawias” under them, a list within a list standing indented with a line at its left."
-  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, in the window with „poziom {n}” at its top."
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top."
   // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
   await withPage(async (page) => {
     await mountWindow(page, programWith(staircase(6), EXPLORE), {
@@ -1450,7 +1465,7 @@ test("the field „Warunek” draws „↑” and „↓” as squares, its othe
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide"
   await withPage(async (page) => {
-    await mountWindow(page, programWith(ROW_BRACKET_ROW, GATHER_STICK), {
+    await mountOpen(page, programWith(ROW_BRACKET_ROW, GATHER_STICK), {
       groupId: 1,
       ruleId: 1,
     });

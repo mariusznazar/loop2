@@ -2,7 +2,7 @@
 // picks its place, the action „Załóż” picks its item with no price, on jsdom through
 // tests/view/page-document.mjs (D-264). The look of the cells and the focus ring are the browser
 // check's (D-88); here the cells, their names, their marks and the keys that move among them are read.
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -97,6 +97,21 @@ const reasonOf = (cell) =>
 /** The pick of the field whose label is `label`: its grid of cells, the group the keys move in. */
 const pickOfField = (panel, label) =>
   panel.querySelector(`.rule-panel-pick[aria-label="${label}"]`);
+/** Opens the pick under the row of the condition by a click on it, as the player does. */
+const openCondition = (page) =>
+  press(panelOf(page.root).querySelector(".condition-body > .button"));
+/** Opens the pick of the action by a click on its row, and the group `group` of it where one is named. */
+async function openAction(page, group) {
+  await press(
+    panelOf(page.root).querySelector('button[aria-label^="Czynność"]'),
+  );
+  if (group === undefined) return;
+  await press(
+    [...panelOf(page.root).querySelectorAll("button")].find(
+      (button) => !button.matches(".pick-cell") && button.textContent === group,
+    ),
+  );
+}
 /** The time a cell shows beside it, or null. */
 const timeOf = (cell) =>
   cell.parentElement.querySelector(".rule-panel-time")?.textContent ?? null;
@@ -117,12 +132,9 @@ test("„Puste” takes its place from a pick of the places some item fits, the 
       await mountPanel(
         page,
         withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
-        {
-          groupId: 1,
-          ruleId: 1,
-          field: "conditionTarget",
-        },
+        { groupId: 1, ruleId: 1 },
       );
+      await openCondition(page);
       const pick = pickOfField(panelOf(page.root), "Cel warunku");
       assert.ok(pick, "the target of „Puste” is a pick of cells");
       const cells = cellsIn(pick);
@@ -136,22 +148,19 @@ test("„Puste” takes its place from a pick of the places some item fits, the 
 
 test("a pick of „Kieszeń” under „Puste” commits the place by its kind, and the arrow keys move between the two places", async () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket"
-  // decision: D-288 "A rule's row reads as a sentence and the window of the rule changes it, as the window of a rule group changes the group, and where another entry names the rule panel, it is this window: in the window each pick moves on to the next field, conditions, actions and targets stand as cells in groups that the keyboard can reach, the conditions in two columns, and what the player may not pick stands greyed with its reason"
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.
   await withNoItemFitting(WORN_PLACES, () =>
     withPage(async (page) => {
       const { calls } = await mountPanel(
         page,
         withFirstRule({ kind: "emptyPlace", place: "mainHand" }, EXPLORE),
-        { groupId: 1, ruleId: 1, field: "conditionTarget" },
+        { groupId: 1, ruleId: 1 },
       );
+      await openCondition(page);
       const pick = pickOfField(panelOf(page.root), "Cel warunku");
       const cells = cellsIn(pick);
-      assert.equal(
-        page.document.activeElement,
-        cells[0],
-        "the focus stands on the held place",
-      );
+      await inAct(() => cells[0].focus());
       await key(page.document.activeElement, "ArrowRight");
       assert.equal(page.document.activeElement, cells[1]);
       await key(page.document.activeElement, "Enter");
@@ -171,12 +180,9 @@ test("„Załóż” takes its item from a pick of the items that fit a place, e
     await mountPanel(
       page,
       withFirstRule(ALWAYS, { kind: "equip", item: "stick" }),
-      {
-        groupId: 1,
-        ruleId: 1,
-        field: "actionTarget",
-      },
+      { groupId: 1, ruleId: 1 },
     );
+    await openAction(page);
     const cells = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
     // The club holds the main hand too, so „Załóż” takes it as a target (D-458, the data's row), and the
     // poultice takes a pocket beside the bandage (D-456). The targets are the items whose row fits a
@@ -218,8 +224,8 @@ test("the cell „Załóż” of the pick of actions has no price and stands wit
     await mountPanel(page, withFirstRule(ALWAYS, EXPLORE), {
       groupId: 1,
       ruleId: 1,
-      field: "action",
     });
+    await openAction(page, "Żywność i walka");
     const cell = cellNamed(panelOf(page.root), "Załóż");
     assert.ok(cell, "„Załóż” stands in the pick with no price in its name");
     assert.equal(timeOf(cell), "1 min");
